@@ -264,6 +264,9 @@ structure Site where
   nearestBuildingFt : Nat
   /-- § 31-5(a): written permission of that building's owners -/
   ownerPermission : Bool := false
+  /-- § 31-5(a): every other residence or building: its distance in feet, and
+  whether its owners gave written permission -/
+  otherBuildings : List (Nat × Bool) := []
   deriving Repr
 
 /-- § 31-14: "The provisions of this chapter shall not apply" to federal
@@ -276,27 +279,38 @@ II". Whether that proviso calls for an authorization. -/
 def Site.proviso5bRequiresAuthorization (s : Site) : Bool := s.federalReservoir
 
 /-- § 31-5(a): "No well shall be drilled ... nearer than 400 feet from any
-residence or building without ... the written permission of the owner", unless
-in a field exempt from well spacing. -/
+residence or building without ... the written permission of the owner or owners
+thereof", unless in a field exempt from well spacing. Each building within 400
+feet needs its own owners' permission. -/
 def Site.distanceOk (s : Site) : Bool :=
-  s.exemptField || decide (400 ≤ s.nearestBuildingFt) || s.ownerPermission
+  s.exemptField ||
+    ((decide (400 ≤ s.nearestBuildingFt) || s.ownerPermission) &&
+      s.otherBuildings.all fun (ft, permitted) => decide (400 ≤ ft) || permitted)
 
 /-- § 31-5(b): no well in public property "unless authorized by an ordinance". -/
 def Site.publicPropertyOk (s : Site) : Bool := !s.publicProperty || s.ordinanceAuthorized
 
-/-- § 31-6: a producing well "drilled and completed prior to June 24, 1959" is
-outside the chapter, as are its equipment and its re-working, plugging back,
-abandonment, or deepening down to the deepest productive reservoir it reached. -/
-def preJune1959Exempt (completed : Day) : Bool := decide (completed < date 1959 6 24)
+/-- § 31-6: "any producing oil or gas well ... which was drilled and completed
+prior to June 24, 1959" is outside the chapter, as are its equipment and its
+re-working, plugging back, abandonment, or deepening down to the deepest
+productive reservoir it reached. `producing`: it is a producing well. -/
+def preJune1959Exempt (completed : Day) (producing : Bool) : Bool :=
+  producing && decide (completed < date 1959 6 24)
 
 /-! ## 4. One well per unit: § 31-4 -/
 
-/-- § 31-4(a)–(c): a unit may have one well drilled after December 22, 1959
+/-- § 31-4(a)–(d): a unit may have one well drilled after December 22, 1959
 in operation at a time (the "one additional" well where wells were producing on
 that date, and otherwise the single well), with a substitute when it is
-abandoned. Whether a new well may be drilled, given how many post-1959 wells
-on the unit are not abandoned. -/
-def mayDrillInUnit (activePost1959 : Nat) : Bool := activePost1959 == 0
+abandoned; and, apart from that one, (d) allows a substitute for each well
+producing on that date (an oil well: "producing, or capable of producing") that
+is abandoned. Whether a new well may be drilled. `activePost1959`: wells on the
+unit drilled after that date and not abandoned, not counting (d) substitutes.
+`oldUnreplaced`: abandoned wells of the (d) kind with no substitute now in their
+place: none yet drilled, or the substitute itself abandoned ((c): it was drilled
+after that date). -/
+def mayDrillInUnit (activePost1959 : Nat) (oldUnreplaced : Nat := 0) : Bool :=
+  activePost1959 == 0 || decide (0 < oldUnreplaced)
 
 /-- § 31-4(d): a substitute for a well producing on December 22, 1959 shall not
 be drilled "to a deeper reservoir than the deepest productive reservoir of the
@@ -349,11 +363,17 @@ def bondsPosted (s : Stage) : Nat → Cents
   | 0 => 0
   | n + 1 => bondsPosted s n + bondDue s (bondsPosted s n)
 
-/-- § 31-27(a)(3): the surety may be released after notice "of cancellation no
-sooner than 15 days after being mailed or delivered to the city"; and (b) not
-before the well is plugged and abandoned as the chapter requires. -/
-def suretyRelease (daysSinceNotice : Nat) (plugged : Bool) : Bool :=
-  decide (15 ≤ daysSinceNotice) && plugged
+/-- § 31-27(a): "upon request of the surety" (taken as made), the surety may be
+released "(1) If the permit has terminated and become inoperative", "(2) If the permittee has filed ... notice of his intention
+to surrender his permit and abandon the premises", or "(3) After receipt of
+written notice from the surety advising of cancellation no sooner than 15 days
+after being mailed or delivered to the city"; and (b) not before the well is
+plugged and abandoned as the chapter requires. `daysSinceNotice` is 0 where the
+surety sent no notice. **A choice:** any one of the three conditions suffices;
+the list joins them with neither "and" nor "or". -/
+def suretyRelease (daysSinceNotice : Nat) (plugged : Bool)
+    (permitTerminated : Bool := false) (surrenderFiled : Bool := false) : Bool :=
+  (permitTerminated || surrenderFiled || decide (15 ≤ daysSinceNotice)) && plugged
 
 /-- § 31-28(a): liability insurance "for bodily injury or death of one person
 shall not be less than $100,000.00, and for any one accident, not less than
@@ -404,18 +424,26 @@ def nonConsentRecovery (cost : Cents) (heldSqFt unitSqFt : Nat) : Cents :=
   2 * (cost * heldSqFt / unitSqFt)
 
 /-- § 31-32: among pending applications for one unit, "that application shall
-be granted ... which shall be made by the person holding the greater area".
-`some true`: the first; `some false`: the second; `none`: the text does not say. -/
-def competingWinner (area1 area2 : Nat) : Option Bool :=
-  if area2 < area1 then some true else if area1 < area2 then some false else none
+be granted ... which shall be made by the person holding the greater area",
+except that "this section shall not apply to the fields exempted from the well
+spacing provisions of article I" (`exemptField`). `some true`: the first;
+`some false`: the second; `none`: the section does not say. -/
+def competingWinner (area1 area2 : Nat) (exemptField : Bool := false) : Option Bool :=
+  if exemptField then none
+  else if area2 < area1 then some true else if area1 < area2 then some false else none
 
 /-- § 31-33(3): "drilling shall begin within 90 days from the date of the permit
 or the permit shall be forfeited". -/
 def permitForfeited (daysToSpud : Nat) : Bool := 90 < daysToSpud
 
 /-- § 31-36: applicants in an exempt field are "also ... exempt from the
-provisions of sections 31-25 and 31-31". -/
-def noticeAndPoolingApply (exemptField : Bool) : Bool := !exemptField
+provisions of sections 31-25 and 31-31"; but "any remaining portion" of the
+drilling block or unit not in an exempt field has "the same rights as if no
+portion of said block or unit fell within such exempt field". Whether §§ 31-25
+and 31-31 apply. `remainingPortion`: the rights asked about belong to land in
+such a remaining portion. -/
+def noticeAndPoolingApply (exemptField : Bool) (remainingPortion : Bool := false) : Bool :=
+  !exemptField || remainingPortion
 
 /-! ## 6. Article III: drilling and operating rules -/
 
@@ -473,10 +501,15 @@ the shoe, in feet. -/
 def correctiveNeeded (shoeDepthFt cementRiseFt : Nat) : Bool := 3 * cementRiseFt < shoeDepthFt
 
 /-- § 31-54: "Two dual controlled, fluid operated blowout preventers with
-working pressures equal to the maximum anticipated wellhead pressures", checked
-"every 24 hours". -/
-def blowoutOk (preventers ratedPsi anticipatedPsi hoursSinceCheck : Nat) : Bool :=
-  2 ≤ preventers && anticipatedPsi ≤ ratedPsi && hoursSinceCheck ≤ 24
+working pressures equal to the maximum anticipated wellhead pressures shall be
+used for all drilling or completion operations involving the use of drill pipe
+or tubing after the surface casing has been set", checked "every 24 hours".
+`preventers`: how many of that kind; `pipeOrTubing`: the drilling or completion
+operation uses drill pipe or tubing. -/
+def blowoutOk (preventers ratedPsi anticipatedPsi hoursSinceCheck : Nat)
+    (surfaceCasingSet : Bool := true) (pipeOrTubing : Bool := true) : Bool :=
+  !(surfaceCasingSet && pipeOrTubing) ||
+    (2 ≤ preventers && anticipatedPsi ≤ ratedPsi && hoursSinceCheck ≤ 24)
 
 /-- § 31-55: Christmas tree fittings "with a rated working pressure equal to or
 greater than the surface shut-in pressure of the well". -/
@@ -492,20 +525,36 @@ city or destroy vegetation" (adequacy a judgment, taken as input). -/
 def saltWaterOk (adequate contaminates destroysVegetation : Bool) : Bool :=
   adequate && !contaminates && !destroysVegetation
 
-/-- § 31-58: waste escaping onto adjoining lots without surface rights, or into
-streets, gutters or sewers, is unlawful. -/
-def wasteEscapeOffense (escaped ontoLotWithoutRights intoPublicWay : Bool) : Bool :=
-  escaped && (ontoLotWithoutRights || intoPublicWay)
+/-- § 31-58: it is unlawful to permit waste to escape "into any adjoining lots
+upon which the permittee does not have leases or other contractual rights to use
+the surface, or upon leases not owned by the permittee, or into the alleys,
+streets, gutters or sewers of the city". -/
+def wasteEscapeOffense (escaped ontoLotWithoutRights intoPublicWay : Bool)
+    (ontoLeaseNotOwned : Bool := false) : Bool :=
+  escaped && (ontoLotWithoutRights || ontoLeaseNotOwned || intoPublicWay)
 
 /-- § 31-59: "Only portable steel slush tanks for mud or water shall be
 permitted". -/
 def slushTanksOk (portable steel : Bool) : Bool := portable && steel
 
+/-- A crude oil storage tank of § 31-60: its capacity and what its fire wall
+holds, in barrels, and how tank and wall are built. -/
+structure StorageTank where
+  capacity : Nat
+  wallCapacity : Nat
+  steel : Bool
+  vaporTight : Bool
+  earthenWall : Bool
+  deriving Repr
+
 /-- § 31-60: at most "two steel tanks for oil storage, not exceeding 500-barrel
-capacity each", each in a fire wall that holds "at least one and one-half times
-the maximum capacity of such tank". Tanks as (capacity, wall capacity) in barrels. -/
-def storageOk (tanks : List (Nat × Nat)) : Bool :=
-  decide (tanks.length ≤ 2) && tanks.all fun (cap, wall) => decide (cap ≤ 500) && decide (3 * cap ≤ 2 * wall)
+capacity each, and so constructed and maintained as to be vapor tight and each
+surrounded with an earthen fire wall" that holds "at least one and one-half
+times the maximum capacity of such tank". -/
+def storageOk (tanks : List StorageTank) : Bool :=
+  decide (tanks.length ≤ 2) && tanks.all fun t =>
+    t.steel && t.vaporTight && t.earthenWall && decide (t.capacity ≤ 500) &&
+      decide (3 * t.capacity ≤ 2 * t.wallCapacity)
 
 /-- § 31-61: secondary recovery, pressure maintenance or automatic lease
 equipment may be installed if the person "complies with all safety requirements
@@ -618,13 +667,30 @@ example : Site.distanceOk { nearestBuildingFt := 399 } = false ∧
     Site.distanceOk { nearestBuildingFt := 400 } = true ∧
     Site.distanceOk { nearestBuildingFt := 50, exemptField := true } = true := by decide
 
-/-- A well completed 1 June 1959 is exempt; one completed 1 July 1959 is not. -/
-example : preJune1959Exempt (date 1959 6 1) = true ∧ preJune1959Exempt (date 1959 7 1) = false := by
-  decide
+/-- The nearest owner's permission does not cover a second house at 200 feet. -/
+example :
+    Site.distanceOk
+      { nearestBuildingFt := 100
+        ownerPermission := true
+        otherBuildings := [(200, false)] } = false ∧
+    Site.distanceOk
+      { nearestBuildingFt := 100
+        ownerPermission := true
+        otherBuildings := [(200, true), (400, false)] } = true := by decide
+
+/-- A producing well completed 1 June 1959 is exempt; one completed 1 July 1959
+is not, nor is a dry hole of 1958. -/
+example : preJune1959Exempt (date 1959 6 1) true = true ∧
+    preJune1959Exempt (date 1959 7 1) true = false ∧
+    preJune1959Exempt (date 1958 1 1) false = false := by decide
 
 /-- The one-well rule: a second active post-1959 well is barred, a substitute
 after abandonment is allowed. -/
 example : mayDrillInUnit 1 = false ∧ mayDrillInUnit 0 = true := by decide
+
+/-- With the "one additional" well still active, an abandoned 1959 producer may
+have its (d) substitute. -/
+example : mayDrillInUnit 1 1 = true := by decide
 
 /-- A dual completion needs two permits (§ 31-23(b)). -/
 example : permitsNeeded true true = ["oil", "gas"] := by decide
@@ -659,6 +725,25 @@ theorem appeal_has_no_filing_deadline : appealTimely 365 = true ∧ appealTimely
 /-- § 31-32 is silent when the areas are equal. -/
 theorem equal_areas_unresolved (a : Nat) : competingWinner a a = none := by
   simp [competingWinner]
+
+/-- 25 acres beats 15, except in an exempt field, where § 31-32 does not apply. -/
+example : competingWinner 25 15 = some true ∧ competingWinner 25 15 true = none := by decide
+
+/-- In an exempt field, §§ 31-25 and 31-31 still apply to the part of the unit
+outside the field. -/
+example : noticeAndPoolingApply true = false ∧ noticeAndPoolingApply true true = true := by decide
+
+/-- A terminated permit or a surrender notice releases a surety who sent no
+cancellation notice, once the well is plugged. -/
+example : suretyRelease 0 true true = true ∧ suretyRelease 0 true false true = true ∧
+    suretyRelease 0 false true = false ∧ suretyRelease 15 true = true ∧
+    suretyRelease 14 true = false := by decide
+
+/-- Preventers are not yet required before the surface casing is set. -/
+example : blowoutOk 0 0 1000 0 false = true ∧ blowoutOk 0 0 1000 0 = false := by decide
+
+/-- Oil on another operator's lease, where the permittee may use the surface. -/
+example : wasteEscapeOffense true false false true = true := by decide
 
 /-- An owner of a fifth of a unit producing 8,000 barrels takes 1,600 as a
 working interest or 200 as a royalty. -/
@@ -702,8 +787,14 @@ example : correctiveNeeded 3_000 1_000 = false ∧ correctiveNeeded 3_000 999 = 
 
 /-- Two 500-barrel tanks in walls of 750 barrels pass; a third tank, a 501-barrel
 tank, or a 749-barrel wall fails. -/
-example : storageOk [(500, 750), (500, 750)] = true ∧ storageOk [(500, 750), (500, 750), (10, 15)] = false ∧
-    storageOk [(501, 800)] = false ∧ storageOk [(500, 749)] = false := by decide
+example : storageOk [⟨500, 750, true, true, true⟩, ⟨500, 750, true, true, true⟩] = true ∧
+    storageOk [⟨500, 750, true, true, true⟩, ⟨500, 750, true, true, true⟩,
+      ⟨10, 15, true, true, true⟩] = false ∧
+    storageOk [⟨501, 800, true, true, true⟩] = false ∧
+    storageOk [⟨500, 749, true, true, true⟩] = false := by decide
+
+/-- A wooden, open-topped 400-barrel tank is unlawful whatever its wall holds. -/
+example : storageOk [⟨400, 600, false, false, true⟩] = false := by decide
 
 /-- The cleared radius is 100 feet unless the premises end sooner. -/
 theorem clear_radius_le (d : Nat) : clearRadius d ≤ 100 ∧ clearRadius d ≤ d :=
@@ -740,6 +831,12 @@ def appealDeadline : OpenQuestion where
     denial to the city council?"
   assumed := "None is stated, so none is modelled (`appeal_has_no_filing_deadline`)."
 
+def suretyGrounds : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 31-27(a): does any one of the three listed conditions authorize \
+    releasing the surety, or must more than one be met?"
+  assumed := "Any one suffices (`suretyRelease`)."
+
 def webster10 : OpenQuestion where
   sections := [(.LG, "54.001")]
   question := "Houston Code § 31-11: is drilling unit S12-E10-10, omitted from the list (which \
@@ -749,6 +846,7 @@ def webster10 : OpenQuestion where
 theorem addicksBarker_settled : Settled addicksBarker := sorry
 theorem appealDeadline_settled : Settled appealDeadline := sorry
 theorem webster10_settled : Settled webster10 := sorry
+theorem suretyGrounds_settled : Settled suretyGrounds := sorry
 
 end CaseLaw
 

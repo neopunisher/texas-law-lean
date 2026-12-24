@@ -19,18 +19,13 @@ What the text leaves open, each stated as a theorem:
 * **Criteria (5) and (6) do not exist.** § 46-288(b) gives a hearing for a
   denial "on the basis of any of criteria (2) through (6), above"; § 46-288(a)
   lists four (`criteria_two_to_six`).
-* **Fees with a missing fraction.** § 46-289(b): after March 1 "an amount equal
-  to of the foregoing fees shall be payable"; § 46-336(a): if a permit "is
-  issued of after December, then an amount equal to the foregoing fees". The
-  school-vehicle fraction is missing; the jitney text ("issued of after
-  December") has evidently lost a fraction too, and read as printed charges the
-  full fee for a part year (`jitney_part_year_full_fee`).
 * **The jitney age limit has no edge.** § 46-353(a) bars a jitney "more than 15
   years old", but (b) lets an older jitney keep running if inspected before
   the permit expires and (c) lets one be put into service "beyond the age
   limitations" if inspected. Every compliant jitney may run at any age
-  (`jitney_age_limit_swallowed`); the low-speed shuttle limit of § 46-424 has
-  no such exception (`shuttle_age_limit_binds`).
+  (`jitney_age_limit_swallowed`); the low-speed shuttle limit of § 46-424 yields
+  only for a wheelchair accessible shuttle inspected under § 46-11.6
+  (`shuttle_age_limit_binds`).
 * **Fifteen days or fifteen business days.** A jitney applicant's first appeal
   is due "within 15 business days" (§ 46-335(b)), the appeal after an amended
   application "within 15 days" (§ 46-335(c)); for shuttles (§ 46-396(d)) both
@@ -42,6 +37,10 @@ What the text leaves open, each stated as a theorem:
   literally, an entity cannot qualify (`entity_jitney_applicant_fails`).
 * **Paid "on or before" June 1, inspected "before" June 1.** As for pedicabs,
   §§ 46-394(a) and 46-397(b) split on the day itself (`june_first_split`).
+
+A part year costs half: "an amount equal to ½ of the foregoing fees", after
+March 1 for school vehicles (§ 46-289(b)) and after December for jitneys
+(§ 46-336(a)). The ½ is on the printed pages; text extraction drops it.
 
 Not modelled: zone maps and filed rates (inputs); the director's approval of
 colors; the Texas Administrative Code certificate (a Bool). § 46-371 also
@@ -65,7 +64,7 @@ def cites : List (Code × String) :=
 
 /-- The Houston sections this file reads. -/
 def houstonCites : List String :=
-  ["46-276", "46-278", "46-286", "46-287", "46-288", "46-289", "46-290", "46-291", "46-292",
+  ["46-1", "46-11.6", "46-276", "46-278", "46-286", "46-287", "46-288", "46-289", "46-290", "46-291", "46-292",
    "46-293", "46-294", "46-301", "46-302", "46-303", "46-304",
    "46-321", "46-323", "46-331", "46-332", "46-333", "46-335", "46-336", "46-337", "46-338",
    "46-339", "46-340", "46-341", "46-342", "46-351", "46-352", "46-353", "46-354",
@@ -111,10 +110,19 @@ def overAge (modelYear : Nat) (d : Day) : Bool := decide ((fifteenOn modelYear).
 
 /-- § 46-276 "School vehicle means any motorized vehicle ... with a
 manufacturer's rated seating capacity of not more than 15 passengers, including
-the driver, that is used for hire to transport students", excluding the
-school's own vehicles and state- or federally-licensed buses. -/
-def isSchoolVehicle (seats : Nat) (forHire schoolOwned licensedBus : Bool) : Bool :=
-  seats ≤ 15 && forHire && !schoolOwned && !licensedBus
+the driver, that is used for hire to transport students to or from any school
+... or that is used under the sponsorship of the school to transport students to
+or from any school-sponsored activity" of a school in the city (`forHire` and
+`sponsored` each mean such a use for a school "situated in the city"). The term excludes a vehicle "owned or
+leased by the person who operates the school and operated by that person's
+employees for the primary purpose of providing transportation to students of the
+school", and a bus under state or federal licensing. **A choice:** "for hire"
+belongs to the first use only, since the second opens its own "that is used". -/
+def isSchoolVehicle (seats : Nat)
+    (forHire sponsored ownedOrLeasedBySchool drivenByItsEmployees primarilyForItsStudents
+      licensedBus : Bool) : Bool :=
+  seats ≤ 15 && (forHire || sponsored) &&
+  !(ownedOrLeasedBySchool && drivenByItsEmployees && primarilyForItsStudents) && !licensedBus
 
 /-- § 46-276 "School" includes programs "for students under 21 years of age"
 with special needs, and job training centers "regardless of the age". -/
@@ -153,6 +161,11 @@ def appealTimely (businessDays : Nat) : Bool := businessDays ≤ 15
 
 /-- § 46-289(a): two installments "on or before November 1 and February 1". -/
 def schoolInstallments : List (Nat × Nat) := [(11, 1), (2, 1)]
+
+/-- § 46-289(b): a permit issued, or an additional vehicle placed into service,
+"after March 1" pays "an amount equal to ½ of the foregoing fees ... for the
+balance of the annual fee period". In twelfths of the annual fee. -/
+def schoolPartYearTwelfths (afterMarch1 : Bool) : Nat := if afterMarch1 then 6 else 12
 
 /-- § 46-290(b): inspected "during October of each year". Month 10. -/
 def schoolInspectionMonthOk (month : Nat) : Bool := month == 10
@@ -194,8 +207,10 @@ def standeeOffense (aboard seats : Nat) : Bool := seats < aboard
 
 /-- § 46-321 "Jitney means a motorized passenger vehicle having a manufacturer's
 rated seating capacity of not less than nine nor more than 15 persons including
-the driver, that is operated in a zone". -/
-def isJitney (seats : Nat) : Bool := 9 ≤ seats && seats ≤ 15
+the driver, that is operated in a zone carrying passengers from place to place in
+exchange for a fee". -/
+def isJitney (seats : Nat) (operatedInZone forFee : Bool) : Bool :=
+  9 ≤ seats && seats ≤ 15 && operatedInZone && forFee
 
 /-- §§ 46-323, 46-373: no airport zone without "an airport use permit". -/
 def airportZoneOk (airportZone airportPermit : Bool) : Bool := !airportZone || airportPermit
@@ -218,9 +233,10 @@ def jitneySecondAppealOk (calendarDays : Nat) : Bool := calendarDays ≤ 15
 /-- § 46-336(a): annual fee "on or before June 1 and September 1". -/
 def jitneyInstallments : List (Nat × Nat) := [(6, 1), (9, 1)]
 
-/-- § 46-336(a): a permit issued after December pays "an amount equal to the
-foregoing fees" for the balance of the period. In twelfths of the annual fee. -/
-def jitneyPartYearTwelfths (_monthsLeft : Nat) : Nat := 12
+/-- § 46-336(a): a permit issued "after December" pays "an amount equal to ½ of the
+foregoing fees ... for the balance of the annual fee period", however many months
+remain. In twelfths of the annual fee. -/
+def jitneyPartYearTwelfths (afterDecember : Bool) : Nat := if afterDecember then 6 else 12
 
 /-- § 46-338(b): "no less than $1,000,000.00 combined single limit per accident". -/
 def jitneyInsuranceOk (limit : Cents) : Bool := dollars 1_000_000 ≤ limit
@@ -266,14 +282,27 @@ def jitneySolicitOffense (solicited gestureFromInside : Bool) : Bool := solicite
 jitney up to the manufacturer's rated seating capacity." -/
 def jitneyMayAdd (aboard seats : Nat) : Bool := aboard < seats
 
+/-- § 46-354(c)–(d): no jitney shall "stop or stand to pick up or discharge any
+passenger in a taxicab zone", or "at any place that is not upon the streets and
+highways designated upon the zone". -/
+def jitneyStopOffense (taxicabZone offZone : Bool) : Bool := taxicabZone || offZone
+
+/-- § 46-354(e): no stopping or standing "upon the public streets or other public
+property, except as required to comply with lawful traffic control devices and to
+discharge and pick up passengers". -/
+def jitneyStandingOffense (stoppedOnPublicProperty forTrafficDevice forPassengers : Bool) : Bool :=
+  stoppedOnPublicProperty && !forTrafficDevice && !forPassengers
+
 /-! ## 4. Low-speed shuttles (Article VII) -/
 
 /-- § 46-371 "Low-speed shuttle means a motorized nonfossil fuel powered vehicle
 with a seating capacity of four to eight passengers, including the driver, that
 has an attainable speed of more than 20 miles per hour and not more than 25
-miles per hour", meeting FMVSS 500, and not modified after manufacture to meet it. -/
-def isLowSpeedShuttle (seats topMph : Nat) (nonFossil fmvss500 modified : Bool) : Bool :=
-  4 ≤ seats && seats ≤ 8 && 20 < topMph && topMph ≤ 25 && nonFossil && fmvss500 && !modified
+miles per hour", meeting FMVSS 500, "and is used to transport passengers for
+hire"; not a vehicle modified after manufacture to meet FMVSS 500. -/
+def isLowSpeedShuttle (seats topMph : Nat) (nonFossil fmvss500 modified forHire : Bool) : Bool :=
+  4 ≤ seats && seats ≤ 8 && 20 < topMph && topMph ≤ 25 && nonFossil && fmvss500 && !modified &&
+  forHire
 
 /-- § 46-391(b)(5): a natural-person applicant must be 18 and hold a Texas
 class A, B, or C license. -/
@@ -310,14 +339,42 @@ speed limit or 25 miles per hour". -/
 def shuttleRoadOffense (postedMph mph : Nat) (crossing : Bool) : Bool :=
   (35 < postedMph && !crossing) || min postedMph 25 < mph
 
-/-- § 46-424: a shuttle "more than 15 years old" may not run. No exception. -/
-def shuttleMayRun (modelYear : Nat) (d : Day) : Bool := !overAge modelYear d
+/-- § 46-421(a): nor may one be operated "in a zone that has not approved by the
+director", with or without a passenger. -/
+def shuttleUnapprovedZoneOffense (zoneApproved : Bool) : Bool := !zoneApproved
+
+/-- § 46-421(b): not "upon any portion of a public sidewalk except as necessary to
+access locations immediately adjacent to a roadway through the use of points of
+ingress and egress made available for use by motor vehicles". -/
+def shuttleSidewalkOffense (onSidewalk necessaryForAccess viaVehicleAccessPoint : Bool) : Bool :=
+  onSidewalk && !(necessaryForAccess && viaVehicleAccessPoint)
+
+/-- § 46-424: a shuttle "more than 15 years old" may not run. § 46-11.6: a
+wheelchair accessible vehicle for hire (§ 46-1 counts a low-speed shuttle) may
+run "beyond any applicable vehicle for hire age and mileage limitations" if,
+under a valid permit, it is inspected "prior to the expiration of the permit" and
+found compliant (`inspectedCompliant`). -/
+def shuttleMayRun (modelYear : Nat) (d : Day) (wheelchairAccessible inspectedCompliant : Bool) : Bool :=
+  !overAge modelYear d || (wheelchairAccessible && inspectedCompliant)
 
 /-- § 46-425: additional passengers need the first passenger's permission. -/
 def shuttleExtraOffense (extra permission : Bool) : Bool := extra && !permission
 
-/-- § 46-426(b)–(e): soliciting, stopping in a taxicab zone, or off the zone. -/
-def shuttleStopOffense (solicited taxicabZone offZone : Bool) : Bool := solicited || taxicabZone || offZone
+/-- § 46-426(b)–(d): soliciting; stopping to pick up or discharge "in a taxicab
+zone or any other area designated for other categories of vehicles"
+(`reservedArea`), or off a street with an approved zone. -/
+def shuttleStopOffense (solicited reservedArea offZone : Bool) : Bool := solicited || reservedArea || offZone
+
+/-- § 46-426(c), second sentence: when loading or unloading, "pull the low-speed
+shuttle to the curb and ensure that the low-speed shuttle does not impede normal
+vehicular and pedestrian movement". -/
+def shuttleCurbOffense (loading atCurb impedes : Bool) : Bool := loading && (!atCurb || impedes)
+
+/-- § 46-426(e): no stopping or standing "upon the public streets or other public
+property, except as required to comply with lawful traffic control devices and to
+discharge and pick up passengers". -/
+def shuttleStandingOffense (stoppedOnPublicProperty forTrafficDevice forPassengers : Bool) : Bool :=
+  stoppedOnPublicProperty && !forTrafficDevice && !forPassengers
 
 /-! ## 5. Statements and proofs -/
 
@@ -325,25 +382,43 @@ def shuttleStopOffense (solicited taxicabZone offZone : Bool) : Bool := solicite
 theorem criteria_two_to_six :
     (criteriaReferenced.filter (section46_288Criteria < ·)) = [5, 6] := by decide
 
-/-- § 46-336(a), as printed: a jitney permitted with one month left pays the
-whole year's fee. -/
-theorem jitney_part_year_full_fee : jitneyPartYearTwelfths 1 = 12 := by decide
+/-- § 46-336(a): a jitney permitted after December pays half the annual fee, not
+the whole. -/
+theorem jitney_part_year_half_fee :
+    jitneyPartYearTwelfths true = 6 ∧ jitneyPartYearTwelfths false = 12 := by decide
+
+/-- § 46-289(b): half after March 1. -/
+example : schoolPartYearTwelfths true = 6 ∧ schoolPartYearTwelfths false = 12 := by decide
 
 /-- § 46-353: an inspected, compliant jitney may run at any age, so (a) binds
 only uninspected jitneys. -/
 theorem jitney_age_limit_swallowed (m : Nat) (d : Day) : jitneyMayRun m d true = true := by
   simp [jitneyMayRun]
 
-/-- § 46-424: a 2000 shuttle may run on 31 May 2015 and not on 1 June 2015,
-however it was inspected. -/
+/-- §§ 46-424, 46-11.6: a 2000 shuttle may run on 31 May 2015; on 1 June 2015,
+only if it is wheelchair accessible and inspected compliant. -/
 theorem shuttle_age_limit_binds :
-    shuttleMayRun 2000 (date 2015 5 31) = true ∧ shuttleMayRun 2000 (date 2015 6 1) = false ∧
+    shuttleMayRun 2000 (date 2015 5 31) false false = true ∧
+    shuttleMayRun 2000 (date 2015 6 1) false true = false ∧
+    shuttleMayRun 2000 (date 2015 6 1) true false = false ∧
+    shuttleMayRun 2000 (date 2015 6 1) true true = true ∧
     jitneyMayRun 2000 (date 2015 6 1) true = true := by decide
 
-/-- § 46-335: 15 calendar days for a jitney's second appeal is never longer
-than 15 business days, and shorter whenever a weekend falls in it. -/
-theorem jitney_second_appeal_shorter : jitneySecondAppealOk 16 = false ∧ appealTimely 15 = true := by
-  decide
+/-- § 46-335: an appeal from `mailed` to `filed` that is within 15 calendar days
+(subsection (c)) is within 15 business days (subsection (b)), whatever the
+holidays; not the reverse: Friday 6 to Sunday 22 November 2026 is 16 days and 10
+business days. -/
+theorem jitney_second_appeal_shorter :
+    (∀ (holiday : Holidays) (mailed filed : Day),
+      jitneySecondAppealOk (daysBetween mailed filed) = true →
+        appealTimely (businessDaysBetween holiday mailed filed) = true) ∧
+    jitneySecondAppealOk (daysBetween (date 2026 11 6) (date 2026 11 22)) = false ∧
+    appealTimely (businessDaysBetween noHolidays (date 2026 11 6) (date 2026 11 22)) = true := by
+  refine ⟨fun holiday mailed filed h => ?_, by decide, by decide⟩
+  have hle : businessDaysBetween holiday mailed filed ≤ daysBetween mailed filed := by
+    unfold businessDaysBetween
+    exact Nat.le_trans (List.length_filter_le _ _) (Nat.le_of_eq List.length_range)
+  exact decide_eq_true (Nat.le_trans hle (of_decide_eq_true h))
 
 /-- June 1 of any year: the fee is on time, the inspection late. -/
 theorem june_first_split (y : Nat) : shuttleFeeOnTime y (date y 6 1) = true ∧
@@ -352,14 +427,14 @@ theorem june_first_split (y : Nat) : shuttleFeeOnTime y (date y 6 1) = true ∧
   exact ⟨Nat.le_refl _, Nat.lt_irrefl _⟩
 
 /-- Jitneys (9–15 seats) and low-speed shuttles (4–8) never overlap. -/
-theorem jitney_shuttle_disjoint (s t : Nat) (b1 b2 b3 : Bool) :
-    ¬ (isJitney s = true ∧ isLowSpeedShuttle s t b1 b2 b3 = true) := by
+theorem jitney_shuttle_disjoint (s t : Nat) (z f b1 b2 b3 b4 : Bool) :
+    ¬ (isJitney s z f = true ∧ isLowSpeedShuttle s t b1 b2 b3 b4 = true) := by
   simp only [isJitney, isLowSpeedShuttle, Bool.and_eq_true, decide_eq_true_eq]; omega
 
 /-- Every jitney fits the school vehicle seat limit, so § 46-278 makes a jitney
 that carries students comply with both articles. -/
-theorem jitney_seats_within_school (s : Nat) (h : isJitney s = true) :
-    isSchoolVehicle s true false false = true := by
+theorem jitney_seats_within_school (s : Nat) (z f : Bool) (h : isJitney s z f = true) :
+    isSchoolVehicle s true false false false false false = true := by
   simp only [isJitney, isSchoolVehicle, Bool.and_eq_true, decide_eq_true_eq] at *; simp; omega
 
 /-- § 46-421: on a 30 mph street a shuttle may go 25, not 26; on a 20 mph
@@ -376,9 +451,46 @@ theorem shuttle_top_speed_lawful (p : Nat) (h1 : 25 ≤ p) (h2 : p ≤ 35) :
   have : min p 25 = 25 := Nat.min_eq_right h1
   simp [this]; omega
 
-/-- § 46-371: a 6-seat electric cart topping out at 25 mph is a shuttle; at 20 it is not. -/
-example : isLowSpeedShuttle 6 25 true true false = true ∧ isLowSpeedShuttle 6 20 true true false = false := by
+/-- § 46-371: a 6-seat electric cart for hire topping out at 25 mph is a shuttle;
+at 20 it is not, nor is one never used for hire. -/
+example : isLowSpeedShuttle 6 25 true true false true = true ∧
+    isLowSpeedShuttle 6 20 true true false true = false ∧
+    isLowSpeedShuttle 6 25 true true false false = false := by decide
+
+/-- § 46-321: a 12-seat van in a zone for a fee is a jitney; without a fee, or
+outside any zone, it is not. -/
+example : isJitney 12 true true = true ∧ isJitney 12 true false = false ∧
+    isJitney 12 false true = false := by decide
+
+/-- § 46-276: a van used under the school's sponsorship need not be for hire; a
+school-owned van run for hire by a contractor is not excluded; the school's own
+van driven by its employees to carry its students is. -/
+example : isSchoolVehicle 12 false true false false false false = true ∧
+    isSchoolVehicle 12 true false true false true false = true ∧
+    isSchoolVehicle 12 true true true true true false = false ∧
+    isSchoolVehicle 12 false false false false false false = false := by decide
+
+/-- § 46-421(a): an unapproved zone is an offense even with no one aboard, when
+§ 46-400(d) is not engaged. -/
+example : shuttleUnapprovedZoneOffense false = true ∧ shuttleZoneOffense true false = false := by
   decide
+
+/-- § 46-426(c), (e): waiting at the curb for no light and no passenger is an
+offense; so is loading away from the curb or in the way of traffic. -/
+example : shuttleStandingOffense true false false = true ∧ shuttleStandingOffense true false true = false ∧
+    shuttleCurbOffense true false false = true ∧ shuttleCurbOffense true true true = true ∧
+    shuttleCurbOffense true true false = false := by decide
+
+/-- § 46-421(b): crossing the sidewalk at a driveway to reach an address is
+allowed; driving along it is not. -/
+example : shuttleSidewalkOffense true true true = false ∧ shuttleSidewalkOffense true false true = true ∧
+    shuttleSidewalkOffense true true false = true := by decide
+
+/-- § 46-354(c)–(e): a jitney may not load in a taxicab zone or off its zone's
+streets, or wait with no light and no passenger. -/
+example : jitneyStopOffense true false = true ∧ jitneyStopOffense false true = true ∧
+    jitneyStopOffense false false = false ∧ jitneyStandingOffense true false false = true ∧
+    jitneyStandingOffense true true false = false := by decide
 
 /-- § 46-304: eight aboard a seven-seat van is an offense. -/
 example : standeeOffense 8 7 = true ∧ standeeOffense 7 7 = false := by decide
@@ -422,11 +534,11 @@ theorem entity_jitney_applicant_fails (clean pob : Bool) :
 
 namespace CaseLaw
 
-def schoolFeeFraction : OpenQuestion where
+def sponsoredForHire : OpenQuestion where
   sections := [(.TN, "643.101")]
-  question := "Houston Code § 46-289(b): what part of the annual school vehicle fee is due \
-    for a permit issued after March 1, the text reading 'an amount equal to of the foregoing fees'?"
-  assumed := "Not modelled; the fraction is missing from the printed text."
+  question := "Houston Code § 46-276: is a vehicle used under a school's sponsorship for a \
+    school-sponsored activity a school vehicle if it is not used for hire?"
+  assumed := "Yes: 'for hire' belongs to the first use only (`isSchoolVehicle`)."
 
 def jitneyAge : OpenQuestion where
   sections := [(.TN, "643.101")]
@@ -434,7 +546,7 @@ def jitneyAge : OpenQuestion where
     placed into service after one passing inspection?"
   assumed := "Yes, as written (`jitney_age_limit_swallowed`)."
 
-theorem schoolFeeFraction_settled : Settled schoolFeeFraction := sorry
+theorem sponsoredForHire_settled : Settled sponsoredForHire := sorry
 theorem jitneyAge_settled : Settled jitneyAge := sorry
 
 end CaseLaw

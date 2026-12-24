@@ -50,7 +50,9 @@ the funeral-procession ban and the holiday permission never meet on a weekend
 (`procession_ban_weekdays_only`).
 
 Choices, each marked "**A choice:**" where made: "between the hours of A and B"
-includes both ends; a day count "for a period of N days" is reached on day N.
+includes both ends; a day count "for a period of N days" is reached on day N; a
+meter overpark not past five times is not swept into § 45-203(a)(3); §
+45-202(a)(7)'s "of the city and of the laws of the state" is read as either.
 
 Not modelled: the traffic engineer's designations (§§ 45-113, 45-118, 45-119,
 45-125, 45-136; administrative); the speed feedback sign program (§§ 45-161 to
@@ -157,11 +159,12 @@ def taxiZoneOffense (zoneLawful establishedIt usedItAsCabDriver : Bool) : Bool :
 /-- § 45-131: (a) a bus may not "stand or park" anywhere but a bus stop or zone
 (no emergency exception); (b) may not stop to load or unload elsewhere "except in
 case of an emergency"; (c) when stopped at a stop to load or unload, "the right
-front wheel" must be "not further than 18 inches from the curb". -/
+front wheel" must be "not further than 18 inches from the curb, with the bus
+approximately parallel to the curb". -/
 def busStopOffense (atBusStop standingOrParked loading emergency : Bool)
-    (wheelInchesFromCurb : Nat) : Bool :=
+    (wheelInchesFromCurb : Nat) (approximatelyParallel : Bool) : Bool :=
   (!atBusStop && standingOrParked) || (!atBusStop && loading && !emergency) ||
-    (atBusStop && loading && 18 < wheelInchesFromCurb)
+    (atBusStop && loading && (18 < wheelInchesFromCurb || !approximatelyParallel))
 
 /-- § 45-132(e): out of service when a sign "taxi is out-of-service" is on the
 visor, visible from outside, in letters "at least one-and-a half inches high"
@@ -202,13 +205,67 @@ def meterTowable (minPurchaseMinutes overparkedMinutes : Nat) : Bool :=
 /-- § 45-203(b): "abandoned" if left on a public way "for 48 or more continuous hours". -/
 def abandoned (continuousHours : Nat) : Bool := 48 ≤ continuousHours
 
-/-- § 45-203(a): the police "shall remove" an abandoned vehicle, a meter overpark
-past five times the minimum, and every other vehicle illegally parked in
-violation of an ordinance or state law "not otherwise provided for". -/
+/-- § 45-203(a): the police "shall remove" (1) an abandoned vehicle, (2) a meter
+overpark past five times the minimum, and (3) every other vehicle illegally
+parked in violation of an ordinance or state law "not otherwise provided for".
+`otherwiseIllegal`: illegally parked for a reason other than time at a meter,
+which counts at a meter too. **A choice:** (2) provides for every meter
+overpark, so one not past five times is not swept into (3)
+(`CaseLaw.shortMeterOverpark`). -/
 def removalRequired (hoursLeft : Nat) (atMeter : Bool) (minPurchase overparked : Nat)
     (otherwiseIllegal : Bool) : Bool :=
-  abandoned hoursLeft || (atMeter && meterTowable minPurchase overparked) ||
-    (!atMeter && otherwiseIllegal)
+  abandoned hoursLeft || (atMeter && meterTowable minPurchase overparked) || otherwiseIllegal
+
+/-- The facts § 45-202(a) and (c) turn on. -/
+structure TowFacts where
+  /-- (a)(1) left unattended on a bridge, viaduct, causeway, tube or tunnel -/
+  unattendedOnBridgeOrTunnel : Bool := false
+  obstructsTraffic : Bool := false
+  /-- (a)(2) illegally parked so as to block a private driveway -/
+  illegallyBlocksDriveway : Bool := false
+  impracticableToMoveAlongStreet : Bool := false
+  /-- (a)(3), (a)(5): found upon a street -/
+  onStreet : Bool := false
+  reportedStolen : Bool := false
+  /-- complaint filed and warrant issued charging embezzlement -/
+  embezzlementWarrant : Bool := false
+  /-- (a)(4) -/
+  reasonableGroundsAbandoned : Bool := false
+  /-- (a)(5) normal operation impossible or impractical -/
+  disabled : Bool := false
+  /-- unable to provide for its removal or custody -/
+  personInChargeIncapacitated : Bool := false
+  personInChargeNotNearby : Bool := false
+  /-- (a)(6) -/
+  driverArrested : Bool := false
+  mustGoBeforeMagistrate : Bool := false
+  /-- (a)(7) illegally parked for a reason not provided for in the section -/
+  violatesOrdinance : Bool := false
+  violatesStateLaw : Bool := false
+  /-- (a)(8), in minutes -/
+  meterMinPurchase : Nat := 0
+  meterOverparked : Nat := 0
+  /-- (c) "on any portion of a street or highway" -/
+  onStreetOrHighway : Bool := false
+  officerFindsHazard : Bool := false
+  interferesWithGovernment : Bool := false
+  imperiledByEmergency : Bool := false
+
+/-- § 45-202(a)(1)–(8), (c): when a police officer "is hereby authorized" to
+remove a vehicle. ((b) is `prisonersLotEarliestTow`, (d) `immediateRemoval`.)
+**A choice:** (a)(7)'s "any ordinance of the city and of the laws of the state"
+is read as a violation of either (`CaseLaw.towOrdinanceAndStateLaw`). -/
+def removalAuthorized (f : TowFacts) : Bool :=
+  (f.unattendedOnBridgeOrTunnel && f.obstructsTraffic) ||
+  (f.illegallyBlocksDriveway && f.impracticableToMoveAlongStreet) ||
+  (f.onStreet && (f.reportedStolen || f.embezzlementWarrant)) ||
+  f.reasonableGroundsAbandoned ||
+  (f.onStreet && f.disabled && (f.personInChargeIncapacitated || f.personInChargeNotNearby)) ||
+  (f.driverArrested && f.mustGoBeforeMagistrate) ||
+  (f.violatesOrdinance || f.violatesStateLaw) ||
+  meterTowable f.meterMinPurchase f.meterOverparked ||
+  (f.onStreetOrHighway &&
+    (f.officerFindsHazard || f.interferesWithGovernment || f.imperiledByEmergency))
 
 /-- § 45-202(b): a vehicle left on the prisoners' parking lot "for a period of
 five days" draws a written notice; if not removed "within five days from the
@@ -216,26 +273,44 @@ date of notice" it may be towed. The earliest tow day, counting from the day it
 was left. **A choice:** a period of N days is reached on day N. -/
 def prisonersLotEarliestTow (left : Day) : Day := left.plus (5 + 5 + 1)
 
-/-- § 45-202(d): on a freeway (excluding frontage and service roads) or a
-restricted access lane during restricted hours, removal may be immediate. -/
-def immediateRemoval (onFreewayMainLanes inRestrictedLaneDuringHours : Bool) : Bool :=
-  onFreewayMainLanes || inRestrictedLaneDuringHours
+/-- Where on or off a highway the vehicle is. -/
+inductive HighwayPart where
+  | roadwayLane | ramp | shoulder | unimprovedArea | frontageOrServiceRoad | notAFreeway
+  deriving DecidableEq, Repr
+
+/-- § 45-202(d): "freeway" is "the entire public right-of-way of a
+limited-access or controlled-access highway, including ... lanes, ramps,
+shoulders and unimproved areas, but excluding frontage or service roads". -/
+def onFreeway : HighwayPart → Bool
+  | .roadwayLane | .ramp | .shoulder | .unimprovedArea => true
+  | .frontageOrServiceRoad | .notAFreeway => false
+
+/-- § 45-202(d): on a freeway, or a restricted access lane during restricted
+hours, removal may be immediate. -/
+def immediateRemoval (part : HighwayPart) (inRestrictedLaneDuringHours : Bool) : Bool :=
+  onFreeway part || inRestrictedLaneDuringHours
 
 /-! ### §§ 45-204 to 45-207: notice, fees, release -/
 
-/-- § 45-204(b): if the owner cannot be told and the vehicle is "not returned to
-the owner within a period of three days", the officer reports to the state. -/
-def stateReportDue (removed : Day) (returned : Option Day) (today : Day) : Bool :=
+/-- § 45-204(b): if the officer does not know and cannot ascertain the owner's
+name, "or for any other reason is unable to give the notice"
+(`unableToNotify`), and the vehicle is "not returned to the owner within a
+period of three days", the officer reports to the state. -/
+def stateReportDue (unableToNotify : Bool) (removed : Day) (returned : Option Day)
+    (today : Day) : Bool :=
+  unableToNotify &&
   match returned with
   | some r => removed.plus 3 < r && removed.plus 3 < today
   | none => removed.plus 3 < today
 
 /-- § 45-205 and § 45-206(c): release only on proof of ownership, security for
-the tow and storage charges, an appearance bond for the parking violation, and
-bonds for any other outstanding citations the attendant has told the owner of. -/
-def releasable (provesOwnership securityPosted bondPosted : Bool)
+the tow and storage charges, an appearance bond "for the parking violation, if
+any, for which the motor vehicle was towed", and bonds for any other
+outstanding citations the attendant has told the owner of. -/
+def releasable (provesOwnership securityPosted towedForParkingViolation bondPosted : Bool)
     (outstandingNotified bondsForOutstanding : Nat) : Bool :=
-  provesOwnership && securityPosted && bondPosted && outstandingNotified ≤ bondsForOutstanding
+  provesOwnership && securityPosted && (!towedForParkingViolation || bondPosted) &&
+    outstandingNotified ≤ bondsForOutstanding
 
 /-- § 45-206(d): on acquittal or dismissal "the security ... shall be refunded"
 and "the city shall assume the obligation to pay the towing fee". What the
@@ -256,14 +331,25 @@ sold"; (c) "30 days' notice of the time and the place of the sale". The
 earliest sale day after storage. -/
 def earliestAuction (stored : Day) : Day := stored.plus (60 + 30)
 
-/-- § 45-212(b): proceeds first to the city's lien; the excess to the true owner
-on demand; "If no demand is made ... within two years from the date of the
-sale", it becomes the city's. (Purchaser pays title fees: § 45-210.) -/
-def ownerShare (proceeds lien : Cents) (daysSinceSale : Nat) (demanded : Bool) : Cents :=
-  if demanded && daysSinceSale ≤ 730 then proceeds - lien else 0
+/-- § 45-212(b): a demand "within two years from the date of the sale": calendar
+years (§ 1-2), the second anniversary included. `demand`: the day the true owner
+demanded the excess, if he has. -/
+def demandTimely (sale : Day) (demand : Option Day) : Bool :=
+  demand.any fun d => decide (d ≤ plusYears sale 2)
 
-def cityShare (proceeds lien : Cents) (daysSinceSale : Nat) (demanded : Bool) : Cents :=
-  proceeds - ownerShare proceeds lien daysSinceSale demanded
+/-- § 45-212(b): proceeds first to the city's lien; the excess to the true owner
+on demand. (Purchaser pays title fees: § 45-210.) -/
+def ownerShare (proceeds lien : Cents) (sale : Day) (demand : Option Day) : Cents :=
+  if demandTimely sale demand then proceeds - lien else 0
+
+/-- The excess waiting in the controller's "separate fund": no demand yet, and
+the two years have not run. -/
+def heldShare (proceeds lien : Cents) (sale : Day) (demand : Option Day) (today : Day) : Cents :=
+  if !demandTimely sale demand && decide (today ≤ plusYears sale 2) then proceeds - lien else 0
+
+/-- The city's: its lien, and the excess only once two years pass with no demand. -/
+def cityShare (proceeds lien : Cents) (sale : Day) (demand : Option Day) (today : Day) : Cents :=
+  proceeds - ownerShare proceeds lien sale demand - heldShare proceeds lien sale demand today
 
 /-- § 45-210: the highest bidder pays the bid, and "All fees, transfer taxes and
 other charges for securing a certificate of title shall be paid by the
@@ -284,10 +370,14 @@ def processionBanned (holiday : Holidays) (d : Day) (minute : Nat) : Bool :=
 do not exceed ten and ... not less than two ... when such vehicles exceed ten". -/
 def escortsRequired (vehicles : Nat) : Nat := if vehicles ≤ 10 then 1 else 2
 
-/-- § 45-255: drivers obey the speed limit, but follow the escort's direction to go
-"at a speed less than the minimum speed limit" or to stop. -/
-def processionSpeedOk (limit speed : Nat) (escortDirectedSlower : Bool) (minimum : Nat) : Bool :=
-  speed ≤ limit && (escortDirectedSlower || minimum ≤ speed)
+/-- § 45-255: drivers obey the speed limit; where the escort directs "a speed
+less than the minimum speed limit" or a complete stop, "such direction shall be
+obeyed". `directed`: the top speed the escort directed (`some 0`: stop). -/
+def processionSpeedOk (limit speed : Nat) (directed : Option Nat) (minimum : Nat) : Bool :=
+  let ordinary := minimum ≤ speed && speed ≤ limit
+  match directed with
+  | some v => if v = 0 || v < minimum then speed ≤ v && speed ≤ limit else ordinary
+  | none => ordinary
 
 /-- § 45-256: the leader must obey the signal; once the procession "has started
 through an intersection, the whole procession may continue", if the vehicles are
@@ -335,10 +425,11 @@ theorem bus_lane_above_chapter_cap : chapterMaxFine < generalFineCap := by decid
 
 /-- § 45-131: 18 inches from the curb is lawful; 19 is not; an emergency excuses
 loading off a stop but not parking there. -/
-example : busStopOffense true false true false 18 = false ∧
-    busStopOffense true false true false 19 = true ∧
-    busStopOffense false false true true 100 = false ∧
-    busStopOffense false true false true 100 = true := by decide
+example : busStopOffense true false true false 18 true = false ∧
+    busStopOffense true false true false 19 true = true ∧
+    busStopOffense true false true false 10 false = true ∧
+    busStopOffense false false true true 100 true = false ∧
+    busStopOffense false true false true 100 true = true := by decide
 
 /-- A sign in letters of 1⅜ inches does not take a cab out of service; so the cab,
 parked off a taxi zone, is an in-service cab parked unlawfully. -/
@@ -362,18 +453,40 @@ example : abandoned 48 = true ∧ abandoned 47 = false := by decide
 /-- A meter overpark under the five-times mark is not a required removal, even
 though it is illegal parking: § 45-203(a)(2) provides for meters "otherwise". -/
 theorem short_meter_overpark_not_required :
-    removalRequired 2 true 60 120 true = false := by decide
+    removalRequired 2 true 60 120 false = false := by decide
+
+/-- A car at a meter, within its time, parked illegally for another reason,
+must be removed. -/
+example : removalRequired 2 true 60 0 true = true := by decide
+
+/-- Blocking a driveway with nowhere to move the car allows removal; so does a
+stolen car on a street; a lawfully parked car gives no ground. -/
+example : removalAuthorized
+      { illegallyBlocksDriveway := true, impracticableToMoveAlongStreet := true } = true ∧
+    removalAuthorized { onStreet := true, reportedStolen := true } = true ∧
+    removalAuthorized {} = false := by decide
+
+/-- A car on a freeway shoulder may be removed at once; on a service road, not
+under (d)(1). -/
+example : immediateRemoval .shoulder false = true ∧
+    immediateRemoval .frontageOrServiceRoad false = false := by decide
 
 /-- Left on the prisoners' lot on day 0: towable from day 11 at the earliest. -/
 example : prisonersLotEarliestTow ⟨0⟩ = ⟨11⟩ := by decide
 
 /-- Removed day 0 with no owner found: the state report is due after day 3. -/
-example : stateReportDue ⟨0⟩ none ⟨3⟩ = false ∧ stateReportDue ⟨0⟩ none ⟨4⟩ = true ∧
-    stateReportDue ⟨0⟩ (some ⟨2⟩) ⟨10⟩ = false := by decide
+example : stateReportDue true ⟨0⟩ none ⟨3⟩ = false ∧ stateReportDue true ⟨0⟩ none ⟨4⟩ = true ∧
+    stateReportDue true ⟨0⟩ (some ⟨2⟩) ⟨10⟩ = false ∧
+    stateReportDue false ⟨0⟩ none ⟨4⟩ = false := by decide
 
 /-- One outstanding citation the attendant told the owner of, and no bond for it:
 no release. -/
-example : releasable true true true 1 0 = false ∧ releasable true true true 1 1 = true := by decide
+example : releasable true true true true 1 0 = false ∧
+    releasable true true true true 1 1 = true := by decide
+
+/-- Towed for no parking violation: there is no bond to post for one. -/
+example : releasable true true false false 0 0 = true ∧
+    releasable true true true false 0 0 = false := by decide
 
 /-- Acquitted: the owner pays nothing toward the tow. -/
 example : ownerFinallyPays (dollars 250) false = 0 ∧
@@ -382,17 +495,22 @@ example : ownerFinallyPays (dollars 250) false = 0 ∧
 /-- The earliest auction is day 90 after storage. -/
 theorem earliest_auction_day (d : Day) : earliestAuction d = d.plus 90 := rfl
 
-/-- Proceeds of $1,000 on a $300 lien: $700 to the owner who asks within two
-years; after that, all to the city. -/
-example : ownerShare (dollars 1000) (dollars 300) 365 true = dollars 700 ∧
-    cityShare (dollars 1000) (dollars 300) 365 true = dollars 300 ∧
-    ownerShare (dollars 1000) (dollars 300) 731 true = 0 ∧
-    cityShare (dollars 1000) (dollars 300) 731 true = dollars 1000 := by decide
+/- Proceeds of $1,000 on a $300 lien, sold 1 January 2027. A demand on the
+second anniversary (731 days) is in time; a day later is not. Until the two
+years run with no demand, $700 is held and is not the city's. -/
+#guard ownerShare (dollars 1000) (dollars 300) (date 2027 1 1) (some (date 2029 1 1)) == dollars 700
+#guard ownerShare (dollars 1000) (dollars 300) (date 2027 1 1) (some (date 2029 1 2)) == 0
+#guard cityShare (dollars 1000) (dollars 300) (date 2027 1 1) none (date 2027 1 11) == dollars 300
+#guard heldShare (dollars 1000) (dollars 300) (date 2027 1 1) none (date 2027 1 11) == dollars 700
+#guard cityShare (dollars 1000) (dollars 300) (date 2027 1 1) none (date 2029 1 2) == dollars 1000
 
-/-- Owner and city shares always add up to the proceeds. -/
-theorem shares_add_up (p l : Cents) (d : Nat) (b : Bool) (h : l ≤ p) :
-    ownerShare p l d b + cityShare p l d b = p := by
-  unfold cityShare ownerShare; split <;> ((try unfold Cents at *); omega)
+/-- Owner's, held and city's shares always add up to the proceeds. -/
+theorem shares_add_up (p l : Cents) (sale today : Day) (demand : Option Day) :
+    ownerShare p l sale demand + heldShare p l sale demand today
+      + cityShare p l sale demand today = p := by
+  unfold cityShare heldShare ownerShare
+  cases demandTimely sale demand <;> cases decide (today ≤ plusYears sale 2) <;>
+    simp <;> cents_omega
 
 /-- The fee cap's reference: there is no § 8-193 in the parsed code. -/
 def sectionExists (label : String) : Bool :=
@@ -437,8 +555,10 @@ example : processionMayRunSignal false true true = true ∧
 /-- Cutting into an undesignated procession is not this offense. -/
 example : cuttingInOffense true false = false ∧ cuttingInOffense true true = true := by decide
 
-/-- A procession told by its escort to slow below the minimum is lawful at 10. -/
-example : processionSpeedOk 30 10 true 20 = true ∧ processionSpeedOk 30 10 false 20 = false := by
+/-- A procession told by its escort to slow below the minimum is lawful at 10;
+one told to stop may not keep going. -/
+example : processionSpeedOk 30 10 (some 10) 20 = true ∧ processionSpeedOk 30 10 none 20 = false ∧
+    processionSpeedOk 30 30 (some 0) 20 = false ∧ processionSpeedOk 30 0 (some 0) 20 = true := by
   decide
 
 /-- An unplacarded car in a tow-away disabled space may be towed. -/
@@ -468,8 +588,24 @@ def missingFeeCap : OpenQuestion where
     city compound's storage, preservation and notice fees the one in § 8-183?"
   assumed := "No cap is modelled; § 8-183 is the evident target (`fee_section_is_8_183`)."
 
+def shortMeterOverpark : OpenQuestion where
+  sections := [(.TN, "681.011")]
+  question := "Houston Code § 45-203(a): is a vehicle overparked at a meter by no more than \
+    five times the minimum purchase 'otherwise provided for' by (a)(2), or one of the 'other \
+    motor vehicles which are illegally parked' that (a)(3) says the police shall remove?"
+  assumed := "Provided for by (a)(2); no required removal (`short_meter_overpark_not_required`)."
+
+def towOrdinanceAndStateLaw : OpenQuestion where
+  sections := [(.TN, "681.011")]
+  question := "Houston Code § 45-202(a)(7) allows removal of a vehicle 'illegally parked in \
+    violation of any ordinance of the city and of the laws of the state'. Must it break both, \
+    or is either enough, as in § 45-203(a)(3)'s 'or'?"
+  assumed := "Either is enough (`removalAuthorized`)."
+
 theorem medianCompliance_settled : Settled medianCompliance := sorry
 theorem missingFeeCap_settled : Settled missingFeeCap := sorry
+theorem shortMeterOverpark_settled : Settled shortMeterOverpark := sorry
+theorem towOrdinanceAndStateLaw_settled : Settled towOrdinanceAndStateLaw := sorry
 
 end CaseLaw
 

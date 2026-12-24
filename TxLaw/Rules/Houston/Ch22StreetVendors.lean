@@ -35,7 +35,7 @@ What the text leaves open, each stated as a theorem:
   location at three sales a year and a vendor at ten, and a vendor at two
   permits in any rolling thirty days. Ten sales need at least four locations
   (`ten_sales_need_four_locations`); and the rolling cap alone would allow up to
-  twenty-four, so the yearly ten is the one that binds (`rolling_cap_allows_more`).
+  twenty-six, so the yearly ten is the one that binds (`rolling_cap_allows_more`).
 * **How old the consent is at the sale.** § 22-15(1) requires the owner's
   consent to be signed "not more than two weeks prior to the application date",
   and the application must come "not less than ten days prior" to the sale; so
@@ -47,8 +47,8 @@ What the text leaves open, each stated as a theorem:
 Choices, each marked "**A choice:**" where made: days are counted under § 1-2
 (the day of the act not counted, the day of the event counted); "8:00 a.m.
 until 8:00 p.m." includes both ends; "7 consecutive days from the date of
-issuance" counts the day of issuance as the first; "two years" of bond is 730
-days.
+issuance" counts the day of issuance as the first. "Two years" of bond is two
+calendar years (§ 1-2 "Year, month").
 
 Not modelled: whether a business is "interstate commerce" (§ 22-1), a "fair"
 conducted "primarily for amusement and entertainment" (§ 22-3), or a display
@@ -95,6 +95,13 @@ structure Business where
   awayFromFixedPlace : Bool
   needsCertificateOfOccupancy : Bool
   interstateCommerce : Bool
+  /-- sells, offers or displays goods "upon or from a truck, a cart, or other
+  vehicle on non-residential property located in the city" -/
+  sellsFromVehicleOnNonResidential : Bool
+  /-- "hires, rents, leases or occupies any room or space" in any property that
+  "does not require a certificate of occupancy", through or from which goods may
+  be sold or exhibited -/
+  occupiesSpaceWithoutCertificate : Bool
   deriving DecidableEq, Repr
 
 /-- § 22-1 "Temporary refers to any business ... for which definite arrangements
@@ -109,9 +116,22 @@ def Business.transient (b : Business) : Bool :=
 
 /-- § 22-1 "Street vendor": a person "who is not required to have a certificate
 of occupancy and who engages in the temporary or transient business" of selling
-goods, except "anyone engaged in interstate commerce". -/
+goods, "and who, for the purpose of carrying on such business", sells "upon or
+from a truck, a cart, or other vehicle on non-residential property", "or who
+hires, rents, leases or occupies any room or space ... that does not require a
+certificate of occupancy"; except "anyone engaged in interstate commerce". -/
 def Business.streetVendor (b : Business) : Bool :=
-  !b.needsCertificateOfOccupancy && (b.temporary || b.transient) && !b.interstateCommerce
+  !b.needsCertificateOfOccupancy && (b.temporary || b.transient) &&
+  (b.sellsFromVehicleOnNonResidential || b.occupiesSpaceWithoutCertificate) &&
+  !b.interstateCommerce
+
+/-- A transient seller with no vehicle on non-residential property and no room or
+space is not a street vendor; with either one, a street vendor. -/
+example :
+    let b : Business := ⟨0, true, false, false, false, true, true, true, false, false, false, false⟩
+    b.transient = true ∧ b.streetVendor = false ∧
+    Business.streetVendor { b with sellsFromVehicleOnNonResidential := true } = true ∧
+    Business.streetVendor { b with occupiesSpaceWithoutCertificate := true } = true := by decide
 
 /-! ## 2. The text -/
 
@@ -190,9 +210,10 @@ def freshConsent (signed application : Nat) : Bool := signed ≤ application && 
 def bondOk (amount : Cents) : Bool := 10_000_00 ≤ amount
 
 /-- § 22-16: "The bond shall remain in full force and effect for the entire
-duration of the permit and for two years thereafter." Days from issue that the
-bond must last, counting two years as 730 days. **A choice:** 365-day years. -/
-def bondDays (permitDays : Nat) : Nat := permitDays + 2 * 365
+duration of the permit and for two years thereafter." The last day the bond must
+cover, from the permit's last day. A year is "a calendar year" (§ 1-2 "Year,
+month"), so two years that take in a 29 February are 731 days. -/
+def bondThrough (permitLastDay : Day) : Day := plusYears permitLastDay 2
 
 /-! ### § 22-19: term and number of permits -/
 
@@ -218,12 +239,18 @@ one person", though the holder "may have the assistance of one or more persons".
 -/
 def authorizedSeller (isHolder assistingHolder : Bool) : Bool := isHolder || assistingHolder
 
-/-- § 22-24: on a failure to comply, "the director may revoke the street vendor
-permit and may refuse to issue permits to that street vendor in the future";
-§ 22-16: failing to clean up "at the end of each permit period" leads to a claim
-on the bond and may lead to refusal of future permits. What the director may do. -/
+/-- § 22-24: on a failure "to comply with the provisions of this article", "the
+director may revoke the street vendor permit and may refuse to issue permits to
+that street vendor in the future". Cleaning up "at the end of each permit period"
+is one of those provisions (§ 22-16: "Each permit holder is required to clean
+up"); § 22-16 adds a claim on the bond and names refusal of future permits,
+which does not take away the § 22-24 power to revoke. What the director may do. -/
 def directorMay (failedToComply failedCleanup : Bool) : Bool × Bool :=
-  (failedToComply, failedToComply || failedCleanup)  -- (revoke, refuse future permits)
+  let failed := failedToComply || failedCleanup
+  (failed, failed)  -- (revoke, refuse future permits)
+
+#guard directorMay false true == (true, true)
+#guard directorMay false false == (false, false)
 
 /-! ### § 22-91: fines -/
 
@@ -269,7 +296,8 @@ theorem traveler_defense_reads_broadly :
 /-- A business with a one-month lease is not "temporary"; a street vendor then
 needs the transient test. -/
 example : Business.temporary
-    ⟨1, false, false, false, false, false, false, false, false, false⟩ = false := by decide
+    ⟨1, false, false, false, false, false, false, false, false, false, false, false⟩ = false := by
+  decide
 
 /-- Interstate commerce is never a street vendor, whatever else is true. -/
 theorem interstate_never_vendor (b : Business) (h : b.interstateCommerce = true) :
@@ -309,17 +337,24 @@ theorem ten_sales_need_four_locations (perLocation : List Nat)
       simp only [List.sum_cons, List.length_cons]; have := ih h.2; omega
   have := key perLocation hcap; omega
 
-/-- Two permits every thirty days, twelve times in a year, is twenty-four
-permits that meet the rolling cap; the ten-a-year cap is the one that binds. -/
+/-- Two permits every thirty days, starting thirteen times in a 365-day year
+(days 0 and 1 through days 360 and 361), is twenty-six permits that meet the
+rolling cap; the ten-a-year cap is the one that binds. -/
 theorem rolling_cap_allows_more :
-    let issues := (List.range 12).flatMap fun k => [30 * k, 30 * k + 1]
-    rollingOk issues = true ∧ issues.length = 24 ∧ yearlyCapsOk 3 24 = false := by decide
+    let issues := (List.range 13).flatMap fun k => [30 * k, 30 * k + 1]
+    rollingOk issues = true ∧ issues.all (· < 365) = true ∧ issues.length = 26 ∧
+    yearlyCapsOk 3 26 = false := by decide
 
 /-- Three permits within thirty days break the rolling cap. -/
 example : rollingOk [0, 10, 29] = false ∧ rollingOk [0, 10, 30] = true := by decide
 
-/-- A $10,000 bond is enough; $9,999.99 is not. A seven-day permit's bond runs 737 days. -/
-example : bondOk 10_000_00 = true ∧ bondOk 9_999_99 = false ∧ bondDays 7 = 737 := by decide
+/-- A $10,000 bond is enough; $9,999.99 is not. -/
+example : bondOk 10_000_00 = true ∧ bondOk 9_999_99 = false := by decide
+
+/-- A permit whose last day is 7 March 2027: the bond runs through 7 March 2029,
+731 days later, because 29 February 2028 falls between. -/
+example : bondThrough (date 2027 3 7) = date 2029 3 7 ∧
+    (bondThrough (date 2027 3 7)).n = (date 2027 3 7).n + 731 := by decide
 
 /-- A sale at 9 p.m. on the sidewalk with everything displayed is two violations. -/
 example : violations ⟨true, true, true, true, true, true, hms 21 0 0, true, false, false, false⟩ =

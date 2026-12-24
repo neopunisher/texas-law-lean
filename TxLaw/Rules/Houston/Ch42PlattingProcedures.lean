@@ -24,8 +24,9 @@ Ord. No. 2013-343 and amended through Ord. No. 2023-801), in three passes:
    ten days (§ 42-53); doubled fees (§ 42-54); the existing conditions survey
    (§ 42-56); who approves what (§§ 42-70, 42-71, 42-78); deferral limits
    (§§ 42-72 to 42-75); reconsideration (§ 42-79); expiration and extension
-   (§ 42-80); variances and special exceptions (§§ 42-81, 42-82); notice
-   (§ 42-83); and the replat protest and three-fourths vote (§ 42-84).
+   (§ 42-80); variances and special exceptions, and when either needs notice
+   (§§ 42-81, 42-82); notice (§ 42-83); and the replat protest and three-fourths
+   vote (§ 42-84).
 3. **Statements and proofs.**
 
 What the text leaves open, each stated as a theorem:
@@ -70,10 +71,13 @@ What the text leaves open, each stated as a theorem:
 
 Choices, each marked "**A choice:**" where made: "within N days" counts from
 the next day (§ 1-2); areas in square feet; months are calendar months added
-to the date; holidays are inputs to "business day".
+to the date; holidays are inputs to "business day"; any replat is a
+subdivision, whatever the number, size or purpose of its parts, even one that
+combines lots or would fall in the five-acre exclusion.
 
-Not modelled: drawing and content requirements of applications (§§ 42-40,
-42-41, 42-43 to 42-48, 42-50 to 42-52 beyond scales and fees), forms (§ 42-8),
+Not modelled: drawing and content requirements of applications (§§ 42-40 to
+42-48 and 42-50 to 42-52 beyond the title report, solid waste plan, recordation
+items, scales and fees), forms (§ 42-8),
 judicial remedies (§ 42-6), and every judgment the commission makes (hardship,
 "reasonable use", "special circumstances"), which are inputs. Chapter 42
 penalties are those of § 1-6 inside the city only (§ 42-5). A reading aid, not
@@ -174,8 +178,13 @@ def specialLotSizeAreaOk (blockfaces lots plats : Nat) : Bool :=
   5 ≤ blockfaces && (if plats ≤ 1 then lots ≤ 500 else lots ≤ 400)
 
 /-- § 42-1 "Special minimum building line block [and] special minimum lot size block ... not
-less than one blockface and not more than two opposing blockfaces." -/
-def specialBlockOk (blockfaces : Nat) : Bool := 1 ≤ blockfaces && blockfaces ≤ 2
+less than one blockface and not more than two opposing blockfaces." `opposing`: two blockfaces
+face each other; it does not matter for one. -/
+def specialBlockOk (blockfaces : Nat) (opposing : Bool := false) : Bool :=
+  blockfaces == 1 || (blockfaces == 2 && opposing)
+
+#guard specialBlockOk 1 && specialBlockOk 2 true && !specialBlockOk 2 false &&
+  !specialBlockOk 0 && !specialBlockOk 3 true
 
 /-- A division of a tract. -/
 structure Division where
@@ -185,14 +194,33 @@ structure Division where
   allPublicAccess : Bool
   /-- "public improvement is required to be dedicated" -/
   improvementRequired : Bool
+  /-- the division is a replat -/
+  replat : Bool := false
+  /-- the purpose: "to lay out a subdivision of the tract, to lay out suburban, building or other
+  lots, or to lay out streets, alleys, squares, parks or other parts of the tract intended to be
+  dedicated to public use or for the use of purchasers or owners of lots" -/
+  toLayOut : Bool := true
   deriving DecidableEq, Repr
 
 /-- § 42-1 "Subdivision shall mean the division of a tract of land ... into two or more parts
-... A subdivision does not include a division of land into parts greater than five acres, where
-each part has access to a public street and no public improvement is required to be dedicated." -/
+to lay out a subdivision of the tract, to lay out suburban, building or other lots, or to lay out
+streets ... A subdivision does not include a division of land into parts greater than five acres,
+where each part has access to a public street and no public improvement is required to be
+dedicated. A subdivision includes a replat."
+
+**A choice:** a replat is a subdivision whatever the number, size or purpose of its parts, so
+one that combines lots, or leaves every part over five acres, still needs a subdivision plat
+(`CaseLaw.replatOverFiveAcres`). -/
 def isSubdivision (d : Division) : Bool :=
-  2 ≤ d.parts.length &&
-  !(d.parts.all (fun a => 5 * acre < a) && d.allPublicAccess && !d.improvementRequired)
+  d.replat ||
+  (2 ≤ d.parts.length && d.toLayOut &&
+   !(d.parts.all (fun a => 5 * acre < a) && d.allPublicAccess && !d.improvementRequired))
+
+-- A replat combining two lots into one, and one leaving parts over five acres, are subdivisions.
+#guard isSubdivision ⟨[10000], true, false, true, true⟩ &&
+  isSubdivision ⟨[10 * acre, 10 * acre], true, false, true, true⟩
+-- A division for none of the listed purposes is not one.
+#guard !isSubdivision ⟨[10000, 10000], true, false, false, false⟩
 
 /-! ### §§ 42-2, 42-5: scope and penalty -/
 
@@ -233,11 +261,37 @@ def mayIssuePermit (subdividedOn : Option Day) (platRecorded isDevelopment devPl
    | none => true) &&
   (!isDevelopment || devPlatApproved)
 
-/-- § 42-7(a)–(b): no utility permit or city water or wastewater service for a lot in the city
-without a recorded plat, or a development without an approved development plat. -/
-def mayConnectUtility (p : Place) (lotNeedsPlat platRecorded isDevelopment devPlatApproved : Bool) :
-    Bool :=
+/-- § 42-7(a) "The building official shall not issue any building permit or other permits
+required for the installation of any utility ... to serve: (1) Lots or tracts within the city for
+which a subdivision plat has not been properly recorded ... or (2) A development within the city
+... for which a development plat has not been properly approved". -/
+def mayIssueUtilityPermit (p : Place)
+    (lotNeedsPlat platRecorded isDevelopment devPlatApproved : Bool) : Bool :=
   p == .etj || ((!lotNeedsPlat || platRecorded) && (!isDevelopment || devPlatApproved))
+
+/-- § 42-7(b) "The utility official shall not permit any tract of land to receive any service from
+the city water or wastewater collection systems unless, at the time of the application for service,
+the applicant provides ... satisfactory evidence that the tract of land was subdivided or developed
+in compliance with this chapter." Any tract, in the city or outside it. -/
+def mayConnectUtility
+    (lotNeedsPlat platRecorded isDevelopment devPlatApproved evidenceProvided : Bool) : Bool :=
+  (!lotNeedsPlat || platRecorded) && (!isDevelopment || devPlatApproved) && evidenceProvided
+
+/-- § 42-7(c) in the extraterritorial jurisdiction the utility official and the city engineer
+"shall not approve any plans" for wastewater, water or storm drainage systems "within any utility
+district for which the city has granted its consent for creation or enlargement, unless and until
+the provisions of this chapter have been complied with for any tract of land served" by the
+district. -/
+def mayApproveDistrictPlans (p : Place) (inConsentedDistrict servedTractsComply : Bool) : Bool :=
+  !(p == .etj && inConsentedDistrict) || servedTractsComply
+
+-- Outside the city a permit is not barred by (a), but city water or wastewater service is by (b).
+#guard mayIssueUtilityPermit .etj true false false false &&
+  !mayIssueUtilityPermit .city true false false false
+#guard !mayConnectUtility true false false false true &&
+  mayConnectUtility true true false false true && !mayConnectUtility true true false false false
+#guard !mayApproveDistrictPlans .etj true false && mayApproveDistrictPlans .etj true true &&
+  mayApproveDistrictPlans .etj false false
 
 /-! ### §§ 42-20, 42-21: subdivision plat required -/
 
@@ -357,15 +411,29 @@ approved general plan encompassing each street to be dedicated". -/
 def streetDedicationApproved (gpApproved consistent : Bool) : Bool :=
   (gpApproved || !streetDedicationExceptions.isEmpty) && consistent
 
-/-! ### § 42-40, 42-45, 42-55: completeness for filing and recording -/
+/-! ### §§ 42-40, 42-42, 42-44, 42-45, 42-55: completeness for filing and recording -/
+
+/-- Which application is filed: a class I or class II plat (§ 42-42), or a preliminary (§ 42-43)
+or final (§ 42-44) class III plat. -/
+inductive PlatApplication where
+  | classIorII | preliminaryIII | finalIII
+  deriving DecidableEq, Repr
 
 /-- § 42-40(b) "a subdivision plat that is a replat and not subject to the notice provisions of
-section 42-49 ... shall also be accompanied by a current title report"; (d) a single-family
-subdivision inside the city needs an approved solid waste collection plan, "a prerequisite to
-plat approval". -/
-def applicationReady (replat notice49 titleReport : Bool) (p : Place) (singleFamily wastePlan : Bool) :
-    Bool :=
-  (!(replat && !notice49) || titleReport) && (!(p == .city && singleFamily) || wastePlan)
+section 42-49 ... shall also be accompanied by a current title report"; § 42-42(8), for class I
+and II plats, "A current title report shall be submitted"; § 42-44(7), for a final class III
+plat, "Include a current title report"; § 42-40(d) a single-family subdivision inside the city
+needs an approved solid waste collection plan, "a prerequisite to plat approval". -/
+def applicationReady (a : PlatApplication) (replat notice49 titleReport : Bool) (p : Place)
+    (singleFamily wastePlan : Bool) : Bool :=
+  (!(a != .preliminaryIII || (replat && !notice49)) || titleReport) &&
+  (!(p == .city && singleFamily) || wastePlan)
+
+-- Class I or II and final class III need a title report; a preliminary only if a non-notice replat.
+#guard !applicationReady .classIorII false false false .city false false &&
+  !applicationReady .finalIII false false false .city false false &&
+  applicationReady .preliminaryIII false false false .city false false &&
+  !applicationReady .preliminaryIII true false false .city false false
 
 /-- § 42-45 recordation needs the original drawing, an updated title report, a map return
 agreement, a tax certificate showing "no delinquent taxes", and for a vacating plat the original
@@ -417,14 +485,49 @@ was submitted". -/
 def directorDeadline (submitted : Day) : Day := submitted.plus 10
 
 /-- § 42-54(b) "Unless otherwise specified in the city fee schedule, application fees shall be
-doubled for work performed without prior authorization". -/
-def fee (base : Cents) (withoutAuthorization : Bool) : Cents :=
-  if withoutAuthorization then 2 * base else base
+doubled for work performed without prior authorization". `scheduleSpecifies`: the amount the fee
+schedule itself sets for such work, `none` if it says nothing. -/
+def fee (base : Cents) (withoutAuthorization : Bool) (scheduleSpecifies : Option Cents := none) :
+    Cents :=
+  if withoutAuthorization then scheduleSpecifies.getD (2 * base) else base
 
-/-- § 42-56: a feature must be shown if it is on the tract or "in the public right-of-way within
-ten feet of the tract" (a single-family class II or class III preliminary plat in the city). -/
-def surveyShows (onTract inRow : Bool) (distanceFt : Nat) : Bool :=
-  onTract || (inRow && distanceFt ≤ 10)
+#guard fee (dollars 1_000) true (some (dollars 1_500)) == dollars 1_500 &&
+  fee (dollars 1_000) false (some (dollars 1_500)) == dollars 1_000
+
+/-- § 42-56 the items the survey illustrates, by number. -/
+inductive SurveyFeature where
+  /-- (1) curbs, driveways, utility poles, meters, hydrants, inlets and other physical features -/
+  | physical
+  /-- (2) recorded easements -/
+  | easement
+  /-- (3) trees -/
+  | tree
+  /-- (4) roadways and sidewalks, with the paving section width -/
+  | roadway
+  /-- (5) public rights-of-way, with the width -/
+  | publicRow
+  deriving DecidableEq, Repr
+
+/-- § 42-56 (a class II or class III preliminary plat for single-family use in the city):
+(1) "on the tract or in the public right-of-way within ten feet of the tract", and the same for
+(4) ("on the tract and in"); (2) "Recorded easements on the tract"; (3) "Trees located within the
+public right-of-way within ten feet of the tract or within the building setback area"; (5) "on or
+adjacent to the tract".
+`distanceFt` is from the tract to a feature in the right-of-way. -/
+def surveyShows (f : SurveyFeature) (onTract inRow : Bool) (distanceFt : Nat)
+    (inSetbackArea adjacent : Bool := false) : Bool :=
+  match f with
+  | .physical | .roadway => onTract || (inRow && distanceFt ≤ 10)
+  | .easement => onTract
+  | .tree => (inRow && distanceFt ≤ 10) || inSetbackArea
+  | .publicRow => onTract || adjacent
+
+-- A tree on the tract outside the setback area, and an easement only in the right-of-way, are not
+-- required; a pole in the right-of-way ten feet off is.
+#guard !surveyShows .tree true false 0 && surveyShows .tree true false 0 true &&
+  !surveyShows .easement false true 5 && surveyShows .easement true false 0 &&
+  surveyShows .physical false true 10 && !surveyShows .physical false true 11 &&
+  surveyShows .publicRow false false 0 false true
 
 /-! ### §§ 42-70, 42-71, 42-78: who approves -/
 
@@ -536,10 +639,24 @@ def varianceMayBeGranted (v : VarianceReq) : Bool :=
 
 /-- § 42-81(e) "The commission shall grant a variance to an owner of a lot that is subject to a
 special minimum building line requirement or a special minimum lot size requirement ... upon
-determining that the owner has established a vested right": substantial unrecoverable expense
-or an irreversible change of position before the effective date. -/
-def vestedRightVariance (spentBefore changedPositionBefore : Bool) : Bool :=
-  spentBefore || changedPositionBefore
+determining that the owner has established a vested right": "in good faith and in material
+reliance on the building line or lot size otherwise applicable", either (1) "expended a
+substantial sum of money prior to the effective date ... that cannot be recovered", or (2)
+"irreversibly changed position prior to the effective date ... that will require the expenditure of
+substantial sums of money in the future". `spentUnrecoverableBefore` is the finding on (1): a
+contract to purchase or an option on the property is rebuttably presumed not to be an expenditure
+of a substantial sum. -/
+def vestedRightVariance (goodFaith materialReliance spentUnrecoverableBefore
+    changedPositionBefore willRequireFutureSpending : Bool) : Bool :=
+  goodFaith && materialReliance &&
+  (spentUnrecoverableBefore || (changedPositionBefore && willRequireFutureSpending))
+
+-- No vested right without good faith or reliance, or from a change that will cost nothing more.
+#guard vestedRightVariance true true true false false &&
+  vestedRightVariance true true false true true &&
+  !vestedRightVariance false true true false false &&
+  !vestedRightVariance true false true false false &&
+  !vestedRightVariance true true false true false
 
 /-- § 42-81(a), 42-82(a) "by majority vote of those members present and voting". -/
 def majorityOfVoting (yes voting : Nat) : Bool := voting < 2 * yes
@@ -558,8 +675,17 @@ inductive VarianceFrom where
   | interiorBuildingLine
   deriving DecidableEq, Repr
 
-/-- The sections of chapter 42 that are reserved. § 42-135 is in "42-135—42-144. Reserved". -/
-def reserved (n : Nat) : Bool := 135 ≤ n && n ≤ 144
+/-- The ranges chapter 42 prints as "Reserved", first and last section of each. § 42-135 is in
+"42-135—42-144. Reserved". -/
+def reservedRanges : List (Nat × Nat) :=
+  [(10, 19), (26, 39), (57, 69), (85, 99), (103, 119), (135, 144), (148, 149), (166, 169),
+   (195, 196), (209, 209), (213, 229), (238, 250), (260, 270), (275, 600), (605, 620), (623, 650),
+   (655, 700)]
+
+def reserved (n : Nat) : Bool := reservedRanges.any fun r => r.1 ≤ n && n ≤ r.2
+
+#guard reserved 10 && reserved 148 && reserved 250 && !reserved 42 && !reserved 134 &&
+  !reserved 145
 
 /-- A section that exists can be the subject of a variance. -/
 def requestable : VarianceFrom → Bool
@@ -589,19 +715,44 @@ inductive Standard where
 modification of the standard is 33 percent or greater. A modification of a measurable standard by
 10 percent or less shall be presumed to be not disproportionate"; (e) none for "(1) Lot size
 requirements; (2) Compensating open space requirements; (3) Building line requirements; or
-(4) Performance standards". The other conditions are judgments. -/
+(4) Performance standards"; (c) none is granted or denied, where a § 42-49 public hearing is
+required, "until after the hearing has been conducted". The other conditions are judgments.
+`proportionate`: shown not disproportionate; `shownDisproportionate`: shown disproportionate,
+which rebuts the 10 percent presumption. -/
 def specialExceptionMayBeGranted (s : Standard) (modification standard : Nat)
-    (special achievesResult proportionate purposesKept notInjurious : Bool) : Bool :=
-  s == .otherArticleIII && 100 * modification < 33 * standard &&
-  special && achievesResult && (proportionate || 100 * modification ≤ 10 * standard) &&
+    (special achievesResult proportionate purposesKept notInjurious : Bool)
+    (shownDisproportionate : Bool := false) (hearingPending : Bool := false) : Bool :=
+  s == .otherArticleIII && !hearingPending && 100 * modification < 33 * standard &&
+  special && achievesResult &&
+  (!shownDisproportionate && (proportionate || 100 * modification ≤ 10 * standard)) &&
   purposesKept && notInjurious
+
+/-- § 42-82(f): notice under § 42-83 is required for a special exception application in the city
+"unless ... (1) The only special exception requested or required is from ... section 42-132 ...;
+or (2) ... section 42-131 ... for a cul-de-sac that intersects with a street that does not form
+any part of the boundary of the subdivision plat". There is no general plan or building line
+exception. -/
+def specialExceptionNoticeRequired (inCity : Bool) (es : List VarianceFrom) : Bool :=
+  inCity && !(es.all (· == .section 132) || es.all (· == .culDeSacInterior))
+
+#guard specialExceptionNoticeRequired true [.section 128] &&
+  specialExceptionNoticeRequired true [.section 132, .culDeSacInterior] &&
+  !specialExceptionNoticeRequired true [.section 132] &&
+  !specialExceptionNoticeRequired true [.culDeSacInterior] &&
+  !specialExceptionNoticeRequired true [] && !specialExceptionNoticeRequired false [.section 128]
 
 /-! ### § 42-83: notice -/
 
-/-- § 42-83(a)(1)a. letters "to the owners of all lots or tracts that are within 300 feet of the
-boundary ... a minimum of 20 days before" the hearing or first meeting. -/
-def mailedNoticeOk (distanceFt : Nat) (mailed meeting : Day) : Bool :=
-  !(distanceFt ≤ 300) || daysBefore 20 mailed meeting
+/-- § 42-83(a)(1) "Either: a. Mailing a letter to the owners of all lots or tracts that are within
+300 feet of the boundary ... a minimum of 20 days before" the hearing or first meeting; "or b. By
+causing the information to be readily available to the public in an electronic format". Item (2),
+the letters or e-mail to associations, council offices and districts, is not modelled. -/
+def mailedNoticeOk (distanceFt : Nat) (mailed meeting : Day)
+    (electronicallyAvailable : Bool := false) : Bool :=
+  electronicallyAvailable || !(distanceFt ≤ 300) || daysBefore 20 mailed meeting
+
+#guard mailedNoticeOk 100 (date 2026 3 16) (date 2026 3 21) true &&
+  !mailedNoticeOk 100 (date 2026 3 16) (date 2026 3 21)
 
 /-- A notice sign, in feet. -/
 structure NoticeSign where
@@ -617,10 +768,10 @@ def noticeSignOk (s : NoticeSign) (posted meeting : Day) : Bool :=
   ((4 ≤ s.width && 8 ≤ s.height) || (8 ≤ s.width && 4 ≤ s.height)) && s.fromStreet ≤ 15 &&
   daysBefore 20 posted meeting
 
-/-- § 42-83(b) "A sign shall face each public street or private roadway bordering the site,
-provided, however, that if more than four signs would be required ..., the applicant may request
-the director to approve an alternative". -/
-def signsRequired (borderingStreets : Nat) : Nat := borderingStreets
+/-- § 42-83(b) "by posting at least one sign on the property"; "A sign shall face each public
+street or private roadway bordering the site, provided, however, that if more than four signs would
+be required ..., the applicant may request the director to approve an alternative". -/
+def signsRequired (borderingStreets : Nat) : Nat := max 1 borderingStreets
 def mayRequestAlternative (borderingStreets : Nat) : Bool := 4 < signsRequired borderingStreets
 
 /-- § 42-83(d) "The applicant shall remove the signs within 60 days after the application being
@@ -646,11 +797,11 @@ def replatApproved (needsVarianceOrSE protested designatedNonSF : Bool) (yes vot
 
 /-- A division of 20 acres into two 10-acre parts, each on a public street, needing no public
 improvement, is not a subdivision; split into a 6- and a 4-acre part it is. -/
-example : isSubdivision ⟨[10 * acre, 10 * acre], true, false⟩ = false ∧
-    isSubdivision ⟨[6 * acre, 4 * acre], true, false⟩ = true := by decide
+example : isSubdivision ⟨[10 * acre, 10 * acre], true, false, false, true⟩ = false ∧
+    isSubdivision ⟨[6 * acre, 4 * acre], true, false, false, true⟩ = true := by decide
 
 /-- Exactly five acres is not "greater than five acres". -/
-example : isSubdivision ⟨[5 * acre, 7 * acre], true, false⟩ = true := by decide
+example : isSubdivision ⟨[5 * acre, 7 * acre], true, false, false, true⟩ = true := by decide
 
 /-- No fine in the extraterritorial jurisdiction, however long. -/
 theorem no_fine_in_etj (days : Nat) : maxFine .etj days = 0 := rfl
@@ -667,8 +818,8 @@ example : mayIssuePermit (some (date 1963 3 15)) false false false = true ∧
     mayIssuePermit (some (date 1963 3 16)) false false false = false := by decide
 
 /-- A reserve tract for commercial use, not under a one-foot reserve, needs no new plat to be divided. -/
-example : subdivisionPlatRequired ⟨[2 * acre, 2 * acre], true, false⟩ ⟨true, false, false, false, false⟩
-    = false := by decide
+example : subdivisionPlatRequired ⟨[2 * acre, 2 * acre], true, false, false, true⟩
+    ⟨true, false, false, false, false⟩ = false := by decide
 
 /-- A 100 sq ft addition is exempt; 101 is not. A fence 7′11″ is exempt; 8′ is not. -/
 example :
@@ -800,7 +951,8 @@ theorem general_plan_variances_never_noticed (vs : List VarianceFrom)
     · rfl
     · have hm : VarianceFrom.section 135 ∈ vs := by simpa using hc
       have := List.all_eq_true.mp h _ hm
-      simp [requestable, reserved] at this
+      rw [show requestable (.section 135) = false from rfl] at this
+      contradiction
   unfold varianceNoticeRequired
   rw [this]
   rfl
@@ -809,14 +961,19 @@ theorem general_plan_variances_never_noticed (vs : List VarianceFrom)
 example : varianceNoticeRequired true false [.section 150] = true := by decide
 
 /-- A special exception of 32 percent may be granted; 33 may not; 10 percent is presumed
-proportionate even if found otherwise. -/
+proportionate when nothing shows either way, but the presumption can be rebutted; and none is
+granted while a § 42-49 hearing is pending. -/
 example : specialExceptionMayBeGranted .otherArticleIII 32 100 true true true true true = true ∧
     specialExceptionMayBeGranted .otherArticleIII 33 100 true true true true true = false ∧
-    specialExceptionMayBeGranted .otherArticleIII 10 100 true true false true true = true := by decide
+    specialExceptionMayBeGranted .otherArticleIII 10 100 true true false true true = true ∧
+    specialExceptionMayBeGranted .otherArticleIII 11 100 true true false true true = false ∧
+    specialExceptionMayBeGranted .otherArticleIII 10 100 true true false true true true = false ∧
+    specialExceptionMayBeGranted .otherArticleIII 20 100 true true true true true false true
+      = false := by decide
 
 /-- No special exception to a building line, however small. -/
-theorem no_special_exception_to_building_line (m s : Nat) (a b c d e : Bool) :
-    specialExceptionMayBeGranted .buildingLine m s a b c d e = false := by
+theorem no_special_exception_to_building_line (m s : Nat) (a b c d e f g : Bool) :
+    specialExceptionMayBeGranted .buildingLine m s a b c d e f g = false := by
   simp [specialExceptionMayBeGranted]
 
 /-- Nine commissioners present: seven yes is three-fourths, six is not; a simple majority of
@@ -851,6 +1008,9 @@ example : mailedNoticeOk 300 (date 2026 3 1) (date 2026 3 21) = true ∧
 
 /-- A corner tract on five streets may ask for fewer signs; on four it may not. -/
 example : mayRequestAlternative 5 = true ∧ mayRequestAlternative 4 = false := by decide
+
+/-- A site bordering no street still posts one sign. -/
+example : signsRequired 0 = 1 ∧ signsRequired 3 = 3 := by decide
 
 /-- A one-plat special minimum lot size area may hold 500 lots; across two plats, 400. -/
 theorem one_plat_allows_more_lots :
@@ -892,7 +1052,18 @@ def classThreeOption : OpenQuestion where
   assumed := "Yes: § 42-23(b)'s express option controls the definition, which yields when \
     'the context of their usage clearly indicates another meaning'."
 
+def replatOverFiveAcres : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-1 'Subdivision': is every replat a subdivision ('A subdivision \
+    includes a replat'), or must a replat also be a division 'into two or more parts' for a \
+    listed purpose and fall outside the exclusion ('does not include a division of land into \
+    parts greater than five acres', each with street access and no improvement to be \
+    dedicated)?"
+  assumed := "A replat is always a subdivision, whatever the number, size or purpose of its \
+    parts (`isSubdivision`)."
+
 theorem section135_settled : Settled section135 := sorry
+theorem replatOverFiveAcres_settled : Settled replatOverFiveAcres := sorry
 theorem classThreeOption_settled : Settled classThreeOption := sorry
 
 end CaseLaw

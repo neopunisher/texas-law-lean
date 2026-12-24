@@ -56,10 +56,12 @@ Findings, each stated as a theorem:
   days after" filing, and the request for the inspector is due "at least 15 days
   before"; the two always leave the person at least 15 days from filing to ask
   (`inspector_window`).
-* **The deed-restriction limits are odd.** § 10-554(a)(3), (b)(3) bar the city from
-  acting on the complaint of anyone who "has applied for a building permit for a
+* **The deed-restriction limits are odd.** § 10-554(a)(3) bars the city attorney
+  from suing on the complaint of anyone who "has applied for a building permit for a
   commercial building" in a residential-only subdivision, whether or not the permit
-  has anything to do with the complaint (`applicant_cannot_complain`).
+  has anything to do with the complaint (`applicant_cannot_complain`). The building
+  official's bar in (b) is narrow: only refusing or revoking a commercial-building
+  permit on the ground that the restrictions exclude it (`official_bar_is_narrow`).
 
 Stale references, noted: § 10-732 defines child-care homes by "40 Tex. Admin. Code
 §§ 747.109, 747.111", rules since moved to Title 26. Not modelled: the adopt-a-lot
@@ -143,27 +145,41 @@ def lg230_002Exists : Bool := false
 theorem section_230_002_missing : lg230_002Exists = false ∧ cited10_556 = [(.LG, "230.002")] :=
   ⟨rfl, rfl⟩
 
-/-- § 10-552(a): after notice, an owner who "fails to comply with any recorded
-restriction" is liable to "civil penalties of not more than $1,000.00 per day";
-each day separate. Cents for `days` days. Local Government Code § 54.017(b):
-"may not exceed $1,000 a day". -/
-def civilPenaltyMax (noticed : Bool) (days : Nat) : Cents :=
-  if noticed then perDay (dollars 1_000) days else 0
+/-- § 10-552(a): "An owner or owner's representative with control over the property
+that is subject to a recorded restriction who, after notice ..., fails to comply
+with any recorded restriction" is liable to "civil penalties of not more than
+$1,000.00 per day"; each day separate. Cents for `days` days. Local Government
+Code § 54.017(b): "may not exceed $1,000 a day". -/
+def civilPenaltyMax (ownerOrRepWithControl noticed : Bool) (days : Nat) : Cents :=
+  if ownerOrRepWithControl && noticed then perDay (dollars 1_000) days else 0
 
-theorem civil_penalty_within_state (d : Nat) : civilPenaltyMax true d ≤ perDay (dollars 1_000) d := by
+theorem civil_penalty_within_state (d : Nat) :
+    civilPenaltyMax true true d ≤ perDay (dollars 1_000) d := by
   simp [civilPenaltyMax]
 
-/-- § 10-552(b): unlawful to build or use property under a permit affidavit when the
-activity violates a recorded restriction and the signer swore it did not. -/
-def falseAffidavitOffense (violatesRestriction sworeNoViolation : Bool) : Bool :=
-  violatesRestriction && sworeNoViolation
+example : civilPenaltyMax false true 10 = 0 ∧ civilPenaltyMax true true 10 = dollars 10_000 := by
+  decide
+
+/-- § 10-552(b): "unlawful to use any property or construct or continue to construct
+any building or structure on any property, that is the subject matter of an
+affidavit" required for a city permit, if the activity violates a recorded
+restriction and the signer swore it did not. The offense is the use or the
+construction. -/
+def falseAffidavitOffense (usesOrBuilds violatesRestriction sworeNoViolation : Bool) : Bool :=
+  usesOrBuilds && violatesRestriction && sworeNoViolation
+
+/-- A wrong affidavit followed by no use or construction is no § 10-552(b) offense. -/
+example : falseAffidavitOffense false true true = false ∧
+    falseAffidavitOffense true true true = true := by decide
 
 /-- § 10-553(a): no suit if, "after a careful investigation", no cause of action
 could be alleged and proved. -/
 def maySue (causeOfAction : Bool) : Bool := causeOfAction
 
-/-- § 10-554(a)(1)–(4), (b)(1)–(4): complainants on whose complaint the city attorney
-may not sue and the building official may not refuse or revoke a permit. -/
+/-- § 10-554(a)(1)–(4), (b)(1)–(4): the listed complainants. (a): on their
+"complaint or request" the city attorney "shall have no authority to file a
+restriction suit or intervene in a pending restriction suit"; (b): the building
+official's narrower bar (`Complainant.officialBarred`). -/
 structure Complainant where
   defendantInCitySuit : Bool
   defendantInIntervention : Bool
@@ -175,9 +191,26 @@ def Complainant.barred (c : Complainant) : Bool :=
   c.defendantInCitySuit || c.defendantInIntervention ||
   c.appliedCommercialPermitInResidentialSubdivision || c.suedToVoidResidentialRestriction
 
-/-- Having once applied for a commercial permit bars a complaint about anything. -/
+/-- § 10-554(b): on such a complaint the building official may not "refuse or revoke
+a building permit for a commercial building located in a restricted subdivision ...
+on the grounds that the construction or repair of such commercial building is
+prohibited or excluded by the recorded restrictions". Nothing else is barred. -/
+def Complainant.officialBarred (c : Complainant)
+    (commercialPermitInRestrictedSubdivision onExclusionGround : Bool) : Bool :=
+  c.barred && commercialPermitInRestrictedSubdivision && onExclusionGround
+
+/-- Having once applied for a commercial permit bars a restriction suit on the
+person's complaint, whatever the suit is about. -/
 theorem applicant_cannot_complain :
     Complainant.barred ⟨false, false, true, false⟩ = true := by decide
+
+/-- The official stays free to act on any other permit, or on any other ground. -/
+theorem official_bar_is_narrow (c : Complainant) (b : Bool) :
+    c.officialBarred false b = false ∧ c.officialBarred b false = false := by
+  simp [Complainant.officialBarred]
+
+example : Complainant.officialBarred ⟨false, false, true, false⟩ false false = false ∧
+    Complainant.officialBarred ⟨false, false, true, false⟩ true true = true := by decide
 
 /-- § 10-555: on the city attorney's advice that work is under a void permit, the
 building official "shall order the building work stopped". -/
@@ -191,7 +224,12 @@ inductive Transfer where
   | executory (months : Nat)
   deriving DecidableEq, Repr
 
-def isSaleOrConveyance : Transfer → Bool
+/-- § 10-556(a)(2): a "transfer of any lot, tract or parcel of real property subject
+to deed restrictions that is situated in whole or in part within the corporate
+limits of the city", except the listed conveyances. -/
+def isSaleOrConveyance (t : Transfer) (subjectToDeedRestrictions partlyInCity : Bool) : Bool :=
+  subjectToDeedRestrictions && partlyInCity &&
+  match t with
   | .ordinarySale => true
   | .executory m => decide (6 < m)
   | _ => false
@@ -199,12 +237,18 @@ def isSaleOrConveyance : Transfer → Bool
 /-- § 10-556(b), (c): each seller must give the notice, signed by all and recorded;
 failing that, "a fine of not more than $500.00", each seller and each sale
 separately. Cents, maximum. -/
-def noticeFineMax (t : Transfer) (sellers : Nat) (noticeGivenSignedRecorded : Bool) : Cents :=
-  if isSaleOrConveyance t && !noticeGivenSignedRecorded then dollars 500 * sellers else 0
+def noticeFineMax (t : Transfer) (subjectToDeedRestrictions partlyInCity : Bool) (sellers : Nat)
+    (noticeGivenSignedRecorded : Bool) : Cents :=
+  if isSaleOrConveyance t subjectToDeedRestrictions partlyInCity && !noticeGivenSignedRecorded then
+    dollars 500 * sellers
+  else 0
 
-example : noticeFineMax .ordinarySale 2 false = dollars 1_000 := by decide
-example : noticeFineMax (.executory 6) 1 false = 0 ∧ noticeFineMax (.executory 7) 1 false = dollars 500 := by
-  decide
+example : noticeFineMax .ordinarySale true true 2 false = dollars 1_000 := by decide
+example : noticeFineMax (.executory 6) true true 1 false = 0 ∧
+    noticeFineMax (.executory 7) true true 1 false = dollars 500 := by decide
+/-- No deed restrictions, or land wholly outside the city: no "sale or conveyance". -/
+example : noticeFineMax .ordinarySale false true 2 false = 0 ∧
+    noticeFineMax .ordinarySale true false 2 false = 0 := by decide
 
 /-! ## Article XVI: adopt-a-lot -/
 
@@ -213,10 +257,20 @@ and works only on abandoned or vacant private lots after the owner is notified. 
 def mayAbateLot (meetsCriteria vacantOrAbandoned ownerNotified : Bool) : Bool :=
   meetsCriteria && vacantOrAbandoned && ownerNotified
 
-/-- § 10-603(b): "a minimum of two years" of participation; (c) community support,
-enough volunteers, technical ability. Months committed. -/
-def organizationQualifies (monthsCommitted : Nat) (support volunteers ability : Bool) : Bool :=
-  decide (24 ≤ monthsCommitted) && support && volunteers && ability
+/-- § 10-602(b): the director "shall reject an application if the applicant does not
+meet all of the established criteria" of §§ 10-603 and 10-604. § 10-603(a): agrees to
+be responsible for the city's equipment; (b) "a minimum of two years" of
+participation (months committed); (c) community support, enough volunteers,
+technical ability. § 10-604(a)–(c): the members agree to release the city, to abide
+by the law and the director's terms, and to supervise their own work. -/
+def organizationQualifies (keepsEquipment : Bool) (monthsCommitted : Nat)
+    (support volunteers ability membersRelease membersAbide membersSupervise : Bool) : Bool :=
+  keepsEquipment && decide (24 ≤ monthsCommitted) && support && volunteers && ability &&
+  membersRelease && membersAbide && membersSupervise
+
+example : organizationQualifies true 24 true true true true true true = true := by decide
+example : organizationQualifies false 24 true true true true true true = false := by decide
+example : organizationQualifies true 24 true true true false true true = false := by decide
 
 /-- § 10-604(a): members release the city for liability "in excess of the insurance
 coverage". What the city bears for a loss, given the coverage. Cents. -/
@@ -256,24 +310,32 @@ def citationItems : Nat := 7
 /-- § 10-704, § 10-709(c): the citation "is rebuttable proof of the facts it states". -/
 def citationProves (rebutted : Bool) : Bool := !rebutted
 
-/-- § 10-705(a)(1): substitute service on "any person who is 16 years of age or
-older" at the residence (or, an employee or agent, at the business); (3) posting,
-with (b) a mailed copy and (c) a photograph forwarded. -/
+/-- § 10-705(a)(1)b., c.: "If the person charged is not available", service on "any
+person who is 16 years of age or older" at the residence (or, an employee or agent,
+at the business); (2) certified mail "to the address shown in the appraisal district
+records"; (3) posting, with (b) a copy mailed to that address and (c) a photograph
+forwarded. -/
 inductive Service where
   | personal
-  | residence (age : Nat)
-  | business (age : Nat) (employeeOrAgent : Bool)
-  | certifiedMail
+  | residence (personChargedAvailable : Bool) (age : Nat)
+  | business (personChargedAvailable : Bool) (age : Nat) (employeeOrAgent : Bool)
+  | certifiedMail (toAppraisalDistrictAddress : Bool)
   | posting (mailedCopy photographed : Bool)
   deriving DecidableEq, Repr
 
 def serviceValid : Service → Bool
-  | .personal | .certifiedMail => true
-  | .residence a => decide (16 ≤ a)
-  | .business a e => decide (16 ≤ a) && e
+  | .personal => true
+  | .certifiedMail addr => addr
+  | .residence avail a => !avail && decide (16 ≤ a)
+  | .business avail a e => !avail && decide (16 ≤ a) && e
   | .posting m p => m && p
 
-example : serviceValid (.residence 15) = false ∧ serviceValid (.residence 16) = true := by decide
+example : serviceValid (.residence false 15) = false ∧
+    serviceValid (.residence false 16) = true := by decide
+/-- No substitute service while the person charged is available. -/
+example : serviceValid (.residence true 30) = false ∧
+    serviceValid (.business true 30 true) = false ∧
+    serviceValid (.certifiedMail false) = false := by decide
 
 /-- § 10-706, § 10-707(a): payment or failure to appear is an admission of liability. -/
 inductive Answer where
@@ -344,22 +406,37 @@ of experience practicing law in the State of Texas". -/
 def hearingOfficerQualified (resident citizen licensed : Bool) (yearsPractice : Nat) : Bool :=
   resident && citizen && licensed && decide (2 ≤ yearsPractice)
 
-/-- § 10-708(c)(6): payment may be suspended "not to exceed one year". Days. -/
-def suspensionOk (days : Nat) : Bool := days ≤ 365
+/-- § 10-708(c)(6): payment may be suspended "not to exceed one year from the date the
+administrative order of liability is filed": a calendar year (§ 1-2 "Year, month"). -/
+def suspensionOk (orderFiled suspendedTo : Day) : Bool := suspendedTo ≤ plusYears orderFiled 1
 
-/-- § 10-710(a)–(c): financial inability: a resident; the sole owner (or a co-owner
-whose co-owners cannot be found or also cannot pay); income "not exceed 50 percent
-of the Houston Area Median Family Income"; claimed before the hearing ends. Income
-and median in dollars. -/
-def financiallyUnable (resident soleOwner coOwnersUnavailableOrUnable : Bool)
+/-- A year across 29 February 2028 is 366 days, and allowed. -/
+example : suspensionOk (date 2027 3 1) (date 2028 3 1) = true ∧
+    suspensionOk (date 2027 3 1) (date 2028 3 2) = false := by decide
+
+/-- § 10-710(b)–(e): what the person claims to be unable to pay. -/
+inductive Relief where
+  | penalties | transcript | appealBond
+  deriving DecidableEq, Repr
+
+/-- § 10-710(a)–(c): financial inability. (a), for "the administrative penalties,
+costs, and fees assessed" only: a resident of the property; its sole owner (or a
+co-owner whose co-owners cannot be found or also cannot pay). (b), (c), for those,
+a transcript or an appeal bond alike: claimed before the hearing ends; income that
+"does not exceed 50 percent of the Houston Area Median Family Income". Income and
+median in dollars. -/
+def financiallyUnable (relief : Relief) (resident soleOwner coOwnersUnavailableOrUnable : Bool)
     (income median : Nat) (claimedBeforeEnd : Bool) : Bool :=
-  resident && (soleOwner || coOwnersUnavailableOrUnable) && decide (2 * income ≤ median) &&
-  claimedBeforeEnd
+  (relief != .penalties || (resident && (soleOwner || coOwnersUnavailableOrUnable))) &&
+  decide (2 * income ≤ median) && claimedBeforeEnd
 
-example : financiallyUnable true true false 40_000 80_000 true = true := by decide
-example : financiallyUnable true true false 40_001 80_000 true = false := by decide
-/-- A non-resident landlord never qualifies. -/
-example : financiallyUnable false true false 0 80_000 true = false := by decide
+example : financiallyUnable .penalties true true false 40_000 80_000 true = true := by decide
+example : financiallyUnable .penalties true true false 40_001 80_000 true = false := by decide
+/-- A non-resident landlord never gets the penalties waived, but may be unable to
+post the appeal bond or pay for the transcript. -/
+example : financiallyUnable .penalties false true false 0 80_000 true = false ∧
+    financiallyUnable .appealBond false true false 0 80_000 true = true ∧
+    financiallyUnable .transcript false true false 0 80_000 true = true := by decide
 
 /-- § 10-711: an order is enforced by civil suit or injunction. -/
 inductive Enforcement where
@@ -419,9 +496,14 @@ once every 12 months". Months since the last inspection. -/
 def inspectionDue (monthsSinceLast : Nat) : Bool := 12 ≤ monthsSinceLast
 
 /-- § 10-733, § 10-734: after written notice, the care giver returns the form and fees
-"within 30 days of the date of the notice". -/
-def careGiverLate (daysSinceNotice : Nat) (returned : Bool) : Bool :=
-  decide (30 < daysSinceNotice) && !returned
+"within 30 days of the date of the notice". Days since the notice, now and (if they
+have been returned) on return. -/
+def careGiverLate (daysSinceNotice : Nat) (returnedOnDay : Option Nat) : Bool :=
+  decide (30 < returnedOnDay.getD daysSinceNotice)
+
+/-- A return on day 45 is late; one on day 30 is not, however long ago. -/
+example : careGiverLate 45 (some 45) = true ∧ careGiverLate 45 (some 30) = false ∧
+    careGiverLate 31 none = true ∧ careGiverLate 30 none = false := by decide
 
 /-- § 10-735(a): problems remedied "within 30 days of the initial inspection"; the
 follow-up "on the 30th day" or earlier on notice of a fix; the first follow-up
@@ -459,15 +541,20 @@ def inScope (unitsOnProperty : Nat) (sharesWall condo : Bool) : Bool :=
 example : inScope 1 false false = false := by decide
 
 /-- § 10-753: an occupant's accumulation "reasonably likely to create a hazard to the
-safety or health of an occupant of another dwelling unit" (a judgment, an input),
-"even if ... not visible from a public place". -/
-def hoardingOffense (age : Nat) (lawful : Bool) (units : Nat) (wall condo hazardToNeighbors : Bool) :
-    Bool :=
-  isOccupant age lawful && inScope units wall condo && hazardToNeighbors
+safety or health of an occupant of another dwelling unit on the same or a contiguous
+property" (the likely hazard is a judgment, an input), "even if ... not visible from
+a public place". -/
+def hoardingOffense (age : Nat) (lawful : Bool) (units : Nat)
+    (wall condo hazardToOtherUnit unitOnSameOrContiguousProperty : Bool) : Bool :=
+  isOccupant age lawful && inScope units wall condo && hazardToOtherUnit &&
+  unitOnSameOrContiguousProperty
 
 /-- A 17-year-old in lawful possession commits no § 10-753 offense: not an
 "occupant". -/
-example : hoardingOffense 17 true 4 false false true = false := by decide
+example : hoardingOffense 17 true 4 false false true true = false := by decide
+/-- A hazard only to a unit on a property that does not touch this one is no offense. -/
+example : hoardingOffense 30 true 4 false true true false = false ∧
+    hoardingOffense 30 true 4 false true true true = true := by decide
 
 /-- § 10-754(a): "not less than $200.00 nor more than $500.00", each day separate;
 (b) a citation only after a written warning and a reasonable chance to cure. -/

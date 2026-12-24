@@ -65,9 +65,11 @@ namespace TxLaw.Rules.Houston.Ch40StreetWork
 
 open TxLaw.Rules TxLaw.Rules.Houston.Common
 
-/-- The articles cite no state section; the city enforces them under Local
-Government Code § 54.001, and § 40-59(f)'s surety is licensed by the state's
-insurance authority. -/
+/-- The one state provision the articles cite by number is in § 40-59(f): the
+surety is licensed "under and pursuant to the provisions of articles 4969 to
+4972, inclusive, of the Texas Revised Civil Statutes", old insurance articles
+that are not listed here. The city enforces the articles under Local Government
+Code § 54.001. -/
 def cites : List (Code × String) := [(.LG, "54.001")]
 
 #guard citesExist cites
@@ -89,9 +91,10 @@ example : generalMaxFine 1 = dollars 500 := rfl
 
 /-! ## 1. Article II, Division 1: scope, exemptions, offenses -/
 
-/-- § 40-41: the work the article governs: "Any paving, or the construction of
-any curb or gutter (including driveway construction incident to curb or gutter
-construction)". § 40-42(a): excluded from it. -/
+/-- § 40-41: the article governs "the doing within any street or alley in the city"
+of "Any paving, or the construction of any curb or gutter (including driveway
+construction incident to curb or gutter construction)". § 40-42(a): excluded
+from it. -/
 inductive Work where
   | paving | curbOrGutter | incidentalDriveway
   | sidewalk
@@ -100,21 +103,28 @@ inductive Work where
 /-- § 40-42(a): who does the work, for the exemptions. -/
 structure WorkFacts where
   work : Work
+  /-- § 40-41: the work is "within any street or alley in the city" -/
+  inStreetOrAlley : Bool := true
   /-- (1) city forces or the city's contractors -/
   byCity : Bool := false
-  /-- (3) a utility repairing its own cut -/
-  utilityRepairOwnCut : Bool := false
-  /-- (3) railway repair, and its distance outside the rails in inches -/
-  railwayRepair : Bool := false
+  /-- (3) "Repair by gas, light or telephone companies of cuts made by them in
+  streets incident to installation or repair of their lines" -/
+  gasLightTelephoneRepairOwnCut : Bool := false
+  /-- (3) "ordinary repair made by railway companies", and its distance outside
+  the rails in inches -/
+  ordinaryRailwayRepair : Bool := false
   inchesOutsideRails : Nat := 0
-  /-- (4) work the director ordered -/
+  /-- (4) "Work which the director or any other officer of the city may, within
+  his authority, duties or powers, direct or order any person to perform".
+  **A choice:** work an officer did direct or order, not all work an officer
+  could order. -/
   ordered : Bool := false
   deriving Repr
 
 /-- § 40-41 and § 40-42: the work is "private street work" needing a permit. -/
 def isPrivateStreetWork (f : WorkFacts) : Bool :=
-  f.work != .sidewalk && !f.byCity && !f.utilityRepairOwnCut &&
-    !(f.railwayRepair && f.inchesOutsideRails ≤ 24) && !f.ordered
+  f.inStreetOrAlley && f.work != .sidewalk && !f.byCity && !f.gasLightTelephoneRepairOwnCut &&
+    !(f.ordinaryRailwayRepair && f.inchesOutsideRails ≤ 24) && !f.ordered
 
 /-- § 40-44(a): each day of work after a stop-work order (other than the remedy)
 is a separate offense; § 40-45: each day beyond the permit's scope; § 40-46(b):
@@ -127,15 +137,21 @@ work remedies the default or the director authorized resumption in writing
 def stopOrderOffense (afterStopOrder remedialOnly resumptionAuthorized : Bool) : Bool :=
   afterStopOrder && !remedialOnly && !resumptionAuthorized
 
-/-- § 40-48: who is guilty of a violation by an entity or a contractor. -/
+/-- § 40-48: who is guilty of a violation by an entity or a contractor. (a): of a
+corporation, "the president of such corporation, the general manager or the
+person in active charge of its operations or business, and every director". -/
 inductive Role where
-  | partnerOrMember | corporateOfficerOrDirector | contractor | owner
+  | partnerOrMember | president | generalManagerOrPersonInActiveCharge | director
+  /-- an officer who is none of the three: § 40-48(a) does not name one -/
+  | otherCorporateOfficer
+  | contractor | owner
   /-- (c) a laborer, mechanic or craftsman paid wages, with no other connection -/
   | wageWorker
   deriving DecidableEq, Repr
 
+/-- Whether § 40-48 makes the person guilty by that position. -/
 def roleGuilty : Role → Bool
-  | .wageWorker => false
+  | .wageWorker | .otherCorporateOfficer => false
   | _ => true
 
 /-! ## 2. Article II, Division 2: the permit -/
@@ -156,6 +172,10 @@ example :
     generalMaxFine (unpermittedWorkOffenses { work := .paving } false 3) = dollars 1_500 ∧
     unpermittedWorkOffenses { work := .paving } true 3 = 0 ∧
     unpermittedWorkOffenses { work := .sidewalk } false 3 = 0 := by decide
+
+/-- Paving a private parking lot, in no street or alley, is outside the article. -/
+example : unpermittedWorkOffenses { work := .paving, inStreetOrAlley := false } false 3 = 0 := by
+  decide
 
 /-- § 40-56(b): a supervising engineer who leaves the project certifies it
 "within 48 hours after the termination of his connection". -/
@@ -212,6 +232,17 @@ sufficient drainage" exists or is planned, nor for pavement the director finds
 def mayIssue (plansSufficient withCurb drainageProvided suitable : Bool) : Bool :=
   plansSufficient && (!withCurb || drainageProvided) && suitable
 
+/-- § 40-64: an application under § 40-57 (curbs and gutters only) has its own
+test: the director grants "if it appears to him that the work referred to may be
+done without damage or injury to the street or to the rights of any other
+abutting property owners or of any other person who may have any interest or
+right related thereto". -/
+def curbPermitGrantable (damagesStreet injuresAbutters injuresOtherInterest : Bool) : Bool :=
+  !damagesStreet && !injuresAbutters && !injuresOtherInterest
+
+example : curbPermitGrantable false false false = true ∧
+    curbPermitGrantable false true false = false := by decide
+
 /-- § 40-65(a): appeal to council "within 30 days after such refusal is
 communicated"; § 40-47: the same appeal from any order of the director. -/
 def appealTimely (daysAfterCommunicated : Nat) : Bool := daysAfterCommunicated ≤ 30
@@ -236,14 +267,22 @@ def acceptedPermit (expressAcceptance didAnyWork : Bool) : Bool := expressAccept
 
 /-! ## 3. Article III: sidewalks, driveways, curbs and gutters -/
 
-/-- § 40-83: notice by publication must appear "at least 30 days before the
-improvement is required to be completed". -/
+/-- § 40-83: notice may be delivered to the owner or a resident tenant; posted on
+the property only "if the property is unoccupied and the owner or his authorized
+agent cannot be found"; mailed; or published "at least 30 days before the
+improvement is required to be completed". **A choice:** the conditions decide
+whether posting was allowed. The section also says an officer's return,
+"when produced in court shall preclude any question as to whether or not
+sufficient notice has been given"; that rule of proof is not modelled. -/
 inductive NoticeMode where
-  | delivered | posted | mailed | published (daysBeforeDeadline : Nat)
+  | delivered
+  | posted (unoccupied ownerOrAgentFound : Bool)
+  | mailed | published (daysBeforeDeadline : Nat)
   deriving DecidableEq, Repr
 
 def noticeSufficient : NoticeMode → Bool
   | .published d => 30 ≤ d
+  | .posted unoccupied found => unoccupied && !found
   | _ => true
 
 /-- § 40-84: after the time in the notice, the city may build and recover "the
@@ -255,8 +294,12 @@ def cityMayBuild (noticeDeadline today : Nat) (ownerBuilt : Bool) : Bool :=
   !ownerBuilt && noticeDeadline < today
 
 /-- § 40-85: a contract for work at owners' request runs "during a stipulated
-time, not to exceed one year". Days. -/
-def ownerWorkContractOk (days : Nat) : Bool := days ≤ 365
+time, not to exceed one year", a calendar year (§ 1-2 "Year, month"). -/
+def ownerWorkContractOk (startDay endDay : Day) : Bool := endDay ≤ plusYears startDay 1
+
+/-- 1 June 2027 to 1 June 2028 is 366 days and one year. -/
+example : ownerWorkContractOk (date 2027 6 1) (date 2028 6 1) = true ∧
+    ownerWorkContractOk (date 2027 6 1) (date 2028 6 2) = false := by decide
 
 /-- § 40-86(c)–(5): a driveway permit's rules. -/
 structure DrivewayRequest where
@@ -298,9 +341,18 @@ def sidewalkFeeExempt (singleFamilyOwner onlyAbuttingSidewalk notDriveway
   singleFamilyOwner && onlyAbuttingSidewalk && notDriveway && noticeOfRepair &&
     noticeOfCompletion
 
-/-- § 40-90: when the city changes a grade, a sound sidewalk is broken back and
-rebuilt "at the cost of such abutting owner". -/
-def ownerPaysRegrade (goodCondition : Bool) : Bool := goodCondition
+/-- § 40-90: when the city changes a grade, a sidewalk or driveway that "is in
+good condition and does not, in the opinion of the city council, require entire
+reconstruction" is broken back and rebuilt "at the cost of such abutting owner".
+One that fails that test is outside this procedure, but if the council orders it
+reconstructed the abutting owner bears that too (§ 40-84). -/
+def ownerPaysRegrade (goodCondition requiresEntireReconstruction councilOrdersReconstruction : Bool) :
+    Bool :=
+  (goodCondition && !requiresEntireReconstruction) || councilOrdersReconstruction
+
+/-- A deteriorated walk the council orders rebuilt is still at the owner's cost. -/
+example : ownerPaysRegrade true false false = true ∧ ownerPaysRegrade false true true = true ∧
+    ownerPaysRegrade false true false = false := by decide
 
 /-- § 40-91: "No driveways, curbs or gutters shall be built of other material
 than cement or concrete"; sidewalks may also be asphalt or other designated material. -/
@@ -330,9 +382,15 @@ def cityMayRefusePaving (curbsAndSidewalksLaid : Bool) : Bool := !curbsAndSidewa
 def articleIIIApplies (sidewalkDrivewayCurbGutter _withBuilding : Bool) : Bool :=
   sidewalkDrivewayCurbGutter
 
-/-- § 40-99: the five ways to commit the misdemeanor, and § 40-96's deviation from
-a council order ("(5) violates any other provision"). -/
+/-- § 40-99: the five ways to commit the misdemeanor. (5) is "violates any other
+provision of this article", which takes in a deviation from a council order
+(§ 40-96), a permit not displayed (§ 40-88(a)) and a forbidden material (§ 40-91).
+The city-paving-contractor exceptions reach only the permit for sidewalks, curbs
+and gutters (§ 40-88(a)) and the bond (§ 40-95(a)), not line and grade; a
+driveway needs its permit (§ 40-86(a)) even under a city street contract, unless
+the specifications authorize the replacement (§ 40-87). -/
 structure ArtIIIFacts where
+  /-- the person holds the permit, where one is required -/
   permit : Bool
   lineAndGradeObtained : Bool
   bondGiven : Bool
@@ -342,14 +400,29 @@ structure ArtIIIFacts where
   deviatesFromOrder : Bool := false
   /-- § 40-88(a), § 40-95(a): laying permanent pavement under contract with the city -/
   cityPavingContractor : Bool := false
+  /-- the work is a driveway, not a sidewalk, curb or gutter -/
+  driveway : Bool := false
+  /-- the work only repairs or regrades an existing driveway: § 40-86(a) asks a
+  permit to construct one, and § 40-88(a) names only sidewalks, curbs and gutters -/
+  drivewayRepairOnly : Bool := false
+  /-- § 40-87: the contract's specifications authorize replacing this existing driveway -/
+  replacementAuthorizedBySpecs : Bool := false
+  /-- (5) any other provision of the article is violated -/
+  violatesOtherProvision : Bool := false
   deriving Repr
 
+def artIIIPermitRequired (f : ArtIIIFacts) : Bool :=
+  if f.driveway then
+    !f.drivewayRepairOnly &&
+      (!f.cityPavingContractor || contractDrivewayNeedsPermit f.replacementAuthorizedBySpecs)
+  else !f.cityPavingContractor
+
 def artIIIOffense (f : ArtIIIFacts) : Bool :=
-  (!f.cityPavingContractor && (!f.permit || !f.lineAndGradeObtained)) ||   -- (1)
+  (artIIIPermitRequired f && !f.permit) || !f.lineAndGradeObtained ||        -- (1)
   (!f.cityPavingContractor && !f.bondGiven && !f.feeExempt) ||              -- (2)
   !f.onGivenLineAndGrade ||                                                 -- (3)
   f.failedAfterNotice ||                                                    -- (4)
-  f.deviatesFromOrder                                                       -- (5), § 40-96
+  f.deviatesFromOrder || f.violatesOtherProvision                           -- (5)
 
 /-! ### § 40-92: the cement specifications that carry numbers -/
 
@@ -402,13 +475,15 @@ def toppingTimely (minutesInPlace : Nat) : Bool := minutesInPlace ≤ 10
 /-- § 40-113: "used lubricating oil" only, "at least two applications evenly
 distributed, totaling a minimum of three-fourths of one gallon per square yard".
 Hundredths of a gallon per square yard. -/
-def oilingMethodOk (usedLubeOil : Bool) (applications hundredthsGalPerSqYd : Nat) : Bool :=
-  usedLubeOil && 2 ≤ applications && 75 ≤ hundredthsGalPerSqYd
+def oilingMethodOk (usedLubeOil : Bool) (applications : Nat) (evenlyDistributed : Bool)
+    (hundredthsGalPerSqYd : Nat) : Bool :=
+  usedLubeOil && 2 ≤ applications && evenlyDistributed && 75 ≤ hundredthsGalPerSqYd
 
 /-- § 40-113: the other grounds for denial. -/
-def oilingPermitIssuable (usedLubeOil : Bool) (applications rate : Nat)
-    (interferesWithCity infoTruthful bondOk : Bool) : Bool :=
-  oilingMethodOk usedLubeOil applications rate && !interferesWithCity && infoTruthful && bondOk
+def oilingPermitIssuable (usedLubeOil : Bool) (applications : Nat) (evenlyDistributed : Bool)
+    (rate : Nat) (interferesWithCity infoTruthful bondOk : Bool) : Bool :=
+  oilingMethodOk usedLubeOil applications evenlyDistributed rate && !interferesWithCity &&
+    infoTruthful && bondOk
 
 /-- § 40-112: a $10,000 bond with one corporate surety. -/
 def oilingBondOk (amount : Cents) (corporateSurety : Bool) : Bool :=
@@ -431,12 +506,15 @@ def oilingMaxFine (days : Nat) : Cents := generalMaxFine days
 
 /-- § 40-42(3): railway repair within two feet of the rails is exempt; at 25
 inches it is private street work. Sidewalks are never within the article. -/
-example : isPrivateStreetWork { work := .paving, railwayRepair := true, inchesOutsideRails := 24 } = false := by decide
-example : isPrivateStreetWork { work := .paving, railwayRepair := true, inchesOutsideRails := 25 } = true := by decide
+example : isPrivateStreetWork { work := .paving, ordinaryRailwayRepair := true, inchesOutsideRails := 24 } = false := by decide
+example : isPrivateStreetWork { work := .paving, ordinaryRailwayRepair := true, inchesOutsideRails := 25 } = true := by decide
+example : isPrivateStreetWork { work := .paving, gasLightTelephoneRepairOwnCut := true } = false := by decide
 example : isPrivateStreetWork { work := .sidewalk } = false := by decide
 
-/-- § 40-48(c): only the wage worker escapes. -/
-theorem only_wage_worker_escapes (r : Role) : roleGuilty r = false ↔ r = .wageWorker := by
+/-- § 40-48(a), (c): of the listed positions, only the wage worker and a corporate
+officer the section does not name escape. -/
+theorem only_unnamed_and_wage_worker_escape (r : Role) :
+    roleGuilty r = false ↔ r = .wageWorker ∨ r = .otherCorporateOfficer := by
   cases r <;> decide
 
 /-- § 40-46(b): an order due day 10, work still undone on day 17: seven offenses,
@@ -488,6 +566,11 @@ example : platMayBeApproved true false false = false ∧ platMayBeApproved true 
 example : noticeSufficient (.published 29) = false ∧ noticeSufficient (.published 30) = true := by
   decide
 
+/-- § 40-83: posting on an occupied house is not notice; on an empty lot whose
+owner cannot be found it is. -/
+example : noticeSufficient (.posted false true) = false ∧ noticeSufficient (.posted true true) = false ∧
+    noticeSufficient (.posted true false) = true := by decide
+
 /-- § 40-84: a $5,000 job by the city is $5,500 against the owner. -/
 example : recoverable 5_000_00 = 5_500_00 := by decide
 
@@ -512,8 +595,34 @@ example : contractorBondOk false (dollars 2_000) 1 false = false ∧
 
 /-- § 40-99(2): a homeowner exempt from the fee under § 40-88(e) needs no
 contractor's bond, but still needs the permit. -/
-example : artIIIOffense ⟨true, true, false, true, true, false, false, false⟩ = false := by decide
-example : artIIIOffense ⟨false, true, false, true, true, false, false, false⟩ = true := by decide
+example : artIIIOffense { permit := true, lineAndGradeObtained := true, bondGiven := false,
+                          feeExempt := true, onGivenLineAndGrade := true } = false := by decide
+example : artIIIOffense { permit := false, lineAndGradeObtained := true, bondGiven := false,
+                          feeExempt := true, onGivenLineAndGrade := true } = true := by decide
+
+/-- A city paving contractor with no permit and no bond: a curb on line and grade
+is no offense; without line and grade it is, and so is a new driveway, unless the
+specifications authorize replacing one. -/
+def cityContractor (lineAndGrade driveway authorized : Bool) : ArtIIIFacts :=
+  { permit := false, lineAndGradeObtained := lineAndGrade, bondGiven := false,
+    feeExempt := false, onGivenLineAndGrade := true, cityPavingContractor := true,
+    driveway := driveway, replacementAuthorizedBySpecs := authorized }
+
+example : artIIIOffense (cityContractor true false false) = false ∧
+    artIIIOffense (cityContractor false false false) = true ∧
+    artIIIOffense (cityContractor true true false) = true ∧
+    artIIIOffense (cityContractor true true true) = false := by decide
+
+/-- § 40-99(1): repairing a driveway needs line and grade, but no section asks a
+permit for it. -/
+example : artIIIOffense { permit := false, lineAndGradeObtained := true, bondGiven := true,
+                          feeExempt := false, onGivenLineAndGrade := true,
+                          driveway := true, drivewayRepairOnly := true } = false := by decide
+
+/-- § 40-99(5): permit, bond and line in order, but another provision broken. -/
+example : artIIIOffense { permit := true, lineAndGradeObtained := true, bondGiven := true,
+                          feeExempt := false, onGivenLineAndGrade := true,
+                          violatesOtherProvision := true } = true := by decide
 
 /-- § 40-92: the layers add up to the stated totals. -/
 theorem sidewalk_thickness_adds_up : sidewalkConcrete + sidewalkTopping = sidewalkTotal := by decide
@@ -534,10 +643,10 @@ example : mixOk .gravel 4 80 = true ∧ mixOk .oysterShell 4 80 = false ∧
 /-- § 40-92(8)c.: the double negative and its purposive reading agree. -/
 theorem topping_readings : toppingTimely 10 = true ∧ toppingTimely 11 = false := by decide
 
-/-- § 40-113: two coats totaling 0.75 gallon per square yard pass; one coat of
-a gallon does not. -/
-example : oilingMethodOk true 2 75 = true ∧ oilingMethodOk true 1 100 = false ∧
-    oilingMethodOk false 2 100 = false := by decide
+/-- § 40-113: two even coats totaling 0.75 gallon per square yard pass; uneven
+ones, or one coat of a gallon, do not. -/
+example : oilingMethodOk true 2 true 75 = true ∧ oilingMethodOk true 2 false 75 = false ∧
+    oilingMethodOk true 1 true 100 = false ∧ oilingMethodOk false 2 true 100 = false := by decide
 
 /-- § 40-112 with § 40-114: a bond executed on 1 December and a permit issued the
 same day; on 15 January next year the permit is in force and the bond is not. -/
@@ -587,7 +696,23 @@ def sec4055Text : OpenQuestion where
     punished under § 1-6?"
   assumed := "Yes: § 1-6(a)'s general penalty, up to $500 for each day."
 
+def postingReturn : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 40-83: does an officer's return of a posted notice, produced \
+    in court, preclude the question of sufficient notice where the property was occupied \
+    or the owner could have been found?"
+  assumed := "Not decided by the definitions: `noticeSufficient` asks only whether posting \
+    was allowed."
+
+def orderedWork : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 40-42(a)(4): is work exempt because an officer could \
+    direct or order it, or only when an officer has done so?"
+  assumed := "Only when an officer has directed or ordered it."
+
 theorem sec4055Text_settled : Settled sec4055Text := sorry
+theorem orderedWork_settled : Settled orderedWork := sorry
+theorem postingReturn_settled : Settled postingReturn := sorry
 
 end CaseLaw
 

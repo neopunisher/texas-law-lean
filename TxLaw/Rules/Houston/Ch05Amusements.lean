@@ -34,13 +34,17 @@ What the text leaves open, each stated as a theorem:
   halls" and its subsection (a) names Class A halls, but (b) makes it unlawful
   for "the licensee or operator of a dance hall" to let a minor (under 18) stay
   between 8 p.m. and 8 a.m. unaccompanied. Read literally, (b) governs a
-  teenage (Class B) hall too, and then § 5-56(c)'s own age lines, 17 on school
-  nights and 15 otherwise, never bar anyone (b) does not already bar
-  (`literal_51b_swallows_56c`), and a 17-year-old whom § 5-56(c) lets stay
-  after 8 p.m. is one the operator may not admit (`seventeen_year_old_conflict`).
-  Read by its heading, (b) is confined to Class A and § 5-56(c) governs Class B.
-  § 5-56(a), "In addition to the other provisions of this article", favors the
-  literal reading, which leaves § 5-56(c) with nothing to do. Both readings are
+  teenage (Class B) hall too. Then, between 8 p.m. and 8 a.m., § 5-56(c)'s own
+  age lines, 17 on school nights and 15 otherwise, bar no "minor" without a
+  spouse present whom (b) does not already bar (`literal_51b_swallows_56c`), and
+  a 17-year-old whom § 5-56(c) lets stay after 8 p.m. is one the operator may
+  not admit (`seventeen_year_old_conflict`). Read by its heading, (b) is
+  confined to Class A and § 5-56(c) governs Class B. § 5-56(a), "In addition to
+  the other provisions of this article", favors the literal reading, under which
+  § 5-56(c) still reaches a person accompanied only by a spouse (who counts
+  under § 5-51 but not § 5-56(c)), one whose disabilities as a minor a court has
+  removed, who is no "minor", and, on the choice that its night runs to noon, one
+  still there after 8 a.m. (`curfew_reaches_beyond_51b`). Both readings are
   modelled.
 * **"Two security officers for each 100 persons"** (§ 5-56(g)) read per whole
   hundred requires none for 99 patrons and two for 199; read per hundred or part,
@@ -65,8 +69,8 @@ What the text leaves open, each stated as a theorem:
   reading is the natural one.
 * **The tethered exception leaves houses out.** It lifts the distance
   requirement for "streets, alleys, public grounds or business district" but not
-  for a house, so a tethered club still needs 300 yards from any house, unless
-  the 125-yard downrange rule replaces the whole sentence
+  for a house, so a tethered club still may not fire within 300 yards of any
+  house, unless the 125-yard downrange rule replaces the whole sentence
   (`tethered_house_readings_differ`).
 * **§ 5-148(b) points at nothing.** Skeet and gallery revocations follow
   "subsections (b) through (h) of section 5-85"; § 5-85 is the dance hall
@@ -92,7 +96,8 @@ What the text leaves open, each stated as a theorem:
 
 Choices, each marked "**A choice:**" where made: "between" includes both ends;
 "after" excludes its own instant; time is counted in minutes since midnight;
-"daylight" is a parameter (sunrise for the day), not a fixed hour.
+"daylight" is a parameter (sunrise for the day), not a fixed hour; "within 300
+yards" includes 300; § 5-189's "This division" is read as "this article".
 
 Not modelled: whether conduct is illegal (§ 5-52), whether a room is a
 "sleeping room" (§ 5-53), what is "convenient" (§ 5-54) or "fraternizing"
@@ -100,7 +105,9 @@ Not modelled: whether conduct is illegal (§ 5-52), whether a room is a
 "adequate safety is assured" (§ 5-124), each a Bool input; the Construction
 Code and Fire Code (§§ 5-30, 5-48, 5-73, 5-174); the Harris County regulations
 (§ 5-165); the fee amounts, which are in the city fee schedule; the § 1-9
-hearing procedure. A reading aid, not legal advice.
+hearing procedure and the § 1-10 grounds; § 5-118(a), (b), the baffle plate's
+width and slope in (e), and who may stand behind the rail in (i). A reading aid,
+not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch05Amusements
@@ -170,26 +177,38 @@ of one or more amusement rides." -/
 def isCarnival (traveling : Bool) (rides : Nat) : Bool := traveling && 1 ≤ rides
 
 /-- A carnival permit as § 5-29 limits it: "valid only for the location and dates
-specified on the permit". Days are numbered. -/
+specified on the permit". Days are numbered. `firstDay`, `lastDay`: operation
+(§ 5-27(8)); `placedDay`, `removedDay`: when the carnival "will be placed on the
+property and the date it will be removed therefrom" (§ 5-27(7)). -/
 structure CarnivalPermit where
   site : Nat
   firstDay : Nat
   lastDay : Nat
+  placedDay : Nat := firstDay
+  removedDay : Nat := lastDay
   deriving DecidableEq, Repr
 
 /-- § 5-29: does the permit cover operation at this site on this day?
-**A choice:** the dates specified run from the first to the last day of
-operation (§ 5-27(8)), both included. -/
+**A choice:** the dates specified for operation run from the first to the last
+day of operation (§ 5-27(8)), both included. -/
 def CarnivalPermit.covers (p : CarnivalPermit) (site day : Nat) : Bool :=
   p.site == site && decide (p.firstDay ≤ day ∧ day ≤ p.lastDay)
 
+/-- § 5-29 for placement. **A choice:** a carnival may be on the property from the
+placement date to the removal date the application gives (§ 5-27(7)), both
+included, although it may operate only on the operation dates. -/
+def CarnivalPermit.coversPlacement (p : CarnivalPermit) (site day : Nat) : Bool :=
+  p.site == site && decide (p.placedDay ≤ day ∧ day ≤ p.removedDay)
+
 /-- § 5-26: "No person shall permit a carnival to be placed on property under his
 control or place or operate any carnival on any property within the city unless
-a permit has been issued." -/
-def carnivalOffense (isCarn : Bool) (permit : Option CarnivalPermit) (site day : Nat) : Bool :=
+a permit has been issued by the city for the operation of the carnival."
+`operating`: the carnival is operated that day, not only placed. -/
+def carnivalOffense (isCarn : Bool) (permit : Option CarnivalPermit) (site day : Nat)
+    (operating : Bool := true) : Bool :=
   isCarn && match permit with
     | none => true
-    | some p => !p.covers site day
+    | some p => if operating then !p.covers site day else !p.coversPlacement site day
 
 /-- § 5-27: the nine items of a carnival application. -/
 def carnivalApplicationItems : Nat := 9
@@ -201,8 +220,8 @@ def carnivalPermitIssues (applicationFiled feePaid : Bool) : Bool := application
 
 /-! ### Article III: dance halls (§§ 5-46 to 5-85) -/
 
-/-- § 5-46 "Minor means a person under 18 years of age" (whose disabilities have
-not been removed). -/
+/-- § 5-46 "Minor means a person under 18 years of age" whose disabilities as a
+minor have not been removed by a court (`Attendee.isMinor`). -/
 def minorAge : Nat := 18
 
 /-- § 5-46 "Teenage dance hall": a public dance conducted "exclusively for
@@ -228,14 +247,49 @@ def classify (teenage : Bool) : HallClass := if teenage then .classB else .class
 dance floor; width in inches. -/
 def floorMarkingOk (elevated : Bool) (bandInches : Nat) : Bool := !elevated || 2 ≤ bandInches
 
-/-- A person present in a dance hall. `accompanied`: by a parent, spouse or
-legally appointed guardian (§ 5-51); by a parent or legal guardian (§ 5-56(c)). -/
+/-- § 5-59: "The provisions of this article do not apply to" the seven listed
+dances and places. Every offense test of Article III below takes these, and finds
+no offense when one applies; the measures (`floorMarkingOk`, the teenage hall's
+hours, the security counts, readmission, the dress-code rule) say what the article asks of a hall it
+governs. -/
+structure DanceExemptions where
+  privateDance : Bool := false
+  governmentProperty : Bool := false
+  schoolSupervised : Bool := false
+  nonprofit : Bool := false
+  exempt501c3 : Bool := false
+  danceSchool : Bool := false
+  hotelGuestsOnly : Bool := false
+  deriving DecidableEq, Repr
+
+def DanceExemptions.any (e : DanceExemptions) : Bool :=
+  e.privateDance || e.governmentProperty || e.schoolSupervised || e.nonprofit ||
+  e.exempt501c3 || e.danceSchool || e.hotelGuestsOnly
+
+/-- A person present in a dance hall. -/
 structure Attendee where
   age : Nat
+  /-- accompanied by a parent or legal (legally appointed) guardian: counts under
+  § 5-51 and § 5-56(c) -/
   accompanied : Bool
   /-- is a parent or legal guardian accompanying a minor (§ 5-56(d)) -/
   accompanyingMinor : Bool := false
+  /-- accompanied by the minor's spouse: counts under § 5-51 only -/
+  withSpouse : Bool := false
+  /-- § 5-46: the disabilities of minority removed by a court -/
+  disabilitiesRemoved : Bool := false
+  /-- the licensee or operator did "suffer, allow or permit" the person to enter
+  or be in attendance (§ 5-51(b)); the person was "permitted to remain"
+  (§ 5-56(c)) -/
+  permitted : Bool := true
   deriving DecidableEq, Repr
+
+/-- § 5-46 "Minor": under 18 and the disabilities not removed. -/
+def Attendee.isMinor (a : Attendee) : Bool := decide (a.age < minorAge) && !a.disabilitiesRemoved
+
+/-- § 5-51: "accompanied by the minor's parent, spouse or legally appointed
+guardian". -/
+def Attendee.accompanied51 (a : Attendee) : Bool := a.accompanied || a.withSpouse
 
 /-- § 5-51: "between the hours of 8:00 p.m. and 8:00 a.m." **A choice:** both
 ends included. -/
@@ -243,17 +297,27 @@ def lateWindow (m : Nat) : Bool := inWindow (hm 20 0) (hm 8 0) m
 
 /-- § 5-51(a): a minor commits an offense by being in a Class A hall in the
 window unaccompanied. -/
-def minorOffense51a (c : HallClass) (a : Attendee) (m : Nat) : Bool :=
-  c == .classA && decide (a.age < minorAge) && !a.accompanied && lateWindow m
+def minorOffense51a (c : HallClass) (a : Attendee) (m : Nat) (e : DanceExemptions := {}) : Bool :=
+  !e.any && (c == .classA && a.isMinor && !a.accompanied51 && lateWindow m)
 
 /-- § 5-51(b), read as written: "the licensee or operator of a dance hall" may not
-let a minor be present in the window unaccompanied. Any class. -/
-def operatorOffense51bLiteral (_c : HallClass) (a : Attendee) (m : Nat) : Bool :=
-  decide (a.age < minorAge) && !a.accompanied && lateWindow m
+"suffer, allow or permit" a minor to be present in the window unaccompanied. Any
+class. -/
+def operatorOffense51bLiteral (_c : HallClass) (a : Attendee) (m : Nat)
+    (e : DanceExemptions := {}) : Bool :=
+  !e.any && (a.isMinor && !a.accompanied51 && lateWindow m && a.permitted)
 
 /-- § 5-51(b), read by its heading "Minors in Class A halls": Class A only. -/
-def operatorOffense51bHeading (c : HallClass) (a : Attendee) (m : Nat) : Bool :=
-  c == .classA && operatorOffense51bLiteral c a m
+def operatorOffense51bHeading (c : HallClass) (a : Attendee) (m : Nat)
+    (e : DanceExemptions := {}) : Bool :=
+  c == .classA && operatorOffense51bLiteral c a m e
+
+/-- § 5-51(c): "unlawful for any person who is not the parent, spouse or legally
+appointed guardian of a minor to represent himself as" one "for the purpose of
+enabling the minor to enter or remain in a dance hall". `a`: the minor. -/
+def falseGuardianOffense (a : Attendee) (isParentSpouseOrGuardian representsSelfAsOne
+    toEnableEntryOrStay : Bool) (e : DanceExemptions := {}) : Bool :=
+  !e.any && (a.isMinor && !isParentSpouseOrGuardian && representsSelfAsOne && toEnableEntryOrStay)
 
 /-- § 5-56(b): teenage dance halls "shall not operate between the hours of 12:00
 midnight and 12:00 noon; provided, however, on the thirty-first day of December
@@ -276,15 +340,27 @@ def teenCutoffAge : NightKind → Nat
   | .holidayNight => 15
 
 /-- § 5-56(c): "no person under 17 [15] years of age shall be permitted to remain
-in a teenage dance hall after 8:00 p.m. unless accompanied". "After" excludes
-8:00 p.m.; it runs to closing, which is midnight, or 1:00 a.m. on January 1
-(§ 5-56(b)), so the minutes up to 1:00 a.m. are "after 8:00 p.m." too. -/
-def teenCurfew56c (k : NightKind) (a : Attendee) (m : Nat) : Bool :=
-  decide (a.age < teenCutoffAge k) && !a.accompanied && decide (hm 20 0 < m ∨ m ≤ hm 1 0)
+in a teenage dance hall after 8:00 p.m. unless accompanied by a parent or legal
+guardian". A spouse does not count, and the words are "person", not "minor".
+"After" excludes 8:00 p.m. The text states no end: staying past the lawful
+closing (§ 5-56(b)) is still remaining after 8:00 p.m. **A choice:** the night
+runs until the hall may next open, at noon. -/
+def teenCurfew56c (k : NightKind) (a : Attendee) (m : Nat) (e : DanceExemptions := {}) : Bool :=
+  !e.any && (decide (a.age < teenCutoffAge k) && !a.accompanied && a.permitted &&
+    decide (hm 20 0 < m ∨ m ≤ hm 12 0))
 
 /-- § 5-56(d): "All persons over 20 years of age shall be refused admission ...
 unless they are a parent or legal guardian accompanying a minor". -/
-def mustRefuseOver20 (a : Attendee) : Bool := decide (20 < a.age) && !a.accompanyingMinor
+def mustRefuseOver20 (a : Attendee) (e : DanceExemptions := {}) : Bool :=
+  !e.any && (decide (20 < a.age) && !a.accompanyingMinor)
+
+/-- § 5-56(e): "The sale, consumption, or possession of any alcoholic beverages on
+the premises of a teenage dance hall is prohibited, and no one under the
+influence of any alcoholic beverage or showing any evidence thereof shall be
+admitted". -/
+def teenAlcoholViolation (soldConsumedOrPossessed admitted underInfluence showsEvidence : Bool)
+    (e : DanceExemptions := {}) : Bool :=
+  !e.any && (soldConsumedOrPossessed || (admitted && (underInfluence || showsEvidence)))
 
 /-- § 5-56(f): "Patrons shall be admitted ... only once in a 12-hour period and
 shall not be granted readmission privileges under any circumstances." Read by
@@ -303,27 +379,21 @@ def securityPerWholeHundred (persons : Nat) : Nat := 2 * (persons / 100)
 /-- § 5-56(g), per hundred or part of a hundred. -/
 def securityPerPartHundred (persons : Nat) : Nat := 2 * ((persons + 99) / 100)
 
-/-- § 5-59: the seven exemptions from Article III. -/
-structure DanceExemptions where
-  privateDance : Bool
-  governmentProperty : Bool
-  schoolSupervised : Bool
-  nonprofit : Bool
-  exempt501c3 : Bool
-  danceSchool : Bool
-  hotelGuestsOnly : Bool
-  deriving DecidableEq, Repr
-
-def DanceExemptions.any (e : DanceExemptions) : Bool :=
-  e.privateDance || e.governmentProperty || e.schoolSupervised || e.nonprofit ||
-  e.exempt501c3 || e.danceSchool || e.hotelGuestsOnly
-
 /-- § 5-71(a): "unlawful to conduct any public dance or teenage dance ... unless
 and until the dance hall has been issued a license"; "this section shall not
-apply to a facility or dance prescribed in section 5-59". (b) also makes it
-unlawful to dance there. -/
+apply to a facility or dance prescribed in section 5-59". -/
 def unlicensedDanceOffense (publicOrTeen licensed : Bool) (e : DanceExemptions) : Bool :=
   publicOrTeen && !licensed && !e.any
+
+/-- § 5-71(b): "unlawful for any person to dance at any unlicensed dance hall". -/
+def dancingAtUnlicensedOffense (dances licensed : Bool) (e : DanceExemptions := {}) : Bool :=
+  !e.any && (dances && !licensed)
+
+/-- § 5-71(b): the "owner, proprietor or operator of an unlicensed dance hall who
+suffers or permits any person to dance therein". -/
+def ownerUnlicensedDancingOffense (licensed someoneDances suffersOrPermits : Bool)
+    (e : DanceExemptions := {}) : Bool :=
+  !e.any && (!licensed && someoneDances && suffersOrPermits)
 
 /-- § 5-72(1): the corporate owners to be named: "each person who owns 20 percent
 or more interest in the corporation". -/
@@ -335,11 +405,19 @@ issued "when all conditions of this article have been satisfied". -/
 def danceLicenseIssues (applicationApproved premisesComply : Bool) : Bool :=
   applicationApproved && premisesComply
 
-/-- § 5-76(a)–(d): paying, or soliciting pay, for "the privilege of dancing with a
+/-- § 5-76(b)–(d): paying, or soliciting pay, for "the privilege of dancing with a
 minor" is unlawful whatever the minor's role and whoever takes the money, and
 even where the dance comes bundled with food or drink. -/
-def taxiDancingOffense (partnerAge : Nat) (valueForDancing : Bool) : Bool :=
-  decide (partnerAge < minorAge) && valueForDancing
+def taxiDancingOffense (partnerAge : Nat) (valueForDancing : Bool)
+    (disabilitiesRemoved : Bool := false) (e : DanceExemptions := {}) : Bool :=
+  !e.any && (decide (partnerAge < minorAge) && !disabilitiesRemoved && valueForDancing)
+
+/-- § 5-76(a), (d): the licensee or operator may not "suffer or permit a minor to
+engage in" taxi, dollar or pony dancing, or any activity in which pay is accepted
+or solicited for dancing with a minor (`valueForDancing`). -/
+def operatorTaxiDancingOffense (partnerAge : Nat) (valueForDancing suffersOrPermits : Bool)
+    (disabilitiesRemoved : Bool := false) (e : DanceExemptions := {}) : Bool :=
+  taxiDancingOffense partnerAge valueForDancing disabilitiesRemoved e && suffersOrPermits
 
 /-- § 5-77(a): the four annual licenses. -/
 inductive DanceLicense where
@@ -363,13 +441,23 @@ def danceRefund (_paid : Cents) : Cents := 0
 the entrance, ... no dress code policy shall be enforced." -/
 def dressCodeEnforceable (hasCode posted : Bool) : Bool := hasCode && posted
 
+/-- § 5-80: the license "shall be posted by the licensee in a conspicuous place at
+or near the entrance" where the public may easily view it during hours of
+operation, and so must the complete dress code if one is required. Each
+`...Posted` input is posting in that manner. -/
+def postingViolation (licensed licensePosted requiresDressCode dressCodePosted : Bool)
+    (e : DanceExemptions := {}) : Bool :=
+  !e.any && ((licensed && !licensePosted) || (requiresDressCode && !dressCodePosted))
+
 /-- § 5-81: "personal to the licensee and shall not be assignable to any other
 person or transferable to any other location". -/
 def danceLicenseValidFor (licensee site holder place : Nat) : Bool :=
   licensee == holder && site == place
 
-/-- § 5-83: "valid for a one-year term from the date of issuance". Days. -/
-def danceLicenseTermDays : Nat := 365
+/-- § 5-83: "valid for a one-year term from the date of issuance": the term ends on
+the anniversary. A year is "a calendar year" (§ 1-2), not 365 days.
+**A choice:** from 29 February the anniversary is 1 March (`Common.anniversary`). -/
+def danceLicenseExpiry (issued : Day) : Day := anniversary issued 1
 
 /-- § 5-83: renewal is applied for "not more than 30 days and not less than 10
 days prior to the expiration". `daysBefore`: days before expiration. -/
@@ -377,15 +465,36 @@ def renewalTimely (daysBefore : Nat) : Bool := decide (10 ≤ daysBefore ∧ day
 
 /-- § 5-84(b)(3): "convicted of violating any of the provisions of this article
 on two or more occasions within the term of the license or ... within the 24
-month period immediately preceding the date of application". Months are
-numbered; `termStart` is the month the current license issued. -/
-def convictionGround (convictions : List Nat) (termStart application : Nat) : Bool :=
-  decide (2 ≤ (convictions.filter fun c => termStart ≤ c ∧ c < termStart + 12).length) ||
-  convictions.any fun c => application ≤ c + 24 ∧ c < application
+month period immediately preceding the date of application". `convictions`: the
+days of conviction; `termStart`: the day the current license issued. **A choice:**
+the term runs from that day up to the anniversary; the 24 calendar months run
+from the same date two years before the application, that day included, up to
+the application, its day excluded. -/
+def convictionGround (convictions : List Day) (termStart application : Day) : Bool :=
+  decide (2 ≤ (convictions.filter fun c =>
+    termStart.n ≤ c.n ∧ c.n < (danceLicenseExpiry termStart).n).length) ||
+  convictions.any fun c => (minusYears application 2).n ≤ c.n ∧ c.n < application.n
+
+/-- What may be done to a license (§§ 5-76(e), 5-84(b)). -/
+inductive LicenseAction where
+  | deny | revoke | suspend | refuseRenewal
+  deriving DecidableEq, Repr
+
+/-- § 5-84(b): "denied, revoked, suspended, or refused for renewal" after notice and
+hearing if "(1) The license was issued through error; (2) The applicant or
+licensee provided materially false or incomplete information on the license
+application; or (3)" the convictions (`convictionGround`). § 5-76(e): any
+violation of § 5-76, convicted or not, "constitutes grounds for the revocation of
+or refusal of renewal". -/
+def danceLicenseGround (act : LicenseAction)
+    (issuedThroughError falseOrIncompleteInfo convicted taxiDancingViolation : Bool) : Bool :=
+  issuedThroughError || falseOrIncompleteInfo || convicted ||
+    (taxiDancingViolation && (act == .revoke || act == .refuseRenewal))
 
 /-- § 5-84(d): "wait a period of one year from the date the denial, revocation,
-or refusal of renewal becomes final before becoming eligible to reapply". Days. -/
-def mayReapply (finalDay today : Nat) : Bool := finalDay + 365 ≤ today
+or refusal of renewal becomes final before becoming eligible to reapply": the
+calendar year of § 1-2, to the anniversary. -/
+def mayReapply (finalDay today : Day) : Bool := decide ((anniversary finalDay 1).n ≤ today.n)
 
 /-- § 5-85: "punished as provided in section 1-6 of this Code. Each violation
 shall constitute and be punishable as a separate offense." § 1-6(a): "a fine of
@@ -412,8 +521,9 @@ hereby prohibited". `sunrise`: the minute daylight comes that day.
 def closedBeforeDaylight (sunrise m : Nat) : Bool := decide (hm 0 30 ≤ m ∧ m < sunrise)
 
 /-- § 5-102: lights shall be shaded or hooded "to prevent the same from shining
-directly into any residence". A Bool input: whether light shines directly in. -/
-def lightsOffense (shinesIntoResidence : Bool) : Bool := shinesIntoResidence
+directly into any residence, apartment house, boarding house or rooming house".
+A Bool input: whether light shines directly into any of the four. -/
+def lightsOffense (shinesIntoDwelling : Bool) : Bool := shinesIntoDwelling
 
 /-! ### Article V: skeet clubs and shooting galleries (§§ 5-116 to 5-148) -/
 
@@ -448,6 +558,17 @@ structure Gallery where
   vertical1957 : Bool
   /-- (i) guard rail height -/
   railInches : Nat
+  /-- (i) "equivalent protection" in place of the rail -/
+  equivalentProtection : Bool := false
+  /-- (e) the ceiling is open steel truss; joist construction needs no baffle -/
+  openSteelTruss : Bool := true
+  /-- (d) each opening in the rear and side walls: board inches, steel 1/16 in -/
+  openings : List (Nat × Nat) := []
+  /-- (f) each exposed steel girder: its distance from the firing position in
+  inches, horizontal or vertical whichever is less, and whether boards protect it -/
+  girders : List (Nat × Bool) := []
+  /-- (h) how far the housing extends beyond the face of a vertical stop plate -/
+  faceHousingInches : Nat := 0
   deriving DecidableEq, Repr
 
 /-- § 5-118(c): walls of "not less than six-inch masonry or solid concrete", or
@@ -455,27 +576,43 @@ wood stud "faced with one inch boards, backed with one-quarter-inch steel plate"
 def wallsOk (g : Gallery) : Bool :=
   decide (6 ≤ g.masonryInches) || decide (1 ≤ g.boardInches ∧ 4 ≤ g.steelSixteenths)
 
-/-- § 5-118(e): "one-quarter inch steel baffle plate ... not less than five feet in
-depth ... Baffle plates less than 15 feet from the firing position shall be
-protected with one inch boards." -/
+/-- § 5-118(d): "All openings of any nature in the rear and side walls shall be
+protected with one inch board backed by a one-quarter inch steel plate." -/
+def openingsOk (g : Gallery) : Bool := g.openings.all fun o => decide (1 ≤ o.1 ∧ 4 ≤ o.2)
+
+/-- § 5-118(e): "Open steel truss ceilings shall be protected by a one-quarter inch
+steel baffle plate ... not less than five feet in depth ... Baffle plates less
+than 15 feet from the firing position shall be protected with one inch boards." -/
 def baffleOk (g : Gallery) : Bool :=
-  decide (4 ≤ g.baffleSixteenths ∧ 60 ≤ g.baffleDepthInches) &&
-  (decide (180 ≤ g.baffleDistInches) || g.baffleBoarded)
+  !g.openSteelTruss ||
+  (decide (4 ≤ g.baffleSixteenths ∧ 60 ≤ g.baffleDepthInches) &&
+    (decide (180 ≤ g.baffleDistInches) || g.baffleBoarded))
+
+/-- § 5-118(f): "Exposed steel girders less than 15 feet (horizontal or vertical)
+from the firing position shall be protected with one inch boards." **A choice:**
+less than 15 feet either way is enough. -/
+def girdersOk (g : Gallery) : Bool := g.girders.all fun x => decide (180 ≤ x.1) || x.2
 
 /-- § 5-118(g), (h): an inclined stop plate of 1/4 inch, at 45 degrees, "not less
 than eight inches beyond the outer ring", housed "not less than one foot beyond
-the top edge", over "not less than six inches of sand"; a vertical plate in place
-on October 23, 1957 instead needs 5/16 inch and three feet of housing. -/
+the top edge", over "not less than six inches of sand". A vertical plate in place
+on October 23, 1957 is accepted on the same terms, "except that" it needs 5/16
+inch and housing "not less than three feet beyond the face". **A choice:** the
+three feet beyond the face takes the place of the one foot beyond the top edge,
+as 5/16 inch takes the place of 1/4 inch. -/
 def stopPlateOk (g : Gallery) : Bool :=
   decide (8 ≤ g.stopExtendInches ∧ 6 ≤ g.sandInches) &&
-  if g.vertical1957 then decide (5 ≤ g.stopSixteenths ∧ 36 ≤ g.housingInches)
+  if g.vertical1957 then decide (5 ≤ g.stopSixteenths ∧ 36 ≤ g.faceHousingInches)
   else decide (4 ≤ g.stopSixteenths ∧ g.stopAngle = 45 ∧ 12 ≤ g.housingInches)
 
 /-- § 5-118(i): "36-inch guard rails or equivalent protection". -/
-def railOk (g : Gallery) : Bool := 36 ≤ g.railInches
+def railOk (g : Gallery) : Bool := decide (36 ≤ g.railInches) || g.equivalentProtection
 
-/-- § 5-118(c)–(i), the measurable specifications. -/
-def galleryOk (g : Gallery) : Bool := wallsOk g && baffleOk g && stopPlateOk g && railOk g
+/-- § 5-118(c)–(i), the measurable specifications. § 5-122: they "shall not be
+applicable to mechanically operated or coin-operated indoor trap ranges". -/
+def galleryOk (g : Gallery) (indoorTrap : Bool := false) : Bool :=
+  indoorTrap ||
+  (wallsOk g && openingsOk g && baffleOk g && girdersOk g && stopPlateOk g && railOk g)
 
 /-- A firearm at a shooting gallery: calibre in hundredths of an inch; whether it is
 chambered for a cartridge more powerful than .22 long rifle rim fire. -/
@@ -500,6 +637,16 @@ def gunAllowed (g : Gun) (specialMax : Option Nat) (indoorTrap : Bool) : Bool :=
 /-- § 5-119: "Targets used at shooting galleries shall be of the stationary
 bull's-eye type. All moving targets are prohibited." -/
 def targetOk (moving : Bool) (indoorTrap : Bool) : Bool := indoorTrap || !moving
+
+/-- § 5-120(c): "to possess or cause to be discharged" at a shooting gallery "any
+rifle or pistol ammunition which is not authorized to be discharged" there by the
+article and the gallery's permit. `round`: the cartridge (rifle or pistol, its
+calibre, and whether more powerful than .22 long rifle rim fire), authorized as
+the firearm for it would be; so, as in `gunAllowed`, a special permit's
+cartridge-power limit is not modelled. -/
+def ammunitionOffense (possessesOrCausesDischarge : Bool) (round : Gun) (specialMax : Option Nat)
+    (indoorTrap : Bool) : Bool :=
+  possessesOrCausesDischarge && !gunAllowed round specialMax indoorTrap
 
 /-- § 5-121(d): the acoustical engineer must devote "at least 50 percent of his
 practice time to acoustical design". -/
@@ -527,6 +674,11 @@ structure SkeetClub where
   /-- nearest house -/
   distHouse : Nat
   downrange : Nat
+  /-- the nearest street, alley, public grounds or business district "back of any
+  gun position" -/
+  backPublic : Nat := distPublic
+  /-- the nearest house back of any gun position -/
+  backHouse : Nat := distHouse
   deriving DecidableEq, Repr
 
 /-- § 5-124: "no shot larger than No. 7 1/2", read by pellet size: shot numbers
@@ -543,18 +695,21 @@ def tetheredQualifies (c : SkeetClub) : Bool :=
   c.tethered && decide (c.calibreThou ≤ 310 ∧ 22 ≤ c.shotNumberHalves ∧ 375 ≤ c.downrange)
 
 /-- § 5-124: "No gun shall be fired within 300 yards of any street, alley, public
-grounds, business district or house", or the pre-annexation 150-foot rule. -/
+grounds, business district or house", or for a club operating before annexation
+"a distance of not less than 150 feet back of any gun position" to the nearest of
+them, with safety found assured after inspection. **A choice:** exactly 300 yards
+is "within 300 yards". The 150 feet is measured behind the gun positions only. -/
 def standardDistanceOk (c : SkeetClub) : Bool :=
-  decide (900 ≤ c.distPublic ∧ 900 ≤ c.distHouse) ||
-  (c.preAnnexation && c.safetyAssured && decide (150 ≤ c.distPublic ∧ 150 ≤ c.distHouse))
+  decide (900 < c.distPublic ∧ 900 < c.distHouse) ||
+  (c.preAnnexation && c.safetyAssured && decide (150 ≤ c.backPublic ∧ 150 ≤ c.backHouse))
 
 /-- § 5-124, the tethered exception read as written: "no additional distance
 requirements with reference to streets, alleys, public grounds or business
 district" — houses are not named, so the house distance stays. -/
 def distanceOkHouseStays (c : SkeetClub) : Bool :=
   standardDistanceOk c ||
-  (tetheredQualifies c && (decide (900 ≤ c.distHouse) ||
-    (c.preAnnexation && c.safetyAssured && decide (150 ≤ c.distHouse))))
+  (tetheredQualifies c && (decide (900 < c.distHouse) ||
+    (c.preAnnexation && c.safetyAssured && decide (150 ≤ c.backHouse))))
 
 /-- The same, read as replacing every distance requirement with 125 yards downrange. -/
 def distanceOkAllLifted (c : SkeetClub) : Bool :=
@@ -590,8 +745,11 @@ value ... of not more than ten times the amount charged to play the game or
 device once, or $5.00, whichever amount is less". In cents. -/
 def prizeCap (charge : Cents) : Cents := min (10 * charge) 5_00
 
-def isRedemptionMachine (charge prize : Cents) (noncashOnly : Bool) : Bool :=
-  noncashOnly && decide (prize ≤ prizeCap charge)
+/-- § 5-161: a contrivance "designed, made, and adopted for bona fide amusement
+purposes that rewards the player exclusively with noncash merchandise" within the
+cap. -/
+def isRedemptionMachine (charge prize : Cents) (noncashOnly bonaFideAmusement : Bool) : Bool :=
+  bonaFideAmusement && noncashOnly && decide (prize ≤ prizeCap charge)
 
 /-- § 5-161 "Game room means a building, facility, or other place that contains six
 or more amusement redemption machines." -/
@@ -602,10 +760,22 @@ percent of the outstanding shares". -/
 def ownerByShares (percent : Nat) : Bool := 10 < percent
 
 /-- § 5-162(a): an owner or operator may not run a game room without a city
-license, and a county permit if required; (b) the domino and card room. § 5-189:
-fraternal lodges, social clubs and private-residence gatherings are not embraced. -/
+license, and a county permit if required. `exempt`: § 5-189's "bona fide
+fraternal organizations and lodges, social clubs or social gatherings in private
+residences for the sole purpose of sociability and amusement". **A choice:**
+§ 5-189 says "This division", which is Division 3, while § 5-162 is in Division 1;
+it is read as "this article", as § 5-188's "this division" is. By the words,
+`exempt` would be `false` here. -/
 def gameRoomOffense (gameRoom cityLicense countyRequired countyPermit exempt : Bool) : Bool :=
   gameRoom && !exempt && (!cityLicense || (countyRequired && !countyPermit))
+
+/-- § 5-162(b): a place "where persons are permitted to play at any game of
+dominoes, cards or other games", where money, its equivalent or a check or counter
+is paid or received for the use or privilege, "or where memberships are sold" for
+it, may not be run without a license, however many machines it has. `exempt` as
+in `gameRoomOffense`. -/
+def cardRoomOffense (playPermitted paidToPlay membershipSoldToPlay licensed exempt : Bool) : Bool :=
+  playPermitted && (paidToPlay || membershipSoldToPlay) && !licensed && !exempt
 
 /-- § 5-163(f): "beginning 60 days before the expiration": the first day, in days
 before expiration, a renewal may be filed. -/
@@ -626,8 +796,14 @@ def hearingDeadlineDays : GameRoomAction → Option Nat
   | .denial => some 10
   | .revocation | .suspension => none
 
-/-- § 5-171: "This division shall apply to game rooms with only a city license." -/
-def division2Applies (gameRoom countyPermit : Bool) : Bool := gameRoom && !countyPermit
+/-- § 5-171: "This division shall apply to game rooms with only a city license."
+**A choice:** the room holds a city license and no county permit, as the words
+read. They could also mean a room that needs only a city license, licensed or
+not: § 5-178 speaks of inspections "related to obtaining permits or licenses",
+and on the reading taken an unlicensed room escapes this division's window and
+access rules (it still offends § 5-162(a)). -/
+def division2Applies (gameRoom countyPermit cityLicense : Bool) : Bool :=
+  gameRoom && cityLicense && !countyPermit
 
 /-- § 5-173(a): "GAME ROOM" in letters four inches or larger, legible from 25 feet. -/
 def signOk (letterInches legibleFeet : Nat) : Bool := decide (4 ≤ letterInches ∧ 25 ≤ legibleFeet)
@@ -656,9 +832,30 @@ def gameRoomWindowsOk (ws : List Window) (allVisible : Bool) : Bool :=
 needs one front window meeting (e)(2)–(4). -/
 def fiveOrFewerRuleReaches (rgms : Nat) : Bool := rgms ≤ 5
 
+/-- § 5-175(b): "to provide transparent glass in each game room window"; not for
+"game rooms without any random generator machines". -/
+def windowGlassViolation (gameRoom : Bool) (rgms : Nat) (everyWindowTransparent : Bool) : Bool :=
+  gameRoom && decide (0 < rgms) && !everyWindowTransparent
+
+/-- § 5-175(c): "Unless otherwise excepted", no person may "cover the windows of a
+game room or other location with a random generator machine or otherwise block or
+obscure the full view through such window" of the machine's screen and controls.
+Covering the windows is named as an act of its own. -/
+def windowBlockingOffense (rgms : Nat) (coversWindows blocksViewOfScreenAndControls excepted : Bool) :
+    Bool :=
+  !excepted && decide (0 < rgms) && (coversWindows || blocksViewOfScreenAndControls)
+
 /-- § 5-175(d): six or more random generator machines only in a game room with "not
-fewer than two windows". -/
-def sixOrMoreNeedTwoWindows (rgms windows : Nat) : Bool := rgms < 6 || 2 ≤ windows
+fewer than two windows or transparent walls or panels ... that permit a clear,
+unobstructed view of both the interior of the game room and each random generator
+machine", by a person outside in a publicly accessible area whenever the room is
+in operation (`viewFromPublicArea`). `wallsOrPanels`: transparent walls or
+panels, which serve in place of windows. **A choice:** "two" counts windows,
+walls and panels together, and the view is asked of windows too. Returns whether
+(d) is met. -/
+def sixOrMoreNeedTwoWindows (rgms windows : Nat) (viewFromPublicArea : Bool)
+    (wallsOrPanels : Nat := 0) : Bool :=
+  rgms < 6 || (decide (2 ≤ windows + wallsOrPanels) && viewFromPublicArea)
 
 /-- § 5-177(b): refusing an officer's inspection is an offense; § 5-176: access
 during business hours. -/
@@ -691,9 +888,9 @@ structure DanceHallFacts where
 
 /-- §§ 5-48, 5-52 to 5-55, 5-57: the hall is in violation. § 5-58 makes the
 licensee and operator answerable for each. -/
-def danceHallViolation (f : DanceHallFacts) : Bool :=
-  !(f.codeCompliant || f.annexedException) || f.permitsIllegal || f.sleepingRooms ||
-  !f.toiletsForEachSex || f.staffMingle || f.entryRefused
+def danceHallViolation (f : DanceHallFacts) (e : DanceExemptions := {}) : Bool :=
+  !e.any && (!(f.codeCompliant || f.annexedException) || f.permitsIllegal || f.sleepingRooms ||
+    !f.toiletsForEachSex || f.staffMingle || f.entryRefused)
 
 /-- § 5-125: every licensed skeet club or gallery "shall be at all times open for
 inspection", subject to constitutional limits (b). § 5-138: the chief inspects
@@ -703,11 +900,31 @@ def skeetInspectionOffense (refused constitutionallyPermitted : Bool) : Bool :=
 
 /-- §§ 5-136, 5-137, 5-140: a skeet club or gallery license issues on written
 application, a certificate of occupancy, the chief's finding of compliance and
-payment of the fee. § 5-141: an indoor trap range must also file plans and
-describe its firearms, and the license is limited to them. -/
+payment of the fee. § 5-141(a): an indoor trap range must also submit plans and a
+description of the premises, "describe the nature, size and muzzle velocity of
+the firearms", and "affirmatively disclose" that walls, floor and ceiling are
+thick enough to stop what those firearms fire. -/
 def skeetLicenseIssues (application certOccupancy compliant feePaid : Bool)
-    (indoorTrap plansFiled : Bool) : Bool :=
-  application && certOccupancy && compliant && feePaid && (!indoorTrap || plansFiled)
+    (indoorTrap plansFiled : Bool)
+    (premisesDescribed firearmsDescribed thicknessDisclosed : Bool := false) : Bool :=
+  application && certOccupancy && compliant && feePaid &&
+    (!indoorTrap || (plansFiled && premisesDescribed && firearmsDescribed && thicknessDisclosed))
+
+/-- § 5-144: a license "shall expire on the thirty-first day of December of the
+year for which issued". **A choice:** it is good through that day. -/
+def skeetLicenseCurrent (licenseYear : Nat) (today : Day) : Bool :=
+  decide ((date licenseYear 1 1).n ≤ today.n ∧ today.n ≤ (date licenseYear 12 31).n)
+
+/-- § 5-136: "unlawful for a person to establish, maintain or operate ... a skeet
+club or shooting gallery without having first secured a license". `licenseYear`:
+the year of the license held, if any. The exceptions are §§ 5-117 and 5-136
+(`articleVExempt`). -/
+def unlicensedRangeOffense (establishesMaintainsOrOperates : Bool) (licenseYear : Option Nat)
+    (today : Day) (publicOwned peaceOfficersOnly rotc : Bool) : Bool :=
+  establishesMaintainsOrOperates && !articleVExempt publicOwned peaceOfficersOnly rotc &&
+    match licenseYear with
+    | none => true
+    | some y => !skeetLicenseCurrent y today
 
 /-- § 5-141(a): an indoor trap range license "shall limit and restrict the
 operation of such range to the described firearms, and no other". -/
@@ -739,10 +956,12 @@ def gameRoomDutyBreached (d : GameRoomDuties) : Bool :=
   !d.licenseDisplayed || !d.egressFree || d.electronicLocks || !d.officerAccess ||
   !d.ownerAtInspection
 
-/-- § 5-186: the article authorizes no machine the Constitution or Penal Code
-ch. 47 forbids: a license never makes a gambling device lawful. -/
-def machineLawful (licensed prohibitedByPenalCode47 : Bool) : Bool :=
-  licensed && !prohibitedByPenalCode47
+/-- § 5-186: the article "shall not be construed to authorize or permit" any
+machine "prohibited by the constitution of this state or Chapter 47 of the Texas
+Penal Code". Whether the article can authorize a machine at all; it does not make
+a license a condition of a machine's lawfulness. -/
+def articleMayAuthorize (prohibitedByPenalCode47 prohibitedByConstitution : Bool) : Bool :=
+  !prohibitedByPenalCode47 && !prohibitedByConstitution
 
 /-! ## 3. Statements and proofs -/
 
@@ -765,30 +984,102 @@ theorem bungee_range_consistent (d : Nat) : (bungeeFineRange d).1 ≤ (bungeeFin
 /-! ### Article II -/
 
 /-- A carnival permit for site 7, days 10–14, covers day 14 but not 15 or another site. -/
-example : (CarnivalPermit.mk 7 10 14).covers 7 14 = true := by decide
-example : (CarnivalPermit.mk 7 10 14).covers 7 15 = false := by decide
-example : carnivalOffense true (some ⟨7, 10, 14⟩) 8 12 = true := by decide
+example : ({ site := 7, firstDay := 10, lastDay := 14 } : CarnivalPermit).covers 7 14 = true := by decide
+example : ({ site := 7, firstDay := 10, lastDay := 14 } : CarnivalPermit).covers 7 15 = false := by decide
+example : carnivalOffense true (some { site := 7, firstDay := 10, lastDay := 14 }) 8 12 = true := by
+  decide
+/-- Placed on day 9, the application's placement date, the carnival is no offense;
+operating it that day is one. -/
+example :
+    let p : CarnivalPermit := { site := 7, firstDay := 10, lastDay := 14, placedDay := 9, removedDay := 15 }
+    carnivalOffense true (some p) 7 9 (operating := false) = false ∧
+    carnivalOffense true (some p) 7 9 = true ∧
+    carnivalOffense true (some p) 7 8 (operating := false) = true := by decide
 /-- A fixed (not traveling) set of rides is no "carnival" under § 5-16(2). -/
 example : isCarnival false 5 = false := by decide
 
 /-! ### Article III -/
 
-/-- Under the literal reading of § 5-51(b), whenever § 5-56(c) bars a person from
-a teenage hall, § 5-51(b) already bars the operator from permitting it:
-§ 5-56(c)'s age lines add nothing. -/
+/-- Under the literal reading of § 5-51(b), between 8 p.m. and 8 a.m., whenever
+§ 5-56(c) bars a "minor" who has no spouse with her from a teenage hall,
+§ 5-51(b) already bars the operator from permitting it. -/
 theorem literal_51b_swallows_56c (k : NightKind) (a : Attendee) (m : Nat)
+    (hr : a.disabilitiesRemoved = false) (hs : a.withSpouse = false) (hn : lateWindow m = true)
     (h : teenCurfew56c k a m = true) : operatorOffense51bLiteral .classB a m = true := by
   have hk : teenCutoffAge k ≤ 17 := by cases k <;> decide
   simp only [teenCurfew56c, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
-  obtain ⟨⟨h1, h2⟩, h3⟩ := h
-  have hw : lateWindow m = (decide (hm 20 0 ≤ m) || decide (m ≤ hm 8 0)) := rfl
-  simp only [operatorOffense51bLiteral, hw, minorAge, hm, h2, Bool.not_false,
-    Bool.and_true, Bool.and_eq_true, Bool.or_eq_true]
-  simp only [hm] at h3
-  refine ⟨decide_eq_true (by omega), ?_⟩
-  rcases h3 with h | h
-  · exact Or.inl (decide_eq_true (by omega))
-  · exact Or.inr (decide_eq_true (by omega))
+  obtain ⟨_, ⟨⟨h1, h2⟩, h3⟩, _⟩ := h
+  have hage : a.age < minorAge := by simp only [minorAge]; omega
+  simp [operatorOffense51bLiteral, Attendee.isMinor, Attendee.accompanied51, DanceExemptions.any,
+    hage, hr, hs, h2, h3, hn]
+
+/-- What § 5-56(c) reaches that the literal § 5-51(b) does not: a 16-year-old with
+only a spouse, a 16-year-old whose disabilities a court has removed, and a
+14-year-old still there at 9 a.m. -/
+theorem curfew_reaches_beyond_51b :
+    let spouse : Attendee := { age := 16, accompanied := false, withSpouse := true }
+    let freed : Attendee := { age := 16, accompanied := false, disabilitiesRemoved := true }
+    let late : Attendee := { age := 14, accompanied := false }
+    teenCurfew56c .schoolNight spouse (hm 21 0) = true ∧
+    operatorOffense51bLiteral .classB spouse (hm 21 0) = false ∧
+    teenCurfew56c .schoolNight freed (hm 21 0) = true ∧
+    operatorOffense51bLiteral .classB freed (hm 21 0) = false ∧
+    teenCurfew56c .holidayNight late (hm 9 0) = true ∧
+    operatorOffense51bLiteral .classB late (hm 9 0) = false := by decide
+
+/-- Still in the hall at 1:30 a.m. is still "after 8:00 p.m.". -/
+example : teenCurfew56c .holidayNight { age := 14, accompanied := false } (hm 1 30) = true := by
+  decide
+
+/-- A court-emancipated 17-year-old is no "minor" (§ 5-46). -/
+example :
+    let a : Attendee := { age := 17, accompanied := false, disabilitiesRemoved := true }
+    minorOffense51a .classA a (hm 21 0) = false ∧
+    operatorOffense51bLiteral .classA a (hm 21 0) = false ∧
+    taxiDancingOffense 17 true (disabilitiesRemoved := true) = false := by decide
+
+/-- § 5-76(a) asks that the licensee or operator suffered or permitted it; (b) and
+(c) do not. -/
+example : taxiDancingOffense 16 true = true ∧ operatorTaxiDancingOffense 16 true false = false ∧
+    operatorTaxiDancingOffense 16 true true = true := by decide
+
+/-- A spouse satisfies § 5-51; a minor who slips in unpermitted offends, the
+operator does not. -/
+example :
+    minorOffense51a .classA { age := 17, accompanied := false, withSpouse := true } (hm 21 0) = false ∧
+    minorOffense51a .classA { age := 16, accompanied := false, permitted := false } (hm 21 0) = true ∧
+    operatorOffense51bLiteral .classA { age := 16, accompanied := false, permitted := false }
+      (hm 21 0) = false := by decide
+
+/-- No § 5-59 dance or place is reached by any of these Article III tests. -/
+theorem exemption_defeats_article (e : DanceExemptions) (h : e.any = true) (c : HallClass)
+    (k : NightKind) (a : Attendee) (m n : Nat) (x y z w : Bool) (f : DanceHallFacts) :
+    minorOffense51a c a m e = false ∧ operatorOffense51bLiteral c a m e = false ∧
+    operatorOffense51bHeading c a m e = false ∧ falseGuardianOffense a x y z e = false ∧
+    teenCurfew56c k a m e = false ∧ mustRefuseOver20 a e = false ∧
+    teenAlcoholViolation x y z w e = false ∧ dancingAtUnlicensedOffense x y e = false ∧
+    ownerUnlicensedDancingOffense x y z e = false ∧ taxiDancingOffense n x y e = false ∧
+    operatorTaxiDancingOffense n x y z e = false ∧
+    postingViolation x y z w e = false ∧ danceHallViolation f e = false := by
+  simp [minorOffense51a, operatorOffense51bLiteral, operatorOffense51bHeading,
+    falseGuardianOffense, teenCurfew56c, mustRefuseOver20, teenAlcoholViolation,
+    dancingAtUnlicensedOffense, ownerUnlicensedDancingOffense, taxiDancingOffense,
+    operatorTaxiDancingOffense, postingViolation, danceHallViolation, h]
+
+/-- A private dance: the 16-year-old alone at 9 p.m. is no offense. -/
+example : minorOffense51a .classA { age := 16, accompanied := false } (hm 21 0)
+    { privateDance := true } = false := by decide
+
+/-- An adult friend posing as guardian (§ 5-51(c)); beer on a teenage hall's
+premises, or an intoxicated patron admitted (§ 5-56(e)); dancing at an unlicensed
+hall (§ 5-71(b)); a license kept in the back office (§ 5-80). -/
+example :
+    falseGuardianOffense { age := 16, accompanied := false } false true true = true ∧
+    teenAlcoholViolation true false false false = true ∧
+    teenAlcoholViolation false true true false = true ∧
+    dancingAtUnlicensedOffense true false = true ∧
+    ownerUnlicensedDancingOffense false true true = true ∧
+    postingViolation true false false false = true := by decide
 
 /-- A 17-year-old alone in a teenage hall at 9 p.m. before a school day: § 5-56(c)
 does not bar her; the literal § 5-51(b) forbids the operator to let her stay;
@@ -804,10 +1095,11 @@ theorem readings_agree_class_A (a : Attendee) (m : Nat) :
     operatorOffense51bLiteral .classA a m = operatorOffense51bHeading .classA a m := by
   simp [operatorOffense51bHeading]
 
-/-- In a Class A hall the minor's own offense and the operator's coincide. -/
-theorem class_A_minor_and_operator (a : Attendee) (m : Nat) :
+/-- In a Class A hall the minor's own offense and the operator's coincide, when the
+operator permitted the attendance. -/
+theorem class_A_minor_and_operator (a : Attendee) (m : Nat) (h : a.permitted = true) :
     minorOffense51a .classA a m = operatorOffense51bHeading .classA a m := by
-  simp [minorOffense51a, operatorOffense51bHeading, operatorOffense51bLiteral, Bool.and_assoc]
+  simp [minorOffense51a, operatorOffense51bHeading, operatorOffense51bLiteral, h, Bool.and_assoc]
 
 /-- A teenage hall may open only from just after noon to just before midnight: 720
 minutes less one, on an ordinary day, and an hour more into January 1. -/
@@ -853,7 +1145,7 @@ theorem security_bounds (n : Nat) :
 21, and anyone over 20 not escorting a minor must be refused. -/
 theorem over_twenty_is_drinking_age (a : Attendee) (h : a.accompanyingMinor = false) :
     mustRefuseOver20 a = true ↔ legalDrinkingAge ≤ a.age := by
-  simp [mustRefuseOver20, legalDrinkingAge, h]; omega
+  simp [mustRefuseOver20, DanceExemptions.any, legalDrinkingAge, h]; omega
 
 /-- § 5-56(d) refuses a parent escorting an 18-year-old, who is no "minor". -/
 example : mustRefuseOver20 { age := 45, accompanied := false, accompanyingMinor := false } = true := by
@@ -882,14 +1174,26 @@ theorem renewal_window_days :
 /-- A dress code not posted cannot be enforced. -/
 example : dressCodeEnforceable true false = false := by decide
 
-/-- One conviction in the 24 months before application is a ground; a single
-conviction within the term, if older than 24 months, is not. -/
-example : convictionGround [100] 90 110 = true := by decide
-example : convictionGround [80] 80 110 = false := by decide
-example : convictionGround [80, 85] 80 110 = true := by decide
+/-- One conviction in the 24 months before application is a ground, one earlier
+in the same month included; one more than 24 months old is not, though it fell 24
+month-numbers back. Two within the term are a ground at any later date. -/
+example : convictionGround [date 2026 6 1] (date 2026 1 1) (date 2026 6 20) = true := by decide
+example : convictionGround [date 2024 6 1] (date 2024 1 1) (date 2026 6 30) = false := by decide
+example : convictionGround [date 2024 6 30] (date 2024 1 1) (date 2026 6 30) = true := by decide
+example : convictionGround [date 2023 2 1, date 2023 3 1] (date 2023 1 1) (date 2026 6 30) = true := by
+  decide
 
-/-- After a final denial on day 1,000, reapplication opens on day 1,365. -/
-example : mayReapply 1_000 1_364 = false ∧ mayReapply 1_000 1_365 = true := by decide
+/-- A license issued through error may be revoked without any conviction; a taxi
+dancing violation supports revocation, not denial, without one. -/
+example : danceLicenseGround .revoke true false false false = true ∧
+    danceLicenseGround .revoke false false false true = true ∧
+    danceLicenseGround .deny false false false true = false := by decide
+
+/-- A denial final on 1 March 2027: reapplication opens on 1 March 2028, not 365
+days later on 29 February. A license issued that day expires on the same date. -/
+example : mayReapply (date 2027 3 1) (date 2028 2 29) = false ∧
+    mayReapply (date 2027 3 1) (date 2028 3 1) = true ∧
+    danceLicenseExpiry (date 2027 3 1) = date 2028 3 1 := by decide
 
 /-- § 5-148(b) cites subsections (b)–(h) of § 5-85; § 5-85 has none, and § 5-84,
 the revocation section it likely means, has no (f) to (h). -/
@@ -919,13 +1223,35 @@ def sampleGallery : Gallery :=
     sandInches := 6, vertical1957 := false, railInches := 36 }
 
 /-- A 1957 vertical stop plate must be thicker (5/16 against 1/4 inch) and housed
-three times as far (36 against 12 inches) as a new inclined one: the same 1/4-inch
-plate and one-foot housing pass when inclined and fail when vertical. -/
+three feet beyond its face: the same 1/4-inch plate passes when inclined and
+fails when vertical. A figure measured beyond the top edge does not stand in for
+the one measured beyond the face, and a vertical plate is not asked for it. -/
 theorem vertical_plate_stricter :
     galleryOk sampleGallery = true ∧
     stopPlateOk { sampleGallery with vertical1957 := true } = false ∧
     stopPlateOk { sampleGallery with
-      vertical1957 := true, stopSixteenths := 5, housingInches := 36 } = true := by decide
+      vertical1957 := true, stopSixteenths := 5, faceHousingInches := 36 } = true ∧
+    stopPlateOk { sampleGallery with
+      vertical1957 := true, stopSixteenths := 5, housingInches := 0,
+      faceHousingInches := 36 } = true ∧
+    stopPlateOk { sampleGallery with
+      vertical1957 := true, stopSixteenths := 5, housingInches := 36,
+      faceHousingInches := 6 } = false := by decide
+
+/-- A joist ceiling needs no baffle (§ 5-118(e)); equivalent protection serves for
+the rail ((i)); a bare side-wall doorway ((d)) or a bare girder 5 feet away ((f))
+fails; an indoor trap range is outside § 5-118 (§ 5-122). -/
+example :
+    galleryOk { sampleGallery with
+      openSteelTruss := false, baffleSixteenths := 0, baffleDepthInches := 0 } = true ∧
+    galleryOk { sampleGallery with railInches := 0, equivalentProtection := true } = true ∧
+    galleryOk { sampleGallery with openings := [(0, 0)] } = false ∧
+    galleryOk { sampleGallery with girders := [(60, false)] } = false ∧
+    galleryOk { sampleGallery with masonryInches := 0, railInches := 0 } true = true := by decide
+
+/-- § 5-120(c): a .45 round at a gallery with no special permit. -/
+example : ammunitionOffense true ⟨false, 45, true⟩ none false = true ∧
+    ammunitionOffense true ⟨false, 45, true⟩ (some 45) false = false := by decide
 
 /-- "Other than 22 calibre": a .17 rifle is barred, though smaller than a .22. -/
 theorem smaller_rifle_barred :
@@ -976,8 +1302,32 @@ theorem consistent_number_reading_vacuous (c : SkeetClub) (h : shotOkByNumber c 
 away and the street 100 feet away: lawful if the exception lifts every distance,
 unlawful if houses stay. -/
 theorem tethered_house_readings_differ :
-    let c : SkeetClub := ⟨true, 22, 310, true, false, false, 100, 200, 400⟩
+    let c : SkeetClub :=
+      { shotgunsOnly := true, shotNumberHalves := 22, calibreThou := 310, tethered := true,
+        preAnnexation := false, safetyAssured := false, distPublic := 100, distHouse := 200,
+        downrange := 400 }
     distanceOkAllLifted c = true ∧ distanceOkHouseStays c = false := by decide
+
+/-- Exactly 300 yards is "within 300 yards". A club from before annexation with 500
+feet behind its guns passes with a house 100 feet to the side. -/
+example :
+    let c : SkeetClub :=
+      { shotgunsOnly := true, shotNumberHalves := 15, calibreThou := 410, tethered := false,
+        preAnnexation := false, safetyAssured := false, distPublic := 900, distHouse := 900,
+        downrange := 0 }
+    standardDistanceOk c = false ∧
+    standardDistanceOk { c with
+      preAnnexation := true, safetyAssured := true, distHouse := 100, backPublic := 900,
+      backHouse := 500 } = true := by decide
+
+/-- § 5-141(a): plans alone do not get an indoor trap range its license. -/
+example : skeetLicenseIssues true true true true true true = false ∧
+    skeetLicenseIssues true true true true true true true true true = true := by decide
+
+/-- A 2025 license does not cover 2 January 2026 (§§ 5-136, 5-144). -/
+example : unlicensedRangeOffense true (some 2025) (date 2025 12 31) false false false = false ∧
+    unlicensedRangeOffense true (some 2025) (date 2026 1 2) false false false = true ∧
+    unlicensedRangeOffense true none (date 2026 1 2) false false false = true := by decide
 
 /-- 300 yards is six times the grandfather clause's 150 feet. -/
 theorem grandfather_is_one_sixth : 300 * 3 = 6 * 150 := by decide
@@ -1001,6 +1351,23 @@ theorem prize_cap_switch :
 
 theorem prize_cap_le_five (c : Cents) : prizeCap c ≤ 5_00 := Nat.min_le_right _ _
 
+/-- A device not made for bona fide amusement is no redemption machine. -/
+example : isRedemptionMachine 100 500 true true = true ∧
+    isRedemptionMachine 100 500 true false = false := by decide
+
+/-- § 5-162(b): a card room charging to play needs a license with no machines. -/
+example : cardRoomOffense true true false false false = true := by decide
+
+/-- § 5-175(b)–(d): opaque glass, a blocked screen, two windows with no view in;
+two transparent panels, or a window and a panel, serve as two windows. -/
+example : windowGlassViolation true 6 false = true ∧ windowGlassViolation true 0 false = false ∧
+    windowBlockingOffense 1 false true false = true ∧
+    windowBlockingOffense 1 true false false = true ∧ sixOrMoreNeedTwoWindows 6 2 false = false ∧
+    sixOrMoreNeedTwoWindows 6 2 true = true ∧
+    sixOrMoreNeedTwoWindows 6 0 true (wallsOrPanels := 2) = true ∧
+    sixOrMoreNeedTwoWindows 6 1 true (wallsOrPanels := 1) = true ∧
+    sixOrMoreNeedTwoWindows 6 0 true (wallsOrPanels := 1) = false := by decide
+
 /-- Five machines is no game room; six is. -/
 example : isGameRoom 5 = false ∧ isGameRoom 6 = true := by decide
 
@@ -1012,12 +1379,14 @@ room, so § 5-171 puts it outside Division 2, though § 5-175(a)'s words reach i
 a game room with three of them among its machines is reached. -/
 theorem window_rule_outside_division :
     fiveOrFewerRuleReaches 3 = true ∧ isGameRoom 3 = false ∧
-    division2Applies (isGameRoom 3) false = false ∧
-    division2Applies (isGameRoom 8) false = true := by decide
+    division2Applies (isGameRoom 3) false true = false ∧
+    division2Applies (isGameRoom 8) false true = true := by decide
 
 /-- A game room that also holds a county permit is outside Division 2 entirely:
 no sign, window or display rule of §§ 5-172 to 5-178 reaches it by § 5-171. -/
-example : division2Applies true true = false := by decide
+example : division2Applies true true true = false := by decide
+/-- Nor is an unlicensed game room one "with only a city license". -/
+example : division2Applies true false false = false := by decide
 
 /-- § 5-188 counts days for a license "required by this division"; the license is
 required by § 5-162 in Division 1, and Division 3 requires none. -/
@@ -1052,12 +1421,17 @@ example : generalMaxFine 10 = dollars 5_000 := by decide
 /-- An annexed hall that meets every rule but floor area is not in violation. -/
 example : danceHallViolation ⟨false, true, false, false, true, false, false⟩ = false := by decide
 
-/-- A license never legalizes a Penal Code ch. 47 gambling device. -/
-theorem license_no_shield (l : Bool) : machineLawful l true = false := by simp [machineLawful]
+/-- The article authorizes no machine that either Penal Code ch. 47 or the Texas
+Constitution prohibits. -/
+theorem article_no_shield (x : Bool) :
+    articleMayAuthorize true x = false ∧ articleMayAuthorize x true = false := by
+  simp [articleMayAuthorize]
 
 /-- A fraternal lodge with ten machines and no license commits no § 5-162 offense
-by § 5-189. -/
+when § 5-189 is read to reach the whole article (by its words it reaches only
+Division 3, and the offense stands). -/
 example : gameRoomOffense true false false false true = false := by decide
+example : gameRoomOffense true false false false false = true := by decide
 
 /-! ### Questions for case law -/
 
@@ -1085,6 +1459,69 @@ def shotSize : OpenQuestion where
   assumed := "Pellet size (`shotOkBySize`); the house distance stays \
     (`distanceOkHouseStays`), with `distanceOkAllLifted` modelled beside it."
 
+def carnivalPlacement : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 5-26, 5-29: may a permitted carnival be placed on the \
+    property from the placement date of § 5-27(7), before its first operating date?"
+  assumed := "Yes: placement is covered from the placement date to the removal date \
+    (`CarnivalPermit.coversPlacement`)."
+
+def teenCurfewEnd : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 5-56(c): until when does the bar on remaining 'after 8:00 \
+    p.m.' run?"
+  assumed := "Until noon, when the hall may next open (`teenCurfew56c`)."
+
+def dancePeriods : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 5-83, 5-84: how is a year from 29 February counted, is \
+    the anniversary within the license term, and is the day 24 months before an \
+    application within the 24-month period?"
+  assumed := "The anniversary of 29 February is 1 March (`danceLicenseExpiry`, \
+    `mayReapply`); the term stops before the anniversary; the day 24 months back is \
+    included (`convictionGround`)."
+
+def galleryMeasures : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 5-118(f), (h): is a girder covered when it is within 15 \
+    feet either horizontally or vertically, and does a vertical stop plate's three \
+    feet of housing beyond the face replace the one foot beyond the top edge?"
+  assumed := "Yes to both (`girdersOk`, `stopPlateOk`)."
+
+def skeetLimits : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 5-124, 5-144: is exactly 300 yards 'within 300 yards', \
+    is the grandfathered 150 feet measured only behind the gun positions, and is a \
+    license good on December 31?"
+  assumed := "Yes to all three (`standardDistanceOk`, `skeetLicenseCurrent`)."
+
+def gameRoomExemption : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 5-189: does 'This division' exempt lodges, social clubs \
+    and private gatherings from the § 5-162 license requirement in Division 1?"
+  assumed := "Yes, read as 'this article' (`gameRoomOffense`, `cardRoomOffense`)."
+
+def cityLicenseOnly : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 5-171: does 'game rooms with only a city license' reach a \
+    game room that needs only a city license but has none?"
+  assumed := "No (`division2Applies`)."
+
+def windowCount : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 5-175(d): in 'not fewer than two windows or transparent \
+    walls or panels ... that permit' a view, does 'two' count walls and panels with \
+    windows, and must windows also permit the view?"
+  assumed := "Yes to both (`sixOrMoreNeedTwoWindows`)."
+
+theorem windowCount_settled : Settled windowCount := sorry
+theorem carnivalPlacement_settled : Settled carnivalPlacement := sorry
+theorem teenCurfewEnd_settled : Settled teenCurfewEnd := sorry
+theorem dancePeriods_settled : Settled dancePeriods := sorry
+theorem galleryMeasures_settled : Settled galleryMeasures := sorry
+theorem skeetLimits_settled : Settled skeetLimits := sorry
+theorem gameRoomExemption_settled : Settled gameRoomExemption := sorry
+theorem cityLicenseOnly_settled : Settled cityLicenseOnly := sorry
 theorem minorsAnyHall_settled : Settled minorsAnyHall := sorry
 theorem securityCount_settled : Settled securityCount := sorry
 theorem shotSize_settled : Settled shotSize := sorry

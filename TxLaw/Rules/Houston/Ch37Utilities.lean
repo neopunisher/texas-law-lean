@@ -59,8 +59,8 @@ What the text leaves open, each stated as a theorem:
   falls before the answer it suspends (`objections_before_answers`).
 
 Choices, each marked "**A choice:**" where made: "not older than N years" is
-measured to the anniversary; the garbled meter table of § 37-22(d)(11) is read
-as the AWWA meter-equivalent scale it reproduces.
+measured to the anniversary; a flat sewer rate excuses the whole of § 37-20(a)(2),
+not only its 5,000-gallon computation.
 
 Not modelled: the information files and reports as lists of documents
 (§§ 37-10 to 37-17, 37-21) beyond their deadlines; hearing procedure
@@ -77,7 +77,7 @@ open TxLaw.Rules TxLaw.Rules.Houston.Common
 § 31.002(6)), "Gas utility" (§ 101.003(7)), "Telecommunications utility"
 (§ 51.002(11)), "Water and sewer utility" (Water Code § 13.002(23)). -/
 def cites : List (Code × String) :=
-  [(.UT, "31.002"), (.UT, "101.003"), (.UT, "51.002"), (.WA, "13.002")]
+  [(.UT, "31.002"), (.UT, "101.003"), (.UT, "51.002"), (.WA, "13.002"), (.WA, "13.187")]
 
 #guard citesExist cites
 
@@ -122,11 +122,14 @@ def relocationTimely (daysAfterRequest : Nat) : Bool := daysAfterRequest ≤ 30
 filing any statement of intent to change rates". Days are day numbers. -/
 def permanentFileUpdatedInTime (updateDay intentDay : Nat) : Bool := updateDay < intentDay
 
-/-- § 37-13: a waiver "shall be effective only if requested by the utility in
-writing and granted by the director in writing", and only for a report "not
-otherwise required to be provided by law". -/
-def waiverEffective (requestedInWriting grantedInWriting requiredByLaw : Bool) : Bool :=
-  requestedInWriting && grantedInWriting && !requiredByLaw
+/-- § 37-13: the director may waive a report "not otherwise required to be
+provided by law if the director determines that the filing thereof is either
+impractical or unduly burdensome upon the utility", and the waiver "shall be
+effective only if requested by the utility in writing and granted by the
+director in writing". -/
+def waiverEffective (requestedInWriting grantedInWriting requiredByLaw
+    foundImpracticalOrBurdensome : Bool) : Bool :=
+  requestedInWriting && grantedInWriting && !requiredByLaw && foundImpracticalOrBurdensome
 
 /-! ## 2. Rate filings: §§ 37-20, 37-30, 37-40 -/
 
@@ -136,28 +139,46 @@ def filedEarlyEnough (daysBeforeEffective : Nat) : Bool := 35 ≤ daysBeforeEffe
 
 /-- What a water and sewer filing contains. -/
 structure WaterFiling where
-  /-- (a)(1)–(5): the rate filing package items -/
+  /-- (a)(1)–(5): how many of the rate filing package items that apply are
+  filed (see `WaterFiling.requiredItems`) -/
   packageItems : Nat
   /-- (b)(2) or (c)(2): testimony (class A) or affidavits (B to D) -/
   support : Bool
   /-- (d): proof of notice -/
   proofOfNotice : Bool
+  /-- (a)(2): "the water and sewer utility proposes a flat rate for sewer
+  services" -/
+  flatSewerRate : Bool := false
+  /-- (a)(4): a PUC docket number is "assigned to the rate application" -/
+  docketAssigned : Bool := true
   deriving Repr
+
+/-- § 37-20(a): items (1), (3) and (5) are always due; (2), the sewer billing
+comparison, "unless the water and sewer utility proposes a flat rate for sewer
+services"; (4), "The PUC docket number, if any". **A choice:** the "unless"
+excuses item (2) altogether. It can also be read to excuse only the
+computation at 5,000 gallons, leaving a comparison of the existing rate with
+the flat rate still due (`CaseLaw.flatSewerComparison`). Water Code
+§ 13.187(a-1)(3) uses the same words. -/
+def WaterFiling.requiredItems (f : WaterFiling) : Nat :=
+  3 + (if f.flatSewerRate then 0 else 1) + (if f.docketAssigned then 1 else 0)
 
 /-- § 37-20(e): "The director shall not consider an application to change
 rates to be properly filed until all items listed in subsection (1)—(5) of this
-section have been filed" – the five package items only. A necessary condition
-(the (e) gate), not a sufficient one. -/
-def WaterFiling.properLiteral (f : WaterFiling) : Bool := 5 ≤ f.packageItems
+section have been filed" – the package items only, as many of the five as (a)
+calls for. A necessary condition (the (e) gate), not a sufficient one. -/
+def WaterFiling.properLiteral (f : WaterFiling) : Bool := f.requiredItems ≤ f.packageItems
 
 /-- § 37-20 read whole: the package, the (b)/(c) support and the (d) proof of
 notice, which "must be filed ... as part of the rate change application". -/
 def WaterFiling.properWhole (f : WaterFiling) : Bool :=
-  5 ≤ f.packageItems && f.support && f.proofOfNotice
+  f.requiredItems ≤ f.packageItems && f.support && f.proofOfNotice
 
 /-- § 37-20(a)(1)–(2): the bill comparisons are at 5,000 and 10,000 gallons of
-water and 5,000 gallons of sewer. -/
-def comparisonVolumes : List Nat × List Nat := ([5_000, 10_000], [5_000])
+water and 5,000 gallons of sewer, the sewer one "unless the water and sewer
+utility proposes a flat rate for sewer services". -/
+def comparisonVolumes (flatSewerRate : Bool) : List Nat × List Nat :=
+  ([5_000, 10_000], if flatSewerRate then [] else [5_000])
 
 /-- The subsections of §§ 37-30 and 37-40, and what each one is. -/
 inductive Sub where
@@ -238,8 +259,9 @@ def SicInputs.revenueRequirement (s : SicInputs) : Cents :=
 
 /-- § 37-22(d)(11): "annualized meter equivalents, derived using the most recent
 month's total customer meter equivalents multiplied by 12. The base SIC must be
-calculated as the SIC RR divided by annual meter equivalents." Cents a year per
-meter equivalent. -/
+calculated as the SIC RR divided by annual meter equivalents." The SIC RR is a
+year's amount and the divisor is twelve months of meter equivalents, so the
+result is cents per meter equivalent per month. -/
 def SicInputs.baseSic (s : SicInputs) : Cents := s.revenueRequirement / (12 * s.monthlyMeterEquivalents)
 
 /-- Meter sizes, in the § 37-22(d)(11) table. -/
@@ -249,12 +271,13 @@ inductive Meter where
 
 /-- § 37-22(d)(11): "The SIC for each meter size must be calculated as the base
 SIC multiplied by the multiplier for that meter size." Multipliers in
-hundredths: 1.00, 1.50, 2.50, 5.00, 8.00, 15.00. **A choice:** the printed
-table, whose size labels are garbled, is read in the standard order. -/
+hundredths, from the printed table (page 2529): 5/8" 1.00, 3/4" 1.50, 1" 2.50,
+1 1/2" 5.00, 2" 8.00, 3" 15.00. -/
 def multiplier : Meter → Nat
   | .fiveEighths => 100 | .threeQuarters => 150 | .one => 250
   | .oneHalf => 500 | .two => 800 | .three => 1_500
 
+/-- The charge for a meter of size `m`, in cents a month. -/
 def SicInputs.sicFor (s : SicInputs) (m : Meter) : Cents := s.baseSic * multiplier m / 100
 
 /-- § 37-22(e): notice "By the first business day after it files"; "The
@@ -286,18 +309,24 @@ affected)". -/
 def customerMinutes (o : Outage) : Nat := (o.map fun (m, c) => m * c).sum
 
 /-- § 37-41(2): a summary report is due "within five working days ... after the
-end of a significant interruption lasting more than 24 hours". -/
-def summaryRequired (durationMinutes : Nat) : Bool := minutesPerDay < durationMinutes
+end of a significant interruption lasting more than 24 hours". Chapter 37 does
+not define "significant", so it is a finding. -/
+def summaryRequired (significant : Bool) (durationMinutes : Nat) : Bool :=
+  significant && minutesPerDay < durationMinutes
 
 def summaryTimely (workingDaysAfterEnd : Nat) : Bool := workingDaysAfterEnd ≤ 5
 
 /-! ## 5. Discovery: §§ 37-52 to 37-57 -/
 
-/-- § 37-52: answers "within 10 calendar days after receipt"; § 37-57:
-objections "within five calendar days of receipt". The director may move
-either (§§ 37-52, 37-56): `extension` days added. -/
-def answerDue (receivedDay extension : Nat) : Nat := receivedDay + 10 + extension
-def objectionDue (receivedDay extension : Nat) : Nat := receivedDay + 5 + extension
+/-- § 37-52: answers "within 10 calendar days after receipt"; "The director may
+extend or shorten the time for providing responses". § 37-57: objections
+"within five calendar days of receipt". § 37-56: the director "may modify
+deadlines for responses and objections at the request of a public utility".
+`extension` days are added, `shortening` days taken off. -/
+def answerDue (receivedDay extension : Nat) (shortening : Nat := 0) : Nat :=
+  receivedDay + 10 + extension - shortening
+def objectionDue (receivedDay extension : Nat) (shortening : Nat := 0) : Nat :=
+  receivedDay + 5 + extension - shortening
 
 /-- § 37-57(2): a privilege index "within two working days of the filing of
 the objections"; (3) or "within three working days of receipt of an order"
@@ -325,12 +354,19 @@ def supplementTimely (workingDays : Nat) : Bool := workingDays ≤ 5
 
 /-- § 37-68(4): "Written supplemental rebuttal ... shall be filed no later than
 three working days after the date the evidence being rebutted was admitted."
-Working-day numbers. -/
-def writtenRebuttalTimely (admittedWd filedWd : Nat) : Bool := filedWd ≤ admittedWd + 3
+Working-day numbers. "A party may be exempted from the requirements of this
+subparagraph only upon a showing that compliance is not feasible": `exempted`
+is the exemption, `infeasibleShown` the showing. -/
+def writtenRebuttalTimely (admittedWd filedWd : Nat) (exempted infeasibleShown : Bool := false) :
+    Bool :=
+  (exempted && infeasibleShown) || filedWd ≤ admittedWd + 3
 
 /-- § 37-68(4): "Oral supplemental rebuttal shall be limited to evidence offered
-to rebut evidence admitted less than five working days before". -/
-def oralRebuttalAllowed (admittedWd offeredWd : Nat) : Bool := offeredWd < admittedWd + 5
+to rebut evidence admitted less than five working days before". The same
+exemption applies. -/
+def oralRebuttalAllowed (admittedWd offeredWd : Nat) (exempted infeasibleShown : Bool := false) :
+    Bool :=
+  (exempted && infeasibleShown) || offeredWd < admittedWd + 5
 
 /-! ## 7. PEG channels: §§ 37-82, 37-83 -/
 
@@ -358,8 +394,18 @@ theorem completeness_self_reference :
 the § 37-20(e) gate and still fails § 37-20 read whole: (e) does not catch the
 missing (d) proof, but (d) itself requires it. -/
 theorem water_completeness_readings :
-    WaterFiling.properLiteral ⟨5, true, false⟩ = true ∧
-    WaterFiling.properWhole ⟨5, true, false⟩ = false := by decide
+    WaterFiling.properLiteral ⟨5, true, false, false, true⟩ = true ∧
+    WaterFiling.properWhole ⟨5, true, false, false, true⟩ = false := by decide
+
+/-- A flat sewer rate drops item (2), and no assigned docket number leaves item
+(4) with nothing to give: four items, or three, can be a proper filing. With
+neither, four are not enough. -/
+example : WaterFiling.properWhole ⟨4, true, true, true, true⟩ = true ∧
+    WaterFiling.properLiteral ⟨3, true, true, true, false⟩ = true ∧
+    WaterFiling.properLiteral ⟨4, true, true, false, true⟩ = false := by decide
+
+example : comparisonVolumes true = ([5_000, 10_000], []) ∧
+    comparisonVolumes false = ([5_000, 10_000], [5_000]) := by decide
 
 /-- The whole reading is the stricter: what it accepts the literal one accepts. -/
 theorem whole_implies_literal (f : WaterFiling) (h : f.properWhole = true) : f.properLiteral = true := by
@@ -373,10 +419,14 @@ theorem voluminous_one_sided :
     notVoluminous 999 = true ∧ notVoluminous 1_000 = false ∧ voluminousComplement 1_000 = true := by
   decide
 
-/-- With the same extension, an objection is always due five days before the
-answer it suspends (§ 37-57(4)). -/
+/-- With the same extension and neither deadline shortened, an objection is
+always due five days before the answer it suspends (§ 37-57(4)). -/
 theorem objections_before_answers (r e : Nat) : objectionDue r e + 5 = answerDue r e := by
   simp [objectionDue, answerDue]; omega
+
+/-- Answers cut to five days on a request received on day 100 are due on day
+105. -/
+example : answerDue 100 0 5 = 105 ∧ objectionDue 100 0 2 = 103 := by decide
 
 /-- Class A must have had a rate case in the last four years: an order of
 1 June 2020 supports an application on 1 June 2024 and not on 2 June 2024; a
@@ -396,11 +446,13 @@ theorem sic_age_monotone : sicMaxAgeYears .A ≤ sicMaxAgeYears .B ∧
 /-- A worked SIC: $1,000,000 of plant, $100,000 depreciated, nothing
 contributed, 8 percent return, $20,000 tax, $30,000 depreciation, $10,000 ad
 valorem, no other taxes, 1,000 meter equivalents a month. Revenue requirement
-$132,000; base SIC $11.00 a year; a 2-inch meter $88.00. -/
+$132,000 a year; base SIC $11.00 a month per meter equivalent; a 2-inch meter
+$88.00 a month. Twelve months of the base charge recover the year's amount. -/
 example :
     let s : SicInputs := ⟨1_000_000_00, 100_000_00, 0, 800, 20_000_00, 30_000_00, 10_000_00, 0, 1_000⟩
     s.reconcilableCost = 900_000_00 ∧ s.revenueRequirement = 132_000_00 ∧ s.baseSic = 11_00 ∧
-      s.sicFor .two = 88_00 := by decide
+      s.sicFor .two = 88_00 ∧
+      s.baseSic * (12 * s.monthlyMeterEquivalents) = s.revenueRequirement := by decide
 
 /-- The meter multipliers rise with size. -/
 theorem multipliers_increase :
@@ -419,9 +471,11 @@ example : filedEarlyEnough 35 = true ∧ filedEarlyEnough 34 = false := by decid
 example : gasReportTimely 4 1 = true ∧ gasReportTimely 4 2 = false ∧ gasReportTimely 3 31 = true := by
   decide
 
-/-- Two groups out 30 hours (1,800 minutes) and 25 hours: a summary is due; the
-customer-minutes add up. -/
-example : summaryRequired 1_800 = true ∧ summaryRequired (24 * 60) = false ∧
+/-- Two groups out 30 hours (1,800 minutes) and 25 hours in a significant
+interruption: a summary is due; the customer-minutes add up. One that is not
+significant needs none, however long. -/
+example : summaryRequired true 1_800 = true ∧ summaryRequired true (24 * 60) = false ∧
+    summaryRequired false 1_500 = false ∧
     customerMinutes [(1_800, 1_000), (1_500, 200)] = 2_100_000 := by decide
 
 /-- Eight linear feet stays at the designated place; an inch more does not. -/
@@ -429,11 +483,17 @@ example : availableAtDesignatedPlace 96 = true ∧ availableAtDesignatedPlace 97
 
 example : writtenRebuttalTimely 10 13 = true ∧ writtenRebuttalTimely 10 14 = false := by decide
 example : oralRebuttalAllowed 10 14 = true ∧ oralRebuttalAllowed 10 15 = false := by decide
+/-- An exemption counts only with the showing that compliance is not feasible. -/
+example : writtenRebuttalTimely 10 14 true true = true ∧
+    writtenRebuttalTimely 10 14 true false = false ∧
+    oralRebuttalAllowed 10 15 true true = true := by decide
 
 example : elderlyRateOk 65 false = true ∧ elderlyRateOk 64 false = false ∧ elderlyRateOk 70 true = false := by
   decide
 
-example : waiverEffective true true false = true ∧ waiverEffective true false false = false := by decide
+example : waiverEffective true true false true = true ∧
+    waiverEffective true false false true = false ∧
+    waiverEffective true true false false = false := by decide
 
 example : chapterApplies true = false ∧ relocationTimely 30 = true ∧ relocationTimely 31 = false := by
   decide
@@ -461,6 +521,14 @@ def waterCompleteness : OpenQuestion where
   assumed := "(e) is read as a floor only (`WaterFiling.properLiteral`); the whole section, \
     including (d), is `WaterFiling.properWhole`."
 
+def flatSewerComparison : OpenQuestion where
+  sections := [(.WA, "13.187")]
+  question := "Houston Code § 37-20(a)(2): when a utility proposes a flat rate for sewer \
+    services, is the sewer billing comparison excused altogether, or only its computation \
+    for 5,000 gallons?"
+  assumed := "Altogether: item (2) is not among the items due (`WaterFiling.requiredItems`)."
+
+theorem flatSewerComparison_settled : Settled flatSewerComparison := sorry
 theorem completenessItems_settled : Settled completenessItems := sorry
 theorem waterCompleteness_settled : Settled waterCompleteness := sorry
 

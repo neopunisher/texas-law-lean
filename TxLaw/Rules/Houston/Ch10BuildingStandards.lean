@@ -58,16 +58,28 @@ Findings, each stated as a theorem:
   "hearing officer", and §§ 10-411(c), 10-412(d) assign the hearing to him. Read
   as the hearing officer (`CaseLaw.hearingOfficialIsOfficer`).
 * **The no-show rules differ by hearing.** If no interested person appears, a
-  § 10-394 commission hearing proceeds, a § 10-411 appeal is dismissed, and a
-  § 10-412 hearing ends in a presumption that the action was lawful
-  (`no_show_outcomes`). Not a defect: the first two are an owner's appeal, the
-  third the city's.
+  § 10-332 hearing-officer proceeding (and so a commission proceeding,
+  § 10-344(d)) and a § 10-394 emergency hearing proceed, a § 10-411 appeal is
+  dismissed, and a § 10-412 hearing ends in a presumption that the action was
+  lawful (`no_show_outcomes`).
 
-Not modelled: the congregate-living fixture table's column order is printed
-garbled ("Tubs or Toilets Lavatories Showers"); it is read as toilets 1 per 8,
-lavatories 1 per 12, tubs or showers 1 per 8. The judgments "safe", "sanitary",
-"reasonably likely" are Bool inputs. Hearings' contents (§§ 10-332(h)–(l),
-10-394(c)(4)) are procedural. A reading aid, not legal advice.
+Choices, each marked "**A choice:**" where made: a household of one
+half-resident needs the first resident's 150 square feet; crawl-space
+ventilation is prorated for part of 25 feet; § 10-394(b)(1)'s ninety days limit
+the date the notice of hearing states, not the date of a postponed hearing
+(`CaseLaw.postponedPastNinety`); after a denial of entry, another person's
+consent does not serve (`CaseLaw.consentAfterDenial`); § 10-364(b)'s
+"preceding six months" run back from the day asked about
+(`CaseLaw.pestSixMonthsAnchor`).
+
+The congregate-living fixture table (§ 10-362(a)) is, on the printed page,
+toilets 1 per 8, lavatories 1 per 12, tubs or showers 1 per 8; the text
+extraction scrambles only its column heads.
+
+Not modelled: the judgments "safe", "sanitary", "reasonably likely" are Bool
+inputs. The oath, the written order's contents and the notice of it
+(§§ 10-332(i), (k), (l), 10-394(c)(4)) are procedural. A reading aid, not legal
+advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch10BuildingStandards
@@ -176,21 +188,30 @@ inductive Entry where
   deriving DecidableEq, Repr
 
 /-- § 10-320(a)–(c): entry is lawful. Vacant property without damage and with no
-owner's denial; occupied property with permission; otherwise a warrant; or an
-emergency, "only for such time as is reasonably necessary". -/
-def entryLawful (e : Entry) (vacant damages ownerDenied permitted warrantIssued hazardBelief
+denial; occupied property with permission, unless (b) "the building standards
+official is denied permission to enter", when "entry shall be made only under
+authority of a warrant"; or an emergency, "only for such time as is reasonably
+necessary". **A choice:** once permission has been denied, another person's
+consent does not serve, though (a)(2) lets "an owner, manager, or other person
+who reasonably appears to be in control" give it
+(`CaseLaw.consentAfterDenial`). -/
+def entryLawful (e : Entry) (vacant damages denied permitted warrantIssued hazardBelief
     withinNecessaryTime : Bool) : Bool :=
   match e with
-  | .vacantNoDenial => vacant && !damages && !ownerDenied
-  | .permission => permitted
+  | .vacantNoDenial => vacant && !damages && !denied
+  | .permission => permitted && !denied
   | .warrant => warrantIssued
   | .emergency => hazardBelief && withinNecessaryTime
 
-/-- Once an owner denies entry to vacant property, only a warrant or an emergency
-opens it. -/
-theorem denial_needs_warrant (d p h t : Bool) :
-    entryLawful .vacantNoDenial true d true p false h t = false := by
-  cases d <;> rfl
+/-- Once permission to enter is denied, only a warrant or an emergency opens the
+property, vacant or occupied: another person's consent does not. -/
+theorem denial_needs_warrant (e : Entry) (v d p w h t : Bool)
+    (ok : entryLawful e v d true p w h t = true) :
+    (e = .warrant ∧ w = true) ∨ (e = .emergency ∧ h = true ∧ t = true) := by
+  cases e <;> simp_all [entryLawful]
+
+example : entryLawful .permission false false true true false false false = false ∧
+    entryLawful .permission false false false true false false false = true := by decide
 
 /-! ## § 10-322 and § 10-324: leases and penalty -/
 
@@ -236,9 +257,14 @@ inductive Participant where
 def mayBeHeard (p : Participant) : Bool := p != .other
 
 /-- § 10-332(e): a member of the public may record only after giving name, address
-and photo identification. -/
-def mayRecord (gaveNameAddress showedPhotoId disruptive : Bool) : Bool :=
-  gaveNameAddress && showedPhotoId && !disruptive
+and photo identification, and without disruption. "This subsection is not
+applicable to persons recording the proceeding at the request of the hearing
+officer." -/
+def mayRecord (gaveNameAddress showedPhotoId disruptive : Bool)
+    (atOfficerRequest : Bool := false) : Bool :=
+  atOfficerRequest || (gaveNameAddress && showedPhotoId && !disruptive)
+
+example : mayRecord false false false true = true ∧ mayRecord false false false = false := by decide
 
 /-- § 10-332(m): a release of the order, without a hearing, on payment of fees and a
 certificate of compliance or a satisfactory inspection report. -/
@@ -339,21 +365,45 @@ theorem screens_or_cooling : screensAndCoolingOk false false = false ∧
     screensAndCoolingOk true false = true ∧ screensAndCoolingOk false true = true := by decide
 
 /-- § 10-363(d)(10): each habitable space has "either two wall-type convenience
-outlets or one wall-type convenience outlet and one ceiling-type light fixture". -/
-def outletsOk (wallOutlets ceilingLights : Nat) : Bool :=
-  decide (2 ≤ wallOutlets) || (decide (1 ≤ wallOutlets) && decide (1 ≤ ceilingLights))
+outlets or one wall-type convenience outlet and one ceiling-type light fixture
+with a wall switch". `wallSwitch`: the ceiling fixture has one. The sentence
+closing § 10-363(d): "existing plumbing and electrical equipment ... that at the
+time of installation were in compliance with the then-existing Construction Code
+are permissible, provided the equipment or facility is in good operating
+condition and capable of being used in a safe manner". `existingCompliant`: the
+fixture without a switch is such equipment, all of that true. -/
+def outletsOk (wallOutlets ceilingLights : Nat) (wallSwitch : Bool)
+    (existingCompliant : Bool := false) : Bool :=
+  decide (2 ≤ wallOutlets) ||
+    (decide (1 ≤ wallOutlets) && decide (1 ≤ ceilingLights) && (wallSwitch || existingCompliant))
+
+/-- A pull-chain ceiling light does not stand in for the second outlet, unless
+it is existing equipment that complied when installed. -/
+example : outletsOk 1 1 false = false ∧ outletsOk 1 1 true = true ∧ outletsOk 2 0 false = true ∧
+    outletsOk 1 1 false true = true ∧ outletsOk 1 0 false true = false := by
+  decide
 
 /-- § 10-363(f)(1), (2): window area at least "ten percent of the floor space"
 (15% if the only window is a skylight), counting no window obstructed "less than
 three feet" away above the ceiling; openable area "at least 40 percent of the
-minimum". Square inches. -/
-def windowsOk (floorSqIn windowSqIn openableSqIn : Nat) (skylightOnly : Bool) : Bool :=
+minimum"; (f)(2) "or, where the Construction Code does not require windows,
+provide an approved ventilation system", an alternative to the openable area
+only: (f)(1)'s window area still applies. Square inches. -/
+def windowsOk (floorSqIn windowSqIn openableSqIn : Nat) (skylightOnly : Bool)
+    (ccRequiresWindows : Bool := true) (approvedVentilation : Bool := false) : Bool :=
   let pct := if skylightOnly then 15 else 10
-  decide (pct * floorSqIn ≤ 100 * windowSqIn) && decide (40 * pct * floorSqIn ≤ 100 * 100 * openableSqIn)
+  decide (pct * floorSqIn ≤ 100 * windowSqIn) &&
+    (decide (40 * pct * floorSqIn ≤ 100 * 100 * openableSqIn) ||
+      (!ccRequiresWindows && approvedVentilation))
 
 /-- A 10-by-12-foot bedroom (17,280 square inches) needs 1,728 square inches of
 window, 691.2 of it openable. -/
 example : windowsOk 17_280 1_728 692 false = true ∧ windowsOk 17_280 1_728 691 false = false := by decide
+
+/-- Fixed glazing serves with approved ventilation where the Construction Code
+requires no windows, not where it does. -/
+example : windowsOk 17_280 1_728 0 false false true = true ∧
+    windowsOk 17_280 1_728 0 false true true = false := by decide
 
 /-- § 10-363(g): the owner's affirmative defenses: (i) new construction in
 "reasonable and continuous progress"; (ii) for the utility items, a lawful
@@ -370,11 +420,19 @@ def ownerDefense (newConstructionProgressing utilityItem lawfulDisconnect tenant
 licensed exterminator "within either (i) two weeks before the date the resident
 took occupancy or (ii) the preceding six months if there has been more than one
 residential lease during the preceding six months". Days before occupancy of the
-treatment; leases in the last six months (182 days). -/
-def residentResponsibleForPests (daysTreatmentBeforeOccupancy daysSinceTreatment leasesInSixMonths : Nat) :
-    Bool :=
+treatment; the day of a treatment and the day asked about; leases in the last
+six months (§ 1-2: calendar months). **A choice:** "the preceding six months"
+are those before the day asked about, as "there has been" suggests; read after
+(i), they could be those before the resident took occupancy, which is what
+passing that day as `asked` computes (`CaseLaw.pestSixMonthsAnchor`). -/
+def residentResponsibleForPests (daysTreatmentBeforeOccupancy : Nat) (treated asked : Day)
+    (leasesInSixMonths : Nat) : Bool :=
   decide (daysTreatmentBeforeOccupancy ≤ 14) ||
-  (decide (1 < leasesInSixMonths) && decide (daysSinceTreatment ≤ 182))
+  (decide (1 < leasesInSixMonths) && decide (minusMonths asked 6 ≤ treated) && decide (treated ≤ asked))
+
+/-- 1 March to 1 September is 184 days and within six months. -/
+example : residentResponsibleForPests 100 (date 2026 3 1) (date 2026 9 1) 2 = true ∧
+    residentResponsibleForPests 100 (date 2026 3 1) (date 2026 9 2) 2 = false := by decide
 
 /-- § 10-365: retaliation for reporting is unlawful, with the Property Code
 subchapter H acts incorporated. -/
@@ -501,7 +559,10 @@ def emergencyActionAuthorized (officialConcludes officerAgrees proportionate : B
 the action; (a)(6) the request "received ... within 30 days after the day on which
 the building standards official issued" the notice; (b) notice of hearing "No
 later than 30 days after" receipt; the hearing "no later than ninety days after"
-receipt. -/
+receipt; (c)(2) "The hearing may be postponed once for good cause shown".
+**A choice:** the ninety days limit the date the notice states, and a
+postponement may carry the hearing past them
+(`CaseLaw.postponedPastNinety`). -/
 structure EmergencyClock where
   /-- days after the last corrective action that the notice issued -/
   noticeIssued : Nat
@@ -509,19 +570,31 @@ structure EmergencyClock where
   requestReceived : Nat
   /-- days after receipt that notice of hearing was given -/
   hearingNotice : Nat
-  /-- days after receipt that the hearing was held -/
+  /-- days after receipt of the hearing date the notice of hearing states -/
   hearing : Nat
+  /-- days after receipt of the date set by the one postponement, if any -/
+  postponedTo : Option Nat := none
   deriving DecidableEq, Repr
+
+/-- Days after receipt that the hearing is set to be held. -/
+def EmergencyClock.heldOn (c : EmergencyClock) : Nat := c.postponedTo.getD c.hearing
 
 def EmergencyClock.ok (c : EmergencyClock) : Bool :=
   decide (c.noticeIssued < 15) && decide (c.requestReceived ≤ 30) && decide (c.hearingNotice ≤ 30) &&
-  decide (c.hearing ≤ 90)
+  decide (c.hearing ≤ 90) && decide (c.hearing ≤ c.heldOn)
 
-/-- The longest lawful path from the last corrective action to the hearing:
-14 + 30 + 90 = 134 days. -/
+/-- The longest lawful path from the last corrective action to the date the
+notice of hearing states: 14 + 30 + 90 = 134 days. -/
 theorem emergency_longest (c : EmergencyClock) (h : c.ok = true) :
     c.noticeIssued + c.requestReceived + c.hearing ≤ 134 := by
   simp [EmergencyClock.ok] at h; omega
+
+/-- A hearing noticed for day 90 and postponed once to day 110 is lawful: 154
+days from the last corrective action. -/
+example : ({ noticeIssued := 14, requestReceived := 30, hearingNotice := 30, hearing := 90,
+              postponedTo := some 110 } : EmergencyClock).ok = true ∧
+    ({ noticeIssued := 14, requestReceived := 30, hearingNotice := 30, hearing := 90,
+       postponedTo := some 110 } : EmergencyClock).heldOn = 110 := by decide
 
 /-- Days left to the owner to request a hearing, given days between issue (or, in
 §§ 10-411, 10-412, service) and the owner's receipt. § 10-394 counts from issue. -/
@@ -554,19 +627,48 @@ inductive NoShow where
   | proceed | dismiss | presumedLawful
   deriving DecidableEq, Repr
 
-/-- § 10-394(c)(3), § 10-411(c)(3), § 10-412(d)(5). -/
-def noShow : Nat → NoShow
-  | 394 => .proceed
-  | 411 => .dismiss
-  | _ => .presumedLawful
+/-- The article's hearings, by the section that says what a no-show does. -/
+inductive Hearing where
+  /-- § 10-332, before the hearing officer -/
+  | officer
+  /-- § 10-344(d), before the commission, "essentially in the same manner" -/
+  | commission
+  /-- § 10-394, after emergency corrective action -/
+  | emergency
+  /-- § 10-411, appeal of a fire code official's order -/
+  | fireAppeal
+  /-- § 10-412, after permit revocation or summary abatement -/
+  | fireAction
+  deriving DecidableEq, Repr
+
+/-- § 10-332(j), § 10-344(d), § 10-394(c)(3), § 10-411(c)(3), § 10-412(d)(5). -/
+def noShow : Hearing → NoShow
+  | .officer | .commission | .emergency => .proceed
+  | .fireAppeal => .dismiss
+  | .fireAction => .presumedLawful
 
 theorem no_show_outcomes :
-    noShow 394 = .proceed ∧ noShow 411 = .dismiss ∧ noShow 412 = .presumedLawful := by decide
+    noShow .officer = .proceed ∧ noShow .commission = .proceed ∧ noShow .emergency = .proceed ∧
+    noShow .fireAppeal = .dismiss ∧ noShow .fireAction = .presumedLawful := by decide
 
-/-- § 10-411(c)(5), § 10-412(d)(4): an order found unauthorized is withdrawn; a
-revoked permit found unauthorized is reissued. -/
-def fireCodeRelief (authorized isPermitRevocation : Bool) : Option String :=
-  if authorized then none else if isPermitRevocation then some "reissue permit" else some "withdraw order"
+/-- What a §§ 10-411, 10-412 hearing is about. -/
+inductive FireMatter where
+  | appealedOrder | permitRevocation | summaryAbatement
+  deriving DecidableEq, Repr
+
+/-- § 10-411(c)(5): an order found unauthorized is withdrawn; § 10-412(d)(4): a
+revoked permit found unauthorized is reissued. For a summary abatement
+§ 10-412 provides only the declaration ((d)(3)d). -/
+def fireCodeRelief (authorized : Bool) (m : FireMatter) : Option String :=
+  if authorized then none
+  else match m with
+    | .appealedOrder => some "withdraw order"
+    | .permitRevocation => some "reissue permit"
+    | .summaryAbatement => none
+
+example : fireCodeRelief false .summaryAbatement = none ∧
+    fireCodeRelief false .appealedOrder = some "withdraw order" ∧
+    fireCodeRelief false .permitRevocation = some "reissue permit" := by decide
 
 /-! ### Questions for case law -/
 
@@ -584,6 +686,30 @@ def overcrowdingHalfResident : OpenQuestion where
     need whose only resident counts as one-half (a child of one to five)?"
   assumed := "The first resident's 150 square feet (`requiredArea`)."
 
+def postponedPastNinety : OpenQuestion where
+  sections := [(.LG, "214.002")]
+  question := "Houston Code § 10-394(b)(1), (c)(2): may the one postponement carry the \
+    hearing past the ninety days within which the date stated in the notice of hearing must \
+    fall?"
+  assumed := "Yes: the ninety days limit the stated date (`EmergencyClock.ok`)."
+
+def consentAfterDenial : OpenQuestion where
+  sections := [(.LG, "214.001")]
+  question := "Houston Code § 10-320(a)(2), (b): after one person in control of a property \
+    has denied the building standards official permission to enter, may he enter without a \
+    warrant on the permission of another who owns, manages or appears to control it?"
+  assumed := "No: (b) leaves only a warrant, or an emergency under (c) (`entryLawful`)."
+
+def pestSixMonthsAnchor : OpenQuestion where
+  sections := [(.LG, "214.001")]
+  question := "Houston Code § 10-364(b)(ii): are 'the preceding six months' those before the \
+    time the resident's responsibility is in question, or those before the date the resident \
+    took occupancy?"
+  assumed := "Before the time in question (`residentResponsibleForPests`)."
+
+theorem consentAfterDenial_settled : Settled consentAfterDenial := sorry
+theorem pestSixMonthsAnchor_settled : Settled pestSixMonthsAnchor := sorry
+theorem postponedPastNinety_settled : Settled postponedPastNinety := sorry
 theorem hearingOfficialIsOfficer_settled : Settled hearingOfficialIsOfficer := sorry
 theorem overcrowdingHalfResident_settled : Settled overcrowdingHalfResident := sorry
 

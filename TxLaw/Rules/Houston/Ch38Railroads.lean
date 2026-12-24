@@ -201,9 +201,9 @@ def annualFeePerTrack (feet : Nat) : Cents :=
 /-- § 38-6(e), for a single track: the first year's payment is "the greater of: (1) A proportioned
 amount ... according to the time remaining from the effective date ... until
 the next succeeding first day of January; or (2) $1,000.00". Days remaining of
-365, rounded down to a whole dollar. -/
+365, in cents (any fraction of a cent dropped). -/
 def firstYearPayment (feet daysRemaining : Nat) : Cents :=
-  max (annualFeePerTrack feet * daysRemaining / 365 / 100 * 100) (dollars 1_000)
+  max (annualFeePerTrack feet * daysRemaining / 365) (dollars 1_000)
 
 /-- § 38-6(e): "The first such payment shall be made within 30 days after the
 effective date of the granting ordinance". -/
@@ -222,14 +222,17 @@ def franchiseTakesEffect (passedAndApproved acceptanceFiled : Day) : Bool :=
 def termYears (shorter : Option Nat) : Nat := min 15 (shorter.getD 15)
 
 /-- § 38-6(i): the company may end the franchise "by giving the city 60 days'
-written notice"; the city may annul it for "failure to commence installation of
-the tracks within 90 days after the franchise takes effect". -/
+written notice". -/
 def voluntaryTerminationEffective (notice : Day) : Day := notice.plus 60
 
-def forfeitableForDelay (franchiseEffective : Day) (commenced : Option Day) : Bool :=
+/-- § 38-6(i): the city may annul the franchise for "failure to commence
+installation of the tracks within 90 days after the franchise takes effect".
+`commenced` is the day installation began, if it has; until the 90 days have
+passed on `today`, not yet having begun is no failure. -/
+def forfeitableForDelay (franchiseEffective : Day) (commenced : Option Day) (today : Day) : Bool :=
   match commenced with
   | some c => franchiseEffective.plus 90 < c
-  | none => true
+  | none => franchiseEffective.plus 90 < today
 
 /-- § 38-6(m): council's termination "shall not be effective until 60 days
 after the company's receipt of written notice thereof delivered to it by
@@ -305,11 +308,14 @@ def serviceDeadline (passed : Day) : Day := passed.plus 10
 /-- § 38-11(c): "a civil penalty of one hundred dollars ($100.00) for every
 failure", and "each and every ten (10) days after the expiration of the time so
 fixed ... shall constitute a separate and distinct offense". Counting completed
-ten-day periods after the deadline, on top of the first failure. -/
-def gatePenaltyCompleted (daysLate : Nat) : Cents := dollars 100 * (1 + daysLate / 10)
+ten-day periods after the deadline, on top of the first failure. `daysLate` is
+days past the time fixed; at 0 there is no failure and no penalty. -/
+def gatePenaltyCompleted (daysLate : Nat) : Cents :=
+  if daysLate = 0 then 0 else dollars 100 * (1 + daysLate / 10)
 
 /-- The same, counting each ten-day period begun. -/
-def gatePenaltyBegun (daysLate : Nat) : Cents := dollars 100 * (1 + (daysLate + 9) / 10)
+def gatePenaltyBegun (daysLate : Nat) : Cents :=
+  if daysLate = 0 then 0 else dollars 100 * (1 + (daysLate + 9) / 10)
 
 /-- § 38-12: the gate is closed from `closeAt` to `openAt`; the train approaches
 at `approach` and has passed at `passed` (seconds). The gate must be closed
@@ -490,6 +496,10 @@ theorem first_year_exceeds_full_year (feet days : Nat) (h : feet ≤ 3_325) :
     annualFeePerTrack feet < firstYearPayment feet days := by
   exact Nat.lt_of_lt_of_le (full_year_under_floor feet h) (Nat.le_max_right _ _)
 
+/-- 40,000 feet costs $10,150 a year; with 100 days left the first payment is
+100/365 of that, $2,780.82. -/
+example : firstYearPayment 40_000 100 = 2_780_82 := by decide
+
 /-- A 3,426-foot track is the first whose full year passes $1,000. -/
 example : annualFeePerTrack 3_425 = dollars 1_000 ∧ annualFeePerTrack 3_426 = dollars 1_025 := by
   decide
@@ -531,9 +541,18 @@ theorem ten_day_periods_can_differ :
 theorem gate_counts_close (n : Nat) :
     gatePenaltyCompleted n ≤ gatePenaltyBegun n ∧
     gatePenaltyBegun n ≤ gatePenaltyCompleted n + dollars 100 := by
-  show 100 * 100 * (1 + n / 10) ≤ 100 * 100 * (1 + (n + 9) / 10) ∧
-    100 * 100 * (1 + (n + 9) / 10) ≤ 100 * 100 * (1 + n / 10) + 100 * 100
-  omega
+  unfold gatePenaltyCompleted gatePenaltyBegun
+  split
+  · decide
+  · show 100 * 100 * (1 + n / 10) ≤ 100 * 100 * (1 + (n + 9) / 10) ∧
+      100 * 100 * (1 + (n + 9) / 10) ≤ 100 * 100 * (1 + n / 10) + 100 * 100
+    omega
+
+/-- § 38-11(c): finished on the last day allowed is no failure and no penalty;
+one day late is $100 counting completed ten-day periods and $200 counting
+periods begun. -/
+example : gatePenaltyCompleted 0 = 0 ∧ gatePenaltyBegun 0 = 0 ∧
+    gatePenaltyCompleted 1 = dollars 100 ∧ gatePenaltyBegun 1 = dollars 200 := by decide
 
 /-- § 38-12: a train that takes more than five minutes to pass leaves no lawful
 way to work the gate. -/
@@ -618,10 +637,14 @@ example : earliestHearing ⟨0⟩ = ⟨16⟩ ∧ apportionmentValid 60 40 = true
     apportionmentValid 60 30 = false := by decide
 
 /-- § 38-6(f), (i): an acceptance on day 30 after approval is in time; day 31 is
-not. Track begun 91 days after the franchise takes effect is forfeitable. -/
+not. Track begun 91 days after the franchise takes effect is forfeitable; track
+not yet begun is forfeitable only once the 90 days have passed. -/
 example : franchiseTakesEffect ⟨0⟩ ⟨30⟩ = true ∧ franchiseTakesEffect ⟨0⟩ ⟨31⟩ = false ∧
-    forfeitableForDelay ⟨31⟩ (some ⟨121⟩) = false ∧
-    forfeitableForDelay ⟨31⟩ (some ⟨122⟩) = true := by
+    forfeitableForDelay ⟨31⟩ (some ⟨121⟩) ⟨200⟩ = false ∧
+    forfeitableForDelay ⟨31⟩ (some ⟨122⟩) ⟨200⟩ = true ∧
+    forfeitableForDelay ⟨31⟩ none ⟨40⟩ = false ∧
+    forfeitableForDelay ⟨31⟩ none ⟨121⟩ = false ∧
+    forfeitableForDelay ⟨31⟩ none ⟨122⟩ = true := by
   decide
 
 /-- § 38-6(b)'s "section 39-4" is in Chapter 39, under the heading "Penalties;

@@ -15,7 +15,7 @@ entirety by Ord. No. 2015-1300), in three passes:
    15-work-day suspensions (§ 14-7), transfers (§ 14-8), the offenses of
    §§ 14-9, 14-11, 14-14, 14-17 and their penalty (§ 14-16, § 1-6), the 401(a)
    plan diversion (§ 14-18), full- and part-time (§ 14-27), task-system
-   workweeks (§ 14-28), reinstatement orders (§ 14-37(g)), quorum and vote
+   workweeks (§ 14-28), reinstatement orders (§ 14-37(g), (h)), quorum and vote
    (§§ 14-47, 14-48), and the grievance procedure (§§ 14-50 to 14-55.7).
 3. **Statements and proofs.**
 
@@ -38,6 +38,17 @@ What the text leaves open, each stated as a theorem:
   helps, since one cannot know of an act before it occurs
   (`discovery_reading_matters`). The discovery reading is the natural one (the
   second alternative would otherwise be idle), so this is a minor ambiguity.
+* **Whether a grievability referral extends the 30 days.** § 14-54(2) suspends
+  "all subsequent time frames in the grievance step process"; § 14-52 calls its
+  own period "mandatory and jurisdictional". Read here as not reaching the
+  filing period (`filingDeadline`); the other reading is
+  `filingDeadlineIfSuspended` (`referral_reading_matters`).
+* **Whether false marking must be willful to be forbidden.** § 14-11 opens
+  "willfully or corruptly" but gives marking its own "corruptly or falsely"; the
+  parallel § 14-104 says "willfully and falsely mark". Read here as forbidding a
+  false mark without more (`examOffense`); the other reading is
+  `examOffenseMarkingGated` (`marking_reading_matters`). The § 14-16(a) penalty
+  needs willfulness either way (`marking_readings_agree_when_willful`).
 
 Things that look like problems and are not:
 
@@ -48,7 +59,8 @@ Things that look like problems and are not:
   holidays)" displaces § 1-2's roll-forward rule, which yields to what "is
   otherwise provided" (`grievance_deadline_does_not_roll`).
 * The step III hearing must be noticed at least ten days ahead and held within
-  60 days of the request; both can always be met (`step3_notice_fits`).
+  60 days of the request; both can be met for any hearing day from the tenth
+  to the sixtieth after the request (`step3_notice_fits`).
 
 Not modelled: the commission's and director's powers and duties stated without
 a number or a condition (§§ 14-3, 14-4, 14-6, 14-12, 14-13, 14-15, 14-33 to
@@ -142,45 +154,87 @@ def competitionSuspendable (exceptional impracticable designatedPerson general :
 
 /-- § 14-9: "an offense for any such officer or employee to willfully fail or
 refuse so to aid and assist, or to willfully hinder, obstruct or delay the
-civil service commission". -/
-def failsToAssist (willfulRefusal willfulObstruction : Bool) : Bool :=
-  willfulRefusal || willfulObstruction
+civil service commission". "Such officer or employee" is one of the city's. -/
+def failsToAssist (cityOfficerOrEmployee willfulRefusal willfulObstruction : Bool) : Bool :=
+  cityOfficerOrEmployee && (willfulRefusal || willfulObstruction)
 
-/-- § 14-11: the examination offenses, each "willfully or corruptly": defeating
-or obstructing a right of examination, false marking or grading, false
-representation, or furnishing "special or secret information". -/
+/-- § 14-11: what no person, officer or employee may do, or "aid in so doing". -/
 structure ExamConduct where
+  /-- "willfully or corruptly" -/
   willfulOrCorrupt : Bool
+  /-- "defeat, deceive or obstruct any person in respect to his right of
+  examination" -/
   obstructsRight : Bool
-  falseGrading : Bool
+  /-- "corruptly or falsely mark, grade, estimate or report upon the examination
+  or proper standing of any person examined": its own two words, not
+  "willfully or corruptly" -/
+  corruptOrFalseGrading : Bool
+  /-- "any false representation concerning the same or concerning the person
+  examined" -/
   falseRepresentation : Bool
+  /-- furnishes "any special or secret information" -/
   secretInformation : Bool
+  /-- "for the purpose of either improving or injuring the prospects or chances"
+  of a person examined -/
+  toImproveOrInjureProspects : Bool
   deriving DecidableEq, Repr
 
+/-- § 14-11. "willfully or corruptly" governs obstruction, representation and
+information; only the information clause has the purpose.
+
+**A choice:** the marking clause has its own "corruptly or falsely", and the
+opening "willfully or corruptly" is not carried into it (carried over, its
+"corruptly" would add nothing). -/
 def examOffense (c : ExamConduct) : Bool :=
-  c.willfulOrCorrupt &&
-  (c.obstructsRight || c.falseGrading || c.falseRepresentation || c.secretInformation)
+  (c.willfulOrCorrupt && c.obstructsRight) ||
+  c.corruptOrFalseGrading ||
+  (c.willfulOrCorrupt && c.falseRepresentation) ||
+  (c.willfulOrCorrupt && c.secretInformation && c.toImproveOrInjureProspects)
+
+/-- The other reading: the opening "willfully or corruptly" governs the marking
+clause too. -/
+def examOffenseMarkingGated (c : ExamConduct) : Bool :=
+  examOffense { c with corruptOrFalseGrading := c.willfulOrCorrupt && c.corruptOrFalseGrading }
 
 /-- § 14-14(b): "No officer or agent of the city shall willfully pay ... any
 salary or wages ... unless such person is occupying an office or place of
-employment according to the provisions of the Charter and ordinances". -/
-def improperPayment (willful occupiesProperly entitled : Bool) : Bool :=
-  willful && !(occupiesProperly && entitled)
+employment according to the provisions of the Charter and ordinances ... and
+is entitled to payment therefor". -/
+def improperPayment (cityOfficerOrAgent willful occupiesProperly entitled : Bool) : Bool :=
+  cityOfficerOrAgent && willful && !(occupiesProperly && entitled)
 
-/- § 14-16(a): a willful violation of a duty or prohibition "shall be punished
-as provided by section 1-6": "a fine of not exceeding $500.00", "Each day any
-violation ... shall continue shall constitute a separate offense". Highest total
-over `days` days: Common's `generalMaxFine`. -/
+/-- § 14-16(a): "a willful failure, refusal or neglect to perform such duty, or
+the willful doing of any act prohibited, shall constitute an offense": what
+this chapter forbids is punishable under it only if done willfully. -/
+def punishableUnder14_16 (prohibited willful : Bool) : Bool := prohibited && willful
+
+/- § 14-16(a): the offender "shall be punished as provided by section 1-6": "a
+fine of not exceeding $500.00", "Each day any violation ... shall continue shall
+constitute a separate offense". Highest total over `days` days: Common's
+`generalMaxFine`. -/
 
 /-- § 14-16(b): on conviction the office "shall, by force of such conviction,
 be rendered vacant", and the person is "incapable of holding any appointive
 office". -/
 def eligibleForOffice (convictedUnder14_16 : Bool) : Bool := !convictedUnder14_16
 
-/-- § 14-17(a), (b): paying, offering, soliciting or accepting anything of
-value to hasten another's retirement or resignation, to gain a promotion. -/
-def hastenRetirementOffense (valueExchanged intentToHasten forPromotion : Bool) : Bool :=
-  valueExchanged && intentToHasten && forPromotion
+/-- § 14-17(a): "A city employee commits an offense if the city employee pays or
+offers to pay anything of value to another city employee with the intent to
+hasten the retirement or resignation of the other city employee in order to
+gain a promotion ... or an opportunity therefor." -/
+def paysToHasten (actorCityEmployee otherCityEmployee paysOrOffers intentToHasten
+    forPromotion : Bool) : Bool :=
+  actorCityEmployee && otherCityEmployee && paysOrOffers && intentToHasten && forPromotion
+
+/-- § 14-17(b): "solicits or accepts anything of value from another city employee
+upon the representation that such payment will hasten the retirement or
+resignation of the city employee making the solicitation or accepting the
+payment in order to gain a promotion ... for the city employee solicited or
+making the payment". No intent to retire is required. -/
+def solicitsToHasten (actorCityEmployee otherCityEmployee solicitsOrAccepts
+    representedWillHasten forPromotion : Bool) : Bool :=
+  actorCityEmployee && otherCityEmployee && solicitsOrAccepts && representedWillHasten &&
+  forPromotion
 
 /-- § 14-17(d): "punished by a fine of exactly $500.00". In cents. -/
 def hastenRetirementFine : Cents := dollars 500
@@ -208,23 +262,36 @@ def cashPaid (benefit limit : Cents) (ch143 death : Bool) : Cents :=
 /-! ## 3. Rule 1: definitions and task-system employees -/
 
 /-- § 14-27 "Full-time ... employees who are scheduled to work 80 hours per pay
-period"; "Part-time ... less than 80 hours per pay period". -/
-def fullTime (scheduledHours : Nat) : Bool := scheduledHours == 80
+period throughout the year"; "Part-time ... less than 80 hours per pay
+period". § 14-28(c): "Task system employees shall be considered to be full-time
+employees", though their weeks vary. -/
+def fullTime (scheduledHours : Nat) (throughoutYear : Bool) (taskSystem : Bool := false) : Bool :=
+  taskSystem || (scheduledHours == 80 && throughoutYear)
 
-def partTime (scheduledHours : Nat) : Bool := scheduledHours < 80
+def partTime (scheduledHours : Nat) (taskSystem : Bool := false) : Bool :=
+  !taskSystem && scheduledHours < 80
 
 /-- § 14-27 "Probationary employee. An employee who has not completed his first
 year of employment after original appointment or reappointment", in months. -/
 def probationary (monthsSinceAppointment : Nat) : Bool := monthsSinceAppointment < 12
 
-/-- § 14-27 "Promotional probationary employee ... has not completed the
-necessary six months in a position to which he has been promoted". -/
-def promotionalProbationary (monthsSincePromotion : Nat) : Bool := monthsSincePromotion < 6
+/-- § 14-27 "Promotional probationary employee. An employee who has completed his
+probationary period after original appointment or reappointment ..., but has
+not completed the necessary six months in a position to which he has been
+promoted." The probationary period is the first year (`probationary`);
+`monthsSinceAppointment` is the time that counts toward it (§ 14-124 leaves some
+out: Ch14ExamsAndAppointments). -/
+def promotionalProbationary (monthsSinceAppointment monthsSincePromotion : Nat) : Bool :=
+  !probationary monthsSinceAppointment && monthsSincePromotion < 6
 
 /-- § 14-28(a)(2), (d): task-system work requires "the actual performance of an
-average of 40 hours of work per week" "on an annually adjusted basis". Total
-hours over `weeks` weeks. -/
-def taskAverageOk (totalHours weeks : Nat) : Bool := totalHours == 40 * weeks
+average of 40 hours of work per week" "on an annually adjusted basis". § 14-28(e):
+"Notwithstanding" those, the commission may by order find "that an average of a
+lesser number of hours of productive effort is equivalent". Total hours over
+`weeks` weeks; `orderedHours`: the lesser number such an order found, if one; a
+figure of 40 or more is not a "lesser number" and is ignored. -/
+def taskAverageOk (totalHours weeks : Nat) (orderedHours : Option Nat := none) : Bool :=
+  totalHours == (orderedHours.filter (· < 40)).getD 40 * weeks
 
 /-- § 14-28(e): for an equivalent workweek the commission sets "minimum time in
 attendance work hour requirements, which shall in no event be less than 32
@@ -237,15 +304,31 @@ def taskReportTimely (dayOfNextYear : Nat) : Bool := dayOfNextYear ≤ 31
 
 /-! ## 4. Rules 2–3: the commission's orders, quorum and vote -/
 
+/-- § 14-37(g): the actions against "any employee". -/
+inductive AdverseAction where
+  | demotion
+  | indefiniteSuspension
+  /-- "reduced in rank or compensation" -/
+  | reduction
+  | suspension
+  | transfer
+  deriving DecidableEq, Repr
+
+/-- § 14-37(h) names only demotion, indefinite suspension and reduction in rank
+or compensation: not a suspension for a term, and not a transfer. -/
+def AdverseAction.withinH : AdverseAction → Bool
+  | .demotion | .indefiniteSuspension | .reduction => true
+  | .suspension | .transfer => false
+
 /-- § 14-37(g): "The commission shall order reinstatement without loss of pay
 for any employee who has been demoted, indefinitely suspended, reduced in rank
 or compensation, suspended or transferred for religious, racial or political
 reasons"; (h) the same for a classified employee whose demotion, indefinite
 suspension or reduction "was not affected in a manner consistent with these
 rules", found after a hearing. -/
-def mustReinstate (adverseAction forbiddenReason classified foundInconsistentAfterHearing : Bool) :
-    Bool :=
-  adverseAction && (forbiddenReason || (classified && foundInconsistentAfterHearing))
+def mustReinstate (action : AdverseAction)
+    (forbiddenReason classified foundInconsistentAfterHearing : Bool) : Bool :=
+  forbiddenReason || (classified && action.withinH && foundInconsistentAfterHearing)
 
 /-- The commission has three members (§ 14-1(a)); alternates sit in their place
 (§ 14-1(c)). -/
@@ -281,7 +364,7 @@ inductive Issue where
   | unpaidOvertime (eligibleAndWorked : Bool)
   /-- (6) "Written reprimand" -/
   | reprimand
-  /-- § 14-55.7(5): a complaint alleging discrimination or whistleblower
+  /-- § 14-55.7(4): a complaint alleging discrimination or whistleblower
   retaliation, "not grievable" -/
   | discrimination
   /-- anything else (§ 14-55.7(1)–(3): employee concerns programs, classification
@@ -310,12 +393,21 @@ def moot (resigned indefinitelySuspended : Bool) : Bool := resigned || indefinit
 
 /-- § 14-52: within 30 calendar days "after the occurrence of the action or
 inaction or the date on which the grievant knew or should have known".
-**A choice:** the later of the two (a discovery rule). `suspended`: days
-§ 14-54(2) suspends the time frames during a grievability referral. -/
-def filingDeadline (occurred knew suspended : Nat) : Nat := max occurred knew + 30 + suspended
+**A choice:** the later of the two (a discovery rule).
+
+**A choice:** a grievability referral adds nothing. § 14-54(2) suspends "all
+subsequent time frames in the grievance step process"; the referral is of "the
+grievance", and § 14-52 says of its own period that it "shall be mandatory and
+jurisdictional". -/
+def filingDeadline (occurred knew : Nat) : Nat := max occurred knew + 30
 
 /-- The other reading: from the earlier of the two. -/
 def filingDeadlineEarlier (occurred knew : Nat) : Nat := min occurred knew + 30
+
+/-- The other reading of § 14-54(2): a request for a grievability determination
+made before filing suspends the filing period too, for `suspended` days. -/
+def filingDeadlineIfSuspended (occurred knew suspended : Nat) : Nat :=
+  filingDeadline occurred knew + suspended
 
 /-- § 14-55.1(b)(3): before accepting, the coordinator checks the grievance is
 "Grievable", "Complete", "Timely filed", and "Executed by a civil service
@@ -377,11 +469,25 @@ def statedMaxima (l : StepLimits) : Nat :=
 employees, and are removed "by a majority vote of the commission". -/
 def examinerOk (termYears : Nat) (cityEmployee : Bool) : Bool := termYears == 1 && !cityEmployee
 
+/-- § 14-55.3: who did what to whom. One person may fill several of these. -/
+structure Retaliation where
+  actorIsSupervisor : Bool
+  actorIsGrievant : Bool
+  targetIsGrievant : Bool
+  /-- "a supervisor or another employee" -/
+  targetIsEmployee : Bool
+  retaliatoryAct : Bool
+  /-- for the grievance participation the clause names -/
+  forGrievanceParticipation : Bool
+  deriving DecidableEq, Repr
+
 /-- § 14-55.3: "a violation ... for any supervisor to take any retaliatory
-action against any grievant for utilizing or participating", and for a grievant
-to retaliate against one who participated. -/
-def retaliation (retaliatoryAct becauseOfGrievance : Bool) : Bool :=
-  retaliatoryAct && becauseOfGrievance
+action against any grievant for utilizing or participating in any of the
+grievance procedures", and "for a grievant to retaliate against a supervisor or
+another employee for participating in a grievance". -/
+def retaliation (r : Retaliation) : Bool :=
+  r.retaliatoryAct && r.forGrievanceParticipation &&
+  ((r.actorIsSupervisor && r.targetIsGrievant) || (r.actorIsGrievant && r.targetIsEmployee))
 
 /-! ### § 14-55.7: classification challenges, discrimination, appeals to court -/
 
@@ -394,7 +500,7 @@ def classificationActionDays : Nat := 10
 determination "within ten calendar days of receipt". -/
 def classificationResponseDays : Nat := 10
 
-/-- § 14-55.7(4)f.: the employee's request for commission review "within ten
+/-- § 14-55.7(3)f.: the employee's request for commission review "within ten
 calendar days after the employee's receipt"; "At least ten calendar days'
 notice" of the review; the director's determination to the commission "at least
 five calendar days before". -/
@@ -402,11 +508,11 @@ def reviewRequestDays : Nat := 10
 def reviewNoticeDays : Nat := 10
 def determinationToCommissionDays : Nat := 5
 
-/-- § 14-55.7(5): the "discrimination factors" include "age 40 years and over".
+/-- § 14-55.7(4): the "discrimination factors" include "age 40 years and over".
 -/
 def ageProtected (age : Nat) : Bool := 40 ≤ age
 
-/-- § 14-55.7: the city may seek a declaratory judgment; "The appeal must be
+/-- § 14-55.7(5): the city may seek a declaratory judgment; "The appeal must be
 filed within thirty days after the date of the commission's order". -/
 def cityAppealTimely (orderDay filedDay : Nat) : Bool := decide (filedDay ≤ orderDay + 30)
 
@@ -466,9 +572,39 @@ theorem retirement_fine_is_general_max : hastenRetirementFine = generalMaxFine 1
 /-- A week of willful refusal to assist the commission: up to $3,500. -/
 example : generalMaxFine 7 = 3_500_00 := by decide
 
-/-- Grading an examination falsely, without willfulness or corruption, is not
-a § 14-11 offense. -/
-example : examOffense ⟨false, false, true, false, false⟩ = false := by decide
+/-- Grading an examination falsely is, on the reading taken, forbidden by
+§ 14-11 without more, but § 14-16(a) punishes it only if done willfully. -/
+example : examOffense ⟨false, false, true, false, false, false⟩ = true ∧
+    punishableUnder14_16 (examOffense ⟨false, false, true, false, false, false⟩) false = false := by
+  decide
+
+/-- A false mark made neither willfully nor corruptly is forbidden on one
+reading of § 14-11 and not on the other. -/
+theorem marking_reading_matters :
+    examOffense ⟨false, false, true, false, false, false⟩ = true ∧
+    examOffenseMarkingGated ⟨false, false, true, false, false, false⟩ = false := by decide
+
+/-- For conduct done willfully or corruptly the two readings agree. -/
+theorem marking_readings_agree_when_willful (c : ExamConduct) (h : c.willfulOrCorrupt = true) :
+    examOffense c = examOffenseMarkingGated c := by
+  simp [examOffense, examOffenseMarkingGated, h]
+
+/-- Secret information furnished willfully, but with no purpose of helping or
+hurting anyone's chances, is not within § 14-11; with that purpose it is. -/
+example : examOffense ⟨true, false, false, false, true, false⟩ = false ∧
+    examOffense ⟨true, false, false, false, true, true⟩ = true := by decide
+
+/-- § 14-9 and § 14-14(b) reach only the city's own people. -/
+example : failsToAssist false false true = false ∧ failsToAssist true false true = true ∧
+    improperPayment false true false false = false ∧
+    improperPayment true true false false = true := by decide
+
+/-- Taking money on the representation that it will hasten one's own retirement
+is an offense under (b) with no intent to retire; (a) needs a city employee on
+both sides. -/
+example : solicitsToHasten true true true true true = true ∧
+    paysToHasten false true true true true = false ∧
+    paysToHasten true true true true true = true := by decide
 
 /-! ### § 14-18 -/
 
@@ -496,15 +632,33 @@ example : cashPaid 50_000_00 23_000_00 true false = 50_000_00 ∧
 /-! ### Rule 1 -/
 
 /-- Full-time and part-time do not overlap; above 80 hours is neither (an
-overtime-scheduled employee is left out of both definitions). -/
-theorem full_part_disjoint (h : Nat) : ¬ (fullTime h = true ∧ partTime h = true) := by
-  simp [fullTime, partTime]; omega
+overtime-scheduled employee is left out of both definitions), and so is one
+scheduled for 80 hours only part of the year, unless on the task system. -/
+theorem full_part_disjoint (h : Nat) (y t : Bool) :
+    ¬ (fullTime h y t = true ∧ partTime h t = true) := by
+  cases t <;> simp [fullTime, partTime]
+  omega
 
-example : fullTime 84 = false ∧ partTime 84 = false := by decide
+example : fullTime 84 true = false ∧ partTime 84 = false := by decide
+example : fullTime 80 true = true ∧ fullTime 80 false = false ∧ partTime 80 = false := by decide
+/-- A task-system employee in a 64-hour pay period is full-time (§ 14-28(c)). -/
+example : fullTime 64 false true = true ∧ partTime 64 true = false := by decide
+
+/-- No one is both a probationary and a promotional probationary employee. -/
+theorem probation_kinds_disjoint (a p : Nat) :
+    ¬ (probationary a = true ∧ promotionalProbationary a p = true) := by
+  simp +contextual [promotionalProbationary]
+
+/-- Appointed 8 months ago and promoted 2 months ago: probationary only. -/
+example : probationary 8 = true ∧ promotionalProbationary 8 2 = false ∧
+    promotionalProbationary 12 2 = true := by decide
 
 /-- A task-system year of 52 weeks needs 2,080 hours; an equivalent workweek
 needs at least 32 hours of attendance. -/
 example : taskAverageOk 2080 52 = true ∧ equivalentMinimumOk 31 = false := by decide
+
+/-- With an order finding 36 hours equivalent, 1,872 hours over 52 weeks does. -/
+example : taskAverageOk 1872 52 = false ∧ taskAverageOk 1872 52 (some 36) = true := by decide
 
 /-! ### Quorum and vote -/
 
@@ -533,34 +687,45 @@ example : grievable .discrimination = false := by decide
 
 /-- The 30 days run on weekends and holidays: an event on day 0 must be grieved
 by day 30, whatever day of the week that is. -/
-theorem grievance_deadline_does_not_roll (d : Nat) : filingDeadline d d 0 = d + 30 := by
+theorem grievance_deadline_does_not_roll (d : Nat) : filingDeadline d d = d + 30 := by
   simp [filingDeadline]
 
-/-- A grievability referral of 20 days pushes the deadline by 20. -/
-example : filingDeadline 0 0 20 = 50 := by decide
+/-- With a grievability request pending for 20 days, a grievance received on day
+45 is late on the reading taken and timely on the suspension reading. -/
+theorem referral_reading_matters :
+    coordinatorAccepts .reprimand true 45 (filingDeadline 0 0) true = false ∧
+    coordinatorAccepts .reprimand true 45 (filingDeadlineIfSuspended 0 0 20) true = true := by
+  decide
 
 /-- Discovered 40 days after the event: timely to day 70 on the discovery
 reading, barred after day 30 on the earlier reading. -/
 theorem discovery_reading_matters :
-    filingDeadline 0 40 0 = 70 ∧ filingDeadlineEarlier 0 40 = 30 := by decide
+    filingDeadline 0 40 = 70 ∧ filingDeadlineEarlier 0 40 = 30 := by decide
 
 /-- The discovery reading is never stricter. -/
-theorem discovery_never_stricter (o k : Nat) : filingDeadlineEarlier o k ≤ filingDeadline o k 0 := by
+theorem discovery_never_stricter (o k : Nat) : filingDeadlineEarlier o k ≤ filingDeadline o k := by
   simp only [filingDeadlineEarlier, filingDeadline]; omega
 
 /-- The coordinator rejects a grievance received on day 31 for an event on day 0. -/
-example : coordinatorAccepts .reprimand true 31 (filingDeadline 0 0 0) true = false := by decide
+example : coordinatorAccepts .reprimand true 31 (filingDeadline 0 0) true = false := by decide
 
 /-- The stated limits from the event to the last day to ask for step IV review:
 235 calendar days, besides service; after that the commission has no deadline. -/
 theorem stated_maxima_total : statedMaxima limits = 235 := by decide
 
-/-- A step III hearing can always be noticed ten days ahead and held within 60
-days: any hearing day from 10 to 60 after the request does both. -/
-theorem step3_notice_fits (requestDay noticeDay hearingDay : Nat)
-    (hn : noticeDay = requestDay) (hh : hearingDay = requestDay + 60) :
-    noticeDay + step3NoticeDays ≤ hearingDay ∧ hearingDay ≤ requestDay + limits.step3Hearing := by
-  subst hn hh; simp [step3NoticeDays, limits]
+/-- A step III hearing can be noticed ten days ahead and held within 60 days:
+for any hearing day from 10 to 60 after the request there is a day, not before
+the request, on which the notice can be served. -/
+theorem step3_notice_fits (requestDay hearingDay : Nat)
+    (hlo : requestDay + step3NoticeDays ≤ hearingDay)
+    (hhi : hearingDay ≤ requestDay + limits.step3Hearing) :
+    ∃ noticeDay, requestDay ≤ noticeDay ∧ noticeDay + step3NoticeDays ≤ hearingDay ∧
+      hearingDay ≤ requestDay + limits.step3Hearing :=
+  ⟨requestDay, Nat.le_refl _, hlo, hhi⟩
+
+example : ∃ noticeDay, 0 ≤ noticeDay ∧ noticeDay + step3NoticeDays ≤ 10 ∧
+    10 ≤ 0 + limits.step3Hearing :=
+  step3_notice_fits 0 10 (by decide) (by decide)
 
 /-- Subpoenas: five witnesses at step III, none at step I or II. -/
 example : subpoenasOk 3 5 = true ∧ subpoenasOk 3 6 = false ∧ subpoenasOk 2 1 = false := by decide
@@ -575,7 +740,19 @@ example : ageProtected 40 = true ∧ ageProtected 39 = false := by decide
 example : cityAppealTimely 100 130 = true ∧ cityAppealTimely 100 131 = false := by decide
 
 /-- A demotion for political reasons must be reversed with pay, classified or not. -/
-example : mustReinstate true true false false = true := by decide
+example : mustReinstate .demotion true false false = true := by decide
+
+/-- A transfer or term suspension found inconsistent with the rules, with no
+forbidden reason, is outside (h); a demotion is within it. -/
+example : mustReinstate .transfer false true true = false ∧
+    mustReinstate .suspension false true true = false ∧
+    mustReinstate .demotion false true true = true := by decide
+
+/-- A coworker who is neither supervisor nor grievant is outside § 14-55.3; a
+supervisor acting against a grievant is within it. -/
+example : retaliation ⟨false, false, true, true, true, true⟩ = false ∧
+    retaliation ⟨true, false, true, true, true, true⟩ = true ∧
+    retaliation ⟨false, true, false, true, true, true⟩ = true := by decide
 
 /-! ### Questions for case law -/
 
@@ -588,12 +765,31 @@ def grievanceClockStart : OpenQuestion where
   assumed := "The later of the two (`filingDeadline`); the earlier is modelled as \
     `filingDeadlineEarlier`."
 
+def referralSuspendsFiling : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 14-52, 14-54(2): does a request for a grievability \
+    determination made before the grievance is received suspend the 30-day filing period?"
+  assumed := "No: the suspension reaches 'subsequent time frames in the grievance step \
+    process', and the filing period is 'mandatory and jurisdictional' (`filingDeadline`); \
+    the other reading is `filingDeadlineIfSuspended`."
+
+def markingNeedsWillfulness : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 14-11: does the opening 'willfully or corruptly' govern \
+    'or corruptly or falsely mark, grade, estimate or report', so that a false mark made \
+    neither willfully nor corruptly is not forbidden?"
+  assumed := "No: the marking clause states its own 'corruptly or falsely' (`examOffense`); \
+    the other reading is `examOffenseMarkingGated`. The § 14-16(a) penalty needs \
+    willfulness either way."
+
 def directorOver21 : OpenQuestion where
   sections := [(.LG, "54.001")]
   question := "Houston Code § 14-2(a): is a director who has turned 21 'over 21 years of age'?"
   assumed := "Yes, from the day after the 21st birthday (`directorAgeOk`)."
 
 theorem grievanceClockStart_settled : Settled grievanceClockStart := sorry
+theorem referralSuspendsFiling_settled : Settled referralSuspendsFiling := sorry
+theorem markingNeedsWillfulness_settled : Settled markingNeedsWillfulness := sorry
 theorem directorOver21_settled : Settled directorOver21 := sorry
 
 end CaseLaw

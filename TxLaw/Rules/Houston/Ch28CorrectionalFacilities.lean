@@ -26,7 +26,8 @@ What the text leaves open, each stated as a theorem:
   and the facility then runs without a permit. A pre-2018 facility that does
   so loses its exemption from the distance and 75-resident rules, which lasts
   only while it operates "without termination, revocation, or lapse"
-  (`late_renewal_loses_exemption`).
+  (`late_renewal_loses_exemption`). A timely renewal is judged on the property
+  uses and distances as they stood at the original application (§ 28-156(c)).
 * **§ 28-156(b)(2)f. refers to a permit "revoked for the same enterprise"**;
   Article IV speaks of facilities, not enterprises (a term of Article III).
   Read as "facility".
@@ -70,10 +71,13 @@ def calendarSpan (dow k : Nat) : Nat :=
 /-! ## 2. Definitions: § 28-151 -/
 
 /-- § 28-151 "Alternate housing facility": "a residence in which three or more
-unrelated parolees reside", privately owned, not run by or for TDCJ, and
-operated under TDCJ approval. -/
-def isAlternateHousing (unrelatedParolees : Nat) (private_ tdcjRun : Bool) : Bool :=
-  3 ≤ unrelatedParolees && private_ && !tdcjRun
+unrelated parolees reside", privately owned (1), not run by or for TDCJ (2),
+and that "(3) Will be operated under TDCJ approval". The approval need not be
+held yet: an operator without it "may apply for and be granted an initial
+permit" and obtain approval within 45 days (`tdcjApprovalTimely`). -/
+def isAlternateHousing (unrelatedParolees : Nat)
+    (private_ tdcjRun willOperateUnderTdcjApproval : Bool) : Bool :=
+  3 ≤ unrelatedParolees && private_ && !tdcjRun && willOperateUnderTdcjApproval
 
 /-- § 28-151 "Correctional facility": housing adults on release, except
 temporary holding, misdemeanor, court-side and transfer facilities. -/
@@ -95,7 +99,24 @@ def renewalTimely (daysBefore : Nat) : Bool := daysBefore ≤ 90
 /-- § 28-156(a-1): posted on the internet "within five business days". -/
 def postingTimely (businessDays : Nat) : Bool := businessDays ≤ 5
 
-/-- § 28-156(b)(2): the facts for denial. Distances in feet. -/
+/-- A renewal application, with the distances found when the original
+application was filed. § 28-156(c): "Property uses and distances for subitems
+a and b of subsection (b)(2) of this section, as determined at the time an
+original application is filed shall apply to a renewal application that is
+timely filed as provided in section 28-153(h)". -/
+structure Renewal where
+  filed : Day
+  permitExpires : Day
+  originalDistToProtectedFt : Nat
+  originalDistToFacilityFt : Nat
+
+/-- Timely under § 28-153(h). **A choice:** a renewal filed after the permit
+expired is not timely (there is nothing left to renew). -/
+def Renewal.timely (r : Renewal) : Bool :=
+  decide (r.filed ≤ r.permitExpires) && renewalTimely (daysBetween r.filed r.permitExpires)
+
+/-- § 28-156(b)(2): the facts for denial. Distances in feet, as of the filing
+of this application. -/
 structure FacilityApp where
   distToProtectedFt : Nat
   distToFacilityFt : Nat
@@ -107,14 +128,28 @@ structure FacilityApp where
   compliesWithLaw : Bool
   /-- operating on 22 March 2018 and continuously permitted since 1 October 2019 -/
   grandfatheredCorrectional : Bool
+  /-- the same for an alternate housing facility then operating under TDCJ
+  approval, "further provided that the TDCJ approval continues to remain in
+  effect" -/
   grandfatheredAlternate : Bool
+  /-- `none` for an original application -/
+  renewal : Option Renewal := none
 
-/-- § 28-156(b)(2) a.–h. with the grandfather clauses. **A choice:** "within
-1,000 feet" includes 1,000. -/
+/-- The distances a. and b. are judged on: the original ones for a timely
+renewal (§ 28-156(c)), otherwise those of this application. -/
+def FacilityApp.distances (a : FacilityApp) : Nat × Nat :=
+  match a.renewal with
+  | some r =>
+    if r.timely then (r.originalDistToProtectedFt, r.originalDistToFacilityFt)
+    else (a.distToProtectedFt, a.distToFacilityFt)
+  | none => (a.distToProtectedFt, a.distToFacilityFt)
+
+/-- § 28-156(b)(2) a.–h. with the grandfather clauses and (c). **A choice:**
+"within 1,000 feet" includes 1,000. -/
 def mustDeny (a : FacilityApp) : Bool :=
   let exemptDistance := a.grandfatheredCorrectional || a.grandfatheredAlternate
-  (!exemptDistance && a.distToProtectedFt ≤ 1_000) ||                 -- a.
-  (!exemptDistance && a.distToFacilityFt ≤ 1_000) ||                  -- b.
+  (!exemptDistance && a.distances.1 ≤ 1_000) ||                       -- a.
+  (!exemptDistance && a.distances.2 ≤ 1_000) ||                       -- b.
   !a.complete || a.falseInfo || !a.otherRequirementsOk ||             -- c.–e.
   (match a.daysSinceRevocation with                                   -- f.
    | some d => d ≤ 180
@@ -137,8 +172,10 @@ def complianceDeadline : Day := date 2019 10 1
 /-! ## 4. Operating requirements, inspections, revocation: §§ 28-157 to 28-159 -/
 
 /-- § 28-157(b): "a separate framed bed at least six feet long and three feet
-wide" for each resident. Inches. -/
-def bedOk (lengthIn widthIn : Nat) (framed : Bool) : Bool := framed && 72 ≤ lengthIn && 36 ≤ widthIn
+wide equipped with supportive springs and a clean supportive mattress 24 hours
+a day for each resident". Inches. -/
+def bedOk (lengthIn widthIn : Nat) (framed springs cleanMattress allDay : Bool) : Bool :=
+  framed && 72 ≤ lengthIn && 36 ≤ widthIn && springs && cleanMattress && allDay
 
 /-- § 28-157(c): a new alternate housing facility obtains TDCJ approval
 "within 45 days after obtaining a permit" (also § 28-151). -/
@@ -153,13 +190,17 @@ employee evacuation training "at least two times per year". -/
 def safetyTrainingOk (hoursToExitTraining trainingsThisYear : Nat) : Bool :=
   hoursToExitTraining ≤ 24 && 2 ≤ trainingsThisYear
 
-/-- § 28-159(a): grounds to revoke. (4): "notice of more than five violations
-of this Code ... in a one-year period". **A choice:** a year is 365 days. -/
+/-- § 28-159(a)(4): "notice of more than five violations of this Code ... in a
+one-year period". **A choice:** a year is 365 days. -/
 def moreThanFiveInYear (days : List Nat) : Bool := windowHas 6 365 days
 
-def revocable (falseInfo : Bool) (daysClosed : Nat) (beyondControl erroneous : Bool)
+/-- § 28-159(a): grounds to revoke. (2): closed 30 consecutive days "unless due
+to circumstances beyond the control of the owner, and the owner is proceeding
+with due diligence, given all attendant circumstances, to open or reopen the
+facility": both are needed. -/
+def revocable (falseInfo : Bool) (daysClosed : Nat) (beyondControl diligentToReopen erroneous : Bool)
     (violationDays : List Nat) (noncompliant : Bool) : Bool :=
-  falseInfo || (30 ≤ daysClosed && !beyondControl) || erroneous ||
+  falseInfo || (30 ≤ daysClosed && !(beyondControl && diligentToReopen)) || erroneous ||
     moreThanFiveInYear violationDays || noncompliant
 
 /-! ## 5. Appeals and penalty: §§ 28-160, 28-162, 28-163 -/
@@ -197,7 +238,8 @@ review period runs past expiry; a grandfathered facility that lapses is then
 judged on the distance and 75-resident rules. -/
 theorem late_renewal_loses_exemption :
     renewalTimely 7 = true ∧ 7 < calendarSpan 0 reviewBusinessDays ∧
-    let a : FacilityApp := ⟨500, 5_000, true, false, true, none, 100, true, true, false⟩
+    let a : FacilityApp := ⟨500, 5_000, true, false, true, none, 100, true, true, false,
+      some ⟨date 2027 5 25, date 2027 6 1, 500, 5_000⟩⟩
     mustDeny a = false ∧ mustDeny { a with grandfatheredCorrectional := false } = true := by decide
 
 /-- 91 days ahead is too early to renew. -/
@@ -205,7 +247,7 @@ example : renewalTimely 91 = false ∧ renewalTimely 90 = true := by decide
 
 /-- Boundaries: 1,000 feet denies, 1,001 does not; 75 residents is allowed, 76 is not. -/
 theorem facility_boundaries :
-    let a : FacilityApp := ⟨1_001, 1_001, true, false, true, none, 75, true, false, false⟩
+    let a : FacilityApp := ⟨1_001, 1_001, true, false, true, none, 75, true, false, false, none⟩
     mustDeny a = false ∧ mustDeny { a with distToProtectedFt := 1_000 } = true ∧
     mustDeny { a with releasees := 76 } = true ∧
     mustDeny { a with grandfatheredAlternate := true, releasees := 76 } = true := by decide
@@ -221,11 +263,34 @@ theorem alternate_exemption_is_distance_only (a : FacilityApp)
 example : moreThanFiveInYear [1, 2, 3, 4, 5] = false ∧ moreThanFiveInYear [1, 2, 3, 4, 5, 6] = true := by
   decide
 
-/-- Two parolees do not make an alternate housing facility; three do. -/
-example : isAlternateHousing 2 true false = false ∧ isAlternateHousing 3 true false = true := by decide
+/-- § 28-156(c): nothing was within 1,000 feet at the original application; a
+school has since opened 500 feet away. A renewal filed 30 days before expiry is
+judged on the original distances; one filed 92 days before, or after expiry,
+on today's. -/
+example :
+    let a : FacilityApp := ⟨500, 5_000, true, false, true, none, 50, true, false, false, none⟩
+    mustDeny a = true ∧
+    mustDeny { a with renewal := some ⟨date 2027 5 2, date 2027 6 1, 5_000, 5_000⟩ } = false ∧
+    mustDeny { a with renewal := some ⟨date 2027 3 1, date 2027 6 1, 5_000, 5_000⟩ } = true ∧
+    mustDeny { a with renewal := some ⟨date 2027 6 2, date 2027 6 1, 5_000, 5_000⟩ } = true := by
+  decide
 
-/-- § 28-157(b): a 6 by 3 foot bed is enough; 71 inches is short. -/
-example : bedOk 72 36 true = true ∧ bedOk 71 36 true = false := by decide
+/-- Two parolees do not make an alternate housing facility; three do, if it
+will be operated under TDCJ approval. -/
+example : isAlternateHousing 2 true false true = false ∧ isAlternateHousing 3 true false true = true ∧
+    isAlternateHousing 3 true false false = false := by decide
+
+/-- § 28-157(b): a 6 by 3 foot bed with springs and mattress is enough; 71
+inches is short, and so is a frame with no mattress. -/
+example : bedOk 72 36 true true true true = true ∧ bedOk 71 36 true true true true = false ∧
+    bedOk 72 36 true true false true = false := by decide
+
+/-- § 28-159(a)(2): closed 30 days beyond the owner's control is excused only
+while the owner works diligently to reopen. -/
+example : revocable false 30 true false false [] false = true ∧
+    revocable false 30 true true false [] false = false ∧
+    revocable false 30 false true false [] false = true ∧
+    revocable false 29 false false false [] false = false := by decide
 
 /-- A month without a permit: $15,000. -/
 example : fineForDays 30 = dollars 15_000 := by decide
@@ -246,6 +311,14 @@ def thirtyFiveDays : OpenQuestion where
     (`review_outlasts_denial_notice`)."
 
 theorem thirtyFiveDays_settled : Settled thirtyFiveDays := sorry
+
+def renewalAfterExpiry : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 28-153(h), 28-156(c): can a renewal application filed after \
+    the permit expired be 'timely filed', so that the original distances still apply?"
+  assumed := "No: there is no permit left to renew (`Renewal.timely`)."
+
+theorem renewalAfterExpiry_settled : Settled renewalAfterExpiry := sorry
 
 end CaseLaw
 

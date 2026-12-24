@@ -19,7 +19,7 @@ Ord. No. 2025-743), in three passes:
    fee and the park fee waiver (§ 20-38(b)(4), (c), (d)), suspension, hearing
    and reinspection (§ 20-41), food handler training and certificates
    (§§ 20-54, 20-55, 20-58); Article III: certified farmers markets (§§ 20-187,
-   20-189 to 20-192, 20-194, 20-195); Article IV: vending machines (temperatures,
+   20-189 to 20-192, 20-194 to 20-196); Article IV: vending machines (temperatures,
    loading, sanitizing, screens, clearances, check valves, lettering, notices,
    exemptions and penalty: §§ 20-200, 20-201, 20-203, 20-204, 20-206 to 20-209,
    20-211 to 20-216, 20-219); Article V: charitable food service events
@@ -28,14 +28,16 @@ Ord. No. 2025-743), in three passes:
 
 What the text leaves open, each stated as a theorem:
 
-* **Four references to repealed or missing sections.** Ord. No. 2025-743
+* **Five references to repealed or missing text.** Ord. No. 2025-743
   repealed §§ 20-21 to 20-24 and 20-52, 20-53 were already reserved, yet
   § 20-37(a) issues a medallion "only after an inspection reveals satisfactory
   compliance with the provisions of section 20-22"; § 20-41(a) makes "operation
   ... in violation of any provision of section 20-53" a ground for suspension;
   § 20-190(2) refers to shell eggs "as described in section 20-21.1(b)(3)";
   § 20-190(4) requires the food service manager's course "in accordance with
-  sections 20-52 and 20-53" (`references_to_missing_text`). (§ 20-38(b)(4)'s
+  sections 20-52 and 20-53"; and § 20-36(a) opens "Except as permitted in
+  subsection (e) of this section", but § 20-36 ends at (d)
+  (`references_to_missing_text`). (§ 20-38(b)(4)'s
   "complete application ... at least seven days prior ... as specified in section
   20-36(b)" is not one of them: § 20-36(b) specifies what a complete temporary
   application contains, and the seven days are § 20-38(b)(4)'s own.) Read
@@ -61,18 +63,24 @@ What the text leaves open, each stated as a theorem:
 * **Penalties differ.** Article II's fine of $50 to $2,000 counts "Each day"
   separately (§ 20-19(c)); Article IV's (§ 20-219(d)) does not say so, but
   § 1-6(a)'s "Each day any violation ... shall constitute a separate offense"
-  supplies it. Article V sets no penalty, so § 1-6(a)'s $500 applies to a food
-  service event without the owner's consent (`charitable_penalty_general`).
+  supplies it. Both give way to the state penalty where the conduct is also a
+  state offense (§§ 20-19(c), 20-219(d)). Article V sets no penalty, so
+  § 1-6(a)'s $500 applies to a food service event without the owner's consent
+  (`charitable_penalty_general`).
+* **Restricted-operations units and the medallion.** § 20-37(a) requires a
+  medallion for each unit "other than restricted operations mobile food units";
+  § 20-37(b) forbids operating "any mobile food unit" without one
+  (`CaseLaw.restrictedMedallion`).
 
-Checked and found consistent: the vending exception for loading (ten minutes
-plus thirty of recovery) is the only time TCS food may leave the safe range,
-and it ends (`loading_window_bounded`); the farmers market sampling temperatures
-agree with the vending "safe temperatures" except for shell eggs at 45°F
+Checked and found consistent: TCS food may leave the safe range only during
+necessary preparation and packaging or for loading (§ 20-204(g)), and the
+loading exception (ten minutes plus thirty of recovery) ends
+(`loading_window_bounded`); the farmers market sampling temperatures agree with
+the vending "safe temperatures" except for shell eggs at 45°F
 (`egg_exception_only`).
 
-Choices, each marked "**A choice:**" where made: "within 24 hours, exclusive of
-Saturdays, Sundays and holidays" counts only business hours; "N days" counts
-the triggering day as day 0.
+Choices, each marked "**A choice:**" where made: a restricted-operations mobile
+unit needs no medallion; "N days" counts the triggering day as day 0.
 
 Not modelled: the FDA Model Food Code and TFER, adopted by reference
 (§ 20-17); judgment standards (sound condition, good hygiene, adequate
@@ -86,8 +94,9 @@ open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 20-58 accepts food handler training "accredited by the State of Texas
 pursuant to subchapter D of chapter 438 of the Health and Safety Code" (§ 438.046
-is the accreditation section of that subchapter). -/
-def cites : List (Code × String) := [(.HS, "438.046"), (.LG, "54.001")]
+is the accreditation section of that subchapter). § 438.018 is the state penalty
+used to illustrate the state-offense provisos of §§ 20-19(c) and 20-219(d). -/
+def cites : List (Code × String) := [(.HS, "438.046"), (.HS, "438.018"), (.LG, "54.001")]
 
 #guard citesExist cites
 
@@ -95,7 +104,7 @@ def cites : List (Code × String) := [(.HS, "438.046"), (.LG, "54.001")]
 def houstonCites : List String :=
   ["20-2", "20-4", "20-19", "20-20", "20-25", "20-26", "20-36", "20-37", "20-38", "20-40",
    "20-41", "20-54", "20-55", "20-58", "20-187", "20-189", "20-190", "20-191", "20-192",
-   "20-193", "20-194", "20-195", "20-200", "20-201", "20-203", "20-204", "20-206", "20-207",
+   "20-193", "20-194", "20-195", "20-196", "20-200", "20-201", "20-203", "20-204", "20-206", "20-207",
    "20-208", "20-209", "20-211", "20-212", "20-213", "20-214", "20-215", "20-216", "20-219",
    "20-251", "20-252", "20-254"]
 
@@ -105,9 +114,25 @@ def houstonCites : List String :=
 /-! ## 1. Article I -/
 
 /-- § 20-2(5): a tagged product's owner must be "afforded the right of a public
-hearing thereon within 24 hours, exclusive of Saturdays, Sundays and holidays".
-**A choice:** counting business hours only. -/
-def holdHearingTimely (businessHoursElapsed : Nat) : Bool := businessHoursElapsed ≤ 24
+hearing thereon within 24 hours, exclusive of Saturdays, Sundays and holidays
+observed by the closure of city offices". The exclusion is of whole days, so
+every hour of a weekday counts, night or day. `countableHours`: hours since
+tagging, not counting those on an excluded day. -/
+def holdHearingTimely (countableHours : Nat) : Bool := countableHours ≤ 24
+
+/-- § 20-2(5): the countable hours from tagging to the hearing (days, and whole
+hours after midnight). -/
+def countableHours (holiday : Holidays) (tagged : Day) (taggedHour : Nat)
+    (heard : Day) (heardHour : Nat) : Nat :=
+  let start := tagged.n * 24 + taggedHour
+  ((List.range (heard.n * 24 + heardHour - start)).filter fun i =>
+    isBusinessDay holiday ⟨(start + i) / 24⟩).length
+
+/-- Tagged Monday 9 a.m., heard Wednesday 9 a.m.: 48 hours, late. Friday 9 a.m.
+to Monday 9 a.m.: 24, the weekend not counted. -/
+example : countableHours noHolidays (date 2026 12 14) 9 (date 2026 12 16) 9 = 48 ∧
+    holdHearingTimely (countableHours noHolidays (date 2026 12 14) 9 (date 2026 12 16) 9) = false ∧
+    countableHours noHolidays (date 2026 12 11) 9 (date 2026 12 14) 9 = 24 := by decide
 
 /-- § 20-4: food from an unlicensed home kitchen may be sold without a permit if
 (1) not TCS food, (2) not sold in a food establishment, and (3) labeled with the
@@ -120,8 +145,14 @@ def homeSaleOk (tcs inFoodEstablishment labelComplete : Bool) : Bool :=
 
 /-- § 20-19(c): "a fine of not less than $50.00 nor more than $2,000.00. Each day
 a violation ... continues shall constitute a separate offense." Lowest and highest over
-`days`. -/
-def fineRange20_19 (days : Nat) : Cents × Cents := (perDay (dollars 50) days, perDay (dollars 2_000) days)
+`days`. "Provided, however, if a person is convicted of an offense under this
+article that also constitutes a violation of any other criminal provision of
+the laws of the State of Texas, the person shall be subject to the criminal
+penalties set out in the laws of Texas for the offense": `statePenalty` is the
+fine range state law sets for the offense, when there is one (its own day
+count included; jail is not modelled). -/
+def fineRange20_19 (days : Nat) (statePenalty : Option (Cents × Cents) := none) : Cents × Cents :=
+  statePenalty.getD (perDay (dollars 50) days, perDay (dollars 2_000) days)
 
 /-- § 20-20(a): inspection "at least once every 12 months", "except that risk
 category 1 food establishments shall be inspected at least once every 24
@@ -165,10 +196,14 @@ def temporaryPermitNeeded (holdsPermit withinScope preparedInsideSamePremises : 
 "shall become void upon the closing of any sale of the establishment". -/
 def permitValid (sameLocation saleClosed : Bool) : Bool := sameLocation && !saleClosed
 
-/-- § 20-38(b)(2): medallions "are not transferable from one person to another nor
-from one mobile food unit to another". § 20-37(a): one medallion per unit. -/
-def medallionsNeeded (units : Nat) : Nat := units
+/-- § 20-37(a): "an individual medallion for each operating mobile food unit",
+for units "other than restricted operations mobile food units" (`restricted`
+of the `units`). **A choice:** that exception is given effect, although (b)
+says "any mobile food unit" (`CaseLaw.restrictedMedallion`). -/
+def medallionsNeeded (units : Nat) (restricted : Nat := 0) : Nat := units - restricted
 
+/-- § 20-38(b)(2): medallions "are not transferable from one person to another nor
+from one mobile food unit to another". -/
 def medallionTransferable (_toAnotherPersonOrUnit : Bool) : Bool := false
 
 /-- § 20-40: permit and medallion "valid for one year from the date of issuance
@@ -184,10 +219,13 @@ def investigativeFeeDue (before : Bool) (businessDaysAfter : Nat) : Bool :=
   !before && 1 < businessDaysAfter
 
 /-- § 20-38(b)(4): for a temporary permit, the fee is due if the complete
-application is not received "at least seven days prior to beginning". -/
-def temporaryLateFee (daysBefore : Nat) : Bool := daysBefore < 7
+application is not received "at least seven days prior to beginning". § 20-38(c):
+"The fees otherwise required by this section shall not be imposed" where the
+park criteria are met (`parkWaiver`, the result of `parkFeeWaived`). -/
+def temporaryLateFee (daysBefore : Nat) (parkWaiver : Bool := false) : Bool :=
+  !parkWaiver && daysBefore < 7
 
-/-- § 20-38(c): no fee for a temporary permit in a park if (1) a community
+/-- § 20-38(c): no § 20-38 fee for a temporary permit in a city park if (1) a community
 organization at a permitted gathering whose user fees were waived, (2) all
 volunteers unpaid, and (3) all proceeds kept for the organization or donated. -/
 def parkFeeWaived (communityOrgWaivedGathering allVolunteers proceedsKept : Bool) : Bool :=
@@ -200,12 +238,25 @@ def suspensionHearingTimely (days : Nat) : Bool := days ≤ 10
 
 def reinspectionTimely (workingDays : Nat) : Bool := workingDays ≤ 3
 
-/-- § 20-41(a): grounds for suspension. The last is "operation ... in violation
-of any provision of section 20-53", a reserved section with no provisions. -/
+/-- § 20-41(a): grounds for suspension: the holder "does not comply with the
+requirements of this article or section 21-244 or section 21-247(b) of this
+Code" (the smoking signs and ashtrays, and the duty to ask a smoker to stop),
+or a "substantial hazard to public health". Also named is "operation ... in
+violation of any provision of section 20-53", a reserved section with no
+provisions. -/
 def provisionsOf20_53 : List String := []
 
-def suspensionGround (noncompliant hazard : Bool) (violated20_53 : List String) : Bool :=
-  noncompliant || hazard || violated20_53.any (provisionsOf20_53.contains ·)
+def suspensionGround (noncompliant hazard : Bool) (violated20_53 : List String)
+    (violates21_244 : Bool := false) (violates21_247b : Bool := false) : Bool :=
+  noncompliant || violates21_244 || violates21_247b || hazard ||
+    violated20_53.any (provisionsOf20_53.contains ·)
+
+/-- § 20-37(e): "Any suspension or revocation of the food dealer's permit for a
+food service establishment will be cause for suspension or revocation of the
+medallion of any mobile food unit that is supplied or serviced by the
+establishment." `ownGround`: a § 20-41(a) ground of the unit's own. -/
+def medallionSuspensionGround (ownGround supplierSuspendedOrRevoked : Bool) : Bool :=
+  ownGround || supplierSuspendedOrRevoked
 
 /-- § 20-55(b): "A food handler training course may not exceed two hours."
 Minutes. -/
@@ -213,11 +264,13 @@ def courseLengthOk (minutes : Nat) : Bool := minutes ≤ 120
 
 /-- § 20-58: a food handler's certificate is "valid for a period of two years from
 the date of issuance"; outside training is accepted if completed "within the
-immediately preceding period of two years". Days, with two years as 730. -/
-def certificateValid (daysSinceIssue : Nat) : Bool := daysSinceIssue < 730
+immediately preceding period of two years". § 1-2: "year" is a calendar year,
+so the span is counted on the calendar, not in days. -/
+def certificateValid (issued d : Day) : Bool :=
+  decide (issued ≤ d) && decide (d < anniversary issued 2)
 
-def outsideTrainingAccepted (daysSinceCompletion : Nat) (stateAccreditedOrCFP : Bool) : Bool :=
-  stateAccreditedOrCFP && daysSinceCompletion ≤ 730
+def outsideTrainingAccepted (completed applied : Day) (stateAccreditedOrCFP : Bool) : Bool :=
+  stateAccreditedOrCFP && decide (minusYears applied 2 ≤ completed) && decide (completed ≤ applied)
 
 /-- § 20-54(d): the health officer "may deny" an application with a knowingly
 false statement. (c): fees "as set forth in this division": the Division 3
@@ -234,12 +287,22 @@ sampling". -/
 def marketUnlawful (licensed sellsNonProduce preparesBeyondSampling : Bool) : Bool :=
   !licensed || sellsNonProduce || preparesBeyondSampling
 
+/-- § 20-196: the director "may authorize alternatives to particular
+requirements" or "may waive any requirement of this division", and an approval
+"shall be valid only if issued in writing and shall be limited in scope as
+provided therein". The other definitions for this Article state the
+requirements as they stand without an approval. `coveredByWrittenApproval`: an
+approval in writing whose scope reaches this departure. -/
+def marketViolation (meetsRequirement coveredByWrittenApproval : Bool) : Bool :=
+  !meetsRequirement && !coveredByWrittenApproval
+
 /-- § 20-189(1): dry ice or cold packs instead of mechanical refrigeration "only
 if used for six hours or less during a single day". (9): no live animals
-"within 20 feet" of food, except patrol dogs and service animals. -/
+"within 20 feet" of food (20 feet is within 20 feet), except patrol dogs and
+service animals. -/
 def coldPacksOk (hoursToday : Nat) : Bool := hoursToday ≤ 6
 
-def animalOk (feet : Nat) (patrolOrService : Bool) : Bool := patrolOrService || 20 ≤ feet
+def animalOk (feet : Nat) (patrolOrService : Bool) : Bool := patrolOrService || 20 < feet
 
 /-- § 20-190(2): sampled TCS food "at the internal temperature of 41°F (5°C) or
 below or 135°F (57°C) or above", shell eggs "at 45°F (7°C) or below". (3):
@@ -283,9 +346,12 @@ Minutes since loading began; `loadMinutes` the loading time. -/
 def inLoadingException (loadMinutes minutesSinceStart : Nat) : Bool :=
   loadMinutes ≤ 10 && minutesSinceStart ≤ loadMinutes + 30
 
-/-- § 20-203 with § 20-204(g)(2): is a TCS food temperature lawful at this minute? -/
-def vendingTempLawful (f loadMinutes minutesSinceStart : Nat) (loading : Bool) : Bool :=
-  safeTemp f || (loading && inLoadingException loadMinutes minutesSinceStart)
+/-- § 20-203 with § 20-204(g): is a TCS food temperature lawful at this minute?
+(g)(1) excepts "necessary periods of preparation and packaging"
+(`preparingOrPackaging`); (g)(2) the loading window. -/
+def vendingTempLawful (f loadMinutes minutesSinceStart : Nat) (loading : Bool)
+    (preparingOrPackaging : Bool := false) : Bool :=
+  safeTemp f || preparingOrPackaging || (loading && inLoadingException loadMinutes minutesSinceStart)
 
 /-- § 20-204(h): thermometers accurate "to an accuracy of ±3 degrees Fahrenheit". -/
 def thermometerOk (reading actual : Nat) : Bool := reading ≤ actual + 3 && actual ≤ reading + 3
@@ -329,10 +395,13 @@ Hours since last cleaning. -/
 def microwaveOk (hoursSince : Nat) : Bool := hoursSince ≤ 24
 
 /-- § 20-212(c), (d): post-mix soft drink machines "manufactured after January 1,
-1975" with an air gap may have no copper tubing downstream; check valves are
-inspected "not less than once every 12 months". -/
-def copperBarred (manufactured : Day) (airGap : Bool) : Bool :=
-  airGap && decide (date 1975 1 1 < manufactured)
+1975" with an air gap may have no copper tubing downstream of the gap; (d), for
+machines of any date "indirectly connected to the external water supply
+system": "No copper tubing or other potentially toxic tubing or contact
+surfaces shall be permitted in or downstream from the check valves or backflow
+devices." Check valves are inspected "not less than once every 12 months". -/
+def copperBarred (manufactured : Day) (airGap : Bool) (indirectlyConnected : Bool := false) : Bool :=
+  (airGap && decide (date 1975 1 1 < manufactured)) || indirectlyConnected
 
 def checkValveOverdue (monthsSince : Nat) : Bool := 12 < monthsSince
 
@@ -377,14 +446,25 @@ def locationNoticeTimely (days : Nat) : Bool := days ≤ 30
 commissary refuses a needed inspection. -/
 def outsideCommissaryBarred (inspectionNeeded refused : Bool) : Bool := inspectionNeeded && refused
 
-/-- § 20-206(a): no one with a food-transmissible disease, a boil, an infected
-wound or an acute respiratory infection may work in a commissary or vending
-operation. -/
-def mayWork (disease boilOrWound respiratory : Bool) : Bool := !disease && !boilOrWound && !respiratory
+/-- § 20-206(a): no one with a food-transmissible disease, "or who is a carrier
+of organisms that cause such a disease", or with a boil, an infected wound or
+an acute respiratory infection may work in a commissary or vending operation. -/
+def mayWork (disease boilOrWound respiratory : Bool) (carrier : Bool := false) : Bool :=
+  !disease && !carrier && !boilOrWound && !respiratory
 
 /-- § 20-219(d): "a fine of not less than $50.00 nor more than $2,000.00", with
-§ 1-6(a)'s daily count. -/
-def fineRange20_219 (days : Nat) : Cents × Cents := (perDay (dollars 50) days, perDay (dollars 2_000) days)
+§ 1-6(a)'s daily count; "provided however, if such person is convicted of an
+offense under this article which offense is also a violation of the penal laws
+of the state, such person shall be subject to the penalties set out in the
+penal laws of Texas for the offense" (`statePenalty`, as in `fineRange20_19`). -/
+def fineRange20_219 (days : Nat) (statePenalty : Option (Cents × Cents) := none) : Cents × Cents :=
+  statePenalty.getD (perDay (dollars 50) days, perDay (dollars 2_000) days)
+
+/-- An unprotected toothpick is also an offense under Health and Safety Code
+§ 438.017(b), and § 438.018, the penalty for that subchapter, sets $5 to $100. -/
+example : fineRange20_219 1 (some (dollars 5, dollars 100)) = (dollars 5, dollars 100) ∧
+    fineRange20_19 1 (some (dollars 5, dollars 100)) = (dollars 5, dollars 100) ∧
+    fineRange20_219 1 = (dollars 50, dollars 2_000) := by decide
 
 /-! ## 5. Article V: charitable food services -/
 
@@ -412,18 +492,25 @@ def missingRefs : List (String × String × String) :=
   [ ("20-37(a) medallion inspection", "20-22", "repealed by Ord. No. 2025-743"),
     ("20-41(a) suspension ground", "20-53", "reserved"),
     ("20-190(2) shell eggs", "20-21.1(b)(3)", "no such section"),
-    ("20-190(4) manager's course", "20-52, 20-53", "reserved") ]
+    ("20-190(4) manager's course", "20-52, 20-53", "reserved"),
+    ("20-36(a) exception to the permit requirement", "20-36(e)", "no such subsection") ]
 
 /-! ## 6. Statements and proofs -/
 
 /-- Every listed reference points to text that is not in the current chapter. -/
-theorem references_to_missing_text : missingRefs.length = 4 ∧
+theorem references_to_missing_text : missingRefs.length = 5 ∧
     missingRefs.all (fun r => r.2.2 != "") = true := by decide
 
 /-- The § 20-53 ground can never be met: § 20-53 has no provisions to violate. -/
-theorem section_20_53_ground_vacuous (n h : Bool) (vs : List String) :
-    suspensionGround n h vs = (n || h) := by
+theorem section_20_53_ground_vacuous (n h s t : Bool) (vs : List String) :
+    suspensionGround n h vs s t = (n || s || t || h) := by
   simp [suspensionGround, provisionsOf20_53]
+
+/-- Missing smoking signs alone are a ground; so is the supplier's suspension,
+for a medallion. -/
+example : suspensionGround false false [] true = true ∧
+    suspensionGround false false [] false true = true ∧
+    medallionSuspensionGround false true = true := by decide
 
 /-- Division 3 sets out no fee. -/
 theorem no_division_3_fee : division3Fees.sum = 0 := rfl
@@ -450,8 +537,8 @@ theorem charitable_penalty_general :
     charitableUnlawful true 6 false = true ∧ charitableUnlawful true 5 false = false ∧
     generalFineCap = dollars 500 := by decide
 
-/-- After the loading window (ten minutes and thirty of recovery), an out-of-range
-temperature is unlawful. -/
+/-- Outside preparation and packaging, after the loading window (ten minutes and
+thirty of recovery), an out-of-range temperature is unlawful. -/
 theorem loading_window_bounded (f l t : Nat) (hf : safeTemp f = false) (ht : l + 30 < t) :
     vendingTempLawful f l t true = false := by
   simp only [vendingTempLawful, hf, inLoadingException, Bool.false_or, Bool.true_and,
@@ -461,6 +548,10 @@ theorem loading_window_bounded (f l t : Nat) (hf : safeTemp f = false) (ht : l +
 /-- Food at 60°F: lawful 25 minutes into an 8-minute loading, unlawful at 39. -/
 example : vendingTempLawful 60 8 25 true = true ∧ vendingTempLawful 60 8 39 true = false ∧
     vendingTempLawful 60 12 5 true = false := by decide
+
+/-- Food at 60°F during a necessary period of preparation or packaging is lawful. -/
+example : vendingTempLawful 60 0 0 false true = true ∧ vendingTempLawful 60 0 0 false = false := by
+  decide
 
 /-- Sampling and vending temperatures agree except for shell eggs: an egg at
 44°F is fine in sampling, out of range by the vending definition. -/
@@ -494,17 +585,24 @@ example : permitValid true true = false := by decide
 /-- A temporary application six days out owes the investigative fee. -/
 example : temporaryLateFee 6 = true ∧ temporaryLateFee 7 = false := by decide
 
+/-- A qualifying community event in a park owes no late fee either. -/
+example : temporaryLateFee 3 (parkFeeWaived true true true) = false := by decide
+
 /-- A home baker selling cookies at a church is exempt; selling custard pies (TCS), not. -/
 example : homeSaleOk false false true = true ∧ homeSaleOk true false true = false := by decide
 
-/-- A hearing 30 business hours after tagging is late. -/
+/-- A hearing 30 countable hours after tagging is late. -/
 example : holdHearingTimely 24 = true ∧ holdHearingTimely 30 = false := by decide
 
 /-- A two-and-a-half-hour food handler course is too long. -/
 example : courseLengthOk 150 = false := by decide
 
-/-- A certificate is valid for two years. -/
-example : certificateValid 729 = true ∧ certificateValid 730 = false := by decide
+/-- A certificate is valid for two calendar years: issued 1 March 2027, it is
+still valid on 28 February 2029, the 730th day after, and not on 1 March. -/
+example : certificateValid (date 2027 3 1) (date 2029 2 28) = true ∧
+    certificateValid (date 2027 3 1) (date 2029 3 1) = false ∧
+    outsideTrainingAccepted (date 2027 3 1) (date 2029 3 1) true = true ∧
+    outsideTrainingAccepted (date 2027 3 1) (date 2029 3 2) true = false := by decide
 
 /-- Selling bread made off the farm is unlawful at a certified farmers market. -/
 example : marketUnlawful true true false = true := by decide
@@ -512,6 +610,12 @@ example : marketUnlawful true true false = true := by decide
 /-- Cold packs for seven hours are too long; a dog 15 feet away is too close
 unless a service animal. -/
 example : coldPacksOk 7 = false ∧ animalOk 15 false = false ∧ animalOk 15 true = true := by decide
+
+/-- At exactly 20 feet an animal is still within 20 feet. Seven hours of cold
+packs is no violation under a written approval that covers it. -/
+example : animalOk 20 false = false ∧ animalOk 21 false = true ∧
+    marketViolation (coldPacksOk 7) true = false ∧ marketViolation (coldPacksOk 7) false = true := by
+  decide
 
 /-- Samples left out five hours must be gone. -/
 example : sampleDisposalOk 300 true = false := by decide
@@ -539,6 +643,13 @@ example : permitRequired ⟨false, false, true⟩ = true ∧ healthNumberRequire
 example : copperBarred (date 1980 6 1) true = true ∧ copperBarred (date 1974 6 1) true = false := by
   decide
 
+/-- An indirectly connected machine, whatever its date and with no air gap, may
+have no copper in or after its check valves. -/
+example : copperBarred (date 1974 6 1) false true = true := by decide
+
+/-- A healthy carrier may not work. -/
+example : mayWork false false false true = false ∧ mayWork false false false = true := by decide
+
 /-- One control is not enough for a connected controlled-location machine without a waste container. -/
 example : flowControlsOk true true false 1 = false ∧ flowControlsOk true true false 2 = true := by decide
 
@@ -548,8 +659,10 @@ example : letteringOk 3 = false ∧ letteringOk 4 = true := by decide
 /-- A charitable certification from four years ago is valid; five, not. -/
 example : charitableCertValid 4 = true ∧ charitableCertValid 5 = false := by decide
 
-/-- Medallions: one per unit, never transferable. -/
-example : medallionsNeeded 3 = 3 ∧ medallionTransferable true = false := by decide
+/-- Medallions: one per unit other than restricted-operations units, never
+transferable. -/
+example : medallionsNeeded 3 = 3 ∧ medallionsNeeded 3 2 = 1 ∧ medallionTransferable true = false := by
+  decide
 
 /-- A market appeal on day 11 is late. -/
 example : marketAppealTimely 11 = false := by decide
@@ -570,6 +683,15 @@ def repealedReferences : OpenQuestion where
     adoption of TFER would likely supply the content."
 
 theorem repealedReferences_settled : Settled repealedReferences := sorry
+
+def restrictedMedallion : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 20-37(a), (b): must a restricted operations mobile food unit \
+    have a medallion? (a) excepts it from the duty to obtain one; (b) forbids operating 'any \
+    mobile food unit' without one."
+  assumed := "No: the exception in (a) is given effect (`medallionsNeeded`)."
+
+theorem restrictedMedallion_settled : Settled restrictedMedallion := sorry
 
 end CaseLaw
 

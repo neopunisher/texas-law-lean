@@ -21,7 +21,10 @@ Written from the printed code (Supplement No. 92), Article II (§§ 47-61 to
 
 The rates themselves are in the city fee schedule, not in the Code; they are
 inputs here. Money is in cents, water in gallons (or thousands of gallons
-where the text counts so), time in days.
+where the text counts so). Periods the text states in days are counted in days.
+Months and years are calendar months and years (§ 1-2 "Year, month"): a period
+that runs between two dates takes the two `Day`s; "once in 12 (or 24) months"
+and the meter-test period take the number of months elapsed.
 
 What the text leaves open, each stated as a theorem:
 
@@ -62,12 +65,18 @@ What the text leaves open, each stated as a theorem:
   written out here under § 47-75.
 
 Choices, each marked "**A choice:**" where made: "within N days" includes
-day N; "more than" is strict.
+day N; "more than" is strict; § 47-75.1(a)(1)'s usage that must "exceed the
+customer's average monthly usage by at least two times" is usage at least twice
+the average (`CaseLaw.exceedByTwoTimes`); § 47-75.1(a)'s "in excess of two
+times" and (a)(1)'s usage are measured cycle by cycle, under one $10,000 limit
+(`CaseLaw.exceptionalTwoCycles`).
 
 Not modelled: definitions not used in a rule, EBS installation and conveyance
 (§ 47-61(e)(3)), hearing procedure beyond its deadlines, the GRP program's
 administration (§ 47-62(d)–(f)), disinfection rates (§ 47-77), the information
-a delinquent customer must give (§ 47-78), sale to the state (§ 47-102). A
+a delinquent customer must give (§ 47-78), sale to the state (§ 47-102), the
+conditions the director may add under § 47-74.1(g), and, for § 47-86(b), the
+application's contents, its approval and the force majeure exclusion. A
 reading aid, not legal advice.
 -/
 
@@ -119,6 +128,17 @@ minimum monthly amount ... is greater than P, P shall equal M". -/
 def contractCharge (delivered minimum : Nat) (rate factor : Cents) : Cents :=
   let p := max delivered minimum
   p * rate + (p - minimum) * factor
+
+/-- § 47-61(f)(3): "In the event a billing period is longer or shorter than 30
+days, a daily charge shall be determined using the formula specified above, but
+with P defined as average daily amount of water delivered during the billing
+period and M defined as the monthly minimum divided by 30. Such daily charge
+shall then be multiplied by the number of days in the billing period." Computed
+in thirtieths, rounding down once at the end; at 30 days it is `contractCharge`
+(`contract_thirty_days`). -/
+def contractChargeForPeriod (delivered minimum days : Nat) (rate factor : Cents) : Cents :=
+  let p := max (30 * delivered) (minimum * days)
+  (p * rate + (p - minimum * days) * factor) / 30
 
 /-- § 47-61(f)(1)b., (2)b.: a commercial customer qualifies for contract treated
 water with "at least 150,000,000 gallons per month". -/
@@ -181,17 +201,23 @@ inductive Klass where
   | nonResidential
   deriving DecidableEq, Repr
 
-/-- § 47-65: how many days back an error may be corrected. Residential: "up to
-two years" for a credit, "up to three months" when the customer would owe.
-Non-residential: "more than two years prior" may not be corrected. Fraud or
-theft: "back to the date of the fraud or theft" (`none`: no limit).
-**A choice:** a year is 365 days, three months 90. -/
--- unlike Common.plusMonths / plusYears (§ 1-2 calendar months and years), fixed day counts.
-def lookbackDays (k : Klass) (customerOwes fraud : Bool) : Option Nat :=
+/-- § 47-65: the earliest day whose error may be corrected, counted back from the
+day "the department learns of the error". Residential: "up to two years" for a
+credit, "up to three months" when the customer would owe. Non-residential:
+"more than two years prior" may not be corrected. Fraud or theft: "back to the
+date of the fraud or theft" (`none`: no limit). § 1-2: calendar years and
+months. -/
+def lookbackStart (k : Klass) (customerOwes fraud : Bool) (learned : Day) : Option Day :=
   if fraud && customerOwes then none
   else match k with
-    | .residential => some (if customerOwes then 90 else 730)
-    | .nonResidential => some 730
+    | .residential => some (if customerOwes then minusMonths learned 3 else minusYears learned 2)
+    | .nonResidential => some (minusYears learned 2)
+
+/-- An error that occurred on `occurred` may be corrected. -/
+def correctable (k : Klass) (customerOwes fraud : Bool) (occurred learned : Day) : Bool :=
+  match lookbackStart k customerOwes fraud learned with
+  | some start => decide (start ≤ occurred)
+  | none => true
 
 /-- § 47-65: an overcharge "more than six times the customer's average bill" is
 refunded on request; otherwise credited, unless "extreme economic hardship". -/
@@ -233,9 +259,10 @@ def lateCharge (p : Payer) (pastDue : Cents) (hearingRequested : Bool)
     | none => pastDue / 10
 
 /-- § 47-70(b): "at the end of the ten-day period following notice ... the water
-shall be immediately turned off". -/
+shall be immediately turned off". Whole days after the day of notice; as with
+"within N days", day 10 is inside the period, so it has ended on day 11. -/
 def mayTurnOff (daysSinceNotice : Nat) (challenged : Bool) : Bool :=
-  !challenged && 10 ≤ daysSinceNotice
+  !challenged && 10 < daysSinceNotice
 
 /-- § 47-70(e): penalties for unauthorized restoration, by occurrence (from 1):
 "(1) No penalty for first occurrence; (2) $75.00 for second occurrence; and
@@ -289,15 +316,21 @@ def waterShare (credit waterCharge total : Cents) : Cents := credit * waterCharg
 
 /-- § 47-71(c)–(d): an umbrella account. -/
 structure UmbrellaApp where
+  /-- (c) "A multifamily residential customer" -/
+  multifamily : Bool
+  /-- (c) meters serving the establishment: "served by more than one meter" -/
+  meters : Nat
   contiguous : Bool
   sameOwner : Bool
+  /-- (c)(2) completed the application and agreed to the article's conditions -/
   applied : Bool
   /-- (d)(1)–(4): submeters, water-only meters, wastewater-only meters, single-unit meters -/
   includesExcludedMeter : Bool
   deriving DecidableEq, Repr
 
 def umbrellaGranted (u : UmbrellaApp) : Bool :=
-  u.contiguous && u.sameOwner && u.applied && !u.includesExcludedMeter
+  u.multifamily && decide (1 < u.meters) &&
+    u.contiguous && u.sameOwner && u.applied && !u.includesExcludedMeter
 
 /-- § 47-71(g): "An umbrella account that is delinquent may not be terminated
 by owner election"; a transfer of ownership ends it regardless. -/
@@ -354,9 +387,9 @@ def leakBill (t : LeakTier) (rate : Cents) (avg excess : Nat) : Cents :=
   | .half => rate * avg + rate * excess / 2
 
 /-- § 47-74(a): "within six months of the repair", and for "a period not to
-exceed three consecutive months". **A choice:** six months is 182 days. -/
-def leakApplicationTimely (daysSinceRepair monthsCovered : Nat) : Bool :=
-  daysSinceRepair ≤ 182 && monthsCovered ≤ 3
+exceed three consecutive months". § 1-2: calendar months. -/
+def leakApplicationTimely (repaired filed : Day) (monthsCovered : Nat) : Bool :=
+  decide (filed ≤ plusMonths repaired 6) && decide (monthsCovered ≤ 3)
 
 /-- §§ 47-74(c), 47-75(c): an adjustment "no more than six times the ...
 average bill" is credited; "more than six times" is refunded on request; and
@@ -370,10 +403,33 @@ than $100.00". -/
 def lbrAdjusted (lbr : Cents) (elderly : Bool) : Cents :=
   if elderly then min lbr 100_00 else min lbr 1_000_00
 
-/-- § 47-74.1(c)(5), (6), (i): applied "within 30 days" after the adjustment
-appeared on the bill, and no LBR adjustment "during the past 12-month period". -/
-def lbrEligible (daysSinceAdjustmentBill : Nat) (monthsSinceLastLbr : Option Nat) : Bool :=
-  daysSinceAdjustmentBill ≤ 30 && match monthsSinceLastLbr with
+/-- § 47-74.1(a)–(c): the customer's facts for a leak balance remaining. -/
+structure LbrApplicant where
+  /-- (a) "Any single-family residential customer" -/
+  singleFamily : Bool
+  lbr : Cents
+  /-- (b) meets the § 36-62(1) criteria for elderly residents -/
+  elderly : Bool
+  /-- (c)(1) "the named account holder of record at the time that the excusable
+  defect occurred" -/
+  holderAtDefect : Bool
+  /-- (c)(2) "Qualified for and received an adjustment under section 47-74" -/
+  received4774 : Bool
+  /-- (c)(3) the defect's leak was city-caused -/
+  cityCausedLeak : Bool
+  /-- (c)(4) worked with the collections team and "exhausted the CAS recommended
+  assistance options" -/
+  exhaustedAssistance : Bool
+  deriving DecidableEq, Repr
+
+/-- § 47-74.1(a)–(c), (i): single-family; a balance "greater than $1,000.00"
+(elderly: "$100.00"); (c)(1)–(4); applied "within 30 days" after the adjustment
+appeared on the bill; no LBR adjustment "during the past 12-month period". -/
+def lbrEligible (a : LbrApplicant) (daysSinceAdjustmentBill : Nat)
+    (monthsSinceLastLbr : Option Nat) : Bool :=
+  a.singleFamily && decide ((if a.elderly then 100_00 else 1_000_00) < a.lbr) &&
+    a.holderAtDefect && a.received4774 && !a.cityCausedLeak && a.exhaustedAssistance &&
+    decide (daysSinceAdjustmentBill ≤ 30) && match monthsSinceLastLbr with
     | some m => 12 ≤ m
     | none => true
 
@@ -388,21 +444,62 @@ def largeByBill (bill avgBill : Cents) : Bool := 2 * avgBill < bill
 of the average monthly gross quantity". -/
 def recomputedQuantity (avgGallons : Nat) : Nat := avgGallons * 125 / 100
 
-/-- § 47-75(a): "within six months of receipt" and "only one such monthly bill
-out of any 12 consecutive monthly bills". -/
-def largeBillEligible (daysSinceBill : Nat) (monthsSincePrior : Option Nat) : Bool :=
-  daysSinceBill ≤ 182 && match monthsSincePrior with
+/-- § 47-75(a): "Any single-family residential customer", applying "within six
+months of receipt" (§ 1-2: calendar months), for "only one such monthly bill
+out of any 12 consecutive monthly bills". The size of the bill is `largeByUsage`
+or `largeByBill`. -/
+def largeBillEligible (singleFamily : Bool) (received filed : Day)
+    (monthsSincePrior : Option Nat) : Bool :=
+  singleFamily && decide (filed ≤ plusMonths received 6) && match monthsSincePrior with
     | some m => 12 ≤ m
     | none => true
 
-/-- § 47-75.1(a)–(b), printed in § 47-75: "any billed amount in excess of two
-times the average monthly bill ... may be reduced by up to $10,000.00", "no
-more than one ... in a 24 month period". The most the bill may come down. -/
-def exceptionalReduction (bill avgBill : Cents) (monthsSincePrior : Option Nat) : Cents :=
+/-- § 47-75.1(a): "a commercial, residential or not-for-profit account"; any
+other account is `other`. -/
+inductive AccountKind where
+  | commercial | residential | notForProfit | other
+  deriving DecidableEq, Repr
+
+/-- § 47-75.1(a), (c): what qualifies an occurrence, apart from the bills. -/
+structure ExceptionalFacts where
+  account : AccountKind
+  avgUsage : Nat
+  /-- (a)(2) after the investigation "the evidence clearly establishes that such
+  increased usage was not the result of the customer's failure to take action
+  reasonably calculated to address the problem" -/
+  clearlyNotCustomersFailure : Bool
+  /-- (c) another adjustment under this chapter was granted for the same incident -/
+  otherAdjustment : Bool
+  deriving DecidableEq, Repr
+
+/-- § 47-75.1(a)(1): "The usage must exceed the customer's average monthly usage
+by at least two times". **A choice:** usage at least twice the average, as (a)'s
+opening words measure the bill ("in excess of two times"); read as the excess
+being twice the average, it would take three times
+(`CaseLaw.exceedByTwoTimes`). -/
+def exceptionalUsage (usage avgUsage : Nat) : Bool := 2 * avgUsage ≤ usage
+
+/-- § 47-75.1(a)–(c), printed in § 47-75: "any billed amount in excess of two
+times the average monthly bill of a commercial, residential or not-for-profit
+account may be reduced by up to $10,000.00 for one occurrence that does not
+exceed a timeframe of two billing cycles", on the two criteria of (a)(1)–(2);
+"no more than one ... in a 24 month period" (b); not "combined with any other
+adjustment ... for a single incident" (c). `cycles`: the billed amount and the
+usage of each billing cycle of the occurrence. **A choice:** each cycle is
+measured on its own, its usage under (a)(1) and its bill against the average
+monthly bill, so a cycle that does not qualify adds nothing and does not defeat
+the other; the $10,000 limits their total (`CaseLaw.exceptionalTwoCycles`). The
+most the bills may come down. -/
+def exceptionalReduction (cycles : List (Cents × Nat)) (avgBill : Cents) (f : ExceptionalFacts)
+    (monthsSincePrior : Option Nat) : Cents :=
   let ok := match monthsSincePrior with
     | some m => 24 ≤ m
     | none => true
-  if ok && 2 * avgBill < bill then min (bill - 2 * avgBill) 10_000_00 else 0
+  if ok && f.account != .other && f.clearlyNotCustomersFailure && decide (cycles.length ≤ 2) &&
+      !f.otherAdjustment then
+    min ((cycles.map fun c =>
+      if exceptionalUsage c.2 f.avgUsage then c.1 - 2 * avgBill else 0).foldl (· + ·) 0) 10_000_00
+  else 0
 
 /-- § 47-75.2(a), (c): three members, three-year terms; review requested "Not
 later than ten days following the decision of the hearing officer"; the board
@@ -439,9 +536,14 @@ def untreatedCost (rate : Cents) (contractQty delivered : Nat) : Cents :=
   if 11 * contractQty ≤ 10 * delivered then base + rate * (delivered - contractQty) * 5 / 100
   else base
 
-/-- § 47-86(b): minimum-take relief "not to exceed 14 days in any calendar year",
-applied for "at least 30 days prior". -/
-def ceaseReliefOk (days daysNotice : Nat) : Bool := days ≤ 14 && 30 ≤ daysNotice
+/-- § 47-86(b): minimum-take relief "for a single annual period of time, not to
+exceed 14 days in any calendar year", "if such customer's plant or facility
+substantially ceases operations during such period", applied for "at least 30
+days prior". `priorPeriodsThisYear`: relief periods already had in the calendar
+year. -/
+def ceaseReliefOk (days daysNotice priorPeriodsThisYear : Nat) (substantiallyCeases : Bool) : Bool :=
+  decide (priorPeriodsThisYear = 0) && substantiallyCeases && decide (days ≤ 14) &&
+    decide (30 ≤ daysNotice)
 
 /-- § 47-86(b): the minimum payment relieved "prorata", for `days` of a
 `monthDays` month. -/
@@ -465,7 +567,10 @@ def april1 (year : Nat) : Day := date year 4 1
 def november1 (year : Nat) : Day := date year 11 1
 def december1 (year : Nat) : Day := date year 12 1
 
-def agApplicationTimely (year : Nat) (filed : Day) : Bool := filed ≤ april1 year
+/-- § 47-89(c)(1)b.: "on or before April 1 ... (the director may extend the
+deadline at his discretion)". `extendedTo`: the director's later day, if any. -/
+def agApplicationTimely (year : Nat) (filed : Day) (extendedTo : Option Day := none) : Bool :=
+  decide (filed ≤ (april1 year).later (extendedTo.getD (april1 year)))
 
 /-- Meter error in tenths of a percent. -/
 def agMeterMustBeFixed (errorTenthsPct : Nat) : Bool := 20 ≤ errorTenthsPct
@@ -537,6 +642,23 @@ theorem contract_below_minimum (d m : Nat) (r f : Cents) (h : d ≤ m) :
 example : contractCharge 150_000 150_000 50 10 = 7_500_000 ∧
     contractCharge 160_000 150_000 50 10 = 8_100_000 := by decide
 
+/-- A 30-day period is billed by the monthly formula. -/
+theorem contract_thirty_days (d m : Nat) (r f : Cents) :
+    contractChargeForPeriod d m 30 r f = contractCharge d m r f := by
+  have key : ∀ r f : Nat,
+      (max (30 * d) (m * 30) * r + (max (30 * d) (m * 30) - m * 30) * f) / 30 =
+        max d m * r + (max d m - m) * f := by
+    intro r f
+    have h1 : max (30 * d) (m * 30) = max d m * 30 := by omega
+    have h2 : max d m * 30 - m * 30 = (max d m - m) * 30 := by omega
+    rw [h1, h2, Nat.mul_right_comm _ 30 r, Nat.mul_right_comm _ 30 f, ← Nat.add_mul,
+      Nat.mul_div_cancel _ (by decide : 0 < 30)]
+  exact key r f
+
+/-- 150,000 thousand gallons over 45 days against a 150,000 monthly minimum:
+the daily minimum of 5,000 applies for all 45 days, 225,000 at the rate. -/
+example : contractChargeForPeriod 150_000 150_000 45 50 10 = 225_000 * 50 := by decide
+
 /-- The EBS connection never stays open past 30 days without an extension. -/
 theorem ebs_at_most_30 (x : Option Nat) : ebsOpenDays x ≤ 30 := by
   cases x <;> simp [ebsOpenDays]; omega
@@ -559,10 +681,41 @@ theorem lock_tamper_ref :
 
 /-- § 47-65: three months against two years, for a residential customer. -/
 theorem lookback_asymmetry :
-    lookbackDays .residential true false = some 90 ∧
-    lookbackDays .residential false false = some 730 ∧
-    lookbackDays .nonResidential true false = some 730 ∧
-    lookbackDays .residential true true = none := by decide
+    lookbackStart .residential true false (date 2026 6 1) = some (date 2026 3 1) ∧
+    lookbackStart .residential false false (date 2026 6 1) = some (date 2024 6 1) ∧
+    lookbackStart .nonResidential true false (date 2026 6 1) = some (date 2024 6 1) ∧
+    lookbackStart .residential true true (date 2026 6 1) = none := by decide
+
+/-- Calendar months and years: 92 days is within three months, 731 days within
+two years. -/
+example : correctable .residential true false (date 2026 3 1) (date 2026 6 1) = true ∧
+    correctable .residential true false (date 2026 2 28) (date 2026 6 1) = false ∧
+    correctable .residential false false (date 2026 3 1) (date 2028 3 1) = true ∧
+    correctable .residential false false (date 2026 2 28) (date 2028 3 1) = false := by decide
+
+/-- § 47-70(b): no shut-off on day 10, while the ten-day period is running. -/
+example : mayTurnOff 10 false = false ∧ mayTurnOff 11 false = true := by decide
+
+/-- § 47-74(a): a repair on 1 March, an application on 1 September (184 days) is
+within six months. -/
+example : leakApplicationTimely (date 2026 3 1) (date 2026 9 1) 1 = true ∧
+    leakApplicationTimely (date 2026 3 1) (date 2026 9 2) 1 = false := by decide
+
+/-- § 47-74.1: a multifamily customer, one whose leak was city-caused, or one
+whose balance is exactly $1,000 is not eligible. -/
+example : lbrEligible ⟨true, 2_000_00, false, true, true, false, true⟩ 10 none = true ∧
+    lbrEligible ⟨false, 2_000_00, false, true, true, false, true⟩ 10 none = false ∧
+    lbrEligible ⟨true, 2_000_00, false, true, true, true, true⟩ 10 none = false ∧
+    lbrEligible ⟨true, 1_000_00, false, true, true, false, true⟩ 10 none = false := by decide
+
+/-- § 47-75(a) is open only to single-family residential customers. -/
+example : largeBillEligible true (date 2026 3 1) (date 2026 9 1) none = true ∧
+    largeBillEligible false (date 2026 3 1) (date 2026 3 11) none = false := by decide
+
+/-- § 47-71(c): only a multifamily customer with more than one meter. -/
+example : umbrellaGranted ⟨true, 2, true, true, true, false⟩ = true ∧
+    umbrellaGranted ⟨false, 2, true, true, true, false⟩ = false ∧
+    umbrellaGranted ⟨true, 1, true, true, true, false⟩ = false := by decide
 
 /-- § 47-69: a $200 past-due bill draws $20; a disabled veteran pays none. -/
 example : lateCharge ⟨false, false, false, false, false⟩ 200_00 false none = 20_00 ∧
@@ -619,12 +772,36 @@ example : recomputedQuantity 8_000 = 10_000 := by decide
 
 /-- § 47-75.1: the reduction never exceeds $10,000, and none within 24 months
 of the last. -/
-theorem exceptional_capped (b a : Cents) (m : Option Nat) : exceptionalReduction b a m ≤ 10_000_00 := by
+theorem exceptional_capped (cycles : List (Cents × Nat)) (a : Cents) (f : ExceptionalFacts)
+    (m : Option Nat) : exceptionalReduction cycles a f m ≤ 10_000_00 := by
   simp only [exceptionalReduction]
   cases m <;> dsimp only <;> split
   all_goals first | exact Nat.min_le_right _ _ | exact Nat.zero_le _
 
-example : exceptionalReduction 50_000_00 100_00 (some 23) = 0 := by decide
+example : exceptionalReduction [(50_000_00, 20_000)] 100_00 ⟨.residential, 10_000, true, false⟩ (some 23) = 0 := by
+  decide
+
+/-- A $300 bill against a $100 average: $100 off if usage doubled; nothing if
+usage was average (only the rate rose), the customer failed to act, the account
+is of another kind, another adjustment was granted for the incident, or the
+occurrence runs to three cycles. -/
+example : exceptionalReduction [(300_00, 20_000)] 100_00 ⟨.residential, 10_000, true, false⟩ none = 100_00 ∧
+    exceptionalReduction [(300_00, 10_000)] 100_00 ⟨.residential, 10_000, true, false⟩ none = 0 ∧
+    exceptionalReduction [(300_00, 20_000)] 100_00 ⟨.residential, 10_000, false, false⟩ none = 0 ∧
+    exceptionalReduction [(300_00, 20_000)] 100_00 ⟨.other, 10_000, true, false⟩ none = 0 ∧
+    exceptionalReduction [(300_00, 20_000)] 100_00 ⟨.commercial, 10_000, true, true⟩ none = 0 ∧
+    exceptionalReduction [(300_00, 20_000), (300_00, 20_000), (300_00, 20_000)] 100_00
+      ⟨.notForProfit, 10_000, true, false⟩ none = 0 := by decide
+
+/-- Two cycles: two $200 bills against a $100 average are not "in excess of two
+times" it; two $300 bills come down $100 each; a second cycle whose usage had
+fallen back does not defeat the first. -/
+example : exceptionalReduction [(200_00, 20_000), (200_00, 20_000)] 100_00
+      ⟨.residential, 10_000, true, false⟩ none = 0 ∧
+    exceptionalReduction [(300_00, 20_000), (300_00, 20_000)] 100_00
+      ⟨.residential, 10_000, true, false⟩ none = 200_00 ∧
+    exceptionalReduction [(300_00, 20_000), (150_00, 12_000)] 100_00
+      ⟨.residential, 10_000, true, false⟩ none = 100_00 := by decide
 
 /-- § 47-75.2(c): the board's adjustment never exceeds what the section allows. -/
 theorem board_capped (o a : Cents) : boardAdjustment o a ≤ a := Nat.min_le_right o a
@@ -638,7 +815,10 @@ theorem surcharge_cliff :
 example : ninetyPercentMet 90 100 = true ∧ ninetyPercentMet 89 100 = false := by decide
 
 /-- § 47-86(b): 14 days of relief from a $3,000 minimum in a 30-day month is $1,400. -/
-example : ceaseReliefOk 14 30 = true ∧ ceaseRelief 3_000_00 14 30 = 1_400_00 := by decide
+example : ceaseReliefOk 14 30 0 true = true ∧ ceaseRelief 3_000_00 14 30 = 1_400_00 := by decide
+
+/-- § 47-86(b): no second period in the year, and none while the plant runs. -/
+example : ceaseReliefOk 5 30 1 true = false ∧ ceaseReliefOk 5 30 0 false = false := by decide
 
 /-- §§ 47-87, 47-89(e): $10,000 a year late is $1,000 in interest. -/
 example : lateInterest 10_000_00 365 = 1_000_00 := by decide
@@ -663,6 +843,10 @@ example : agMeterMustBeFixed 19 = false ∧ agMeterMustBeFixed 20 = true ∧
     agApplicationTimely 2026 (date 2026 4 2) = false ∧
     agApplicationTimely 2028 (date 2028 4 1) = true ∧
     agApplicationTimely 2028 (date 2028 4 2) = false := by decide
+
+/-- The director's extension to 15 April makes 2 April timely. -/
+example : agApplicationTimely 2026 (date 2026 4 2) (some (date 2026 4 15)) = true ∧
+    agApplicationTimely 2026 (date 2026 4 16) (some (date 2026 4 15)) = false := by decide
 
 /-- § 47-90: the higher of the two prices. -/
 example : certificatePrice true 120 150 90 = 150 := by decide
@@ -689,6 +873,22 @@ def untreatedInTreated : OpenQuestion where
     supply contract', in the subsection on contract treated water, mean treated water?"
   assumed := "Treated water: the formula `contractCharge` is applied to treated water contracts."
 
+def exceptionalTwoCycles : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-75.1(a): where one occurrence spans two billing cycles, is \
+    each cycle measured on its own (usage under (a)(1), bill against two times the average \
+    monthly bill), with one $10,000 limit on the total?"
+  assumed := "Yes (`exceptionalReduction`)."
+
+def exceedByTwoTimes : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-75.1(a)(1): must usage that is to 'exceed the customer's \
+    average monthly usage by at least two times' be twice the average, or the average plus \
+    twice the average?"
+  assumed := "Twice the average (`exceptionalUsage`)."
+
+theorem exceptionalTwoCycles_settled : Settled exceptionalTwoCycles := sorry
+theorem exceedByTwoTimes_settled : Settled exceedByTwoTimes := sorry
 theorem leakDay30_settled : Settled leakDay30 := sorry
 theorem billAgainstUsage_settled : Settled billAgainstUsage := sorry
 theorem untreatedInTreated_settled : Settled untreatedInTreated := sorry

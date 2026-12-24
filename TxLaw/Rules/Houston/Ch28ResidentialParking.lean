@@ -130,13 +130,22 @@ def lateNoticeFinalAction : Nat := 10 + 20 + 1 + 15
 the hearing date is extended pursuant to subsection (o)". -/
 def withinSixty (day : Nat) (continued : Bool) : Bool := continued || day ≤ 60
 
-/-- § 28-303(r): in force for 20 years; (s) no refiling "within the six months
-following" a denial. -/
+/-- § 28-303(r): in force for 20 years. -/
 def designationInForce (yearsSinceEffective : Nat) (repealed : Bool) : Bool :=
   yearsSinceEffective < 20 && !repealed
 
--- unlike Common.plusMonths, six months is a flat 183 days.
-def refilingAllowed (daysSinceDenial : Nat) (waived : Bool) : Bool := 183 ≤ daysSinceDenial || waived
+/-- § 28-303(s): no refiling "within the six months following the date of such
+denial", unless the director waives it. § 1-2: calendar months; the same date
+six months on is still within. -/
+def refilingAllowed (denied filed : Day) (waived : Bool) : Bool :=
+  (plusMonths denied 6).n < filed.n || waived
+
+/-- Denied 1 January 2027, refiling opens on 2 July; denied 1 July, 31 December
+is still too soon. -/
+example : refilingAllowed (date 2027 1 1) (date 2027 7 1) false = false ∧
+    refilingAllowed (date 2027 1 1) (date 2027 7 2) false = true ∧
+    refilingAllowed (date 2027 7 1) (date 2027 12 31) false = false ∧
+    refilingAllowed (date 2027 7 1) (date 2027 12 31) true = true := by decide
 
 /-- Subsection letters of § 28-303 near the reference. -/
 inductive Sub303 where

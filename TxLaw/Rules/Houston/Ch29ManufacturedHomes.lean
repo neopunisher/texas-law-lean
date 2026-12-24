@@ -21,8 +21,8 @@ Written out:
 * § 29-4 the ten-day limit on the time to abate; § 29-5 the fine of $100 to
   $500 a day; § 29-6 the deed-restriction declaration;
 * § 29-15 the seven authorized locations and their provisos; § 29-16 the
-  setbacks; § 29-17 smoke detectors; § 29-18 the 30-month limit on disaster
-  relief placements;
+  setbacks; § 29-17 smoke detectors; § 29-18 disaster relief placements for
+  volunteer workers and their 30-month limit;
 * §§ 29-20 to 29-25 hardship permits: grounds, the one-year limit, extensions,
   the ten-day appeal, the 30-day rule for temporary extensions, the fee, and the
   ten-day notice before a revocation hearing;
@@ -158,14 +158,18 @@ theorem not_both_selfContained_dependent (x : Fixtures) :
     ¬ (selfContained x = true ∧ dependent x = true) := by
   intro ⟨h1, h2⟩; simp [dependent, h1] at h2
 
-/-- § 29-4: the time to abate "shall not exceed ten days", and may be immediate
-"when a serious threat to life or substantial damage to property may exist". -/
+/-- § 29-4: the time specified in the notice "shall not exceed ten days and the
+building official may provide for immediate compliance when a serious threat to
+life or substantial damage to property may exist." The ten days cap every
+notice; a serious threat adds only the power to require compliance at once
+(`days = 0`). -/
 def abatementTimeValid (days : Nat) (seriousThreat : Bool) : Bool :=
-  if seriousThreat then true else days ≤ 10
+  days ≤ 10 && (0 < days || seriousThreat)
 
-/-- § 29-4 sets a ceiling only; immediate compliance (0 days) is always valid. -/
-example : abatementTimeValid 0 false = true := by decide
-example : abatementTimeValid 11 false = false := by decide
+/-- Immediate compliance needs the threat, and the threat does not lift the cap. -/
+example : abatementTimeValid 0 true = true ∧ abatementTimeValid 0 false = false ∧
+    abatementTimeValid 30 true = false := by decide
+example : abatementTimeValid 10 false = true ∧ abatementTimeValid 11 false = false := by decide
 
 /-- § 29-5: "fined not less than $100.00 nor more than $500.00, and each day's
 violation shall constitute a separate offense." Dollars for a violation of so
@@ -314,15 +318,23 @@ def mayOccupy (u : Dwelling) (f : DetectorFacts) : Bool :=
   | .manufacturedHome => f.meetsTdlr1985 && (!f.stricterApplies || f.meetsStricter)
   | .recreationalVehicle => 1 ≤ f.nfpaDetectors
 
-/-- § 29-18(a)(4): no disaster-relief authorization "may extend beyond 30 months
-from the date that the disaster event commenced"; (1)–(3): no deed restriction
-or chapter 19 violation, and a local disaster proclaimed by city officials. -/
-def disasterPlacementOk (monthsSinceEvent : Nat) (deedViolation ch19Violation localDisaster : Bool) :
-    Bool :=
+/-- § 29-18(a): the director may authorize the placement "as housing and
+operational facilities for volunteer workers of not for profit and governmental
+agencies who are engaged in rendering disaster relief assistance to residents of
+the city"; (4): no authorization "may extend beyond 30 months from the date that
+the disaster event commenced"; (1)–(3): no deed restriction or chapter 19
+violation, and a local disaster proclaimed by city officials.
+`forAgencyVolunteers`: it is for volunteer workers of such an agency;
+`relievingCityResidents`: they are giving relief to residents of the city. -/
+def disasterPlacementOk (monthsSinceEvent : Nat) (deedViolation ch19Violation localDisaster
+    forAgencyVolunteers relievingCityResidents : Bool) : Bool :=
+  forAgencyVolunteers && relievingCityResidents &&
   monthsSinceEvent ≤ 30 && !deedViolation && !ch19Violation && localDisaster
 
-example : disasterPlacementOk 30 false false true = true := by decide
-example : disasterPlacementOk 31 false false true = false := by decide
+example : disasterPlacementOk 30 false false true true true = true := by decide
+example : disasterPlacementOk 31 false false true true true = false := by decide
+/-- Housing for a displaced resident is not a placement § 29-18 authorizes. -/
+example : disasterPlacementOk 5 false false true false true = false := by decide
 
 /-! ## Article II, Division 2: hardship permits -/
 
@@ -419,10 +431,17 @@ example : revocationNoticeTimely 1 11 = true ∧ revocationNoticeTimely 1 10 = f
 /-- §§ 29-35, 29-36: no one may "use or occupy" a manufactured home placed or
 replaced in the city, nor "make use of any utility service, or ... furnish any
 utility service" to it, "until and unless the placement permit therefor has
-been issued and finalized". § 29-150 exempts a display unit on a sales lot
-connected only to electricity (see `Ch29ParksAndSalesLots`). -/
-def occupancyLawful (placedOrReplaced issued finalized : Bool) : Bool :=
-  !placedOrReplaced || (issued && finalized)
+been issued and finalized". § 29-150: a home on a sales lot that "is not
+connected to any utilities other than electricity and is not being used for any
+purpose other than display for sale is exempt from the requirements of division
+3 of article II" (`exempt`: both conditions, as
+`Ch29ParksAndSalesLots.displayExempt`). -/
+def occupancyLawful (placedOrReplaced issued finalized : Bool) (exempt : Bool := false) : Bool :=
+  exempt || !placedOrReplaced || (issued && finalized)
+
+/-- An exempt display home needs no placement permit; any other placed home does. -/
+example : occupancyLawful true false false true = true ∧
+    occupancyLawful true false false = false := by decide
 
 /-- § 29-36: using or furnishing utility service is lawful ("Except as otherwise specifically provided", `exempt`). -/
 def utilityLawful (placedOrReplaced issued finalized exempt : Bool) : Bool :=
@@ -481,16 +500,30 @@ theorem forty_eight_hours_can_take_five_days :
     deadline48 (· == date 2026 3 9) (hourOf (date 2026 3 6) 15) = hourOf (date 2026 3 11) 15 ∧
     hourOf (date 2026 3 11) 15 - hourOf (date 2026 3 6) 15 = 120 := by decide +kernel
 
-/-- § 29-38(b): on a hardship site, the hardship permit is issued first, the
-placement application next, and only then the placement. (c): for public water
-or sewer, the services are applied for and available before the placement
-application. Day numbers; `none` if not yet. -/
+/-- § 29-38(b): no home "may be placed or replaced upon a site designated in a
+hardship permit ... until and unless application for a placement permit has
+first been made therefor", and the "application for a placement permit may not
+be made ... until and unless such hardship permit has been issued." Each step is
+checked once it has happened. Day numbers; `none` if not yet. -/
 def hardshipOrderOk (permitIssued applied placed : Option Nat) : Bool :=
-  match placed with
-  | none => true
-  | some p => match applied, permitIssued with
-    | some a, some i => i ≤ a && a ≤ p
-    | _, _ => false
+  (match applied with
+   | none => true
+   | some a => match permitIssued with
+     | some i => i ≤ a
+     | none => false) &&
+  (match placed with
+   | none => true
+   | some p => match applied with
+     | some a => a ≤ p
+     | none => false)
+
+/-- An application before, or without, the hardship permit is out of order even
+before anything is placed. -/
+example : hardshipOrderOk none (some 10) none = false ∧
+    hardshipOrderOk (some 20) (some 10) none = false ∧
+    hardshipOrderOk (some 5) (some 10) none = true := by decide
+example : hardshipOrderOk (some 5) (some 10) (some 12) = true ∧
+    hardshipOrderOk (some 5) none (some 12) = false := by decide
 
 /-- § 29-38(c): "No application for a placement permit may be made ... until application has been made for such services and the availability thereof has been established." -/
 def publicServiceOrderOk (servicesAppliedAndAvailable : Option Nat) (placementApplied : Nat) : Bool :=
@@ -506,15 +539,19 @@ def applicationSigned (homeOwnerSigned insidePark landOwnerSigned : Bool) : Bool
 /-- § 29-39(c): for a new HUD-code home, written notice of approval or denial
 "within 45 days of the filing ... If the foregoing action is not taken by the
 forty-fifth day following the filing of the application, then the permit is
-deemed granted." Notice is given when mailed. -/
-def deemedGranted (newHudCode : Bool) (filedDay : Nat) (noticeMailed : Option Nat) : Bool :=
-  newHudCode &&
+deemed granted." Notice is given when mailed. `today` is the day the question is
+asked: nothing is deemed granted until the forty-fifth day has passed. -/
+def deemedGranted (newHudCode : Bool) (filedDay : Nat) (noticeMailed : Option Nat)
+    (today : Nat) : Bool :=
+  newHudCode && !withinDaysStrict ⟨filedDay⟩ ⟨today⟩ 45 &&
   match noticeMailed with
   | some m => !withinDaysStrict ⟨filedDay⟩ ⟨m⟩ 45
   | none => true
 
-example : deemedGranted true 0 (some 45) = false ∧ deemedGranted true 0 (some 46) = true := by
+example : deemedGranted true 0 (some 45) 60 = false ∧ deemedGranted true 0 (some 46) 60 = true := by
   decide
+example : deemedGranted true 0 none 1 = false ∧ deemedGranted true 0 none 45 = false ∧
+    deemedGranted true 0 none 46 = true := by decide
 
 /-- § 29-40: finalized "when: (1) The applicant has obtained all applicable
 permits and inspections ...; (2) ... complied with all other applicable
@@ -648,20 +685,26 @@ theorem camping_trailer_outlasts_dependent_motor_home :
 /-- § 29-58(c): a travel trailer may stay "without limitation as to the period
 of time" if (1) the park is licensed; (2) the lot is approved for travel
 trailers connected to utilities; (3) it is connected to water, sewer and
-electricity, and gas if it has gas appliances; (4) hot water "not less than 120
-degrees Fahrenheit"; (5) heat "of at least 70 degrees Fahrenheit ... three feet
-above the floor"; (6) "at least 120 square feet of floor space for the first
-occupant and at least 30 square feet for each additional occupant"; (7) tied
-down; (8) a certificate of compliance applied for; (9) not occupied until
+electricity, "and to such a gas system if the travel trailer is designed for
+natural gas and has any gas appliances"; (4) hot water "not less than 120
+degrees Fahrenheit"; (5) a heating system "in good state of repair of a type
+which will not create a serious risk to the safety of the occupants, and which
+is capable of providing ... at least 70 degrees Fahrenheit measured at a point
+three feet above the floor during ordinary minimum weather conditions"; (6) "at
+least 120 square feet of floor space for the first occupant and at least 30
+square feet for each additional occupant"; (7) tied down; (8) a certificate of compliance applied for; (9) not occupied until
 inspected and the certificate finalized. -/
 structure IndefiniteFacts where
   parkLicensed : Bool
   lotApprovedConnected : Bool
   waterSewerElectric : Bool
+  designedForNaturalGas : Bool
   hasGasAppliances : Bool
   gasConnected : Bool
   hotWaterF : Nat
   heatF : Nat
+  heaterGoodRepair : Bool
+  heaterNoSeriousRisk : Bool
   floorSqFt : Nat
   occupants : Nat
   tiedDown : Bool
@@ -674,11 +717,29 @@ def floorNeeded (occupants : Nat) : Nat := 120 + 30 * (occupants - 1)
 /-- § 29-58(c)(1)–(9): a travel trailer may stay "without limitation as to the period of time". -/
 def indefiniteStayOk (f : IndefiniteFacts) : Bool :=
   f.parkLicensed && f.lotApprovedConnected && f.waterSewerElectric &&
-  (!f.hasGasAppliances || f.gasConnected) && 120 ≤ f.hotWaterF && 70 ≤ f.heatF &&
+  (!(f.designedForNaturalGas && f.hasGasAppliances) || f.gasConnected) && 120 ≤ f.hotWaterF &&
+  70 ≤ f.heatF && f.heaterGoodRepair && f.heaterNoSeriousRisk &&
   floorNeeded f.occupants ≤ f.floorSqFt && f.tiedDown && f.certificateApplied &&
   f.certificateFinalized
 
 example : floorNeeded 1 = 120 ∧ floorNeeded 4 = 210 := by decide
+
+/-- A trailer not designed for natural gas needs no gas connection for its
+propane stove; one so designed does. -/
+example :
+    indefiniteStayOk
+      ⟨true, true, true, false, true, false, 120, 72, true, true, 150, 1, true, true, true⟩ = true ∧
+    indefiniteStayOk
+      ⟨true, true, true, true, true, false, 120, 72, true, true, 150, 1, true, true, true⟩
+      = false := by decide
+/-- Seventy-two degrees from a broken or dangerous heater is not enough. -/
+example :
+    indefiniteStayOk
+      ⟨true, true, true, false, false, false, 120, 72, false, true, 150, 1, true, true, true⟩
+      = false ∧
+    indefiniteStayOk
+      ⟨true, true, true, false, false, false, 120, 72, true, false, 150, 1, true, true, true⟩
+      = false := by decide
 
 /-- **Finding.** A trailer that qualifies as "permanent living quarters" under
 § 29-1 is under 8 by under 40 feet, so its floor is under 320 square feet, and
@@ -702,13 +763,27 @@ purposes if it has been dismounted from the truck unless the camper is tied
 down and anchored". -/
 def truckCamperUseOk (dismounted tiedDown : Bool) : Bool := !dismounted || tiedDown
 
-/-- § 29-55(a): placement, use or occupancy of an RV is unlawful unless
-"specifically authorized by this division" (or § 29-18, by (d)); (b): an
+/-- § 29-55(a), first sentence: placement, use or occupancy of an RV is unlawful
+unless "specifically authorized by this division" (or § 29-18, by (d)); (b): an
 authorization for one type "shall not be applicable to any other type". The
 authorizations are § 29-56 (outside parks, unoccupied), §§ 29-57–29-58 (in
 parks), and § 29-18 (disaster sites). -/
 def rvPresenceLawful (outsideOk inParkAuthorized disasterAuthorized : Bool) : Bool :=
   outsideOk || inParkAuthorized || disasterAuthorized
+
+/-- § 29-55(a), second sentence: it is also unlawful to "permit, allow or suffer"
+that on property under one's ownership or control unless it "is specifically
+authorized by this chapter", which reaches beyond this division.
+`elsewhereInChapter`: an authorization outside Division 4. **A choice:**
+§ 29-147's permission to connect a display vehicle on a sales lot to electricity
+counts as one (`CaseLaw.displayRVOnSalesLot`). -/
+def rvSufferingLawful (divisionAuthorized elsewhereInChapter : Bool) : Bool :=
+  divisionAuthorized || elsewhereInChapter
+
+/-- The connected display vehicle: no authorization in the division, yet the
+owner who permits it is within the chapter. -/
+example : rvPresenceLawful false false false = false ∧
+    rvSufferingLawful (rvPresenceLawful false false false) true = true := by decide
 
 /-- § 29-55(c): "Any computation of time ... shall commence from the date that
 the recreational vehicle is placed in the ... park." Days used so far. -/
@@ -726,12 +801,19 @@ def tieDownOk (approved permanent tdlrMaterials : Bool) : Bool :=
 
 /-- § 29-61(b): the application, "signed by the owner of the recreational
 vehicle or the owner's agent", is due within the 48 hours of § 29-38's rule.
-(c): not finalized until inspected and found to meet the division. -/
+(c) is `certificateFinalizes`. -/
 def certificateTimely (holiday : Holidays) (placedAt appliedAt : Nat) : Bool :=
   appliedAt ≤ deadline48 holiday placedAt
 
-/-- § 29-61(c): the certificate is not finalized "until the recreational vehicle has been inspected" and found to meet the division. -/
-def certificateFinalizes (inspected meetsDivision : Bool) : Bool := inspected && meetsDivision
+/-- § 29-61(c): not finalized "until the recreational vehicle has been inspected
+by the building official and the building official has found that the
+recreational vehicle and its placement meet the requirements of this division and
+of all applicable ordinances for its use as permanent living quarters." -/
+def certificateFinalizes (inspected meetsDivision meetsOrdinances : Bool) : Bool :=
+  inspected && meetsDivision && meetsOrdinances
+
+example : certificateFinalizes true true true = true ∧
+    certificateFinalizes true true false = false := by decide
 
 /-! ### Questions for case law -/
 
@@ -746,6 +828,16 @@ def smallSelfContained : OpenQuestion where
     allows only what is 'specifically authorized' (`small_self_contained_gap`)."
 
 theorem smallSelfContained_settled : Settled smallSelfContained := sorry
+
+def displayRVOnSalesLot : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 29-55(a): is a display recreational vehicle connected to \
+    electricity under § 29-147 'specifically authorized by this chapter' for the owner who \
+    permits it, when nothing 'in this division' authorizes it?"
+  assumed := "Yes for the owner (`rvSufferingLawful`); for whoever places or uses it the \
+    first sentence asks for the division, which gives nothing (`rvPresenceLawful`)."
+
+theorem displayRVOnSalesLot_settled : Settled displayRVOnSalesLot := sorry
 
 end CaseLaw
 

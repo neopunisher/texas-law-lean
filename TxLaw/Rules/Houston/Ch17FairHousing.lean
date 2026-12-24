@@ -151,6 +151,44 @@ def familialStatus (pregnant : Bool) (youngestChildAge : Option Nat) (relationOk
 
 /-! ### § 17-12: discriminatory housing practices -/
 
+/-- § 17-12(e)(1)a.–c. and (2)a.–c.: whose disability the discrimination is
+"because of". -/
+inductive DisabilityOf where
+  /-- a. "That buyer or renter"; in (e)(2), "That person" -/
+  | thatPerson
+  /-- b. "A person residing in or intending to reside in the housing
+  accommodation" -/
+  | resident
+  /-- c. "Any person associated with" that buyer, renter or person -/
+  | associate
+  deriving DecidableEq, Repr
+
+/-- § 17-12(f)(1): the facts of a refusal to permit a modification of existing
+premises. -/
+structure Modification where
+  reasonable : Bool
+  /-- "at the expense of a person with a disability" -/
+  atDisabledExpense : Bool
+  /-- premises "occupied or to be occupied by the person with a disability" -/
+  occupiesOrWill : Bool
+  /-- "may be necessary to afford the person ... full use of the premises" -/
+  mayBeNecessary : Bool
+  rental : Bool
+  /-- the landlord conditioned permission on the renter's agreeing to restore
+  the interior -/
+  restorationAsked : Bool
+  /-- it is "reasonable to do so" -/
+  restorationReasonable : Bool
+  renterAgreed : Bool
+  deriving DecidableEq, Repr
+
+/-- § 17-12(f)(1): a refusal to permit is forbidden, "except that, in the case
+of a rental, the landlord may, where reasonable to do so, condition permission
+for modification on the renter's agreeing to restore the interior". -/
+def Modification.refusalForbidden (m : Modification) : Bool :=
+  m.reasonable && m.atDisabledExpense && m.occupiesOrWill && m.mayBeNecessary &&
+  !(m.rental && m.restorationAsked && m.restorationReasonable && !m.renterAgreed)
+
 /-- The conduct § 17-12 describes, one constructor per paragraph group. -/
 inductive Conduct where
   /-- (a)(1)–(3) refusal, denial, discriminatory terms in sale or rental -/
@@ -163,8 +201,16 @@ inductive Conduct where
   | statementOrAd
   /-- (d) residential real estate-related transactions -/
   | lending (engagedInTransactions : Bool)
-  /-- (f)(1)–(2) refusing a reasonable modification or accommodation -/
-  | refuseModOrAccommodation (reasonable : Bool)
+  /-- (e)(1)–(2) discrimination in a sale or rental, or in its terms, services
+  or facilities, because of a disability of the person, a resident or an
+  associate -/
+  | disabilityDiscrimination (whose : DisabilityOf)
+  /-- (f)(1) refusing to permit a modification -/
+  | refuseModification (m : Modification)
+  /-- (f)(2) refusing "reasonable accommodations in rules, policies, practices,
+  or services when the accommodations may be necessary" for equal opportunity to
+  use and enjoy a housing accommodation -/
+  | refuseAccommodation (reasonable mayBeNecessary : Bool)
   /-- (f)(3) no building entrance on an accessible route, first occupancy after
   March 13, 1991, "unless it is impractical to do so because of the terrain or
   unusual characteristics of the site" -/
@@ -176,15 +222,18 @@ inductive Conduct where
   deriving DecidableEq, Repr
 
 /-- § 17-12: an offense, when the conduct is "because of" a listed ground
-(a Bool input, `becauseOfGround`). (e)–(f) are disability rules; (c)(2)–(3),
-(g), (h) need no "because of" beyond what they say. -/
+(a Bool input, `becauseOfGround`). (e)–(f) are disability rules; for (e) the
+input is "because of a disability of" the person named. (c)(2)–(3), (f), (g),
+(h) need no "because of" beyond what they say. -/
 def offense (c : Conduct) (becauseOfGround : Bool) : Bool :=
   match c with
   | .saleOrRental | .availabilityOrBrokerage => becauseOfGround
   | .blockbusting fp => fp
   | .statementOrAd => true
   | .lending engaged => engaged && becauseOfGround
-  | .refuseModOrAccommodation r => r
+  | .disabilityDiscrimination _ => becauseOfGround
+  | .refuseModification m => m.refusalForbidden
+  | .refuseAccommodation r necessary => r && necessary
   | .designEntrance after covered terrain => after && covered && !terrain
   | .designFeatures after covered => after && covered
   | .interferenceOrRetaliation => true
@@ -240,7 +289,11 @@ noncommercial lodging. **A choice:** the "unless" proviso is printed in (a)(2)
 def religiousExempt (commercial membershipRestrictedOnGround : Bool) : Bool :=
   !commercial && !membershipRestrictedOnGround
 
-def clubExempt (openToPublic commercial : Bool) : Bool := !openToPublic && !commercial
+/-- § 17-22(b): "a private club not open to the public that, as an incident to
+its primary purpose, provides lodging that it owns or operates for other than a
+commercial purpose". -/
+def clubExempt (openToPublic commercial incidentalToPrimaryPurpose : Bool) : Bool :=
+  !openToPublic && incidentalToPrimaryPurpose && !commercial
 
 /-- § 17-23: "The provisions of this chapter relating to familial status do not
 apply to housing for older persons." Not defined in the chapter. **A choice:**
@@ -462,7 +515,26 @@ theorem terrain_excuses_entrance_only :
 /-- Blockbusting not for profit is not this offense. -/
 example : offense (.blockbusting false) true = false := by decide
 
+/-- Surcharging a renter because the intended roommate has a disability is the
+(e) offense. -/
+example : offense (.disabilityDiscrimination .resident) true = true := by decide
+
+/-- Refusing to permit a tenant-paid widening is the (f)(1) offense; refusing
+one the landlord is asked to pay for is not, nor is refusing a renter who will
+not agree to a reasonable restoration condition. -/
+example :
+    let m : Modification := ⟨true, true, true, true, true, false, false, false⟩
+    offense (.refuseModification m) false = true ∧
+    offense (.refuseModification { m with atDisabledExpense := false }) false = false ∧
+    offense (.refuseModification
+      { m with restorationAsked := true, restorationReasonable := true }) false = false := by
+  decide
+
 /-! ### Exemptions -/
+
+/-- A members-only, noncommercial club whose lodging is its primary purpose is
+not exempt; one that lodges members incidentally is. -/
+example : clubExempt false false false = false ∧ clubExempt false false true = true := by decide
 
 /-- An owner of three houses who was not the last resident, sells through a
 broker, and sold another house last year: exempt on the literal reading (the
@@ -520,11 +592,32 @@ theorem answer_readings_agree_iff (mailed : Day) (transit : Nat) :
     answerDueFromReceipt (mailed.plus transit) = answerDueFromMailing mailed ↔ transit = 3 := by
   simp only [answerDueFromReceipt, answerDueFromMailing, Day.plus, LawCore.Day.mk.injEq]; omega
 
+/-- "One year after" a day is at least 365 days later. -/
+theorem yearAfter_at_least_365 (d : Day) : d.n + 365 ≤ (yearsAfter 1 d).n := by
+  obtain ⟨-, hn, e⟩ := Date.ofDay_spec d
+  have h : yearsAfter 1 d =
+      Date.toDay ⟨(Date.ofDay d).year + 1, (Date.ofDay d).month, (Date.ofDay d).day⟩ := rfl
+  have e' := congrArg LawCore.Day.n e
+  rw [Date.toDay_n] at e'
+  rw [h, Date.toDay_n]
+  simp only [Date.numbered] at hn
+  dsimp only
+  split at e'
+  · have := Date.marchFirst_mono
+      (show (Date.ofDay d).year - 1 < (Date.ofDay d).year + 1 - 1 by omega)
+    simp only [*, ite_true]; omega
+  · have := Date.marchFirst_mono (show (Date.ofDay d).year < (Date.ofDay d).year + 1 by omega)
+    simp only [*, ite_false]; omega
+
 /-- The investigation's milestones are in order: start, complete, dispose. -/
 theorem investigation_order (filed : Day) :
     (investigationStartBy filed).n < (investigationCompleteBy filed).n ∧
-    (investigationCompleteBy filed).n = (filed.plus 100).n := by
-  simp [investigationStartBy, investigationCompleteBy, Day.plus]
+    (investigationCompleteBy filed).n = (filed.plus 100).n ∧
+    (investigationCompleteBy filed).n < (proceedingsDisposedBy filed).n := by
+  have := yearAfter_at_least_365 filed
+  simp only [investigationStartBy, investigationCompleteBy, proceedingsDisposedBy, Day.plus,
+    true_and]
+  omega
 
 /-- For a complaint filed January 15, 2026: start by February 14, complete by
 April 25, dispose of everything by January 15, 2027. -/

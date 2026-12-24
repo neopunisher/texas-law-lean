@@ -26,9 +26,10 @@ What the text leaves open, each stated as a theorem:
   to 15 persons", but "Passenger van" is defined as seating "not less than nine
   but not more than 15"; an eight-person van satisfies the first and not the
   second (`eight_seat_van`).
-* **Limousines age out and back in.** A sedan may be a limousine up to 15 years
-  old, and again as an "antique" at 25; from 16 to 24 it may not
-  (`limousine_age_gap`).
+* **Limousines age out and back in.** A luxury sedan that is neither a classic
+  nor of special interest may be a limousine up to 15 years old, and again as
+  an "antique" at 25; from 16 to 24 it may not (`limousine_age_gap`). A classic
+  or special interest vehicle qualifies at any age.
 * **A charter is not a "sightseeing or charter service", as defined.** § 46-191
   defines "Charter service" as carrying passengers "to specific
   destination(s)", but "Sightseeing or charter service", the term § 46-201
@@ -52,8 +53,9 @@ What the text leaves open, each stated as a theorem:
   origin). Recorded as an open question.
 * **Insurance lapse ends a "license".** § 46-238(e) suspends the *permit* on
   lapse but says that without replacement "the license shall automatically
-  terminate"; the parallel §§ 46-67(b), 46-176(c) and 46-207(b) terminate the
-  permit (`lapse_terminates_license_word`).
+  terminate", as § 46-549(e) does for wheelchair accessible service providers;
+  the parallel §§ 46-67(b), 46-176(c) and 46-207(b) terminate the permit
+  (`lapse_terminates_license_word`).
 * **Fare changes: 30 days before, or 5 days after.** A sightseeing or charter
   permittee files fare changes "not later than 30 days before the effective
   date" (§ 46-209); a limousine permittee "within five calendar days of the
@@ -80,7 +82,8 @@ def cites : List (Code × String) := [(.TN, "643.101"), (.LG, "54.001")]
 def houstonCites : List String :=
   ["46-191", "46-200", "46-201", "46-202", "46-204", "46-207", "46-208", "46-209", "46-210",
    "46-211", "46-216", "46-218", "46-230", "46-231", "46-232", "46-233", "46-234", "46-235",
-   "46-236", "46-237", "46-238", "46-239", "46-240", "46-241", "46-242", "46-243", "46-245"]
+   "46-236", "46-237", "46-238", "46-239", "46-240", "46-241", "46-242", "46-243", "46-245",
+   "46-549"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -269,11 +272,22 @@ def limousineTempOk (monthsSinceInspection : Nat) : Bool := monthsSinceInspectio
 
 /-! ## 3. Limousines (§§ 46-230 to 46-245) -/
 
-/-- § 46-231(b): the affirmative defense, "not being operated for the purpose
-of serving any passenger in exchange for consideration or the trip originated
-in a jurisdiction outside the city" where it runs lawfully. -/
-def limousinePermitOffense (permit forPay outsideLawful : Bool) : Bool :=
-  !permit && forPay && !outsideLawful
+/-- § 46-191 "Chauffeured limousine service": "Specifically excluded from this
+definition are" vehicles in "any phase of a funeral or funeral service" (a.),
+other classes "permitted and licensed by the city" (b.) and vehicles "operating
+under a contract with the city" (c.). -/
+inductive ServiceExclusion where
+  | funeral | otherPermittedClass | cityContract
+  deriving DecidableEq, Repr
+
+/-- § 46-231(a)–(b): the permit is required of a "chauffeured limousine
+service", so not for an excluded use; (b) is the affirmative defense, "not being
+operated for the purpose of serving any passenger in exchange for consideration
+or the trip originated in a jurisdiction outside the city" where it runs
+lawfully. -/
+def limousinePermitOffense (permit forPay outsideLawful : Bool)
+    (excluded : Option ServiceExclusion := none) : Bool :=
+  !permit && excluded.isNone && forPay && !outsideLawful
 
 /-- § 46-233(g): operating at a city airport without airport privileges. -/
 def airportPrivilegeOffense (atAirport privileges : Bool) : Bool := atAirport && !privileges
@@ -303,15 +317,18 @@ inductive Instrument where
   deriving DecidableEq, Repr
 
 /-- The instrument each insurance section terminates: §§ 46-67(b), 46-176(c),
-46-207(b) "the permit"; § 46-238(e) "the license". -/
+46-207(b) "the permit"; §§ 46-238(e), 46-549(e) "the license". -/
 def terminatedOnLapse : List (String × Instrument) :=
-  [("46-67", .permit), ("46-176", .permit), ("46-207", .permit), ("46-238", .license)]
+  [("46-67", .permit), ("46-176", .permit), ("46-207", .permit), ("46-238", .license),
+   ("46-549", .license)]
 
-/-- § 46-239(a)–(b), (e): driving a limousine without a license displayed on
-the upper chest; presumed unlicensed if not displayed; defense for a mechanic
-driving an out-of-service car. -/
-def limoLicenseOffense (displayed repairing inService : Bool) : Bool :=
-  !displayed && !(repairing && !inService)
+/-- § 46-239(a)–(b), (e): (a) no operating without a license; (b) "At all times
+while in service" the licensee displays it on his upper chest; (e) the defense
+for a person engaged to repair or service a vehicle not in service. In a
+prosecution under (b) an undisplayed license is presumed not held, but in
+service the failure to display is itself the offense. -/
+def limoLicenseOffense (licensed displayed repairing inService : Bool) : Bool :=
+  !(repairing && !inService) && (!licensed || (inService && !displayed))
 
 /-- § 46-240(a): rental records kept "for a period of two years from the date of contract". -/
 def recordKeptOk (yearsSince : Nat) (kept : Bool) : Bool := 2 ≤ yearsSince || kept
@@ -320,9 +337,17 @@ def recordKeptOk (yearsSince : Nat) (kept : Bool) : Bool := 2 ≤ yearsSince || 
 def agreementFields (airport : Bool) : Nat := 6 + (if airport then 3 else 0)
 
 /-- § 46-241(b): a limousine at a place of public accommodation must be hired
-at the time; without a rental agreement shown, presumed unlawful. -/
-def accommodationOffense (atAccommodation hired agreementShown : Bool) : Bool :=
-  atAccommodation && !(hired && agreementShown)
+at the time; "If the licensee fails to produce a rental agreement evidencing
+compliance it shall be presumed" the presence was unlawful. The presumption
+yields to proof: `hireProved` is what the evidence otherwise shows about the
+hire, `none` if nothing, and then the agreement decides. -/
+def accommodationOffense (atAccommodation : Bool) (hireProved : Option Bool)
+    (agreementShown : Bool) : Bool :=
+  atAccommodation && !(hireProved.getD agreementShown)
+
+/-- § 46-241(b), second sentence: the licensee's own duty "to present a copy of
+the rental agreement ... upon request", apart from whether the car was hired. -/
+def agreementPresentOffense (requested presented : Bool) : Bool := requested && !presented
 
 /-- § 46-241(c): a limousine shows "only ... the permittee's company name";
 a passenger van may add logo and telephone number. -/
@@ -357,12 +382,16 @@ theorem van_readings_differ_at_eight (v : Vehicle) (y : Nat) (hb : v.body = .van
   · have h8 : ¬ 8 ≤ v.capacity := by omega
     simp [h8, h9]
 
-/-- A 2005 luxury sedan for five: a limousine in 2019 (age 15), not in 2020
-(16) to 2028 (24), and again in 2029 (25) as an antique. -/
+/-- A 2005 luxury sedan for five, neither classic nor of special interest: a
+limousine in 2019 (age 15), not in 2020 (16) to 2028 (24), and again in 2029
+(25) as an antique. -/
 theorem limousine_age_gap :
     let v : Vehicle := ⟨.sedan, 5, 2005, true, 0, dollars 50_000, false⟩
     isLimousine v 2019 = true ∧ isLimousine v 2020 = false ∧
     isLimousine v 2028 = false ∧ isLimousine v 2029 = true := by decide
+
+/-- The same sedan recognized as a classic is a limousine at 18. -/
+example : isLimousine ⟨.sedan, 5, 2005, true, 0, dollars 50_000, true⟩ 2022 = true := by decide
 
 /-- § 46-191: the model year is the first year, so a 2025 model is one year old in 2025. -/
 example : age 2025 2025 = 1 ∧ age 2010 2024 = 15 := by decide
@@ -399,9 +428,10 @@ theorem sightseeing_window_inside_limousine (r t s : Nat) (h : sightseeingLights
   simp only [sightseeingLightsOn, limousineLightsOn, Bool.or_eq_true, decide_eq_true_eq] at *
   omega
 
-/-- § 46-238(e) alone terminates a license, not the permit, on an insurance lapse. -/
+/-- §§ 46-238(e) and 46-549(e) terminate a license, not the permit, on an
+insurance lapse. -/
 theorem lapse_terminates_license_word :
-    (terminatedOnLapse.filter (·.2 == .license)).map (·.1) = ["46-238"] := by decide
+    (terminatedOnLapse.filter (·.2 == .license)).map (·.1) = ["46-238", "46-549"] := by decide
 
 /-- § 46-209 against § 46-243: a fare change on day 100 may be reported by a
 limousine on day 105, but a sightseeing permittee had to file by day 70. -/
@@ -420,10 +450,26 @@ example : limousinePermitOffense false false false = false ∧
     limousinePermitOffense false true false = true ∧
     limousinePermitOffense false true true = false := by decide
 
-/-- § 46-239: an undisplayed license is an offense unless a mechanic drives the
-car out of service. -/
-example : limoLicenseOffense false false true = true ∧ limoLicenseOffense false true false = false := by
-  decide
+/-- § 46-191: hired only to carry mourners at a funeral, no permit is needed. -/
+example : limousinePermitOffense false true false (some .funeral) = false := by decide
+
+/-- § 46-239: in service an undisplayed license is an offense; off duty a
+licensed driver may pocket it; an unlicensed one may drive only to repair. -/
+example : limoLicenseOffense true false false true = true ∧
+    limoLicenseOffense true false false false = false ∧
+    limoLicenseOffense false false false false = true ∧
+    limoLicenseOffense false false true false = false := by decide
+
+/-- § 46-241(b): no agreement shown is presumed unlawful; proof of the hire
+rebuts it. -/
+example : accommodationOffense true none false = true ∧
+    accommodationOffense true (some true) false = false ∧
+    accommodationOffense true (some false) true = true := by decide
+
+/-- § 46-241(b): a hired car is lawfully there, but refusing the agreement on
+request still breaks the licensee's duty. -/
+example : accommodationOffense true (some true) false = false ∧
+    agreementPresentOffense true false = true ∧ agreementPresentOffense true true = false := by decide
 
 /-- § 46-238: $500,000 combined single limit, city named. -/
 example : limousineInsuranceOk (dollars 500_000) true = true ∧

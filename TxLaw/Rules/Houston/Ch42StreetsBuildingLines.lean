@@ -35,15 +35,21 @@ What the text leaves open, each stated as a theorem:
   *and* the floor area and use do not change. Rebuilding at 75 percent or less
   while enlarging falls under neither (`casualty_gap`); the general rule of
   § 42-150(a) then applies and compliance is required.
-* **"Between 80 and 90 degrees".** § 42-129(b) gives a 20-foot radius at 90
-  degrees and (c) a 25-foot radius "between 80 and 90 degrees"; read inclusively,
-  90 degrees gets both (`ninety_degrees_two_radii`). § 42-145(c)(2), written
-  later for shared driveways, says "less than 90 degrees but equal to or
-  greater than 80", which suggests the exclusive reading.
+* **Any length, or 200 feet in all?** § 42-145(a)(3) lets a shared driveway
+  "be any length" when every lot fronts a street; (a)(4) says driveway and
+  shared driveway together "may not exceed 200 feet"
+  (`shared_driveway_length_two_readings`).
+* **Multi-unit across from houses.** § 42-155(c) sends a multi-unit tract to
+  § 42-237 (5 feet) "unless otherwise required or authorized"; (b) gives any
+  non-single-family property across from deeper single-family lines up to 25
+  feet (`multi_unit_across_houses`).
 * **Street width exception areas with less than 50 feet.** § 42-123(b) requires
   no widening "unless the existing right-of-way is less than 50 feet"; it does
   not say whether the widening then goes to 50 feet or to the § 42-122 width
-  (`exception_area_two_readings`).
+  (`exception_area_two_readings`). § 42-123(d), designating further areas on a
+  finding that the streets suffice "to forego requirements of a right-of-way
+  width of greater than 50 feet", points to 50; that is an inference from the
+  designation finding, not a rule of (b).
 * **The § 42-150(d) chart differs from the text** in three places. § 42-150(d)
   itself says the chart is "for illustrative purposes only" and "the text shall
   control", so these are errors in the chart, not conflicts in the law: it gives "zero feet" along a shared driveway under 18 feet where
@@ -61,8 +67,9 @@ counted as given.
 
 Not modelled: design manual geometry (§§ 42-124, 42-126 beyond measuring
 centerline to centerline, 42-131(b)); the judgments of § 42-120(a) and
-§ 42-175(a) (inputs); street naming (§ 42-133, which applies § 41-22). A reading
-aid, not legal advice.
+§ 42-175(a) (inputs); street naming (§ 42-133, which applies § 41-22);
+§ 42-151(h) (encroachment by existing buildings). A reading aid, not legal
+advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch42StreetsBuildingLines
@@ -96,12 +103,17 @@ def governs (inTIRZWithRules conflict : Bool) : String :=
   if inTIRZWithRules && conflict then "TIRZ" else "Chapter 42"
 
 /-- § 42-101: "Requirements to provide off-street parking contained in this chapter shall not
-apply in the central business district"; in a conflict, chapter 26's rules apply, but chapter 42
-parking requirements chapter 26 does not mention are additional. Spaces required. -/
+apply in the central business district" (chapter 26's `ch26` still does); in a conflict, chapter
+26's rules apply, but chapter 42 parking requirements chapter 26 does not mention "shall be
+considered additional requirements" (also § 26-471(d)). Spaces required. -/
 def parkingRequired (inCBD conflict : Bool) (ch42 ch26 : Nat) (mentionedIn26 : Bool) : Nat :=
-  if inCBD then 0
-  else if conflict then (if mentionedIn26 then ch26 else ch26 + ch42)
+  if inCBD then ch26
+  else if !mentionedIn26 then ch26 + ch42
+  else if conflict then ch26
   else max ch42 ch26
+
+example : parkingRequired false false 2 10 false = 12 ∧ parkingRequired true false 2 10 false = 10 ∧
+    parkingRequired false false 2 10 true = 10 := by decide
 
 /-- § 42-120(b): an alley is allowed if "(1) Each alley will be drained in accordance with the
 design manual; and (2) The alley shall not provide access to any property outside the subdivision
@@ -142,23 +154,34 @@ def minROW : StreetKind → Nat
   | .pae2 => 28
 
 /-- § 42-121(b): the owner "shall dedicate sufficient additional right-of-way ... to provide
-one-half of the total right-of-way width necessary". **A choice:** the existing right-of-way is
-centred on the centreline, so the owner gives half the shortfall. -/
-def dedication (existing required : Nat) : Nat := (required - existing) / 2
+one-half of the total right-of-way width necessary". "The commission shall waive the requirement
+... upon finding that the applicant has made a satisfactory showing that the proposed subdivision or
+development will not contribute to a significant increase in traffic" (`noTrafficIncrease`).
+**A choice:** the existing right-of-way is centred on the centreline, so the owner gives half the
+shortfall; in whole feet a half foot is rounded up, so that the half is never short. -/
+def dedication (existing required : Nat) (noTrafficIncrease : Bool := false) : Nat :=
+  if noTrafficIncrease then 0 else (required - existing + 1) / 2
+
+example : dedication 45 50 = 3 ∧ dedication 40 60 true = 0 := by decide
 
 /-- § 42-123(b): in a street width exception area "additional widening is not required unless the
 existing right-of-way is less than 50 feet". Reading A: then widen to the § 42-122 width. -/
 def exceptionDedicationToStandard (existing required : Nat) : Nat :=
   if existing < 50 then dedication existing required else 0
 
-/-- Reading B: widen only to 50 feet. -/
+/-- Reading B: widen only to 50 feet. § 42-123(d)'s designation finding, streets sufficient "to
+forego requirements of a right-of-way width of greater than 50 feet", points this way. -/
 def exceptionDedicationTo50 (existing _required : Nat) : Nat :=
   if existing < 50 then dedication existing 50 else 0
 
 /-- § 42-123(d): an area is eligible for designation if it "has block lengths that are generally
-600 feet or less ... and paved public streets with rights-of-way of not less than 50 feet". -/
-def exceptionAreaEligible (blockLengths rows : List Nat) : Bool :=
-  blockLengths.all (· ≤ 600) && rows.all (50 ≤ ·)
+600 feet or less ... and paved public streets with rights-of-way of not less than 50 feet".
+"Generally" is left to judgment, so it is a finding about the area, not a test of every block. -/
+def exceptionAreaEligible (blocksGenerally600 : Bool) (rows : List Nat) : Bool :=
+  blocksGenerally600 && rows.all (50 ≤ ·)
+
+example : exceptionAreaEligible true [50, 50] = true ∧ exceptionAreaEligible true [50, 40] = false := by
+  decide
 
 /-- § 42-125(a): an alignment "completely within the boundaries of the proposed subdivision,
 that does not change any intersecting points and that does not affect properties outside ... shall
@@ -186,23 +209,44 @@ def clearOfMTCrossing (pos mtCrossing : Nat) : Bool :=
   let d := max (pos - mtCrossing) (mtCrossing - pos)
   d == 0 || 400 < d
 
-/-- § 42-128(a)(1) each local street intersects a qualifying street "at least every 1,400 feet",
-or (2) collectors connect at two points; (c) "spaced a minimum of 75 feet apart". -/
-def localSpacingOk (positions : List Nat) (twoCollectorConnections : Bool) : Bool :=
-  (gaps positions).all (75 ≤ ·) && ((gaps positions).all (· ≤ 1400) || twoCollectorConnections)
+/-- § 42-128(b): a street counts toward the 1,400 feet if it "(1) Is a public street that
+intersects with two different public streets; and (2) Is not a permanent access easement". -/
+def qualifies128b (publicStreet : Bool) (publicStreetsMet : Nat) (pae : Bool) : Bool :=
+  publicStreet && 2 ≤ publicStreetsMet && !pae
+
+/-- § 42-128(a) "Each class III plat and each general plan that shows local streets" provides that
+(1) each local street intersects a street meeting (b) "at least every 1,400 feet", or (2) collectors
+connect at two points; (c) intersections are "spaced a minimum of 75 feet apart". `crossings`: every
+intersection; `qualifying`: those with a street meeting (b). The ends of the street are not
+modelled. -/
+def localSpacingOk (classIIIOrGeneralPlan : Bool) (crossings qualifying : List Nat)
+    (twoCollectorConnections : Bool) : Bool :=
+  (gaps crossings).all (75 ≤ ·) &&
+  (!classIIIOrGeneralPlan || (!qualifying.isEmpty && (gaps qualifying).all (· ≤ 1400)) ||
+    twoCollectorConnections)
+
+/-- A permanent access easement at 1,000 feet leaves 2,000 between qualifying streets; a class II
+plat need only keep 75 feet. -/
+example : localSpacingOk true [0, 1000, 2000] [0, 2000] false = false ∧
+    localSpacingOk true [0, 1000, 2000] [0, 1000, 2000] false = true ∧
+    localSpacingOk false [0, 1500] [0, 1500] false = true := by decide
 
 /-- § 42-129(b) "at a 90-degree angle, ... a 20-foot radius"; (c) "at an angle of between 80 and
-90 degrees each acute angle shall have a 25-foot radius". The radii required, reading "between"
-inclusively; (a) no angle below 80 degrees. -/
+90 degrees each acute angle shall have a 25-foot radius". A 90-degree intersection has no acute
+angle, so (c) adds nothing there; (a) no angle below 80 degrees. -/
 def pae2Radii (angle : Nat) : List Nat :=
-  (if angle = 90 then [20] else []) ++ (if 80 ≤ angle && angle ≤ 90 then [25] else [])
+  (if angle = 90 then [20] else []) ++ (if 80 ≤ angle && angle < 90 then [25] else [])
 
 def pae2AngleOk (angle : Nat) : Bool := 80 ≤ angle
 
-/-- § 42-145(c)(2) for shared driveways: "a 10-foot turning radius at every 90-degree angle ... and
-... a 15-foot turning radius at every angle less than 90 degrees but equal to or greater than 80". -/
-def sharedDrivewayRadii (angle : Nat) : List Nat :=
-  (if angle = 90 then [10] else []) ++ (if 80 ≤ angle && angle < 90 then [15] else [])
+/-- § 42-145(c)(2): "A shared driveway with a width of 18 feet or more shall provide for a 10-foot
+turning radius at every 90-degree angle ... and shall provide for a 15-foot turning radius at every
+angle less than 90 degrees but equal to or greater than 80 degrees". -/
+def sharedDrivewayRadii (width angle : Nat) : List Nat :=
+  if width < 18 then []
+  else (if angle = 90 then [10] else []) ++ (if 80 ≤ angle && angle < 90 then [15] else [])
+
+#guard sharedDrivewayRadii 12 90 == [] && sharedDrivewayRadii 18 90 == [10]
 
 /-- § 42-130(a): obstacles a street need not cross more often than stated (feet), or at all
 (`none`) except by a major thoroughfare. -/
@@ -213,7 +257,8 @@ inductive Obstacle where
   /-- a flood-control drainage channel, its required easement width -/
   | channel (width : Nat)
   | detention
-  | reservoirOrShipChannel
+  /-- a named reservoir, the Ship Channel or Lake Houston: the width of the portion crossed -/
+  | reservoirOrShipChannel (widthFt : Nat)
   /-- a golf course with 60 feet of frontage at each would-be intersection (local streets) -/
   | golfCourse
   deriving DecidableEq, Repr
@@ -226,7 +271,7 @@ def crossingCap : Obstacle → Option (Option Nat)
   | .railOrWideBayou => some none
   | .channel w => if 220 ≤ w then some (some 2640) else if 100 < w then some (some 2000) else none
   | .detention => some (some 2000)
-  | .reservoirOrShipChannel => some none
+  | .reservoirOrShipChannel w => if 100 < w then some none else none  -- "wider than 100 feet"
   | .golfCourse => some (some 2800)
 
 /-! ### §§ 42-131, 42-132, 42-134 -/
@@ -250,12 +295,21 @@ inductive CurveStreet where
 curves shall be separated by a tangent distance of not less than 100 feet"; (b) collector and
 local "Reverse curves with a tangent distance of 100 feet or less ... a centerline radius of at
 least 300 feet ... separated by a tangent distance of not less than 50 feet"; (c) type 2 PAE or
-private street: reverse curve radius not less than 65 feet, tangent not less than 25 feet. For a
-reverse curve with this radius and tangent. -/
-def reverseCurveOk : CurveStreet → Nat → Nat → Bool
-  | .majorThoroughfare, r, t => 2000 ≤ r && 100 ≤ t
-  | .collectorOrLocal, r, t => 50 ≤ t && (100 < t || 300 ≤ r)
-  | .pae2OrPrivate, r, t => 65 ≤ r && 25 ≤ t
+private street: reverse curve radius not less than 65 feet, tangent not less than 25 feet. (d) "At
+the request of an applicant, the commission shall approve a lesser curve radius upon certification
+by the Director of Houston Public Works" (`lesserRadiusCertified`). For a reverse curve with this
+radius and tangent. -/
+def reverseCurveOk (street : CurveStreet) (r t : Nat) (lesserRadiusCertified : Bool := false) :
+    Bool :=
+  match street with
+  | .majorThoroughfare => (2000 ≤ r || lesserRadiusCertified) && 100 ≤ t
+  | .collectorOrLocal => 50 ≤ t && (100 < t || 300 ≤ r || lesserRadiusCertified)
+  | .pae2OrPrivate => (65 ≤ r || lesserRadiusCertified) && 25 ≤ t
+
+/-- A certified lesser radius is approved; the tangent distance stays. -/
+example : reverseCurveOk .majorThoroughfare 1500 100 = false ∧
+    reverseCurveOk .majorThoroughfare 1500 100 true = true ∧
+    reverseCurveOk .majorThoroughfare 1500 90 true = false := by decide
 
 /-- § 42-134(a): a stub street "shall be extended ... unless: (1) [it] is a local street ...;
 (2) [it] is not shown as a through street on a current general plan ...; (3) [it] is only one lot
@@ -294,18 +348,29 @@ structure SharedDriveway where
   throughStraight : Bool
   /-- (42-146(b)(2)a.) every lot fronts a public street and takes access only from the driveway -/
   lotsFrontAndAccessOnlyHere : Bool
+  /-- the length of the shared driveway alone, which § 42-146(b) measures -/
+  sharedFt : Nat
+  /-- (42-146(b)(1)) it has turns other than those of a T turnaround -/
+  turnsOutsideT : Bool
+  /-- (42-146(b)(1)d.) every garage entry door outside the T is parallel to the shared driveway -/
+  doorsParallelOutsideT : Bool
   deriving DecidableEq, Repr
 
 /-- §§ 42-145(a)(1), 42-146: the least width allowed. "A shared driveway shall have a minimum width
 of 18 feet except as provided in section 42-146"; 42-146(a) 12 feet if "No more than six dwelling
-units", depth "does not exceed 150 feet", garage turnaround; (b) 16 feet if (1) 100 feet or less with
-a T whose branches extend "exactly 16 feet" and serve "Not more than four lots", or (2) longer than
-100 feet and a. or b. -/
+units", depth "does not exceed 150 feet", garage turnaround; (b) 16 feet if (1) the shared driveway
+"is equal to or less than 100 feet in length and contains no turns except those turns that are part
+of a 'T' turnaround", whose branches extend "exactly 16 feet", serving "Not more than four lots",
+every garage door outside it parallel to the driveway; or (2) it "is greater than 100 feet in
+length" and a. or b. The T's own 16-foot width, (1)a., is taken as met by a driveway that wide.
+**A choice:** a driveway with no turns at all needs no T, and (1)a.–d., standards for the T, do
+not then apply. -/
 def reduced16 (s : SharedDriveway) : Bool :=
-  (match s.tTurnaround with
-   | some (branch, lots) => s.totalFt ≤ 100 && branch == 16 && lots ≤ 4
-   | none => false) ||
-  (100 < s.totalFt && (s.lotsFrontAndAccessOnlyHere || s.throughStraight))
+  (s.sharedFt ≤ 100 && !s.turnsOutsideT &&
+    match s.tTurnaround with
+    | some (branch, lots) => branch == 16 && lots ≤ 4 && s.doorsParallelOutsideT
+    | none => true) ||
+  (100 < s.sharedFt && (s.lotsFrontAndAccessOnlyHere || s.throughStraight))
 
 def reduced12 (s : SharedDriveway) : Bool :=
   s.dwellingUnits ≤ 6 && s.depthFt ≤ 150 && s.garageTurnaround
@@ -316,10 +381,15 @@ def minWidth (s : SharedDriveway) : Nat :=
 /-- § 42-145(a)(2)–(4): "No part of a shared driveway shall be more than 200 feet from a type 1
 permanent access easement or a public street" unless every lot fronts a street; "The length of a
 driveway that connects to a shared driveway shall be 20 feet or less"; "The total length ... may
-not exceed 200 feet". -/
+not exceed 200 feet". (a)(3): "A shared driveway may be any length if all lots ... have frontage".
+**A choice:** that lifts (a)(4)'s 200-foot total as well as (a)(2), since otherwise "any length"
+has no effect; the 20-foot connecting driveway limit stays. -/
 def layoutOk (s : SharedDriveway) : Bool :=
-  minWidth s ≤ s.width && (s.farthestFt ≤ 200 || s.allLotsFrontStreet) &&
-  s.connectingDrivewayFt ≤ 20 && s.totalFt ≤ 200
+  minWidth s ≤ s.width && s.connectingDrivewayFt ≤ 20 &&
+  (s.allLotsFrontStreet || (s.farthestFt ≤ 200 && s.totalFt ≤ 200))
+
+/-- The other reading: (a)(4)'s total binds every shared driveway. -/
+def layoutOkTotalAlways (s : SharedDriveway) : Bool := layoutOk s && s.totalFt ≤ 200
 
 /-- § 42-145(e): a garage door perpendicular to the shared driveway only if "(1) No more than six
 lots take access ... and no more than one lot has a garage perpendicular ...; (2) [no] major
@@ -355,6 +425,7 @@ inductive FrontingWay where
 /-- The tract. -/
 inductive TractUse where
   | singleFamily
+  /-- "multi-unit residential", § 42-1: three to eight dwelling units; larger is `otherUse` -/
   | multiUnit
   | retailCenter
   | otherUse
@@ -380,10 +451,37 @@ structure Tract where
   garageFacing : Bool := false
   /-- habitable structure -/
   habitable : Bool := true
+  /-- (42-154(c)) "created from a larger parcel or reserve, either by subdivision or lease" -/
+  splitFromLarger : Bool := false
+  /-- (42-154(c)) "the remaining portion of the original tract ... is used for nonresidential
+  purposes" -/
+  remainderNonresidential : Bool := false
+  /-- (42-156(d)) plat notes "restrict vehicular access to an approved public alley" -/
+  alleyOnlyNotes : Bool := false
+  /-- (42-156(d)) a corner lot -/
+  cornerLot : Bool := false
   deriving DecidableEq, Repr
 
+/-- §§ 42-153, 42-154: is the reduced line `o` open to this use? 15 feet (§ 42-153) to any; 5 and 0
+(§ 42-154(a), (b)) only to a retail commercial center, and not one split, (c), from a larger tract
+whose remainder "is used for nonresidential purposes". -/
+def mtOptionOpen (t : Tract) (o : Nat) : Bool :=
+  o == 15 || ((o == 5 || o == 0) && t.use == .retailCenter &&
+    !(t.splitFromLarger && t.remainderNonresidential))
+
+/-- § 42-156(d): "When the plat contains a typical lot layout and notes that restrict vehicular
+access to an approved public alley, then no front building setback line shall be required, except for
+corner lots". A garage facing the street keeps (c)'s 20 feet, "Notwithstanding the other
+provisions". -/
+def noFrontLine (t : Tract) : Bool :=
+  t.front && t.typicalLayout && t.alleyOnlyNotes && !t.cornerLot && !t.garageFacing
+
 /-- §§ 42-150 to 42-159, 42-164: the building line requirement in feet; `none` when the text sets
-none (central business district; non-garage structures along a narrow shared driveway). -/
+none (central business district; non-garage structures along a narrow shared driveway; the front of
+a § 42-156(d) alley-access lot). The 5- and 0-foot lines of § 42-157(c), (d) are "front" lines, so
+the back and sides keep § 42-156's. A multi-unit tract takes § 42-237(c)(3)'s 5 feet, by
+§ 42-155(c), "unless otherwise required or authorized". **A choice:** across from single-family
+lines over 10 feet, § 42-155(b) is such an "otherwise", so its line applies. -/
 def buildingLine (w : FrontingWay) (t : Tract) : Option Nat :=
   if t.inCBD then none else                                            -- 42-151(a)
   match w with
@@ -391,27 +489,36 @@ def buildingLine (w : FrontingWay) (t : Tract) : Option Nat :=
   | .majorThoroughfare row =>
     if t.use == .singleFamily && t.backsOntoMTWithNotes then some 10     -- 42-152(b)
     else match t.mtOption with
-      | some o => if row ≤ 80 then some o else some 25                   -- 42-153, 42-154
+      | some o => if row ≤ 80 && mtOptionOpen t o then some o else some 25  -- 42-153, 42-154
       | none => some 25                                                  -- 42-152(a)
   | .collector =>
     match t.use with
     | .singleFamily =>
+      if noFrontLine t then none else                                    -- 42-156(d)
       match t.sfOption with
-      | some o => if t.garageFacing then some 19 else some o             -- 42-157(b)–(d)
-      | none => if t.garageFacing then some (if t.front then 25 else 20)  -- 42-156(c)
+      | some o => if t.garageFacing then some 19
+                  else some (if t.front then o else 10)                  -- 42-157(b)–(d)
+      | none => if t.garageFacing then some 20                           -- 42-156(c)
                 else some (if t.front then 25 else 10)                   -- 42-156(a)
-    | _ => match t.acrossSF with                                         -- 42-155
+    | .multiUnit => match t.acrossSF with                                -- 42-155(b), (c)
+      | some a => if 10 < a then some (min 25 a) else some 5
+      | none => some 5
+    | _ => match t.acrossSF with                                         -- 42-155(a), (b)
       | some a => if 10 < a then some (min 25 a) else some 10
       | none => some 10
   | .localStreet =>
     match t.use with
     | .singleFamily =>
+      if noFrontLine t then none else                                    -- 42-156(d)
       match t.sfOption with
-      | some o => if t.garageFacing then some 19 else some o
+      | some o => if t.garageFacing then some 19 else some (if t.front then o else 10)
       | none =>
         if t.garageFacing then some 20                                   -- 42-156(c)
         else if t.typicalLayout then some 10                             -- 42-156(b)(2)
         else some (if t.front then 20 else 10)                           -- 42-156(b)(1)
+    | .multiUnit => match t.acrossSF with
+      | some a => if 10 < a then some (min 25 a) else some 5
+      | none => some 5
     | _ => match t.acrossSF with
       | some a => if 10 < a then some (min 25 a) else some 10
       | none => some 10
@@ -439,16 +546,36 @@ def effectiveLine (chapterLine : Nat) (deed special : Option Nat) : Nat :=
 /-- § 42-151(b)(1), (c): a cantilevered encroachment "of up to 30 inches", its lowest point "at least
 nine feet higher than the highest point of the building foundation", habitable area per floor not
 "greater than 50 percent of the total area of the building façade for that floor"; (c) also "not
-within ten feet of aboveground utility lines". Lengths in inches; areas in square feet. -/
+within ten feet of aboveground utility lines". **A choice:** as in § 42-127(c), "within ten feet"
+includes ten. Lengths in inches; areas in square feet. -/
 def cantileverOk (lineFt : Nat) (alongCollectorOrLocal : Bool) (encroachIn heightAboveFoundationIn
     habitableArea facadeArea utilityDistIn : Nat) (cantilevered : Bool) : Bool :=
   cantilevered && encroachIn ≤ 30 && 108 ≤ heightAboveFoundationIn &&
   2 * habitableArea ≤ facadeArea &&
-  (10 ≤ lineFt || (alongCollectorOrLocal && 120 ≤ utilityDistIn))
+  (10 ≤ lineFt || (alongCollectorOrLocal && 120 < utilityDistIn))
 
 /-- § 42-151(b)(2) "An encroachment of up to five feet ... for open stairways and wheelchair ramps"
 (building lines of ten feet or more). -/
 def stairOk (lineFt encroachFt : Nat) : Bool := 10 ≤ lineFt && encroachFt ≤ 5
+
+/-- § 42-151(e): "up to 30 inches into the building line requirement along a type 2 permanent access
+easement" if cantilevered with its lowest point "at least nine feet higher than the highest point of
+the building foundation". Inches. -/
+def pae2EncroachOk (encroachIn heightAboveFoundationIn : Nat) (cantilevered : Bool) : Bool :=
+  cantilevered && encroachIn ≤ 30 && 108 ≤ heightAboveFoundationIn
+
+/-- § 42-151(f): along a shared driveway, cantilevered with its lowest point "at least 12 feet
+higher than the highest point of the shared driveway paving". No depth limit is stated. Inches. -/
+def sharedDrivewayEncroachOk (heightAbovePavingIn : Nat) (cantilevered : Bool) : Bool :=
+  cantilevered && 144 ≤ heightAbovePavingIn
+
+/-- § 42-151(g): an encroachment "shall be permitted for any building that has received a
+certificate of appropriateness" under chapter 33, article VII, "evidencing approval of the
+encroachment". -/
+def certificateEncroachOk (certificateApprovesIt : Bool) : Bool := certificateApprovesIt
+
+#guard pae2EncroachOk 30 108 true && !pae2EncroachOk 31 108 true &&
+  sharedDrivewayEncroachOk 144 true && !sharedDrivewayEncroachOk 143 true && certificateEncroachOk true
 
 /-- § 42-152(b): the 10-foot line for a single-family lot backing onto a major thoroughfare needs
 notations that "The area 15 feet behind the building line ... is restricted to use as a one-story,
@@ -503,17 +630,39 @@ def encroachesTriangle (x y z : Nat) (reducedFiveFoot : Bool) : Bool :=
 /-- § 42-162: (a) compliance required "if the estimated cost to rebuild the damaged portion ...
 exceeds 75 percent of the estimated replacement cost of the entire building, exclusive of ... the
 foundation"; (b) not required if "75 percent or less ... and ... would not result in an increase in
-the floor area ... or a change in the use". `some true`: required; `some false`: excused; `none`:
-neither subsection speaks. -/
-def casualtyRule (rebuild replacementLessFoundation : Nat) (enlargesOrChangesUse : Bool) : Option Bool :=
-  if 75 * replacementLessFoundation < 100 * rebuild then some true
+the floor area ... or a change in the use". Both reach only casualty "not intentionally caused by
+the owner of the building or the owner's agent" (`intentional`). `some true`: required; `some false`:
+excused; `none`: neither subsection speaks. -/
+def casualtyRule (rebuild replacementLessFoundation : Nat) (enlargesOrChangesUse : Bool)
+    (intentional : Bool := false) : Option Bool :=
+  if intentional then none
+  else if 75 * replacementLessFoundation < 100 * rebuild then some true
   else if !enlargesOrChangesUse then some false
   else none
 
-/-- § 42-165(5)–(7): the entry feature has "a minimum 3-foot wide pedestrian connection", and "A
-porch or stoop may encroach up to 4 feet into the required building line"; § 42-151(d)(2) "no more
-than 4 feet ... on the first floor". -/
-def entryFeatureOk (connectionFt encroachFt : Nat) : Bool := 3 ≤ connectionFt && encroachFt ≤ 4
+#guard casualtyRule 70 100 false true == none
+
+/-- How vehicles reach a unit, § 42-151(d)(1). -/
+inductive VehicleAccess where
+  | alley | flagStaff | sharedDriveway | pae | courtyardDrive | privateDrive | street
+  deriving DecidableEq, Repr
+
+/-- § 42-151(d): for single-family lots, courtyard style lots and MUR tracts "with a building line
+requirement of five feet or greater", an entry feature may encroach if "(1) The vehicular access is
+via alley, flag staff, shared driveway, permanent access easement, courtyard access drive or private
+drive", "(2) ... no more than 4 feet into the building line on the first floor if there is adequate
+room for sidewalks and all utilities with no structures above", and "(3) ... is not within ten feet
+of aboveground utility lines". § 42-165(5): "a minimum 3-foot wide pedestrian connection". Distance
+to the lines in inches; "within ten feet" includes ten. -/
+def entryFeatureOk (use : TractUse) (courtyard : Bool) (lineFt : Nat) (access : VehicleAccess)
+    (connectionFt encroachFt : Nat) (adequateRoom nothingAbove : Bool) (utilityDistIn : Nat) : Bool :=
+  (use == .singleFamily || use == .multiUnit || courtyard) && 5 ≤ lineFt && access != .street &&
+  3 ≤ connectionFt && encroachFt ≤ 4 && adequateRoom && nothingAbove && 120 < utilityDistIn
+
+#guard entryFeatureOk .singleFamily false 5 .alley 3 4 true true 121 &&
+  !entryFeatureOk .singleFamily false 5 .street 3 4 true true 121 &&
+  !entryFeatureOk .singleFamily false 5 .alley 3 4 true true 60 &&
+  !entryFeatureOk .singleFamily false 3 .alley 3 4 true true 121
 
 /-! ### §§ 42-170 to 42-179: special minimum building line blocks -/
 
@@ -578,14 +727,24 @@ def rescindAcceptable (yearsSinceOrdinance yearsSinceLastAttempt : Nat) (newInfo
 def rescindSignaturesOk (signedArea totalArea : Nat) : Bool := 67 * totalArea ≤ 100 * signedArea
 
 /-- § 42-178(d) a renewal application is accepted "no earlier than two years before the expiration".
-Days before expiration (730 for two years). -/
-def renewalAcceptable (daysBeforeExpiry : Nat) : Bool := daysBeforeExpiry ≤ 730
+Two calendar years, 730 or 731 days. -/
+def renewalAcceptable (filed expiry : Day) : Bool := decide ((minusYears expiry 2).n ≤ filed.n)
+
+/-- Two years before 1 March 2025 is 1 March 2023, 731 days out. -/
+example : renewalAcceptable (date 2023 3 1) (date 2025 3 1) = true ∧
+    renewalAcceptable (date 2023 2 28) (date 2025 3 1) = false := by decide
 
 /-- § 42-179(a): a filing is subject to the special line "only if it is filed after the seventh day
-following the date an application ... is published online"; (c) not if council has not acted within
-180 business days. Days after publication; business days since completeness. -/
-def subjectToSpecial (daysAfterPublication businessDaysPending : Nat) (councilActed : Bool) : Bool :=
-  7 < daysAfterPublication && (councilActed || businessDaysPending ≤ 180)
+following the date an application ... is published online"; (c) not if council has not acted "180
+business days after the earlier of the date the application is determined ... to be complete or the
+date after the end of a time period during which that the director fails to timely perform" a
+§ 42-172 action. Days after publication; business days since completeness (0 if not yet complete)
+and since that lapse (0 if none). -/
+def subjectToSpecial (daysAfterPublication businessDaysPending : Nat) (councilActed : Bool)
+    (businessDaysSinceLapse : Nat := 0) : Bool :=
+  7 < daysAfterPublication && (councilActed || max businessDaysPending businessDaysSinceLapse ≤ 180)
+
+#guard !subjectToSpecial 30 170 false 190
 
 /-- § 42-179(b) "shall not be approved if it provides for a building line that is less than or equal
 to the special minimum building line requirement". As written. -/
@@ -636,17 +795,18 @@ example : clearOfMTCrossing 1401 1000 = true ∧ clearOfMTCrossing 600 1000 = fa
 /-- The § 42-127 window is never empty: any gap in [600, 2600] satisfies both (a) and (b). -/
 theorem mt_window_nonempty : ∃ g, 600 ≤ g ∧ g ≤ 2600 := ⟨600, by decide, by decide⟩
 
-/-- Read inclusively, a 90-degree PAE intersection needs both a 20- and a 25-foot radius. -/
-theorem ninety_degrees_two_radii : pae2Radii 90 = [20, 25] := by decide
+/-- A 90-degree PAE intersection needs only the 20-foot radius. -/
+theorem ninety_degrees_one_radius : pae2Radii 90 = [20] ∧ pae2Radii 85 = [25] := by decide
 
-/-- The shared driveway text has no such overlap: every angle from 80 to 90 gets exactly one radius. -/
-theorem shared_driveway_one_radius (a : Nat) (h1 : 80 ≤ a) (h2 : a ≤ 90) :
-    (sharedDrivewayRadii a).length = 1 := by
+/-- On a shared driveway 18 feet or wider every angle from 80 to 90 gets exactly one radius. -/
+theorem shared_driveway_one_radius (w a : Nat) (hw : 18 ≤ w) (h1 : 80 ≤ a) (h2 : a ≤ 90) :
+    (sharedDrivewayRadii w a).length = 1 := by
+  have hw' : ¬ w < 18 := by omega
   unfold sharedDrivewayRadii
   by_cases h : a = 90
-  · subst h; decide
+  · subst h; simp [hw']
   · have : a < 90 := by omega
-    simp [h, h1, this]
+    simp [hw', h, h1, this]
 
 /-- A channel in a 220-foot easement may be crossed every half mile; in a 150-foot easement every
 2,000 feet; in a 100-foot easement the exception does not apply. -/
@@ -675,16 +835,28 @@ example : reverseCurveOk .collectorOrLocal 100 120 = true ∧ reverseCurveOk .co
   decide
 
 /-- A stub street need not be extended only when all five criteria hold. -/
-theorem one_failed_criterion_extends (a b c d : Bool) : mustExtend a b c d false = true := by
-  cases a <;> cases b <;> cases c <;> cases d <;> rfl
+theorem one_failed_criterion_extends (a b c d e : Bool) :
+    mustExtend a b c d e = false ↔ a = true ∧ b = true ∧ c = true ∧ d = true ∧ e = true := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
 
 /-- A six-home, 140-foot-deep subdivision with room to turn may use a 12-foot shared driveway; a
 seven-home one needs 18 unless a § 42-146(b) option applies. -/
 example :
-    minWidth ⟨12, 140, false, 10, 150, 6, 140, true, none, false, false⟩ = 12 ∧
-    minWidth ⟨18, 140, false, 10, 150, 7, 140, true, none, false, false⟩ = 18 ∧
-    minWidth ⟨16, 90, false, 10, 90, 7, 140, true, some (16, 4), false, false⟩ = 16 ∧
-    minWidth ⟨16, 90, false, 10, 90, 7, 140, true, some (17, 4), false, false⟩ = 18 := by decide
+    minWidth ⟨12, 140, false, 10, 150, 6, 140, true, none, false, false, 140, false, true⟩ = 12 ∧
+    minWidth ⟨18, 140, false, 10, 150, 7, 140, true, none, false, false, 140, false, true⟩ = 18 ∧
+    minWidth ⟨16, 90, false, 10, 90, 7, 140, true, some (16, 4), false, false, 80, false, true⟩ = 16 ∧
+    minWidth ⟨16, 90, false, 10, 90, 7, 140, true, some (17, 4), false, false, 80, false, true⟩ = 18 := by
+  decide
+
+/-- A straight 90-foot driveway needs no T, nor does a 15-foot connecting driveway lengthen it past
+100; a turn outside a T loses the 16 feet, as does a garage door outside a T that is not parallel
+to the driveway. -/
+example :
+    minWidth ⟨16, 90, false, 10, 90, 7, 140, true, none, false, false, 80, false, true⟩ = 16 ∧
+    minWidth ⟨16, 90, false, 15, 105, 7, 140, true, some (16, 4), false, false, 90, false, true⟩ = 16 ∧
+    minWidth ⟨16, 90, false, 15, 105, 7, 140, true, none, false, true, 90, true, true⟩ = 18 ∧
+    minWidth ⟨16, 80, false, 0, 80, 7, 140, true, some (16, 4), false, false, 80, false, false⟩ = 18 := by
+  decide
 
 /-- The least width is always 12, 16 or 18. -/
 theorem min_width_values (s : SharedDriveway) :
@@ -692,11 +864,25 @@ theorem min_width_values (s : SharedDriveway) :
   unfold minWidth
   cases reduced12 s <;> cases reduced16 s <;> simp
 
-/-- A shared driveway 210 feet long fails unless every lot fronts a street; even then the total
-length with its driveway may not exceed 200. -/
-example : layoutOk ⟨18, 210, true, 10, 200, 7, 210, true, none, false, false⟩ = true ∧
-    layoutOk ⟨18, 210, false, 10, 200, 7, 210, true, none, false, false⟩ = false ∧
-    layoutOk ⟨18, 190, false, 21, 200, 7, 190, true, none, false, false⟩ = false := by decide
+/-- A shared driveway 210 feet long fails unless every lot fronts a street; a 21-foot connecting
+driveway or a 205-foot total fails. -/
+example : layoutOk ⟨18, 210, true, 10, 220, 7, 210, true, none, false, false, 210, false, true⟩ = true ∧
+    layoutOk ⟨18, 210, false, 10, 220, 7, 210, true, none, false, false, 210, false, true⟩ = false ∧
+    layoutOk ⟨18, 190, false, 21, 200, 7, 190, true, none, false, false, 179, false, true⟩ = false ∧
+    layoutOk ⟨18, 190, false, 15, 205, 7, 190, true, none, false, false, 190, false, true⟩ = false := by
+  decide
+
+/-- One perpendicular garage door on a straight 80-foot driveway leaves 16 feet; the same door
+outside a T takes it away. -/
+theorem no_t_skips_parallel_doors :
+    minWidth ⟨16, 80, false, 0, 80, 7, 140, true, none, false, false, 80, false, false⟩ = 16 ∧
+    minWidth ⟨16, 80, false, 0, 80, 7, 140, true, some (16, 4), false, false, 80, false, false⟩ = 18 := by
+  decide
+
+/-- With every lot on a street, a 300-foot shared driveway passes by (a)(3) and fails by (a)(4). -/
+theorem shared_driveway_length_two_readings :
+    let s : SharedDriveway := ⟨18, 300, true, 10, 310, 7, 300, true, none, false, false, 300, false, true⟩
+    layoutOk s = true ∧ layoutOkTotalAlways s = false := by decide
 
 /-- A bridge-house over a shared driveway: 20 feet back, 30 long, 14 feet clear. -/
 example : buildingOverDrivewayOk 20 30 14 true true = true ∧
@@ -714,6 +900,36 @@ example :
     buildingLine (.majorThoroughfare 80) { use := .retailCenter, mtOption := some 0 } = some 0 ∧
     buildingLine (.majorThoroughfare 100) { use := .retailCenter, mtOption := some 0 } = some 25 := by
   decide
+
+/-- The 0-foot line is for retail centers, not houses, nor a pad split from a commercial reserve,
+which may still use § 42-153's 15 feet. -/
+example :
+    buildingLine (.majorThoroughfare 80) { use := .singleFamily, mtOption := some 0 } = some 25 ∧
+    buildingLine (.majorThoroughfare 80) { use := .otherUse, mtOption := some 5 } = some 25 ∧
+    buildingLine (.majorThoroughfare 80)
+      { use := .retailCenter, mtOption := some 0, splitFromLarger := true,
+        remainderNonresidential := true } = some 25 ∧
+    buildingLine (.majorThoroughfare 80)
+      { use := .retailCenter, mtOption := some 15, splitFromLarger := true,
+        remainderNonresidential := true } = some 15 := by decide
+
+/-- A front garage on a collector: 20 feet. The § 42-157(d) zero line is the front only. A
+multi-unit tract: 5 feet. An alley-access typical lot: no front line unless on a corner. -/
+example :
+    buildingLine .collector { use := .singleFamily, garageFacing := true } = some 20 ∧
+    buildingLine .localStreet { use := .singleFamily, front := false, sfOption := some 0 } = some 10 ∧
+    buildingLine .localStreet { use := .multiUnit } = some 5 ∧
+    buildingLine .collector { use := .multiUnit, acrossSF := some 30 } = some 25 ∧
+    buildingLine .localStreet
+      { use := .singleFamily, typicalLayout := true, alleyOnlyNotes := true } = none ∧
+    buildingLine .localStreet
+      { use := .singleFamily, typicalLayout := true, alleyOnlyNotes := true,
+        cornerLot := true } = some 10 := by decide
+
+/-- A multi-unit tract: § 42-237's 5 feet, but 25 across from homes with 30-foot platted lines. -/
+theorem multi_unit_across_houses :
+    buildingLine .collector { use := .multiUnit } = some 5 ∧
+    buildingLine .collector { use := .multiUnit, acrossSF := some 30 } = some 25 := by decide
 
 /-- A store across a local street from homes with 30-foot platted lines: 25 feet; with 20-foot lines:
 20; with 10-foot lines: the ordinary 10. -/
@@ -756,12 +972,12 @@ example : effectiveLine 10 (some 25) none = 25 ∧ effectiveLine 10 none (some 2
     effectiveLine 25 (some 20) (some 30) = 30 := by decide
 
 /-- A 30-inch cantilevered bay window nine feet up is allowed under a 20-foot line; 31 inches is not;
-under a 5-foot line on a local street it also needs ten feet from power lines. -/
+under a 5-foot line on a local street it must also be more than ten feet from power lines. -/
 example :
     cantileverOk 20 false 30 108 10 100 0 true = true ∧
     cantileverOk 20 false 31 108 10 100 0 true = false ∧
-    cantileverOk 5 true 30 108 10 100 119 true = false ∧
-    cantileverOk 5 true 30 108 10 100 120 true = true := by decide
+    cantileverOk 5 true 30 108 10 100 120 true = false ∧
+    cantileverOk 5 true 30 108 10 100 121 true = true := by decide
 
 /-- Under a 5-foot line on a major thoroughfare (§ 42-154(a)) no cantilever is allowed at all. -/
 example : cantileverOk 5 false 30 108 10 100 500 true = false := by decide
@@ -783,7 +999,7 @@ theorem casualty_gap :
 /-- The § 42-162 rules never both apply. -/
 theorem casualty_no_overlap (r c : Nat) (e : Bool) :
     casualtyRule r c e = some true → 75 * c < 100 * r := by
-  unfold casualtyRule; split
+  simp only [casualtyRule, Bool.false_eq_true, ite_false]; split
   · intro _; assumption
   · split <;> simp
 
@@ -889,11 +1105,35 @@ def exceptionAreaWidth : OpenQuestion where
   sections := [(.LG, "212.002")]
   question := "Houston Code § 42-123(b): in a street width exception area, where the existing \
     right-of-way is under 50 feet, is widening required to 50 feet or to the full § 42-122 width?"
-  assumed := "Both readings are modelled."
+  assumed := "Both readings are modelled; § 42-123(d)'s finding points to 50 feet."
+
+def sharedDrivewayLength : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-145(a)(3)-(4): where every lot fronts a street and the shared \
+    driveway 'may be any length', does the 200-foot limit on driveway plus shared driveway still \
+    apply?"
+  assumed := "It does not (`layoutOk`); `layoutOkTotalAlways` is the other reading."
+
+def straightDrivewayNoT : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-146(b)(1): may a shared driveway of 100 feet or less with no turns \
+    and no 'T' turnaround be 16 feet wide, and if so must every garage entry door still be parallel \
+    to it under (1)d.?"
+  assumed := "It may, and (1)a.-d. do not apply (`reduced16`)."
+
+def murAcrossSingleFamily : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-155(b)-(c): is the line for a multi-unit tract across the street \
+    from single-family lots with platted lines over ten feet § 42-237's 5 feet, or the lesser of 25 \
+    feet and the greatest of those lines?"
+  assumed := "The lesser of 25 feet and the greatest line (`buildingLine`)."
 
 theorem equalToMinimum_settled : Settled equalToMinimum := sorry
 theorem july24_settled : Settled july24 := sorry
 theorem exceptionAreaWidth_settled : Settled exceptionAreaWidth := sorry
+theorem sharedDrivewayLength_settled : Settled sharedDrivewayLength := sorry
+theorem straightDrivewayNoT_settled : Settled straightDrivewayNoT := sorry
+theorem murAcrossSingleFamily_settled : Settled murAcrossSingleFamily := sorry
 
 end CaseLaw
 

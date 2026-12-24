@@ -61,6 +61,10 @@ What the text leaves open, each stated as a theorem:
   pays accrued holiday hours not used within 180 days; (9)e. forfeits those
   unused at separation. The same hours are paid to one who stays to day 181 and
   lost by one who leaves on day 179 (`holiday_hours_stay_or_lose`).
+* **What a handgun license takes out of the weapons ban.** § 14-184(a) does
+  not extend to "off-duty possession by a handgun license holder in a public
+  area as authorized by state law", naming no weapon. A choice: it reaches a
+  handgun only (`licenseExceptionWeapon`).
 
 Checked and consistent: the vacation schedule never decreases with service
 (`vacation_monotone`); 26 pay periods of sick allowance meet the 65-hour cap
@@ -88,7 +92,7 @@ def cites : List (Code × String) := [(.LG, "143.046"), (.LG, "174.001"), (.LG, 
 
 /-- The Houston sections this file reads. -/
 def houstonCites : List String :=
-  ["14-168", "14-169", "14-170", "14-171", "14-172", "14-173", "14-182", "14-183", "14-184",
+  ["14-142", "14-168", "14-169", "14-170", "14-171", "14-172", "14-173", "14-182", "14-183", "14-184",
    "14-188", "14-189", "14-192", "14-204", "14-210"]
 
 #guard houstonCites.all fun l =>
@@ -120,15 +124,34 @@ def compPayoutRate (avg3yr last : Cents) : Cents := max avg3yr last
 accrued". -/
 def compStillUsable (accrued today : Nat) : Bool := today ≤ accrued + 120
 
-/-- § 14-168(e): straight-time comp for an exempt employee, "pay grades 26 and
-below", at most "40 hours ... in any calendar year quarter", used "within 120
-calendar days" or "forfeited". (f): in a declared emergency, "no case ...
-beyond pay grade 29", "in no case exceed 60 hours" a quarter, "in no case
-extend beyond 365 calendar days". -/
-def exemptCompOk (emergency : Bool) (grade hoursThisQuarter : Nat) : Bool :=
-  if emergency then grade ≤ 29 && hoursThisQuarter ≤ 60 else grade ≤ 26 && hoursThisQuarter ≤ 40
+/-- § 14-168(f): the "event-specific procedure" the mayor orders when declaring
+"an extraordinary and/or catastrophic condition": the pay grades it extends
+eligibility to ("exempt employees in specified pay grades") and any increase
+of the quarterly hours or the days for use. What it does not raise stays as in
+(e). -/
+structure EventProcedure where
+  grades : List Nat
+  hoursPerQuarter : Nat := 40
+  useDays : Nat := 120
+  deriving DecidableEq, Repr
 
-def exemptCompUseDays (emergency : Bool) : Nat := if emergency then 365 else 120
+/-- § 14-168(e): straight-time comp for an exempt employee, "pay grades 26 and
+below", at most "40 hours ... in any calendar year quarter". (f): a procedure
+may raise these, but "shall in no case specify pay grades beyond pay grade 29"
+and hours "shall in no case exceed 60". `none`: no procedure in force. -/
+def exemptCompOk (procedure : Option EventProcedure) (grade hoursThisQuarter : Nat) : Bool :=
+  match procedure with
+  | none => grade ≤ 26 && hoursThisQuarter ≤ 40
+  | some p =>
+      (grade ≤ 26 || (p.grades.contains grade && grade ≤ 29)) &&
+      hoursThisQuarter ≤ max 40 (min p.hoursPerQuarter 60)
+
+/-- § 14-168(e)(5): used "within 120 calendar days" or "forfeited"; (f)(4): a
+procedure may lengthen this, "in no case ... beyond 365 calendar days". -/
+def exemptCompUseDays (procedure : Option EventProcedure) : Nat :=
+  match procedure with
+  | none => 120
+  | some p => max 120 (min p.useDays 365)
 
 /-- § 14-168(g): special assignment pay "may not be payable at more [than] 1½
 times the employee's regular hourly rate". -/
@@ -156,25 +179,36 @@ def holidayShortNotice (rate : Cents) (worked : Nat) : Cents :=
 
 /-- § 14-168(d)(3): a day off in lieu "must be granted and taken within 180
 calendar days of the holiday or be paid"; (9)a. accrued holiday hours "must be
-used on or before the 180th day ... or they shall be paid". -/
-def holidayHoursPaid (holiday today : Nat) (separated : Bool) : Bool :=
-  !separated && holiday + 180 < today
+used on or before the 180th day ... or they shall be paid". Unused hours become
+payable after day 180 unless (9)e. forfeited them by an earlier separation;
+`separationDay` is `none` while the employee stays. -/
+def holidayHoursPaid (holiday today : Nat) (separationDay : Option Nat) : Bool :=
+  holiday + 180 < today &&
+  (match separationDay with
+   | none => true
+   | some s => holiday + 180 < s)
 
 /-- § 14-168(d)(9)e.: hours "not used on or before the date an eligible employee
 separates ... are forfeited". -/
 def holidayHoursForfeited (holiday separationDay : Nat) : Bool := separationDay ≤ holiday + 180
 
 /-- § 14-168(d)(11): no holiday pay for one who is scheduled for and misses,
-unpaid, the last workday before or the first after, unless a furlough day. -/
-def holidayPayable (missedBeforeUnpaid missedAfterUnpaid furlough : Bool) : Bool :=
-  furlough || !(missedBeforeUnpaid || missedAfterUnpaid)
+unpaid, the last workday before "(unless the day is an authorized furlough
+day)" or the first after "(unless the day is an authorized furlough day)". Each
+day has its own exception. -/
+def holidayPayable (missedBeforeUnpaid beforeIsFurlough missedAfterUnpaid afterIsFurlough : Bool) :
+    Bool :=
+  !(missedBeforeUnpaid && !beforeIsFurlough) && !(missedAfterUnpaid && !afterIsFurlough)
 
 /-! ## 3. Family leave: § 14-169 -/
 
 /-- § 14-169(a): an eligible employee is "a full-time employee who has been
-employed ... as a full-time employee for at least six continuous months". -/
-def familyLeaveEligible (fullTime : Bool) (continuousMonths : Nat) : Bool :=
-  fullTime && 6 ≤ continuousMonths
+employed ... as a full-time employee for at least six continuous months".
+(f): the section is "inapplicable to police officers and fire fighters serving
+in positions that are classified under Chapter 143". -/
+def familyLeaveEligible (fullTime : Bool) (continuousMonths : Nat)
+    (chapter143PoliceOrFire : Bool := false) : Bool :=
+  !chapter143PoliceOrFire && fullTime && 6 ≤ continuousMonths
 
 /-- § 14-169(b), (c), (d): hours in a 12-month period. Parental leave: "a maximum
 320 hours"; "Beginning September 1, 2023, ... a maximum of 480 hours". -/
@@ -189,6 +223,13 @@ def familyLeaveHours (k : FamilyLeave) (on : Day) : Nat :=
   | .infant => 40
 
 /-! ## 4. Vacation: § 14-170 -/
+
+/-- § 14-170(a), (f): vacation is for "Full-time employees, excluding temporary
+employees", and the section is "inapplicable to police officers and fire
+fighters serving in positions that are classified under Chapter 143". The
+definitions below are for those it applies to. -/
+def vacationSectionApplies (fullTime temporary chapter143PoliceOrFire : Bool) : Bool :=
+  fullTime && !temporary && !chapter143PoliceOrFire
 
 /-- § 14-170(a): annual hours by year of service. "Years 1 through 4 80 hours
 Year 5 120 hours Years 6 and 7 128 hours Years 8 and 9 136 hours Years 10 and
@@ -212,8 +253,10 @@ def vacationCap (employedOct2003 startBefore2000 continuous : Bool) : Nat :=
 /-- § 14-170(a), (c), (e): one year's accrual added to a balance. Nothing accrues
 in the first six months but is credited after them; accruals stop at the cap
 ("accruals shall be suspended"); a personal unpaid leave of 80 or more hours
-accrues nothing (left to the caller). -/
-def vacationAfterYear (balance year cap : Nat) : Nat := min (balance + vacationHours year) cap
+accrues nothing (left to the caller). A balance already over the cap, as
+§ 14-142(5) can restore, is kept: nothing is added to it and nothing taken. -/
+def vacationAfterYear (balance year cap : Nat) : Nat :=
+  max balance (min (balance + vacationHours year) cap)
 
 /-- § 14-170(c): "No employee will accumulate any vacation leave until he has
 been in the city's service for a period of six months", and then gets what
@@ -240,17 +283,17 @@ def accruesDuringMilitary (monthsAway : Nat) : Bool := monthsAway ≤ 1
 with `priorThisYear` already taken in the 12 months: the department director
 "as many as 14 consecutive calendar days" (the text puts no yearly total on
 these), the commission at most "90 consecutive calendar days ... at any one
-time" and "a total of 180 ... in one 12-month period"; beyond, the council.
-**A choice:** a single leave over 90 days goes to the council (the commission
-could reach it only by approving 90 and then an extension). Military leave is
-outside these limits. -/
+time" but with later "extensions of a leave" up to "a total of 180 ... in one
+12-month period"; beyond, the council. A leave of 91 to 180 days is therefore
+the commission's, approved in two steps. Military leave is outside these
+limits. -/
 inductive Approver where
   | departmentDirector | commission | council
   deriving DecidableEq, Repr
 
 def lwopApprover (days priorThisYear : Nat) : Approver :=
   if days ≤ 14 then .departmentDirector
-  else if days ≤ 90 && priorThisYear + days ≤ 180 then .commission
+  else if priorThisYear + days ≤ 180 then .commission
   else .council
 
 /-- § 14-172(a): "A leave for less than 180 days and more than 14 calendar days
@@ -291,9 +334,13 @@ def appealOfRight (calendarDays : Nat) : Bool := 16 ≤ calendarDays && calendar
 
 /-- § 14-182(a), (b): noncivil service employees have no commission review;
 civil service employees may appeal indefinite suspension, demotion or pay cut,
-which take effect immediately on written notice (d). -/
-def commissionReview (civilService : Bool) (indefiniteOrDemotionOrPay : Bool) (days : Nat) : Bool :=
-  civilService && (indefiniteOrDemotionOrPay || appealOfRight days)
+which take effect immediately on written notice (d). § 14-188(a): "Any regular
+employee in the classified service" may also appeal being "retired" or
+"transferred"; `regular` is § 14-27's full-time employee past probation. -/
+def commissionReview (civilService : Bool) (indefiniteOrDemotionOrPay : Bool) (days : Nat)
+    (retiredOrTransferred : Bool := false) (regular : Bool := true) : Bool :=
+  civilService &&
+  (indefiniteOrDemotionOrPay || (regular && retiredOrTransferred) || appealOfRight days)
 
 /-- § 14-183(c), (d): designated employees report gifts and real property "on
 April 30 of each year, for the preceding calendar year". The day the
@@ -304,14 +351,25 @@ def conductReportDue (year : Nat) : Day := date year 4 30
 sixteenths of an inch. -/
 def jackknifeProhibited (bladeSixteenths : Nat) : Bool := 48 < bladeSixteenths
 
+/-- What is carried, as far as § 14-184(a)'s two exceptions care. -/
+inductive Carried where
+  | handgun
+  | otherFirearm
+  | ammunition
+  | notFirearmOrAmmunition
+  deriving DecidableEq, Repr
+
 /-- § 14-184(a): possession of a listed weapon on duty, in a city vehicle or on
-city property is prohibited, except for those whose duties require it,
-off-duty license holders in a public area as state law allows, and a firearm in
-a locked private vehicle. -/
+city property is prohibited, except for those whose duties require it;
+"off-duty possession by a handgun license holder in a public area as authorized
+by state law" (a choice: of a handgun); and "a firearm or ammunition
+transported or stored in a locked, privately owned motor vehicle in accordance
+with state law". -/
 def weaponViolation (listedWeapon onDutyOrCityPlace requiredByDuties offDutyLicensed
-    lockedPrivateVehicle : Bool) : Bool :=
-  listedWeapon && onDutyOrCityPlace && !requiredByDuties && !offDutyLicensed &&
-  !lockedPrivateVehicle
+    lockedPrivateVehicle : Bool) (item : Carried) : Bool :=
+  listedWeapon && onDutyOrCityPlace && !requiredByDuties &&
+  !(offDutyLicensed && item == .handgun) &&
+  !(lockedPrivateVehicle && item != .notFirearmOrAmmunition)
 
 /-- § 14-188(b): discipline "because of membership in any political, religious,
 or fraternal labor organizations" — the employee "shall be reinstated
@@ -325,8 +383,10 @@ def commissionMayAct (noticeDelivered today : Nat) (mayorCorrected : Bool) : Boo
   noticeDelivered + 10 < today && !mayorCorrected
 
 /-- § 14-192: "Any employee indefinitely suspended for refusing to testify
-before the commission shall have no right of appeal." -/
-def appealAfterRefusal (refusedToTestify : Bool) : Bool := !refusedToTestify
+before the commission shall have no right of appeal." `false` when this bars the
+appeal; `true` leaves the question to §§ 14-182 and 14-188. -/
+def appealAfterRefusal (indefinitelySuspended forRefusingToTestify : Bool) : Bool :=
+  !(indefinitelySuspended && forRefusingToTestify)
 
 /-- § 14-204: records "shall be kept for a period of three years"; failing
 papers "may be destroyed after three years, computing from the date the list of
@@ -353,8 +413,21 @@ theorem comp_never_over_cap (b o : Nat) : compAccrue b o ≤ 480 := by
 
 example : compAccrue 470 10 = 480 := by decide
 
-/-- Pay grade 27 earns exempt comp only in a declared emergency. -/
-example : exemptCompOk false 27 10 = false ∧ exemptCompOk true 27 10 = true := by decide
+/-- Pay grade 27 earns exempt comp only under an event procedure that reaches
+it. -/
+example : exemptCompOk none 27 10 = false ∧
+    exemptCompOk (some { grades := [27] }) 27 10 = true := by decide
+
+/-- A procedure that specifies only grade 28 does not reach grade 27 or 29, and
+leaves the 40 hours and the 120 days as they were; none can pass grade 29, 60
+hours or 365 days. -/
+example : exemptCompOk (some { grades := [28] }) 27 10 = false ∧
+    exemptCompOk (some { grades := [28] }) 29 10 = false ∧
+    exemptCompOk (some { grades := [28] }) 28 55 = false ∧
+    exemptCompUseDays (some { grades := [28] }) = 120 ∧
+    exemptCompOk (some ⟨[29, 30], 90, 500⟩) 30 10 = false ∧
+    exemptCompOk (some ⟨[29, 30], 90, 500⟩) 29 61 = false ∧
+    exemptCompUseDays (some ⟨[29, 30], 90, 500⟩) = 365 := by decide
 
 /-! ### Holidays -/
 
@@ -390,7 +463,16 @@ example : holidayFullNotice 10_00 8 8 = 160_00 ∧ holidayNotWorked 10_00 8 = 80
 /-- Holiday on day 0: separating on day 179 forfeits the hours; staying past day
 180 gets them paid. -/
 theorem holiday_hours_stay_or_lose :
-    holidayHoursForfeited 0 179 = true ∧ holidayHoursPaid 0 181 false = true := by decide
+    holidayHoursForfeited 0 179 = true ∧ holidayHoursPaid 0 181 none = true := by decide
+
+/-- Separating on day 300, after the hours became payable, does not lose them;
+separating on day 180 does. -/
+example : holidayHoursPaid 0 301 (some 300) = true ∧
+    holidayHoursPaid 0 301 (some 180) = false := by decide
+
+/-- A furlough day before does not excuse an unpaid absence after. -/
+example : holidayPayable true true true false = false ∧
+    holidayPayable true true false false = true := by decide
 
 /-! ### Family leave and vacation -/
 
@@ -400,6 +482,11 @@ example : familyLeaveHours .parental (date 2023 8 31) = 320 ∧
 
 /-- Five months of full-time work is not enough for § 14-169 leave. -/
 example : familyLeaveEligible true 5 = false ∧ familyLeaveEligible true 6 = true := by decide
+
+/-- A Chapter 143 police officer is outside §§ 14-169 and 14-170. -/
+example : familyLeaveEligible true 24 true = false ∧
+    vacationSectionApplies true false true = false ∧
+    vacationSectionApplies true false false = true := by decide
 
 /-- The vacation schedule as printed. -/
 theorem vacation_table :
@@ -430,6 +517,9 @@ theorem vacation_monotone (a b : Nat) (h : a ≤ b) : vacationHours a ≤ vacati
 /-- Accrual stops at the cap: 350 hours plus a year-5 accrual of 120 is held at 360. -/
 example : vacationAfterYear 350 5 (vacationCap false false true) = 360 := by decide
 
+/-- A reemployed layoff with 500 restored hours keeps all 500. -/
+example : vacationAfterYear 500 5 360 = 500 := by decide
+
 /-- Nothing is available until six months; then six months' worth at once. -/
 example : firstYearAvailable 5 = 0 ∧ firstYearAvailable 6 = 40 := by decide
 
@@ -444,6 +534,10 @@ theorem exactly_180_not_cancellable :
 second 100-day leave after 100 days this year, the council. -/
 example : lwopApprover 10 0 = .departmentDirector ∧ lwopApprover 60 0 = .commission ∧
     lwopApprover 100 100 = .council := by decide
+
+/-- A first leave of 100 days is the commission's (90 and an extension); one of
+181 days is the council's. -/
+example : lwopApprover 100 0 = .commission ∧ lwopApprover 181 0 = .council := by decide
 
 /-- Leave ends Thursday; back on Monday, four calendar days on: evidence of
 abandonment under § 14-172(c), yet only one working day (Friday) missed, far
@@ -468,6 +562,20 @@ theorem suspension_appeal_partition (d : Nat) (h : d ≤ 90) :
 /-- A noncivil service employee gets no commission review of a long suspension. -/
 example : commissionReview false false 30 = false ∧ commissionReview true false 30 = true := by
   decide
+
+/-- A regular civil service employee may appeal a transfer; one who is not
+regular may not. A 30-day suspension for refusing to testify keeps its appeal;
+an indefinite one does not. -/
+example : commissionReview true false 0 true = true ∧
+    commissionReview true false 0 true false = false ∧
+    appealAfterRefusal false true = true ∧ appealAfterRefusal true true = false := by decide
+
+/-- A sword in a locked private car is still prohibited; a firearm there is not.
+A handgun license does not cover a sword. -/
+example : weaponViolation true true false false true .notFirearmOrAmmunition = true ∧
+    weaponViolation true true false false true .otherFirearm = false ∧
+    weaponViolation true true false true false .notFirearmOrAmmunition = true ∧
+    weaponViolation true true false true false .handgun = false := by decide
 
 /-- A three-inch jackknife blade is allowed; 3 1/16 inches is not. -/
 example : jackknifeProhibited 48 = false ∧ jackknifeProhibited 49 = true := by decide
@@ -495,6 +603,14 @@ def returnFromLeave : OpenQuestion where
     must return from leave calendar days or working days, as in § 14-155?"
   assumed := "Calendar days, as written (`lwopAbandonmentEvidence`)."
 
+def licenseExceptionWeapon : OpenQuestion where
+  sections := [(.LG, "143.052")]
+  question := "Houston Code § 14-184(a): does the exception for 'off-duty possession by \
+    a handgun license holder in a public area' reach any listed weapon other than a \
+    handgun?"
+  assumed := "No, a handgun only (`weaponViolation`)."
+
+theorem licenseExceptionWeapon_settled : Settled licenseExceptionWeapon := sorry
 theorem suspensionLimit_settled : Settled suspensionLimit := sorry
 theorem returnFromLeave_settled : Settled returnFromLeave := sorry
 

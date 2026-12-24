@@ -172,10 +172,17 @@ structure RentalRecord where
   driversLicense : Bool
   /-- "written legibly in ink" -/
   inInk : Bool
+  /-- "shall be kept neat and clean" -/
+  neatAndClean : Bool
+  /-- "cause to be kept at his place of business" -/
+  atPlaceOfBusiness : Bool
   deriving DecidableEq, Repr
 
+/-- § 27-5: the record is kept "as provided": the four listings, in ink, neat
+and clean, at the place of business. -/
 def RentalRecord.complete (r : RentalRecord) : Bool :=
-  r.date && r.unitNumber && r.nameAndAddress && r.driversLicense && r.inInk
+  r.date && r.unitNumber && r.nameAndAddress && r.driversLicense && r.inInk &&
+  r.neatAndClean && r.atPlaceOfBusiness
 
 /-- § 27-5: "All records ... shall be retained for three years". The last day a
 record of a transaction on `(y, m, d)` must still be kept. **A choice:** three
@@ -183,13 +190,14 @@ years is the same calendar date three years on (29 February rolls to 1 March). -
 def retainUntil (y m d : Nat) : Day := date (y + 3) m d
 
 /-- § 27-5: "It shall be unlawful ... to fail to keep or display the records".
-A violation: the record is incomplete, discarded before the retention ends, or
-not shown to the police or the director during business hours. -/
+A violation: the record is not kept as provided (`RentalRecord.complete`),
+discarded on or before the last day it must be kept (`retainUntil`), or not
+shown to the police or the director during business hours. -/
 def recordViolation (r : RentalRecord) (txn : Nat × Nat × Nat) (discarded : Option Day)
     (refusedInspection : Bool) : Bool :=
   !r.complete ||
   (match discarded with
-   | some x => decide (x < retainUntil txn.1 txn.2.1 txn.2.2)
+   | some x => decide (x ≤ retainUntil txn.1 txn.2.1 txn.2.2)
    | none => false) ||
   refusedInspection
 
@@ -232,9 +240,11 @@ def appealDeadlineFromDecision (holidays : List Day) (hearingEnd : Day) : Day :=
 def appealDeadlineFromNotice (holidays : List Day) (sent : Day) : Day :=
   deadline holidays sent revocationAppealDays
 
-/-- § 27-6(e): the decision was sent in time. -/
-def decisionTimely (hearingEnd sent : Day) : Bool :=
-  decide (hearingEnd ≤ sent ∧ sent.n ≤ hearingEnd.n + decisionSentDays)
+/-- § 27-6(e): the decision was sent in time: "as soon after the conclusion of
+the hearing as practicable but in no event more than 30 days". Whether it went
+as soon as practicable is a finding the text leaves undefined. -/
+def decisionTimely (hearingEnd sent : Day) (asSoonAsPracticable : Bool) : Bool :=
+  asSoonAsPracticable && decide (hearingEnd ≤ sent ∧ sent.n ≤ hearingEnd.n + decisionSentDays)
 
 /-! ## 3. Statements and proofs -/
 
@@ -323,13 +333,21 @@ theorem pro_rata_can_split_a_cent :
 /-- A rental on 29 February 2024 is kept to 1 March 2027. -/
 example : retainUntil 2024 2 29 = date 2027 3 1 := by decide
 
-/-- Throwing out a 2024 record in 2026 is a violation; in 2027 after the date, not. -/
-example : recordViolation ⟨true, true, true, true, true⟩ (2024, 5, 1) (some (date 2026 5 1)) false
-    = true := by decide
-example : recordViolation ⟨true, true, true, true, true⟩ (2024, 5, 1) (some (date 2027 5 1)) false
-    = false := by decide
+/-- Throwing out a 2024 record in 2026 is a violation, and still one on the last
+day of the three years, 1 May 2027; the day after, not. -/
+example : recordViolation ⟨true, true, true, true, true, true, true⟩ (2024, 5, 1)
+    (some (date 2026 5 1)) false = true := by decide
+example : recordViolation ⟨true, true, true, true, true, true, true⟩ (2024, 5, 1)
+    (some (date 2027 5 1)) false = true := by decide
+example : recordViolation ⟨true, true, true, true, true, true, true⟩ (2024, 5, 1)
+    (some (date 2027 5 2)) false = false := by decide
 /-- A record without the driver's license number violates § 27-5. -/
-example : recordViolation ⟨true, true, true, false, true⟩ (2024, 5, 1) none false = true := by decide
+example : recordViolation ⟨true, true, true, false, true, true, true⟩ (2024, 5, 1) none false
+    = true := by decide
+/-- So does a complete ink record left filthy, or kept at the owner's home. -/
+example : recordViolation ⟨true, true, true, true, true, false, true⟩ (2024, 5, 1) none false = true ∧
+    recordViolation ⟨true, true, true, true, true, true, false⟩ (2024, 5, 1) none false = true := by
+  decide
 
 /-! ### Revocation -/
 
@@ -339,13 +357,14 @@ example : groundValid .theftOffense false = false ∧ groundValid .falsifiedAppl
   decide
 
 /-- Hearing ends Monday 2 November 2026; the director's written decision goes
-out Friday 20 November, on time under § 27-6(e). Counted from the hearing, the
+out Friday 20 November, on time under § 27-6(e) if that was as soon as
+practicable. Counted from the hearing, the
 14-day appeal window closed Monday 16 November, four days before the decision
 was sent. -/
 theorem appeal_can_close_before_notice :
     let heard := date 2026 11 2
     let sent := date 2026 11 20
-    decisionTimely heard sent = true ∧
+    decisionTimely heard sent true = true ∧
     appealDeadlineFromDecision [] heard = date 2026 11 16 ∧
     appealDeadlineFromDecision [] heard < sent := by decide
 
@@ -364,6 +383,11 @@ is sent. -/
 theorem notice_reading_closes_it (sent : Day) :
     sent.n + 14 ≤ (appealDeadlineFromNotice [] sent).n :=
   rollPastSunday_ge _ (sent.plus 14) 31
+
+/-- Within 30 days is not enough: a decision that was not sent as soon as
+practicable is late even on day 30. -/
+example : decisionTimely (date 2026 11 2) (date 2026 12 2) false = false ∧
+    decisionTimely (date 2026 11 2) (date 2026 12 2) true = true := by decide
 
 /-- The two appeal windows in the chapter: 30 days from mailing a rejection,
 14 days after a revocation. -/

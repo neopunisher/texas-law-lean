@@ -24,6 +24,9 @@ What the text leaves open, each stated as a theorem:
   monthly income, so a title loan may be larger than a payday loan to the same
   borrower unless the car is worth little (`title_cap_vs_payday_cap`).
 
+**A choice:** a registration issued on 29 February expires, at the latest, on
+28 February of the next year (`plusYears`).
+
 Not modelled: the director's form (§ 28-504) and the reading of agreements to
 borrowers who cannot read (§ 28-503(b), (c)), beyond the language rule.
 A reading aid, not legal advice.
@@ -56,12 +59,14 @@ def registrationOffense (operates registered stateLicenseRequired : Bool) : Bool
 /-- § 28-492(b): material changes reported "within 45 days". -/
 def changeTimely (days : Nat) : Bool := days ≤ 45
 
-/-- § 28-494(a): expires "on the earliest of" one year after issuance or the
-end of the state license. Days since issuance. -/
-def expiresOn (stateLicenseEndsOn : Option Nat) : Nat :=
-  match stateLicenseEndsOn with
-  | some d => min d 365
-  | none => 365
+/-- § 28-494(a): expires "on the earliest of" "One year after the date of
+issuance" or the end of the state license. § 1-2 "Year, month": a calendar
+year, so 366 days when it spans a 29 February. **A choice:** from 29 February
+it ends on 28 February (`plusYears`). -/
+def expiresOn (issued : Day) (stateLicenseEnds : Option Day) : Day :=
+  match stateLicenseEnds with
+  | some d => d.earlier (plusYears issued 1)
+  | none => plusYears issued 1
 
 /-- § 28-494(b): renewal "at least 30 days before the expiration". -/
 def renewalTimely (daysBefore : Nat) : Bool := 30 ≤ daysBefore
@@ -89,8 +94,8 @@ def titleCap (l : Loan) : Cents := min (l.grossAnnualIncome * 3 / 100) (l.vehicl
 def titleOk (l : Loan) : Bool := l.cash ≤ titleCap l
 
 /-- § 28-502(d): installments: "not ... more than four installments", each
-repaying "at least 25 percent of the principal"; no refinancing. Amounts are
-principal paid by each installment. -/
+repaying "at least 25 percent of the principal". Amounts are principal paid by
+each installment. The ban on refinancing is `installmentNotRefinanced`. -/
 def installmentPlanOk (principal : Cents) (payments : List Cents) : Bool :=
   payments.length ≤ 4 && payments.all (fun p => principal ≤ 4 * p)
 
@@ -102,6 +107,13 @@ def renewalsOk (principal : Cents) (renewalPayments : List Cents) : Bool :=
 
 /-- § 28-502(f): a loan "within seven days after" a prior one is paid is a renewal. -/
 def isRenewal (daysSincePaid : Nat) : Bool := daysSincePaid ≤ 7
+
+/-- § 28-502(d), (f): an installment loan "may not be refinanced or renewed",
+and a loan made "within seven days after" the previous one is paid "will
+constitute a refinancing or renewal". `newLoanDaysAfterPaid`: days from payoff
+to the consumer's next loan, if there is one. -/
+def installmentNotRefinanced (refinancedOrRenewed : Bool) (newLoanDaysAfterPaid : Option Nat) : Bool :=
+  !refinancedOrRenewed && !(newLoanDaysAfterPaid.any isRenewal)
 
 /-- § 28-501(d): records "for at least three years". -/
 def recordsOk (years : Nat) : Bool := 3 ≤ years
@@ -146,10 +158,33 @@ theorem title_cap_vs_payday_cap :
     titleCap ⟨0, dollars 3_000, dollars 36_000, dollars 10_000⟩ = dollars 1_080 ∧
     titleCap ⟨0, dollars 3_000, dollars 36_000, dollars 1_000⟩ = dollars 700 := by decide
 
-/-- A registration expires with the state license, if sooner. -/
-example : expiresOn (some 200) = 200 ∧ expiresOn none = 365 ∧ expiresOn (some 400) = 365 := by decide
+/-- A registration expires with the state license, if sooner; otherwise one
+calendar year after issuance, here 366 days. -/
+example : expiresOn (date 2027 3 1) (some (date 2027 9 17)) = date 2027 9 17 ∧
+    expiresOn (date 2027 3 1) none = date 2028 3 1 ∧
+    expiresOn (date 2027 3 1) (some (date 2028 4 5)) = date 2028 3 1 := by decide
+
+/-- An installment borrower's new loan three days after payoff is barred; eight
+days after, it is not. -/
+example : installmentNotRefinanced false (some 3) = false ∧
+    installmentNotRefinanced false (some 8) = true ∧ installmentNotRefinanced false none = true ∧
+    installmentNotRefinanced true none = false := by decide
 
 /-- A new loan eight days after payoff is new; seven days after, a renewal. -/
 example : isRenewal 7 = true ∧ isRenewal 8 = false := by decide
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+def leapDayExpiry : OpenQuestion where
+  sections := [(.FI, "393.601")]
+  question := "Houston Code § 28-494(a)(1): for a certificate issued on 29 February, is 'one \
+    year after the date of issuance' 28 February or 1 March of the next year?"
+  assumed := "28 February (`plusYears`)."
+
+theorem leapDayExpiry_settled : Settled leapDayExpiry := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.Houston.Ch28CreditAccess

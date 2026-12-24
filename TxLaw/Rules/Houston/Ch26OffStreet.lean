@@ -28,7 +28,8 @@ Findings, each stated as a theorem:
   is 1,001 sf—1,500 sf"; a unit of 1,000.5 square feet is in neither row
   (`fractional_square_feet_gap`). Courtyard lots ("1,000 sf or less" /
   "1,001—1,800 sf") have the same gap. Minor: floor areas are ordinarily
-  measured in whole square feet, and § 26-491 does not round areas.
+  measured in whole square feet, and § 26-491 does not round areas. The second-
+  unit rule of § 42-186(b)(2) ("greater than 1000 square feet") has no such gap.
 * **No row above the top.** A second dwelling unit over 1,500 square feet, and a
   courtyard-style unit over 1,800, have no row (`no_row_above_top`). For the
   courtyard unit the general single-family row (2.0) is a natural fallback; for
@@ -62,7 +63,8 @@ Findings, each stated as a theorem:
   1,500,000 ... 2.0". Taking "up to" as exclusive (as the contrast with "up to
   and including" suggests) gives one answer for every area
   (`office_rows_exclusive_ok`); taking it as inclusive gives two at 300,000 and
-  750,000 (`office_rows_inclusive_overlap`).
+  750,000 (`office_rows_inclusive_overlap`). The other loading categories are
+  read the same way.
 * **The longest grace period** for lost leased parking is 330 days (120 + 120 + 90)
   and for lost valet parking 30 days (`lease_grace_max`, `valet_grace_max`).
 * **Restaurant and bar classes never drop at a size boundary**
@@ -92,7 +94,7 @@ def houstonCites : List String :=
    "26-494", "26-495", "26-496", "26-497", "26-498", "26-499", "26-500", "26-501", "26-502",
    "26-503", "26-504", "26-511", "26-512", "26-513", "26-519", "26-521", "26-522", "26-523",
    "26-561", "26-562", "26-564", "26-565", "26-582", "26-583", "26-584", "26-585", "26-586",
-   "26-587", "26-588"]
+   "26-587", "26-588", "42-186"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -105,9 +107,24 @@ in an increase in the parking factor; (3) A change of use classification; (4) Th
 modification of a parking facility that results in the elimination of any
 parking space, loading berth, or bicycle space otherwise required ...; (5) An
 alteration of a shopping center ... that results in the addition or alteration
-of a class 6 or 7 use". -/
-def triggered (newBuilding factorUp useChange removesRequired shoppingClass67 : Bool) : Bool :=
-  newBuilding || factorUp || useChange || removesRequired || shoppingClass67
+of a class 6 or 7 use"; "(6) Buildings or tracts within the market-based parking
+area, except that division 2 of this article shall not apply ...; and (7)
+Buildings or tracts along a primary transit-oriented development street, except
+that division 2 of this article shall not apply." -/
+def triggered (newBuilding factorUp useChange removesRequired shoppingClass67 : Bool)
+    (marketBased primaryTod : Bool := false) : Bool :=
+  newBuilding || factorUp || useChange || removesRequired || shoppingClass67 || marketBased ||
+    primaryTod
+
+/-- § 26-471(b)(6)–(7): division 2 (the parking-space and bicycle-space
+requirements, §§ 26-489 to 26-504) "shall not apply" in the market-based parking
+area or along a primary transit-oriented development street. The rest of the
+article, loading berths included, still does. -/
+def division2Applies (marketBased primaryTod : Bool) : Bool := !marketBased && !primaryTod
+
+#guard triggered false false false false false true false
+#guard triggered false false false false false false true
+#guard !division2Applies true false && !division2Applies false true && division2Applies false false
 
 /-- § 26-471(c): not applicable to a public school's temporary classroom if the
 construction necessitating it is reasonably likely not to "continue for more
@@ -158,17 +175,40 @@ def apartmentUnitMilli (bedrooms : Nat) : Nat :=
   | _ => 2000
 
 /-- § 26-492 Class 2 b.: single-family, "2.0 parking spaces for each dwelling
-unit, except 1.0 parking space per dwelling unit that is 1,500 sf or less".
-Area in tenths of a square foot. -/
-def singleFamilyMilli (tenthsSf : Nat) : Nat := if tenthsSf ≤ 15000 then 1000 else 2000
+unit, except 1.0 parking space per dwelling unit that is 1,500 sf or less No
+parking space if the criteria of § 42-186(a)(2) is met". Those criteria: a unit
+of "less than or equal to 1000 square feet", a lot with "less than 33 feet of
+public street frontage", "100 percent of the unit has occupiable space fronting
+the street", and "driveway access from the public street is not permitted"
+(reflected on the plat and building permit). Area in tenths of a square foot,
+frontage in tenths of a foot. -/
+def singleFamilyMilli (tenthsSf : Nat) (frontageTenthsFt : Nat := 330)
+    (frontsStreet drivewayBarred : Bool := false) : Nat :=
+  if tenthsSf ≤ 10000 ∧ frontageTenthsFt < 330 ∧ frontsStreet = true ∧ drivewayBarred = true then 0
+  else if tenthsSf ≤ 15000 then 1000 else 2000
 
-/-- § 26-492 Class 2 b.: a second dwelling unit "needs +0 parking space if the
-unit is 1,000 sf or less +1 parking space if the unit is 1,001 sf—1,500 sf".
+#guard singleFamilyMilli 9000 320 true true == 0
+#guard singleFamilyMilli 9000 330 true true == 1000 && singleFamilyMilli 10010 320 true true == 1000
+#guard singleFamilyMilli 9000 320 false true == 1000 && singleFamilyMilli 9000 == 1000
+
+/-- § 26-492 Class 2 b.: "If the first unit meets off-street parking
+requirements, then the second unit needs +0 parking space if the unit is 1,000
+sf or less +1 parking space if the unit is 1,001 sf—1,500 sf". § 42-186(b) has
+the same condition but words the second row "greater than 1000 square feet", with
+no gap; § 26-492's wording is followed here. **A choice:** when the first unit
+does not meet its requirements, these two rows are unavailable and the second
+unit takes the general row, "for each dwelling unit" (`singleFamilyMilli`).
 Tenths of a square foot; `none` where no row applies. -/
-def secondUnitMilli (tenthsSf : Nat) : Option Nat :=
-  if tenthsSf ≤ 10000 then some 0
+def secondUnitMilli (tenthsSf : Nat) (firstUnitMeets : Bool := true)
+    (frontageTenthsFt : Nat := 330) (frontsStreet drivewayBarred : Bool := false) : Option Nat :=
+  if !firstUnitMeets then
+    some (singleFamilyMilli tenthsSf frontageTenthsFt frontsStreet drivewayBarred)
+  else if tenthsSf ≤ 10000 then some 0
   else if 10010 ≤ tenthsSf ∧ tenthsSf ≤ 15000 then some 1000
   else none
+
+#guard secondUnitMilli 9000 false == some 1000 && secondUnitMilli 16000 false == some 2000
+#guard secondUnitMilli 9000 false 320 true true == some 0
 
 /-- § 26-492 Class 2 b.: courtyard-style lots, "1.0 parking space per dwelling
 unit 1,000 sf or less", "2.00 parking spaces per dwelling unit is 1,001—1,800 sf".
@@ -196,11 +236,14 @@ inductive Food where
 
 /-- § 26-472: a small restaurant is "less than or equal in size to 3,000 square
 feet" (plus 15% outdoor), a neighborhood restaurant "greater ... than 3,000 ...
-but less than or equal to 4,500"; a tavern or pub "less than or equal ... to 2,500"
-(plus outdoor), a small bar "greater ... than 2,500 ... but less than or equal to
-4,000". -/
-def restaurantClass (size : Nat) : Food :=
-  if size ≤ 3000 then .small else if size ≤ 4500 then .neighborhood else .restaurant
+but less than or equal to 4,500", and each is "a restaurant that does not have a
+drive-through facility", so one with a drive-through (and with seating; without
+it is a take-out restaurant) is a "Restaurant" at any size; a tavern or pub "less
+than or equal ... to 2,500" (plus outdoor), a small bar "greater ... than 2,500
+... but less than or equal to 4,000". -/
+def restaurantClass (size : Nat) (driveThrough : Bool := false) : Food :=
+  if driveThrough then .restaurant
+  else if size ≤ 3000 then .small else if size ≤ 4500 then .neighborhood else .restaurant
 
 def barClass (size : Nat) : Food :=
   if size ≤ 2500 then .tavern else if size ≤ 4000 then .smallBar else .bar
@@ -212,8 +255,12 @@ def foodRate : Food → Nat
   | .small => 8000 | .neighborhood => 9000 | .restaurant => 10000
   | .tavern => 10000 | .smallBar => 12000 | .bar => 14000
 
-def restaurantMilli (size : Nat) : Nat := perThousand (foodRate (restaurantClass size)) size
+def restaurantMilli (size : Nat) (driveThrough : Bool := false) : Nat :=
+  perThousand (foodRate (restaurantClass size driveThrough)) size
 def barMilli (size : Nat) : Nat := perThousand (foodRate (barClass size)) size
+
+#guard restaurantClass 2000 true == .restaurant && restaurantClass 4000 true == .restaurant
+#guard roundParking (restaurantMilli 2000 true) == 20 && roundParking (restaurantMilli 2000) == 16
 
 /-- Shopping-center classes. -/
 inductive Center where
@@ -256,15 +303,28 @@ whole number"). -/
 def bicycleIncrements (gfa : Nat) : Nat :=
   if 25000 ≤ gfa then (min gfa 150000 - 25000 + 24999) / 25000 else 0
 
-/-- § 26-496 read literally: one space for "more than 5,000 ... and less than
-25,000 square feet", and the increments above. -/
-def bicycleLiteral (gfa : Nat) : Nat :=
-  (if 5000 < gfa ∧ gfa < 25000 then 1 else 0) + bicycleIncrements gfa
+/-- § 26-496 opens "For all use classifications under classes 1, 6, 7, 8, and 9
+in section 26-492": office, recreation, food and beverage, retail and
+automobiles. Residential (2), health care (3), industrial (4) and religious and
+educational (5) uses have no requirement under it; the "additional" spaces are
+read as limited to the same classes. -/
+def bicycleClass (cls : Nat) : Bool := cls == 1 || (6 ≤ cls && cls ≤ 9)
 
-/-- § 26-496 read cumulatively: the one space applies to every use over 5,000,
-and the increments add to it. -/
-def bicycleCumulative (gfa : Nat) : Nat :=
-  (if 5000 < gfa then 1 else 0) + bicycleIncrements gfa
+/-- § 26-496 read literally: one space for "more than 5,000 ... and less than
+25,000 square feet", and the increments above. `cls` is the § 26-492 class
+(office unless given). -/
+def bicycleLiteral (gfa : Nat) (cls : Nat := 1) : Nat :=
+  if bicycleClass cls then
+    (if 5000 < gfa ∧ gfa < 25000 then 1 else 0) + bicycleIncrements gfa
+  else 0
+
+/-- § 26-496 read cumulatively: the one space applies to every covered use over
+5,000, and the increments add to it. -/
+def bicycleCumulative (gfa : Nat) (cls : Nat := 1) : Nat :=
+  if bicycleClass cls then (if 5000 < gfa then 1 else 0) + bicycleIncrements gfa else 0
+
+#guard bicycleLiteral 10000 5 == 0 && bicycleCumulative 10000 3 == 0 && bicycleCumulative 100000 2 == 0
+#guard bicycleLiteral 10000 7 == 1 && bicycleCumulative 10000 9 == 1
 
 /-! ### Reductions -/
 
@@ -276,15 +336,22 @@ def bicycleReduction (required extraBikes : Nat) (residential : Bool) : Nat :=
 
 /-- § 26-498: a protected landmark or contributing structure: "the total number of
 parking spaces required ... shall be reduced by 40 percent", unless altered
-without a certificate of appropriateness. -/
+without a certificate of appropriateness. The 60 percent left is rounded as
+§ 26-491(a) says (`roundParking`). -/
 def historicRequired (required : Nat) (certificateOk : Bool) : Nat :=
-  if certificateOk then required - required * 40 / 100 else required
+  if certificateOk then roundParking (required * 600) else required
+
+/- 60 percent of 4 is 2.4, so 2; of 9 is 5.4, so 5; of 1 is 0.6, so 1. -/
+#guard historicRequired 4 true == 2 && historicRequired 9 true == 5 && historicRequired 1 true == 1
 
 /-- § 26-503(a): on a secondary transit-oriented development street, "reduced by 50
-percent if ... (2) The applicant does not receive an additional reduction ... by
-section 26-497 or 26-498". -/
-def todRequired (required : Nat) (otherReduction : Bool) : Nat :=
-  if otherReduction then required else required - required / 2
+percent if: (1) The building or tract complies with the requirements of article
+IV of chapter 42 of this Code; and (2) The applicant does not receive an
+additional reduction ... by section 26-497 or 26-498". -/
+def todRequired (required : Nat) (compliesCh42ArtIV otherReduction : Bool) : Nat :=
+  if compliesCh42ArtIV && !otherReduction then required - required / 2 else required
+
+#guard todRequired 50 false false == 50 && todRequired 50 true false == 25
 
 /-- § 26-504(a), (g): the director may approve "a reduction of up to five parking
 spaces", never to a use previously granted a variance (f). -/
@@ -317,10 +384,17 @@ def offSitePercent (feet gfa : Nat) (amenities class7Valet : Bool) : Nat :=
 use classification individually; (2) Multiply ... by the corresponding percentage
 ... for each time period ...; (3) Add ... This is the column total for each
 column; and (4) Determine the largest column total. This is the shared parking
-space requirement." Each use: its requirement and its percentages per period. -/
+space requirement." Each use: its requirement and its percentages per period.
+The products are added unrounded (in hundredths of a space) and the largest
+total is rounded as § 26-491(a) says. -/
 def sharedRequirement (uses : List (Nat × List Nat)) (periods : Nat) : Nat :=
-  ((List.range periods).map fun p =>
-    (uses.map fun (req, pcts) => req * pcts.getD p 0 / 100).sum).foldl max 0
+  let largest := ((List.range periods).map fun p =>
+    (uses.map fun (req, pcts) => req * pcts.getD p 0).sum).foldl max 0
+  roundParking (10 * largest)
+
+#guard sharedRequirement [(10, [95]), (10, [95])] 1 == 19
+#guard sharedRequirement [(1, [50]), (1, [50])] 1 == 1
+#guard sharedRequirement [(1, [49])] 1 == 0
 
 /-- § 26-500(d): the director "may approve an additional reduction of up to ten
 percent of the required number of shared parking spaces". -/
@@ -339,10 +413,16 @@ def leaseGrace (noFault directorExt commissionExt : Bool) : Nat :=
 def valetGrace (ext : Bool) : Nat := 15 + (if ext then 15 else 0)
 
 /-- § 26-501(a)(7): a memorandum of lease must show "an effective term of at
-least one year"; (c) annual certification "not more than one year" after the
-last approval. Days. -/
-def leaseTermOk (days : Nat) : Bool := 365 ≤ days
-def certificationTimely (daysSince : Nat) : Bool := daysSince ≤ 365
+least one year"; (c) annual certification "not more than one year from the date
+of" the last approval. § 1-2: "year" means a calendar year. `lastDay` is the
+last day of the term. -/
+def leaseTermOk (firstDay lastDay : Day) : Bool := plusYears firstDay 1 ≤ lastDay.plus 1
+def certificationTimely (approved certified : Day) : Bool := certified ≤ plusYears approved 1
+
+/- The year from 1 March 2027 includes 29 February 2028: 366 days. -/
+#guard !leaseTermOk (date 2027 3 1) (date 2028 2 28) && leaseTermOk (date 2027 3 1) (date 2028 2 29)
+#guard certificationTimely (date 2027 3 1) (date 2028 3 1)
+#guard !certificationTimely (date 2027 3 1) (date 2028 3 2)
 
 /-! ### Special parking areas and variances: deadlines -/
 
@@ -388,6 +468,24 @@ def officeRowsInclusive (gfa : Nat) : List Nat :=
   (if gfa ≤ 300000 then [0] else []) ++ (if 300000 ≤ gfa ∧ gfa ≤ 750000 then [1] else []) ++
   (if 750000 ≤ gfa ∧ gfa ≤ 1500000 then [2] else []) ++ (if 1500000 < gfa then [3] else [])
 
+/-- § 26-522 Category 3, hotel or motel: "Up to 100,000 ... None; 100,000 up to
+200,000 ... 1.0; 200,000 up to and including 300,000 ... 2.0; More than 300,000
+... 3.0". **A choice:** "up to" is exclusive, as for offices. -/
+def hotelBerths (gfa : Nat) : Nat :=
+  if gfa < 100000 then 0 else if gfa < 200000 then 1 else if gfa ≤ 300000 then 2 else 3
+
+/-- § 26-522 Category 4, industrial and commercial manufacturing (all of class
+4): "Up to 50,000 ... None; 50,000 up to 100,000 ... 1.0; 100,000 up to and
+including 400,000 ... 2.0; More than 400,000 ... 3.0". **A choice:** "up to" is
+exclusive, as for offices. -/
+def industrialBerths (gfa : Nat) : Nat :=
+  if gfa < 50000 then 0 else if gfa < 100000 then 1 else if gfa ≤ 400000 then 2 else 3
+
+#guard hotelBerths 150000 == 1 && hotelBerths 99999 == 0 && hotelBerths 200000 == 2
+#guard hotelBerths 300000 == 2 && hotelBerths 300001 == 3
+#guard industrialBerths 200000 == 2 && industrialBerths 49999 == 0 && industrialBerths 50000 == 1
+#guard industrialBerths 400000 == 2 && industrialBerths 400001 == 3
+
 /-- § 26-522 Categories 5 and 6: food, "Up to 25,000 ... None; 25,000 up to and
 including 50,000 ... 1.0; Each additional 50,000 square feet ... beyond 50,000 ...
 1.0"; retail, "Up to 10,000 ... None; 10,000 up to and including 60,000 ... 1.0;
@@ -408,8 +506,13 @@ none up to 30 units per acre; above that one berth, "minimum size of 10' × 40'"
 def apartmentBerths (units unitsPerAcre : Nat) : Nat :=
   if 50 < units && 30 < unitsPerAcre then 1 else 0
 
-/-- § 26-523(a): "minimum dimensions of ten feet wide and 55 feet long". Feet. -/
-def berthOk (w l : Nat) : Bool := 10 ≤ w && 55 ≤ l
+/-- § 26-523(a): "minimum dimensions of ten feet wide and 55 feet long unless
+otherwise identified in this division". § 26-522 Category 2.b identifies one:
+the apartment berth, "minimum size of 10' × 40'". Feet. -/
+def berthOk (w l : Nat) (apartment : Bool := false) : Bool :=
+  10 ≤ w && (if apartment then 40 else 55) ≤ l
+
+#guard berthOk 10 40 true && !berthOk 10 39 true && !berthOk 10 40
 
 /-! ### Design -/
 
@@ -446,25 +549,41 @@ def withAccessible (required accessible : Nat) : Nat :=
 
 /-- § 26-588: no new parking for rebuilding after a casualty "not intentionally
 caused by the owner" if "the estimated cost to rebuild is less than 75 percent of
-the estimated replacement cost", with no rise in the parking factor or use
-change. -/
-def casualtyExempt (intentional : Bool) (rebuild replacement : Nat) (factorUp : Bool) : Bool :=
-  !intentional && decide (100 * rebuild < 75 * replacement) && !factorUp
+the estimated replacement cost", and "The reconstruction would not result in an
+increase in the parking factor or a change in the use classification". -/
+def casualtyExempt (intentional : Bool) (rebuild replacement : Nat) (factorUp useChanged : Bool) :
+    Bool :=
+  !intentional && decide (100 * rebuild < 75 * replacement) && !factorUp && !useChanged
+
+#guard !casualtyExempt false 50 100 false true
 
 /-- § 26-489: parking "on the same tract as the use classification ... except as
 otherwise provided"; § 26-490(2): only excess spaces may be used for other
 purposes. Spaces free for other uses. -/
 def freeForOtherUse (provided required : Nat) : Nat := provided - required
 
-/-- § 26-494: a change of use in a grandfathered building needs no more parking
-if spaces are maintained, the new use needs fewer than the current use would,
-and a change into class 7 is only to a take-out restaurant. -/
-def grandfatherOk (maintained lowerRequirement intoClass7 takeOut : Bool) : Bool :=
-  maintained && lowerRequirement && (!intoClass7 || takeOut)
+/-- § 26-494: "For buildings or tracts with a valid building permit or certificate
+of occupancy", a change of use needs no more parking if (1) the spaces provided
+are "maintained", (2) the new use needs less than the current use would if newly
+constructed, (3) "Any construction of new buildings" and (4) any alteration that
+increases GFA or UFA provide the parking the article requires for the new
+construction or the increment (both true where there is none), and (5) a change
+into class 7 is only to a take-out restaurant. -/
+def grandfatherOk (maintained lowerRequirement intoClass7 takeOut permitOrCO newBuildingsParked
+    increaseParked : Bool) : Bool :=
+  permitOrCO && maintained && lowerRequirement && newBuildingsParked && increaseParked &&
+    (!intoClass7 || takeOut)
 
-/-- § 26-474(c): a plan or permit issued on erroneous documentation "is void ...
-without the necessity of any action". -/
-def permitStands (issued erroneous : Bool) : Bool := issued && !erroneous
+#guard !grandfatherOk true true false false true true false
+#guard !grandfatherOk true true false false true false true
+#guard !grandfatherOk true true false false false true true
+
+/-- § 26-474(c): a site plan, permit or certificate "issued on the basis of either
+erroneous documentation or false information is void". -/
+def permitStands (issued erroneousDocs falseInfo : Bool) : Bool :=
+  issued && !erroneousDocs && !falseInfo
+
+#guard !permitStands true false true && !permitStands true true false && permitStands true false false
 
 /-! ## 3. Statements and proofs -/
 
@@ -532,9 +651,13 @@ theorem literal_bicycle_drop :
     bicycleLiteral 30000 = 1 := by decide
 
 /-- Read cumulatively, the count never falls as the building grows. -/
-theorem cumulative_bicycle_monotone (g : Nat) : bicycleCumulative g ≤ bicycleCumulative (g + 1) := by
+theorem cumulative_bicycle_monotone (g cls : Nat) :
+    bicycleCumulative g cls ≤ bicycleCumulative (g + 1) cls := by
   simp only [bicycleCumulative, bicycleIncrements]
-  split <;> split <;> split <;> split <;> omega
+  cases bicycleClass cls
+  · simp
+  · simp only [ite_true]
+    split <;> split <;> split <;> split <;> omega
 
 /-- Neither reading adds spaces past 150,000. -/
 example : bicycleCumulative 150000 = 6 ∧ bicycleCumulative 400000 = 6 := by decide
@@ -545,8 +668,8 @@ example : bicycleReduction 30 20 false = 3 ∧ bicycleReduction 30 20 true = 0 :
 
 /-- A landmark needing 50 spaces needs 30; on a TOD street with no other
 reduction, 25. The TOD cut is refused if another was taken. -/
-example : historicRequired 50 true = 30 ∧ todRequired 50 false = 25 ∧ todRequired 50 true = 50 := by
-  decide
+example : historicRequired 50 true = 30 ∧ todRequired 50 true false = 25 ∧
+    todRequired 50 true true = 50 := by decide
 
 /-- The administrative modification is capped at five and barred after a variance. -/
 example : adminModification 8 false = 5 ∧ adminModification 3 true = 0 := by decide
@@ -608,7 +731,8 @@ example : withAccessible 1 1 = 2 ∧ withAccessible 10 1 = 10 := by decide
 
 /-- Rebuilding at 74 percent of replacement cost is exempt; at 75 percent it is
 not. -/
-example : casualtyExempt false 74 100 false = true ∧ casualtyExempt false 75 100 false = false := by decide
+example : casualtyExempt false 74 100 false false = true ∧
+    casualtyExempt false 75 100 false false = false := by decide
 
 /-- Fines for three days: $300 to $1,500; a fee paid after building first is
 doubled. -/
@@ -617,7 +741,8 @@ example : fineRange 3 = (dollars 300, dollars 1_500) ∧ feeDue (dollars 500) tr
 
 /-- A grandfathered retail building may become a take-out restaurant without new
 parking, not a sit-down one. -/
-example : grandfatherOk true true true true = true ∧ grandfatherOk true true true false = false := by decide
+example : grandfatherOk true true true true true true true = true ∧
+    grandfatherOk true true true false true true true = false := by decide
 
 /-- A variance decision is due 15 days after the later of the comment close and
 the last submittal. -/
@@ -648,6 +773,19 @@ def berthIncrement : OpenQuestion where
     retail) require a berth for a part of an increment?"
   assumed := "Both readings modelled (`foodBerths`, `retailBerths` with `part`)."
 
+def loadingUpTo : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 26-522: does 'Up to' a floor area (offices, hotels, industrial, \
+    food, retail) include that area?"
+  assumed := "No (`officeBerths`, `hotelBerths`, `industrialBerths`, `foodBerths`, \
+    `retailBerths`), as the contrast with 'up to and including' suggests."
+
+def secondUnitFirstShort : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 26-492: how much parking does a second dwelling unit need when \
+    the first unit does not meet its off-street parking requirements?"
+  assumed := "The general single-family row, 'for each dwelling unit' (`secondUnitMilli`)."
+
 def secondUnitAbove1500 : OpenQuestion where
   sections := [(.LG, "54.001")]
   question := "Houston Code § 26-492: how much parking does a second dwelling unit over \
@@ -657,6 +795,8 @@ def secondUnitAbove1500 : OpenQuestion where
 
 theorem bicycleBase_settled : Settled bicycleBase := sorry
 theorem berthIncrement_settled : Settled berthIncrement := sorry
+theorem loadingUpTo_settled : Settled loadingUpTo := sorry
+theorem secondUnitFirstShort_settled : Settled secondUnitFirstShort := sorry
 theorem secondUnitAbove1500_settled : Settled secondUnitAbove1500 := sorry
 
 end CaseLaw

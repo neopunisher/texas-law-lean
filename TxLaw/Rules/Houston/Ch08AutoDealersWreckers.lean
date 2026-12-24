@@ -45,10 +45,11 @@ What the text leaves open, each stated as a theorem:
   "may be renewed by filing ... at least 30 days prior to the expiration", yet
   says "No license shall be renewed more than 30 days after the date of its
   expiration". If the filing rule is a condition, a renewal filed after
-  expiration can never qualify and the 30-day grace is dead letter; if it is
-  only the permitted route for an on-time renewal ("may"), late renewal within
-  30 days stands, as it does for dealer licenses under § 8-58(f), which has the
-  same grace and no filing rule (`late_renewal_readings`).
+  expiration can never qualify, and the 30-day limit matters only for an
+  application filed on time and granted late; if the filing rule is only the
+  permitted route for an on-time renewal ("may"), late renewal within 30 days
+  stands, as it does for dealer licenses under § 8-58(f), which has the same
+  grace and no filing rule (`late_renewal_readings`).
 * **Inspect for what?** § 8-111(d) inspects a wrecker "to determine compliance
   with the requirements of subsection (d)", itself; the requirements are in (e)
   (`wrecker_inspection_reference`).
@@ -80,12 +81,17 @@ What the text leaves open, each stated as a theorem:
   (`penalty_floors`).
 
 Choices, each marked "**A choice:**" where made: times are whole hours or
-minutes; "within N" includes N; a month is a calendar month counted by index.
+minutes; "within N" includes N; a month is a calendar month counted by index; a
+year counted from a date ends on its anniversary (§ 1-2 "calendar year",
+`plusYears`).
 
 Corrected on review: the § 8-183(b) storage-day count now applies Occupations
 Code § 2303.155(d)'s rule that no more than one day is charged for a stay under
 12 hours; the § 8-131(d)(3) defensive-driving course is required only of initial
-applicants.
+applicants. The storage fee also applies § 2303.155(e)'s five-day limit on days
+before notice. The $20 and $35 are the statute's base amounts, which the
+commission may adjust each odd-numbered year (§ 2303.1552); any adjusted figures
+are in 16 TAC, not in the corpus, so `maxStorageFee` takes them as inputs.
 
 Not modelled: the fee schedule's amounts; the contents of application forms and
 records beyond their deadlines and retention (§§ 8-24, 8-25(b)(1)–(13), 8-26,
@@ -100,8 +106,8 @@ open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Chapter 8 cites. -/
 def cites : List (Code × String) :=
-  [(.OC, "2303.155"), (.OC, "2303.160"), (.OC, "2302.251"), (.OC, "2308.001"),
-   (.OC, "2308.451"), (.OC, "53.021"), (.OC, "2301.002"), (.TN, "501.091"),
+  [(.OC, "2303.155"), (.OC, "2303.1552"), (.OC, "2303.160"), (.OC, "2302.251"), (.OC, "2308.001"),
+   (.OC, "2308.201"), (.OC, "2308.451"), (.OC, "53.021"), (.OC, "2301.002"), (.TN, "501.091"),
    (.TN, "547.001"), (.TN, "683.001"), (.CP, "132.001"), (.FI, "371.001")]
 
 #guard citesExist cites
@@ -141,15 +147,27 @@ inductive Place where
   | artII | artIIDiv4 | artIII | artIIIDiv3
   deriving DecidableEq, Repr
 
-/-- The fine for one offense (one day, for Article III). -/
-def fineFor : Place → FineRange
-  | .artII => articleIIFine
+/-- The fine for one offense (one day, for Article III). §§ 8-31, 8-102: "if the person
+is convicted of an offense under this article that is also a violation of the penal laws of
+the state, the person shall be subject to the penalties set out in the ... penal laws for
+the offense". `statePenalty` is the state law's fine range when the offense is also a state
+offense (any jail term it carries is not held here). It is not applied in the two divisions
+that send violations to § 1-6, whose own state-law proviso is read in
+`Ch01GeneralProvisions`. -/
+def fineFor (p : Place) (statePenalty : Option FineRange := none) : FineRange :=
+  match p with
+  | .artII => statePenalty.getD articleIIFine
   | .artIIDiv4 => section1_6Fine
-  | .artIII => articleIIIFine
+  | .artIII => statePenalty.getD articleIIIFine
   | .artIIIDiv3 => section1_6Fine
 
+/-- An Article III offense that is also a state offense with a fine up to $4,000 takes the
+state's range, not $200 to $500. -/
+example : fineFor .artIII (some ⟨0, dollars 4_000⟩) = ⟨0, dollars 4_000⟩ ∧
+    fineFor .artIII = ⟨dollars 200, dollars 500⟩ := by decide
+
 /-- Finding: the floor is $200 in Articles II and III, but none in their divisions that
-refer to § 1-6; the ceilings agree. -/
+refer to § 1-6; the ceilings agree (for an offense that is not also a state offense). -/
 theorem penalty_floors :
     (fineFor .artII).lo = dollars 200 ∧ (fineFor .artIIDiv4).lo = 0 ∧
     (fineFor .artIII).lo = dollars 200 ∧ (fineFor .artIIIDiv3).lo = 0 ∧
@@ -173,8 +191,13 @@ def temporary (monthsArranged : Nat) : Bool := decide (monthsArranged < 3)
 theorem established_or_temporary (m : Nat) : established m = !temporary m := by
   simp only [established, temporary]; by_cases h : 3 ≤ m <;> simp [h] <;> omega
 
-/-- § 8-16 "Demonstrator": a dealer's vehicle "driven more than 150 miles". -/
-def demonstrator (miles : Nat) : Bool := decide (150 < miles)
+/-- § 8-16 "Demonstrator": a vehicle "which has been used by any new motor vehicle dealer
+in effectuating the sales and which has been driven more than 150 miles". -/
+def demonstrator (miles : Nat) (usedByNewDealerInSales : Bool) : Bool :=
+  usedByNewDealerInSales && decide (150 < miles)
+
+example : demonstrator 200 true = true ∧ demonstrator 200 false = false ∧
+    demonstrator 150 true = false := by decide
 
 /-- § 8-16 "Used parts and used accessories seller": a person reported under § 8-25(b)
 "on more than three occasions ... over a 12-month period". -/
@@ -185,11 +208,15 @@ example : usedPartsSeller 3 = false ∧ usedPartsSeller 4 = true := by decide
 /-- § 8-17(a), (d): 11 members, two ex officio non-voting (positions 10 and 11); "Five
 members ... (excluding ex officio members) present ... shall constitute a quorum"; "not
 less than one nor more than three regular meetings each calendar month"; (c) "$25.00 per
-diem". -/
+diem", which a city employee gets only for "meetings not held during, or which continue
+beyond, his regular working hours". `outsideHours` counts those of the `meetings`. -/
 def boardVoting : Nat := 11 - 2
 def boardQuorum : Nat := 5
 def boardMeetingsOk (regular : Nat) : Bool := decide (1 ≤ regular) && decide (regular ≤ 3)
-def perDiem (meetings : Nat) : Cents := dollars 25 * meetings
+def perDiem (meetings : Nat) (cityEmployee : Bool := false) (outsideHours : Nat := 0) : Cents :=
+  dollars 25 * (if cityEmployee then min meetings outsideHours else meetings)
+
+example : perDiem 1 = dollars 25 ∧ perDiem 1 true 0 = 0 ∧ perDiem 3 true 2 = dollars 50 := by decide
 
 /-- Five is a bare majority of the nine voting members. -/
 theorem board_quorum_majority : boardQuorum = boardVoting / 2 + 1 := by decide
@@ -211,9 +238,18 @@ reported to the police chief "by the tenth day of each month". -/
 def salesmenReportOnTime (dayOfMonth : Nat) : Bool := decide (dayOfMonth ≤ 10)
 
 /-- § 8-20: a windshield sticker "of not less than three inches in diameter" on vehicles
-brought from outside the city, marked "demonstrator" where so. Inches. -/
-def stickerOk (diameterIn : Nat) (isDemonstrator saysDemonstrator : Bool) : Bool :=
-  decide (3 ≤ diameterIn) && (!isDemonstrator || saysDemonstrator)
+brought from outside the city, "showing the point outside of the city from which the motor
+vehicle was driven or towed, together with the approximate distance ..., and the point at
+which purchased", and marked "demonstrator" where so. Inches. -/
+def stickerOk (diameterIn : Nat) (isDemonstrator saysDemonstrator showsOrigin showsDistance
+    showsPurchasePoint : Bool) : Bool :=
+  decide (3 ≤ diameterIn) && showsOrigin && showsDistance && showsPurchasePoint &&
+  (!isDemonstrator || saysDemonstrator)
+
+/-- A blank 3-inch sticker does not comply. -/
+example : stickerOk 3 false false false false false = false ∧
+    stickerOk 3 false false true true true = true ∧
+    stickerOk 3 true false true true true = false := by decide
 
 /-- § 8-21(b): an applicant refused a permit to sell an unregistered vehicle may appeal
 "within five days". § 8-21(a): without the filing and permit, the sale is unlawful. -/
@@ -270,31 +306,55 @@ def outOfStateReportOnTime (hours : Nat) : Bool := decide (hours ≤ 48)
 def statementOnTime (deliveredBeforeStatement : Bool) : Bool := !deliveredBeforeStatement
 
 /-- § 8-26(c): a board regulation adding parts to the record "shall expire on the second
-anniversary of its adoption unless extended". Days since adoption. -/
-def boardPartRuleInForce (daysSince : Nat) (extended : Bool) : Bool :=
-  decide (daysSince < 730) || extended
+anniversary of its adoption unless extended by the automotive board, and is again supported
+by clear and convincing evidence". The day of adoption and the day asked about. -/
+def boardPartRuleInForce (adopted today : Day) (extended againSupported : Bool) : Bool :=
+  decide (today < plusYears adopted 2) || (extended && againSupported)
+
+/-- Extended without new evidence, the rule still expires; 28 February 2029 is 730 days
+after 1 March 2027 but before the second anniversary. -/
+example : boardPartRuleInForce (date 2027 3 1) (date 2029 5 9) true false = false ∧
+    boardPartRuleInForce (date 2027 3 1) (date 2029 5 9) true true = true ∧
+    boardPartRuleInForce (date 2027 3 1) (date 2029 2 28) false false = true ∧
+    boardPartRuleInForce (date 2027 3 1) (date 2029 3 1) false false = false := by decide
 
 /-- § 8-26(d): the affirmative defenses: both parties city- and state-licensed used-parts
-dealers with a chapter 2302 record; or an out-of-town supplier by common carrier with its
-inventory or taxpayer number recorded. § 8-27: records are "retained permanently". -/
-def recordsDefense (bothLicensed documented carrierFromAfar numberRecorded : Bool) : Bool :=
-  (bothLicensed && documented) || (carrierFromAfar && numberRecorded)
+dealers with a chapter 2302 record; or "the transferee is a city licensed dealer in used
+parts and used accessories" and an out-of-town supplier delivered by common carrier, with
+its inventory or taxpayer number recorded. § 8-27: records are "retained permanently". -/
+def recordsDefense (bothLicensed documented carrierFromAfar numberRecorded : Bool)
+    (transfereeLicensed : Bool := false) : Bool :=
+  (bothLicensed && documented) || (transfereeLicensed && carrierFromAfar && numberRecorded)
+
+example : recordsDefense false false true true = false ∧
+    recordsDefense false false true true true = true := by decide
 
 /-! ### § 8-30: used parts, rebuilder and repair lots -/
 
-/-- § 8-30(d): a solid fence "at least eight feet in height" on a side "within 100 feet
-of any public street right-of-way", six feet elsewhere; (e)(3) "within three inches of
-the ground". Inches; feet to the street. **A choice:** "within 100 feet" includes 100. -/
-def fenceOk (heightIn gapIn streetFt : Nat) : Bool :=
-  decide ((if streetFt ≤ 100 then 96 else 72) ≤ heightIn) && decide (gapIn ≤ 3)
+/-- § 8-30(d): a solid fence "at least eight feet in height" on a side "which extends
+generally parallel to, and within 100 feet of any public street right-of-way" (`parallel`,
+`streetFt`), and "at least six feet in height" on "All sides of the lot not included" in
+that; (e)(3) "within three inches of the ground". Inches; feet to the street. **A choice:**
+"within 100 feet" includes 100. -/
+def fenceOk (heightIn gapIn streetFt : Nat) (parallel : Bool := true) : Bool :=
+  decide ((if parallel && decide (streetFt ≤ 100) then 96 else 72) ≤ heightIn) && decide (gapIn ≤ 3)
+
+/-- A six-foot fence is enough on a side that runs up to the street but not along it. -/
+example : fenceOk 72 0 0 false = true ∧ fenceOk 72 0 0 = false := by decide
 
 /-- § 8-30(h): the defense of "one unfenced rectangular area not exceeding ten feet by 100
 feet". Feet. -/
 def displayAreaOk (w l : Nat) : Bool := decide (min w l ≤ 10) && decide (max w l ≤ 100)
 
-/-- § 8-30(i)(2): stored "at least six inches above the surface"; (j) vegetation not
-"more than nine inches". Inches. -/
-def storedHighEnough (in_ : Nat) (inDisassemblyArea : Bool) : Bool := decide (6 ≤ in_) || inDisassemblyArea
+/-- § 8-30(i)(2): stored "at least six inches above the surface", with an affirmative defense
+for parts that "were in process of disassembly and were situated within a 'disassembly
+area'"; (j) vegetation not "more than nine inches". Inches. -/
+def storedHighEnough (in_ : Nat) (inDisassemblyArea : Bool)
+    (inProcessOfDisassembly : Bool := false) : Bool :=
+  decide (6 ≤ in_) || (inProcessOfDisassembly && inDisassemblyArea)
+
+example : storedHighEnough 0 true = false ∧ storedHighEnough 0 true true = true ∧
+    storedHighEnough 0 false true = false := by decide
 def vegetationOk (in_ : Nat) : Bool := decide (in_ ≤ 9)
 
 /-- § 8-30(i)(3): a disassembly area "not to exceed 20 percent of the unimproved area
@@ -306,14 +366,21 @@ a half acres) of unimproved lot. -/
 theorem disassembly_breakeven (a : Nat) : disassemblyMax a = 21_780 ↔ 108_900 ≤ a := by
   simp only [disassemblyMax]; constructor <;> intro h <;> omega
 
-/-- § 8-30(o): for repair facilities, a defense to (c) and (d) for a customer's vehicle
-stored for repair "for 30 days or less"; § 8-91(e): not for a body shop with storage
-privileges. -/
-def repairStorageDefense (customersCar : Bool) (days : Nat) (bodyShopLicense : Bool) : Bool :=
-  customersCar && decide (days ≤ 30) && !bodyShopLicense
+/-- § 8-30(o): "For automotive repair facilities", a defense to (c) and (d) for "a wrecked or
+disabled vehicle" that is "owned by a person other than the owner" of the facility, "is being
+stored at the automotive repair facility for the purpose of its repair there" and has been
+there "for 30 days or less"; § 8-91(e): not for a body shop with storage privileges. -/
+def repairStorageDefense (customersCar : Bool) (days : Nat)
+    (bodyShopLicense forRepairThere repairFacility wreckedOrDisabled : Bool) : Bool :=
+  repairFacility && wreckedOrDisabled && customersCar && forRepairThere && decide (days ≤ 30) &&
+  !bodyShopLicense
 
-example : repairStorageDefense true 30 false = true ∧ repairStorageDefense true 31 false = false ∧
-    repairStorageDefense true 10 true = false := by decide
+example : repairStorageDefense true 30 false true true true = true ∧
+    repairStorageDefense true 31 false true true true = false ∧
+    repairStorageDefense true 10 true true true true = false ∧
+    repairStorageDefense true 10 false false true true = false ∧
+    repairStorageDefense true 10 false true false true = false ∧
+    repairStorageDefense true 10 false true true false = false := by decide
 
 /-! ## 3. Article II, Divisions 2 and 3: dealer's and salesman's licenses -/
 
@@ -343,9 +410,17 @@ def councilAppealAllowed (section1_10 : Bool) (days : Nat) : Bool :=
 def mayIssueLicense (approved paid complies : Bool) : Bool := approved && paid && complies
 
 /-- § 8-60: "valid for one year from the date of issuance"; § 8-58(f): "No license ... may
-be renewed more than 30 days after the date of its expiration". Days since issuance. -/
-def dealerLicenseValid (daysSinceIssue : Nat) : Bool := decide (daysSinceIssue < 365)
-def dealerRenewable (daysSinceIssue : Nat) : Bool := decide (daysSinceIssue ≤ 365 + 30)
+be renewed more than 30 days after the date of its expiration". § 1-2: a year is a calendar
+year. **A choice:** the license expires on the anniversary (`plusYears`, which takes 29
+February to 28 February). -/
+def dealerLicenseValid (issued today : Day) : Bool := decide (today < plusYears issued 1)
+def dealerRenewable (issued renewed : Day) : Bool := decide (renewed ≤ (plusYears issued 1).plus 30)
+
+/-- Issued 1 March 2027, the license is still good 365 days later, on 29 February 2028. -/
+example : dealerLicenseValid (date 2027 3 1) (date 2028 2 29) = true ∧
+    dealerLicenseValid (date 2027 3 1) (date 2028 3 1) = false ∧
+    dealerRenewable (date 2027 3 1) (date 2028 3 31) = true ∧
+    dealerRenewable (date 2027 3 1) (date 2028 4 1) = false := by decide
 
 /-- § 8-58(c): "The following shall constitute the schedule of combination licenses". The
 schedule, as printed. -/
@@ -360,20 +435,37 @@ which it replaces"; a change of location reported "within 30 days". § 8-61: dis
 def amendedExpiry (originalExpiry : Nat) : Nat := originalExpiry
 def locationReportOnTime (days : Nat) : Bool := decide (days ≤ 30)
 
-/-- § 8-66(a)(5): violations "on more than one occasion"; (a)(1)–(4), (6)–(10) are other
-grounds (Bool); (d) no new license of the same type "for a period of one year". -/
-def revocationGround (violations : Nat) (otherGround : Bool) : Bool :=
-  decide (1 < violations) || otherGround
+/-- § 8-66(a)(5): how a violation was committed: "either willfully or maliciously or by
+reason of incompetence", or otherwise. -/
+inductive ViolationManner where
+  | willful | malicious | incompetence | otherwise
+  deriving DecidableEq, Repr
 
-def mayReapply (daysSinceRevocation : Nat) : Bool := decide (365 ≤ daysSinceRevocation)
+/-- § 8-66(a)(5): violation "on more than one occasion, either willfully or maliciously or by
+reason of incompetence" (one entry per occasion); (a)(1)–(4), (6)–(10) are other grounds
+(Bool). -/
+def revocationGround (violations : List ViolationManner) (otherGround : Bool) : Bool :=
+  decide (1 < violations.countP (· != .otherwise)) || otherGround
 
-example : revocationGround 1 false = false ∧ revocationGround 2 false = true := by decide
+/-- § 8-66(d): no new license of the same type "for a period of one year from the date of
+revocation". -/
+def mayReapply (revoked today : Day) : Bool := decide (plusYears revoked 1 ≤ today)
 
-/-- § 8-81: a salesman's license to sell vehicles, trailers or used parts, or to operate a
-storage lot; § 8-86: shown "upon demand"; § 8-88: after a change of employer, endorsed
-for a fee. -/
-def salesmanOffense (sells licensed endorsedForEmployer : Bool) : Bool :=
-  sells && !(licensed && endorsedForEmployer)
+example : revocationGround [.willful] false = false ∧
+    revocationGround [.willful, .incompetence] false = true ∧
+    revocationGround [.otherwise, .otherwise] false = false := by decide
+example : mayReapply (date 2027 3 1) (date 2028 2 29) = false ∧
+    mayReapply (date 2027 3 1) (date 2028 3 1) = true := by decide
+
+/-- § 8-81: a salesman's license to sell vehicles, trailers or used parts, "or to engage as a
+storage lot operator"; § 8-86: shown "upon demand"; § 8-88: after a change of employer,
+endorsed for a fee. -/
+def salesmanOffense (sells licensed endorsedForEmployer : Bool)
+    (operatesStorageLot : Bool := false) : Bool :=
+  (sells || operatesStorageLot) && !(licensed && endorsedForEmployer)
+
+example : salesmanOffense false false false true = true ∧ salesmanOffense false false false = false ∧
+    salesmanOffense false true true true = false := by decide
 
 /-- § 8-82: a photograph "not less than 1 1/2 inches by two inches". Eighths of an inch. -/
 def photoOk (w h : Nat) : Bool := decide (12 ≤ w) && decide (16 ≤ h)
@@ -415,11 +507,18 @@ example : bodyShopQualifies 25 100 50 75 10_000 0 true true true true = true ∧
     bodyShopQualifies 26 100 50 75 10_000 0 true true true true = false := by decide
 
 /-- § 8-93: (2) registration and inspection "current or not more than two months
-expired"; (4) out of outside storage "Within 30 days from the date of its receipt"; (5) a
-fee "of not more than $11.00 per calendar day, or any portion of a calendar day"; (6)
-notice mailed "within five days". -/
-def bodyShopStoreOk (monthsExpired daysStored : Nat) (consent inEnclosure : Bool) : Bool :=
-  consent && inEnclosure && decide (monthsExpired ≤ 2) && decide (daysStored ≤ 30)
+expired"; (3) only in the storage enclosure, and the vehicles stored may not "exceed the
+number of authorized storage spaces"; (4) out of outside storage "Within 30 days from the
+date of its receipt"; (5) a fee "of not more than $11.00 per calendar day, or any portion of
+a calendar day"; (6) notice mailed "within five days". -/
+def bodyShopStoreOk (monthsExpired daysStored : Nat) (consent inEnclosure : Bool)
+    (vehiclesStored authorizedSpaces : Nat) : Bool :=
+  consent && inEnclosure && decide (monthsExpired ≤ 2) && decide (daysStored ≤ 30) &&
+  decide (vehiclesStored ≤ authorizedSpaces)
+
+/-- A 76th vehicle in 75 authorized spaces is not allowed. -/
+example : bodyShopStoreOk 0 1 true true 75 75 = true ∧
+    bodyShopStoreOk 0 1 true true 76 75 = false := by decide
 
 def bodyShopMaxFee (calendarDays : Nat) : Cents := perDay (dollars 11) calendarDays
 
@@ -430,8 +529,12 @@ def bodyShopNoticeOnTime (days : Nat) (signedWorkOrder : Bool) : Bool :=
 example : bodyShopMaxFee 30 = dollars 330 := by decide
 
 /-- § 8-94(a): records kept "for two years from the date of their creation"; (b) a fee may
-be charged only in full compliance. -/
-def bodyShopRecordsKept (days : Nat) : Bool := decide (730 ≤ days)
+be charged only in full compliance. The day a record was created and the day it was
+discarded. -/
+def bodyShopRecordsKept (created discarded : Day) : Bool := decide (plusYears created 2 ≤ discarded)
+
+example : bodyShopRecordsKept (date 2027 3 1) (date 2029 2 28) = false ∧
+    bodyShopRecordsKept (date 2027 3 1) (date 2029 3 1) = true := by decide
 def mayChargeStorage (fullyCompliant : Bool) : Bool := fullyCompliant
 
 /-! ## 5. Article III, Division 1: wreckers, generally -/
@@ -462,12 +565,33 @@ def freewayTowOffense (t : FreewayTower) (arrivedBeforeDirection defense : Bool)
 /-! ## 6. Article III, Division 2: auto wreckers -/
 
 /-- § 8-111(e)(2): except a heavy-duty wrecker, a chassis "rated at no less than one ton"
-with dual rear wheels; mud flaps "no more than eight inches from the surface". (a)–(b),
-(d): state and city registration, and the medallion attached. -/
+with dual rear wheels; mud flaps "no more than eight inches from the surface". (a): state
+registration for a wrecker "used to perform any nonconsent tow" (`nonconsent`); (b): city
+registration for one "used to perform any nonconsent tow on private property"
+(`privateNonconsent`); (d): unlawful to "operate an auto wrecker without the proof of
+registration being so attached". **A choice:** the medallion, which (d) issues as "proof of
+registration", is asked only of a wrecker that (b) requires registered, although (d) says
+"an auto wrecker": Occupations Code § 2308.201(b) bars a city from requiring registration of
+a consent tow truck whose owner has no place of business there, and (f) renews registration
+for wreckers that perform "non-consent tows". The (e)(2) equipment is still asked of every
+wrecker ("Each auto wrecker"), though (e) is headed "Requirements for city registration".
+The medallion a PATSA wrecker carries under § 8-126(b-1)(1) is not asked here. -/
 def wreckerOk (heavy : Bool) (chassisLb : Nat) (dualRear lightsCushions : Bool) (flapIn : Nat)
-    (stateReg cityReg medallion : Bool) : Bool :=
+    (stateReg cityReg medallion : Bool) (nonconsent : Bool := true)
+    (privateNonconsent : Bool := true) : Bool :=
   (heavy || (decide (2_000 ≤ chassisLb) && dualRear)) && lightsCushions && decide (flapIn ≤ 8) &&
-  stateReg && cityReg && medallion
+  (!(nonconsent || privateNonconsent) || stateReg) &&
+  (!privateNonconsent || (cityReg && medallion))
+
+/-- A consent-only wrecker needs neither registration nor, on the choice above, a medallion;
+one making nonconsent tows from public places only needs the state's registration and not
+the city's; one towing from private property without consent needs all three. -/
+example : wreckerOk false 2000 true true 8 false false false false false = true ∧
+    wreckerOk false 2000 true true 8 false false false true false = false ∧
+    wreckerOk false 2000 true true 8 true false false true false = true ∧
+    wreckerOk false 2000 true true 8 true false true true true = false ∧
+    wreckerOk false 2000 true true 8 true true false true true = false ∧
+    wreckerOk false 2000 true true 8 true true true true true = true := by decide
 
 /-- The subsections of § 8-111. -/
 inductive Sub8_111 where
@@ -523,9 +647,18 @@ fee for a transfer. -/
 def unloadOk (atCityLot safetyTransfer nearTransfer ownerChoice : Bool) : Bool :=
   atCityLot || safetyTransfer || nearTransfer || ownerChoice
 
+/-- § 8-118: "It is a defense to prosecution under this section that the vehicle is operated
+by a law enforcement officer or is parked as directed by a law enforcement officer at the
+scene." -/
+def parkingDefense (operatedByOfficer parkedAsDirected : Bool) : Bool :=
+  operatedByOfficer || parkedAsDirected
+
 /-- § 8-118: "He shall not park his vehicle within a distance of 100 feet from a wrecked or
-stalled vehicle", unless directed by an officer. Feet. -/
-def parkingOffense (feet : Nat) (directed : Bool) : Bool := decide (feet ≤ 100) && !directed
+stalled vehicle". Feet. -/
+def parkingOffense (feet : Nat) (directed : Bool) (operatedByOfficer : Bool := false) : Bool :=
+  decide (feet ≤ 100) && !parkingDefense operatedByOfficer directed
+
+example : parkingOffense 50 false true = false ∧ parkingOffense 50 false = true := by decide
 
 /-- § 8-118: a wrecker may not stop where wreckers present equal wrecked vehicles,
 "provided, that no more than two additional auto wreckers may remain ... when no law
@@ -543,6 +676,27 @@ stop on reading 1 and not on reading 2. -/
 theorem extra_wrecker_readings :
     mayStopPermission 1 1 false = true ∧ mayStopCap 1 1 false = false := by decide
 
+/-- § 8-118: "an affirmative defense to prosecution that a law enforcement officer was present
+and in control of the police scene at the time that the wrecker driver arrived and had called
+the wrecker driver to the police scene or had asked the wrecker driver to cause his auto
+wrecker to remain". **A choice:** it answers the stopping rule it follows, not the 100-foot
+parking rule. -/
+def calledByOfficerDefense (officerInControlOnArrival called askedToRemain : Bool) : Bool :=
+  officerInControlOnArrival && (called || askedToRemain)
+
+/-- § 8-118, the stopping rule: stopping where `mayStop` (either reading above) does not allow
+it, with neither defense. -/
+def stoppingOffense (mayStop calledByOfficer operatedByOfficer parkedAsDirected : Bool) : Bool :=
+  !mayStop && !calledByOfficer && !parkingDefense operatedByOfficer parkedAsDirected
+
+/-- A second wrecker the officer in control called commits no offense on either reading. -/
+example : stoppingOffense (mayStopPermission 1 1 true) (calledByOfficerDefense true true false)
+      false false = false ∧
+    stoppingOffense (mayStopCap 1 1 true) (calledByOfficerDefense true false true)
+      false false = false ∧
+    stoppingOffense (mayStopCap 1 1 true) (calledByOfficerDefense true false false)
+      false false = true := by decide
+
 /-- § 8-119: no match or flame "within a distance of 50 feet in any direction" of an
 accident. -/
 def flameOffense (feet : Nat) : Bool := decide (feet ≤ 50)
@@ -552,11 +706,29 @@ carrying a written police transport authorization (a § 8-116 slip is not one). 
 def vinOffense (inspected legibleUnaltered transportAuthorization : Bool) : Bool :=
   !(inspected && legibleUnaltered) && !transportAuthorization
 
-/-- § 8-121(a): no removal or hook-up at a police scene until an officer authorizes;
-§ 8-128: no soliciting "until such time as all law enforcement officers have departed";
-§ 8-129: obey lawful orders and do not knowingly interfere. -/
-def sceneOffense (hookedBeforeAuthorization solicitedWhileOfficerPresent disobeyed : Bool) : Bool :=
-  hookedBeforeAuthorization || solicitedWhileOfficerPresent || disobeyed
+/-- § 8-121(d): "The provisions of this section shall not apply to vehicles detained for
+police investigation or other purposes", "to vehicles towed from residential parking permit
+areas pursuant to section 26-298", "or to tows on freeways conducted pursuant to section
+8-127". -/
+inductive Exempt8_121 where
+  | detainedVehicle | residentialPermitArea | towAndGoFreeway
+  deriving DecidableEq, Repr
+
+/-- § 8-121(a): no removal or hook-up at a police scene until an officer authorizes, unless
+(d) takes the tow out of § 8-121; § 8-128: no soliciting "until such time as all law
+enforcement officers have departed"; § 8-129: obey lawful orders and do not knowingly
+interfere. **A choice:** a detained vehicle is out of § 8-121 whoever hooks it up. The same
+sentence of (d) goes on, "which may be removed by police department auto wreckers or as
+otherwise directed by the law enforcement officer in charge of the police scene", which could
+instead confine the exemption to those removals. -/
+def sceneOffense (hookedBeforeAuthorization solicitedWhileOfficerPresent disobeyed : Bool)
+    (exempt : Option Exempt8_121 := none) : Bool :=
+  (hookedBeforeAuthorization && exempt.isNone) || solicitedWhileOfficerPresent || disobeyed
+
+/-- A Tow and Go hook-up needs no officer's authorization; § 8-128 still applies to it. -/
+example : sceneOffense true false false (some .towAndGoFreeway) = false ∧
+    sceneOffense true false false = true ∧
+    sceneOffense true true false (some .towAndGoFreeway) = true := by decide
 
 /-- § 8-122: nonconsent tow fees "are inclusive of glass, parts, and debris cleanup ... for
 services other than tows requiring heavy-duty wreckers". -/
@@ -572,9 +744,17 @@ def heavyBilledQuarters (toSceneQ onSceneQ _returnQ : Nat) : Nat := max 8 (toSce
 theorem return_not_billed (a b r r' : Nat) : heavyBilledQuarters a b r = heavyBilledQuarters a b r' := rfl
 
 /-- § 8-123(f): an owner present before the vehicle is hooked up pays nothing; once
-"lawfully hooked up ... but not towed from the scene", one-half the fee. Cents. -/
-def dropFee (hookedUp towed : Bool) (fee : Cents) : Cents :=
-  if !hookedUp then 0 else if !towed then fee / 2 else fee
+"lawfully hooked up ... but not towed from the scene", one-half the fee. "This section shall
+not apply where the vehicle owner is unable to remove the vehicle from the scene immediately",
+so then the ordinary fee stands: there is no free or half-price release, and the result is
+the fee for the tow that goes ahead, whatever `hookedUp` and `towed` say when the owner asks.
+**A choice:** "This section" means subsection (f); read as all of § 8-123 it would lift the
+rate limits too. Cents. -/
+def dropFee (hookedUp towed : Bool) (fee : Cents) (ownerCanRemove : Bool := true) : Cents :=
+  if !ownerCanRemove then fee else if !hookedUp then 0 else if !towed then fee / 2 else fee
+
+example : dropFee false false 10_000 false = 10_000 ∧ dropFee true false 10_000 false = 10_000 ∧
+    dropFee false false 10_000 = 0 ∧ dropFee true false 10_000 = 5_000 := by decide
 
 /-- § 8-123(g): a vehicle and its trailer "shall constitute two separate tows". -/
 def towsCharged (withTrailer : Bool) : Nat := if withTrailer then 2 else 1
@@ -592,10 +772,16 @@ example : roundToHalfDollar 27_224 = 27_200 ∧ roundToHalfDollar 27_225 = 27_25
 
 /-- § 8-124: an oral or electronic report "within one hour" of a tow authorized by someone
 other than the owner; § 8-125: for a repossession, a verbal report "within one hour" and a
-written one "Within 72 hours". Minutes. -/
-def thirdPartyReportOk (minutes : Nat) : Bool := decide (minutes ≤ 60)
+written one "Within 72 hours". § 8-124 "shall not apply" to a tow authorized by a police
+officer, parking compliance officer or designee (`officerAuthorized`) when the driver "has
+signed the copy of the wrecker slip" the police keep. Minutes. -/
+def thirdPartyReportOk (minutes : Nat) (officerAuthorized signedSlip : Bool := false) : Bool :=
+  (officerAuthorized && signedSlip) || decide (minutes ≤ 60)
 def repoReportsOk (verbalMin writtenHours : Nat) (electronic : Bool) : Bool :=
   (electronic || decide (verbalMin ≤ 60)) && decide (writtenHours ≤ 72)
+
+example : thirdPartyReportOk 180 true true = true ∧ thirdPartyReportOk 180 true false = false ∧
+    thirdPartyReportOk 180 = false := by decide
 
 /-! ### §§ 8-126, 8-127: PATSA and Tow and Go -/
 
@@ -604,12 +790,18 @@ within the preceding period of five years". Years since. -/
 def mayRefusePatsa (yearsSinceTermination : Option Nat) : Bool :=
   (yearsSinceTermination.map fun y => decide (y < 5)).getD false
 
-/-- § 8-126(b-1)(4): the equipment minimums. Flares seen at "not less than 600 feet"; broom
+/-- § 8-126(b-1)(4): the equipment minimums. "Three flares" seen at "not less than 600 feet"
+or "Three emergency reflective triangles"; "A container to carry glass and debris"; broom
 handle "not less than 36 inches" and head "not less than 18 inches"; "No less than five
 gallons" of sand; shovel edge "not less than nine inches", handle 36; bar 36 inches; "one
 ten pound fire extinguisher or two five pound". -/
 structure Kit where
+  flares : Nat
+  /-- the distance at which each flare can be seen -/
   flareFt : Nat
+  /-- reflective triangles meeting Federal Motor Vehicle Safety Standard No. 125 -/
+  triangles : Nat
+  debrisContainer : Bool
   broomHandleIn : Nat
   broomHeadIn : Nat
   sandGal : Nat
@@ -621,10 +813,19 @@ structure Kit where
   deriving DecidableEq, Repr
 
 def Kit.ok (k : Kit) : Bool :=
-  decide (600 ≤ k.flareFt) && decide (36 ≤ k.broomHandleIn) && decide (18 ≤ k.broomHeadIn) &&
-  decide (5 ≤ k.sandGal) && decide (9 ≤ k.shovelEdgeIn) && decide (36 ≤ k.shovelHandleIn) &&
-  decide (36 ≤ k.barIn) &&
+  ((decide (3 ≤ k.flares) && decide (600 ≤ k.flareFt)) || decide (3 ≤ k.triangles)) &&
+  decide (36 ≤ k.broomHandleIn) && decide (18 ≤ k.broomHeadIn) &&
+  decide (5 ≤ k.sandGal) && k.debrisContainer &&
+  decide (9 ≤ k.shovelEdgeIn) && decide (36 ≤ k.shovelHandleIn) && decide (36 ≤ k.barIn) &&
   (k.extinguishers.any (10 ≤ ·) || decide (2 ≤ k.extinguishers.countP (5 ≤ ·)))
+
+/-- Three triangles serve in place of flares; one flare does not, nor a truck with no debris
+container. -/
+example :
+    let k : Kit := ⟨0, 0, 3, true, 36, 18, 5, 9, 36, 36, [10]⟩
+    k.ok = true ∧ ({ k with triangles := 0, flares := 3, flareFt := 600 } : Kit).ok = true ∧
+    ({ k with triangles := 0, flares := 1, flareFt := 600 } : Kit).ok = false ∧
+    ({ k with debrisContainer := false } : Kit).ok = false := by decide
 
 /-- § 8-126(e)(1): "No tow hereunder shall exceed a maximum distance of 20 miles unless the
 tow destination is located within the zone." -/
@@ -663,6 +864,10 @@ structure Applicant where
   warrants : Bool
   /-- days before the application that the drug screen was given -/
   drugTestDaysBefore : Option Nat
+  /-- a PATSA wrecker driver (§ 8-132(d)) -/
+  patsaDriver : Bool := false
+  /-- subject to random drug tests (§ 8-132(d)) -/
+  randomDrugTests : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 8-131(d)(5): "Not have been involved in more than two motor vehicle accidents within
@@ -670,15 +875,28 @@ any 12 month period during the preceding 36 months" at fault. -/
 def accidentsOk (monthsAgo : List Nat) : Bool :=
   (List.range 25).all fun s => decide (monthsAgo.countP (fun m => decide (s ≤ m) && decide (m < s + 12)) ≤ 2)
 
+/-- § 8-132(d): a drug screen is "required for original applicants and all renewals;
+provided, however, that a PATSA wrecker driver who is subject to random drug tests is not
+required to submit a drug test for a license renewal". -/
+def drugScreenRequired (a : Applicant) : Bool := a.initial || !(a.patsaDriver && a.randomDrugTests)
+
 /-- § 8-131(d): the qualifications for a wrecker driver license ((3): "For the initial
 application", a defensive driving course "within the preceding 12 months"), with
 § 8-132(a)(5), (d): a drug screen "within the 30 days preceding the date of the
-application", for "original applicants and all renewals". -/
+application", where `drugScreenRequired`. -/
 def driverQualified (a : Applicant) : Bool :=
   decide (18 ≤ a.age) && a.stateLicenses &&
   (!a.initial || (a.defensiveDrivingMonthsAgo.map fun m => decide (m ≤ 12)).getD false) &&
   !a.section1_10Conviction && accidentsOk a.atFaultMonthsAgo && !a.warrants &&
-  ((a.drugTestDaysBefore.map fun d => decide (d ≤ 30)).getD false)
+  (!drugScreenRequired a || (a.drugTestDaysBefore.map fun d => decide (d ≤ 30)).getD false)
+
+/-- A PATSA driver under random testing renews without a new screen; the same driver's
+initial application needs one. -/
+example :
+    let a : Applicant := ⟨30, true, false, none, false, [], false, none, true, true⟩
+    driverQualified a = true ∧
+    driverQualified { a with initial := true, defensiveDrivingMonthsAgo := some 1 } = false ∧
+    driverQualified { a with randomDrugTests := false } = false := by decide
 
 /-- § 8-131(e): a trainee needs only items (1), (2), (4) and (6). -/
 def traineeQualified (a : Applicant) : Bool :=
@@ -702,15 +920,46 @@ def traineeValid (days : Nat) : Bool := decide (days < 61)
 def reducedFee (daysSinceTraineeExpired : Nat) : Bool := decide (daysSinceTraineeExpired ≤ 90)
 
 /-- § 8-134(a)(3): denial if a license was "revoked during the preceding one year
-period"; (e) the appeal "within 15 days after the date that notice ... is placed in the
-United States mail". -/
-def deniedForRevocation (daysSinceRevocation : Option Nat) : Bool :=
-  (daysSinceRevocation.map fun d => decide (d < 365)).getD false
+period" (a calendar year, § 1-2); (e) the appeal "within 15 days after the date that notice
+... is placed in the United States mail". The day of revocation, if any, and of the
+application. -/
+def deniedForRevocation (revoked : Option Day) (applied : Day) : Bool :=
+  (revoked.map fun r => decide (applied < plusYears r 1)).getD false
+
+example : deniedForRevocation (some (date 2027 3 1)) (date 2028 2 29) = true ∧
+    deniedForRevocation (some (date 2027 3 1)) (date 2028 3 1) = false := by decide
 def driverAppealOnTime (daysAfterMailing : Nat) : Bool := decide (daysAfterMailing ≤ 15)
 
-/-- § 8-134(b): "convicted" includes a plea of guilty or nolo contendere followed by
-deferred adjudication, supervision, and dismissal. -/
-def treatedAsConvicted (plea deferred dismissed : Bool) : Bool := plea && deferred && dismissed
+/-- § 8-134(b): the chief "may consider an applicant to have been convicted" when "charged
+with an offense listed in section 1-10 of this Code pertaining to wrecker drivers"
+(`listedWreckerOffense`) and a plea of guilty or nolo contendere was followed by deferred
+adjudication, supervision, and dismissal. Whether he may, not that he must. -/
+def mayTreatAsConvicted (plea deferred dismissed : Bool)
+    (listedWreckerOffense : Bool := false) : Bool :=
+  listedWreckerOffense && plea && deferred && dismissed
+
+/-- § 8-134(b): in those instances, "and in accordance with Texas Occupations Code section
+53.021", he "may propose denial" on "his determination that the applicant may pose a continued
+threat to public safety", or that the job would give "an opportunity to repeat the prohibited
+conduct". § 53.021(c)–(d): after such a dismissal the person may be considered convicted only
+if the offense is one "described by Article 62.001(5)", or supervision was completed "less
+than five years before the date the person applied", or a conviction would make the person
+ineligible "by operation of law"; (e): (c) does not apply to a license to provide law
+enforcement, health, education, safety or certain financial services (`exemptLicense`).
+`completedAgo`: months from the end of supervision to the application. -/
+def mayProposeDenial (mayTreat continuedThreat opportunityToRepeat : Bool) (completedAgo : Nat)
+    (art62Offense ineligibleByLaw exemptLicense : Bool := false) : Bool :=
+  mayTreat && (exemptLicense || art62Offense || decide (completedAgo < 60) || ineligibleByLaw) &&
+  (continuedThreat || opportunityToRepeat)
+
+example : mayTreatAsConvicted true true true = false ∧ mayTreatAsConvicted true true true true = true ∧
+    mayProposeDenial true false false 24 = false ∧ mayProposeDenial true true false 24 = true := by
+  decide
+
+/-- Ten years after supervision ended, a threat finding is not enough for an offense outside
+art. 62.001(5) that would not disqualify by law. -/
+example : mayProposeDenial true true true 120 = false ∧
+    mayProposeDenial true true false 120 true = true := by decide
 
 /-- § 8-136(a): a wrecker driver license "may be renewed by filing an application ... at
 least 30 days prior to the expiration". Day numbers. -/
@@ -736,42 +985,98 @@ theorem late_filing_never_timely (expiry filed : Nat) (h : expiry < filed) :
   exact decide_eq_false (by omega)
 
 /-- Finding: a renewal filed and granted ten days after expiration fails reading 1 and
-passes reading 2; on reading 1 the "30 days after" clause can never be used. -/
+passes reading 2. On reading 1 the "30 days after" clause still limits an application filed
+on time: it may be granted ten days after expiration, not thirty-one. -/
 theorem late_renewal_readings :
     renewableStrict 100 110 110 = false ∧ renewableGrace 100 110 110 = true ∧
-    renewableGrace 100 131 131 = false := by decide
+    renewableGrace 100 131 131 = false ∧
+    renewableStrict 100 70 110 = true ∧ renewableStrict 100 70 131 = false := by decide
 
 /-- § 8-137(b): a driver whose state license is suspended or revoked notifies the chief
 "within three days"; the city license is revoked automatically. -/
 def stateSuspensionNoticeOnTime (days : Nat) : Bool := decide (days ≤ 3)
 
-/-! ## 7. Article III, Division 3: nonconsent storage lots -/
+/-! ## 7. Article III, Division 3: nonconsent storage lots
+
+Every rule of the division is for a lot to which the division applies
+(`division3Applies`). -/
+
+/-- § 8-141(b): "The provisions of this division do not apply to a vehicle storage facility
+operated by a person licensed under the Texas Motor Vehicle Commission Code (chapter 2301,
+Texas Occupations Code)." -/
+def division3Applies (chapter2301Licensee : Bool) : Bool := !chapter2301Licensee
 
 /-- § 8-141(c): "not less than 1.25 acres of contiguous space"; lots operated on or before
 February 23, 2022 are exempt if never lapsed "longer than 90 days". Square feet. -/
-def lotAreaOk (sqFt : Nat) (operatedSince : Day) (longestLapseDays : Nat) : Bool :=
-  decide (54_450 ≤ sqFt) || (decide (operatedSince ≤ date 2022 2 23) && decide (longestLapseDays ≤ 90))
+def lotAreaOk (sqFt : Nat) (operatedSince : Day) (longestLapseDays : Nat)
+    (chapter2301Licensee : Bool := false) : Bool :=
+  !division3Applies chapter2301Licensee || decide (54_450 ≤ sqFt) ||
+  (decide (operatedSince ≤ date 2022 2 23) && decide (longestLapseDays ≤ 90))
+
+/-- A 20,000 square foot lot opened in 2024 is too small, unless a chapter 2301 licensee
+runs it. -/
+example : lotAreaOk 20_000 (date 2024 1 1) 0 = false ∧
+    lotAreaOk 20_000 (date 2024 1 1) 0 true = true := by decide
 
 /-- 1.25 acres is 54,450 square feet. -/
 example : 43_560 * 5 / 4 = 54_450 := by decide
 
 /-- § 8-142: only lots with a PPSLA may store tows made under a city officer's authority;
-§ 8-145: only at the state-licensed location; § 8-171: operated only by the owner and the
-operator, and releases only by licensed persons. -/
+§ 8-145: only at the state-licensed location; § 8-171(a): operated only by the owner and the
+operator. -/
 def storeOffense (policeTow ppsla atLicensedLocation : Bool) : Bool :=
   (policeTow && !ppsla) || !atLicensedLocation
 
+/-- § 8-171(b): "Except for nonconsent storage lot owners, all individuals who release
+vehicles at nonconsent storage lots must have a storage lot operator's license". -/
+def mayRelease (lotOwner operatorLicense : Bool) : Bool := lotOwner || operatorLicense
+
+example : mayRelease true false = true ∧ mayRelease false false = false := by decide
+
 /-- § 8-143(b): refusal if a PPSLA was terminated or a state license revoked "within the
-preceding five-year period"; (c)(1)c. list each owner of "20 percent or more"; (c)(6) list
-convictions within five years except Class C traffic offenses. -/
-def mustList (pct : Nat) : Bool := decide (20 ≤ pct)
-def convictionListed (yearsAgo : Nat) (classCTraffic : Bool) : Bool :=
-  decide (yearsAgo < 5) && !classCTraffic
+preceding five-year period"; (c)(1)c. of a corporation, list "each person owning a
+controlling interest", and only "If no single person owns a controlling interest" each
+"person who owns 20 percent or more". -/
+def mustList (pct : Nat) (ownsControl : Bool := false) (someoneControls : Bool := false) : Bool :=
+  ownsControl || (!someoneControls && decide (20 ≤ pct))
+
+/-- § 8-143(c)(1)c: if an entity holds the controlling interest, also "each individual who
+owns 20 percent or more of the interest in any such entity". -/
+def mustListOfControllingEntity (pctOfEntity : Nat) : Bool := decide (20 ≤ pctOfEntity)
+
+/-- Owners of 75 and 25 percent: only the controlling owner is listed. -/
+example : mustList 75 true true = true ∧ mustList 25 false true = false ∧ mustList 25 = true := by
+  decide
+
+/-- § 8-143(c)(6): convicted "within the five years immediately preceding the application
+date", or in "jail or prison within the five years" due to a conviction; convictions for
+traffic offenses no greater than Class C are not listed. **A choice:** that exception covers
+jail for such a conviction too. The closing sentence ("convicted of any offense required to
+be listed on the application or been in jail or prison due to a conviction") puts "required
+to be listed" on the first limb only, which leans the other way. -/
+def convictionListed (yearsAgo : Nat) (classCTraffic : Bool)
+    (yearsSinceJail : Option Nat := none) : Bool :=
+  !classCTraffic && (decide (yearsAgo < 5) ||
+    (yearsSinceJail.map fun y => decide (y < 5)).getD false)
+
+/-- Convicted seven years ago and released two years ago: listed. -/
+example : convictionListed 7 false (some 2) = true ∧ convictionListed 7 false = false := by decide
+
+/-- § 8-144(a): the bond is for an "owner who has not executed a current, valid PPSLA". -/
+def bondRequired (currentPpsla : Bool) (chapter2301Licensee : Bool := false) : Bool :=
+  !currentPpsla && division3Applies chapter2301Licensee
 
 /-- § 8-144(b): a new lot's bond is "$5,000 for the first year"; later, "the average of the
-previous 12 months of release fees". Release fees per month. -/
-def bondAmount (firstYear : Bool) (monthlyFees : List Cents) : Cents :=
-  if firstYear then dollars 5_000 else monthlyFees.foldl (· + ·) 0 / 12
+previous 12 months of release fees". Release fees per month. Zero where § 8-144 asks no
+bond: of a PPSLA holder (whose bond is set in the agreement, § 8-143(g)) or a chapter 2301
+licensee (§ 8-141(b)). -/
+def bondAmount (firstYear : Bool) (monthlyFees : List Cents) (currentPpsla : Bool := false)
+    (chapter2301Licensee : Bool := false) : Cents :=
+  if !bondRequired currentPpsla chapter2301Licensee then 0
+  else if firstYear then dollars 5_000 else monthlyFees.foldl (· + ·) 0 / 12
+
+example : bondAmount true [] = dollars 5_000 ∧ bondAmount true [] true = 0 ∧
+    bondAmount true [] false true = 0 := by decide
 
 /-- § 8-144(c), § 8-183(e): the § 8-123(e) fees are remitted "not later than the 15th day of
 the month following the month the fees are collected"; (d) a surety gives "not less than
@@ -783,7 +1088,11 @@ def cancellationNoticeOk (days : Nat) : Bool := decide (30 ≤ days)
 kept "for two years from the date of the last transaction"; § 8-173: a corrected plate or
 VIN reported "within 30 minutes" of delivery. -/
 def recordsProducedOnTime (minutes : Nat) : Bool := decide (minutes ≤ 30)
-def recordsKept (days : Nat) : Bool := decide (730 ≤ days)
+def recordsKept (lastTransaction discarded : Day) : Bool :=
+  decide (plusYears lastTransaction 2 ≤ discarded)
+
+example : recordsKept (date 2027 3 1) (date 2029 2 28) = false ∧
+    recordsKept (date 2027 3 1) (date 2029 3 1) = true := by decide
 
 /-- § 8-147: no police department member may own a nonconsent lot or a PATSA tow company;
 other officials only where a conflict exists; members of the automotive board are exempt. -/
@@ -819,10 +1128,16 @@ def chapter685Cited : List (Code × String) := [(.TN, "685.001"), (.TN, "685.002
 #guard !(citesExist chapter685Cited)
 
 /-- § 8-179(b), (d): no accepting a vehicle with a missing, illegible or altered VIN, unless
-an auto theft officer authorizes in writing. § 8-181: none from a driver without a city
-wrecker license, unless the tow is for another government or another police agency. -/
-def acceptOffense (vinBad theftAuthorization unlicensedDriver otherAgency : Bool) : Bool :=
-  (vinBad && !theftAuthorization) || (unlicensedDriver && !otherAgency)
+an auto theft officer authorizes in writing. § 8-181: no "nonconsent tow" from a driver
+without a city wrecker license, unless the tow is for another government or another police
+agency. -/
+def acceptOffense (vinBad theftAuthorization unlicensedDriver otherAgency : Bool)
+    (nonconsent : Bool := true) : Bool :=
+  (vinBad && !theftAuthorization) || (nonconsent && unlicensedDriver && !otherAgency)
+
+/-- A consent tow from a driver with no city license is not a § 8-181 offense. -/
+example : acceptOffense false false true false false = false ∧
+    acceptOffense false false true false = true := by decide
 
 /-- § 8-182(b): every Monday, tows "between 8:00 a.m. on the Monday immediately preceding
 the date of the report and 8:00 a.m. on the Monday on which the report is made". Hours
@@ -849,8 +1164,37 @@ for more than one day if the vehicle remains at the facility for less than 12 ho
 Minutes since a midnight. -/
 def daysCharged (inMin outMin : Nat) : Nat :=
   if outMin - inMin < hm 12 0 then 1 else outMin / minutesPerDay - inMin / minutesPerDay + 1
-def maxStorageFee (lengthFt inMin outMin : Nat) : Cents :=
-  perDay (if lengthFt ≤ 25 then dollars 20 else dollars 35) (daysCharged inMin outMin)
+
+/-- Occupations Code § 2303.155(e), which by (g) "controls over any conflicting municipal
+ordinance" (and is the stricter, § 8-141(e)): the fee runs "for not more than five days
+before the date notice is mailed or published" (for a car of another state, before the
+request for owner information is sent) and "for each day ... after". `noticeMin` is when
+that was done, `none` if never. **A choice:** the day of the notice itself, neither "before"
+nor "after" it, is charged; so are the days between an out-of-state request and the notice,
+which (e)(3), counting from the notice, does not reach on its face. The later start that § 2303.151(f)(2) puts on a late notice is
+not modelled. -/
+def chargeableDays (inMin outMin : Nat) (noticeMin : Option Nat) : Nat :=
+  let total := daysCharged inMin outMin
+  let before := match noticeMin with
+    | none => total
+    | some n => min total (n / minutesPerDay - inMin / minutesPerDay)
+  min before 5 + (total - before)
+
+/-- `shortFee` and `longFee` are the daily fees in effect: by default the statute's base
+amounts, which the commission may adjust (§ 2303.1552). -/
+def maxStorageFee (lengthFt inMin outMin : Nat) (noticeMin : Option Nat := none)
+    (shortFee : Cents := dollars 20) (longFee : Cents := dollars 35) : Cents :=
+  perDay (if lengthFt ≤ 25 then shortFee else longFee) (chargeableDays inMin outMin noticeMin)
+
+/-- Thirty days held: with no notice, five days, $100; notice on the third day, all 30. For a
+car of another state whose request for owner information goes out on the eleventh day (its
+notice is due by the fourteenth after receipt, § 2303.151(b)), 25 days. For a Texas car an
+eleventh-day notice is late (§ 2303.151(a)), and § 2303.151(f)(2), not modelled, cuts the
+$500 further. -/
+example : maxStorageFee 15 0 (29 * minutesPerDay + hm 12 0) = dollars 100 ∧
+    maxStorageFee 15 0 (29 * minutesPerDay + hm 12 0) (some (10 * minutesPerDay)) = dollars 500 ∧
+    maxStorageFee 15 0 (29 * minutesPerDay + hm 12 0) (some (2 * minutesPerDay)) = dollars 600 := by
+  decide
 
 /-- A car stored from 11:50 p.m. to 12:10 a.m. crosses midnight but stays under 12 hours:
 one day, $20. From 11:50 p.m. to 1:00 p.m. the next day, two days, $40. -/
@@ -895,12 +1239,70 @@ def lateRenewal : OpenQuestion where
   question := "Houston Code § 8-136(a): may a wrecker driver license be renewed up to 30 days \
     after expiration when the renewal must be filed at least 30 days before it?"
   assumed := "Both readings are modelled (`renewableStrict`, `renewableGrace`); the grace \
-    reading matches § 8-58(f) and gives the 'more than 30 days after' clause work to do."
+    reading matches § 8-58(f) and lets the 'more than 30 days after' clause reach late \
+    filings as well as late approvals."
+
+def officerCalledDefenseReach : OpenQuestion where
+  sections := [(.OC, "2308.001")]
+  question := "Houston Code § 8-118: does the affirmative defense for a wrecker driver whom \
+    an officer in control called or asked to remain reach the 100-foot parking rule, or only \
+    the rule on the number of wreckers at the scene?"
+  assumed := "Only the number rule (`calledByOfficerDefense`, `stoppingOffense`)."
+
+def medallionConsentOnly : OpenQuestion where
+  sections := [(.OC, "2308.201")]
+  question := "Houston Code § 8-111(d)-(e): do the medallion (d) and the equipment list (e)(2) \
+    reach a wrecker that (b) does not require to be registered with the city, such as one used \
+    only for consent tows?"
+  assumed := "The medallion no, as it is proof of registration (Occupations Code § 2308.201(b) \
+    limits registering consent tow trucks); the equipment yes, as (e)(2) says 'Each auto \
+    wrecker' (`wreckerOk`)."
+
+def detainedVehicleRemoval : OpenQuestion where
+  sections := [(.OC, "2308.001")]
+  question := "Houston Code § 8-121(d): is a vehicle detained for police investigation outside \
+    § 8-121 whoever removes it, or only when removed by a police wrecker or as the officer in \
+    charge directs?"
+  assumed := "Whoever removes it (`sceneOffense`, `Exempt8_121.detainedVehicle`)."
+
+def dropFeeException : OpenQuestion where
+  sections := [(.OC, "2308.001")]
+  question := "Houston Code § 8-123(f): does 'This section shall not apply where the vehicle \
+    owner is unable to remove the vehicle' lift only subsection (f) or all of § 8-123?"
+  assumed := "Only subsection (f) (`dropFee`)."
+
+def noticeDayStorage : OpenQuestion where
+  sections := [(.OC, "2303.155")]
+  question := "Occupations Code § 2303.155(e), applied by Houston Code § 8-183(b): is the \
+    daily storage fee chargeable for the day notice is mailed, which is neither 'before' nor \
+    'after' that date, and for a car of another state for the days between the request for \
+    owner information and the notice?"
+  assumed := "Yes (`chargeableDays`)."
+
+def classCJail : OpenQuestion where
+  sections := [(.OC, "53.021")]
+  question := "Houston Code § 8-143(c)(6): must an applicant list jail time served within \
+    five years for a Class C traffic conviction, which itself need not be listed?"
+  assumed := "No (`convictionListed`)."
+
+def yearFromDate : OpenQuestion where
+  sections := [(.OC, "2301.002")]
+  question := "Houston Code §§ 1-2, 8-60, 8-66(d), 8-94(a), 8-134(a)(3), 8-146(d): on what \
+    day does a period of one or two years counted from a date end, and is that day inside it?"
+  assumed := "On the anniversary (`plusYears`: 28 February for a 29 February start), when a \
+    license is no longer valid and a new application or disposal of records is allowed."
 
 theorem priorToAndWithin_settled : Settled priorToAndWithin := sorry
 theorem extraWreckers_settled : Settled extraWreckers := sorry
 theorem boardTerms_settled : Settled boardTerms := sorry
 theorem lateRenewal_settled : Settled lateRenewal := sorry
+theorem officerCalledDefenseReach_settled : Settled officerCalledDefenseReach := sorry
+theorem medallionConsentOnly_settled : Settled medallionConsentOnly := sorry
+theorem detainedVehicleRemoval_settled : Settled detainedVehicleRemoval := sorry
+theorem dropFeeException_settled : Settled dropFeeException := sorry
+theorem noticeDayStorage_settled : Settled noticeDayStorage := sorry
+theorem classCJail_settled : Settled classCJail := sorry
+theorem yearFromDate_settled : Settled yearFromDate := sorry
 
 end CaseLaw
 

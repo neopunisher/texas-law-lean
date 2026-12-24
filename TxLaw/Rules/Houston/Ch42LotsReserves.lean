@@ -55,11 +55,10 @@ What the text leaves open, each stated as a theorem:
 Choices, each marked "**A choice:**" where made: areas in square feet, lengths
 in feet; parking fractions per § 42-234(a); "for every 6" counts whole sixes.
 
-Not modelled: the judgments (identifiable character, "reasonably dry and flat",
-sufficient support) that are inputs; § 42-190's reserve table beyond the
-unrestricted reserve (the printed table is incomplete in the source); drainage
-easement and private easement plat notes (§§ 42-211, 42-212); application
-contents (§§ 42-198, 42-230). A reading aid, not legal advice.
+Not modelled: the judgments (identifiable character, "reasonably dry and flat", sufficient support)
+that are inputs; the rows of § 42-190(c)'s reserve table (printed pp. 2958–2959) other than the
+unrestricted reserve, and § 42-190(d)'s temporary access easements; drainage easement and private
+easement plat notes (§§ 42-211, 42-212); application contents (§§ 42-198, 42-230). A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch42LotsReserves
@@ -154,13 +153,21 @@ def densityOk (units grossSqFt : Nat) (rearAccess : Bool) : Bool :=
 
 /-! ### § 42-185: width -/
 
+/-- § 42-185(b)(1), (3): the average width "is greater than or equal to 18 feet. A lot with a width
+greater than 30 feet shall be counted as 30 feet". -/
+def widthAverageOk (widths : List Nat) : Bool := 18 * widths.length ≤ (widths.map (min 30)).sum
+
 /-- § 42-185(a) "The minimum width of any lot ... shall be 20 feet"; (b) 15 feet in the city if all
 lots take access from a shared driveway or PAE and "The average width of all lots ... is greater than
-or equal to 18 feet. A lot with a width greater than 30 feet shall be counted as 30 feet". -/
-def widthsOk (p : Place) (allSharedAccess : Bool) (widths : List Nat) : Bool :=
+or equal to 18 feet. A lot with a width greater than 30 feet shall be counted as 30 feet"; (b)(3) "If
+the subdivision plat contains one or more blockfaces in their entirety, the average lot width of each
+blockface ... is greater than or equal to 18 feet". The 30-foot cap is "for purposes of the average lot
+width calculation of this subsection", so it applies to each blockface too. -/
+def widthsOk (p : Place) (allSharedAccess : Bool) (widths : List Nat)
+    (wholeBlockfaces : List (List Nat)) : Bool :=
   widths.all (20 ≤ ·) ||
-  (p == .city && allSharedAccess && widths.all (15 ≤ ·) &&
-    18 * widths.length ≤ (widths.map (min 30)).sum)
+  (p == .city && allSharedAccess && widths.all (15 ≤ ·) && widthAverageOk widths &&
+    wholeBlockfaces.all widthAverageOk)
 
 /-! ### § 42-186: single-family parking -/
 
@@ -175,9 +182,13 @@ def spacesForUnit (sqft frontage : Nat) (allFrontOccupiable noDriveway : Bool) :
 
 /-- § 42-186(b): "(1) When a second dwelling unit of not more than 1000 gross square feet is
 provided, no additional ...; (2) ... greater than 1000 ... but less than or equal to 1500 square feet,
-only one additional". A larger second unit falls back to (a): two. -/
-def spacesForSecondUnit (sqft : Nat) : Nat :=
-  if sqft ≤ 1_000 then 0 else if sqft ≤ 1_500 then 1 else 2
+only one additional". Both apply only "If the first unit meets the off-street parking requirements";
+otherwise, and for a larger second unit, (a) governs (`spacesForUnit`). The last three arguments are the
+facts of (a)(2). -/
+def spacesForSecondUnit (sqft : Nat) (firstUnitMeets : Bool := true) (frontage : Nat := 33)
+    (allFrontOccupiable noDriveway : Bool := false) : Nat :=
+  if !firstUnitMeets then spacesForUnit sqft frontage allFrontOccupiable noDriveway
+  else if sqft ≤ 1_000 then 0 else if sqft ≤ 1_500 then 1 else 2
 
 /-- § 42-186(c) courtyard style: "one off-street parking space for every dwelling unit less than or
 equal to 1000 square feet and 2 ... if the units are between 1001-1800 square feet"; § 42-194(e) "no
@@ -185,38 +196,57 @@ unit on a site can exceed 1800 square feet". `none`: above 1,800. -/
 def courtyardSpaces (sqft : Nat) : Option Nat :=
   if sqft ≤ 1_000 then some 1 else if sqft ≤ 1_800 then some 2 else none
 
-/-- § 42-186(e) "one additional parking space for every six dwelling units" (shared driveway,
-courtyard access drive or type 2 PAE with six or more units). -/
-def extraSpaces (units : Nat) : Nat := if 6 ≤ units then units / 6 else 0
+/-- § 42-186(e) a plat "on property located within the city that includes a courtyard access drive, a
+shared driveway, or a type 2 permanent access easement with six or more dwelling units shall provide
+one additional parking space for every six dwelling units". "Dwelling units on a lot that includes a
+parking space in excess of the parking requirements of subsection (a) ... shall not be counted":
+`units` is the number left to count. -/
+def extraSpaces (p : Place) (units : Nat) : Nat := if p == .city && 6 ≤ units then units / 6 else 0
 
 /-! ### §§ 42-187 to 42-189: flag lots and access -/
 
 /-- § 42-187: "(a) ... The maximum number of lots that may take access from a flag staff is 4. (b) The
-minimum width of the flag staff shall be 16 feet. ... (d) The total length of the flag staff and
-driveway cannot be longer than 200 feet". -/
-def flagStaffOk (lots width totalLength : Nat) : Bool := lots ≤ 4 && 16 ≤ width && totalLength ≤ 200
+minimum width of the flag staff shall be 16 feet. ... (c) If the garage is parallel to the length of the
+flag staff, the distance between the face of the garage and the farthest edge of the flag staff shall be
+20 feet. (d) The total length of the flag staff and driveway cannot be longer than 200 feet".
+`parallelGarageFt` is that distance, `none` if no garage is parallel to the staff.
+**A choice:** "shall be 20 feet" is read as at least 20 feet. -/
+def flagStaffOk (lots width totalLength : Nat) (parallelGarageFt : Option Nat := none) : Bool :=
+  lots ≤ 4 && 16 ≤ width && totalLength ≤ 200 && parallelGarageFt.all (20 ≤ ·)
 
 /-- § 42-188(b): a single-family lot may have direct access to a major thoroughfare only through a
 qualifying shared driveway, a flag staff with a turnaround, or if "greater than one acre" with a noted
-turnaround. -/
-def mtAccessOk (viaSharedDriveway viaFlagWithTurnaround : Bool) (lotSqFt : Nat) (notedTurnaround : Bool) :
+turnaround. "Subsections (b)(2) and (d) through (h) apply only in the city boundary": the flag staff
+route is the city's. -/
+def mtAccessOk (p : Place) (viaSharedDriveway viaFlagWithTurnaround : Bool) (lotSqFt : Nat)
+    (notedTurnaround : Bool) : Bool :=
+  viaSharedDriveway || (p == .city && viaFlagWithTurnaround) || (43_560 < lotSqFt && notedTurnaround)
+
+/-- § 42-188(e), (g)2.b. for narrow lots on a mid-block property: (e) a property that abuts a maintained
+alley "must take vehicular access from the alley, unless determined by the director to be undevelopable
+or inaccessible" (`usableAlley`: it abuts one with no such determination); "(g)2.b. For property less
+than or equal to 15,000 square feet, direct vehicular access from a street may be allowed for lots 33
+feet or wider but less than 44 feet wide, through a driveway of maximum 12 feet in width." (e) and (g)
+"apply only in the city boundary", so outside it they bar nothing. -/
+def narrowDirectAccessOk (p : Place) (usableAlley : Bool) (propertySqFt lotWidth drivewayWidth : Nat) :
     Bool :=
-  viaSharedDriveway || viaFlagWithTurnaround || (43_560 < lotSqFt && notedTurnaround)
+  p == .etj ||
+  (!usableAlley && propertySqFt ≤ 15_000 && 33 ≤ lotWidth && lotWidth < 44 && drivewayWidth ≤ 12)
 
-/-- § 42-188(g)2.b. "For property less than or equal to 15,000 square feet, direct vehicular access
-from a street may be allowed for lots 33 feet or wider but less than 44 feet wide, through a driveway
-of maximum 12 feet in width." -/
-def narrowDirectAccessOk (propertySqFt lotWidth drivewayWidth : Nat) : Bool :=
-  propertySqFt ≤ 15_000 && 33 ≤ lotWidth && lotWidth < 44 && drivewayWidth ≤ 12
-
-/-- § 42-188.5: direct driveway access for lots narrower than 33 feet if, among others, "(c) ... one
-driveway approach of no more than 12 feet"; "(d) The garage building line ... a minimum of 20 feet";
+/-- § 42-188.5: direct driveway access for lots narrower than 33 feet if "(a) The existing lot was
+platted with less than 33 feet width, or the property is of an insufficient width to subdivide into
+multiple equal-sized lots of 33 feet or more prior to September 27, 2023", and, among others, "(c) ...
+one driveway approach of no more than 12 feet"; "(d) The garage building line ... a minimum of 20 feet";
 "(e) ... not within 1,400 feet walking distance ... from the primary entrance of a primary or
-secondary school"; "(f) ... not ... a Complete Community". -/
-def under33AccessOk (platedNarrow noSideRear : Bool) (drivewayW garageLine schoolWalk : Nat)
-    (completeCommunity : Bool) : Bool :=
-  platedNarrow && noSideRear && drivewayW ≤ 12 && 20 ≤ garageLine && 1_400 < schoolWalk &&
-  !completeCommunity
+secondary school"; "(f) ... not ... a Complete Community". `plattedWidth`: the existing lot's width as
+platted; `propertyWidth`: the property's width before that day, too little for two lots of 33 feet if
+under 66.
+**A choice:** the section opens "for existing lots narrower than 33 feet", but (a)'s second alternative
+is given effect for a wider property that can only be split into narrower lots. -/
+def under33AccessOk (plattedWidth propertyWidth : Nat) (noSideRear : Bool)
+    (drivewayW garageLine schoolWalk : Nat) (completeCommunity : Bool) : Bool :=
+  (plattedWidth < 33 || propertyWidth < 2 * 33) && noSideRear && drivewayW ≤ 12 && 20 ≤ garageLine &&
+  1_400 < schoolWalk && !completeCommunity
 
 /-- § 42-189 "Any subdivision that includes more than 150 lots shall have at least two points of
 access separated from each other by a distance of at least 250 feet". -/
@@ -227,11 +257,12 @@ def accessPointsOk (lots : Nat) (separations : List Nat) : Bool :=
 
 /-- § 42-190(a) "A tract of land that is not restricted to single-family residential use shall not be
 designated ... as a lot but shall be designated as a reserve"; (c) an unrestricted reserve: minimum
-5,000 square feet on a 60-foot public street ("50 feet in a street width exception area"). -/
+5,000 square feet on a 60-foot public street ("50 feet in a street width exception area"), with 60 feet of
+street frontage (the table's frontage column has no exception-area figure). -/
 def mustBeReserve (sfRestricted : Bool) : Bool := !sfRestricted
 
-def unrestrictedReserveOk (area streetWidth : Nat) (exceptionArea : Bool) : Bool :=
-  5_000 ≤ area && (if exceptionArea then 50 else 60) ≤ streetWidth
+def unrestrictedReserveOk (area streetWidth frontage : Nat) (exceptionArea : Bool) : Bool :=
+  5_000 ≤ area && (if exceptionArea then 50 else 60) ≤ streetWidth && 60 ≤ frontage
 
 /-- § 42-191 a one-foot reserve is required "when a proposed public street stub ends into adjacent
 acreage or where the proposed public street is adjacent to the plat boundary and abutting acreage". -/
@@ -284,7 +315,8 @@ become multi-family "unless ... actually improved and used for multifamily resid
 to April 3, 1999", may become single-family only if "The typical lot size in the replat is not less
 than the typical lot size of lots in the preceding plat" or it "abuts a major thoroughfare", and may
 become a more specific use of the same kind; (4) utility land may become amenity use, or single-family
-on the lot size condition. -/
+on the lot size condition. Open space is a more specific "nonresidential" use: § 42-1 "Nonresidential
+means any use that is not multi-family residential or single-family residential". -/
 def replatMayAmend (r : Restriction) (u : NewUse) (mfBefore1999 lotSizeKept abutsMT : Bool) : Bool :=
   match r, u with
   | .residential, .openSpace => true
@@ -292,6 +324,7 @@ def replatMayAmend (r : Restriction) (u : NewUse) (mfBefore1999 lotSizeKept abut
   | .nonresidential, .multiFamily | .commercial, .multiFamily => mfBefore1999
   | .nonresidential, .singleFamily | .commercial, .singleFamily => lotSizeKept || abutsMT
   | .nonresidential, .moreSpecificSame | .commercial, .moreSpecificSame => true
+  | .nonresidential, .openSpace => true
   | .utility, .openSpace => true
   | .utility, .singleFamily => lotSizeKept
   | _, _ => false
@@ -311,22 +344,32 @@ structure Courtyard where
   fenceHeight : Nat
   drivewayWidth : Nat
   heightFt : Nat
+  /-- The smallest width or depth of any courtyard counted, main or additional. -/
+  courtyardSide : Nat
+  /-- The property abuts an alley meeting § 42-188. -/
+  abutsAlley : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 42-194(d)–(p): "(d) ... minimum width of 50-foot frontage on a 50 feet street. No portion of a
 site can be more than 150 feet from a street"; "(e) No individual lot can be more than 3,500 square
 feet ..., and no unit ... can exceed 1800 square feet"; "(h) ... at least 20 feet between opposing
 building facades"; "(i) ... A main courtyard must be a minimum of 480 square feet ... A minimum area of
-150 square feet of courtyard space per lot"; "(j) At least half of all lots must front the main
+150 square feet of courtyard space per lot ... Courtyards must have minimum dimensions of 12 feet by 12
+feet"; "(j) At least half of all lots must front the main
 courtyard or a street"; "(k) ... Fences along the edge of the main courtyard may not exceed 4 feet";
-"(n) ... at least 12 feet wide but ... no wider than 18 feet"; "(p) No building ... may exceed 30
-feet". -/
+"(l) Where the property abuts an alley ..., all vehicular access is provided from that alley"; "(n) A
+driveway to or from a street must be at least 12 feet wide but can be no wider than 18 feet"; "(p) No
+building ... may exceed 30 feet". `drivewayWidth` is that of a driveway to or from a street, 0 if there
+is none.
+**A choice:** a site with no alley access must have a street driveway, for its off-street parking
+(§ 42-186(c)); (m) says only that one "is allowed", and (n) sets only its width. -/
 def courtyardOk (c : Courtyard) : Bool :=
   50 ≤ c.siteFrontage && 50 ≤ c.streetWidth && c.farthestFromStreet ≤ 150 &&
   c.lotAreas.all (· ≤ 3_500) && c.unitAreas.all (· ≤ 1_800) && 20 ≤ c.facadeGap &&
   480 ≤ c.mainCourtyard && 150 * c.lotAreas.length ≤ c.totalCourtyard &&
   c.lotAreas.length ≤ 2 * c.lotsFrontingMainOrStreet && c.fenceHeight ≤ 4 &&
-  12 ≤ c.drivewayWidth && c.drivewayWidth ≤ 18 && c.heightFt ≤ 30
+  (if c.abutsAlley then c.drivewayWidth == 0 else 12 ≤ c.drivewayWidth && c.drivewayWidth ≤ 18) &&
+  c.heightFt ≤ 30 && 12 ≤ c.courtyardSide
 
 /-! ### §§ 42-197 to 42-208: special minimum lot size -/
 
@@ -334,12 +377,14 @@ def courtyardOk (c : Courtyard) : Bool :=
 blockfaces", all lots, contiguous, "at least 60 percent" single-family, one lot without a deed minimum;
 (c) an area with "not less than five blockfaces composed of 5 lots or more on each", "not more than 500
 lots within the same subdivision plat or not more than 400 lots within different subdivision plats",
-"at least 80 percent" single-family, "at least 10 percent" without a deed minimum. -/
+"at least 80 percent" single-family, "at least 10 percent" without a deed minimum.
+**A choice:** (c)(1) "not less than five blockfaces composed of 5 lots or more on each blockface" counts
+the blockfaces that have five lots; a further, shorter blockface does not disqualify the area. -/
 def blockEligible (blockfaces sf counted withoutDeed : Nat) : Bool :=
   1 ≤ blockfaces && blockfaces ≤ 2 && 60 * counted ≤ 100 * sf && 1 ≤ withoutDeed
 
 def areaEligible (lotsPerBlockface : List Nat) (plats sf counted withoutDeed lots : Nat) : Bool :=
-  5 ≤ lotsPerBlockface.length && lotsPerBlockface.all (5 ≤ ·) &&
+  5 ≤ (lotsPerBlockface.filter (5 ≤ ·)).length &&
   (if plats ≤ 1 then lots ≤ 500 else lots ≤ 400) &&
   80 * counted ≤ 100 * sf && 10 * lots ≤ 100 * withoutDeed
 
@@ -409,9 +454,11 @@ def termYears (complete : Day) : Option Nat :=
   else none
 
 /-- § 42-207(c) rescinding needs owners of "67 percent of the area"; (e)(2) an area renews
-administratively if "the owners of less than 10 percent of the special minimum lot size area oppose". -/
+administratively if "the owners of less than 10 percent of the special minimum lot size area oppose the
+renewal ..., and the director finds that the application meets the approval criteria of 42-204". -/
 def rescindOk (signedArea total : Nat) : Bool := 67 * total ≤ 100 * signedArea
-def renewAdministratively (opposingArea total : Nat) : Bool := 100 * opposingArea < 10 * total
+def renewAdministratively (opposingArea total : Nat) (meets204 : Bool) : Bool :=
+  100 * opposingArea < 10 * total && meets204
 
 /-- § 42-208(b) "A subdivision plat ... shall not be approved if it provides for the creation of a lot
 that is smaller than or equal to the special minimum lot size". -/
@@ -429,7 +476,7 @@ def subjectToSpecial (daysAfterPublication businessDaysPending : Nat) (councilAc
 the required width may be shown and dedicated" when the adjoining plat or owner dedicated a contiguous
 easement. -/
 def pueWidthOk (required shown : Nat) (adjoiningDedicated : Bool) : Bool :=
-  (if adjoiningDedicated then required / 2 else required) ≤ shown
+  if adjoiningDedicated then required ≤ 2 * shown else required ≤ shown
 
 /-! ### §§ 42-231 to 42-236: multi-family -/
 
@@ -450,18 +497,23 @@ def privateStreetRadius (angle : Nat) : Option Nat :=
 /-- § 42-232: more than one point of access; two on the same street count only if the connecting
 street "extends into the property 1/3 of the depth"; "(c) ... one acre or less shall not be required to
 provide more than one"; "(d) A dead-end private street ... may be extended up to 200 feet without a
-turnaround provided that a fire hydrant is located not more than 100 feet from the intersection". -/
-def accessOk (acres100 : Nat) (points : Nat) (sameStreet : Bool) (reach depth : Nat) : Bool :=
-  acres100 ≤ 100 || (2 ≤ points && (!sameStreet || depth ≤ 3 * reach))
+turnaround provided that a fire hydrant is located not more than 100 feet from the intersection";
+"(e) A private street is exempt from complying with the provisions of subsections (a) and (b) if it
+terminates in a 'P' turnaround configuration" (`pTurnaround`: in the configuration (e) describes). -/
+def accessOk (acres100 : Nat) (points : Nat) (sameStreet : Bool) (reach depth : Nat)
+    (pTurnaround : Bool := false) : Bool :=
+  pTurnaround || acres100 ≤ 100 || (2 ≤ points && (!sameStreet || depth ≤ 3 * reach))
 
 def deadEndOk (length hydrantDist : Nat) : Bool := length ≤ 200 && hydrantDist ≤ 100
 
 /-- § 42-233(a): apparatus parks at a hydrant "not more than 300 feet away" and reaches every part of
-every building "with a 200-foot long hose"; hydrants "not more than 600 feet apart"; (b) 14 feet of
+every building "with a 200-foot long hose"; hydrants "not more than 600 feet apart, unless the fire chief
+approves a different configuration" (`chiefApproved`); (b) 14 feet of
 clearance under a building over a private street. § 42-235(4)–(5): "drive a maximum of 200 feet from a
 fire hydrant and then use a maximum 300 feet hose"; "maximum distance between fire hydrants is 600
 feet". -/
-def hydrantsOk233 (drive hose spacing : Nat) : Bool := drive ≤ 300 && hose ≤ 200 && spacing ≤ 600
+def hydrantsOk233 (drive hose spacing : Nat) (chiefApproved : Bool := false) : Bool :=
+  drive ≤ 300 && hose ≤ 200 && (spacing ≤ 600 || chiefApproved)
 def hydrantsOk235 (drive hose spacing : Nat) : Bool := drive ≤ 200 && hose ≤ 300 && spacing ≤ 600
 
 /-- § 42-235(1) "may terminate at a dead end if the dead end is less than 500 feet. A dead end longer
@@ -508,10 +560,25 @@ def reducedLarger (base c d : Nat) : Nat := base * (100 - max c d) / 100
 def reducedAdded (base c d : Nat) : Nat := base * (100 - min 100 (c + d)) / 100
 def reducedCompounded (base c d : Nat) : Nat := base * (100 - c) * (100 - d) / 10_000
 
-/-- § 42-236(e) "five or more stories shall not be required to provide open space"; (a) applies only
-in the extraterritorial jurisdiction. -/
-def openSpaceRequired (p : Place) (stories base : Nat) : Nat :=
-  if p == .etj && stories < 5 then base else 0
+/-- § 42-236(b) "In lieu of the requirements of subsection (a)", in the extraterritorial jurisdiction:
+"(1) At least ten percent of the total land area ..., exclusive of land within the building line
+requirement area, shall be provided as open space; (2) Enclosed amenities ... shall constitute no more
+than ten percent of the open space provided; (3) Each area provided as open space is at least 20 feet
+wide by 60 feet long; (4) Any street trees required ... are located in the street right-of-way; and
+(5) ... sidewalks ... a minimum of five feet in width within the right-of-way of each street that is
+adjacent". Areas in square feet; `areas` are the sides of each open space area, `sidewalkWidths` one per
+adjacent street. -/
+def openSpaceInLieuOk (landSqFt buildingLineSqFt openSqFt enclosedSqFt : Nat) (areas : List (Nat × Nat))
+    (treesInRightOfWay : Bool) (sidewalkWidths : List Nat) : Bool :=
+  landSqFt - buildingLineSqFt ≤ 10 * openSqFt && 10 * enclosedSqFt ≤ openSqFt &&
+  areas.all (fun a => 20 ≤ min a.1 a.2 && 60 ≤ max a.1 a.2) && treesInRightOfWay &&
+  sidewalkWidths.all (5 ≤ ·)
+
+/-- § 42-236(a), (e): the square feet the per-unit schedule of (a) requires. (a) applies only in the
+extraterritorial jurisdiction; "five or more stories shall not be required to provide open space"; and a
+development meeting (b) (`inLieu`) provides it that way instead. -/
+def openSpaceRequired (p : Place) (stories base : Nat) (inLieu : Bool := false) : Nat :=
+  if p == .etj && stories < 5 && !inLieu then base else 0
 
 /-! ### § 42-237: multi-unit residential -/
 
@@ -584,8 +651,13 @@ example : densityOk 27 43_560 false = true ∧ densityOk 28 43_560 false = false
 
 /-- Lot widths 15, 15, 24: average 18, allowed in the city with shared access; 15, 15, 20 average
 under 18; and the 15-foot option is not available in the extraterritorial jurisdiction. -/
-example : widthsOk .city true [15, 15, 24] = true ∧ widthsOk .city true [15, 15, 20] = false ∧
-    widthsOk .etj true [15, 15, 24] = false := by decide
+example : widthsOk .city true [15, 15, 24] [] = true ∧ widthsOk .city true [15, 15, 20] [] = false ∧
+    widthsOk .etj true [15, 15, 24] [] = false := by decide
+
+/-- The whole plat averages 20 capped feet or more, but a whole blockface of three 15-foot lots averages
+15. -/
+example : widthsOk .city true [15, 15, 15, 30, 30, 30] [] = true ∧
+    widthsOk .city true [15, 15, 15, 30, 30, 30] [[15, 15, 15]] = false := by decide
 
 /-- A 1,200 sq ft house needs one space; a 900 sq ft rowhouse on a 30-foot lot with no driveway, none;
 a 1,600 sq ft house, two. -/
@@ -598,14 +670,42 @@ theorem courtyard_parking_total (s : Nat) (h : s ≤ 1_800) : (courtyardSpaces s
   repeat' split
   all_goals first | rfl | omega
 
-/-- Twelve units on a shared driveway: two extra spaces; five: none. -/
-example : extraSpaces 12 = 2 ∧ extraSpaces 5 = 0 ∧ extraSpaces 11 = 1 := by decide
+/-- Twelve units on a shared driveway in the city: two extra spaces; five: none; in the extraterritorial
+jurisdiction: none. -/
+example : extraSpaces .city 12 = 2 ∧ extraSpaces .city 5 = 0 ∧ extraSpaces .city 11 = 1 ∧
+    extraSpaces .etj 12 = 0 := by decide
+
+/-- A 900 sq ft second unit needs no space only if the first unit has its own; otherwise (a) asks one. -/
+example : spacesForSecondUnit 900 = 0 ∧ spacesForSecondUnit 900 false = 1 ∧
+    spacesForSecondUnit 1_600 = 2 := by decide
 
 /-- A flag staff for five lots fails; four at 16 feet and 200 feet total passes. -/
 example : flagStaffOk 4 16 200 = true ∧ flagStaffOk 5 16 200 = false := by decide
 
+/-- A parallel garage 16 feet from the far edge of the staff is too close. -/
+example : flagStaffOk 4 16 200 (some 16) = false ∧ flagStaffOk 4 16 200 (some 20) = true := by decide
+
 /-- A two-acre lot with a noted turnaround may take access from a thoroughfare; a half-acre may not. -/
-example : mtAccessOk false false 87_120 true = true ∧ mtAccessOk false false 21_780 true = false := by decide
+example : mtAccessOk .city false false 87_120 true = true ∧
+    mtAccessOk .city false false 21_780 true = false := by decide
+
+/-- The flag staff route to a thoroughfare exists only in the city. -/
+example : mtAccessOk .city false true 6_000 false = true ∧ mtAccessOk .etj false true 6_000 false = false := by
+  decide
+
+/-- In the city a property on a usable alley takes access from it. -/
+example : narrowDirectAccessOk .city false 10_000 35 12 = true ∧
+    narrowDirectAccessOk .city true 10_000 35 12 = false ∧
+    narrowDirectAccessOk .etj true 10_000 35 12 = true := by decide
+
+/-- A lot platted 60 feet wide cannot be split into two of 33 feet; one 66 feet wide can. -/
+example : under33AccessOk 60 60 true 12 20 1_500 false = true ∧
+    under33AccessOk 66 66 true 12 20 1_500 false = false ∧
+    under33AccessOk 30 30 true 12 20 1_500 false = true := by decide
+
+/-- An unrestricted reserve needs 60 feet of frontage, in an exception area too. -/
+example : unrestrictedReserveOk 5_000 60 60 false = true ∧ unrestrictedReserveOk 5_000 60 10 false = false ∧
+    unrestrictedReserveOk 5_000 50 50 true = false := by decide
 
 /-- 151 lots need two access points 250 feet apart. -/
 example : accessPointsOk 150 [] = true ∧ accessPointsOk 151 [200] = false ∧ accessPointsOk 151 [250] = true := by
@@ -634,18 +734,35 @@ theorem residential_only_open_space (u : NewUse) (a b c : Bool) :
 /-- Commercial land on a major thoroughfare may become single-family lots of any size. -/
 example : replatMayAmend .commercial .singleFamily false false true = true := rfl
 
+/-- A "nonresidential" restriction may be narrowed to open space; a "commercial" one may not. -/
+example : replatMayAmend .nonresidential .openSpace false false false = true ∧
+    replatMayAmend .commercial .openSpace false false false = false := by decide
+
 /-- A five-lot courtyard development with 750 square feet of courtyard, three lots on the main
 courtyard, passes; with 700 it fails. -/
 example :
-    courtyardOk ⟨50, 50, 140, [2_000, 2_000, 2_000, 2_000, 2_000], [1_500], 480, 750, 20, 3, 4, 12, 30⟩
-      = true ∧
-    courtyardOk ⟨50, 50, 140, [2_000, 2_000, 2_000, 2_000, 2_000], [1_500], 480, 700, 20, 3, 4, 12, 30⟩
-      = false := by decide
+    courtyardOk ⟨50, 50, 140, [2_000, 2_000, 2_000, 2_000, 2_000], [1_500], 480, 750, 20, 3, 4, 12, 30,
+      12, false⟩ = true ∧
+    courtyardOk ⟨50, 50, 140, [2_000, 2_000, 2_000, 2_000, 2_000], [1_500], 480, 700, 20, 3, 4, 12, 30,
+      12, false⟩ = false := by decide
+
+/-- A courtyard only 8 feet across fails whatever its area. -/
+example : courtyardOk ⟨50, 50, 140, [2_000], [1_500], 480, 750, 20, 1, 4, 12, 30, 8, false⟩ = false := by
+  decide
+
+/-- On an alley all access is from the alley, so there is no street driveway; off an alley one is
+needed. -/
+example : courtyardOk ⟨50, 50, 140, [2_000], [1_500], 480, 750, 20, 1, 4, 0, 30, 12, true⟩ = true ∧
+    courtyardOk ⟨50, 50, 140, [2_000], [1_500], 480, 750, 20, 1, 4, 12, 30, 12, true⟩ = false ∧
+    courtyardOk ⟨50, 50, 140, [2_000], [1_500], 480, 750, 20, 1, 4, 0, 30, 12, false⟩ = false := by decide
 
 /-- A block of 2 blockfaces, 6 of 10 lots single-family: eligible; a five-blockface area of 50 lots,
 four in five single-family, five without a deed minimum: eligible. -/
 example : blockEligible 2 6 10 1 = true ∧ areaEligible [10, 10, 10, 10, 10] 1 40 50 5 50 = true ∧
     areaEligible [10, 10, 10, 10, 4] 1 40 50 5 50 = false := by decide
+
+/-- Five blockfaces of ten lots and a sixth of four: still five blockfaces of five lots or more. -/
+example : areaEligible [10, 10, 10, 10, 10, 4] 1 44 54 6 54 = true := by decide
 
 /-- The area meeting can be set on business day 60 and held on business day 90 with 15 business days'
 notice; a meeting on day 74 after setting on day 60 cannot. -/
@@ -702,16 +819,24 @@ theorem may_24_2013_has_no_term :
     termYears (date 2013 5 24) = none ∧ termYears (date 2013 5 25) = some 40 ∧
     termYears (date 2013 5 23) = some 20 := by decide
 
-/-- Renewal of an area is administrative while opposition is under 10 percent. -/
-example : renewAdministratively 9 100 = true ∧ renewAdministratively 10 100 = false := by decide
+/-- Renewal of an area is administrative while opposition is under 10 percent and the § 42-204 criteria
+are met. -/
+example : renewAdministratively 9 100 true = true ∧ renewAdministratively 10 100 true = false ∧
+    renewAdministratively 5 100 false = false := by decide
 
 /-- A half-width boundary easement suffices only beside a dedicated one. -/
 example : pueWidthOk 10 5 true = true ∧ pueWidthOk 10 5 false = false := by decide
+
+/-- Half of 15 feet is 7.5: 7 feet is short. -/
+example : pueWidthOk 15 7 true = false ∧ pueWidthOk 15 8 true = true := by decide
 
 /-- A divided entrance of two 20-foot lanes and a 10-foot median for 80 feet is allowed; for 120 feet
 it is not. -/
 example : privateStreetOk 50 (some (20, 20, 10, 80)) = true ∧
     privateStreetOk 50 (some (20, 20, 10, 120)) = false := by decide
+
+/-- Five acres with one point of access: allowed only with the "P" turnaround. -/
+example : accessOk 500 1 false 0 0 = false ∧ accessOk 500 1 false 0 0 true = true := by decide
 
 /-- § 42-231 gives no radius for an 80-degree private street intersection, and none below. -/
 example : privateStreetRadius 80 = none ∧ privateStreetRadius 85 = some 25 ∧ privateStreetRadius 90 = some 20 := by
@@ -721,6 +846,9 @@ example : privateStreetRadius 80 = none ∧ privateStreetRadius 85 = some 25 ∧
 total reach. -/
 theorem same_total_reach : 300 + 200 = 200 + 300 ∧ hydrantsOk233 300 200 600 = true ∧
     hydrantsOk235 300 200 600 = false ∧ hydrantsOk235 200 300 600 = true := by decide
+
+/-- Hydrants 700 feet apart need the fire chief's approval. -/
+example : hydrantsOk233 300 200 700 = false ∧ hydrantsOk233 300 200 700 true = true := by decide
 
 /-- A 500-foot dead end: not permitted by the first sentence, not barred by the last. Since the
 first sentence is the only permission, the answer is still "not allowed"; the last is redundant. -/
@@ -747,6 +875,12 @@ theorem reductions_stack_or_not :
 /-- No open space inside the city, or at five stories. -/
 example : openSpaceRequired .city 3 1_000 = 0 ∧ openSpaceRequired .etj 5 1_000 = 0 ∧
     openSpaceRequired .etj 4 1_000 = 1_000 := by decide
+
+/-- Ten percent of 100,000 square feet less a 20,000 building line area, in one 80 by 100 area: the
+schedule of (a) no longer applies. An area 10 feet wide does not count. -/
+example : openSpaceRequired .etj 4 1_000
+      (openSpaceInLieuOk 100_000 20_000 8_000 800 [(80, 100)] true [5]) = 0 ∧
+    openSpaceInLieuOk 100_000 20_000 8_000 800 [(10, 800)] true [5] = false := by decide
 
 /-- 45 units per acre: 30 percent off. -/
 example : densityReduction 45 = 30 ∧ densityReduction 29 = 0 ∧ densityReduction 75 = 60 := by decide
@@ -782,6 +916,34 @@ def openSpaceReductions : OpenQuestion where
     reduction combine, and if so how?"
   assumed := "Three readings are modelled; none is taken as the law."
 
+def flagGarageDistance : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-187(c): is the 20 feet between a parallel garage face and the farthest \
+    edge of the flag staff a minimum or an exact distance?"
+  assumed := "A minimum."
+
+def under33WiderProperty : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-188.5: does (a)'s second alternative reach a property 33 feet or wider, \
+    though the section opens 'for existing lots narrower than 33 feet'?"
+  assumed := "Yes; a property under 66 feet wide qualifies."
+
+def areaBlockfaces : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-197(c)(1): must every blockface in a special minimum lot size area have \
+    5 lots or more, or only five of them?"
+  assumed := "At least five blockfaces must; others may be shorter."
+
+def courtyardDriveway : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-194(m)–(n): must a courtyard style development site without alley \
+    access have a driveway to or from a street?"
+  assumed := "Yes."
+
+theorem courtyardDriveway_settled : Settled courtyardDriveway := sorry
+theorem flagGarageDistance_settled : Settled flagGarageDistance := sorry
+theorem under33WiderProperty_settled : Settled under33WiderProperty := sorry
+theorem areaBlockfaces_settled : Settled areaBlockfaces := sorry
 theorem cosRow_settled : Settled cosRow := sorry
 theorem governmentLots_settled : Settled governmentLots := sorry
 theorem openSpaceReductions_settled : Settled openSpaceReductions := sorry

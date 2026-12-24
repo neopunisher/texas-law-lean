@@ -32,6 +32,10 @@ What the text leaves open, each stated as a theorem:
   one and late for the other (`february_first_split`).
 * **35 miles an hour is allowed.** § 46-175(b)–(c) forbid streets whose limit
   "exceeds 35 miles per hour"; a 35 mph street is open (`thirty_five_open`).
+* **Three abreast.** § 46-167(d) puts the single-lane and no-impeding duties on
+  "Licensees riding two abreast", and separately lets more ride so on a part of
+  the road set aside for bicycles. Read as binding three or more as well
+  (`three_abreast_still_bound`). Recorded as an open question.
 
 Not modelled: compliance with state traffic law (§ 46-167(a)); the
 director's approval of decals, colors, signaling devices and records;
@@ -62,12 +66,21 @@ def houstonCites : List String :=
 
 /-! ## 1. Definitions (§ 46-141) -/
 
-/-- § 46-141 "Bicycle means a ... device propelled by human power ... that has
-two tandem wheels, either of which is more than 14 inches in diameter";
-"Tricycle ... has three wheels in contact with the ground, any of which is more
-than 14 inches". Wheel diameters in inches. -/
-def isBicycleOrTricycle (humanPowered : Bool) (wheels : List Nat) : Bool :=
-  humanPowered && (wheels.length == 2 || wheels.length == 3) && wheels.any (14 < ·)
+/-- § 46-141: how the device is driven; both definitions take only a "belt-,
+chain-, or gear-driven device". -/
+inductive Drive where
+  | belt | chain | gear | other
+  deriving DecidableEq, Repr
+
+/-- § 46-141 "Bicycle means a belt-, chain-, or gear-driven device propelled by
+human power ... that has two tandem wheels, either of which is more than 14
+inches in diameter"; "Tricycle ... has three wheels in contact with the ground,
+any of which is more than 14 inches". Wheel diameters in inches; `tandem`
+matters only for two wheels. -/
+def isBicycleOrTricycle (humanPowered : Bool) (drive : Drive) (tandem : Bool)
+    (wheels : List Nat) : Bool :=
+  humanPowered && drive != .other &&
+  ((wheels.length == 2 && tandem) || wheels.length == 3) && wheels.any (14 < ·)
 
 /-- § 46-141 "Daytime means the period between sunrise and sunset."
 Seconds of the day; both ends included. -/
@@ -175,9 +188,15 @@ def rightEdgeOffense (slower nearRight : Bool) (e : RightEdge) : Bool :=
   !(e.passing || e.turningLeft || e.hazard || (decide (e.laneFeet < 14) && !e.bikeLane) ||
     e.tooNarrow || e.oneWayMultiLaneLeft)
 
-/-- § 46-167(d): no more than two abreast, except on a part of the road "set
-aside for the exclusive operation of bicycles". -/
-def abreastOk (n : Nat) (bikeOnly : Bool) : Bool := n ≤ 2 || bikeOnly
+/-- § 46-167(d): two abreast is allowed, but on a laned roadway "in a single
+lane", and never so as to "impede the normal and reasonable flow of traffic";
+more than two only on a part of the road "set aside for the exclusive operation
+of bicycles". `n` pedicabs abreast.
+**A choice:** three or more, where allowed, are also riding two abreast, so the
+single-lane and impeding duties bind them too. -/
+def abreastOk (n : Nat) (bikeOnly : Bool) (laned : Bool := false)
+    (singleLane : Bool := true) (impedes : Bool := false) : Bool :=
+  n ≤ 1 || ((n == 2 || bikeOnly) && (!laned || singleLane) && !impedes)
 
 /-- § 46-175(a)(2): riders may not exceed the seats; "a passenger under five
 years of age shall not be considered a person". -/
@@ -191,15 +210,21 @@ def speedStreetOffense (limitMph : Nat) (crossing : Bool) : Bool := 35 < limitMp
 /-- § 46-175(c): no pick-up or drop-off on such a street. -/
 def pickupOffense (limitMph : Nat) : Bool := 35 < limitMph
 
-/-- § 46-175(e): stopped by a sidewalk obstructing traffic, beyond the time
-"necessary to load or unload passengers". Seconds stopped and seconds needed. -/
-def obstructOffense (stopped needed : Nat) : Bool := needed < stopped
+/-- § 46-175(e): "to obstruct the flow of pedestrian or vehicular traffic by
+remaining stopped by a sidewalk, except for the time period necessary to load or
+unload passengers". `obstructs` is the obstruction; then the seconds stopped and
+the seconds needed. -/
+def obstructOffense (obstructs : Bool) (stopped needed : Nat) : Bool :=
+  obstructs && needed < stopped
 
 /-! ## 5. Equipment (§§ 46-168, 46-170 to 46-174) -/
 
-/-- § 46-168: any of six faults is "not in good working order". -/
-def conditionOffense (rust ripped chips bareWood sharp dirt : Bool) : Bool :=
-  rust || ripped || chips || bareWood || sharp || dirt
+/-- § 46-168: a pedicab "not in good working order, including, but not limited
+to", one with any of six faults. `otherwiseNotInOrder` is any other failure of
+good working order. -/
+def conditionOffense (rust ripped chips bareWood sharp dirt : Bool)
+    (otherwiseNotInOrder : Bool := false) : Bool :=
+  rust || ripped || chips || bareWood || sharp || dirt || otherwiseNotInOrder
 
 /-- A pedicab's lights, in feet of visibility. -/
 structure Lights where
@@ -317,14 +342,50 @@ example : fareOffense 20 20 false = false ∧ fareOffense 25 20 false = true ∧
 /-- § 46-155(c): a decision may come as late as 45 business days after mailing. -/
 example : latestDecision = 45 := by decide
 
-/-- § 46-141: a bicycle with a 20-inch wheel is a bicycle; a two-wheeler with
-two 12-inch wheels is not. -/
-example : isBicycleOrTricycle true [20, 12] = true ∧ isBicycleOrTricycle true [12, 12] = false := by
+/-- § 46-141: a chain-driven bicycle with a 20-inch wheel is a bicycle; one with
+two 12-inch wheels is not, nor is a hand-pulled cart on two side-by-side wheels. -/
+example : isBicycleOrTricycle true .chain true [20, 12] = true ∧
+    isBicycleOrTricycle true .chain true [12, 12] = false ∧
+    isBicycleOrTricycle true .other false [30, 30] = false ∧
+    isBicycleOrTricycle true .chain false [30, 30] = false := by decide
+
+/-- § 46-167(d): two abreast across two lanes, or holding up traffic, is out. -/
+example : abreastOk 2 false = true ∧ abreastOk 3 false = false ∧ abreastOk 3 true = true ∧
+    abreastOk 2 false (laned := true) (singleLane := false) = false ∧
+    abreastOk 2 false (impedes := true) = false := by decide
+
+/-- § 46-167(d): on a part set aside for bicycles three may ride abreast, but,
+like two, not so as to impede traffic. -/
+theorem three_abreast_still_bound :
+    abreastOk 3 true = true ∧ abreastOk 3 true (impedes := true) = false ∧
+    abreastOk 2 true (impedes := true) = false := by decide
+
+/-- § 46-175(e): a long wait that obstructs nobody is no offense. -/
+example : obstructOffense false 600 60 = false ∧ obstructOffense true 600 60 = true ∧
+    obstructOffense true 60 60 = false := by decide
+
+/-- § 46-168: a fault off the list still counts. -/
+example : conditionOffense false false false false false false (otherwiseNotInOrder := true) = true := by
   decide
 
 /-- § 46-176: $1,000,000 each way, city named. -/
 example : insuranceOk (dollars 1_000_000) (dollars 1_000_000) true = true ∧
     insuranceOk (dollars 999_999) (dollars 1_000_000) true = false := by
   decide
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+def threeAbreast : OpenQuestion where
+  sections := [(.TN, "551.103")]
+  question := "Houston Code § 46-167(d), which follows Transportation Code § 551.103(c): \
+    do the duties of 'Licensees riding two abreast' to ride in a single lane and not to \
+    impede traffic also bind three or more riding abreast where that is allowed?"
+  assumed := "Yes (`abreastOk`): three abreast are also riding two abreast."
+
+theorem threeAbreast_settled : Settled threeAbreast := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.Houston.Ch46Pedicabs

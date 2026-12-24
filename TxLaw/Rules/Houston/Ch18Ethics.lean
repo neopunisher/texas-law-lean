@@ -11,7 +11,7 @@ Ord. No. 2026-650), in three passes:
 1. **Types** – money in cents, calendar days and weekdays, election years, the facts
    of a contribution, a lobbyist's spending, a filing.
 2. **The text, article by article** – Art. I: the § 18-2 definitions the rules
-   use and the § 18-3 standards as a predicate; § 18-5. Art. II: the ethics
+   use and the § 18-3 standards as predicates; § 18-5. Art. II: the ethics
    commission's size, terms, quorum and vote (§§ 18-12 to 18-14, 18-16, 18-17).
    Art. III: who discloses, when, the $250 and $1,000 thresholds, the reporting
    categories, the filing-day rule and the fine (§§ 18-21, 18-23, 18-26). Art. IV:
@@ -26,7 +26,7 @@ What the text leaves open, each stated as a theorem:
 
 * **The annual lobbying threshold never matters.** § 18-72(a)(1)–(2) require
   registration at "$200.00 or more in a calendar quarter, or $800.00 or more in
-  a calendar year". Four quarters each below $200 total at most $796, so the
+  a calendar year". Four quarters each below $200 total at most $799.96, so the
   annual test is met only when some quarterly test already is
   (`annual_threshold_redundant`).
 * **"Any contract of any value" in a chapter where a contract is over
@@ -93,7 +93,8 @@ Commerce Code § 3.104 (negotiable instruments), Government Code § 551.002
 (open meetings). -/
 def cites : List (Code × String) :=
   [(.PE, "36.10"), (.EL, "251.001"), (.EL, "254.031"), (.GV, "553.002"),
-   (.LG, "145.003"), (.LG, "145.004"), (.LG, "171.004"), (.BC, "3.104"), (.GV, "551.002")]
+   (.LG, "145.003"), (.LG, "145.004"), (.LG, "145.009"), (.LG, "145.010"), (.LG, "171.004"),
+   (.BC, "3.104"), (.GV, "551.002")]
 
 #guard citesExist cites
 
@@ -180,11 +181,63 @@ contract, whatever its value. -/
 def contractorBenefitBarredAnyValue (inPeriod knowsInterest : Bool) (_contractValue : Cents) : Bool :=
   inPeriod || knowsInterest
 
+/-- § 18-3(b), for elected officials: (1) using the position "to exercise any
+administrative powers over any city department"; (2) using it to influence "a
+contractor or a recipient of grant money administered by the city to utilize the
+goods, labor, or services of any person for the private gain or advantage of the
+official or others", but not a citizen's communication with a contractor "not
+related to or affecting city business". "Use or attempt to use". -/
+def violates18_3b (usesAdministrativePowers influencesContractorOrGrantee forPrivateGain
+    citizenOnUnrelatedMatter : Bool) : Bool :=
+  usesAdministrativePowers ||
+    (influencesContractorOrGrantee && forPrivateGain && !citizenOnUnrelatedMatter)
+
+example : violates18_3b false true true false = true ∧
+    violates18_3b false true true true = false := by decide
+
+/-- § 18-3(c), last sentences: "The provisions of this subsection shall not be
+construed to prohibit elected city officials and their staffs, while acting in
+the course and scope of their duties, from rendering assistance to constituents
+in lawfully obtaining city services, licenses, or permits or in transacting other
+routine matters of public business", "provided that no preferential treatment or
+consideration is requested". -/
+def constituentAssistance (electedOrStaff inScope lawfulRoutineMatter preferenceRequested : Bool) :
+    Bool :=
+  electedOrStaff && inScope && lawfulRoutineMatter && !preferenceRequested
+
+/-- Asking for preferential treatment loses the protection. -/
+example : constituentAssistance true true true false = true ∧
+    constituentAssistance true true true true = false := by decide
+
 /-- § 18-3(c)(1): a salaried official may not represent a private interest
 before a city agency, "except in matters of purely civic or public concern
 when the official is acting without compensation". -/
-def salariedRepresentationBarred (civicConcern compensated : Bool) : Bool :=
-  !(civicConcern && !compensated)
+def salariedRepresentationBarred (civicConcern compensated : Bool)
+    (assistsConstituent : Bool := false) : Bool :=
+  !assistsConstituent && !(civicConcern && !compensated)
+
+/-- § 18-3(c)(2): no representation "in any action or proceeding against the
+interests of the city, or in any litigation in which the city or any agency
+thereof is a party", though the official's firm may if he "does not participate
+... in any manner and does not receive any benefit directly or indirectly". -/
+def salariedAdverseBarred (againstCityInterests cityIsParty byAssociatedFirm officialParticipates
+    officialBenefits : Bool) (assistsConstituent : Bool := false) : Bool :=
+  !assistsConstituent && (againstCityInterests || cityIsParty) &&
+    !(byAssociatedFirm && !officialParticipates && !officialBenefits)
+
+/-- The official's firm may act only if he neither takes part nor benefits. -/
+example : salariedAdverseBarred true false true false false = false ∧
+    salariedAdverseBarred true false true false true = true := by decide
+
+/-- § 18-3(c)(3): no representation "in any action or proceeding in the municipal
+courts of the city that was instituted by a city officer or employee in the
+course of official duties". -/
+def salariedMunicipalCourtBarred (institutedByCityInCourseOfDuty : Bool)
+    (assistsConstituent : Bool := false) : Bool :=
+  !assistsConstituent && institutedByCityInCourseOfDuty
+
+example : salariedMunicipalCourtBarred true = true ∧
+    salariedMunicipalCourtBarred false = false := by decide
 
 /-- § 18-5 and Government Code § 553.002(a): a copy of the affidavit with the
 city secretary within the state time, "within 10 days before the date on
@@ -204,10 +257,16 @@ def votesToAct : Nat := 4
 /-- § 18-16(b): the commission may act with `present` members and `yes` votes. -/
 def mayAct (present yes : Nat) : Bool := quorum ≤ present && votesToAct ≤ yes && yes ≤ present
 
-/-- § 18-12: a sponsoring body that "fails to do so within 30 days of the
-request by the mayor" loses the nomination to council. -/
-def councilNominates (daysSinceRequest : Nat) (nominated : Bool) : Bool :=
-  !nominated && 30 < daysSinceRequest
+/-- § 18-12: if the nominating authority for Position 1, 2 or 3 "declines to
+submit a nomination ..., either initially or subsequently, or is unable to do so,
+or fails to do so within 30 days of the request by the mayor", council nominates
+and confirms. -/
+def councilNominates (daysSinceRequest : Nat) (nominated : Bool) (declines : Bool := false)
+    (unable : Bool := false) : Bool :=
+  !nominated && (declines || unable || 30 < daysSinceRequest)
+
+example : councilNominates 3 false true = true ∧ councilNominates 3 false false true = true ∧
+    councilNominates 30 false = false ∧ councilNominates 31 false = true := by decide
 
 /-- § 18-13: positions 1, 3, 5, 7 first expire December 31, 1987; 2, 4, 6
 December 31, 1986; then "two years". The year a term ending in or after
@@ -225,6 +284,31 @@ the commission receives the written request". -/
 def opinionDue (received : Day) : Day := received.plus 60
 
 /-! ### Art. III: financial disclosure -/
+
+/-- A position or function, for § 18-21(a). -/
+inductive Position where
+  | mayor | controller | councilMember | cityAttorney | presidingMunicipalJudge
+  | municipalJudge | executiveOfMayorOrController | councilChiefOfStaff | councilAgendaDirector
+  | departmentDirector | deputyDirector | assistantDirector | other
+  deriving DecidableEq, Repr
+
+/-- § 18-21(a): "Notwithstanding the meaning of the term city official as
+provided in section 18-2", only these "covered city officials" comply with the
+article. A judge here is a full-time or substitute one. -/
+def coveredOfficial : Position → Bool
+  | .other => false
+  | _ => true
+
+/-- § 18-21(b): "The mayor, city council members, and the city attorney shall
+file a financial disclosure statement pursuant to Chapter 145"; the other covered
+officials may elect that form or the § 18-25 one. -/
+def mustUseChapter145 : Position → Bool
+  | .mayor | .councilMember | .cityAttorney => true
+  | _ => false
+
+/-- A board member (`other`) does not file; an assistant director does. -/
+example : coveredOfficial .other = false ∧ coveredOfficial .assistantDirector = true ∧
+    mustUseChapter145 .mayor = true ∧ mustUseChapter145 .controller = false := by decide
 
 /-- § 18-21(b): "On or before April 30 of each calendar year", covering "the
 previous calendar year". -/
@@ -253,11 +337,25 @@ def liabilityThreshold : Cents := dollars 1_000   -- (13) "in excess of $1,000.0
 def ownershipForClients : Nat := 20   -- (2) "at least a 20 percent interest"
 def clientShareReported : Nat := 10   -- (2) "at least ten percent of ... gross income"
 
+/-- One thing received from a source, for § 18-21(g)(6). -/
+structure Gift where
+  amount : Cents
+  campaignContribution : Bool := false
+  /-- "received and reported as required by state statute" -/
+  reportedAsRequired : Bool := false
+  mealOrBeverage : Bool := false
+
+/-- § 18-21(g)(6): "Excluded from this requirement are ... campaign contributions
+which were received and reported as required by state statute. Also excluded from
+this requirement are meals and beverages". -/
+def Gift.counts (g : Gift) : Bool :=
+  !g.mealOrBeverage && !(g.campaignContribution && g.reportedAsRequired)
+
 /-- § 18-21(g)(6): a gift "in excess of $250.00, or a series of gifts from the
 same source, the total value of which exceeds $250.00", unless from a relative
-within the second degree. -/
-def giftReported (gifts : List Cents) (relative : Bool) : Bool :=
-  !relative && incomeThreshold < gifts.foldl (· + ·) 0
+within the second degree. `gifts`: everything received from one source. -/
+def giftReported (gifts : List Gift) (relative : Bool) : Bool :=
+  !relative && incomeThreshold < ((gifts.filter Gift.counts).map (·.amount)).foldl (· + ·) 0
 
 /-- § 18-21(h)(1): the amount categories. Cents. -/
 def amountCategory (v : Cents) : Nat :=
@@ -284,6 +382,22 @@ holiday" moves "to 5:00 p.m. of the next day which is not". -/
 def filingDeadline (holidays : List Day) (d : Day) : Day :=
   d.rollPast fun x => isWeekend x || holidays.contains x
 
+/-- § 18-23: besides filing with the city secretary by the deadline, a statement
+"shall be deemed to be timely filed if it is placed in the United States Post
+Office or in the hands of a common or contract carrier properly addressed to the
+city secretary within the time limit". Whole days: the 5:00 p.m. hour is not
+modelled. -/
+def statementTimely (holidays : List Day) (lastDay : Day) (received deposited : Option Day)
+    (properlyAddressed : Bool) : Bool :=
+  let deadline := filingDeadline holidays lastDay
+  received.any (fun d => d ≤ deadline) ||
+    (deposited.any (fun d => d ≤ deadline) && properlyAddressed)
+
+/-- Posted April 30, 2026 and received May 5 is timely. -/
+example : statementTimely [] (date 2026 4 30) (some (date 2026 5 5)) (some (date 2026 4 30)) true = true ∧
+    statementTimely [] (date 2026 4 30) (some (date 2026 5 5)) (some (date 2026 5 1)) true = false := by
+  decide
+
 /-- Houston § 1-2, "Computation of time", for comparison: the last day moves
 only if "a Sunday or a legal holiday". It governs periods counted before a
 proceeding, not § 18-21's fixed dates. `Common.periodEnd` with `d` itself as the
@@ -294,6 +408,21 @@ def codeDeadline (holidays : List Day) (d : Day) : Day := periodEnd holidays.con
 each day separate. -/
 def disclosureFineRange : Cents × Cents := (dollars 100, dollars 500)
 
+/-- § 18-26: "Financial disclosure statements filed pursuant to Chapter 145 of the
+Local Government Code shall be subject to the provisions and penalties therein."
+`none`: the § 18-26 fine does not apply. **A choice:** Chapter 145's penalties
+replace the city fine rather than add to it, also for a Chapter 145 statement
+never filed (§ 145.009, a Class B misdemeanor; § 145.010, a civil penalty up to
+$1,000) (`CaseLaw.chapter145Penalty`). Against it, the sentence speaks of
+statements "filed": an unfiled statement is not one, and could still draw the
+city fine. -/
+def houstonDisclosureFine (underChapter145 : Bool) : Option (Cents × Cents) :=
+  if underChapter145 then none else some disclosureFineRange
+
+/-- The mayor's statement is a Chapter 145 one; so is its penalty. -/
+example : houstonDisclosureFine (mustUseChapter145 .mayor) = none ∧
+    houstonDisclosureFine false = some disclosureFineRange := by decide
+
 /-! ### Art. IV: contributions -/
 
 /-- § 18-31(c)(1), for a general election in year `e` and the next in `e + 4`
@@ -303,6 +432,35 @@ that "and ending on December 31 following a general municipal election".
 Years, inclusive. -/
 def cycleA (e : Nat) : Nat × Nat := (e + 1, e + 2)
 def cycleB (e : Nat) : Nat × Nat := (e + 3, e + 4)
+
+/-! Each of the following is a contribution cycle of its own, with its own
+§ 18-38(a) cap. Each is (first day, last day). -/
+
+/-- § 18-31(c)(2), "contributing to a candidate in a run-off election": "the
+period beginning the day after a general municipal election and ending on
+December 31 following a runoff election". -/
+def runoffCycle (generalElection runoff : Day) : Day × Day :=
+  (generalElection.plus 1, date runoff.ymd.1 12 31)
+
+/-- § 18-31(c)(3)a, a special election: from the person's first affirmative action
+to become a candidate (§ 18-2) to "December 31 of the year in which the special
+election is held". -/
+def specialElectionCycle (affirmativeAction specialElection : Day) : Day × Day :=
+  (affirmativeAction, date specialElection.ymd.1 12 31)
+
+example : specialElectionCycle (date 2026 2 1) (date 2026 5 2) =
+    (date 2026 2 1, date 2026 12 31) := by decide
+
+/-- § 18-31(c)(3)b, for a candidate in the run-off: "an additional period
+beginning the day after the special election and ending on December 31 of the
+year in which the special election run-off is held". -/
+def specialRunoffCycle (specialElection runoff : Day) : Day × Day :=
+  (specialElection.plus 1, date runoff.ymd.1 12 31)
+
+/-- The 2019 run-off cycle: November 6 to December 31, 2019. -/
+example : runoffCycle (date 2019 11 5) (date 2019 12 14) = (date 2019 11 6, date 2019 12 31) ∧
+    specialRunoffCycle (date 2026 5 2) (date 2026 6 13) = (date 2026 5 3, date 2026 12 31) := by
+  decide
 
 /-- § 18-38(a): "No person shall make contributions to any single candidate in
 excess of $5,000.00 per contribution cycle. No political committee ... in
@@ -329,8 +487,32 @@ delivery, or an authorized fundraiser under a written agreement. -/
 def cityBuildingOffense (inCityBuilding byCarrier authorizedEvent : Bool) : Bool :=
   inCityBuilding && !byCarrier && !authorizedEvent
 
-/-- § 18-33: a candidate may not accept a contribution solicited by a member of
-the listed boards; a city employee may solicit only off duty or on leave. -/
+/-- The bodies § 18-33(a)–(b) name. -/
+inductive Board where
+  | ethicsCommission | planningCommission | sportsAuthority | portAuthority | transitAuthority
+  deriving DecidableEq, Repr
+
+/-- § 18-33(b): unlawful for "any member of the ethics commission, planning
+commission or a member of the sports authority board, the port authority board,
+or the metropolitan transit authority board appointed by the city to solicit
+contributions for any candidate". -/
+def boardSolicitationBarred (b : Board) (appointedByCity : Bool) : Bool :=
+  match b with
+  | .ethicsCommission | .planningCommission => true
+  | _ => appointedByCity
+
+/-- § 18-33(a): unlawful for a candidate "to accept or to offer or agree to
+accept any contribution that was solicited by" such a member. `solicitor`: the
+body of the member who solicited, if one did. -/
+def candidateAcceptanceBarred (solicitor : Option Board) (appointedByCity : Bool) : Bool :=
+  solicitor.any fun b => boardSolicitationBarred b appointedByCity
+
+example : boardSolicitationBarred .planningCommission true = true ∧
+    candidateAcceptanceBarred (some .planningCommission) true = true ∧
+    boardSolicitationBarred .portAuthority false = false := by decide
+
+/-- § 18-33(c): a city employee may not solicit for a candidate "unless the
+employee is acting during offduty hours or is on a duly approved leave". -/
 def employeeSolicitationOffense (offDutyOrLeave : Bool) : Bool := !offDutyOrLeave
 
 /-- § 18-34: no contribution from an adverse litigant, or a holder of "ten
@@ -386,12 +568,41 @@ def mustRegister (b : Basis) (thresholds executiveOnly lawyerAct unionRep owner 
     | .employee => false
   reached && !exempt
 
+/-- The facts § 18-73 turns on. -/
+structure DefenseFacts where
+  /-- (1) owns, publishes or is employed by a news medium -/
+  newsMedium : Bool := false
+  /-- (1) engages in "further or other activities that require registration" -/
+  furtherRegistrableActivity : Bool := false
+  /-- (1) "retained to represent another person" in influencing -/
+  retainedToRepresentAnother : Bool := false
+  /-- (2) the only direct communication is at a hearing or meeting -/
+  onlyHearingOrMeeting : Bool := false
+  /-- (2) "open to the public under the Open Meetings Act" -/
+  openUnderOpenMeetingsAct : Bool := false
+  /-- (2) "special or extra compensation" beyond actual expenses -/
+  extraCompensation : Bool := false
+  onlyUrgingMembers : Bool := false
+  onlyPayingRegistrant : Bool := false
+  onlyPaidEvent : Bool := false
+  onlyEventReimbursement : Bool := false
+
 /-- § 18-73: the affirmative defenses to failure to register: news media,
-public-hearing testimony only, urging one's members, paying a registrant,
+"provided the person does not engage in further or other activities that require
+registration under this article and has not been retained to represent another
+person"; public-hearing testimony only, "provided that the hearing or meeting is
+open to the public under the Open Meetings Act" and "the person receives no
+special or extra compensation"; urging one's members, paying a registrant,
 attending a paid event, or event-only reimbursement. -/
-def registrationDefense (news hearingOnly urgingMembers payingRegistrant eventOnly eventReimbursement :
-    Bool) : Bool :=
-  news || hearingOnly || urgingMembers || payingRegistrant || eventOnly || eventReimbursement
+def registrationDefense (f : DefenseFacts) : Bool :=
+  (f.newsMedium && !f.furtherRegistrableActivity && !f.retainedToRepresentAnother) ||
+  (f.onlyHearingOrMeeting && f.openUnderOpenMeetingsAct && !f.extraCompensation) ||
+  f.onlyUrgingMembers || f.onlyPayingRegistrant || f.onlyPaidEvent || f.onlyEventReimbursement
+
+/-- A television employee retained to lobby for another has no defense. -/
+example : registrationDefense { newsMedium := true } = true ∧
+    registrationDefense { newsMedium := true, retainedToRepresentAnother := true } = false ∧
+    registrationDefense { onlyHearingOrMeeting := true } = false := by decide
 
 /-- § 18-74(a): register "not later than five working days after" the first
 communication; (c) "A registration expires one year from the date of its
@@ -405,15 +616,30 @@ def reportWindowOpen (d : Day) : Bool :=
   let (_, m, dd) := d.ymd
   [1, 4, 7, 10].contains m && 1 ≤ dd && dd ≤ 10
 
-/-- § 18-75(a)(2)–(3): itemize operational expenditures "of $50.00 or more";
-itemize gifts "of $250.00 or more"; aggregate those "less than $250.00 but more
-than $25.00". -/
+/-- § 18-75(a)(3): itemize an expenditure, gift or honorarium "of $250.00 or
+more"; aggregate those "less than $250.00 but more than $25.00"; "excluding those
+made for the attendance of a member of the legislative or executive branch at
+political fund-raisers or charity events". -/
 inductive GiftTreatment where
   | itemized | aggregated | notReported
   deriving DecidableEq, Repr
 
-def giftTreatment (amount : Cents) : GiftTreatment :=
-  if dollars 250 ≤ amount then .itemized else if dollars 25 < amount then .aggregated else .notReported
+def giftTreatment (amount : Cents) (fundraiserOrCharityAttendance : Bool := false) :
+    GiftTreatment :=
+  if fundraiserOrCharityAttendance then .notReported
+  else if dollars 250 ≤ amount then .itemized
+  else if dollars 25 < amount then .aggregated else .notReported
+
+example : giftTreatment (dollars 300) true = .notReported := by decide
+
+/-- § 18-75(a)(2): operational expenditures for direct communication, "other than
+benefits included under item (3)": "each expenditure of $50.00 or more shall be
+itemized". -/
+def operationalItemized (amount : Cents) (benefitUnderItem3 : Bool) : Bool :=
+  !benefitUnderItem3 && dollars 50 ≤ amount
+
+example : operationalItemized (dollars 50) false = true ∧
+    operationalItemized (dollars 49) false = false := by decide
 
 /-- § 18-75(b): records kept "for six years"; (c) information to the registrant
 "at least five days before" the report is due; § 18-77(a): termination
@@ -426,26 +652,54 @@ def currentFileYears : Nat := 2
 
 /-- § 18-79: a mailed registration or report is timely if sent "by certified
 first-class United States mail, return receipt requested, or by common or
-contract carrier", properly addressed and prepaid, marked within the period,
-and "in fact received". Compare § 18-23 for Art. III, which takes any deposit
-"in the United States Post Office". -/
-def mailedTimely (certifiedOrCarrier prepaid markedInTime received : Bool) : Bool :=
-  certifiedOrCarrier && prepaid && markedInTime && received
+contract carrier", properly addressed and prepaid, marked within the period
+"or if the person required to file furnishes satisfactory proof that it was
+deposited" within it, and "in fact received". Compare § 18-23 for Art. III,
+which takes any deposit "in the United States Post Office"
+(`statementTimely`). -/
+def mailedTimely (certifiedOrCarrier prepaid markedInTime received : Bool)
+    (proofOfTimelyDeposit : Bool := false) : Bool :=
+  certifiedOrCarrier && prepaid && (markedInTime || proofOfTimelyDeposit) && received
 
-/-- §§ 18-81, 18-82: a registrant may not give a member a loan or a gift of
-cash or a negotiable instrument; defenses: a lender in business "for more than
-one year", a relative "within the second degree", a political contribution. -/
-def restrictedGiftOffense (loanOrCash : Bool) (lenderYears : Option Nat) (relativeDegree : Option Nat)
-    (politicalContribution : Bool) : Bool :=
-  loanOrCash &&
-    !((match lenderYears with | some y => 1 < y | none => false) ||
-      (match relativeDegree with | some d => d ≤ 2 | none => false) ||
+/-- Proof of timely deposit cures a late postmark, not a lost report. -/
+example : mailedTimely true true false true true = true ∧
+    mailedTimely true true false true = false ∧
+    mailedTimely true true false false true = false := by decide
+
+/-- § 18-81(a): "(1) A loan, including the guarantee or endorsement of a loan; or
+(2) A gift of cash or a negotiable instrument". -/
+inductive RestrictedItem where
+  | loan | cashOrInstrument | other
+  deriving DecidableEq, Repr
+
+/-- §§ 18-81, 18-82: a registrant may not give a member a restricted item;
+defenses: (1) "A loan in the due course of business from a corporation or other
+business entity" lending "continuously for more than one year", which does not
+excuse a gift; (2) a relative "within the second degree"; (3) a political
+contribution. **A choice:** "A loan" in (1) takes § 18-81(a)(1)'s meaning, with
+the guarantee and endorsement, though (2) names "A loan or guarantee of a loan"
+(`CaseLaw.lenderGuarantee`). -/
+def restrictedGiftOffense (item : RestrictedItem) (inDueCourseOfBusiness : Bool)
+    (lenderYears : Option Nat) (relativeDegree : Option Nat) (politicalContribution : Bool) : Bool :=
+  item != .other &&
+    !((item == .loan && inDueCourseOfBusiness &&
+        (match lenderYears with | some y => decide (1 < y) | none => false)) ||
+      (match relativeDegree with | some d => decide (d ≤ 2) | none => false) ||
       politicalContribution)
 
-/-- § 18-83(a): legislative advertising must say so and name who contracted
-(and, if printed, the address). -/
-def adDisclosureOk (saysLegislative namesContractor printed hasAddress : Bool) : Bool :=
-  saysLegislative && namesContractor && (!printed || hasAddress)
+/-- § 18-83(a): legislative advertising must say so; name who contracted "and
+the name of the person, if any, that the individual represents"; and, if printed,
+give the contracting individual's address "and the address of the person, if any,
+that the individual represents". -/
+def adDisclosureOk (saysLegislative namesContractor printed hasAddress : Bool)
+    (representsSomeone : Bool := false) (namesPrincipal : Bool := false)
+    (hasPrincipalAddress : Bool := false) : Bool :=
+  saysLegislative && namesContractor && (!representsSomeone || namesPrincipal) &&
+    (!printed || (hasAddress && (!representsSomeone || hasPrincipalAddress)))
+
+/-- A printed ad that leaves out the client is not enough. -/
+example : adDisclosureOk true true true true true = false ∧
+    adDisclosureOk true true true true true true true = true := by decide
 
 /-- § 18-84(a): an offense only if the person "intentionally or knowingly
 violates". -/
@@ -457,19 +711,61 @@ the date on which the notice was deposited in the mail", the city attorney
 def complaintRequired85 (mailed filed : Day) : Bool := (mailed.plus 21).n ≤ filed.n
 def complaintRequired86 (mailed filed : Day) : Bool := (mailed.plus 21).n ≤ filed.n
 
-/-- § 18-88(a)–(b): for "the one year period following his departure date", no
-contract with the city, no "more than a 20 percent interest" in a city
-contractor, and no lobbying, except "primarily acting for his own benefit" or
-an uncompensated civic communication. (d) The departure date is the last day
-of leave if leave is taken. The year runs to the same date next year; unlike
-`Common.plusYears`, 29 February maps to 1 March, not 28 February. -/
+/-- § 18-88(d): the departure date is the last day of employment or office, or
+the last day of leave if leave is taken. -/
 def departureDate (lastDayWorked : Day) (leaveEnds : Option Day) : Day :=
   match leaveEnds with | some l => l | none => lastDayWorked
 
-def formerOfficialBarred (departed t : Day) (interestPercent : Nat) (contractsDirectly : Bool) : Bool :=
-  t ≤ yearsAfter departed && (contractsDirectly || 20 < interestPercent)
-where
-  yearsAfter (d : Day) : Day := anniversary d 1
+/-- How a former official was paid, for § 18-88(e). -/
+inductive FormerPay where
+  | donated | perMeetingBoardMember | oneDollarAYear | other
+  deriving DecidableEq, Repr
+
+/-- § 18-88(e): "city official" as in § 18-2, "except that persons whose services
+are donated, appointed members of city boards, committees and commissions who are
+compensated on a per-meeting basis, and persons who are compensated at the rate
+of $1.00 per year shall be excluded". -/
+def FormerPay.covered : FormerPay → Bool
+  | .other => true
+  | _ => false
+
+/-- "during the one year period following his departure date": after it, up to
+the same date next year; unlike `Common.plusYears`, 29 February maps to 1 March,
+not 28 February. -/
+def inDepartureYear (departed t : Day) : Bool := departed < t && t ≤ anniversary departed 1
+
+/-- § 18-88(a): no contract with the city and no "more than a 20 percent
+interest" in a city contractor. Accepting city employment is not barred and is
+not a contract here. -/
+def formerOfficialBarred (departed t : Day) (interestPercent : Nat) (contractsDirectly : Bool)
+    (pay : FormerPay := .other) : Bool :=
+  pay.covered && inDepartureYear departed t && (contractsDirectly || 20 < interestPercent)
+
+/-- § 18-88(b): no direct communication to influence in the same year, "an
+exception" being that he "is primarily acting for his own benefit or making an
+uncompensated direct communication relating to matters of purely civic or public
+concern". -/
+def formerOfficialLobbyingBarred (departed t : Day) (primarilyOwnBenefit uncompensated
+    civicConcern : Bool) (pay : FormerPay := .other) : Bool :=
+  pay.covered && inDepartureYear departed t &&
+    !(primarilyOwnBenefit || (uncompensated && civicConcern))
+
+/-- § 18-88(c): no communication "in an attempt to secure access to information
+not otherwise available to the general public", with no time limit. -/
+def formerOfficialAccessBarred (seeksNonpublicInformation : Bool) (pay : FormerPay := .other) :
+    Bool :=
+  pay.covered && seeksNonpublicInformation
+
+example : formerOfficialAccessBarred true = true ∧
+    formerOfficialAccessBarred true .oneDollarAYear = false := by decide
+
+/-- Not before departure; not a per-meeting board member; lobbying for a paying
+client three months out is barred. -/
+example : formerOfficialBarred (date 2026 1 31) (date 2025 6 1) 0 true = false ∧
+    formerOfficialBarred (date 2026 1 31) (date 2026 4 1) 0 true .perMeetingBoardMember = false ∧
+    formerOfficialLobbyingBarred (date 2026 1 31) (date 2026 4 30) false false false = true ∧
+    formerOfficialLobbyingBarred (date 2026 1 31) (date 2026 4 30) false true true = false := by
+  decide
 
 /-- § 18-88(f): a contractor that hires, within a year of the contract, an
 employee with "substantial and personal involvement" may be barred "for a
@@ -494,15 +790,37 @@ def topic18_16 : Char → Topic16
 "in the aggregate exceed $500.00 in a reporting period". -/
 def occupationRequired (aggregate : Cents) : Bool := dollars 500 < aggregate
 
-/-- § 18-103(c)(1): paper filing allowed with an affidavit of no computer
-records and no more than $20,000 in contributions or expenditures a year. -/
-def paperAllowed (affidavit usesComputer : Bool) (contributions expenditures : Cents) : Bool :=
-  affidavit && !usesComputer && contributions ≤ dollars 20_000 && expenditures ≤ dollars 20_000
+/-- § 18-103(c)(2): "an individual not acting in concert with another person who
+makes one or more direct expenditures in a campaign for an election from the
+individual's own property that exceed $100.00", who complies with Election Code
+ch. 254 as a campaign treasurer would and "receives no reimbursement". -/
+def directSpenderExempt (individual actingInConcert : Bool) (directExpenditures : Cents)
+    (compliesCh254 reimbursed : Bool) : Bool :=
+  individual && !actingInConcert && dollars 100 < directExpenditures && compliesCh254 && !reimbursed
+
+/-- § 18-103(c): paper filing allowed (1) with an affidavit of no computer
+records and no more than $20,000 in contributions or expenditures a year, or (2)
+for a `directSpenderExempt` individual. -/
+def paperAllowed (affidavit usesComputer : Bool) (contributions expenditures : Cents)
+    (directSpender : Bool := false) : Bool :=
+  directSpender ||
+    (affidavit && !usesComputer && contributions ≤ dollars 20_000 && expenditures ≤ dollars 20_000)
+
+/-- A lone direct spender of $500 may use a computer and still file on paper. -/
+example : paperAllowed false true 0 (dollars 500)
+    (directSpenderExempt true false (dollars 500) true false) = true := by decide
 
 /-- § 18-105(a): the city secretary "shall, within two business days following
 the date of each report's receipt, instruct" the IT director to post it. The
-last day to instruct. -/
-def postingDue (received : Day) : Day := plusBusinessDays noHolidays received 2
+last day to instruct. The caller supplies the legal holidays, which are not
+business days. -/
+def postingDue (received : Day) (holiday : Holidays := noHolidays) : Day :=
+  plusBusinessDays holiday received 2
+
+/-- A report received Wednesday, December 23, 2026, with Christmas a holiday, is
+due for posting Monday the 28th. -/
+example : postingDue (date 2026 12 23) (fun d => d == date 2026 12 25) = date 2026 12 28 := by
+  decide
 
 /-! ## 3. Statements and proofs -/
 
@@ -590,9 +908,17 @@ example : rateCategory 50 = 1 ∧ rateCategory 51 = 2 ∧ rateCategory 200 = 4 �
   decide
 
 /-- Three $100 gifts from one source are reported; from a sibling, not. -/
-example : giftReported [dollars 100, dollars 100, dollars 100] false = true ∧
-    giftReported [dollars 100, dollars 100, dollars 100] true = false ∧
-    giftReported [dollars 250] false = false := by decide
+example : giftReported [{ amount := dollars 100 }, { amount := dollars 100 },
+      { amount := dollars 100 }] false = true ∧
+    giftReported [{ amount := dollars 100 }, { amount := dollars 100 },
+      { amount := dollars 100 }] true = false ∧
+    giftReported [{ amount := dollars 250 }] false = false := by decide
+
+/-- A reported campaign contribution and a dinner are not listed. -/
+example :
+    let contribution : Gift := ⟨dollars 1_000, true, true, false⟩
+    let dinner : Gift := ⟨dollars 300, false, false, true⟩
+    giftReported [contribution] false = false ∧ giftReported [dinner] false = false := by decide
 
 /-- April 30, 2028 is a Sunday: under § 18-23 the statement is due Monday,
 May 1. -/
@@ -672,9 +998,11 @@ example : giftTreatment (dollars 250) = .itemized ∧ giftTreatment (dollars 26)
     giftTreatment (dollars 25) = .notReported := by decide
 
 /-- A bank loan from a lender in business two years is a defense; from one in
-business for exactly one year, not. -/
-example : restrictedGiftOffense true (some 2) none false = false ∧
-    restrictedGiftOffense true (some 1) none false = true := by decide
+business for exactly one year, not; nor is a lender's gift of cash. -/
+example : restrictedGiftOffense .loan true (some 2) none false = false ∧
+    restrictedGiftOffense .loan true (some 1) none false = true ∧
+    restrictedGiftOffense .loan false (some 2) none false = true ∧
+    restrictedGiftOffense .cashOrInstrument true (some 2) none false = true := by decide
 
 /-- §§ 18-85(c) and 18-86(c) give the same rule. -/
 theorem twenty_one_days_twice (m f : Day) : complaintRequired85 m f = complaintRequired86 m f := rfl
@@ -730,6 +1058,21 @@ def affidavitTiming : OpenQuestion where
     day before, or at some time during the ten days before?"
   assumed := "No later than the tenth day before (`propertyAffidavitTimely`)."
 
+def chapter145Penalty : OpenQuestion where
+  sections := [(.LG, "145.009"), (.LG, "145.010")]
+  question := "Houston Code § 18-26: for a statement due under Local Government Code \
+    chapter 145, including one never filed, do chapter 145's penalties replace the city fine \
+    or add to it?"
+  assumed := "They replace it (`houstonDisclosureFine`)."
+
+def lenderGuarantee : OpenQuestion where
+  sections := [(.BC, "3.104")]
+  question := "Houston Code § 18-82(1): does the lender's defense for 'A loan' also cover \
+    a lender's guarantee or endorsement of a loan, which § 18-82(2) names separately?"
+  assumed := "Yes, as § 18-81(a)(1) includes them in 'A loan' (`restrictedGiftOffense`)."
+
+theorem chapter145Penalty_settled : Settled chapter145Penalty := sorry
+theorem lenderGuarantee_settled : Settled lenderGuarantee := sorry
 theorem carryOverCap_settled : Settled carryOverCap := sorry
 theorem candidateFilingDate_settled : Settled candidateFilingDate := sorry
 theorem affidavitTiming_settled : Settled affidavitTiming := sorry

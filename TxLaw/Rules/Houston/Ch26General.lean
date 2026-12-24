@@ -34,17 +34,21 @@ What the text leaves open or gets wrong, each stated as a theorem:
   never changes the outcome (`section_26_95_defense_is_redundant`).
 * **"Parked legally and has been unattended for more than 48 hours"** (§ 26-6(c)(2))
   cannot describe a vehicle on a city street that its owner knowingly left
-  there, because after 24 hours § 26-93 makes it illegal
-  (`legal_48_hours_needs_unknowing_owner`). The clause still reaches a vehicle
-  left without the owner's knowledge (stolen, say).
+  there, because after 24 hours § 26-93 makes it illegal, unless state law lets it
+  stay (a qualifying vehicle in a disabled space, Transportation Code
+  §§ 681.006(a), 681.008(a)) (`legal_48_hours_needs_unknowing_owner_or_disabled_space`).
+  The clause also reaches a vehicle left without the owner's knowledge (stolen,
+  say).
 * **§ 26-88 and § 26-10(b) set different penalties.** § 26-88(a) says misuse of
   a disability space is punished "as provided by chapter 681 of the Texas
   Transportation Code", a criminal fine that rises with prior convictions
-  (Transportation Code § 681.011(g)–(h)); § 26-10(b) lists § 26-88 as a civil
-  offense with a flat $500–$750. For a second offense the state range goes to
-  $800 (`disability_repeat_exceeds_table`). § 26-10(b) yields to "another fine
-  ... specifically provided ... by state law", so read together the table
-  governs only a first offense.
+  (Transportation Code § 681.011(g)–(k)) and is far lower for a vehicle with
+  veteran or military plates and no placard (§ 681.011(m)–(n)); § 26-10(b) lists
+  § 26-88 as a civil offense with a flat $500–$750. For a second offense the state
+  range goes to $800 (`disability_repeat_exceeds_table`); for a first offense on
+  veteran plates it is $25–$200 (`veteran_plate_below_table`). § 26-10(b) yields
+  to "another fine ... specifically provided ... by state law", so read together
+  the table agrees with state law only for a first offense of the ordinary kind.
 * **The coupled-length rule makes two small units one large vehicle**
   (`two_small_units_make_a_large_vehicle`), as the text intends; worked out.
 
@@ -147,19 +151,26 @@ to ("for which another penalty is not specifically provided"):
 § 26-186(d), "Violation of this division ... punishable as provided in section
 1-6" (a fine "not exceeding $500.00"), so all of Article III, division 2
 (§§ 26-181 to 26-220);
-§ 26-267(d) ("not less than $200.00 nor more than $500.00");
-§ 26-372(d) ("not less than $150.00 nor more than $500.00 for each violation");
+§ 26-267(d) ("not less than $200.00 nor more than $500.00"; where the conduct
+also violates state law, state law's punishment, see `Ch26Delinquent`);
 § 26-476(a), "Any person violating any provision of this article ... not less
 than $100.00 and not more than $500.00", so all of Article VIII
 (§§ 26-471 to 26-600). -/
 def ownPenalty (n : Nat) : Option (Cents × Cents) :=
   if 181 ≤ n ∧ n ≤ 220 then some (0, generalFineCap)
   else if n = 267 then some (dollars 200, dollars 500)
-  else if n = 372 then some (dollars 150, dollars 500)
   else if 471 ≤ n ∧ n ≤ 600 then some (dollars 100, dollars 500)
   else none
 
-/-- The fine range for a violation of section `26-n`. -/
+/-- § 26-372(d): "Any person who violates any provision of this subsection ...
+shall be punished by a fine of not less than $150.00 nor more than $500.00 for
+each violation." Only subsection (d), curbside parking in the central business
+district, so it is not in `ownPenalty`, which goes by section: the rest of
+§ 26-372 falls under § 26-10(a). -/
+def fine26_372d : Cents × Cents := (dollars 150, dollars 500)
+
+/-- The fine range for a violation of section `26-n` (for § 26-372(d), see
+`fine26_372d`). -/
 def fineFor (n : Nat) : Option (Cents × Cents) :=
   match ownPenalty n with
   | some r => some r
@@ -173,11 +184,38 @@ def maxTotalFine (n days : Nat) : Cents :=
   | some (_, hi) => perDay hi days
   | none => 0
 
-/-- Transportation Code § 681.011(g)–(h), as § 26-88(a) invokes it: a first
-offense is $500–$750; with one prior conviction, up to $800 (the corpus prints
-two versions of (h), with lower bounds $550 and $500; both have $800). -/
+/-- Transportation Code § 681.011(g)–(k), as § 26-88(a) invokes it, by prior
+convictions of an offense under the section: none, $500–$750 (g); one, up to
+$800 (h); two, $550–$800 (i); three, $800–$1,100 (j); four, $1,250 (k). The
+corpus prints two versions of (h), with lower bounds $550 and $500. **A choice:**
+the lower (see `disabilityPenalty`). Community service is not modelled. -/
 def stateDisabilityFine (priors : Nat) : Cents × Cents :=
-  if priors = 0 then (dollars 500, dollars 750) else (dollars 500, dollars 800)
+  match priors with
+  | 0 => (dollars 500, dollars 750)
+  | 1 => (dollars 500, dollars 800)
+  | 2 => (dollars 550, dollars 800)
+  | 3 => (dollars 800, dollars 1_100)
+  | _ => (dollars 1_250, dollars 1_250)
+
+/-- § 681.011(m)–(n): the no-placard offense by a vehicle with veteran or military
+plates under § 504.202 or § 504.2025 (other than the (b-1) and (d) disability
+plates), "Notwithstanding Subsections (g)-(k)". `priorConvictions` counts earlier
+convictions of this kind of offense; `priorDismissal`, an earlier dismissal under
+(o). Fines only: each tier has community service as an alternative. -/
+def stateVeteranPlateFine (priorConvictions : Nat) (priorDismissal : Bool) : Cents × Cents :=
+  if 2 ≤ priorConvictions || (priorDismissal && priorConvictions == 1) then (dollars 400, dollars 750)
+  else if priorConvictions == 1 || priorDismissal then (dollars 200, dollars 400)
+  else (dollars 25, dollars 200)
+
+/-- § 681.011(o): "The court shall dismiss a charge for an offense described by
+Subsection (m) if the person: (1) has not been previously convicted ...; (2) has
+not previously received a dismissal ...; and (3) submits an application for a
+specialty license plate that includes the symbol ... within six months after the
+date the person was charged". -/
+def dismissal681_011o (priorConvictions : Nat) (priorDismissal : Bool) (charged : Day)
+    (applied : Option Day) : Bool :=
+  priorConvictions == 0 && !priorDismissal &&
+    applied.any fun a => decide (charged.n ≤ a.n) && decide (a.n ≤ (plusMonths charged 6).n)
 
 /-! ### § 26-2: large vehicle -/
 
@@ -211,10 +249,24 @@ def tooFarFromCurb (inches : Nat) : Bool := 18 < inches
 
 /-! ### §§ 26-93 to 26-96: time limits and large vehicles -/
 
+/-- Transportation Code §§ 681.006(a), 681.008(a): "a vehicle may be parked for an
+unlimited period in a parking space or area that is designated specifically for
+persons with physical disabilities" if it is operated by or for the person and
+displays the plates or placard, or carries another state's disabled-veteran
+plates (§ 681.008(a)(2)). -/
+def unlimitedStay (designatedSpace operatedByOrFor platesOrPlacard otherStateVeteranPlates : Bool) :
+    Bool :=
+  designatedSpace && ((operatedByOrFor && platesOrPlacard) || otherStateVeteranPlates)
+
 /-- § 26-93: "unlawful for any person to knowingly leave parked or standing in
 any public street ... any vehicle for a longer continuous period of time than
-24 hours." -/
-def over24 (knowingly : Bool) (minutes : Nat) : Bool := knowingly && decide (hm 24 0 < minutes)
+24 hours." **A choice:** where state law lets the vehicle stay "for an unlimited
+period" (`unlimitedStay`), the state permission prevails over the ordinance.
+Against it, §§ 681.006(d) and 681.008(c) do not permit parking "at a time when or
+a place where parking is prohibited", which could take in a duration limit
+(`unlimitedSpaceAnd24Hours`). -/
+def over24 (knowingly : Bool) (minutes : Nat) (unlimited : Bool := false) : Bool :=
+  knowingly && !unlimited && decide (hm 24 0 < minutes)
 
 /-- The facts the §§ 26-94 and 26-96 defenses turn on. -/
 structure LargeFacts where
@@ -265,9 +317,16 @@ def offense26_95 (loading : Bool) (m : Nat) : Bool := prohibited26_95 loading m 
 /-- § 26-6(c): employees may request removal of a vehicle on a city-regulated
 street that is "(1) Parked illegally; or (2) Parked legally and has been
 unattended for more than 48 hours and the employee has reasonable grounds to
-believe is abandoned". `abandonedBelief` is the judgment, a Bool input. -/
-def removable (illegal abandonedBelief : Bool) (minutes : Nat) : Bool :=
-  illegal || (!illegal && decide (hm 48 0 < minutes) && abandonedBelief)
+believe is abandoned". `abandonedBelief` is the judgment, a Bool input. The
+authority is "Pursuant to Texas Occupations Code section 2308.354", whose (c)
+withholds it for "a vehicle owned by an electric, gas, water, or
+telecommunications utility while the vehicle is parked for the purpose of
+conducting work on a facility of the utility that is located below, above, or
+adjacent to the street". -/
+def removable (illegal abandonedBelief : Bool) (minutes : Nat) (utilityOwned : Bool := false)
+    (forWorkOnFacility : Bool := false) : Bool :=
+  !(utilityOwned && forWorkOnFacility) &&
+    (illegal || (!illegal && decide (hm 48 0 < minutes) && abandonedBelief))
 
 /-! ### § 26-83: veterans at airport garages -/
 
@@ -277,11 +336,20 @@ the ecopark lots. Parking past the time limit requires payment at the posted
 daily parking rates for each 24-hour period (day)." Limit in hours. -/
 def airportLimitHours (garage : Bool) : Nat := if garage then 5 * 24 else 60 * 24
 
-/-- Days charged at the daily rate for a stay of `h` hours. **A choice:** a
-part of a 24-hour period past the limit is charged as a period ("for each
-24-hour period"). -/
-def airportDaysCharged (garage : Bool) (h : Nat) : Nat :=
-  (h - airportLimitHours garage + 23) / 24
+/-- The kinds of Airport System parking § 26-83(a) tells apart. -/
+inductive AirportParking where
+  | general | reservation | designatedValet | shortTermHourly
+  deriving DecidableEq, Repr
+
+/-- Days charged at the daily rate for a veteran's stay of `h` hours. `none`: the
+exemption "shall not ... extend to parking reservations and designated valet and
+short-term hourly parking", so the ordinary fee is owed for the whole stay.
+**A choice:** a part of a 24-hour period past the limit is charged as a period
+("for each 24-hour period"). -/
+def airportDaysCharged (garage : Bool) (h : Nat) (kind : AirportParking := .general) : Option Nat :=
+  match kind with
+  | .general => some ((h - airportLimitHours garage + 23) / 24)
+  | _ => none
 
 /-! ### § 26-82: rental vehicles -/
 
@@ -336,8 +404,8 @@ a bus zone, or other than a taxicab in a taxi zone, ... except that the driver
 of a passenger vehicle may temporarily stop therein for the purpose of and
 while actually engaged in loading or unloading passengers when such stopping
 does not interfere with any bus or taxicab". -/
-def offense26_89 (rightKind loadingPassengers interferes : Bool) : Bool :=
-  !rightKind && !(loadingPassengers && !interferes)
+def offense26_89 (passengerVehicle rightKind loadingPassengers interferes : Bool) : Bool :=
+  !rightKind && !(passengerVehicle && loadingPassengers && !interferes)
 
 /-- § 26-90(a), (c): no vehicle on an esplanade, median strip or traffic island;
 "shall not apply to any city employee, city contractor ... or any person whose
@@ -384,10 +452,15 @@ def offense26_100 (inBikeLane sharedWithParking : Bool) : Bool :=
 
 /-- § 26-100(c): the training-class route. A first-time violator "may appear
 for an instanter hearing ... within 30 days of the date of the offense", must
-take the class "within 90 days of the request being granted", and then gets "a
-finding of not liable". Days counted from the offense and from the grant. -/
-def classRouteNotLiable (priorCitation : Bool) (hearingDay classDay : Nat) : Bool :=
-  !priorCitation && decide (hearingDay ≤ 30) && decide (classDay ≤ 90)
+take the class "within 90 days of the request being granted and shall return
+proof of completion within that time period", and "Upon receiving acceptable
+proof" gets "a finding of not liable". Days counted from the offense (the
+hearing) and from the grant (the class, and the day acceptable proof came back,
+if it did). -/
+def classRouteNotLiable (priorCitation : Bool) (hearingDay classDay : Nat)
+    (acceptableProofDay : Option Nat) : Bool :=
+  !priorCitation && decide (hearingDay ≤ 30) && decide (classDay ≤ 90) &&
+    acceptableProofDay.any fun p => decide (p ≤ 90)
 
 /-- § 26-101(a): no vehicle or scooter on public property "for the purpose of
 exhibiting, placing, displaying or offering to rent any goods or services",
@@ -398,9 +471,14 @@ def offense26_101 (forRent permitAtEvent agreement loadingZone : Bool) : Bool :=
   forRent && !permitAtEvent && !agreement && !loadingZone
 
 /-- § 26-102(b): an item with an identifiable owner is stored "for up to 30
-calendar days"; "After 30 days from the date the city notified the owner ...
-the city may dispose of such item." -/
-def mayDispose (daysSinceNotice : Nat) : Bool := 30 < daysSinceNotice
+calendar days"; "After 30 days from the date the city notified the owner or
+following a reasonable, but unsuccessful attempt to locate the owner of such
+item, the city may dispose of such item." **A choice:** the 30 days run only from
+the notice, so a failed search allows disposal without that wait; "After 30 days
+from ... or following" can also be read to ask for 30 days after the search
+(`disposalAfterFailedSearch`). -/
+def mayDispose (daysSinceNotice : Nat) (reasonableSearchFailed : Bool := false) : Bool :=
+  decide (30 < daysSinceNotice) || reasonableSearchFailed
 
 /-! ## 3. Statements and proofs -/
 
@@ -437,6 +515,26 @@ the § 26-88 civil fine. -/
 theorem only_26_88_above_500 (p : Part) :
     generalFineCap < (fineRange p).2 ↔ p = .s26_88 := by
   cases p <;> decide
+
+/-- A first offense on veteran plates without a placard is punished less under
+state law than the § 26-10(b) table's minimum. -/
+theorem veteran_plate_below_table : (stateVeteranPlateFine 0 false).2 < (fineRange .s26_88).1 := by
+  decide
+
+/-- The higher and lower state tiers. -/
+example : stateDisabilityFine 2 = (dollars 550, dollars 800) ∧
+    stateDisabilityFine 3 = (dollars 800, dollars 1_100) ∧
+    stateDisabilityFine 4 = (dollars 1_250, dollars 1_250) := by decide
+example : stateVeteranPlateFine 0 true = (dollars 200, dollars 400) ∧
+    stateVeteranPlateFine 1 true = (dollars 400, dollars 750) := by decide
+/-- Charged 1 January 2026, an application on 1 July still gets the dismissal. -/
+example : dismissal681_011o 0 false (date 2026 1 1) (some (date 2026 7 1)) = true ∧
+    dismissal681_011o 0 false (date 2026 1 1) (some (date 2026 7 2)) = false := by decide
+
+/-- Valet service without a permit is under the general penalty; only curbside
+parking in the central business district carries § 26-372(d)'s. -/
+example : fineFor 372 = some (dollars 1, dollars 200) ∧ fine26_372d = (dollars 150, dollars 500) := by
+  decide
 
 /-- Worked examples: a meter overstay is $1–$200; a disability-space misuse
 $500–$750; booting without a permit (Article X) $300–$500; tampering with a
@@ -491,14 +589,23 @@ theorem section_26_95_defense_is_redundant (loading : Bool) (m : Nat) :
     offense26_95 loading m = prohibited26_95 loading m := by
   cases loading <;> simp [offense26_95, prohibited26_95]
 
-/-- If the owner knowingly left a vehicle on the street more than 48 hours, it
-is illegal under § 26-93, so § 26-6(c)(2) ("parked legally ... more than 48
-hours") cannot be what makes it removable. -/
-theorem legal_48_hours_needs_unknowing_owner (m : Nat) (h : hm 48 0 < m) :
-    over24 true m = true := by
+/-- A vehicle its owner knowingly left on the street more than 48 hours is illegal
+under § 26-93 unless state law lets it stay without limit. So § 26-6(c)(2)
+("parked legally ... more than 48 hours") can reach it only in that case. -/
+theorem legal_48_hours_needs_unknowing_owner_or_disabled_space (m : Nat) (h : hm 48 0 < m)
+    (unlimited : Bool) : over24 true m unlimited = !unlimited := by
   unfold hm at h
-  simp only [over24, hm, Bool.true_and]
-  exact decide_eq_true (by omega)
+  have h24 : hm 24 0 < m := by unfold hm; omega
+  cases unlimited <;> simp [over24, h24]
+
+/-- A placard vehicle left 50 hours in a designated disabled space is parked
+legally; if believed abandoned it is removable under § 26-6(c)(2). -/
+example : over24 true (hm 50 0) (unlimitedStay true true true false) = false := by decide
+
+/-- A water utility's truck parked against a sign for work on a main is not
+removable on an employee's request. -/
+example : removable true false 60 true true = false ∧ removable true false 60 true false = true := by
+  decide
 
 /-- A vehicle left without the owner's knowledge for 50 hours, believed
 abandoned, is removable under § 26-6(c)(2). -/
@@ -514,8 +621,10 @@ example : inBan26_95 (hm 1 59) = false ∧ inBan26_95 (hm 2 0) = true ∧
     inBan26_95 (hm 6 0) = true := by decide
 
 /-- A veteran in an airport garage for 121 hours pays one daily rate; in an
-ecopark lot for 59 days, none. -/
-example : airportDaysCharged true 121 = 1 ∧ airportDaysCharged false (59 * 24) = 0 := by decide
+ecopark lot for 59 days, none; in short-term hourly parking the exemption does
+not apply at all. -/
+example : airportDaysCharged true 121 = some 1 ∧ airportDaysCharged false (59 * 24) = some 0 ∧
+    airportDaysCharged true 5 .shortTermHourly = none := by decide
 
 /-- The lessor of a rental vehicle owes nothing before day 61 after the
 citation: the default notice cannot go out before day 31. -/
@@ -525,15 +634,22 @@ theorem lessor_never_due_before_61 (mailed : Nat) (h : earliestDefaultNotice ≤
 
 /-- The bicycle-lane class route: a first offender who appears on day 30 and
 finishes the class on day 90 is not liable; a repeat offender cannot use it. -/
-example : classRouteNotLiable false 30 90 = true ∧ classRouteNotLiable true 1 1 = false ∧
-    classRouteNotLiable false 31 10 = false := by decide
+example : classRouteNotLiable false 30 90 (some 90) = true ∧
+    classRouteNotLiable true 1 1 (some 1) = false ∧
+    classRouteNotLiable false 31 10 (some 10) = false ∧
+    classRouteNotLiable false 30 90 (some 100) = false ∧
+    classRouteNotLiable false 30 90 none = false := by decide
 
 /-- A shared bikeway where parking is allowed is outside § 26-100(b). -/
 example : offense26_100 true true = false ∧ offense26_100 true false = true := by decide
 
 /-- Bus zones: a car stopping to drop a passenger without holding up a bus is
 excused; the same stop while a bus waits is not. -/
-example : offense26_89 false true false = false ∧ offense26_89 false true true = true := by decide
+example : offense26_89 true false true false = false ∧ offense26_89 true false true true = true := by
+  decide
+/-- The exception is for passenger vehicles: a box truck letting riders out is in
+breach. -/
+example : offense26_89 false false true false = true := by decide
 
 /-- A disability-plate vehicle owes no meter fee for two hours in a two-hour
 zone, but the third hour is overtime all the same. -/
@@ -551,6 +667,8 @@ example : carShareCap 0 = 20 := by decide
 /-- The scooter storage period: the city may dispose of an item on day 31
 after notice, not on day 30. -/
 example : mayDispose 30 = false ∧ mayDispose 31 = true := by decide
+/-- A reasonable but unsuccessful attempt to locate the owner is the other route. -/
+example : mayDispose 0 true = true := by decide
 
 /-- Renting from a car parked at a special event under a meter permit is
 excused; without one it is not; a loading zone is outside § 26-101. -/
@@ -575,10 +693,29 @@ def disabilityPenalty : OpenQuestion where
     offense with a flat $500–$750 fine, or punished as Transportation Code § 681.011 \
     provides, including the higher ranges for repeat offenses?"
   assumed := "The state ranges govern where they differ, since § 26-10(b) yields to a fine \
-    'specifically provided ... by state law' (`disability_repeat_exceeds_table`)."
+    'specifically provided ... by state law' (`disability_repeat_exceeds_table`); with one \
+    prior conviction the lower of the two printed minimums ($500) applies."
 
+def unlimitedSpaceAnd24Hours : OpenQuestion where
+  sections := [(.TN, "681.006"), (.TN, "681.008")]
+  question := "Houston Code § 26-93: does the 24-hour limit reach a qualifying vehicle in a \
+    designated disabled space on a public street, where Transportation Code §§ 681.006(a) and \
+    681.008(a) say it may be parked for an unlimited period, while §§ 681.006(d) and \
+    681.008(c) do not permit parking 'at a time when or a place where parking is prohibited'?"
+  assumed := "No: the state permission prevails (`over24` with `unlimitedStay`); a duration \
+    limit is not read as a time or place where parking is prohibited."
+
+def disposalAfterFailedSearch : OpenQuestion where
+  sections := [(.TN, "551.351")]
+  question := "Houston Code § 26-102(b): after a reasonable but unsuccessful attempt to \
+    locate the owner, may the city dispose of the item at once, or only 30 days after \
+    that attempt?"
+  assumed := "At once: the 30 days are counted only from the notice (`mayDispose`)."
+
+theorem disposalAfterFailedSearch_settled : Settled disposalAfterFailedSearch := sorry
 theorem movingDefenseAnd24Hours_settled : Settled movingDefenseAnd24Hours := sorry
 theorem disabilityPenalty_settled : Settled disabilityPenalty := sorry
+theorem unlimitedSpaceAnd24Hours_settled : Settled unlimitedSpaceAnd24Hours := sorry
 
 end CaseLaw
 

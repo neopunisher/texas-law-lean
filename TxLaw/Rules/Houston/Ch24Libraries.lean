@@ -37,8 +37,10 @@ What the text leaves open, each stated as a theorem:
 * **§ 24-5 has two reaches.** The director's rules govern "library premises",
   which "does not include a parking lot" (§ 24-5(b)); the order to depart under
   § 24-5(c) reaches "any city property or building under the control of the
-  department", which does (`parking_lot_outside_rules_inside_departure`). This
-  is a difference of scope, not a contradiction.
+  department", which takes in a parking lot that is both
+  (`parking_lot_outside_rules_inside_departure`) and no place the department
+  does not control (`departure_needs_control`). This is a difference of scope,
+  not a contradiction.
 
 Checked and found consistent: the quorum of ten is the smallest majority of the
 nineteen voting members (`quorum_is_smallest_majority`); § 24-11 says lack of a
@@ -99,15 +101,18 @@ def libraryPremises : Place → Bool
   | .parkingLot | .otherDeptProperty => false
 
 /-- § 24-5(c): the order to depart reaches "any city property or building under
-the control of the department". -/
-def departureScope : Place → Bool
-  | _ => true
+the control of the department". Both are asked of every kind of place, a
+parking lot included. -/
+def departureScope (_place : Place) (cityPropertyOrBuilding underDeptControl : Bool) : Bool :=
+  cityPropertyOrBuilding && underDeptControl
 
 /-- § 24-5(c): a person who "fails or refuses to comply" with a law or rule,
 is notified to depart, and "upon such notice fails to depart" is subject to
 prosecution under Penal Code § 30.05. -/
-def trespassExposure (place : Place) (noncompliant notified failsToDepart : Bool) : Bool :=
-  departureScope place && noncompliant && notified && failsToDepart
+def trespassExposure (place : Place) (cityPropertyOrBuilding underDeptControl noncompliant
+    notified failsToDepart : Bool) : Bool :=
+  departureScope place cityPropertyOrBuilding underDeptControl && noncompliant && notified &&
+  failsToDepart
 
 /-! ### § 24-6: cards and change of address -/
 
@@ -171,14 +176,17 @@ def overdueFee (ratePerItemDay : Cents) (items : Nat) (due returned : Day) : Cen
 /-- § 24-7(c): a lost item costs "the publisher or manufacturer's current
 suggested list price", a processing fee from the fee schedule (§ 24-8(a)), and,
 if the borrower did not "report the loss and pay the loss fee ... on or prior
-to the return date", overdue fees "through the day of payment". -/
+to the return date", the overdue fees of (a) "through the day of payment",
+counted by `items` where the director's rules under (b) make a set several. -/
 def lostItemCharge (listPrice processingFee rate : Cents) (due paid : Day)
-    (reportedAndPaidByDue : Bool) : Cents :=
-  listPrice + processingFee + (if reportedAndPaidByDue then 0 else overdueFee rate 1 due paid)
+    (reportedAndPaidByDue : Bool) (items : Nat := 1) : Cents :=
+  listPrice + processingFee + (if reportedAndPaidByDue then 0 else overdueFee rate items due paid)
 
-/-- § 24-7(d): no one indebted for a fine or fee "shall be permitted to borrow"
-or get a renewal or replacement card "until such fine or fee has been fully paid". -/
-def mayBorrow (debt : Cents) : Bool := debt == 0
+/-- § 24-7(d): no one indebted "for any fine or fee imposed by or pursuant to
+this section shall be permitted to borrow" or get a renewal or replacement card
+"until such fine or fee has been fully paid". `sectionDebt` is what is owed
+under § 24-7; other debts, a § 24-8(b) copying fee say, do not bar. -/
+def mayBorrow (sectionDebt : Cents) (_otherDebt : Cents := 0) : Bool := sectionDebt == 0
 
 /-! ### § 24-11: neglect to return -/
 
@@ -189,10 +197,16 @@ def monToSat (d : Day) : Bool := !isSunday d
 def nextDelivery (isDelivery : Day → Bool) (d : Day) : Day :=
   (d.plus 1).rollPast fun e => !isDelivery e
 
-/-- § 24-11: a mailed notice is "deemed to have been received ... upon the third
-regular postal delivery day after its deposit in the United States mail". -/
-def deemedReceived (isDelivery : Day → Bool) (deposited : Day) : Day :=
-  nextDelivery isDelivery (nextDelivery isDelivery (nextDelivery isDelivery deposited))
+/-- § 24-11: "A notice mailed to the person's residence address as set forth on
+the person's library card application shall be deemed to have been received ...
+upon the third regular postal delivery day after its deposit in the United
+States mail". `none`: mailed elsewhere, so the section presumes nothing and
+receipt is a matter of proof. -/
+def deemedReceived (isDelivery : Day → Bool) (toCardAddress : Bool) (deposited : Day) :
+    Option Day :=
+  if toCardAddress then
+    some (nextDelivery isDelivery (nextDelivery isDelivery (nextDelivery isDelivery deposited)))
+  else none
 
 /-- § 24-11: guilty if the item is not returned (or, if lost, paid for)
 "within 15 days after the date of receipt of a written notice of demand".
@@ -332,10 +346,16 @@ example : deemedLiteral exceptSunday (.mail none ⟨6⟩) = some ⟨6⟩ := by d
 20 without reporting the loss first: 3,000 + 500 + 250 cents. -/
 example : lostItemCharge 3000 500 25 ⟨10⟩ ⟨20⟩ false = 3750 := by decide
 example : lostItemCharge 3000 500 25 ⟨10⟩ ⟨20⟩ true = 3500 := by decide
+/-- A lost set the director's rules count as six items: the overdue part is
+sixfold, 3,000 + 500 + 1,500 cents. -/
+example : lostItemCharge 3000 500 25 ⟨10⟩ ⟨20⟩ false 6 = 5000 := by decide
+
+/-- A $2 copying fee does not bar borrowing; a $2 overdue fee does. -/
+example : mayBorrow 0 200 = true ∧ mayBorrow 200 = false := by decide
 
 /-- The lost-item charge is never less than the list price plus processing. -/
-theorem lost_charge_floor (lp pf r : Nat) (due paid : Day) (b : Bool) :
-    lp + pf ≤ lostItemCharge lp pf r due paid b := by
+theorem lost_charge_floor (lp pf r : Nat) (due paid : Day) (b : Bool) (items : Nat) :
+    lp + pf ≤ lostItemCharge lp pf r due paid b items := by
   unfold lostItemCharge; split <;> omega
 
 /-- Overdue fees grow with the return day. -/
@@ -346,9 +366,11 @@ theorem overdue_monotone (r n : Nat) (due a b : Day) (h : a ≤ b) :
 
 /-- A notice mailed Friday, March 6, 2026 is deemed received Tuesday, March 10:
 Saturday, Monday, Tuesday are the delivery days. -/
-example : deemedReceived monToSat (date 2026 3 6) = date 2026 3 10 := by decide
+example : deemedReceived monToSat true (date 2026 3 6) = some (date 2026 3 10) := by decide
 /-- Mailed Monday, March 2: received Thursday, March 5. -/
-example : deemedReceived monToSat (date 2026 3 2) = date 2026 3 5 := by decide
+example : deemedReceived monToSat true (date 2026 3 2) = some (date 2026 3 5) := by decide
+/-- Mailed to an address not on the card application: no presumed receipt. -/
+example : deemedReceived monToSat false (date 2026 3 6) = none := by decide
 
 /-- Received day 9: on day 24 (the 15th day after) not yet an offense, on day 25 it is. -/
 example : neglectOffense ⟨9⟩ none ⟨24⟩ false = false := by decide
@@ -371,12 +393,20 @@ example : neglectDays ⟨9⟩ ⟨34⟩ = 10 ∧ generalMaxFine (neglectDays ⟨9
 /-- A parking lot is outside "library premises" but inside the reach of the
 order to depart. -/
 theorem parking_lot_outside_rules_inside_departure :
-    libraryPremises .parkingLot = false ∧ departureScope .parkingLot = true ∧
-    trespassExposure .parkingLot true true true = true := by decide
+    libraryPremises .parkingLot = false ∧ departureScope .parkingLot true true = true ∧
+    trespassExposure .parkingLot true true true true true = true := by decide
 
-/-- Every place the rules reach is a place the order to depart reaches. -/
+/-- Every place the rules reach that is under the department's control, and is
+city property or a city building, is a place the order to depart reaches. -/
 theorem premises_within_departure (p : Place) (_h : libraryPremises p = true) :
-    departureScope p = true := by cases p <;> rfl
+    departureScope p true true = true := rfl
+
+/-- A lot that is not city property, or that another department controls, is
+beyond the order to depart, whatever the person does there. -/
+theorem departure_needs_control (p : Place) (noncompliant notified failsToDepart : Bool) :
+    trespassExposure p false true noncompliant notified failsToDepart = false ∧
+    trespassExposure p true false noncompliant notified failsToDepart = false := by
+  simp [trespassExposure, departureScope]
 
 /-- The quorum of ten is a majority of the nineteen, and the smallest one. -/
 theorem quorum_is_smallest_majority :

@@ -38,9 +38,11 @@ What the text leaves open, each stated as a theorem:
   44-134(d)", which does not exist; the remedy is § 44-135(d). § 44-135(a)(5)
   speaks of "an inspection under section 44-135"; inspections are § 44-136(b)
   (`abatement_cross_references_broken`).
-* **The economic qualifications overlap.** § 44-127(g) yields to (h)–(k), but a
-  project can sit in an enterprise zone, a complete community and a qualifying
-  census tract at once, and (h)–(k) do not say which governs. Read as "every
+* **The economic qualifications overlap.** § 44-127(g) yields to (h)–(k). (h)
+  applies in an enterprise zone where the city has created no reinvestment
+  zone, or to a qualified business; such a project can also sit in a complete
+  community and a qualifying census tract, and (h)–(k) do not say which
+  governs. Read as "every
   applicable test must be met", a project meeting (i) and (j) can still fail
   (h)'s requirement that the jobs go to zone residents; read as "any one", it
   passes (`special_tests_overlap`).
@@ -50,8 +52,9 @@ What the text leaves open, each stated as a theorem:
   lists "residential facility", which every "deteriorated/demolished property
   redevelopment" (homes of four or fewer units) is. If "eligible" means only
   the authorized-facility list, no redevelopment ever qualifies under § 44-133
-  (`redevelopment_excluded_by_type`); if it means meeting all of § 44-127,
-  including the $1,000,000 value test, a smaller project does
+  (`redevelopment_excluded_by_type`); if it means meeting all of § 44-127, a
+  project below the value test that applies to it ($1,000,000 under (g),
+  $500,000 in a complete community or qualifying tract under (i), (j)) does
   (`redevelopment_ok_if_eligible_means_qualifies`).
 * **The green stormwater cap: per year or in all?** § 44-132(b) abates 100
   percent of the increase but "the amount of abatement shall not exceed the
@@ -70,8 +73,10 @@ ceiling of §§ 44-125 and 44-127(f) (`terms_within_ten`); the LEED scale rises 
 the level (`leed_scale_monotone`).
 
 Choices, each marked "**A choice:**" where made: "not later than the seventh
-day before" counts the hearing day as day 0; percentages of money
-round down to the cent.
+day before" counts the hearing day as day 0; a zone is still active on the
+fifth anniversary of its designation; on the full-qualification reading of
+§ 44-133(b)(5), a project under two special tests must meet both; percentages of
+money round down to the cent.
 
 Not modelled: the policy statements of § 44-120(a), (b); the cost/benefit
 analysis (§ 44-124); the reinvestment zone criteria of § 44-122(d) (inputs);
@@ -86,8 +91,12 @@ open TxLaw.Rules TxLaw.Rules.Houston.Common
 /-- § 44-129(b)(3) requires "a voluntary cleanup agreement under Section 361.606
 of the Texas Health & Safety Code"; § 44-129(e) runs from the certificate of
 completion "under Section 361.609"; § 44-129(a) administers the program under
-Tax Code Chapter 312 (§ 312.204 is the abatement agreement section). -/
-def cites : List (Code × String) := [(.HS, "361.606"), (.HS, "361.609"), (.TX, "312.204")]
+Tax Code Chapter 312 (§ 312.204 is the abatement agreement section; § 312.203,
+the expiry of a reinvestment zone, is the state rule beside § 44-122(f), and
+Government Code § 311.014, which Tax Code § 1.03 applies to it, says how the
+five years are counted). -/
+def cites : List (Code × String) :=
+  [(.HS, "361.606"), (.HS, "361.609"), (.TX, "312.203"), (.TX, "312.204"), (.GV, "311.014")]
 
 #guard citesExist cites
 
@@ -103,20 +112,36 @@ def houstonCites : List String :=
 
 /-- § 44-120(c)(4): the evidence every applicant must give: b. "a minimum of ten
 hours of OSHA-approved safety training" for construction workers; c. a safety
-representative with "a minimum of 30 hours"; d., e. good faith toward 25 percent
-local hiring; f. toward 30 percent from apprenticeship programs. Percents as
-whole numbers. -/
+representative with "a minimum of 30 hours"; d. good faith toward "a minimum of
+25 percent" of the labor force from census tracts below the city's average
+income; e. a separate 25 percent from the project's own or an adjacent tract,
+"for a tax abatement agreement described in subsection (c)(8) ... where the
+project is located in, or adjacent to, a census tract described in subsection
+(c)(4)d"; f. toward 30 percent from apprenticeship programs. Percents as whole
+numbers. -/
 structure Commitments where
   workerTrainingHours : Nat
   supervisorTrainingHours : Nat
   lowIncomeTractHirePct : Nat
   apprenticePct : Nat
   reentryPosting : Bool
+  /-- e. hired from the project's census tract or an adjacent one -/
+  sameOrAdjacentTractHirePct : Nat
+  /-- e. the agreement is one "described in subsection (c)(8)" -/
+  enhancedAbatement : Bool
+  /-- e. the project is in, or adjacent to, a tract described in (c)(4)d -/
+  inOrAdjacentLowIncomeTract : Bool
   deriving DecidableEq, Repr
 
 def commitmentsOk (c : Commitments) : Bool :=
   c.reentryPosting && decide (10 ≤ c.workerTrainingHours ∧ 30 ≤ c.supervisorTrainingHours ∧
-    25 ≤ c.lowIncomeTractHirePct ∧ 30 ≤ c.apprenticePct)
+    25 ≤ c.lowIncomeTractHirePct ∧ 30 ≤ c.apprenticePct) &&
+  (!(c.enhancedAbatement && c.inOrAdjacentLowIncomeTract) ||
+    decide (25 ≤ c.sameOrAdjacentTractHirePct))
+
+/-- § 44-120(c)(3): "Applications for tax abatement must include one or more of
+the items listed in Table 44-1." The number of the table's items included. -/
+def table441Ok (listedItems : Nat) : Bool := 1 ≤ listedItems
 
 /-- § 44-120(c)(7): a residential project must commit "20% or more of the project
 residential units for residents with income levels between 30% and 120% of area
@@ -135,17 +160,23 @@ of work annually". Jobs from hours, rounded down. -/
 def fte (hours : Nat) : Nat := hours / 1_750
 
 /-- § 44-121 "Permanent employee ... works a minimum of 35 hours in a seven-day
-period". -/
-def permanent (weeklyHours : Nat) (contractOrSeasonalOrPartTime : Bool) : Bool :=
-  35 ≤ weeklyHours && !contractOrSeasonalOrPartTime
+period, and reports to work in the reinvestment zone, excluding any contract
+employee, seasonal employee or part-time employee". -/
+def permanent (weeklyHours : Nat) (contractOrSeasonalOrPartTime reportsInZone : Bool) : Bool :=
+  35 ≤ weeklyHours && !contractOrSeasonalOrPartTime && reportsInZone
 
 /-- § 44-121 "Deteriorated/demolished property": in a zone under § 44-122(d)(1),
-(2) or (3); the improvements declared dangerous or demolished "not more than one
+(2) or (3); "improvements subject to an order" (a demolition order under chapter
+10, article IX) "were declared dangerous or were demolished not more than one
 year before" the complete application, under a city demolition permit; and a
-building permit applied for "no later than one year after". Days. -/
-def deterioratedProperty (zoneItem123 : Bool) (daysDemolitionBefore daysPermitAfter : Nat)
-    (demolitionPermit : Bool) : Bool :=
-  zoneItem123 && demolitionPermit && decide (daysDemolitionBefore ≤ 365 ∧ daysPermitAfter ≤ 365)
+building permit applied for "no later than one year after". § 1-2: "year" means
+a calendar year (`minusYears`, `plusYears`), so 366 days across a 29 February
+is one year. -/
+def deterioratedProperty (zoneItem123 subjectToOrder : Bool)
+    (dangerousOrDemolished filed permitApplied : Day) (demolitionPermit : Bool) : Bool :=
+  zoneItem123 && subjectToOrder && demolitionPermit &&
+  decide (minusYears filed 1 ≤ dangerousOrDemolished ∧ dangerousOrDemolished ≤ filed ∧
+    permitApplied ≤ plusYears filed 1)
 
 /-! ## 2. Zones, applications, variances, hearings (§§ 44-122 to 44-126) -/
 
@@ -158,9 +189,18 @@ def sevenDayNotice (daysBefore : Nat) : Bool := 7 ≤ daysBefore
 def meetingNoticeOk (daysBefore : Nat) : Bool := 30 ≤ daysBefore
 
 /-- § 44-122(f): a zone "shall expire five years after the date of its
-designation and may be renewed for periods not to exceed five years". -/
-def zoneActive (designated renewedThrough : Nat) (year : Nat) : Bool :=
-  designated ≤ year && year < max (designated + 5) renewedThrough
+designation and may be renewed for periods not to exceed five years". Is the
+zone active on day `d`? `renewalExpires` is the day the latest renewal expires.
+**A choice:** the anniversary is the last day of the five years, and a renewal's
+`renewalExpires` its last day, so the zone is active on both, as Government Code
+§ 311.014 counts the same words of Tax Code § 312.203 (a period of months "ends
+on the same numerical day"; "the last day is included") (`zoneAnniversary`). Tax
+Code § 312.203 excepts a zone that is a state
+enterprise zone, designated for as long as the enterprise zone; § 44-122(f) has
+no such exception, and it is not modelled here. -/
+def zoneActive (designated : Day) (renewalExpires : Option Day) (d : Day) : Bool :=
+  decide (designated ≤ d) &&
+  (decide (d ≤ plusYears designated 5) || renewalExpires.any fun e => decide (d ≤ e))
 
 /-- § 44-123(i): no agreement "if ... the request for the abatement was filed
 after the commencement of construction", and an applicant is ineligible if a
@@ -203,6 +243,10 @@ structure Project where
   researchAndDevelopment : Bool
   /-- the judgments of (g)(1), (2) and (h)(3), (4) -/
   benefitAndNecessity : Bool
+  /-- (h)(i) the city has created a reinvestment zone -/
+  cityCreatedReinvestmentZone : Bool
+  /-- (h)(ii) meets the Texas Enterprise Zone Act's criteria for a qualified business -/
+  qualifiedBusiness : Bool
   deriving DecidableEq, Repr
 
 /-- § 44-127(g): (3) value added "$1,000,000 for deteriorated/demolished property
@@ -213,7 +257,14 @@ def generalTest (p : Project) : Bool :=
   decide ((if p.deterioratedRedevelopment then dollars 1_000_000 else dollars 5_000_000) ≤ p.valueAdded) &&
   (decide (25 ≤ p.permanentJobs) || decide (p.abatementTotal ≤ dollars 500_000 * p.permanentJobs))
 
-/-- § 44-127(h): enterprise zone: $500,000 value and five permanent jobs for zone
+/-- § 44-127(h) applies to property that "(i) is located in an area designated as
+an enterprise zone and the city has not created a reinvestment zone or (ii) is
+an authorized facility that meets the criteria established for a qualified
+business pursuant to the Texas Enterprise Zone Act". -/
+def enterpriseApplies (p : Project) : Bool :=
+  (p.inEnterpriseZone && !p.cityCreatedReinvestmentZone) || p.qualifiedBusiness
+
+/-- § 44-127(h): $500,000 value and five permanent jobs for enterprise zone
 residents or the economically disadvantaged. -/
 def enterpriseTest (p : Project) : Bool :=
   p.benefitAndNecessity && decide (dollars 500_000 ≤ p.valueAdded ∧ 5 ≤ p.zoneResidentJobs)
@@ -229,7 +280,7 @@ def rdTest (p : Project) : Bool := decide (dollars 1_000_000 ≤ p.valueAdded �
 
 /-- The special tests that apply to a project. -/
 def specialTests (p : Project) : List Bool :=
-  (if p.inEnterpriseZone then [enterpriseTest p] else []) ++
+  (if enterpriseApplies p then [enterpriseTest p] else []) ++
   (if p.inCompleteCommunity then [communityTest p] else []) ++
   (if p.inQualifyingTract then [communityTest p] else []) ++
   (if p.researchAndDevelopment then [rdTest p] else [])
@@ -247,11 +298,19 @@ def qualifiesAny (p : Project) : Bool :=
   | [] => generalTest p
   | ts => ts.any id
 
-/-- § 44-127(e)(11), § 44-128(10): property "owned or leased at any time during
-the term ... by a member of city council or by a member of the city planning
-commission" is excluded. § 44-127(e)(1)–(4): land, supplies, tools, vehicles. -/
-def ineligibleProperty (land suppliesToolsVehicles councilOrPlanningOwned : Bool) : Bool :=
-  land || suppliesToolsVehicles || councilOrPlanningOwned
+/-- § 44-127(e): (1)–(4) land, supplies, tools, vehicles, vessels and aircraft;
+(5) "a historic site exemption"; (6) "Deferred maintenance investments"; (7)
+electrical generation or transmission improvements "not wholly consumed by a new
+facility or expansion"; (8), (9) improvements "not integral to the operation of
+the facility"; (10) "Property owned or used by the State of Texas or its
+political subdivisions or by an organization owned, operated or directed by" one;
+(11), and § 44-128(10), property "owned or leased at any time during the term
+... by a member of city council or by a member of the city planning
+commission". -/
+def ineligibleProperty (land suppliesToolsVehicles councilOrPlanningOwned historicSiteExemption
+    deferredMaintenance electricityNotWhollyConsumed notIntegral stateOwnedOrUsed : Bool) : Bool :=
+  land || suppliesToolsVehicles || councilOrPlanningOwned || historicSiteExemption ||
+  deferredMaintenance || electricityNotWhollyConsumed || notIntegral || stateOwnedOrUsed
 
 /-- § 44-127(f), (k): the term is at most ten years (five for research and
 development, at 100 percent). § 44-127(f): for a modernization replacing a
@@ -307,10 +366,36 @@ def leedPct : Leed → Nat
 def leedEligible (newCommercial registered notStarted : Bool) (projectCost : Cents) : Bool :=
   newCommercial && registered && notStarted && decide (dollars 3_000_000 ≤ projectCost)
 
-/-- § 44-132(a)(3): total project cost "at least $735,000, with a minimum total
-green stormwater infrastructure cost of $35,000". -/
-def stormwaterEligible (projectCost gsiCost : Cents) (notStarted : Bool) : Bool :=
-  notStarted && decide (dollars 735_000 ≤ projectCost ∧ dollars 35_000 ≤ gsiCost)
+/-- The facts § 44-132(a), (c) and (d) turn on. -/
+structure StormwaterProject where
+  /-- (a)(1) "an authorized facility as described in section 44-127(a) ... or a brownfield facility" -/
+  authorizedOrBrownfield : Bool
+  /-- (a)(2) construction had not commenced before the application -/
+  notStarted : Bool
+  /-- (a)(3) reasonably expected total project cost -/
+  projectCost : Cents
+  /-- (a)(3) total green stormwater infrastructure cost -/
+  gsiCost : Cents
+  /-- (c) includes at least one type meeting (c)(i) or (ii) -/
+  qualifyingType : Bool
+  /-- (d)(1)(i) expected to mitigate flooding, reduce heat and so on -/
+  expectedEnvironmentalBenefit : Bool
+  /-- (d)(1)(ii) "designed in accordance with the design manual" and its criteria -/
+  designedPerManual : Bool
+  /-- (d)(2) "an economic benefit to the city" -/
+  economicBenefit : Bool
+  /-- (d)(3) "reasonably expected to increase the value" within the zone -/
+  valueIncreaseExpected : Bool
+  deriving DecidableEq, Repr
+
+/-- § 44-132: eligible under (a) (cost "at least $735,000, with a minimum total
+green stormwater infrastructure cost of $35,000"), and "To be eligible for
+abatement" it "must include" a type under (c) and meet (d)(1)–(3). -/
+def stormwaterEligible (s : StormwaterProject) : Bool :=
+  s.authorizedOrBrownfield && s.notStarted &&
+  decide (dollars 735_000 ≤ s.projectCost ∧ dollars 35_000 ≤ s.gsiCost) &&
+  s.qualifyingType && s.expectedEnvironmentalBenefit && s.designedPerManual &&
+  s.economicBenefit && s.valueIncreaseExpected
 
 /-- § 44-132(b), reading 1: the cap applies to each year's abatement. Total over
 `years` years of a yearly increase. -/
@@ -334,16 +419,23 @@ means an authorized facility type under § 44-127(a). A redevelopment is a
 residential facility. -/
 def excludedByType (isRedevelopment : Bool) : Bool := isRedevelopment
 
-/-- Reading 2: it means meeting § 44-127 in full, including (g)(3)'s $1,000,000
-value test for redevelopment. -/
-def excludedIfQualifies (p : Project) : Bool := generalTest p
+/-- Reading 2: it means meeting § 44-127 in full: (g), or "as provided in
+subsections (h), (i), (j). and (k)" the special test, under which a
+redevelopment in a complete community or qualifying tract needs $500,000, not
+$1,000,000. **A choice:** where two special tests apply, all must be met
+(`qualifiesAll`; `overlappingTests`). -/
+def excludedIfQualifies (p : Project) : Bool := qualifiesAll p
 
 /-! ## 5. Default, inspection, assignment, sunset -/
 
 /-- § 44-135(b), (c): a curable default must be cured "within 30 days after the
-date of the notice"; job creation and investment failures are "incurable". -/
-def remediesAvailable (incurable : Bool) (daysSinceNotice : Nat) (cured : Bool) : Bool :=
-  30 < daysSinceNotice && (incurable || !cured)
+date of the notice"; job creation and investment failures are "incurable".
+§ 44-128(13), § 44-130(10): failure to file the January 1 affidavit or statement
+is "automatic default ... for which no notice of default or opportunity to cure
+shall be required" (`missedFiling`, see `automaticDefault`). -/
+def remediesAvailable (incurable : Bool) (daysSinceNotice : Nat) (cured : Bool)
+    (missedFiling : Bool := false) : Bool :=
+  missedFiling || (30 < daysSinceNotice && (incurable || !cured))
 
 /-- § 44-135(d)(2): recaptured taxes are due "within 30 days after the city's
 written demand"; late taxes "bear interest at the rate of 12% annually". Simple
@@ -355,9 +447,15 @@ def inspectionOk (hoursNotice : Nat) : Bool := 24 ≤ hoursNotice
 
 /-- § 44-137: assignment needs the director's consent; "No assignment shall be
 approved if either the assignor or the assignee is indebted to the city"; for an
-affiliate, the assignor must be in compliance. -/
-def assignmentOk (consent assignorOwes assigneeOwes affiliate assignorCompliant : Bool) : Bool :=
-  consent && !assignorOwes && !assigneeOwes && (!affiliate || assignorCompliant)
+affiliate, the assignor must be in compliance; "Any assignment shall provide that
+the assignee shall irrevocably and unconditionally assume all the duties and
+obligations of the assignor"; and it "shall be to an entity that contemplates the
+same improvements or repairs ..., except to the extent such improvements or
+repairs have been completed". -/
+def assignmentOk (consent assignorOwes assigneeOwes affiliate assignorCompliant assumesAllDuties
+    contemplatesRemainingImprovements : Bool) : Bool :=
+  consent && !assignorOwes && !assigneeOwes && (!affiliate || assignorCompliant) &&
+  assumesAllDuties && contemplatesRemainingImprovements
 
 /-- § 44-138: the guidelines "will expire at 12:00 a.m. on August 28th, 2026". -/
 def sunset : Day := date 2026 8 28
@@ -384,19 +482,29 @@ theorem abatement_cross_references_broken :
     abatementRefs.all (fun r => r.2.1 != r.2.2) = true := by decide
 
 /-- A project in a complete community and a qualifying tract, also in an
-enterprise zone, with $1,200,000 of value and six jobs, none held by zone
+enterprise zone with no city reinvestment zone, with $1,200,000 of value and six jobs, none held by zone
 residents: it fails if every test must be met, passes if any may be. -/
 theorem special_tests_overlap :
-    let p : Project := ⟨(dollars 1_200_000), 6, 0, (dollars 3_000_000), false, true, true, true, false, true⟩
+    let p : Project := ⟨(dollars 1_200_000), 6, 0, (dollars 3_000_000), false, true, true, true, false, true, false, false⟩
     qualifiesAll p = false ∧ qualifiesAny p = true := by decide
 
 /-- With no special location, a $4,000,000 project fails the general test; $5,000,000 with 25 jobs passes. -/
-example : qualifiesAll ⟨(dollars 4_000_000), 30, 0, 0, false, false, false, false, false, true⟩ = false ∧
-    qualifiesAll ⟨(dollars 5_000_000), 25, 0, 0, false, false, false, false, false, true⟩ = true := by decide
+example : qualifiesAll ⟨(dollars 4_000_000), 30, 0, 0, false, false, false, false, false, true, false, false⟩ = false ∧
+    qualifiesAll ⟨(dollars 5_000_000), 25, 0, 0, false, false, false, false, false, true, false, false⟩ = true := by
+  decide
+
+/-- (h) does not reach a project in an enterprise zone where the city has created
+a reinvestment zone, unless it is a qualified business; a qualified business
+reaches it outside any enterprise zone. -/
+example :
+    qualifiesAny ⟨(dollars 600_000), 5, 5, 0, false, true, false, false, false, true, true, false⟩ = false ∧
+    qualifiesAll ⟨(dollars 600_000), 5, 5, 0, false, true, false, false, false, true, false, false⟩ = true ∧
+    qualifiesAll ⟨(dollars 600_000), 5, 5, 0, false, false, false, false, false, true, false, true⟩ = true := by
+  decide
 
 /-- The $500,000-per-job alternative: $5,000,000 abated over 10 jobs qualifies. -/
-example : generalTest ⟨(dollars 6_000_000), 10, 0, (dollars 5_000_000), false, false, false, false, false, true⟩ = true ∧
-    generalTest ⟨(dollars 6_000_000), 10, 0, (dollars 5_000_001), false, false, false, false, false, true⟩ = false := by
+example : generalTest ⟨(dollars 6_000_000), 10, 0, (dollars 5_000_000), false, false, false, false, false, true, false, false⟩ = true ∧
+    generalTest ⟨(dollars 6_000_000), 10, 0, (dollars 5_000_001), false, false, false, false, false, true, false, false⟩ = false := by
   decide
 
 /-- The two readings agree when at most one special test applies. -/
@@ -411,10 +519,17 @@ theorem readings_agree_single (p : Project) (h : (specialTests p).length ≤ 1) 
 /-- On the type reading, every redevelopment is excluded from § 44-133. -/
 theorem redevelopment_excluded_by_type : excludedByType true = true := rfl
 
-/-- On the full-qualification reading, a $600,000 redevelopment is not eligible
-under § 44-127 (it needs $1,000,000), so § 44-133 is open to it. -/
+/-- On the full-qualification reading, a $600,000 redevelopment in no special
+location is not eligible under § 44-127 ((g) needs $1,000,000), so § 44-133 is
+open to it. -/
 theorem redevelopment_ok_if_eligible_means_qualifies :
-    excludedIfQualifies ⟨(dollars 600_000), 0, 0, (dollars 100_000), true, false, false, false, false, true⟩ = false := by
+    excludedIfQualifies ⟨(dollars 600_000), 0, 0, (dollars 100_000), true, false, false, false, false, true, false, false⟩ = false := by
+  decide
+
+/-- The same redevelopment with five jobs in a complete community meets (i), so
+on that reading it is eligible under § 44-127 and excluded from § 44-133. -/
+example : excludedIfQualifies
+    ⟨(dollars 600_000), 5, 0, (dollars 100_000), true, false, true, false, false, true, false, false⟩ = true := by
   decide
 
 /-- Ten years of a $50,000 yearly increase on $35,000 of green infrastructure:
@@ -454,9 +569,13 @@ example : leedEligible true true true (dollars 2_999_999) = false ∧
     leedEligible true true true (dollars 3_000_000) = true := by
   decide
 
-/-- Green infrastructure of $34,999 is too little. -/
-example : stormwaterEligible (dollars 1_000_000) (dollars 34_999) true = false ∧
-    stormwaterEligible (dollars 735_000) (dollars 35_000) true = true := by decide
+/-- Green infrastructure of $34,999 is too little; with no economic benefit to
+the city the facility is not eligible. -/
+example :
+    let s : StormwaterProject := ⟨true, true, dollars 735_000, dollars 35_000, true, true, true, true, true⟩
+    stormwaterEligible s = true ∧ stormwaterEligible { s with gsiCost := dollars 34_999 } = false ∧
+    stormwaterEligible { s with economicBenefit := false } = false ∧
+    stormwaterEligible { s with qualifyingType := false } = false := by decide
 
 /-- Demolished improvements worth $400,000: the new value must rise $600,000;
 worth $2,000,000: $1,000,000. -/
@@ -478,6 +597,9 @@ example : automaticDefault (some 1) = false ∧ automaticDefault (some 2) = true
 example : remediesAvailable false 31 true = false ∧ remediesAvailable true 31 true = true ∧
     remediesAvailable true 30 false = false := by decide
 
+/-- A missed January 1 filing needs no notice and no time to cure. -/
+example : remediesAvailable false 0 false (automaticDefault none) = true := by decide
+
 /-- $100,000 of recaptured taxes paid a year late: $12,000 interest. -/
 example : recaptureInterest (dollars 100_000) 365 = dollars 12_000 := by decide
 
@@ -487,9 +609,12 @@ example : affordableOk 100 20 = true ∧ affordableOk 100 19 = false := by decid
 /-- Twelve of sixteen present carry a variance; eleven do not. -/
 example : varianceCarries 12 16 = true ∧ varianceCarries 11 16 = false := by decide
 
-/-- A zone designated in 2020 lapses in 2025 unless renewed. -/
-example : zoneActive 2020 0 2024 = true ∧ zoneActive 2020 0 2025 = false ∧
-    zoneActive 2020 2030 2027 = true := by decide
+/-- A zone designated 15 December 2020 runs through the fifth anniversary unless
+renewed. -/
+example : zoneActive (date 2020 12 15) none (date 2025 1 10) = true ∧
+    zoneActive (date 2020 12 15) none (date 2025 12 15) = true ∧
+    zoneActive (date 2020 12 15) none (date 2025 12 16) = false ∧
+    zoneActive (date 2020 12 15) (some (date 2030 12 15)) (date 2027 6 1) = true := by decide
 
 /-- Notice six days before the hearing is late; seven is on time. -/
 example : sevenDayNotice 6 = false ∧ sevenDayNotice 7 = true ∧ meetingNoticeOk 29 = false := by decide
@@ -506,19 +631,34 @@ ineligible: $2,050,000. -/
 example : taxableValue (dollars 50_000) (dollars 1_000_000) (dollars 4_000_000) 75 =
     dollars 2_050_000 := by decide
 
-/-- No assignment while the assignee owes the city. -/
-example : assignmentOk true false true false true = false := by decide
+/-- No assignment while the assignee owes the city, without the assumption of
+duties, or to an entity planning other improvements. -/
+example : assignmentOk true false true false true true true = false ∧
+    assignmentOk true false false false true false true = false ∧
+    assignmentOk true false false false true true false = false ∧
+    assignmentOk true false false false true true true = true := by decide
 
 /-- 3,500 contract hours are two full-time equivalents. -/
-example : fte 3_500 = 2 ∧ permanent 35 false = true ∧ permanent 34 false = false := by decide
+example : fte 3_500 = 2 ∧ permanent 35 false true = true ∧ permanent 34 false true = false ∧
+    permanent 40 false false = false := by decide
 
-/-- Demolished 366 days before the application: not deteriorated/demolished property. -/
-example : deterioratedProperty true 366 10 true = false ∧ deterioratedProperty true 365 365 true = true := by
+/-- One calendar year on each side, 366 days across 29 February 2028: in time;
+a day more on either side, or no demolition order, is not. -/
+example :
+    deterioratedProperty true true (date 2027 3 1) (date 2028 3 1) (date 2028 3 11) true = true ∧
+    deterioratedProperty true true (date 2027 3 1) (date 2028 3 2) (date 2028 3 11) true = false ∧
+    deterioratedProperty true true (date 2027 2 1) (date 2027 3 1) (date 2028 3 1) true = true ∧
+    deterioratedProperty true true (date 2027 2 1) (date 2027 3 1) (date 2028 3 2) true = false ∧
+    deterioratedProperty true false (date 2027 2 1) (date 2027 3 1) (date 2027 6 1) true = false := by
   decide
 
-/-- Commitments meeting the minimums pass. -/
-example : commitmentsOk ⟨10, 30, 25, 30, true⟩ = true ∧ commitmentsOk ⟨9, 30, 25, 30, true⟩ = false := by
-  decide
+/-- Commitments meeting the minimums pass; an enhanced abatement in a low-income
+tract also needs the (c)(4)e hiring; an application needs a Table 44-1 item. -/
+example : commitmentsOk ⟨10, 30, 25, 30, true, 0, false, false⟩ = true ∧
+    commitmentsOk ⟨9, 30, 25, 30, true, 0, false, false⟩ = false ∧
+    commitmentsOk ⟨10, 30, 25, 30, true, 0, true, true⟩ = false ∧
+    commitmentsOk ⟨10, 30, 25, 30, true, 25, true, true⟩ = true ∧
+    table441Ok 0 = false ∧ table441Ok 1 = true := by decide
 
 /-- Inspection on 23 hours' notice is too short. -/
 example : inspectionOk 23 = false := by decide
@@ -530,7 +670,10 @@ example : brownfieldFacility true true true = false := by decide
 example : modernizationBase (dollars 8_000_000) (dollars 3_000_000) = dollars 5_000_000 := by decide
 
 /-- Council- or planning-commission-owned property is always excluded. -/
-example : ineligibleProperty false false true = true := by decide
+example : ineligibleProperty false false true false false false false false = true := by decide
+
+/-- So is State-owned property. -/
+example : ineligibleProperty false false false false false false false true = true := by decide
 
 /-- TOD within 1,500 feet. -/
 example : todDistanceOk 1_500 = true ∧ todDistanceOk 1_501 = false := by decide
@@ -559,6 +702,13 @@ def stormwaterCap : OpenQuestion where
     total green stormwater infrastructure cost' cap each year's abatement or the whole?"
   assumed := "Both readings are modelled (`stormwaterPerYear`, `stormwaterInAll`)."
 
+def zoneAnniversary : OpenQuestion where
+  sections := [(.TX, "312.203"), (.GV, "311.014")]
+  question := "Houston Code § 44-122(f): a zone 'shall expire five years after the date of \
+    its designation'. Is it still active on the fifth anniversary itself?"
+  assumed := "Yes: it is the last day of the five years (`zoneActive`)."
+
+theorem zoneAnniversary_settled : Settled zoneAnniversary := sorry
 theorem overlappingTests_settled : Settled overlappingTests := sorry
 theorem redevelopmentExclusion_settled : Settled redevelopmentExclusion := sorry
 theorem stormwaterCap_settled : Settled stormwaterCap := sorry

@@ -8,8 +8,7 @@ import TxLaw.Rules.Houston.Common
 Written from the printed code (Supplement No. 92), §§ 28-451 to 28-471, as
 rewritten by Ord. No. 2018-225: what a boarding home is and its fifteen
 exemptions, the permit and its business-day deadlines, operating
-requirements, revocation, variances for reasonable accommodation, appeals,
-and the $500 daily fine.
+requirements, revocation, appeals, and the $500 daily fine.
 
 What the text leaves open, each stated as a theorem:
 
@@ -25,8 +24,10 @@ What the text leaves open, each stated as a theorem:
   article's term; read as the permit.
 
 Not modelled: the application's documents (§ 28-463), rules (§ 28-455), the
-inspection's certificate-of-occupancy branches (§ 28-467(a)), the variance
-factors (§ 28-469(c), Bool inputs), and § 1-10(b)(6)'s offense list.
+inspection's certificate-of-occupancy branches (§ 28-467(a)), entry,
+identification and records access at inspection (§ 28-467(b), (c)), notices and
+address changes (§ 28-456), the fees (§ 28-462), variances for reasonable
+accommodation and their factors (§ 28-469), and § 1-10(b)(6)'s offense list.
 A reading aid, not legal advice.
 -/
 
@@ -129,17 +130,143 @@ def reviewDeadline : Option Nat := none
 /-! ## 3. Operating requirements: § 28-466 -/
 
 /-- § 28-466(b): employee statements to the director "within ten business days
-of hire"; (c) beds "at least six feet long and three feet wide"; (d) records
-five years; (g)(1) exit training "within 24 hours"; (g)(3) twice a year. -/
+of hire"; (c) beds "at least six feet long and three feet wide"; (g)(1) exit
+training "within 24 hours"; (g)(3) twice a year. -/
 def employeeStatementTimely (businessDays : Nat) : Bool := businessDays ≤ 10
 def bedOk (lengthIn widthIn : Nat) : Bool := 72 ≤ lengthIn && 36 ≤ widthIn
-def recordsOk (years : Nat) : Bool := 5 ≤ years
 def trainingOk (hoursToExitTraining perYear : Nat) : Bool := hoursToExitTraining ≤ 24 && 2 ≤ perYear
+
+/-- § 28-466(d): the two kinds of record. -/
+inductive RecordKind where
+  | employeeOrResident | other
+  deriving DecidableEq, Repr
+
+/-- § 28-466(d): "information relating to employees or residents" is kept "at
+least five years after the employee or resident ceases to be employed by or
+reside at the boarding home"; "all other information" for "as long as the
+boarding home is in operation and two years after it ceases to operate".
+`yearsKeptAfter`: whole years the record was kept after that event (the person
+leaving, or the home ceasing to operate). -/
+def recordsOk (k : RecordKind) (yearsKeptAfter : Nat) : Bool :=
+  match k with
+  | .employeeOrResident => 5 ≤ yearsKeptAfter
+  | .other => 2 ≤ yearsKeptAfter
+
+/-- A closed home's other records kept two years are enough; a former
+resident's are not. -/
+example : recordsOk .other 2 = true ∧ recordsOk .employeeOrResident 2 = false := by decide
+
+/-- § 28-466(a), (b), (c), (e), (f) and (g): the other operating facts. -/
+structure Operations where
+  /-- (a)(1) the permit posted in a public area -/
+  permitPosted : Bool
+  /-- (a)(2) Human Resources Code § 102.003 posted, easily read -/
+  hr102003Posted : Bool
+  /-- (a)(3) the Department of Family and Protective Services number posted -/
+  dfpsPhonePosted : Bool
+  /-- (b) every employee has signed the statement -/
+  employeeStatementsSigned : Bool
+  /-- (c) a separate framed bed for each resident, 24 hours a day -/
+  framedBedEachResident : Bool
+  /-- (c) supportive springs and a clean supportive mattress -/
+  springsAndCleanMattress : Bool
+  /-- (e) a death or criminal activity on the premises that the Houston Police
+  Department was not immediately told of -/
+  deathOrCrimeUnreported : Bool
+  /-- (f) a current file of inspection reports, signed by the inspector and dated -/
+  signedDatedInspectionFile : Bool
+  /-- (f) a report with an outstanding issue requiring corrective action -/
+  openCorrectiveIssue : Bool
+  /-- (g)(1) a written fire and evacuation plan naming two points of entry and egress -/
+  writtenFirePlan : Bool
+  /-- (g)(1), (3) the training documented -/
+  trainingDocumented : Bool
+  /-- (g)(2) an evacuation plan posted in a common area -/
+  evacuationPlanPosted : Bool
+  /-- (g)(4) flammables, gasoline and compressed gas equipment outside the living area -/
+  flammablesOutsideLivingArea : Bool
+  /-- (g)(5) a sufficient number of accessible fire extinguishers -/
+  enoughExtinguishers : Bool
+  /-- (g)(5) inspected annually, and recharged when needed, by a licensed person -/
+  extinguishersServiced : Bool
+  /-- (g)(6) an operable smoke alarm in each sleeping area, kitchen and laundry area -/
+  smokeAlarms : Bool
+  /-- (g)(6) "if any gas utility is provided" -/
+  gasProvided : Bool
+  /-- (g)(6) a carbon monoxide detector in each of the same areas -/
+  coDetectors : Bool
+  hearingImpairedResident : Bool
+  visualSmokeAlarm : Bool
+  /-- (g)(7) labeled first aid supplies readily accessible, residents told where -/
+  firstAidReadyAndKnown : Bool
+
+def operationsOk (o : Operations) : Bool :=
+  o.permitPosted && o.hr102003Posted && o.dfpsPhonePosted && o.employeeStatementsSigned &&
+  o.framedBedEachResident && o.springsAndCleanMattress && !o.deathOrCrimeUnreported &&
+  o.signedDatedInspectionFile && !o.openCorrectiveIssue && o.writtenFirePlan &&
+  o.trainingDocumented && o.evacuationPlanPosted && o.flammablesOutsideLivingArea &&
+  o.enoughExtinguishers && o.extinguishersServiced && o.smokeAlarms &&
+  (!o.gasProvided || o.coDetectors) && (!o.hearingImpairedResident || o.visualSmokeAlarm) &&
+  o.firstAidReadyAndKnown
+
+/-- A home that meets every item, with no gas and no hearing-impaired resident. -/
+def compliantOperations : Operations :=
+  { permitPosted := true, hr102003Posted := true, dfpsPhonePosted := true,
+    employeeStatementsSigned := true, framedBedEachResident := true, springsAndCleanMattress := true,
+    deathOrCrimeUnreported := false, signedDatedInspectionFile := true, openCorrectiveIssue := false,
+    writtenFirePlan := true, trainingDocumented := true, evacuationPlanPosted := true,
+    flammablesOutsideLivingArea := true, enoughExtinguishers := true, extinguishersServiced := true,
+    smokeAlarms := true, gasProvided := false, coDetectors := false, hearingImpairedResident := false,
+    visualSmokeAlarm := false, firstAidReadyAndKnown := true }
+
+/-- No smoke alarms, an unreported death, or gas without a detector: not in compliance. -/
+example : operationsOk compliantOperations = true ∧
+    operationsOk { compliantOperations with smokeAlarms := false } = false ∧
+    operationsOk { compliantOperations with deathOrCrimeUnreported := true } = false ∧
+    operationsOk { compliantOperations with gasProvided := true } = false := by decide
 
 /-! ## 4. Revocation and appeals: §§ 28-468 to 28-470 -/
 
-/-- § 28-468(b)(2): "more than five violations ... in a one-year period". -/
-def moreThanFiveInYear (days : List Nat) : Bool := windowHas 6 365 days
+/-- § 28-468(b)(2): "received notice of more than five violations of this Code,
+including the Fire Code or Construction Code, in a one-year period". A year is
+a calendar year (§ 1-2 "Year, month"). One day per violation noticed. -/
+def moreThanFiveInYear (days : List Day) : Bool :=
+  days.any fun s => 6 ≤ (days.filter fun d => s.n ≤ d.n && d.n < (plusYears s 1).n).length
+
+/-- Six violations from 1 January to 31 December 2028, a leap year, are in one year. -/
+example : moreThanFiveInYear [date 2028 1 1, date 2028 3 1, date 2028 5 1, date 2028 7 1,
+      date 2028 9 1, date 2028 12 31] = true ∧
+    moreThanFiveInYear [date 2028 1 1, date 2028 3 1, date 2028 5 1, date 2028 7 1,
+      date 2028 9 1, date 2029 1 1] = false := by decide
+
+/-- § 28-468(a) and (b): what each revocation ground asks. -/
+structure RevocationFacts where
+  /-- (a)(1) convicted of a § 1-10(b)(6) offense -/
+  ownerOrOperatorConvicted : Bool
+  /-- (a)(2) any employee so convicted -/
+  employeeConvicted : Bool
+  /-- (b)(1) not in compliance with Health and Safety Code chapter 260 -/
+  chapter260Noncompliance : Bool
+  /-- (b)(2) the days of the noticed violations -/
+  noticedViolations : List Day
+  /-- (b)(3) application information "materially false or incorrect" -/
+  applicationMateriallyFalse : Bool
+  /-- (b)(4) "obtained or issued as a result of error" -/
+  issuedByError : Bool
+  /-- (b)(5) fraud, misrepresentation, concealment or a falsified application -/
+  obtainedByFraud : Bool
+  /-- (b)(6) a fact that would be a basis to deny issuance or renewal -/
+  groundForDenialExists : Bool
+
+/-- § 28-468: the permit "may be revoked". -/
+def mayRevoke (f : RevocationFacts) : Bool :=
+  criminalHistoryGround f.ownerOrOperatorConvicted f.employeeConvicted ||
+  f.chapter260Noncompliance || moreThanFiveInYear f.noticedViolations ||
+  f.applicationMateriallyFalse || f.issuedByError || f.obtainedByFraud || f.groundForDenialExists
+
+/-- A permit obtained by fraud is revocable; with no ground it is not. -/
+example : mayRevoke ⟨false, false, false, [], false, false, true, false⟩ = true ∧
+    mayRevoke ⟨false, false, false, [], false, false, false, false⟩ = false := by decide
 
 /-- § 28-470: appeal "within ten business days"; final "on the eleventh
 business day"; hearing "within 20 business days", "no longer than eight

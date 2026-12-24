@@ -53,9 +53,11 @@ What the text leaves open, each stated as a theorem:
 * **§ 43-38(b) "less debt".** The fund may transfer the year-end balance "in
   excess of four months of the average of the previous three fiscal years'
   audited expenditures less debt from the current fiscal year's ending fund
-  balance". Whether debt is subtracted from the balance or from the expenditure
-  average changes the amount (`debt_reading_differs`). Four months of a
-  three-year average is one ninth of the three years' total
+  balance". Whether debt is subtracted from the balance or from the four-month
+  expenditure reserve changes the amount (`debt_reading_differs`). (A third
+  parse, netting debt against the expenditures before taking four months of
+  them, is not modelled.) Committed funds are not transferable on any reading.
+  Four months of a three-year average is one ninth of the three years' total
   (`four_months_is_one_ninth`).
 
 Choices, each marked "**A choice:**" where made: lengths in eighths of an inch;
@@ -224,15 +226,23 @@ def inch : Nat := 8
 
 /-- § 43-9(e) "The fill line ... shall have a backflow device on the discharge side of the
 last gate valve or a six-inch air gap at the end of the fill line. The fill line shall not be
-connected directly to any of the piping or equipment of the circulation system." -/
-def fillLineOk (backflowDevice : Bool) (airGap : Nat) (directToCirculation : Bool) : Bool :=
-  (backflowDevice || 6 * inch ≤ airGap) && !directToCirculation
+connected directly to any of the piping or equipment of the circulation system. A fill
+line from the water supply to prime the pump shall not be allowed." -/
+def fillLineOk (backflowDevice : Bool) (airGap : Nat) (directToCirculation : Bool)
+    (fillLineToPrimePump : Bool := false) : Bool :=
+  (backflowDevice || 6 * inch ≤ airGap) && !directToCirculation && !fillLineToPrimePump
 
-/-- § 43-9(a), (g), (h): may an aquatic structure be operated after construction?
-Approved plans, a passed preoperational inspection; and § 43-9(h)/§ 43-32(g) no permit
-issued or renewed while fees are owed. -/
-def mayOperateNew (plansApproved passedInspection feesOwed : Bool) : Bool :=
-  plansApproved && passedInspection && !feesOwed
+/-- § 43-9(a), (g): may an aquatic structure be operated after construction?
+Approved plans, a passed preoperational inspection ("fails to pass this
+inspection may not be operated or used"), and, where a permit is needed
+(`permitRequired`; not for a residential pool or spa), a permit (§ 43-31(a)). -/
+def mayOperateNew (plansApproved passedInspection permitNeeded validPermit : Bool) : Bool :=
+  plansApproved && passedInspection && (!permitNeeded || validPermit)
+
+/-- § 43-9(h) "No permit shall be issued to or renewed for any aquatic structure for
+which outstanding fees are owed to the city" (§ 43-32(g) says the same of renewal).
+Unpaid fees bar the permit, not operation as such. -/
+def permitMayIssue (feesOwed : Bool) : Bool := !feesOwed
 
 /-! ### § 43-31: permits -/
 
@@ -260,19 +270,22 @@ def valid (issued t : Day) : Bool := issued.n ≤ t.n && t.n ≤ (expiry issued)
 become void." The last day to apply. -/
 def amendDeadline (event : Day) : Day := event.plus 30
 
-def voidForNoAmendment (event : Day) (applied : Option Day) : Bool :=
-  match applied with
-  | some a => (amendDeadline event).n < a.n
-  | none => true
+/-- § 43-31(c), on day `today`: void once the thirty days have run with no
+application made within them. `applied` is the day of the application, if any. -/
+def voidForNoAmendment (event : Day) (applied : Option Day) (today : Day) : Bool :=
+  (amendDeadline event).n < today.n &&
+    !(applied.any fun a => a.n ≤ (amendDeadline event).n)
 
 /-! ### § 43-32: inspections -/
 
 /-- § 43-32(a) "The health officer shall inspect each facility ... at least once every 12
-months." Inspection days in order; every gap between consecutive inspections (and from the
-start) is within a year. **A choice:** 12 months as 365 days. -/
-def inspectedOften : Nat → List Nat → Bool
-  | _, [] => true
-  | last, d :: ds => decide (d ≤ last + 365) && inspectedOften d ds
+months." The start, the inspection days in order, and the day of asking: every gap,
+the one still running included, is within 12 months. § 1-2: a "month" is a calendar
+month. **A choice:** "at least once every 12 months" means each inspection by the same
+date 12 calendar months after the last (`CaseLaw.twelveMonths`). -/
+def inspectedOften : Day → List Day → Day → Bool
+  | last, [], today => decide (today.n ≤ (plusMonths last 12).n)
+  | last, d :: ds, today => decide (d.n ≤ (plusMonths last 12).n) && inspectedOften d ds today
 
 /-! ### § 43-33: enclosure -/
 
@@ -289,6 +302,8 @@ structure Enclosure where
   /-- each gate or door opening directly into the enclosure: (height of the gate, height
   of its self-closing self-latching device or none, is the door of the residence) -/
   gates : List (Nat × Option Nat × Bool)
+  /-- "man-made, permanently installed", not a removable or temporary barrier -/
+  permanentlyInstalled : Bool := true
   deriving DecidableEq, Repr
 
 /-- § 43-33(a)(1) openings measured "in any direction, except that such openings for a
@@ -308,7 +323,7 @@ def gateOk : Nat × Option Nat × Bool → Bool
 surrounding and enclosing the residential pool or spa ... (1) Measure not less than four feet
 in height, with no openings, holes, or gaps larger than four inches". -/
 def enclosureOk (e : Enclosure) : Bool :=
-  e.surroundsCompletely && 48 * inch ≤ e.height && measuredOpening e ≤ 4 * inch &&
+  e.permanentlyInstalled && e.surroundsCompletely && 48 * inch ≤ e.height && measuredOpening e ≤ 4 * inch &&
   e.gates.all gateOk
 
 /-! ### § 43-34: abatement -/
@@ -322,8 +337,12 @@ def mayEnterToAbate (served today : Day) (remedied immediateNeed : Bool) : Bool 
 /-! ### § 43-35: closures -/
 
 /-- § 43-35(a) grounds for a closure order: "(1) ... operated without a valid permit; or (2)
-... continued operation ... will constitute a hazard" (a judgment). -/
-def mayClose (validPermit hazard : Bool) : Bool := !validPermit || hazard
+... continued operation ... will constitute a hazard" (a judgment). Ground (1) needs
+the structure to be "being operated" and to need a permit: by § 43-5 none is "required
+to operate a residential pool or spa" (`permitRequired`). -/
+def mayClose (validPermit hazard : Bool) (operated : Bool := true)
+    (permitNeeded : Bool := true) : Bool :=
+  (operated && permitNeeded && !validPermit) || hazard
 
 /-- A closure sign, lengths in eighths of an inch. -/
 structure Sign where
@@ -348,14 +367,17 @@ structure ClosureConduct where
   isPersonInCharge : Bool
   knowinglyAllowedUse : Bool
   postedSignsAndLocked : Bool
+  /-- the sign tampered with was "posted by the health officer" -/
+  signPostedByHealthOfficer : Bool := true
   deriving DecidableEq, Repr
 
 /-- § 43-35(e): "(1) Removes, defaces, alters, covers or renders unreadable a closure sign
-...; (2) Uses an aquatic structure subject to a closure order ...; (3) Is a person in charge
-... and knowingly allows persons to use [it] ...; or (4) Is a person in charge ... and fails
-to comply with the requirements of this section." -/
+posted by the health officer; or (2) Uses an aquatic structure subject to a closure order
+...; or (3) Is a person in charge ... and knowingly allows persons to use the aquatic
+structure ...; or (4) Is a person in charge ... and fails to comply with the requirements of
+this section." -/
 def closureOffense (c : ClosureConduct) : Bool :=
-  c.tamperedSign || c.swamWhileClosed ||
+  (c.tamperedSign && c.signPostedByHealthOfficer) || c.swamWhileClosed ||
   (c.isPersonInCharge && (c.knowinglyAllowedUse || !c.postedSignsAndLocked))
 
 /-- What each subsection of § 43-35 asks of the person in charge. `(b)`: nothing — it says
@@ -392,9 +414,12 @@ def reinspectionDeadline (request : Day) : Day := plusBusinessDays noHolidays re
 
 /-- § 43-37(a) "A permit may be revoked for up to 180 days if: (1) [inspection refused]; or
 (2) The department has found three or more violations ... within the preceding 12-month
-period." Violation days, and the day of decision. **A choice:** 12 months as 365 days. -/
-def revocationGround (refusedInspection : Bool) (violations : List Nat) (today : Nat) : Bool :=
-  refusedInspection || 3 ≤ (violations.filter fun v => v ≤ today && today ≤ v + 365).length
+period." Violation days, and the day of decision. § 1-2: a "month" is a calendar
+month. **A choice:** the period is counted back from the decision, and includes the
+day 12 calendar months before it (`CaseLaw.twelveMonths`). -/
+def revocationGround (refusedInspection : Bool) (violations : List Day) (today : Day) : Bool :=
+  refusedInspection ||
+    3 ≤ (violations.filter fun v => v.n ≤ today.n && (minusMonths today 12).n ≤ v.n).length
 
 /-- § 43-37(d) "revocation ... for a period of not more than 180 days". -/
 def revocationLengthOk (days : Nat) : Bool := days ≤ 180
@@ -410,15 +435,19 @@ def mayReapply (revokedOn : Day) (period : Nat) (today : Day) : Bool :=
 
 /-! ### § 43-38: the swimming pool safety fund -/
 
-/-- § 43-38(b), reading 1: debt comes off the balance. "any amount ... of the ... fund
-balance that is in excess of four months of the average of the previous three fiscal years'
-audited expenditures less debt". Four months of a yearly average is `sum / 9`. -/
-def transferableDebtFromBalance (balance debt e1 e2 e3 : Nat) : Nat :=
-  balance - debt - (e1 + e2 + e3) / 9
+/-- § 43-38(b), reading 1: debt comes off the balance. "any amount of money from the
+fund's current fiscal year-end fund balance that is in excess of four months of the average
+of the previous three fiscal years' audited expenditures less debt". Four months of a
+yearly average is `sum / 9`. Only "to the extent the transferred funds are not committed funds under any federal and state
+law, regulation, or grant": at most `balance - committed`. -/
+def transferableDebtFromBalance (balance debt e1 e2 e3 : Nat) (committed : Nat := 0) : Nat :=
+  min (balance - debt - (e1 + e2 + e3) / 9) (balance - committed)
 
-/-- Reading 2: debt comes off the expenditures, raising the excess. -/
-def transferableDebtFromExpenditures (balance debt e1 e2 e3 : Nat) : Nat :=
-  balance - ((e1 + e2 + e3) / 9 - debt)
+/-- Reading 2: debt comes off the four-month expenditure reserve, raising the excess.
+The same committed-funds limit. -/
+def transferableDebtFromExpenditures (balance debt e1 e2 e3 : Nat) (committed : Nat := 0) :
+    Nat :=
+  min (balance - ((e1 + e2 + e3) / 9 - debt)) (balance - committed)
 
 /-- § 43-38(b) "By 60 days following the end of each fiscal year". -/
 def transferDeadline (yearEnd : Day) : Day := yearEnd.plus 60
@@ -491,6 +520,14 @@ theorem variance_needs_all (a b c : Bool) : varianceMayBeGranted a b c false = f
 example : fillLineOk false (5 * inch) false = false ∧ fillLineOk false (6 * inch) false = true := by
   decide
 
+/-- A second line from the water supply to prime the pump is not allowed. -/
+example : fillLineOk true 0 false (fillLineToPrimePump := true) = false := by decide
+
+/-- A new residential pool needs no permit to operate; a new public pool does, and
+none issues while fees are owed. -/
+example : mayOperateNew true true false false = true ∧ mayOperateNew true true true false = false ∧
+    mayOperateNew true false false false = false ∧ permitMayIssue true = false := by decide
+
 /-- A permit issued 10 March 2026 expires 10 March 2027. -/
 example : expiry (date 2026 3 10) = date 2027 3 10 := by decide
 
@@ -532,25 +569,36 @@ theorem on_time_no_fee (e r : Day) (h : renewedOnTime e r = true) : lateFee e r 
   omega
 
 /-- An address change on 1 June must be reported by 1 July; on 2 July the permit is void. -/
-example : voidForNoAmendment (date 2026 6 1) (some (date 2026 7 1)) = false ∧
-    voidForNoAmendment (date 2026 6 1) (some (date 2026 7 2)) = true := by decide
+example : voidForNoAmendment (date 2026 6 1) (some (date 2026 7 1)) (date 2026 8 1) = false ∧
+    voidForNoAmendment (date 2026 6 1) (some (date 2026 7 2)) (date 2026 7 2) = true := by decide
 
-/-- Inspections 400 days apart miss § 43-32(a). -/
-example : inspectedOften 0 [300, 650] = true ∧ inspectedOften 0 [300, 700] = false := by decide
+/-- With no application, the permit is not void while the thirty days run. -/
+example : voidForNoAmendment (date 2026 6 1) none (date 2026 6 2) = false ∧
+    voidForNoAmendment (date 2026 6 1) none (date 2026 7 1) = false ∧
+    voidForNoAmendment (date 2026 6 1) none (date 2026 7 2) = true := by decide
+
+/-- Inspections more than 12 months apart miss § 43-32(a), and so does a facility not
+inspected since. -/
+example : inspectedOften (date 2026 1 1) [date 2026 11 1, date 2027 11 1] (date 2027 12 1) = true ∧
+    inspectedOften (date 2026 1 1) [date 2026 11 1, date 2027 11 2] (date 2027 12 1) = false ∧
+    inspectedOften (date 2026 1 1) [] (date 2031 1 1) = false := by decide
 
 /-- A 48-inch chain-link fence with 2-inch mesh and a gate latch at 40 of 48 inches passes;
 a 47-inch fence fails. -/
 example :
-    enclosureOk ⟨true, 48 * inch, false, 2 * inch, 2 * inch, [(48 * inch, some (40 * inch), false)]⟩
+    enclosureOk ⟨true, 48 * inch, false, 2 * inch, 2 * inch, [(48 * inch, some (40 * inch), false)], true⟩
       = true ∧
-    enclosureOk ⟨true, 47 * inch, false, 2 * inch, 2 * inch, [(47 * inch, some (40 * inch), false)]⟩
+    enclosureOk ⟨true, 47 * inch, false, 2 * inch, 2 * inch, [(47 * inch, some (40 * inch), false)], true⟩
       = false := by decide
+
+/-- A removable mesh fence of the same size is not "permanently installed". -/
+example : enclosureOk ⟨true, 48 * inch, false, 2 * inch, 2 * inch, [], false⟩ = false := by decide
 
 /-- A picket fence with 4-inch gaps between pickets but 30-inch-tall slots passes, because
 picket openings are measured horizontally; the same slots in a non-picket barrier fail. -/
 theorem picket_measured_horizontally :
-    enclosureOk ⟨true, 48 * inch, true, 30 * inch, 4 * inch, []⟩ = true ∧
-    enclosureOk ⟨true, 48 * inch, false, 30 * inch, 4 * inch, []⟩ = false := by decide
+    enclosureOk ⟨true, 48 * inch, true, 30 * inch, 4 * inch, [], true⟩ = true ∧
+    enclosureOk ⟨true, 48 * inch, false, 30 * inch, 4 * inch, [], true⟩ = false := by decide
 
 /-- A latch at mid-height fails; the house door needs none. -/
 example : gateOk (48, some 24, false) = false ∧ gateOk (48, none, true) = true := by decide
@@ -559,15 +607,24 @@ example : gateOk (48, some 24, false) = false ∧ gateOk (48, none, true) = true
 example : mayEnterToAbate (date 2026 5 1) (date 2026 5 11) false false = false ∧
     mayEnterToAbate (date 2026 5 1) (date 2026 5 12) false false = true := by decide
 
-/-- A pool without a valid permit may always be closed. -/
-theorem no_permit_closable (h : Bool) : mayClose false h = true := rfl
+/-- A facility needing a permit and operated without a valid one may always be closed. -/
+theorem no_permit_closable (h : Bool) : mayClose false h true true = true := rfl
+
+/-- A residential pool (no permit needed), or an idle facility, only for a hazard. -/
+example : mayClose false false (permitNeeded := false) = false ∧
+    mayClose false false (operated := false) = false ∧
+    mayClose false true (permitNeeded := false) = true := by decide
 
 /-- A letter-size sheet (8½ × 11) with one-inch letters is a lawful sign; a 5 × 7 card is not. -/
 example : signOk ⟨68, 88, 8, true, true⟩ = true ∧ signOk ⟨40, 56, 8, true, true⟩ = false := by
   decide
 
 /-- A swimmer in a closed pool commits an offense whoever they are. -/
-example : closureOffense ⟨false, true, false, false, true⟩ = true := by decide
+example : closureOffense ⟨false, true, false, false, true, true⟩ = true := by decide
+
+/-- (e)(1) reaches only the health officer's sign. -/
+example : closureOffense ⟨true, false, false, false, true, false⟩ = false ∧
+    closureOffense ⟨true, false, false, false, true, true⟩ = true := by decide
 
 /-- § 43-35(d) refers to "the requirements of subsection (b)", which imposes none on the
 person in charge; the duties are in (c). -/
@@ -589,9 +646,12 @@ example : suspensionHearingDeadline (date 2026 6 1) = date 2026 6 11 := by decid
 /-- A reinspection request on Thursday 4 June 2026 must be met by Tuesday 9 June. -/
 example : reinspectionDeadline (date 2026 6 4) = date 2026 6 9 := by decide
 
-/-- Three violations in a year are a ground; the third a year and a day after the first is not. -/
-example : revocationGround false [0, 100, 365] 365 = true ∧
-    revocationGround false [0, 100, 366] 366 = false := by decide
+/-- Three violations in 12 months are a ground, across a 29 February too; a first one
+a day more than 12 months before the decision does not count. -/
+example :
+    revocationGround false [date 2027 3 1, date 2027 6 1, date 2028 1 1] (date 2028 3 1) = true ∧
+    revocationGround false [date 2027 3 1, date 2027 6 1, date 2028 1 1] (date 2028 3 2) = false := by
+  decide
 
 /-- 180 days, not 181. -/
 example : revocationLengthOk 180 = true ∧ revocationLengthOk 181 = false := by decide
@@ -605,6 +665,10 @@ reading, 750 by the other. -/
 theorem debt_reading_differs :
     transferableDebtFromBalance 1000 50 900 900 900 = 650 ∧
     transferableDebtFromExpenditures 1000 50 900 900 900 = 750 := by decide
+
+/-- Funds wholly committed under a grant are not transferable on either reading. -/
+example : transferableDebtFromBalance 1000 50 900 900 900 (committed := 1000) = 0 ∧
+    transferableDebtFromExpenditures 1000 50 900 900 900 (committed := 1000) = 0 := by decide
 
 /-- A fiscal year ending 30 June 2026: transfers by 29 August 2026. -/
 example : transferDeadline (date 2026 6 30) = date 2026 8 29 := by decide
@@ -631,6 +695,15 @@ def fundDebt : OpenQuestion where
     four-month expenditure reserve?"
   assumed := "Both readings are modelled; neither is taken as the law."
 
+def twelveMonths : OpenQuestion where
+  sections := [(.HS, "757.001")]
+  question := "Houston Code §§ 43-32(a), 43-37(a)(2): how are 'at least once every 12 \
+    months' and 'within the preceding 12-month period' counted?"
+  assumed := "In calendar months (§ 1-2): each inspection by the same date 12 months after \
+    the last (`inspectedOften`); violations from the date 12 months before the decision, \
+    that day included (`revocationGround`)."
+
+theorem twelveMonths_settled : Settled twelveMonths := sorry
 theorem residentialSpa_settled : Settled residentialSpa := sorry
 theorem renewalGrace_settled : Settled renewalGrace := sorry
 theorem fundDebt_settled : Settled fundDebt := sorry

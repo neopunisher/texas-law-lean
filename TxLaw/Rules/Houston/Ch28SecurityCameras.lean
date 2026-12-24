@@ -16,10 +16,12 @@ What the text leaves open, each stated as a theorem:
   pixels by 1080 vertical pixels". 1920 × 1080 = 2,073,600 pixels: enough if a
   megapixel is 1,000,000, short if it is 2^20 (`full_hd_and_megapixels`). The
   "aspect ratio" is given as pixel counts, which read literally is 16:9.
-* **The bar and nightclub definition is missing.** § 28-671(1) takes
-  "nightclubs and bars, as defined in section 21-17"; § 21-17 defines only
-  "bar" (50 percent alcohol revenue), and only "as used in this section". No
-  definition of nightclub is there (`CaseLaw.nightclub`).
+* **The nightclub definition is missing.** § 28-671(1) takes "nightclubs and
+  bars, as defined in section 21-17". § 21-17(a) defines "bar" (50 percent or
+  more of gross revenues from alcohol) and, separately, "restaurant bar" (an
+  area of a restaurant), besides two cigarette terms, all "as used in this
+  section". No definition of nightclub is there (`CaseLaw.nightclub`), and
+  nothing says whether a restaurant bar is one of the "bars".
 
 Not modelled: camera placement "in consultation with HPD" and whether the
 cameras give "an overall view" (Bool inputs). A reading aid, not legal advice.

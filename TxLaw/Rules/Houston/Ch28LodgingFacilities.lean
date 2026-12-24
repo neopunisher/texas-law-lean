@@ -19,9 +19,15 @@ What the text leaves open, each stated as a theorem:
   eleventh calendar day (`final_before_appeal_closes`).
 * **Hotel and lodging facility define each other.** A lodging facility
   excludes "a hotel ... as defined in article VI"; article VI's division 2
-  hotel (§ 28-211) excludes "lodging facilities as defined in section 28-601".
-  Read through § 28-211, a rooming house can be called either, consistently
-  (`circular_definitions`); read through § 28-201, it is a hotel.
+  hotel (§ 28-211) excludes "lodging facilities as defined in section 28-601",
+  so the two definitions alone let a rooming house be called either
+  (`circular_definitions`). That loop decides nothing for one that takes the
+  public for pay: § 28-603(11) exempts "A hotel as defined by Texas Tax Code
+  Section 156.001", which names rooming houses, so the article does not reach
+  it (`rooming_house_exempt`); read literally, (11) reaches nearly any building
+  where the public sleeps for pay. Article VI's other hotel (§ 28-201) is narrower:
+  "transient" accommodations, not "properties that are residential in
+  character".
 * **§ 28-613(a)(11) refers to "item (8)"** for the owner of the real property;
   it is item (10) (as in § 28-463).
 * **The heading "28-611—28-630. Reserved"** repeats § 28-611's number; read as
@@ -52,20 +58,24 @@ def houstonCites : List String :=
 /-! ## 1. Definitions: §§ 28-601, 28-603 -/
 
 /-- § 28-601 "Lodging facility": lodging to "three or more persons who are
-unrelated to the owner", not a boarding home, hotel or bed and breakfast, nor a
-home "owner-occupied for at least three months of the year". § 28-603 adds
-eighteen exemptions (a count here). -/
-def isLodgingFacility (unrelatedLodgers : Nat) (boardingHome hotel : Bool)
+unrelated to the owner", but not "a boarding home", "a hotel or bed and
+breakfast facility", or "a single-family residential building, condominium, or
+townhouse that is owneroccupied for at least three months of the year".
+§ 28-603 adds eighteen exemptions (a count here). -/
+def isLodgingFacility (unrelatedLodgers : Nat)
+    (boardingHome hotelOrBedAndBreakfast singleFamilyCondoOrTownhouse : Bool)
     (monthsOwnerOccupied exemptions : Nat) : Bool :=
-  3 ≤ unrelatedLodgers && !boardingHome && !hotel && monthsOwnerOccupied < 3 && exemptions == 0
+  3 ≤ unrelatedLodgers && !boardingHome && !hotelOrBedAndBreakfast &&
+    !(singleFamilyCondoOrTownhouse && 3 ≤ monthsOwnerOccupied) && exemptions == 0
 
 /-- § 28-211 "Hotel" (article VI, division 2): rooms for a consideration, but
 not "lodging facilities as defined in section 28-601". -/
 def isHotel211 (roomsForPay lodging : Bool) : Bool := roomsForPay && !lodging
 
-/-- A labelling of one rooming house: is it a hotel, is it a lodging facility. -/
-def consistent (hotel lodging : Bool) : Bool :=
-  hotel == isHotel211 true lodging && lodging == isLodgingFacility 5 false hotel 0 0
+/-- A labelling of one rooming house with `exemptions` under § 28-603: is it a
+hotel, is it a lodging facility. -/
+def consistent (exemptions : Nat) (hotel lodging : Bool) : Bool :=
+  hotel == isHotel211 true lodging && lodging == isLodgingFacility 5 false hotel false 0 exemptions
 
 /-! ## 2. Permit and requirements: §§ 28-611 to 28-617 -/
 
@@ -78,13 +88,28 @@ def fineForDays (days : Nat) : Cents := perDay (dollars 500) days
 def ownershipChangeTimely (businessDays : Nat) : Bool := businessDays ≤ 10
 def renewalTimely (daysBefore : Nat) : Bool := daysBefore ≤ 90
 
-/-- § 28-614(c): ten business days to cure. § 28-615(b): beds six by three feet. -/
+/-- § 28-614(c): ten business days to cure. -/
 def cureTimely (businessDays : Nat) : Bool := businessDays ≤ 10
-def bedOk (lengthIn widthIn : Nat) : Bool := 72 ≤ lengthIn && 36 ≤ widthIn
 
-/-- § 28-617(a)(1): "more than five violations ... in a one-year period". -/
--- unlike Common.plusYears, a year is a flat 365 days.
-def moreThanFiveInYear (days : List Nat) : Bool := windowHas 6 365 days
+/-- § 28-615(b): "a separate framed bed at least six feet long and three feet
+wide equipped with supportive springs and clean supportive mattresses 24 hours
+a day for each resident". `ownAllDay`: the resident's separate bed, all 24
+hours. -/
+def bedOk (lengthIn widthIn : Nat) (framed springs cleanMattress ownAllDay : Bool) : Bool :=
+  72 ≤ lengthIn && 36 ≤ widthIn && framed && springs && cleanMattress && ownAllDay
+
+/-- A mattress on the floor is not a framed bed, and a bed shared by shifts is
+not the resident's all day. -/
+example : bedOk 80 40 true true true true = true ∧ bedOk 80 40 false false true true = false ∧
+    bedOk 80 40 true true true false = false := by decide
+
+/-- § 28-617(a)(1): notice of "more than five violations ... in a one-year
+period", by the days of the notices. § 1-2: a "year" is a calendar year, so the
+year from 1 March 2027 takes in 29 February 2028. **A choice:** the period
+starts on any notice and runs up to the same date a year later; it is not
+January to December. -/
+def moreThanFiveInYear (days : List Day) : Bool :=
+  days.any fun s => 6 ≤ (days.filter fun d => s.n ≤ d.n && d.n < (plusYears s 1).n).length
 
 /-! ## 3. Appeals: § 28-618 -/
 
@@ -116,19 +141,42 @@ theorem final_before_appeal_closes : ∀ d, d < 7 → appealTimely d finalOnCale
 /-- Mailed on a Monday, the ten business days end on day 14. -/
 example : appealTimely 0 14 = true ∧ appealTimely 0 15 = false := by decide
 
-/-- Read through § 28-211, both labellings are consistent: hotel and not
-lodging, or lodging and not hotel. -/
-theorem circular_definitions : consistent true false = true ∧ consistent false true = true ∧
-    consistent true true = false ∧ consistent false false = false := by decide
+/-- By §§ 28-601 and 28-211 alone, before any § 28-603 exemption, both
+labellings are consistent: hotel and not lodging, or lodging and not hotel. -/
+theorem circular_definitions : consistent 0 true false = true ∧ consistent 0 false true = true ∧
+    consistent 0 true true = false ∧ consistent 0 false false = false := by decide
 
-/-- A house its owner lives in four months a year is outside the article. -/
-example : isLodgingFacility 4 false false 4 0 = false ∧ isLodgingFacility 4 false false 2 0 = true := by
+/-- A rooming house taking the public for pay has exemption (11), so it cannot
+be a lodging facility. -/
+theorem rooming_house_exempt : consistent 1 true false = true ∧ consistent 1 false true = false := by
   decide
 
-/-- Two lodgers do not make a lodging facility. -/
-example : isLodgingFacility 2 false false 0 0 = false := by decide
+/-- A house its owner lives in four months a year is outside the article; a
+building of another kind is not, whoever lives there. -/
+example : isLodgingFacility 4 false false true 4 0 = false ∧
+    isLodgingFacility 4 false false true 2 0 = true ∧
+    isLodgingFacility 8 false false false 4 0 = true := by decide
 
-/-- Six notices in a year allow revocation. -/
-example : moreThanFiveInYear [1, 30, 60, 90, 120, 150] = true := by decide
+/-- Two lodgers do not make a lodging facility. -/
+example : isLodgingFacility 2 false false false 0 0 = false := by decide
+
+/-- Six notices in the year from 1 March 2027 allow revocation, the sixth on
+29 February 2028 included; on 1 March 2028 it is too late. -/
+example :
+    let first := [date 2027 3 1, date 2027 3 2, date 2027 3 3, date 2027 3 4, date 2027 3 5]
+    moreThanFiveInYear (first ++ [date 2028 2 29]) = true ∧
+      moreThanFiveInYear (first ++ [date 2028 3 1]) = false := by decide
+
+namespace CaseLaw
+
+def oneYearPeriod : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 28-617(a)(1): is 'a one-year period' any year running from a \
+    notice, or a January-to-December calendar year?"
+  assumed := "Any year running from a notice (`moreThanFiveInYear`)."
+
+theorem oneYearPeriod_settled : Settled oneYearPeriod := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.Houston.Ch28LodgingFacilities

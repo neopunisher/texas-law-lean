@@ -156,13 +156,15 @@ def nonEmergencySuspensionAllowed (requested decidedForCity : Bool) : Bool :=
 
 def decisionTimely (days : Nat) : Bool := days ≤ 5
 
-/-- § 47-606(d): reinstatement only after proof the discharge is eliminated,
-the city's response costs, and its reinstatement costs, are paid or assured;
-§ 47-607(c) needs only the first and last. -/
-def emergencyReinstate (eliminated responsePaid reinstatePaid : Bool) : Bool :=
-  eliminated && responsePaid && reinstatePaid
+/-- § 47-606(d): reinstatement only after proof that the discharge "has been
+eliminated and its cause determined and corrected", with the city's response
+costs and its reinstatement costs paid or assured; § 47-607(c) needs the proof
+and the reinstatement costs. -/
+def emergencyReinstate (eliminated responsePaid reinstatePaid causeCorrected : Bool) : Bool :=
+  eliminated && causeCorrected && responsePaid && reinstatePaid
 
-def nonEmergencyReinstate (eliminated reinstatePaid : Bool) : Bool := eliminated && reinstatePaid
+def nonEmergencyReinstate (eliminated reinstatePaid causeCorrected : Bool) : Bool :=
+  eliminated && causeCorrected && reinstatePaid
 
 /-- §§ 47-609(e), 47-727: monitoring kept "for three years". -/
 def recordYears : Nat := 3
@@ -174,10 +176,56 @@ def extensionAllowed (significantRisk : Bool) : Bool := !significantRisk
 /-! ## 3. The storm water quality permit -/
 
 /-- §§ 47-632(a), 47-635(a), 47-636, 47-637: covered development needs a SWQ
-permit or an industrial activity certification before construction permits,
-utility service, or a certificate of occupancy; § 47-634: plats of
-single-family lots need a SWQ permit. -/
+permit or an industrial activity certification for utility service, a
+certificate of occupancy, or a construction permit (which may need more:
+`constructionPermitIssuable`); § 47-634: plats of single-family lots need a SWQ
+permit. -/
 def mayProceed (swqPermitCompliant iac : Bool) : Bool := swqPermitCompliant || iac
+
+/-- What § 47-635 asks about an application for a construction permit. -/
+structure PermitApplication where
+  swqPermitCompliant : Bool
+  iac : Bool
+  /-- the SWQMP "includes one or more structural controls" -/
+  structuralControls : Bool
+  /-- a permit "for streets, public utilities, demolition or storm water controls" -/
+  earlyWork : Bool
+  /-- "the requirements of section 47-652 of this Code have been met" (the bond) -/
+  bondMet : Bool
+  /-- "the city engineer has confirmed the proper installation of all structural
+  controls" -/
+  installationConfirmed : Bool
+  /-- the § 47-672(a) certificate and attestation -/
+  certificateFiled : Bool
+  /-- the § 47-672(b) attestation -/
+  attestationFiled : Bool
+  deriving DecidableEq, Repr
+
+/-- § 47-635: (a) no permit without an IAC or a SWQ permit complied with.
+(b)–(d) turn on "the SWQMP on which the SWQ permit is based", so they reach a
+SWQ permit: with structural controls, (b) the bond for street, utility,
+demolition and storm water permits, (c) confirmed installation and § 47-672(a)
+for all others; without them, (d) § 47-672(b). (c) does not repeat the bond, but
+§ 47-652(a)(8) wants it "prior to the issuance of a construction permit for any
+construction on the parcel", so every permit with structural controls asks
+`bondMet` (which § 47-652(d)'s no-bond case satisfies). -/
+def constructionPermitIssuable (a : PermitApplication) : Bool :=
+  mayProceed a.swqPermitCompliant a.iac &&
+    (!a.swqPermitCompliant ||
+      (if !a.structuralControls then a.attestationFiled
+       else a.bondMet && (a.earlyWork || (a.installationConfirmed && a.certificateFiled))))
+
+/-- § 47-635(c): a building permit waits for the controls to be confirmed, though
+the SWQ permit is complied with; (b) a street permit needs only the bond; and
+§ 47-652(a)(8) holds back the building permit too while the bond is wanting. -/
+example :
+    constructionPermitIssuable ⟨true, false, true, false, true, false, false, false⟩ = false ∧
+    constructionPermitIssuable ⟨true, false, true, false, true, true, true, false⟩ = true ∧
+    constructionPermitIssuable ⟨true, false, true, false, false, true, true, false⟩ = false ∧
+    constructionPermitIssuable ⟨true, false, true, true, true, false, false, false⟩ = true ∧
+    constructionPermitIssuable ⟨true, false, true, true, false, false, false, false⟩ = false ∧
+    constructionPermitIssuable ⟨true, false, false, false, false, false, false, false⟩ = false := by
+  decide
 
 def platReleasable (singleFamily swqPermit : Bool) : Bool := !singleFamily || swqPermit
 
@@ -210,18 +258,33 @@ inductive Filed where
   | before (days : Nat)
   | after (days : Nat)
 
-def renewalAccepted (f : Filed) (errorNotIndifference : Bool) : Bool :=
-  match f with
-  | .before d => timelyRenewal d
-  | .after d => lateRenewalAccepted d errorNotIndifference
+/-- §§ 47-657, 47-658: taken if timely, or late on the § 47-658 showing; but
+§ 47-657: "The city engineer shall deny a renewal application if it is found
+that the SWQ permittee failed to seek an amendment to its SWQ permit if required
+to do so pursuant to section 47-654". -/
+def renewalAccepted (f : Filed) (errorNotIndifference : Bool)
+    (failedToSeekAmendment : Bool := false) : Bool :=
+  !failedToSeekAmendment &&
+    (match f with
+     | .before d => timelyRenewal d
+     | .after d => lateRenewalAccepted d errorNotIndifference)
+
+example : renewalAccepted (.before 10) true true = false := by decide
 
 /-- § 47-654(b): an ownership or third-party transfer amendment "within 30 days
 after any such transfer"; other amendments "before commencement". -/
 def transferAmendmentTimely (days : Nat) : Bool := days ≤ 30
 
-/-- § 47-655(a): grounds for revocation (the city engineer "shall revoke"). -/
-def mustRevoke (falseStatement violation violenceThreat issuedInError : Bool) : Bool :=
-  falseStatement || violation || violenceThreat || issuedInError
+/-- § 47-655(a): grounds for revocation (the city engineer "shall revoke"):
+(1) "The applicant knew or should have known that a statement made in the
+application for the SWQ permit was false"; (2) a violation; (3) violence or a
+threat of it against a city official; (4) issued in error. -/
+def mustRevoke (falseStatement knewOrShouldHaveKnown violation violenceThreat issuedInError : Bool) :
+    Bool :=
+  (falseStatement && knewOrShouldHaveKnown) || violation || violenceThreat || issuedInError
+
+example : mustRevoke true false false false false = false ∧
+    mustRevoke true true false false false = true := by decide
 
 /-- § 47-672(a): the engineer's certificate "within 14 days after the
 structural controls ... have been installed". -/
@@ -282,11 +345,18 @@ def pavementWashExempt (cat : Nat) (tceqGeneralPermitIssued : Bool) : Bool :=
   (cat == 21 && !tceqGeneralPermitIssued) || cat == 24
 
 /-- § 47-741(a)–(c): an offense to discharge anything not entirely storm water;
-an affirmative defense if every part is an exempt category, unless the city
-engineer found it a pollutant source, gave written notice, and the time to
-cease has run. -/
-def illicitDischargeLiable (allStormWater allExempt determinedSource noticed timeExpired : Bool) : Bool :=
-  !allStormWater && (!allExempt || (determinedSource && noticed && timeExpired))
+an affirmative defense if every part is an exempt category, unless (c) the city
+engineer determined it a pollutant source, gave written notice, and "The
+discharge has continued after the expiration of the time given in the notice to
+cease the discharge". -/
+def illicitDischargeLiable
+    (allStormWater allExempt determinedSource noticed continuedAfterDeadline : Bool) : Bool :=
+  !allStormWater && (!allExempt || (determinedSource && noticed && continuedAfterDeadline))
+
+/-- § 47-741(c)(3): a discharge stopped within the time given keeps the defense,
+though the time has since run. -/
+example : illicitDischargeLiable false true true true (continuedAfterDeadline := false) = false := by
+  decide
 
 /-! ## 6. Statements and proofs -/
 
@@ -297,7 +367,8 @@ theorem renewal_gap :
 
 /-- Exactly the days 0–4 before expiration fall in the gap. -/
 theorem renewal_gap_exact (d : Nat) : renewalAccepted (.before d) true = false ↔ d < 5 ∨ 30 < d := by
-  simp only [renewalAccepted, timelyRenewal, Bool.and_eq_false_iff, decide_eq_false_iff_not]
+  simp only [renewalAccepted, timelyRenewal, Bool.not_false, Bool.true_and, Bool.and_eq_false_iff,
+    decide_eq_false_iff_not]
   omega
 
 /-- §§ 47-601, 47-631(b): a three-acre homestead is excluded by the definition
@@ -373,7 +444,13 @@ example : designationEffective 2 = false ∧ designationEffective 3 = true := by
 
 /-- § 47-606/607: reinstatement after an emergency suspension needs the
 response costs too. -/
-example : emergencyReinstate true false true = false ∧ nonEmergencyReinstate true true = true := by decide
+example : emergencyReinstate true false true true = false ∧
+    nonEmergencyReinstate true true true = true := by decide
+
+/-- § 47-606(d)(1), § 47-607(c)(1): a stopped discharge whose cause is not
+corrected is not reinstated. -/
+example : emergencyReinstate true true true false = false ∧
+    nonEmergencyReinstate true true false = false := by decide
 
 /-- § 47-631: a city park is covered; a city major thoroughfare by a private
 developer is not. -/

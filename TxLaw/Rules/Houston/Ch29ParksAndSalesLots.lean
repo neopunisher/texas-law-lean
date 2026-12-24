@@ -180,8 +180,11 @@ def originalFees (f : Cents × Cents × Cents) (lots : Nat) : Cents := f.1 + f.2
 /-- § 29-78(b): renewal pays the license and the per-lot fees, not the original fee. -/
 def renewalFees (f : Cents × Cents × Cents) (lots : Nat) : Cents := f.2.1 + f.2.2 * lots
 
-/-- No proration: a license applied for in December costs what one applied
-for in January does, and lasts to December 31 only. -/
+/-- § 29-78(a): "The annual license and fees shall not be prorated."
+`originalFees` takes no date, so it charges the whole annual fees whenever in the
+year the application is made. This theorem says only that an original
+application costs a renewal's fees plus the original fee; that a license is good
+for its calendar year only is `licenseValidIn` (§ 29-76). -/
 theorem no_proration (f : Cents × Cents × Cents) (lots : Nat) :
     originalFees f lots = renewalFees f lots + f.1 := by
   simp only [originalFees, renewalFees]; rw [Nat.add_assoc, Nat.add_comm]
@@ -250,16 +253,25 @@ def licenseAppealTimely (decisionDay receivedDay : Nat) : Bool :=
 
 /-! ## Inspection and residents: §§ 29-84, 29-86 -/
 
-/-- § 29-84: entry "between the hours of 8:00 a.m. and 5:00 p.m., Mondays
-through Saturdays", or at any time "in case of emergency where extreme hazards
-are known to exist". Weekday `0` is Monday; hour of day 0–23; minute 0–59.
+/-- § 29-84: "Upon presentation of proper identification to the licensee,
+responsible agent or other persons in charge of any manufactured home park, and
+to the affected occupants", entry "between the hours of 8:00 a.m. and 5:00 p.m.,
+Mondays through Saturdays", or "in case of emergency where extreme hazards are
+known to exist" (which may involve imminent injury, loss of life or severe
+property damage)
+"at any time upon presentation of proper identification". `identified`: that
+presentation has been made. Weekday `0` is Monday; hour of day 0–23; minute 0–59.
 **A choice:** "between" includes both ends. -/
 -- unlike Common.inWindow on hm, takes hour and minute apart (minute 0–59 assumed, not checked).
-def entryAllowed (weekday hour minute : Nat) (emergency : Bool) : Bool :=
-  emergency || (weekday < 6 && 8 ≤ hour && (hour < 17 || (hour = 17 && minute = 0)))
+def entryAllowed (weekday hour minute : Nat) (emergency identified : Bool) : Bool :=
+  identified &&
+  (emergency || (weekday < 6 && 8 ≤ hour && (hour < 17 || (hour = 17 && minute = 0))))
 
-example : entryAllowed 5 16 59 false = true ∧ entryAllowed 6 10 0 false = false ∧
-    entryAllowed 6 10 0 true = true := by decide
+example : entryAllowed 5 16 59 false true = true ∧ entryAllowed 6 10 0 false true = false ∧
+    entryAllowed 6 10 0 true true = true := by decide
+/-- No identification, no entry, in hours or in an emergency. -/
+example : entryAllowed 0 10 0 false false = false ∧ entryAllowed 0 10 0 true false = false := by
+  decide
 
 /-- § 29-86: "the failure or refusal of such occupant to permit such access
 shall constitute a misdemeanor", for access "at reasonable times" (a Bool
@@ -351,13 +363,14 @@ inductive Para where
 
 /-- § 29-93(d)(2): an interior street with storm sewers that is a cul-de-sac "of
 800 feet or less", a loop with "internal block length of less than 1,000 feet",
-or a street serving only its own lots, has a right-of-way of "a minimum of 50
+or a street "which is not an access or collector street" and serves only its own
+frontage lots, has a right-of-way of "a minimum of 50
 feet where the widths of the manufactured home lots ... are 40 feet or more ...
 and ... 55 feet where ... less than 40 feet". -/
 inductive InteriorShape where
   | culDeSac (lengthFt : Nat)
   | loop (blockFt : Nat)
-  | servesOwnLotsOnly
+  | servesOwnLotsOnly (accessOrCollector : Bool)
   deriving DecidableEq, Repr
 
 /-- § 29-93(d)(2): the street "Includes in its design storm sewers" and has one of the three shapes. -/
@@ -366,7 +379,7 @@ def qualifiesD2 (stormSewers : Bool) (s : InteriorShape) : Bool :=
   match s with
   | .culDeSac l => l ≤ 800
   | .loop b => b < 1_000
-  | .servesOwnLotsOnly => true
+  | .servesOwnLotsOnly accessOrCollector => !accessOrCollector
 
 /-- § 29-93(d)(1): local street right-of-way "at least 60 feet except as
 provided in paragraph (c)"; the narrower widths are those of (d)(2). Feet. -/
@@ -379,6 +392,11 @@ def publicRowMin (interior : Option (Bool × InteriorShape)) (lotWidthFt : Nat) 
 /-- The paragraph that actually holds the exception to (d)(1). -/
 def exceptionTo_d1 : Para := .d2
 
+/-- An access or collector street does not get the narrow width by serving only
+its own lots. -/
+example : publicRowMin (some (true, .servesOwnLotsOnly true)) 40 = 60 ∧
+    publicRowMin (some (true, .servesOwnLotsOnly false)) 40 = 50 := by decide
+
 /-- **Finding.** (d)(1) names paragraph (c), which defines internal (private)
 streets and states no width; the narrower public widths are in (d)(2). Read
 literally, (c) would only take private internal streets out of a dedication
@@ -390,14 +408,23 @@ theorem row_exception_is_in_d2 :
 
 /-- § 29-93(d)(3)–(4), (e)(2)–(6), (f), (h), (i): the numbers for streets.
 Public: reverse-curve radius ≥ 300 ft, tangent ≥ 50, intersection angle ≥ 80°,
-offset ≥ 125, cul-de-sac radius 50 (60 next to other than single-family).
-Private: reverse-curve radius ≥ 65, tangent ≥ 25, offset ≥ 65, width ≥ 28, dead
-end ≤ 300 ft ending in a cul-de-sac of ≥ 50 ft paving radius "or a T- or L-type
-turnaround". Grade "not ... more than eight
-percent", short runs 12; lighting 0.1 footcandle; clearance 14 ft. -/
+lined up or offset ≥ 125, cul-de-sac radius 50 (60 next to other than
+single-family). Private: reverse-curve radius ≥ 65; "Reverse curves should be
+separated by a tangent of not less than 25 feet"; intersections of private
+streets "must line up centerline to centerline or be offset a minimum 65 feet";
+width ≥ 28, and "If parallel parking is proposed ..., additional width shall be
+required"; dead end ≤ 300 ft ending in a cul-de-sac of ≥ 50 ft paving radius "or
+a T- or L-type turnaround"; grades "should not be more than eight percent. Short
+runs with a maximum grade of 12 percent may be permitted, provided traffic safety
+is assured"; lighting 0.1 footcandle; clearance 14 ft. (e)(6), meeting other
+streets, is `privateJunctionOk`.
+
+**A choice:** the "should" of the tangent and of the eight percent is read as a
+limit (`CaseLaw.privateStreetShould`). -/
 structure PrivateStreet where
   reverseCurveRadiusFt : Nat
   tangentFt : Nat
+  /-- centerline offset at an intersection of private streets; `0` when they line up -/
   offsetFt : Nat
   widthFt : Nat
   /-- a dead end's length to the turnaround's center, the cul-de-sac's paving
@@ -406,19 +433,91 @@ structure PrivateStreet where
   gradeTenthsPct : Nat
   shortRun : Bool
   clearanceFt : Nat
+  trafficSafetyAssured : Bool
+  parallelParking : Bool
+  /-- the added width accommodates the parallel parking -/
+  parkingAccommodated : Bool
 
-/-- § 29-93(e), (f), (i): a private street meets the numbers. -/
+/-- § 29-93(e)(2)–(5), (f), (i): a private street meets the numbers. -/
 def privateStreetOk (s : PrivateStreet) : Bool :=
-  65 ≤ s.reverseCurveRadiusFt && 25 ≤ s.tangentFt && 65 ≤ s.offsetFt && 28 ≤ s.widthFt &&
+  65 ≤ s.reverseCurveRadiusFt && 25 ≤ s.tangentFt && (s.offsetFt = 0 || 65 ≤ s.offsetFt) &&
+  28 ≤ s.widthFt && (!s.parallelParking || s.parkingAccommodated) &&
   (match s.deadEnd with
    | some (len, r, tOrL) => len ≤ 300 && (tOrL || 50 ≤ r)
    | none => true) &&
-  s.gradeTenthsPct ≤ (if s.shortRun then 120 else 80) && 14 ≤ s.clearanceFt
+  s.gradeTenthsPct ≤ (if s.shortRun && s.trafficSafetyAssured then 120 else 80) &&
+  14 ≤ s.clearanceFt
 
-example : privateStreetOk ⟨65, 25, 65, 28, some (300, 50, false), 80, false, 14⟩ = true := by decide
+example : privateStreetOk
+    ⟨65, 25, 65, 28, some (300, 50, false), 80, false, 14, true, false, false⟩ = true := by decide
 /-- (e)(4): a T- or L-type turnaround needs no 50-foot radius. -/
-example : privateStreetOk ⟨65, 25, 65, 28, some (300, 0, true), 80, false, 14⟩ = true := by decide
-example : privateStreetOk ⟨65, 25, 65, 27, none, 80, false, 14⟩ = false := by decide
+example : privateStreetOk
+    ⟨65, 25, 65, 28, some (300, 0, true), 80, false, 14, true, false, false⟩ = true := by decide
+example : privateStreetOk ⟨65, 25, 65, 27, none, 80, false, 14, true, false, false⟩ = false := by
+  decide
+/-- (e)(2): streets that line up need no offset. -/
+example : privateStreetOk ⟨65, 25, 0, 28, none, 80, false, 14, true, false, false⟩ = true := by
+  decide
+/-- (f): a 12 percent short run needs traffic safety assured. -/
+example : privateStreetOk ⟨65, 25, 65, 28, none, 120, true, 14, true, false, false⟩ = true ∧
+    privateStreetOk ⟨65, 25, 65, 28, none, 120, true, 14, false, false, false⟩ = false := by decide
+/-- (e)(3): 28 feet is not enough once parallel parking is added. -/
+example : privateStreetOk ⟨65, 25, 65, 28, none, 80, false, 14, true, true, false⟩ = false := by
+  decide
+
+/-- § 29-93(e)(6): where a private street meets other streets. -/
+structure PrivateJunction where
+  /-- a "direct (straight line)" projection of a public street -/
+  directProjection : Bool
+  /-- it intersects "a public street paved with dual roadways and esplanade" -/
+  esplanadeStreet : Bool
+  /-- there, at an esplanade opening or offset as far as Houston Public Works determines -/
+  esplanadeSited : Bool
+  /-- two separate roadways at the public street intersection: each one's width and
+  the curb section between, in feet -/
+  split : Option (Nat × Nat × Nat)
+  /-- "a direct connection (straight line) between two public streets" -/
+  connectsTwoPublicStreets : Bool
+  /-- centerline to centerline from the nearest public street intersection, feet -/
+  fromPublicIntersectionFt : Nat
+  /-- the acute angle of the intersection, degrees; `90` is a right angle -/
+  angleDeg : Nat
+  commissionVariance : Bool
+  cornerRadiusFt : Nat
+
+/-- § 29-93(e)(6): meeting "a public street paved with dual roadways and
+esplanade", a private street is "located at an esplanade opening or offset a
+sufficient distance as determined by the Houston Public Works"; no projection of
+a public street except (a) at an esplanade street or (b) as two 20-foot roadways
+not connecting two public streets; else "offset a minimum distance of 125 feet
+... from any public street intersection"; right angles with a "20-foot radius",
+unless the planning commission grants a variance, an acute corner then having "a
+25 foot radius".
+
+**A choice:** "a 20-foot radius" and "a 25 foot radius" are read as minimums, so
+a wider corner passes (`CaseLaw.privateCornerRadius`). -/
+def privateJunctionOk (j : PrivateJunction) : Bool :=
+  (!j.esplanadeStreet || j.esplanadeSited) &&
+  (if j.directProjection then
+     j.esplanadeStreet ||
+     (match j.split with
+      | some (one, other, curb) =>
+        20 ≤ one && 20 ≤ other && 20 ≤ curb && !j.connectsTwoPublicStreets
+      | none => false)
+   else 125 ≤ j.fromPublicIntersectionFt) &&
+  ((j.angleDeg = 90 && 20 ≤ j.cornerRadiusFt) ||
+   (j.angleDeg < 90 && j.commissionVariance && 25 ≤ j.cornerRadiusFt))
+
+/-- 70 feet from a public intersection is too near; 125 is enough. -/
+example : privateJunctionOk ⟨false, false, false, none, false, 70, 90, false, 20⟩ = false ∧
+    privateJunctionOk ⟨false, false, false, none, false, 125, 90, false, 20⟩ = true := by decide
+/-- A projection needs one of the two exceptions. -/
+example : privateJunctionOk ⟨true, false, false, none, false, 0, 90, false, 20⟩ = false ∧
+    privateJunctionOk ⟨true, false, false, some (20, 20, 20), false, 0, 90, false, 20⟩ = true := by
+  decide
+/-- An acute angle needs a variance. -/
+example : privateJunctionOk ⟨false, false, false, none, false, 125, 85, true, 25⟩ = true ∧
+    privateJunctionOk ⟨false, false, false, none, false, 125, 85, false, 25⟩ = false := by decide
 
 /-- § 29-93(d)(4): the cul-de-sac right-of-way radius. -/
 def culDeSacRadius (otherThanSingleFamilyNext : Bool) : Nat :=
@@ -506,15 +605,29 @@ theorem hydrant_reach (x : Nat) (h : x ≤ hydrantSpacing) :
     x ≤ hoseFromHydrant ∨ hydrantSpacing - x ≤ hoseFromHydrant := by
   simp only [hydrantSpacing, hoseFromHydrant] at *; omega
 
-/-- § 29-99(f): water mains "separated by ten feet horizontally from any sanitary
-sewer, storm sewer or sewer manhole, unless alternate methods ... are approved". -/
-def mainSeparationOk (feet : Nat) (alternateApproved : Bool) : Bool := alternateApproved || 10 ≤ feet
+/-- § 29-99(f): "Water mains, if installed parallel to sewer lines, shall be
+separated by ten feet horizontally from any sanitary sewer, storm sewer or sewer
+manhole, unless alternate methods of installation are approved." `parallel`: the
+main runs parallel to sewer lines; a crossing is outside the rule. -/
+def mainSeparationOk (parallel : Bool) (feet : Nat) (alternateApproved : Bool) : Bool :=
+  !parallel || alternateApproved || 10 ≤ feet
+
+example : mainSeparationOk false 1 false = true ∧ mainSeparationOk true 9 false = false ∧
+    mainSeparationOk true 10 false = true := by decide
 
 /-- § 29-100: riser "approximately 30 feet from the front" of the stand; "at
 least four inches above ground"; diameter "at least 3/4 inch" (in sixteenths:
-12); capped when vacant; no underground stop and waste valves. -/
-def waterRiserOk (aboveGroundIn diameterSixteenths : Nat) (cappedIfVacant stopAndWaste : Bool) : Bool :=
-  4 ≤ aboveGroundIn && 12 ≤ diameterSixteenths && cappedIfVacant && !stopAndWaste
+12); capped when vacant; (d) "A shutoff valve located at a sufficient depth to
+prevent freezing or otherwise protected from freezing shall be provided"; no
+underground stop and waste valves. -/
+def waterRiserOk (aboveGroundIn diameterSixteenths : Nat)
+    (cappedIfVacant stopAndWaste shutoffValve shutoffFreezeProtected : Bool) : Bool :=
+  4 ≤ aboveGroundIn && 12 ≤ diameterSixteenths && cappedIfVacant && !stopAndWaste &&
+  shutoffValve && shutoffFreezeProtected
+
+example : waterRiserOk 4 12 true false true true = true ∧
+    waterRiserOk 4 12 true false false false = false ∧
+    waterRiserOk 4 12 true false true false = false := by decide
 
 /-- § 29-101: "Wherever feasible, connections shall be made to a public system";
 § 29-105: where not connected, facilities "approved by the city prior to
@@ -542,12 +655,19 @@ branch fittings"; rim "at least four inches above ground". -/
 def sewerConnectionOk (riserIn connIn slopeSixteenthsPerFt rimAboveIn : Nat) (branches : Bool) : Bool :=
   riserIn = 4 && connIn = 3 && 4 ≤ slopeSixteenthsPerFt && 4 ≤ rimAboveIn && !branches
 
-/-- § 29-106(a): containers on stands that keep them from tipping; (b)
-incinerators built to approved plans. § 29-121(b): "All refuse and garbage shall
-be collected at least twice weekly", in covered vehicles or containers. -/
-def solidWasteOk (onStands incineratorApproved : Bool) (collectionsPerWeek : Nat) (covered : Bool) :
-    Bool :=
-  onStands && incineratorApproved && 2 ≤ collectionsPerWeek && covered
+/-- § 29-106(a): containers on stands that keep them from tipping; (b): "Solid
+waste incinerators, if provided, shall be constructed in accordance with
+engineering plans and specifications", reviewed and approved. § 29-121(b): "All
+refuse and garbage shall be collected at least twice weekly", in covered
+vehicles or containers. -/
+def solidWasteOk (onStands incineratorProvided incineratorPerApprovedPlans : Bool)
+    (collectionsPerWeek : Nat) (covered : Bool) : Bool :=
+  onStands && (!incineratorProvided || incineratorPerApprovedPlans) && 2 ≤ collectionsPerWeek &&
+  covered
+
+/-- A park with no incinerator needs none approved. -/
+example : solidWasteOk true false false 2 true = true ∧
+    solidWasteOk true true false 2 true = false := by decide
 
 /-! ## Gas, fuel, telephone: §§ 29-111 to 29-115, 29-123 -/
 
@@ -574,10 +694,15 @@ def fuelAllowed : Fuel → Bool
 economically impractical" (a Bool input). -/
 def telephoneOk (underground impractical : Bool) : Bool := underground || impractical
 
-/-- § 29-123(a): LP containers "not ... less than five water gallon or more than
-25 water gallon capacity", fastened; (b): not inside or beneath any structure. -/
-def lpContainerOk (gallons : Nat) (fastened underStructure : Bool) : Bool :=
-  5 ≤ gallons && gallons ≤ 25 && fastened && !underStructure
+/-- § 29-123(a): LP containers "shall be securely, but not permanently, fastened"
+and "not be less than five water gallon or more than 25 water gallon capacity";
+(b): not inside or beneath any structure. -/
+def lpContainerOk (gallons : Nat) (securelyFastened permanentlyFastened underStructure : Bool) :
+    Bool :=
+  5 ≤ gallons && gallons ≤ 25 && securelyFastened && !permanentlyFastened && !underStructure
+
+example : lpContainerOk 10 true false false = true ∧ lpContainerOk 10 true true false = false := by
+  decide
 
 /-! ## Sanitary facilities: § 29-116 -/
 
@@ -791,7 +916,8 @@ def salesLotResidenceOk (occupied parkRequirementsMet licensed : Bool) : Bool :=
   !occupied || (parkRequirementsMet && licensed)
 
 /-- §§ 29-146, 29-147, 29-149: on a sales lot a unit may be connected only to
-electricity, and only if "(1)" its lot is designated for it, "(2) The sales lot
+electricity, only if "located on a sales lot for display purposes only", and if
+"(1)" its lot is designated for it, "(2) The sales lot
 has a valid authorization", "(3)" the connection complies, and "(4)" its wiring
 meets a National Electrical Code edition in effect when made or later (or, for a
 home, the law then); except the one office home of § 29-149, connected under a
@@ -804,26 +930,39 @@ structure DisplayUnit where
   authorizationValid : Bool
   connectionComplies : Bool
   wiringOk : Bool
+  /-- "for display purposes only" -/
+  displayOnly : Bool
 
 /-- §§ 29-146, 29-147, 29-149: the unit's utility connections on a sales lot are lawful. -/
 def salesLotConnectionOk (u : DisplayUnit) : Bool :=
   u.isOfficeUnderPermit ||
   (!u.otherUtilities &&
-   (!u.electricity || (u.lotDesignated && u.authorizationValid && u.connectionComplies && u.wiringOk)))
+   (!u.electricity || (u.displayOnly && u.lotDesignated && u.authorizationValid &&
+     u.connectionComplies && u.wiringOk)))
+
+/-- A unit used as storage or a watchman's room may not be connected. -/
+example : salesLotConnectionOk ⟨false, false, true, true, true, true, true, false⟩ = false := by
+  decide
 
 /-- § 29-149: "a placement permit for one manufactured home thereon to be
 connected to utilities for use as an office". -/
 def officeUnitsOk (officeUnits : Nat) : Bool := officeUnits ≤ 1
 
 /-- § 29-148(c): each authorization "shall expire one year from the date of
-issuance", renewable if applied for "prior to the expiration". Days. **A
-choice:** a year is 365 days (a leap year would add one). -/
--- unlike Common.plusYears, a year is a flat 365 days.
-def authorizationValidOn (issuedDay day : Nat) : Bool := issuedDay ≤ day && day < issuedDay + 365
+issuance" (§ 1-2: "year" is a calendar year), renewable if applied for "prior to
+the expiration". **A choice:** it expires on the anniversary (Common's
+`anniversary`, which takes 29 February to 1 March) and is not in force that day
+(`CaseLaw.authorizationYear`). -/
+def authorizationValidOn (issued day : Day) : Bool :=
+  issued.n ≤ day.n && day.n < (anniversary issued 1).n
 
 /-- § 29-148(c): renewal applied for "prior to the expiration of the permit". -/
--- unlike Common.plusYears, a year is a flat 365 days.
-def renewalTimely (issuedDay appliedDay : Nat) : Bool := appliedDay < issuedDay + 365
+def renewalTimely (issued applied : Day) : Bool := applied.n < (anniversary issued 1).n
+
+/-- Across a leap day the year from 1 March 2027 has 366 days. -/
+example : authorizationValidOn (date 2027 3 1) (date 2028 2 29) = true ∧
+    renewalTimely (date 2027 3 1) (date 2028 2 29) = true ∧
+    authorizationValidOn (date 2027 3 1) (date 2028 3 1) = false := by decide
 
 /-- § 29-150: a home on a sales lot "not connected to any utilities other than
 electricity and ... not being used for any purpose other than display for
@@ -833,7 +972,7 @@ def displayExempt (otherUtilities displayOnly : Bool) : Bool := !otherUtilities 
 /-- A display home exempt under § 29-150 may still be connected to electricity
 under § 29-147 when the conditions hold. -/
 example : displayExempt false true = true ∧
-    salesLotConnectionOk ⟨false, false, true, true, true, true, true⟩ = true := by decide
+    salesLotConnectionOk ⟨false, false, true, true, true, true, true, true⟩ = true := by decide
 
 /-- § 29-151: each dealer furnishes "each purchaser and each lessee" written
 information on permits, locations, time limits and tie-downs. -/
@@ -865,6 +1004,30 @@ def fountainsEach50 : OpenQuestion where
   assumed := "Spaces over 100, whole blocks only (`above100`); the total-spaces reading is \
     also modelled (`fountainsTotalReading`), and the two differ (`fountains_readings_differ`)."
 
+def privateStreetShould : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 29-93(e)(2), (f): are 'Reverse curves should be separated by a \
+    tangent of not less than 25 feet' and grades 'should not be more than eight percent' \
+    binding limits or advice?"
+  assumed := "Binding (`privateStreetOk`): § 1-2 does not define 'should', and (f)'s \
+    permission for short runs of 12 percent presupposes that eight percent binds."
+
+def authorizationYear : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 29-148(c): when does a sales-lot authorization issued on 29 \
+    February expire, and is an authorization still in force on the anniversary of its issue?"
+  assumed := "It expires on the anniversary, taken as 1 March for a 29 February issue, and \
+    is not in force that day (`authorizationValidOn`)."
+
+def privateCornerRadius : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 29-93(e)(6): are the corner radii ('a 20-foot radius' at right \
+    angles, 'a 25 foot radius' at an acute corner) minimums, or the exact radius required?"
+  assumed := "Minimums: a wider corner passes (`privateJunctionOk`)."
+
+theorem privateCornerRadius_settled : Settled privateCornerRadius := sorry
+theorem privateStreetShould_settled : Settled privateStreetShould := sorry
+theorem authorizationYear_settled : Settled authorizationYear := sorry
 theorem fireZonesSameAsDistricts_settled : Settled fireZonesSameAsDistricts := sorry
 theorem fountainsEach50_settled : Settled fountainsEach50 := sorry
 

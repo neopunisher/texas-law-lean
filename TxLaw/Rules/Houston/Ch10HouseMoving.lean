@@ -33,10 +33,10 @@ Findings, each stated as a theorem:
   a Class A move over the Class B size needs the official's approval anyway
   (§ 10-85(a)), and § 10-58(a) lets the official set "such other regulations and
   conditions which he may deem necessary" on any permit.
-* **Cancellation at exactly 12 hours.** § 10-58(b) allows cancellation "not less
-  than 12 hours prior" and charges a fee for cancellation "less than 12 hours
-  prior": the two meet exactly, with neither gap nor overlap
-  (`cancellation_partition`).
+* **Cancellation at exactly 12 hours.** For a move that needs an inspector,
+  § 10-58(b) allows cancellation "not less than 12 hours prior" and charges a fee
+  for cancellation "less than 12 hours prior": the two meet exactly, with neither
+  gap nor overlap (`cancellation_partition`).
 * **The day-rate bond and the 48-hour cap.** § 10-59 caps a move at 48 hours in
   the street, so, counting a permit day as 24 hours (**a choice**: the permit
   could show calendar days, and a 48-hour move can touch three), a permit can
@@ -224,6 +224,38 @@ def lotSpacingOk (inchesToNearestBuilding inchesToPropertyLine : Nat) : Bool :=
 example : lotSpacingOk 72 36 = true ∧ lotSpacingOk 71 36 = false ∧ lotSpacingOk 72 35 = false := by
   decide
 
+/-- Where the building is going, and what the owner of that land has done. -/
+structure Destination where
+  ontoLicensedLot : Bool
+  portableSchoolToISD : Bool
+  /-- the landowner's agreement "on a form approved by the building official" is
+  completed -/
+  agreementCompleted : Bool
+  /-- the amount of the cashier's check delivered to the city, 0 if none -/
+  cashiersCheck : Cents
+  /-- the sum of the surety bond posted, 0 if none -/
+  bond : Cents
+  deriving DecidableEq, Repr
+
+/-- § 10-49(a), (d): "No permit shall be issued to move any building, and no
+building shall be moved onto any property in the city, unless the owner of the
+land ... has completed a landowner's agreement ... and has delivered a cashier's
+check ... or has posted a bond", each of $3,500; (d) takes the moves of
+`section10_49Applies` out of the section. -/
+def Destination.ok (d : Destination) : Bool :=
+  !section10_49Applies d.ontoLicensedLot d.portableSchoolToISD ||
+  (d.agreementCompleted &&
+    (decide (landownerSecurity ≤ d.cashiersCheck) || decide (landownerSecurity ≤ d.bond)))
+
+/-- An agreement with no security, security with no agreement, and two halves of
+the security all fail; a bond or a check does; a licensed lot needs neither. -/
+example : Destination.ok ⟨false, false, true, 0, 0⟩ = false ∧
+    Destination.ok ⟨false, false, false, 0, 3_500_00⟩ = false ∧
+    Destination.ok ⟨false, false, true, 1_750_00, 1_750_00⟩ = false ∧
+    Destination.ok ⟨false, false, true, 0, 3_500_00⟩ = true ∧
+    Destination.ok ⟨false, false, true, 3_500_00, 0⟩ = true ∧
+    Destination.ok ⟨true, false, false, 0, 0⟩ = true := by decide
+
 /-- § 10-49(e)(4): a repair-lot license "shall expire one year from the date of
 its issuance". Days after issuance, a year taken as 365 days. **A choice:**
 the license is good through day 365. -/
@@ -322,35 +354,45 @@ authorizes another procedure. -/
 def secondaryEscortRequired (contourRequires otherProcedureAuthorized : Bool) : Bool :=
   contourRequires && !otherProcedureAuthorized
 
-/-- The § 10-55 lights stop at six feet, and the § 10-62 sign must be above six
-feet: they never sit at the same height. -/
+/-- The § 10-55 rear lights stop at six feet, and the § 10-62 sign must be above
+six feet: a rear light and the sign never sit at the same height. § 10-55 sets no
+height for the center or front lights. -/
 theorem light_and_sign_heights_disjoint (h : Nat) :
     ¬ (rearLightOk 4 h = true ∧ secondarySignOk 20 12 h 300 = true) := by
   simp only [rearLightOk, secondarySignOk]; intro ⟨h1, h2⟩; simp at h1 h2; omega
 
 /-! ## § 10-58: scheduling -/
 
+/-! All of § 10-58(b) is about a move "When it is required by the provisions of
+this article that an inspector be present" (`inspectorRequired`, § 10-63);
+`inspector` says that this is such a move. -/
+
 /-- § 10-58(b): the request for a moving time "shall be made at least 24 hours
-prior to the moving time". Hours before. -/
-def requestTimely (hoursBefore : Nat) : Bool := 24 ≤ hoursBefore
+prior to the moving time". Hours before. A move with no inspector needs none. -/
+def requestTimely (inspector : Bool) (hoursBefore : Nat) : Bool := !inspector || 24 ≤ hoursBefore
 
-/-- § 10-58(b): the additional fee is owed before another time is assigned if
-the move was not completed in the time assigned, or was cancelled "less than 12
-hours prior", unless that "resulted from inclement weather". -/
-def rescheduleFeeOwed (notCompleted cancelled : Bool) (hoursBeforeCancel : Nat) (weather : Bool) :
-    Bool :=
-  (notCompleted || (cancelled && decide (hoursBeforeCancel < 12))) && !weather
+/-- § 10-58(b): the additional fee is owed before another time is assigned if "a
+scheduled house moving has not been completed within the time assigned", or
+"such scheduled house moving is cancelled by the licensee less than 12 hours
+prior", unless that "resulted from inclement weather". -/
+def rescheduleFeeOwed (inspector notCompleted cancelled : Bool) (hoursBeforeCancel : Nat)
+    (weather : Bool) : Bool :=
+  inspector && (notCompleted || (cancelled && decide (hoursBeforeCancel < 12))) && !weather
 
-/-- § 10-58(b): a cancellation "given not less than 12 hours prior" is allowed. -/
-def cancellationFree (hoursBefore : Nat) : Bool := 12 ≤ hoursBefore
+/-- § 10-58(b): a cancellation "given not less than 12 hours prior" is allowed;
+the subsection charges nothing for cancelling a move with no inspector. -/
+def cancellationFree (inspector : Bool) (hoursBefore : Nat) : Bool := !inspector || 12 ≤ hoursBefore
 
 /-- Every cancellation is either free or charged, never both, with 12 hours
 exactly on the free side. -/
-theorem cancellation_partition (h : Nat) :
-    (cancellationFree h = true) ≠ (rescheduleFeeOwed false true h false = true) := by
-  simp [cancellationFree, rescheduleFeeOwed]; omega
+theorem cancellation_partition (insp : Bool) (h : Nat) :
+    (cancellationFree insp h = true) ≠ (rescheduleFeeOwed insp false true h false = true) := by
+  cases insp <;> simp [cancellationFree, rescheduleFeeOwed]; omega
 
-example : rescheduleFeeOwed false true 11 true = false := by decide
+example : rescheduleFeeOwed true false true 11 true = false := by decide
+/-- No inspector: a cancellation 5 hours ahead costs nothing. -/
+example : rescheduleFeeOwed false false true 5 false = false ∧
+    rescheduleFeeOwed true false true 5 false = true := by decide
 
 /-- § 10-58(a): "Any deviation from such routes and hours shall constitute an
 offense"; (c) unless the change was authorized and all concerned parties
@@ -411,10 +453,22 @@ def cleanupDone (vacatedLotClear publicPropertyClear : Bool) : Bool :=
 /-! ## §§ 10-74, 10-75: after the move -/
 
 /-- § 10-74(a): the licensee "shall proceed within two days from the date of
-such notification to begin the work of repairing the damage". (b): if not, the
-city may repair. Days after the notice. -/
-def cityMayRepair (daysSinceNotice : Nat) (begun proceedingPromptly satisfactory : Bool) : Bool :=
+such notification to begin the work of repairing the damage". (b): if not, or if
+the work does not go promptly or satisfactorily, the building official may have
+the damage repaired and certify the amount, which is then presumed correct.
+These are the grounds for that certificate route; days after the notice. -/
+def repairOnDefault (daysSinceNotice : Nat) (begun proceedingPromptly satisfactory : Bool) : Bool :=
   (decide (2 < daysSinceNotice) && !begun) || !proceedingPromptly || !satisfactory
+
+/-- § 10-74(c): "Notwithstanding the foregoing provisions, the city may, as an
+alternative, and at the city's option, make or cause to be made repairs to its
+property damaged by the licensee", at the licensee's reasonable cost. No default
+is needed. -/
+def cityMayRepair (licenseeDamaged : Bool) : Bool := licenseeDamaged
+
+/-- The day after the notice, work not yet begun and no default: no certificate
+route yet, but the city may still make the repairs. -/
+example : repairOnDefault 1 false true true = false ∧ cityMayRepair true = true := by decide
 
 /-- § 10-74(d): the escort officers' names are due "On the day following the
 moving of a house", or, if that day is "a Saturday, Sunday or holiday", "on the
@@ -516,8 +570,9 @@ def permitApplicationTimely (daysBefore : Nat) : Bool := 3 ≤ daysBefore
 
 /-- The 3-day permit lead time and the 24-hour scheduling request of § 10-58(b)
 fit: any timely permit application leaves room for a timely request. -/
-theorem lead_times_fit (d : Nat) (h : permitApplicationTimely d = true) : requestTimely (24 * d) = true := by
-  simp [permitApplicationTimely, requestTimely] at *; omega
+theorem lead_times_fit (insp : Bool) (d : Nat) (h : permitApplicationTimely d = true) :
+    requestTimely insp (24 * d) = true := by
+  cases insp <;> simp [permitApplicationTimely, requestTimely] at *; omega
 
 /-- § 10-99(b): moving "without first having secured a permit", the fee "shall
 be doubled"; (c) an emergency move needing an inspector adds a special fee.
@@ -530,9 +585,18 @@ def permitFee (base inspectionFee specialFee : Cents) (inspector movedWithoutPer
 
 /-- §§ 10-100 to 10-102: the permit issues when any required TxDOT permit was
 first obtained, fire, police and parks were notified, the application is in
-order, the sewer is plugged (§ 10-69), the license holder is insured (§ 10-52). -/
-def permitIssues (txdot notified inOrder sewer : Bool) (p : Policy) : Bool :=
-  txdot && notified && inOrder && sewer && p.sufficient
+order, the sewer is plugged (§ 10-69), the license holder is insured (§ 10-52),
+and the landowner's agreement and security are in (§ 10-49(a), (d)). -/
+def permitIssues (txdot notified inOrder sewer : Bool) (p : Policy) (dest : Destination) : Bool :=
+  txdot && notified && inOrder && sewer && p.sufficient && dest.ok
+
+/-- Everything else in order: an ordinary lot with no agreement or security gets
+no permit (§ 10-49(a)); with them, or onto a licensed lot, it does. -/
+example :
+    let p : Policy := ⟨dollars 50_000, dollars 100_000, dollars 25_000, 10, true⟩
+    permitIssues true true true true p ⟨false, false, false, 0, 0⟩ = false ∧
+    permitIssues true true true true p ⟨false, false, true, 0, 3_500_00⟩ = true ∧
+    permitIssues true true true true p ⟨true, false, false, 0, 0⟩ = true := by decide
 
 /-- § 10-103(1)–(9): nine things each permit shows. -/
 def permitContentsCount : Nat := 9
@@ -546,9 +610,15 @@ comply; so a permittee's violation is also a breach. -/
 def breachOfPermit (accepted violated : Bool) : Bool := accepted && violated
 
 /-- Insurance lapsed: no permit, whatever else is in order (§ 10-52, last sentence). -/
-theorem no_permit_without_insurance (p : Policy) (h : p.inForce = false) (a b c d : Bool) :
-    permitIssues a b c d p = false := by
+theorem no_permit_without_insurance (p : Policy) (h : p.inForce = false) (a b c d : Bool)
+    (dest : Destination) : permitIssues a b c d p dest = false := by
   simp [permitIssues, Policy.sufficient, h]
+
+/-- Outside the § 10-49(d) moves, no agreement means no permit. -/
+theorem no_permit_without_agreement (dest : Destination) (h : dest.agreementCompleted = false)
+    (hs : section10_49Applies dest.ontoLicensedLot dest.portableSchoolToISD = true)
+    (a b c d : Bool) (p : Policy) : permitIssues a b c d p dest = false := by
+  simp [permitIssues, Destination.ok, h, hs]
 
 /-! ### Questions for case law -/
 

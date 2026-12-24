@@ -19,13 +19,19 @@ Money is in cents (`TxLaw.Rules.Cents`), time in hours.
 
 What the text leaves open, each stated as a theorem:
 
-* **The daily credit is a tenth of the state floor.** § 35-6 credits "$15.00
+* **The daily credit is far below the state floor.** § 35-6 credits "$15.00
   for each day or fraction of a day". Code of Criminal Procedure art.
   45A.262(a)(2) discharges a municipal-court defendant jailed for failure to pay
   once the time served covers the fine "at the rate of not less than $150 for
   each separate period served", a period being 8 to 24 hours (art. 45A.262(b)).
-  Over any stay, § 35-6 credits at most a tenth of the least the state allows
-  (`houston_credit_is_tenth_of_state_floor`); a $500 fine, the § 1-6 general
+  Counting 24-hour periods from commitment, as `credit` does (the calendar
+  reading below can give more):
+  over a stay of whole days, § 35-6 credits a tenth of the least the state
+  allows (`houston_credit_is_tenth_of_state_floor`); because § 35-6 also pays
+  for a fraction of a day, over any stay of at least 24 hours it credits at most
+  a fifth (`houston_credit_at_most_fifth_of_state_floor`), and under 24 hours it
+  credits $15 where the 24-hour floor gives nothing
+  (`fraction_credited_before_state_floor`). A $500 fine, the § 1-6 general
   maximum, takes 34 days under § 35-6 and at most 4 under the state rate
   (`five_hundred_dollar_fine`). The state rate governs a habeas discharge;
   § 35-6 is in that measure superseded.
@@ -81,8 +87,20 @@ structure PrisonerRecord where
   workAssignment : Bool
   /-- (a)(5) "A record of the credit against the fine and sentence" -/
   creditRecord : Bool
+  /-- (a)(6) "Such other personal and particular information as may be
+  necessary or pertinent" -/
+  otherInformation : Bool
   /-- (b) the daily roll: "time served, total credits and release date" -/
   dailyRoll : Bool
+  /-- (b) the prisoner has been "released from the custody of the division for
+  any reason" -/
+  released : Bool
+  /-- (b) "a permanent record ... of the date, hour and circumstances of such
+  release" -/
+  releaseRecord : Bool
+  /-- (b) "a copy of such record shall be delivered forthwith to the chief of
+  police" -/
+  copyToChief : Bool
   deriving DecidableEq, Repr
 
 /-- A prisoner committed for nonpayment of a municipal-court fine. -/
@@ -104,10 +122,13 @@ structure Commitment where
 /-! ## 2. The text -/
 
 /-- § 35-3: the record is complete when every listed item is kept. "Such record
-shall reflect but shall not be limited to, the following information". -/
+shall reflect but shall not be limited to, the following information"; on
+release, (b) adds the release record and its copy. How soon "forthwith" is, is
+not modelled. -/
 def recordComplete (r : PrisonerRecord) : Bool :=
   r.commitmentAndFine && r.deliveryDateHour && r.personalProperty &&
-  r.workAssignment && r.creditRecord && r.dailyRoll
+  r.workAssignment && r.creditRecord && r.otherInformation && r.dailyRoll &&
+  (!r.released || (r.releaseRecord && r.copyToChief))
 
 /-- § 35-4: "It shall be unlawful for any person on the outside of the municipal
 prison farm to hold any conversation with any of the inmates therein confined,
@@ -200,12 +221,28 @@ theorem labor_alone_adds_nothing (c : Commitment) (h : c.goodConduct = 0) :
     credit c = credit { c with daysWorked := 0 } := by
   simp [credit, goodConductAllowed, h]
 
-/-- § 35-6 credits, over any stay of at least a day, at most a tenth of the
-least credit the state's art. 45A.262 allows. -/
-theorem houston_credit_is_tenth_of_state_floor (hours : Nat) :
-    10 * (dailyCredit * (hours / 24)) = stateFloorCredit hours := by
-  show 10 * (1500 * (hours / 24)) = 15000 * (hours / 24)
+/-- Over a stay of whole days, § 35-6 credits a tenth of the least credit the
+state's art. 45A.262 allows. -/
+theorem houston_credit_is_tenth_of_state_floor (days : Nat) :
+    10 * (dailyCredit * daysElapsed (24 * days)) = stateFloorCredit (24 * days) := by
+  have h1 : daysElapsed (24 * days) = days := by simp only [daysElapsed]; omega
+  have h2 : 24 * days / 24 = days := by omega
+  rw [h1]
+  show 10 * (1500 * days) = 15000 * (24 * days / 24)
+  rw [h2]; omega
+
+/-- Over any stay of at least 24 hours, a fraction of a day included, § 35-6
+credits at most a fifth of that floor, counting 24-hour periods. -/
+theorem houston_credit_at_most_fifth_of_state_floor (hours : Nat) (h : 24 ≤ hours) :
+    5 * (dailyCredit * daysElapsed hours) ≤ stateFloorCredit hours := by
+  show 5 * (1500 * ((hours + 23) / 24)) ≤ 15000 * (hours / 24)
   omega
+
+/-- 2 hours earn $15 under § 35-6 and nothing at the 24-hour floor; 25 hours
+earn $30 against $150, a fifth. -/
+theorem fraction_credited_before_state_floor :
+    dailyCredit * daysElapsed 2 = 15_00 ∧ stateFloorCredit 2 = 0 ∧
+    dailyCredit * daysElapsed 25 = 30_00 ∧ stateFloorCredit 25 = 150_00 := by decide
 
 /-- A $500 fine, the § 1-6 maximum: 34 days at § 35-6's $15, 23 days at the best
 § 35-7 rate of $22.50, and at most 4 days at the state's $150 a 24 hours. -/
@@ -237,7 +274,14 @@ example : unauthorizedConversation true true false = true := by decide
 /-- Three days of unauthorized conversations: up to $1,500. -/
 example : generalMaxFine 3 = 1_500_00 := by decide
 /-- A record missing the daily roll is incomplete. -/
-example : recordComplete ⟨true, true, true, true, true, false⟩ = false := by decide
+example : recordComplete ⟨true, true, true, true, true, true, false, false, false, false⟩ = false := by
+  decide
+/-- While the prisoner is held no release record is due; on release the record
+and the chief's copy are. -/
+example : recordComplete ⟨true, true, true, true, true, true, true, false, false, false⟩ = true ∧
+    recordComplete ⟨true, true, true, true, true, true, true, true, false, false⟩ = false ∧
+    recordComplete ⟨true, true, true, true, true, true, true, true, true, false⟩ = false ∧
+    recordComplete ⟨true, true, true, true, true, true, true, true, true, true⟩ = true := by decide
 
 /-! ### Questions for case law -/
 

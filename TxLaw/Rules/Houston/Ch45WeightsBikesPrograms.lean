@@ -72,7 +72,13 @@ the bridge formula reproduces the 34,000-lb tandem limit at four feet
 third meeting (90 to 210 days after placement) fit together (`third_meeting_window`).
 
 Choices, each marked "**A choice:**" where made: "between the hours of A and
-B" includes both ends.
+B" includes both ends; the three-year resubmission bar runs through the third
+anniversary of the denial; a collision report that an incapable driver cannot
+make, with no capable occupant, falls on no one; the funding-availability exception (§§ 45-376(d),
+45-395(b)) reaches the director's disapprovals only; the "two or
+more other vehicles" words of § 45-288(a) excuse an involved driver from the
+25-foot parking rule in a pedestrian collision too; a person who hires cannot
+use the § 45-452(b) defenses (1)–(3) of the person hired.
 
 Not modelled: whether a weight permit is "reasonably necessary" (§ 45-271(c));
 the program's application forms and reviews (§§ 45-362, 45-363, 45-366 to
@@ -148,30 +154,91 @@ def perInchLimit : Tire → Nat
 /-- The axle limit that binds: the lower of (a)(1) and (a)(2). -/
 def effectiveAxleLimit (t : Tire) : Nat := min axleLimit (axleLimitTires t)
 
+/-- What takes a vehicle out of § 45-271's weight limitation: (d) "road rollers
+or other road making or road repairing machinery being moved or used on a street
+by the United States, the state, the city, or any contractor" performing or
+preparing to perform a contract with one of them; (a)(4) a vehicle "that could be
+lawfully operated upon the highways and roads within the corporate limits of the
+city on December 16, 1974"; (c) a "special permit" to operate "in excess of the
+load limit" (`withinSpecialPermit`: the permit covers the load carried). -/
+structure WeightExemption where
+  roadMachinery : Bool := false
+  byGovernmentOrContractor : Bool := false
+  lawfulIn1974 : Bool := false
+  withinSpecialPermit : Bool := false
+  deriving DecidableEq, Repr
+
+/-- § 45-271(a)(4), (c), (d). -/
+def weightLimitApplies (x : WeightExemption) : Bool :=
+  !(x.roadMachinery && x.byGovernmentOrContractor) && !x.lawfulIn1974 && !x.withinSpecialPermit
+
 /-- § 45-271(a): an axle over weight. -/
-def axleOverweight (t : Tire) (axleLb : Nat) : Bool := effectiveAxleLimit t < axleLb
+def axleOverweight (t : Tire) (axleLb : Nat) (x : WeightExemption := {}) : Bool :=
+  weightLimitApplies x && effectiveAxleLimit t < axleLb
+
+/-- § 45-271(d): exempt road machinery over the limit that is "moved over the
+streets or bridges" needs the city engineer's permit first, and may be moved "not
+elsewhere than over such designated routes". -/
+def roadMachineryMoveOffense (x : WeightExemption)
+    (overLimit movedOverStreets permit onDesignatedRoute : Bool) : Bool :=
+  x.roadMachinery && x.byGovernmentOrContractor && overLimit && movedOverStreets &&
+    !(permit && onDesignatedRoute)
+
+/-- § 45-271(b): "If the load of a motor vehicle consists of livestock, the
+operator shall be permitted to proceed to destination without unloading providing
+the destination is within the state." -/
+structure Load where
+  livestock : Bool := false
+  destinationInState : Bool := false
+  deriving DecidableEq, Repr
+
+def mayProceedLoaded (l : Load) : Bool := l.livestock && l.destinationInState
+
+/-- § 45-271(b): an officer may order unloading when "the gross weight of a motor
+vehicle ... exceeds the maximum permitted by law plus a tolerance allowance of
+five percent of the gross weight authorized by law". `authorizedLb` is that
+maximum for this vehicle (at most `grossLimit`). -/
+def unloadGrossWeight (authorizedLb grossLb : Nat) (x : WeightExemption := {})
+    (l : Load := {}) : Bool :=
+  weightLimitApplies x && !mayProceedLoaded l && authorizedLb + authorizedLb * 5 / 100 < grossLb
 
 /-- § 45-271(b), reading 1: the unload order needs the axle to exceed its limit
 plus "five percent of the gross weight authorized by law" (80,000 lb: 4,000 lb). -/
-def unloadAxleGrossReading (t : Tire) (axleLb : Nat) : Bool :=
-  effectiveAxleLimit t + grossLimit * 5 / 100 < axleLb
+def unloadAxleGrossReading (t : Tire) (axleLb : Nat) (x : WeightExemption := {})
+    (l : Load := {}) : Bool :=
+  weightLimitApplies x && !mayProceedLoaded l &&
+    effectiveAxleLimit t + grossLimit * 5 / 100 < axleLb
 
 /-- § 45-271(b), reading 2: five percent of the axle's own limit. -/
-def unloadAxleOwnReading (t : Tire) (axleLb : Nat) : Bool :=
-  effectiveAxleLimit t + effectiveAxleLimit t * 5 / 100 < axleLb
+def unloadAxleOwnReading (t : Tire) (axleLb : Nat) (x : WeightExemption := {})
+    (l : Load := {}) : Bool :=
+  weightLimitApplies x && !mayProceedLoaded l &&
+    effectiveAxleLimit t + effectiveAxleLimit t * 5 / 100 < axleLb
 
 /-- § 45-271(g): "a fine of not less than $100.00 and not more than $200.00";
 (h) "it shall not be a defense ... that they were acting without a culpable
 mental state". -/
 def weightFineOk (fine : Cents) : Bool := dollars 100 ≤ fine && fine ≤ dollars 200
 
+/-- § 45-272(a): "When signs are erected giving notice thereof, no person shall
+operate any vehicle with a gross weight in excess of the amounts specified on
+such signs"; "signs limiting the number of axles on through vehicles shall be
+official". `weightSignLb` and `axleSign` are what the signs say, if any. -/
+def signedWeightOffense (weightSignLb axleSign : Option Nat) (grossLb axles : Nat)
+    (throughVehicle : Bool) : Bool :=
+  (match weightSignLb with | some w => decide (w < grossLb) | none => false) ||
+  (match axleSign with | some a => throughVehicle && decide (a < axles) | none => false)
+
 /-- § 45-272(b): under a "No Through Trucks" sign, no commercial vehicle "exceeding
 3,000 pounds gross weight", except to deliver, pick up or store, "entering such
 street at the intersection nearest the destination ... and proceeding ... no
-farther than the nearest intersection thereafter". -/
-def noThroughTrucksOffense (signed : Bool) (grossLb : Nat) (delivering enteredNearest
+farther than the nearest intersection thereafter". `commercial` is § 45-2's
+"Truck or commercial vehicle": a motor vehicle "designed, used, or maintained
+primarily for the transportation of property". -/
+def noThroughTrucksOffense (signed commercial : Bool) (grossLb : Nat) (delivering enteredNearest
     leftAtNextIntersection : Bool) : Bool :=
-  signed && 3_000 < grossLb && !(delivering && enteredNearest && leftAtNextIntersection)
+  signed && commercial && 3_000 < grossLb &&
+    !(delivering && enteredNearest && leftAtNextIntersection)
 
 /-! ### §§ 45-286 to 45-288: accidents -/
 
@@ -181,20 +248,46 @@ def accidentReportRequired (damage : Cents) : Bool := dollars 1_000 < damage
 def accidentReportLate (damage : Cents) (hoursToReport : Nat) : Bool :=
   accidentReportRequired damage && 24 < hoursToReport
 
+inductive Reporter where
+  | driver | occupant
+  deriving DecidableEq, Repr
+
+/-- § 45-286(a), (b): the driver reports; "Whenever the driver of a vehicle is
+physically incapable of making a required accident report and there was another
+occupant in the vehicle at the time of the accident capable of making a report,
+such occupant or representative shall make or cause to be made such report."
+`none`: nothing to report, or no one who must. **A choice:** (a) still names the
+driver when there is no capable occupant, but (b) treats the incapable driver as
+unable to make the report, so no one is answered. -/
+def mustReportAccident (damage : Cents) (driverCapable capableOccupant : Bool) : Option Reporter :=
+  if !accidentReportRequired damage then none
+  else if driverCapable then some .driver
+  else if capableOccupant then some .occupant
+  else none
+
 /-- § 45-287: a garage reports a vehicle showing accident or bullet damage
 "within 24 hours after such vehicle is received and before any repairs". -/
 def garageReportOk (hoursToReport : Nat) (repairedBeforeReport : Bool) : Bool :=
   hoursToReport ≤ 24 && !repairedBeforeReport
 
-/-- § 45-288(a): no parking "within 25 feet" of a collision scene, and no standing
-in the street "within 200 feet", until the vehicles and injured are removed;
-(b) exempts officials, press, ambulance drivers, passengers, witnesses asked to
-stay, and authorized wreckers. -/
-def collisionScene (parkedFeet standingInStreetFeet : Option Nat) (sceneCleared exempt : Bool) :
-    Bool :=
+/-- § 45-288(a): no "driver of any motor vehicle" may park "within 25 feet" of a
+collision "between two or more other vehicles or one or more vehicles and a
+pedestrian"; no person may "loiter in the vicinity" (no distance is given) "or
+... stand in the street within 200 feet", until the vehicles and injured are
+removed; (b) exempts officials, press, ambulance drivers, passengers, witnesses
+asked to stay, and authorized wreckers. `vehicleInCollision`: the parked vehicle
+was one of those that collided. **A choice:** "other" is carried to the
+pedestrian branch, so no involved driver is within the parking rule. Word for
+word, "one or more vehicles and a pedestrian" has no "other"; but the driver who
+struck a pedestrian must stop at the scene or close to it and remain
+(Transportation Code § 550.021(a)). -/
+def collisionScene (parkedFeet standingInStreetFeet : Option Nat) (sceneCleared exempt : Bool)
+    (loitering : Bool := false) (vehicleInCollision : Bool := false) : Bool :=
   !sceneCleared && !exempt &&
-  ((match parkedFeet with | some f => decide (f ≤ 25) | none => false) ||
-   (match standingInStreetFeet with | some f => decide (f ≤ 200) | none => false))
+  ((!vehicleInCollision &&
+      (match parkedFeet with | some f => decide (f ≤ 25) | none => false)) ||
+   (match standingInStreetFeet with | some f => decide (f ≤ 200) | none => false) ||
+   loitering)
 
 /-! ### §§ 45-301, 45-302: bicycles -/
 
@@ -232,6 +325,18 @@ def childHelmetOffense (f : HelmetFacts) : Bool :=
 def parentHelmetOffense (f : HelmetFacts) (parentPermitted : Bool) : Bool :=
   f.age < 14 && parentPermitted && !f.wearingHelmet && f.onPublicWay && !f.firstOffenseCured &&
     !f.pedicab
+
+/-- What a dealer sells, for § 45-327(a). -/
+inductive DealerGoods where
+  | bicycle | sideCar | trailer | childCarrier | other
+  deriving DecidableEq, Repr
+
+/-- § 45-327(a): unlawful "for any dealer to sell a bicycle, bicycle side car,
+trailer or child carrier without providing a written statement to the purchaser
+advising of the terms of this division. The statement shall be in a form
+promulgated by the chief of police." -/
+def dealerSaleOffense (item : DealerGoods) (statementProvided onChiefsForm : Bool) : Bool :=
+  item != .other && !(statementProvided && onChiefsForm)
 
 /-- § 45-327(b): a dealer leasing a bicycle must provide a helmet for each child
 rider or determine that each has one. -/
@@ -377,13 +482,18 @@ limit plus three miles per hour or, where there is no posted speed limit, the
 authorized speed limit pursuant to section 45-91(a)(1) ... plus three" (30 + 3). -/
 def speedingThreshold (posted : Option Nat) : Nat := posted.getD 30 + 3
 
+/-- § 45-392(b)(1), (2): the factors met on a minor collector. (The director
+"shall consider" them; the text sets no threshold that must be met.) -/
+def speedFactors (speedersPct : Nat) (special : Bool) : List Nat :=
+  (if 15 ≤ speedersPct then [1] else []) ++ (if special then [2] else [])
+
 /-- § 45-392(a): a speed control project on a local street "shall be eligible";
-(b) on a minor collector the director considers the 15% speeders factor. -/
-def speedControlEligible (c : StreetClass) (speedersPct : Nat) (special directorFinds : Bool) :
-    Bool :=
+(b) on a minor collector "The director shall determine, based upon all available
+information", whether it is eligible. -/
+def speedControlEligible (c : StreetClass) (directorFinds : Bool) : Bool :=
   match c with
   | .local => true
-  | .minorCollector => (15 ≤ speedersPct || special) && directorFinds
+  | .minorCollector => directorFinds
   | _ => false
 
 /-- § 45-374: the interdepartmental review committee shall not approve a plan that
@@ -404,12 +514,36 @@ def testLongEnough (placed removedOrDecided : Day) (threat : Bool) : Bool :=
 def thirdMeetingTimely (placed meeting : Day) : Bool :=
   placed.plus 90 ≤ meeting && meeting ≤ placed.plus 210
 
-/-- §§ 45-373, 45-374, 45-376(a), (d), 45-377(c), 45-392(b), 45-395, 45-396(c):
-after a denial, "the same or a similar project" may not come back "for a period of
-three years", absent a significant change; §§ 45-376(d), 45-395(b): the bar "shall
-not apply" to plans acted on "solely due to funding availability". Years counted whole. -/
-def mayResubmit (deniedYear thisYear : Nat) (significantChange fundingOnly : Bool) : Bool :=
-  fundingOnly || significantChange || deniedYear + 3 ≤ thisYear
+/-- Who turned the project down, which decides what lifts the three-year bar. -/
+inductive Denial where
+  /-- §§ 45-373, 45-392(b): the director finds it ineligible -/
+  | ineligible
+  /-- § 45-374: the interdepartmental review committee or city attorney denies -/
+  | committeeOrAttorney
+  /-- §§ 45-376(a), (d), 45-395(a), (b): the director disapproves the concept plan -/
+  | director
+  /-- §§ 45-377(c), 45-396(c): the city council denies the request -/
+  | council
+  deriving DecidableEq, Repr
+
+/-- After a denial, "the same or a similar project" may not come back "for a
+period of three years". All but the council's bar (§§ 45-377(c), 45-396(c), which
+state no exception) give way to "a significant change" in traffic that in the
+director's judgment prompts an earlier review. §§ 45-376(d), 45-395(b):
+"Notwithstanding anything to the contrary herein", the bar "shall not apply" to a
+plan the director "modified, approved ... or disapproved solely due to funding
+availability". **A choice:** that reaches the director's disapprovals under
+(a) as well, not the other denials. **A choice:** the day of the denial is not
+counted and the bar runs through the third anniversary. (§ 1-2 says "year" means
+"a calendar year", which could be read to count January-to-December years
+instead.) -/
+def mayResubmit (who : Denial) (denied filed : Day) (significantChange fundingOnly : Bool) :
+    Bool :=
+  (match who with
+    | .ineligible | .committeeOrAttorney => significantChange
+    | .director => significantChange || fundingOnly
+    | .council => false) ||
+  decide (plusYears denied 3 < filed)
 
 /-- § 45-393: the director may materially modify a speed control plan before it goes
 to council only if the fire department approves, residents within a half mile are
@@ -425,38 +559,87 @@ closure of city offices". **A choice:** both ends included. -/
 def directionHours (holiday : Holidays) (d : Day) (minute : Nat) : Bool :=
   isBusinessDay holiday d && inWindow (hm 6 0) (hm 19 0) minute
 
+/-- Where the direction takes place (§ 45-451). -/
+inductive DirectionPlace where
+  | street
+  /-- other property so close to a street that the activity affects the flow on it -/
+  | propertyAffectingStreet
+  | elsewhere
+  deriving DecidableEq, Repr
+
+/-- What is being done, for the § 45-451 definition. -/
+structure DirectionActivity where
+  place : DirectionPlace := .street
+  /-- "for the purpose of facilitating ingress or egress to a street in the city
+  from another street, a private street, parking lot, parking garage or other
+  private property" -/
+  forIngressOrEgress : Bool := true
+  /-- "in connection with any construction occurring within or upon a street by
+  personnel employed for that purpose, as authorized by chapter 472" -/
+  constructionPersonnel : Bool := false
+  deriving DecidableEq, Repr
+
+/-- § 45-451 "Traffic direction", apart from who does it; "The term shall not
+include" the construction case. -/
+def isTrafficDirection (a : DirectionActivity) : Bool :=
+  a.place != .elsewhere && a.forIngressOrEgress && !a.constructionPersonnel
+
 /-- Who is directing traffic. -/
 inductive Director where
   | civilian
   | onDutyOtherJurisdictionInTerritory
   | offDutyOfficer
   | officerInEmergencyUnpaid
-  | schoolCrossingGuard
+  /-- § 45-452(b)(3): a guard has the defense only "acting pursuant to chapter
+  541", "for the protection of children going to or leaving school" and "within a
+  school crossing zone" -/
+  | schoolCrossingGuard (underCh541 forSchoolChildren inSchoolCrossingZone : Bool)
   | authorizedByLaw
   deriving DecidableEq, Repr
 
-/-- § 45-452(a)(1), (2) with the (b) defenses: unlawful traffic direction. (The
-§ 45-451 definition leaves out construction flaggers under Transportation Code
-ch. 472.) -/
+/-- § 45-452(b)(1)–(4): the affirmative defenses "to prosecution under this
+section" that "The actor" has. -/
+def actorDefense : Director → Bool
+  | .onDutyOtherJurisdictionInTerritory | .officerInEmergencyUnpaid | .authorizedByLaw => true
+  | .schoolCrossingGuard ch541 children zone => ch541 && children && zone
+  | .civilian | .offDutyOfficer => false
+
+/-- § 45-452(a)(1), (2) with the (b) defenses: unlawful traffic direction.
+`permit`: a traffic control permit "for that activity has been issued". -/
 def directionOffense (holiday : Holidays) (d : Day) (minute : Nat) (who : Director)
-    (permit : Bool) : Bool :=
-  directionHours holiday d minute && match who with
-  | .civilian => true
-  | .offDutyOfficer => !permit
-  | _ => false
+    (permit : Bool) (act : DirectionActivity := {}) : Bool :=
+  isTrafficDirection act && directionHours holiday d minute && !actorDefense who &&
+    match who with
+    | .offDutyOfficer => !permit
+    | _ => true
+
+/-- § 45-452(a)(3): unlawful "to hire, employ or otherwise cause, suffer or
+permit any person to conduct or engage in traffic direction for or on behalf of
+such person, unless a traffic control permit has been issued".
+`causesAnotherToDirect`: the other person directs "for or on behalf of" the one
+charged. The (b) defenses are for "The actor", the person prosecuted. (1)–(3)
+require that he himself be directing; (4) asks only that he be "expressly
+authorized by law to conduct or engage in traffic direction"
+(`hirerAuthorizedByLaw`). **A choice:** the hirer cannot use a defense that the
+person hired would have. -/
+def directionHirerOffense (holiday : Holidays) (d : Day) (minute : Nat)
+    (causesAnotherToDirect permit : Bool) (act : DirectionActivity := {})
+    (hirerAuthorizedByLaw : Bool := false) : Bool :=
+  isTrafficDirection act && directionHours holiday d minute && causesAnotherToDirect && !permit &&
+    !hirerAuthorizedByLaw
 
 /-- § 45-451, word for word: "Traffic direction means any activity by which a
 peace officer directs vehicular or pedestrian traffic". Whether what the actor
 does is "traffic direction" on that literal reading (a civilian, or a crossing
 guard who is not a peace officer, cannot do it). -/
 def isTrafficDirectionLiteral : Director → Bool
-  | .civilian | .schoolCrossingGuard => false
+  | .civilian | .schoolCrossingGuard .. => false
   | _ => true
 
 /-- § 45-452(a) on the literal § 45-451 definition. -/
 def directionOffenseLiteral (holiday : Holidays) (d : Day) (minute : Nat)
-    (who : Director) (permit : Bool) : Bool :=
-  isTrafficDirectionLiteral who && directionOffense holiday d minute who permit
+    (who : Director) (permit : Bool) (act : DirectionActivity := {}) : Bool :=
+  isTrafficDirectionLiteral who && directionOffense holiday d minute who permit act
 
 /-- § 45-464(c): a permit may be terminated for noncompliance "upon ten days' prior
 written notice"; (b) no direction until "the permit holder has prepaid". -/
@@ -466,6 +649,28 @@ def terminationEffective (notice : Day) : Day := notice.plus 10
 described in the permit". -/
 def withinPermit (atPermittedTimeAndPlace prepaid suspended : Bool) : Bool :=
   atPermittedTimeAndPlace && prepaid && !suspended
+
+/-- How the person charged broke a permit's terms, for § 45-452(a)(4). -/
+inductive PermitViolator where
+  | conducts (who : Director)
+  /-- "hire, employ or otherwise cause, suffer or permit another";
+  `authorizedByLaw` is the (b)(4) defense of the person charged -/
+  | causesAnother (authorizedByLaw : Bool)
+  deriving DecidableEq, Repr
+
+/-- § 45-452(a)(4): unlawful "to conduct or engage in, or hire, employ or
+otherwise cause, suffer or permit another to conduct or engage in, traffic
+direction in violation of the terms of a traffic control permit", in the (a)
+hours. The terms include §§ 45-464(b) and 45-465; `otherTermBroken` is any other
+term of the permit. One who conducts has the (b) defenses (`actorDefense`); one
+who causes another to has (b)(4) if it is his own (**a choice**, as under (a)(3):
+not the defenses of the person conducting). -/
+def permitTermsOffense (holiday : Holidays) (d : Day) (minute : Nat)
+    (violator : PermitViolator) (atPermittedTimeAndPlace prepaid suspended otherTermBroken : Bool)
+    (act : DirectionActivity := {}) : Bool :=
+  isTrafficDirection act && directionHours holiday d minute &&
+    (match violator with | .conducts who => !actorDefense who | .causesAnother own => !own) &&
+    (!withinPermit atPermittedTimeAndPlace prepaid suspended || otherTermBroken)
 
 /-! ### Article XX: minimotorbikes -/
 
@@ -479,10 +684,24 @@ def isMinimotorbike (electric : Bool) (cc wheels : Nat) (seat notForHighway unti
     excludedKind : Bool) : Bool :=
   (electric || cc < 50) && wheels ≤ 2 && seat && notForHighway && untitleable && !excludedKind
 
+/-- What the person charged did, for § 45-502(a). -/
+inductive MinimotorbikeRole where
+  | ridesOrOperates
+  /-- "as the parent or guardian of a child ... permits the child to ride or operate" -/
+  | parentPermits (childAge : Nat)
+  | neither
+  deriving DecidableEq, Repr
+
 /-- § 45-502(a): an offense to ride one, or as a parent to permit "a child younger
-than 18 years of age" to ride one, on any roadway, street, alley, sidewalk or park;
-(b) "a fine of not more than $500.00". -/
-def minimotorbikeOffense (onPublicWay : Bool) : Bool := onPublicWay
+than 18 years of age" to ride one, on any roadway, street, alley, sidewalk or park
+within the city (`onPublicWay`); (b) "a fine of not more than $500.00".
+`minimotorbike` is § 45-501's term (`isMinimotorbike`). -/
+def minimotorbikeOffense (minimotorbike : Bool) (role : MinimotorbikeRole)
+    (onPublicWay : Bool) : Bool :=
+  minimotorbike && onPublicWay && match role with
+  | .ridesOrOperates => true
+  | .parentPermits age => decide (age < 18)
+  | .neither => false
 
 def minimotorbikeFineOk (fine : Cents) : Bool := fine ≤ dollars 500
 
@@ -517,21 +736,57 @@ theorem offense_without_unload_order :
     unloadAxleOwnReading .low 20_500 = false := by decide
 
 /-- The own-limit reading always orders unloading at least as soon as the gross reading. -/
-theorem own_reading_stricter (t : Tire) (w : Nat) (h : unloadAxleGrossReading t w = true) :
-    unloadAxleOwnReading t w = true := by
+theorem own_reading_stricter (t : Tire) (w : Nat) (x : WeightExemption) (l : Load)
+    (h : unloadAxleGrossReading t w x l = true) : unloadAxleOwnReading t w x l = true := by
   cases t <;> simp_all [unloadAxleGrossReading, unloadAxleOwnReading, effectiveAxleLimit,
     axleLimit, axleLimitTires, grossLimit] <;> omega
 
+/-- A city road roller with 25,000 lb on an axle is not over weight, nor is a load
+under a special permit; moving the roller over the streets without the engineer's
+permit is the (d) offense. -/
+example : axleOverweight .low 25_000 ⟨true, true, false, false⟩ = false ∧
+    unloadAxleOwnReading .low 25_000 ⟨true, true, false, false⟩ = false ∧
+    axleOverweight .low 25_000 ⟨false, false, true, false⟩ = false ∧
+    axleOverweight .low 25_000 { withinSpecialPermit := true } = false ∧
+    axleOverweight .low 25_000 = true ∧
+    roadMachineryMoveOffense ⟨true, true, false, false⟩ true true false false = true ∧
+    roadMachineryMoveOffense ⟨true, true, false, false⟩ true true true true = false := by decide
+
+/-- A Texas-bound livestock load goes on; a 90,000-lb truck with legal axles may be
+ordered to unload. -/
+example : unloadAxleGrossReading .low 30_000 {} ⟨true, true⟩ = false ∧
+    unloadAxleOwnReading .low 30_000 {} ⟨true, true⟩ = false ∧
+    unloadAxleGrossReading .low 30_000 {} ⟨true, false⟩ = true ∧
+    unloadGrossWeight grossLimit 90_000 = true ∧ unloadGrossWeight grossLimit 84_000 = false ∧
+    unloadGrossWeight grossLimit 90_000 {} ⟨true, true⟩ = false := by decide
+
+/-- A 20,000-lb vehicle on a street signed 10,000 lb; a three-axle through vehicle
+under a two-axle sign. -/
+example : signedWeightOffense (some 10_000) none 20_000 2 false = true ∧
+    signedWeightOffense none (some 2) 20_000 3 true = true ∧
+    signedWeightOffense none (some 2) 20_000 3 false = false := by decide
+
 /-- § 45-272(b): a 5,000-lb truck making a delivery the short way is lawful; driving
-through is not; a 3,000-lb van is never caught. -/
-example : noThroughTrucksOffense true 5_000 true true true = false ∧
-    noThroughTrucksOffense true 5_000 false false false = true ∧
-    noThroughTrucksOffense true 3_000 false false false = false := by decide
+through is not; a 3,000-lb van is never caught, nor a 5,000-lb passenger SUV. -/
+example : noThroughTrucksOffense true true 5_000 true true true = false ∧
+    noThroughTrucksOffense true true 5_000 false false false = true ∧
+    noThroughTrucksOffense true true 3_000 false false false = false ∧
+    noThroughTrucksOffense true false 5_000 false false false = false := by decide
 
 /-- $1,000 of damage needs no report; $1,001 does, within 24 hours. -/
 example : accidentReportRequired (dollars 1_000) = false ∧
     accidentReportLate (dollars 1_001) 25 = true ∧
     accidentReportLate (dollars 1_001) 24 = false := by decide
+
+/-- An unconscious driver's capable passenger must report $5,000 of damage. -/
+example : mustReportAccident (dollars 5_000) false true = some .occupant ∧
+    mustReportAccident (dollars 5_000) true true = some .driver ∧
+    mustReportAccident (dollars 500) false true = none := by decide
+
+/-- Loitering beside an uncleared collision is an offense with no distance; a
+driver's own collided car 0 feet away is not "parked" under (a). -/
+example : collisionScene none none false false (loitering := true) = true ∧
+    collisionScene (some 0) none false false (vehicleInCollision := true) = false := by decide
 
 /-- Parked 20 feet from an uncleared collision: an offense; 30 feet: not; a
 reporter: exempt. -/
@@ -559,6 +814,10 @@ example : childHelmetOffense ⟨10, false, false, false, false⟩ = false ∧
 
 /-- $50 first, $100 after. -/
 example : helmetMaxFine 0 = dollars 50 ∧ helmetMaxFine 3 = dollars 100 := by decide
+
+/-- Selling a child carrier with no written statement. -/
+example : dealerSaleOffense .childCarrier false false = true ∧
+    dealerSaleOffense .childCarrier true true = false := by decide
 
 /-- A dealer leasing to a family with three children who has one helmet to give. -/
 example : dealerLeaseOffense 3 1 = true ∧ dealerLeaseOffense 3 3 = false := by decide
@@ -621,8 +880,13 @@ example : volumeFactors ⟨10, 800, 20, 5, false⟩ = [1, 2] := by decide
 example : speedingThreshold none = 33 ∧ speedingThreshold (some 25) = 28 := by decide
 
 /-- Local streets are eligible for speed control without a study; major collectors never. -/
-example : speedControlEligible .local 0 false false = true ∧
-    speedControlEligible .majorCollector 90 true true = false := by decide
+example : speedControlEligible .local false = true ∧
+    speedControlEligible .majorCollector true = false := by decide
+
+/-- A minor collector with 10% speeders and no special condition is eligible if
+the director so determines. -/
+example : speedFactors 10 false = [] ∧ speedControlEligible .minorCollector true = true := by
+  decide
 
 /-- A temporary device decided on at day 89 was not tested long enough; the third
 meeting at day 90 or 210 is in time, 211 is not. -/
@@ -638,10 +902,16 @@ theorem third_meeting_window (p m : Day) (h : thirdMeetingTimely p m = true) :
     Bool.false_or] at *
   exact h.1
 
-/-- A project denied in year 0 may come back in year 3, or at once if denied only
-for want of money. -/
-example : mayResubmit 0 2 false false = false ∧ mayResubmit 0 3 false false = true ∧
-    mayResubmit 0 0 false true = true := by decide
+/-- Denied 31 December 2023: still barred on 1 January 2026 and on the third
+anniversary, free the next day. A council denial gives way to nothing else; a
+director's gives way to a change in traffic or a want of money. -/
+example : mayResubmit .director (date 2023 12 31) (date 2026 1 1) false false = false ∧
+    mayResubmit .director (date 2023 12 31) (date 2026 12 31) false false = false ∧
+    mayResubmit .director (date 2023 12 31) (date 2027 1 1) false false = true ∧
+    mayResubmit .council (date 2025 3 1) (date 2026 3 1) true true = false ∧
+    mayResubmit .ineligible (date 2025 3 1) (date 2026 3 1) true false = true ∧
+    mayResubmit .ineligible (date 2025 3 1) (date 2026 3 1) false true = false ∧
+    mayResubmit .director (date 2025 3 1) (date 2025 3 2) false true = true := by decide
 
 /-- A civilian directing traffic out of a church lot at 8 a.m. on Monday, March 2,
 2026: an offense; Saturday, March 7: not; an off-duty officer with a permit: not. -/
@@ -649,6 +919,39 @@ example : directionOffense noHolidays (date 2026 3 2) (hm 8 0) .civilian false =
     directionOffense noHolidays (date 2026 3 7) (hm 8 0) .civilian false = false ∧
     directionOffense noHolidays (date 2026 3 2) (hm 8 0) .offDutyOfficer true = false ∧
     directionOffense noHolidays (date 2026 3 2) (hm 19 1) .civilian false = false := by decide
+
+/-- Monday, March 2, 2026, 8 a.m.: waving cars round a fallen tree, not into or out
+of anything, or flagging for construction, is not "traffic direction"; a crossing
+guard outside a school zone has no defense. -/
+example :
+    directionOffense noHolidays (date 2026 3 2) (hm 8 0) .civilian false
+      { forIngressOrEgress := false } = false ∧
+    directionOffense noHolidays (date 2026 3 2) (hm 8 0) .civilian false
+      { constructionPersonnel := true } = false ∧
+    directionOffense noHolidays (date 2026 3 2) (hm 8 0)
+      (.schoolCrossingGuard true false false) false = true ∧
+    directionOffense noHolidays (date 2026 3 2) (hm 8 0)
+      (.schoolCrossingGuard true true true) false = false := by decide
+
+/-- Hiring a director with no permit; directing under a permit without prepaying;
+an unpaid officer away from the permitted place in an emergency has the (b)(2)
+defense. -/
+example : directionHirerOffense noHolidays (date 2026 3 2) (hm 8 0) true false = true ∧
+    directionHirerOffense noHolidays (date 2026 3 2) (hm 8 0) true true = false ∧
+    permitTermsOffense noHolidays (date 2026 3 2) (hm 8 0) (.conducts .offDutyOfficer)
+      true false false false = true ∧
+    permitTermsOffense noHolidays (date 2026 3 2) (hm 8 0) (.conducts .offDutyOfficer)
+      true true false false = false ∧
+    permitTermsOffense noHolidays (date 2026 3 2) (hm 8 0) (.conducts .officerInEmergencyUnpaid)
+      false true false false = false := by
+  decide
+
+/-- A hirer who is himself authorized by law to direct traffic has (b)(4). -/
+example : directionHirerOffense noHolidays (date 2026 3 2) (hm 8 0) true false {} true = false ∧
+    permitTermsOffense noHolidays (date 2026 3 2) (hm 8 0) (.causesAnother false)
+      false true false false = true ∧
+    permitTermsOffense noHolidays (date 2026 3 2) (hm 8 0) (.causesAnother true)
+      false true false false = false := by decide
 
 /-- On the literal definition, the (a)(1) offense for "any person other than a
 peace officer" never applies to a civilian. -/
@@ -659,6 +962,13 @@ theorem civilian_clause_vacuous_literally (hol : Holidays) (d : Day) (m : Nat) (
 /-- A 49 cc gas pocket bike is a minimotorbike; a 50 cc one is not. -/
 example : isMinimotorbike false 49 2 true true true false = true ∧
     isMinimotorbike false 50 2 true true true false = false := by decide
+
+/-- A parent may permit an 18-year-old; a 17-year-old, no. -/
+example : minimotorbikeOffense true (.parentPermits 18) true = false ∧
+    minimotorbikeOffense true (.parentPermits 17) true = true ∧
+    minimotorbikeOffense true .neither true = false ∧
+    minimotorbikeOffense (isMinimotorbike false 49 2 true true true false) .ridesOrOperates true
+      = true := by decide
 
 /-- The stale Code of Criminal Procedure reference: article 45.54 is not in the
 corpus. -/
@@ -682,7 +992,47 @@ def forfeitureBeforeHearing : OpenQuestion where
     hearing stop an impounded device from becoming city property 30 days after notice?"
   assumed := "As written it does not (`hearing_can_follow_forfeiture`)."
 
+def resubmissionFunding : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 45-376(d), 45-395(b): does the funding-availability exception, \
+    'Notwithstanding anything to the contrary herein', reach the three-year bars of \
+    §§ 45-376(a) and 45-395(a), or a bar following a denial by someone other than the director?"
+  assumed := "It reaches the director's disapprovals, under (a) too, and no other denial \
+    (`mayResubmit`)."
+
+def resubmissionLastDay : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 45-373 to 45-396: may a project denied three years ago be \
+    refiled on the third anniversary of the denial, or only after it, given that § 1-2 \
+    says 'year' means 'a calendar year'?"
+  assumed := "Only after the third anniversary (`mayResubmit`)."
+
+def involvedDriverParking : OpenQuestion where
+  sections := [(.TN, "550.021")]
+  question := "Houston Code § 45-288(a): does the 25-foot parking rule reach the driver of a \
+    vehicle that was itself in a collision with a pedestrian?"
+  assumed := "No: 'other' is carried to the pedestrian branch (`collisionScene`)."
+
+def hirerDefenses : OpenQuestion where
+  sections := [(.LG, "54.001"), (.PE, "1.07")]
+  question := "Houston Code § 45-452(a)(3), (4), (b): may a person who hires another to direct \
+    traffic rely on a defense that the person hired would have, though (b) speaks of 'The \
+    actor' (Penal Code § 1.07(a)(2): the person prosecuted)?"
+  assumed := "No: only (b)(4), when the hirer is himself authorized by law \
+    (`directionHirerOffense`, `permitTermsOffense`)."
+
+def incapableDriverReport : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 45-286(a), (b): when the driver is physically incapable of \
+    reporting and no other occupant can, does the duty stay on the driver?"
+  assumed := "No one is answered as bound to report (`mustReportAccident`)."
+
 theorem axleTolerance_settled : Settled axleTolerance := sorry
+theorem resubmissionFunding_settled : Settled resubmissionFunding := sorry
+theorem resubmissionLastDay_settled : Settled resubmissionLastDay := sorry
+theorem involvedDriverParking_settled : Settled involvedDriverParking := sorry
+theorem hirerDefenses_settled : Settled hirerDefenses := sorry
+theorem incapableDriverReport_settled : Settled incapableDriverReport := sorry
 theorem forfeitureBeforeHearing_settled : Settled forfeitureBeforeHearing := sorry
 
 end CaseLaw

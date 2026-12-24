@@ -10,8 +10,8 @@ amended through Ord. No. 2025-1050), in three passes:
 
 1. **Types** – a second of the day, a trip, a fuel price, a permit.
 2. **The text, section by section** – the § 46-16 day and night trips; the
-   § 46-31 fares, flat rates, waiting time, fees, fuel surcharge and senior
-   discount; the § 46-20 age limit; the airport rules of §§ 46-26 and 46-27;
+   § 46-31 fares, flat rates, waiting time, fees, fuel surcharge, contract fares
+   and senior discount; the § 46-20 age limit; the airport rules of §§ 46-26 and 46-27;
    the taximeter of § 46-30; the permit rules of Division 2 (§§ 46-62 to
    46-72); and the driver's duties of Division 4 (§§ 46-113 to 46-119).
 3. **Statements and proofs.**
@@ -59,7 +59,8 @@ What the text leaves open, each stated as a theorem:
   (`transfer_turns_on_effective_date`).
 
 Choices, each marked "**A choice:**" where made: "between" includes both ends;
-a fraction of 1/11 mile is charged as a whole eleventh.
+a fraction of 1/11 mile is charged as a whole eleventh; § 46-114 gives no
+exception for a longer route the passenger asks for.
 
 Not modelled: the zone tables for IAH and HOU (kept on file, not printed), so a
 flat rate is an input; the TCI adjustment (§ 46-31(a)(10)); passenger capacity
@@ -216,6 +217,34 @@ def seniorFareMills (fareCents : Cents) : Nat := fareCents * 9
 /-- § 46-31(f): lower rates filed "at least ten days before the rates become effective". -/
 def lowerRatesFiledInTime (filedDay effectiveDay : Nat) : Bool := filedDay + 10 ≤ effectiveDay
 
+/-- § 46-31(d): "any department, agency or subdivision of the state, the United
+States or any foreign government or any nonprofit charitable organization". -/
+inductive ContractEntity where
+  | stateUnit | unitedStatesUnit | foreignGovernmentUnit | nonprofitCharity | other
+  deriving DecidableEq, Repr
+
+/-- § 46-31(d): a permittee's contract to carry an entity's passengers. -/
+structure FareContract where
+  entity : ContractEntity
+  /-- "on a regular basis within the corporate limits of the city" -/
+  regularWithinCity : Bool
+  /-- the charges are "agreed to in writing by the contracting parties" -/
+  agreedInWriting : Bool
+  /-- "filed with the director, prior to the transportation of passengers" -/
+  filedBeforeTransport : Bool
+  deriving DecidableEq, Repr
+
+/-- § 46-31(d): whether the permittee may charge the agreed fares "in lieu of the
+fares prescribed in subsection (a)". -/
+def contractFaresApply (c : FareContract) : Bool :=
+  c.entity != .other && c.regularWithinCity && c.agreedInWriting && c.filedBeforeTransport
+
+/-- § 46-31(a), (d): the most for a contract passenger's trip starting at second
+`s` over `d` elevenths of a mile: the `agreed` charge under a qualifying
+contract, else the metered maximum. -/
+def maxFare (c : FareContract) (agreed : Cents) (s d : Nat) : Option Cents :=
+  if contractFaresApply c then some agreed else maxMetered s d
+
 /-- § 46-31(c): passengers to different destinations pay one fare each, the
 meter cleared at each stop; to the same destination, one fare in all. -/
 def faresCollected (destinations : Nat) : Nat := max destinations 1
@@ -275,10 +304,12 @@ at all times". -/
 def stoolLightOk (equipped litNow vacant : Bool) : Bool := equipped && (litNow || !vacant)
 
 /-- § 46-30(a): the training-rider defense to carrying a passenger with the meter
-off. The rider holds a license, "had not driven a taxicab within the city for
+off: "the only passenger ... was a person riding for training purposes only"
+(`onlyTrainee`), who holds a license, "had not driven a taxicab within the city for
 30 days or more prior to the date the defendant was charged", and a sign was shown. -/
-def trainingDefense (riderLicensed : Bool) (lastDroveDay chargedDay : Nat) (sign : Bool) : Bool :=
-  riderLicensed && decide (lastDroveDay + 30 ≤ chargedDay) && sign
+def trainingDefense (onlyTrainee riderLicensed : Bool) (lastDroveDay chargedDay : Nat) (sign : Bool) :
+    Bool :=
+  onlyTrainee && riderLicensed && decide (lastDroveDay + 30 ≤ chargedDay) && sign
 
 /-- § 46-30(a): carrying a passenger, "whether for hire or not", with the meter
 not recording is an offense, but for the training defense. -/
@@ -321,6 +352,11 @@ identification have been removed". -/
 def disposalOffense (disposing marksRemoved : Bool) : Bool := disposing && !marksRemoved
 
 /-! ## 5. Airports (§§ 46-26, 46-27) -/
+
+/-- §§ 46-26(b), 46-27(a): loading or discharging passengers or baggage in the
+airline terminal area of IAH or HOU outside a designated zone. -/
+def airportLoadingOffense (loadingOrDischarging inTerminalArea inDesignatedZone : Bool) : Bool :=
+  loadingOrDischarging && inTerminalArea && !inDesignatedZone
 
 /-- § 46-26(c): standing outside a designated line at IAH, with the defenses of
 obeying a traffic control device or "actually and lawfully engaged in the
@@ -428,10 +464,11 @@ def hoursOk (sched : List Bool) : Bool :=
   (List.range (sched.length + 1)).all fun i =>
     ((sched.drop i).take 24).count true ≤ 12
 
-/-- § 46-114: "the most direct and shortest route" — a judgment of the route,
-taken as the miles driven against the shortest available. -/
-def routeOffense (drivenMiles shortestMiles : Nat) (passengerChoseRoute : Bool) : Bool :=
-  shortestMiles < drivenMiles && !passengerChoseRoute
+/-- § 46-114: "he shall take the most direct and shortest route" — a judgment of
+the route, taken as the miles driven against the shortest available. **A choice:**
+the section states no exception for a route the passenger asks for, so none is
+given (`CaseLaw.requestedRoute`). -/
+def routeOffense (drivenMiles shortestMiles : Nat) : Bool := shortestMiles < drivenMiles
 
 /-- § 46-115: "pull his vehicle to the curb when loading or unloading". -/
 def curbOffense (loading atCurb : Bool) : Bool := loading && !atCurb
@@ -578,9 +615,25 @@ example : trainingRequired (date 2019 9 4) = false ∧ trainingRequired (date 20
   decide
 
 /-- § 46-30(a): a trainee with a license who last drove 30 days before the charge,
-with a sign shown, is a defense; 29 days is not. -/
-example : meterOffense true false (trainingDefense true 0 30 true) = false ∧
-    meterOffense true false (trainingDefense true 1 30 true) = true := by decide
+with a sign shown, is a defense if the only passenger; 29 days is not, and with a
+fare also aboard there is none. -/
+example : meterOffense true false (trainingDefense true true 0 30 true) = false ∧
+    meterOffense true false (trainingDefense true true 1 30 true) = true ∧
+    meterOffense true false (trainingDefense false true 0 30 true) = true := by decide
+
+/-- § 46-114: six miles where five would do, even on request. -/
+example : routeOffense 6 5 = true ∧ routeOffense 5 5 = false := by decide
+
+/-- § 46-31(d): a written contract with a state agency, filed beforehand, may
+charge $10.00 for a one-mile day trip; unfiled, the $6.42 maximum stands. -/
+example : maxFare ⟨.stateUnit, true, true, true⟩ 10_00 (hms 12 0 0) 11 = some 10_00 ∧
+    maxFare ⟨.stateUnit, true, true, false⟩ 10_00 (hms 12 0 0) 11 = some 642 ∧
+    maxFare ⟨.other, true, true, true⟩ 10_00 (hms 12 0 0) 11 = some 642 := by decide
+
+/-- §§ 46-26(b), 46-27(a): dropping a passenger in the terminal area outside a
+designated zone is an offense; in the zone it is not. -/
+example : airportLoadingOffense true true false = true ∧
+    airportLoadingOffense true true true = false := by decide
 
 /-- § 46-62(b): a cab driving home empty has a defense; a cab serving a fare
 picked up in the city without a permit does not. -/
@@ -664,6 +717,12 @@ def thisOrdinance : OpenQuestion where
     effective date bars transfer of permits?"
   assumed := "Left as a parameter (`transferable`)."
 
+def requestedRoute : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 46-114: does a licensee offend by taking a longer route that \
+    the passenger asked for?"
+  assumed := "Yes: the section states no such exception (`routeOffense`)."
+
 def ageBoundary : OpenQuestion where
   sections := [(.LG, "54.001")]
   question := "Houston Code § 46-20: may a taxicab run on the March 31 on which it is \
@@ -675,6 +734,7 @@ theorem tripGap_settled : Settled tripGap := sorry
 theorem cbdLesser_settled : Settled cbdLesser := sorry
 theorem thisOrdinance_settled : Settled thisOrdinance := sorry
 theorem ageBoundary_settled : Settled ageBoundary := sorry
+theorem requestedRoute_settled : Settled requestedRoute := sorry
 
 end CaseLaw
 

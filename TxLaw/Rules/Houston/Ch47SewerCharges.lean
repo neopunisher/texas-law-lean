@@ -39,18 +39,6 @@ What the text leaves open, each stated as a theorem:
   only if the customer follows § 47-70.1 "and a hearing official determines
   that the disputed charges are incorrect" (`sewer_dispute_needs_both`); the
   suspension while the hearing is pending comes from § 47-70.1(e), not here.
-* **Displaced item numbers in § 47-164.** In the printed text the labels
-  "(5)" and "(6)" fall inside item (4) (before the extension grounds and before
-  "the original developer participation contract"). Read in sequence, (5) is
-  the paragraph that follows (4)d. ("Contingent upon city council's having
-  appropriated sufficient funds ..."), which lets the director sign a
-  development assistance contract "with the original developer when its
-  default ... is solely due to its failure to meet the construction or home
-  sales deadlines"; (6) is the council-notice and fee paragraph. Item (9)'s
-  "Except as provided in subsection (5) above" then exempts exactly that
-  contract from the one-year bar after a default (`default_bar_exception`). The
-  other reading, pointing (5) at the extension grounds (illness, a sales
-  slowdown), is recorded as `CaseLaw.misplacedItemFive`.
 * **Extensions add up.** § 47-164(4)b.: an initial extension of three years
   and one more "for up to one more year", and "the total contract term
   extension shall not exceed four years" – consistent (`extensions_fit_cap`).
@@ -113,10 +101,11 @@ city's estimate, "in addition". -/
 def sewerBasis (meteredGallons estimatedUnmetered : Nat) : Nat := meteredGallons + estimatedUnmetered
 
 /-- § 47-128: a private-supply meter must be accessible "during the hours from
-4:00 a.m. to 5:00 p.m., Monday through Saturday". Day 0 = Sunday; hour 0–23.
-**A choice:** 5:00 p.m. itself included. -/
+4:00 a.m. to 5:00 p.m., Monday through Saturday". Day 0 = Sunday; hour 0–23
+and the minutes past it. **A choice:** 5:00 p.m. itself included. -/
 -- weekday numbered from Sunday = 0, unlike Core's Day.weekday (Monday = 0, Sunday = 6).
-def meterAccessRequired (weekday hour : Nat) : Bool := weekday ≠ 0 && inWindow 4 17 hour
+def meterAccessRequired (weekday hour : Nat) (minute : Nat := 0) : Bool :=
+  weekday ≠ 0 && inWindow (hm 4 0) (hm 17 0) (hm hour minute)
 
 /-- § 47-129: a submeter credit program account. -/
 structure Submeter where
@@ -154,11 +143,15 @@ def backAdjustDays (startKnown : Option Nat) (daysSinceLastTest : Nat) : Nat :=
 /-- § 47-129(e): tests "at least once every twelve months". -/
 def testOverdue (monthsSinceTest : Nat) : Bool := 12 < monthsSinceTest
 
-/-- § 47-129(h): out-of-range readings: a 30-day correction period with credit
-based on the prior year; after it, no credit until compliant. -/
-def creditDuringCorrection (daysSinceNotice : Nat) (priorYearCredit : Nat) (inRange : Bool) : Nat :=
-  if inRange then priorYearCredit
-  else if daysSinceNotice ≤ 30 then priorYearCredit else 0
+/-- § 47-129(h): out-of-range readings get "a 30-day period to make
+corrections", with "a credit based on the credit for the same period of the
+prior year, subject to prior year compliance"; after it, none "until submeter
+readings fall within range compliance". In range, the credit is the one on the
+current readings (§ 47-129(f)–(g)). -/
+def creditDuringCorrection (daysSinceNotice priorYearCredit currentCredit : Nat)
+    (inRange priorYearCompliant : Bool) : Nat :=
+  if inRange then currentCredit
+  else if daysSinceNotice ≤ 30 && priorYearCompliant then priorYearCredit else 0
 
 /-- § 47-129(l): knowingly false information or an unnotified connection: an
 offense, and removal "for a period of one year". -/
@@ -179,17 +172,37 @@ def ownerPaysMultiUnit (cityAllWater eachUnitMetered : Bool) : Bool :=
 remodeling or abandonment" is relieved once the owner asks in writing. -/
 def unitsCharged (units removedAndRecorded _vacant : Nat) : Nat := units - removedAndRecorded
 
-/-- § 47-134(a): sewer-only dischargers who are not water customers get
+/-- § 47-134(a): water customers are billed "concurrently with the monthly or
+bimonthly water bills"; sewer-only dischargers who are not water customers get
 "bimonthly bills ... for the charges incurred during the preceding two
 months". Months per bill. -/
-def monthsPerBill (waterCustomer : Bool) : Nat := if waterCustomer then 1 else 2
+def monthsPerBill (waterCustomer waterBillBimonthly : Bool) : Nat :=
+  if !waterCustomer || waterBillBimonthly then 2 else 1
 
-/-- § 47-135(b): a pool-filling credit, applied for "within six months of the
-day the pool passes the city's final inspection", "proportional to the number
-of gallons required to fill the pool". **A choice:** six months is 182 days. -/
--- unlike Common.plusMonths (§ 1-2 calendar months), a fixed 182-day count.
-def poolCredit (daysSinceInspection rate poolThousands : Nat) : Nat :=
-  if daysSinceInspection ≤ 182 then rate * poolThousands else 0
+example : monthsPerBill true true = 2 ∧ monthsPerBill true false = 1 ∧
+    monthsPerBill false false = 2 := by decide
+
+/-- § 47-135(b): "A single-family residential customer may apply" for a credit
+for first filling a new pool "within six months of the day the pool passes the
+city's final inspection", given when "(2) Based on the customer's meter
+reading, the department determines that the customer has received city water
+documented on the permit in addition to the customer's normal usage";
+"proportional to the number of gallons required to fill the pool". § 1-2: a
+month is "a calendar month" (`plusMonths`); the last day counts. -/
+def poolCredit (inspected applied : Day) (singleFamily meterShowsFill : Bool)
+    (rate poolThousands : Nat) : Nat :=
+  if singleFamily && meterShowsFill && decide (inspected ≤ applied) &&
+      decide (applied ≤ plusMonths inspected 6)
+  then rate * poolThousands else 0
+
+/-- § 47-135(b): six calendar months from 1 July run to 1 January, so 31
+December, the 183rd day, is in time; from 1 February they end 1 August, so 2
+August, the 182nd day, is late. A commercial customer, or a meter showing no
+extra water, gets nothing. -/
+example : poolCredit (date 2026 7 1) (date 2026 12 31) true true 500 15 = 7_500 ∧
+    poolCredit (date 2026 2 1) (date 2026 8 2) true true 500 15 = 0 ∧
+    poolCredit (date 2026 7 1) (date 2026 7 31) false true 500 15 = 0 ∧
+    poolCredit (date 2026 7 1) (date 2026 7 31) true false 500 15 = 0 := by decide +kernel
 
 /-- § 47-136: termination for disputed sewer charges is barred only if the
 customer "follows procedures prescribed in section 47-70.1" and "a hearing
@@ -275,6 +288,11 @@ structure MainProject where
   bonded : Bool
   recordDrawings : Bool
   inspected : Bool
+  /-- (2) "The design of main must conform to the design standards" -/
+  conformsToStandards : Bool
+  /-- (2) "Plans and profiles shall be approved by the department prior to
+  commencement of construction" -/
+  plansApprovedFirst : Bool
   deriving DecidableEq, Repr
 
 /-- § 47-163(4): bonds when "estimated by the department to cost more than
@@ -282,13 +300,15 @@ $25,000.00". -/
 def bondRequired (p : MainProject) : Bool := 25_000_00 < p.estimate
 
 /-- § 47-163(1)–(6). (2) "the minimum diameter size for offsite main shall be
-eight inches, unless otherwise permitted". -/
+eight inches, unless otherwise permitted", with conformity to the design
+standards and plans approved before construction. -/
 def mainAcceptable (p : MainProject) : Bool :=
   p.capacityObtained && p.engineerDesigned && p.inPublicEasement &&
     (match p.offsiteDiameter with
      | some d => 8 ≤ d || p.departmentPermitsSmaller
      | none => true) &&
-    p.platsApproved && (!bondRequired p || p.bonded) && p.recordDrawings && p.inspected
+    p.platsApproved && (!bondRequired p || p.bonded) && p.recordDrawings && p.inspected &&
+    p.conformsToStandards && p.plansApprovedFirst
 
 /-- § 47-163(4): the performance bond guarantees work "for a period of one year
 after acceptance". -/
@@ -315,20 +335,29 @@ structure Costs where
   stormPerLot : Cents
   lots : Nat
   interest : Cents
+  /-- the water and wastewater main these costs are for is off-site (an
+  off-site storm sewer main's cost is left out of `stormPerLot`) -/
+  offsiteMain : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 47-164(1)–(3), before the contract cap. (3)a.(iv): "Up to a $3,000.00 per
 lot reimbursement of storm sewer drainage cost". `adminCap` is the Charter
-amount for method (1). -/
+amount for method (1). (3): "Reimbursement under this item is not available for
+off-site main", "this item" being (3), both a. and b. **A choice:** for off-site
+main the items that are the main's drop out (construction, inspection, design,
+oversizing, interest); a.(iv)'s storm sewer drainage cost stays. -/
 def reimbursement (m : Method) (c : Costs) (adminCap : Cents) : Cents :=
   match m with
   | .fifty => min (c.construction * 50 / 100 + c.oversizingBalance + c.design) adminCap
   | .thirty => c.construction * 30 / 100 + c.oversizingBalance
   | .seventyLowCost =>
-    (c.construction + c.inspectionMgmt) * 70 / 100 + c.design + c.oversizingBalance +
-      c.lots * min c.stormPerLot 3_000_00 + c.interest
+    (if c.offsiteMain then 0 else
+      (c.construction + c.inspectionMgmt) * 70 / 100 + c.design + c.oversizingBalance +
+        c.interest) +
+      c.lots * min c.stormPerLot 3_000_00
   | .seventyOther =>
-    c.construction * 70 / 100 + c.design + c.oversizingBalance + c.interest
+    if c.offsiteMain then 0 else
+      c.construction * 70 / 100 + c.design + c.oversizingBalance + c.interest
 
 /-- § 47-164(4)d.: "In no case shall the city reimburse ... in excess of the
 amount set out in the developer contract, which must not ever exceed
@@ -338,9 +367,14 @@ def contractCap : Cents := 1_000_000_00
 def paid (m : Method) (c : Costs) (adminCap contractAmount : Cents) : Cents :=
   min (reimbursement m c adminCap) (min contractAmount contractCap)
 
-/-- § 47-164(3)a. (homes "having initial purchase prices ... that do not exceed
-the latest available 12-month listing for median price"). -/
-def lowCostHome (price median : Cents) : Bool := price ≤ median
+/-- § 47-164(3)a.: "single family residences located within the city limits
+having initial purchase prices ... that do not exceed the latest available
+12-month listing for median price". -/
+def lowCostHome (withinCityLimits : Bool) (price median : Cents) : Bool :=
+  withinCityLimits && price ≤ median
+
+example : lowCostHome false 200_000_00 300_000_00 = false ∧
+    lowCostHome true 300_000_00 300_000_00 = true := by decide
 
 /-- § 47-164(3): 70-percent reimbursement is paid "upon the completion of at
 least 25 percent of the total number of housing units". -/
@@ -348,16 +382,44 @@ def seventyPayable (built required : Nat) : Bool := required ≤ 4 * built
 
 /-- § 47-164(4)a.: reimbursement is forfeited unless the contract was executed
 before construction, construction began "within 18 months after the date of
-countersignature", and was completed "within three years". Months, plus
-granted extension months. -/
-def reimbursable (executedFirst : Bool) (monthsToStart monthsToFinish extension : Nat) : Bool :=
-  executedFirst && monthsToStart ≤ 18 + extension && monthsToFinish ≤ 36 + extension
+countersignature", and there was completed "100 percent of the facilities ...
+(and 25 percent of the number of housing units required by a 70 percent
+developer reimbursement contract) within three years". Months, plus granted
+extension months. `seventyUnits`: on a 70-percent contract, the units built
+within that time and the units required; `none` on any other. -/
+def reimbursable (executedFirst : Bool) (monthsToStart monthsToFinish extension : Nat)
+    (seventyUnits : Option (Nat × Nat)) : Bool :=
+  executedFirst && monthsToStart ≤ 18 + extension && monthsToFinish ≤ 36 + extension &&
+    seventyUnits.all fun (built, required) => seventyPayable built required
 
-/-- § 47-164(4)b.: extensions: an initial three years, "one subsequent extension
-for up to one more year", and "the total contract term extension shall not
-exceed four years, unless approved by city council". Years. -/
-def extensionAllowed (initial subsequent : Nat) (council : Bool) : Bool :=
-  council || (initial ≤ 3 && subsequent ≤ 1 && initial + subsequent ≤ 4)
+/-- § 47-164(4)b.: what the subsequent extension needs: "in the director's
+reasonable judgment, the economic conditions described in subitem b(ii) ...
+continue to exist, and the developer has completed construction of the project
+and at least 25 percent of the housing units, but has been unable to sell the
+housing units". -/
+structure SubsequentGround where
+  slowdownContinues : Bool
+  projectComplete : Bool
+  unitsBuilt : Nat
+  unitsRequired : Nat
+  unableToSell : Bool
+  deriving DecidableEq, Repr
+
+def subsequentGrounded (g : SubsequentGround) : Bool :=
+  g.slowdownContinues && g.projectComplete && g.unitsRequired ≤ 4 * g.unitsBuilt && g.unableToSell
+
+/-- § 47-164(4)b.: extensions: an initial three years; "Thereafter, the
+director may authorize one subsequent extension for up to one more year" on the
+ground above, so only after an initial one; and "the total contract term
+extension shall not exceed four years, unless approved by city council".
+Years; `g` matters only when `subsequent` is not 0. **A choice:** the first
+sentence of b., "The director may extend the contract term ... if the developer
+can show good cause for its delay", is read as the general power these two named
+extensions carry out. Read as a route of its own, good cause alone would reach
+the four years without the subsequent extension's conditions. -/
+def extensionAllowed (initial subsequent : Nat) (council : Bool) (g : SubsequentGround) : Bool :=
+  council || (initial ≤ 3 && subsequent ≤ 1 && initial + subsequent ≤ 4 &&
+    (subsequent == 0 || (0 < initial && subsequentGrounded g)))
 
 /-- § 47-164(4)c.: payments under the original and assistance contracts
 together "shall not ... exceed the total amount set out in the original". -/
@@ -371,20 +433,20 @@ def councilNoticeTimely (daysBeforeApproval : Nat) : Bool := 10 ≤ daysBeforeAp
 def applicationFeeRefunded (complete : Bool) (daysWithoutFunds : Nat) : Bool :=
   complete && 30 < daysWithoutFunds
 
-/-- § 47-164: the fee adjusts by the CPI change "rounded up to the next ten
-dollar increment". Fee and result in cents (the fee a whole number of dollars,
-as the schedule's are), change in basis points; the raised fee is taken in whole
-dollars, then rounded up to ten. -/
+/-- § 47-164(6): the fee adjusts by the CPI change "rounded up to the next ten
+dollar increment". Fee and result in cents, change in basis points; the raised
+fee is kept exact (in ten-thousandths of a cent) and rounded up to ten
+dollars. -/
 def adjustedFee (fee : Cents) (bp : Nat) : Cents :=
-  dollars ((fee / 100 * (10_000 + bp) / 10_000 + 9) / 10 * 10)
+  dollars ((fee * (10_000 + bp) + 9_999_999) / 10_000_000 * 10)
 
 /-- § 47-164(9): "in the event a developer defaults ..., the developer shall be
 barred from any additional developer contract for a period of a year",
-"Except as provided in subsection (5) above". **A choice:** (5) is the
-delegation paragraph after (4)d., which allows "Development assistance
-contracts ... with the original developer when its default on the original
-developer participation contract is solely due to its failure to meet the
-construction or home sales deadlines"; such a contract is not barred. -/
+"Except as provided in subsection (5) above". Item (5), the delegation
+paragraph, allows "Development assistance contracts with a successor developer
+... or with the original developer when its default on the original developer
+participation contract is solely due to its failure to meet the construction or
+home sales deadlines"; such a contract is not barred. -/
 def barredAfterDefault (monthsSinceDefault : Nat) (assistanceForDeadlineDefault : Bool) : Bool :=
   !assistanceForDeadlineDefault && monthsSinceDefault < 12
 
@@ -448,13 +510,17 @@ example : equivalentsBilled 0 = 1 ∧ equivalentsBilled 3 = 3 := by decide
 
 /-- § 47-128: no access duty on Sunday, or after 5 p.m. -/
 example : meterAccessRequired 0 10 = false ∧ meterAccessRequired 6 17 = true ∧
-    meterAccessRequired 6 18 = false := by decide
+    meterAccessRequired 6 18 = false ∧ meterAccessRequired 1 17 30 = false := by decide
 
 /-- § 47-129(e): last tested 200 days ago, error start unknown: 100 days back. -/
 example : backAdjustDays none 200 = 100 := by decide
 
-/-- § 47-129(h): day 30 still earns last year's credit; day 31 earns none. -/
-example : creditDuringCorrection 30 500 false = 500 ∧ creditDuringCorrection 31 500 false = 0 := by
+/-- § 47-129(h): day 30 still earns last year's credit; day 31 earns none, nor
+does a customer out of compliance last year. In range, this month's credit. -/
+example : creditDuringCorrection 30 500 300 false true = 500 ∧
+    creditDuringCorrection 31 500 300 false true = 0 ∧
+    creditDuringCorrection 10 500 300 false false = 0 ∧
+    creditDuringCorrection 100 500 300 true true = 300 := by
   decide
 
 /-- § 47-129(i): five missed months keep the customer in; six remove it. -/
@@ -490,10 +556,21 @@ theorem cost_sharing_adds_up (c o : Nat) : developerShare c + cityShare c o = c 
 
 /-- § 47-163: a 6-inch offsite main is not acceptable without the department's
 leave; bonds are required above $25,000. -/
-example : mainAcceptable ⟨true, true, true, some 6, false, true, 10_000_00, false, true, true⟩ = false := by
+example : mainAcceptable
+    ⟨true, true, true, some 6, false, true, 10_000_00, false, true, true, true, true⟩ = false := by
   decide
-example : bondRequired ⟨true, true, true, none, false, true, 25_000_00, false, true, true⟩ = false ∧
-    bondRequired ⟨true, true, true, none, false, true, 25_000_01, false, true, true⟩ = true := by decide
+example :
+    bondRequired ⟨true, true, true, none, false, true, 25_000_00, false, true, true, true, true⟩ = false ∧
+    bondRequired ⟨true, true, true, none, false, true, 25_000_01, false, true, true, true, true⟩ = true := by
+  decide
+
+/-- § 47-163(2): construction begun before the plans were approved, or a design
+off the standards, is not accepted. -/
+example :
+    mainAcceptable ⟨true, true, true, none, false, true, 10_000_00, false, true, true, true, true⟩ = true ∧
+    mainAcceptable ⟨true, true, true, none, false, true, 10_000_00, false, true, true, true, false⟩ = false ∧
+    mainAcceptable ⟨true, true, true, none, false, true, 10_000_00, false, true, true, false, true⟩ = false := by
+  decide
 
 /-- § 47-164: whatever the method and costs, the city never pays over
 $1,000,000 on a contract. -/
@@ -502,24 +579,43 @@ theorem contract_cap_holds (m : Method) (c : Costs) (a k : Cents) : paid m c a k
   exact Nat.le_trans (Nat.min_le_right _ _) (Nat.min_le_right _ _)
 
 /-- § 47-164(3)a.(iv): the storm-sewer item is capped at $3,000 a lot. -/
-example : reimbursement .seventyLowCost ⟨0, 0, 0, 0, 5_000_00, 10, 0⟩ 0 = 30_000_00 := by decide
+example : reimbursement .seventyLowCost ⟨0, 0, 0, 0, 5_000_00, 10, 0, false⟩ 0 = 30_000_00 := by
+  decide
+
+/-- § 47-164(3): no 70-percent reimbursement for off-site main; the 30-percent
+method still pays. -/
+example : reimbursement .seventyOther ⟨100_000_00, 0, 0, 0, 0, 0, 0, true⟩ 0 = 0 ∧
+    reimbursement .thirty ⟨100_000_00, 0, 0, 0, 0, 0, 0, true⟩ 0 = 30_000_00 := by decide
 
 /-- § 47-164(3): 25 of 100 units built is enough; 24 is not. -/
 example : seventyPayable 25 100 = true ∧ seventyPayable 24 100 = false := by decide
 
 /-- § 47-164(4)a.: starting in month 19 forfeits reimbursement without an
 extension. -/
-example : reimbursable true 19 30 0 = false ∧ reimbursable true 18 36 0 = true := by decide
+example : reimbursable true 19 30 0 none = false ∧ reimbursable true 18 36 0 none = true := by decide
+
+/-- § 47-164(4)a.(iii): a 70-percent contract with 10 of 100 units built in the
+three years forfeits, though the facilities are done. -/
+example : reimbursable true 10 30 0 (some (10, 100)) = false ∧
+    reimbursable true 10 30 0 (some (25, 100)) = true := by decide
 
 /-- The extension terms fit the four-year cap: the most the director alone may
 grant is exactly four years. -/
-theorem extensions_fit_cap (i s : Nat) (h : extensionAllowed i s false = true) : i + s ≤ 4 := by
+theorem extensions_fit_cap (i s : Nat) (g : SubsequentGround)
+    (h : extensionAllowed i s false g = true) : i + s ≤ 4 := by
   simp only [extensionAllowed, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at h
-  exact h.2
+  exact h.1.2
 
-example : extensionAllowed 3 1 false = true ∧ extensionAllowed 3 2 false = false := by decide
+example : extensionAllowed 3 1 false ⟨true, true, 25, 100, true⟩ = true ∧
+    extensionAllowed 3 2 false ⟨true, true, 25, 100, true⟩ = false := by decide
 
-/-- § 47-164(9) with (5) read in sequence: a development assistance contract with
+/-- § 47-164(4)b.: there is no subsequent year with the project unfinished, or
+with no initial extension before it. -/
+example : extensionAllowed 3 1 false ⟨true, false, 25, 100, true⟩ = false ∧
+    extensionAllowed 0 1 false ⟨true, true, 25, 100, true⟩ = false ∧
+    extensionAllowed 3 0 false ⟨false, false, 0, 100, false⟩ = true := by decide
+
+/-- § 47-164(9) with (5): a development assistance contract with
 an original developer whose default was only a missed deadline is not barred;
 any other contract is barred for a year. -/
 theorem default_bar_exception :
@@ -529,6 +625,10 @@ theorem default_bar_exception :
 /-- § 47-164: a $250 fee with a 3.1% CPI change becomes $260 (257.75, rounded
 up to the next ten). -/
 example : adjustedFee (dollars 250) 310 = dollars 260 := by decide
+
+/-- § 47-164(6): $100 raised by 0.05% is $100.05, so $110. -/
+example : adjustedFee (dollars 100) 5 = dollars 110 ∧ adjustedFee (dollars 100) 0 = dollars 100 := by
+  decide
 
 /-- § 47-168: at 15 years the pro-rata charge ends (and § 47-170 the
 reimbursement). -/
@@ -551,18 +651,23 @@ def restoreFeeReference : OpenQuestion where
     unauthorized restoration in § 47-70(e)?"
   assumed := "Recorded only; the literal reading is shown (`literalRestorePenalty`)."
 
-def misplacedItemFive : OpenQuestion where
+def offsiteStormCost : OpenQuestion where
   sections := [(.LG, "252.021")]
-  question := "Houston Code § 47-164(9): 'Except as provided in subsection (5) above' – \
-    does '(5)' mean the delegation paragraph after (4)d. (development assistance contracts \
-    with an original developer whose default was only a missed deadline), or the extension \
-    grounds printed after the displaced label '(5)' inside item (4)b.?"
-  assumed := "The delegation paragraph: only a development assistance contract with an \
-    original developer whose default was solely a missed construction or sales deadline \
-    escapes the one-year bar."
+  question := "Houston Code § 47-164(3): when 'Reimbursement under this item is not \
+    available for off-site main', which of the item's eligible costs drop out?"
+  assumed := "Construction, inspection, design, oversizing and interest; the storm sewer \
+    drainage cost of a.(iv) stays."
 
+def goodCauseExtension : OpenQuestion where
+  sections := [(.LG, "252.021")]
+  question := "Houston Code § 47-164(4)b.: may the director extend a developer contract on \
+    'good cause for its delay' alone, outside the initial and subsequent extensions and \
+    their conditions?"
+  assumed := "No: good cause is carried out by the two named extensions."
+
+theorem goodCauseExtension_settled : Settled goodCauseExtension := sorry
 theorem restoreFeeReference_settled : Settled restoreFeeReference := sorry
-theorem misplacedItemFive_settled : Settled misplacedItemFive := sorry
+theorem offsiteStormCost_settled : Settled offsiteStormCost := sorry
 
 end CaseLaw
 

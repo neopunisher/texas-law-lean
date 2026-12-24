@@ -25,9 +25,11 @@ What the text leaves open, each stated as a theorem:
 * **"And" joining four offenses.** § 47-770(a): "A person commits an offense if
   the person: (1) Uses designated groundwater ...; (2) Fails to provide ... the
   ... certificate ...; (3) Fails to provide ... the certificate of completion
-  ...; and (4) Fails to notify". Read literally, only a person doing all four
-  commits an offense (`offense_conjunctive_reading`); read as a list, each is
-  one. The usual reading is the list.
+  ...; and (4) Fails to notify". Read literally, (a) is broken only by a person
+  doing all four (`offense_conjunctive_reading`). § 1-2 lets "and" be read
+  "or" "if the sense requires it", and the list reading is used. § 47-770(b)
+  also makes each violation of a requirement of the article (as § 47-768(c),
+  (e)) a misdemeanor.
 * **"Benefitted" defined in the wrong section.** § 47-824(a)(2) reviews "Whether
   the property is benefitted as defined in section 47-801"; § 47-801 is the
   council's findings; "Benefitted property" is defined in § 47-802
@@ -42,7 +44,9 @@ What the text leaves open, each stated as a theorem:
   sentences is who owns and funds the property (general county tax revenue,
   or a self-sufficient fee-funded entity), so a courthouse falls on one side
   or the other by its funding (`county_exempt_by_funding`). The repeated list
-  is surplus drafting.
+  is surplus drafting. A last sentence deems public-purpose property of the
+  Flood Control District, the Hospital District and toll road authorities
+  county-exempt, whatever funds them.
 * **Calendar days, then business days.** § 47-825(c): appeal "no later than 15
   days" after the notice; § 47-826(a): record review "no later than 15 business
   days". The same number counts differently (`appeal_units_differ`).
@@ -122,14 +126,33 @@ the ordinance specifically provides a greater depth". Feet. -/
 def depthOk (depthFt : Nat) (requestedAndProvided : Bool) : Bool :=
   depthFt ≤ 200 || requestedAndProvided
 
-/-- § 47-766: after withdrawal or denial, "no further applications ... for one
-year". **A choice:** a year as 365 days. -/
-def reapplicationAllowed (daysSince : Nat) : Bool := 365 ≤ daysSince
+/-- How an application ended, for § 47-766. -/
+inductive Ending where
+  | withdrawnBeforeHearing | withdrawnAfterHearing | deniedByCommittee | deniedByCouncil
+  deriving DecidableEq, Repr
+
+/-- § 47-766: "If the applicant withdraws the application after the public
+hearing, or if the city council committee or the city council denies the
+application, no further applications may be accepted for that property for one
+year after the date of the withdrawal or denial." A calendar year (§ 1-2), its
+last day included. -/
+def reapplicationAllowed (how : Ending) (ended asOf : Day) : Bool :=
+  how == .withdrawnBeforeHearing || decide (plusYears ended 1 < asOf)
+
+example : reapplicationAllowed .withdrawnBeforeHearing (date 2027 3 1) (date 2027 3 11) = true ∧
+    reapplicationAllowed .deniedByCouncil (date 2027 3 1) (date 2028 2 29) = false ∧
+    reapplicationAllowed .deniedByCouncil (date 2027 3 1) (date 2028 3 1) = false ∧
+    reapplicationAllowed .deniedByCouncil (date 2027 3 1) (date 2028 3 2) = true := by decide +kernel
 
 /-- § 47-768(a)–(d): GIS files, the certified ordinance, the TCEQ certificate and
-the deed filing, each "Within 30 days"; (f) "30 days written notice" before a
-repeal recommendation. -/
+the deed filing, each "Within 30 days". -/
 def postAdoptionTimely (days : Nat) : Bool := days ≤ 30
+
+/-- § 47-768(f): a repeal may be recommended "after giving 30 days written notice
+in advance": at least 30. -/
+def repealNoticeOk (daysBefore : Nat) : Bool := 30 ≤ daysBefore
+
+example : repealNoticeOk 45 = true ∧ repealNoticeOk 29 = false := by decide
 
 /-- § 47-770(a), the four conduct elements. -/
 structure Conduct where
@@ -142,13 +165,29 @@ structure Conduct where
 def offenseConjunctive (c : Conduct) : Bool :=
   c.usesGroundwater && c.noCertificateCopy && c.noCompletionCopy && c.noZoneNotice
 
-/-- Read as a list: any one. -/
+/-- Read as a list (§ 1-2, "and" as "or"): any one. The conduct only. -/
 def offenseList (c : Conduct) : Bool :=
   c.usesGroundwater || c.noCertificateCopy || c.noCompletionCopy || c.noZoneNotice
 
+/-- § 47-770 prescribes no culpable mental state and allows up to $2,000, so
+under § 1-6(b) the person must have "acted with knowledge". -/
+def offense (c : Conduct) (knowing : Bool) : Bool :=
+  offenseList c && (!knowledgeRequired (dollars 2_000) false || knowing)
+
+/-- Drinking from a well without knowing what it draws is not the offense. -/
+example : offense ⟨true, false, false, false⟩ false = false ∧
+    offense ⟨true, false, false, false⟩ true = true := by decide
+
 /-- § 47-770(b): "not less than $500.00 nor more than $2,000.00", each day a
-separate offense. -/
-def fineOk (fine : Cents) : Bool := inRange (dollars 500) (dollars 2_000) fine
+separate offense; but an offense "that also constitutes a violation of any state
+penal law shall be punishable as provided in the applicable state law".
+`stateLaw`: that law's range, where there is one. -/
+def fineOk (fine : Cents) (stateLaw : Option FineRange := none) : Bool :=
+  match stateLaw with
+  | some r => r.contains fine
+  | none => inRange (dollars 500) (dollars 2_000) fine
+
+example : fineOk 4_000_00 (some ⟨0, 4_000_00⟩) = true ∧ fineOk 4_000_00 = false := by decide
 
 /-! ## 2. The drainage charge -/
 
@@ -178,13 +217,16 @@ inductive Owner where
   | schoolDistrict | religious | countyExempt | other
   deriving DecidableEq, Repr
 
-/-- (5) and (6) exempt school-district and religious surface only "as of April 6,
-2011". -/
+/-- (5) exempts surface "owned by a school district as of April 6, 2011"; (6)
+surface "owned by a religious organization that is located on property exempt
+from taxation pursuant to Section 11.20, Tax Code as of April 6, 2011".
+**A choice:** in (6) the date governs both the ownership and the exemption. -/
 def freezeDate : Day := date 2011 4 6
 
-def exempt (o : Owner) (ownedOnFreezeDate : Bool) : Bool :=
+def exempt (o : Owner) (ownedOnFreezeDate taxExemptOnFreezeDate : Bool) : Bool :=
   match o with
-  | .schoolDistrict | .religious => ownedOnFreezeDate
+  | .schoolDistrict => ownedOnFreezeDate
+  | .religious => ownedOnFreezeDate && taxExemptOnFreezeDate
   | .other => false
   | _ => true
 
@@ -199,14 +241,26 @@ def countyExemptExcludesFirst : List String := countyExemptIncludes
 def countyExemptExcludesSecond : List String :=
   ["Port of Houston Authority", "Harris County Astrodome and Reliant Stadium complex"]
 
+/-- The entities the last sentence of the § 47-802 definition names. -/
+inductive DeemedEntity where
+  | floodControlDistrict | hospitalDistrict | tollRoadAuthority
+  deriving DecidableEq, Repr
+
 /-- § 47-802 county-exempt property: "owned by a county and administered or used
 by that county for a public purpose that is primarily supported by general
 county tax revenue"; not property of "county-wide entities that are largely
 self-sufficient, are primarily supported by fees and charges or a separate tax".
-The kind of building does not decide it. -/
-def countyExemptProperty (countyOwned publicPurpose generalTaxFunded selfSufficientEntity : Bool) :
-    Bool :=
-  countyOwned && publicPurpose && generalTaxFunded && !selfSufficientEntity
+The kind of building does not decide it. But property "owned and administered or
+used for a public purpose by the Harris County Flood Control District, the Harris
+County Hospital District, and toll road authorities shall be considered
+county-exempt property" (`deemed`: the one that owns and uses it). -/
+def countyExemptProperty (countyOwned publicPurpose generalTaxFunded selfSufficientEntity : Bool)
+    (deemed : Option DeemedEntity := none) : Bool :=
+  (deemed.isSome && publicPurpose) ||
+    (countyOwned && publicPurpose && generalTaxFunded && !selfSufficientEntity)
+
+/-- A toll road authority's property is exempt though fees support it. -/
+example : countyExemptProperty false true false true (some .tollRoadAuthority) = true := by decide
 
 /-- § 47-823: no increase "for a minimum of ten years from April 6, 2011"
 (except one forced by state law), and then only by "2/3 of the members of city
@@ -216,7 +270,12 @@ def rateIncreaseAllowed (today : Day) (stateLawForced : Bool) (votes members : N
 
 /-- § 47-824(b)(3): an impervious-surface request must support a correction "of
 at least two percent or $3.00, whichever is greater". -/
-def correctionEligible (annual correction : Cents) : Bool := max (annual * 2 / 100) 3_00 ≤ correction
+def correctionEligible (annual correction : Cents) : Bool :=
+  3_00 ≤ correction && annual * 2 ≤ correction * 100
+
+/-- Two percent of $1,000.49 is a little over $20: $20.00 falls short. -/
+example : correctionEligible 1_000_49 20_00 = false ∧ correctionEligible 1_000_49 20_01 = true := by
+  decide
 
 /-- § 47-824(d): an adjustment for changed surface is effective "the first day
 of the month following the date of the user's request". -/
@@ -260,8 +319,9 @@ def committeeSize : Nat := 9
 
 /-! ## 3. Statements and proofs -/
 
-/-- § 47-770(a): someone who uses designated groundwater for drinking but files
-every paper commits no offense on the literal reading. -/
+/-- § 47-770(a) read literally, taken alone, is not broken by someone who drinks
+designated groundwater but files every paper; the list reading, which § 1-2
+permits, is. -/
 theorem offense_conjunctive_reading :
     let c : Conduct := ⟨true, false, false, false⟩
     offenseConjunctive c = false ∧ offenseList c = true := by decide
@@ -285,7 +345,8 @@ theorem courthouse_both_lists :
     countyExemptExcludesSecond.contains "courthouses" = false := by decide
 
 /-- The funding test, not the example lists, decides: the same courthouse is in
-when tax-funded and out when run by a self-sufficient entity. -/
+when tax-funded and out when run by a self-sufficient entity (other than the
+three the last sentence deems in). -/
 theorem county_exempt_by_funding :
     countyExemptProperty true true true false = true ∧
     countyExemptProperty true true false true = false := by decide
@@ -324,10 +385,10 @@ example : adjustmentEffective (date 2026 12 15) = date 2027 1 1 ∧
 /-- § 47-802: June 30, 2026 is in the 2025 billing year; July 1 starts 2026. -/
 example : billingYear (date 2026 6 30) = 2025 ∧ billingYear (date 2026 7 1) = 2026 := by decide +kernel
 
-/-- § 47-822(f): a church lot bought in 2015 is not exempt; one held on April 6,
-2011 is. -/
-example : exempt .religious false = false ∧ exempt .religious true = true ∧ exempt .stateAgency false = true := by
-  decide
+/-- § 47-822(f): a church lot bought in 2015 is not exempt; one held and
+tax-exempt on April 6, 2011 is; a rental lot held then but taxable is not. -/
+example : exempt .religious false false = false ∧ exempt .religious true true = true ∧
+    exempt .religious true false = false ∧ exempt .stateAgency false false = true := by decide
 
 /-- § 47-841(c): a $240 annual charge billed monthly is $20 a month. -/
 example : billAmount 240_00 12 = 20_00 := by decide
@@ -365,9 +426,16 @@ def conjunctiveOffense : OpenQuestion where
   sections := [(.HS, "361.807")]
   question := "Houston Code § 47-770(a): is each of items (1)–(4), joined by 'and', a \
     separate offense, or must all four occur?"
-  assumed := "Both readings are modelled; the list reading is the usual one."
+  assumed := "Each is one (`offenseList`): § 1-2 lets 'and' be read 'or'."
+
+def religiousDate : OpenQuestion where
+  sections := [(.TX, "11.20")]
+  question := "Houston Code § 47-822(f)(6): must a religious organization's property have \
+    been tax-exempt under Tax Code § 11.20 on April 6, 2011, or only owned by it then?"
+  assumed := "Both owned and tax-exempt on that date (`exempt`)."
 
 theorem conjunctiveOffense_settled : Settled conjunctiveOffense := sorry
+theorem religiousDate_settled : Settled religiousDate := sorry
 
 end CaseLaw
 

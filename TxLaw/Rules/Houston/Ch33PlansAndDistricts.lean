@@ -9,7 +9,8 @@ Written from the printed code (Supplement No. 92). Written out:
 
 * § 33-324: the super neighborhood alliance's vote;
 * §§ 33-374, 33-376, 33-377: the thoroughfare plan's September deadline, the
-  two-year bar after a disapproved amendment, 20-day notice and its exemption;
+  two-year bar after a disapproved amendment or an approved alternative
+  alignment, 20-day notice and its exemption;
 * §§ 33-402, 33-403, 33-405, 33-407: the bicycle advisory committee (twenty
   voting, three ex officio), terms, quorum, quarterly meetings;
 * §§ 33-421, 33-423 to 33-425: the walkable places plan: the 50% frontage
@@ -40,21 +41,31 @@ What the text leaves open, each stated as a theorem:
   (`short_industrial_connector_conflict`).
 * **The bicycle committee's quorum.** § 33-405 "A majority of the committee
   members"; § 33-402 has twenty voting and three ex officio members, so 11 or 12
-  (`bicycle_quorum_two_readings`); and one vacancy lowers it
-  (`bicycle_vacancy_lowers_quorum`), the opposite of § 33-19's planning
+  (`bicycle_quorum_two_readings`); and vacancies lower it
+  (`bicycle_vacancy_lowers_quorum`, two of them; one is enough only when the ex
+  officio members are not counted), the opposite of § 33-19's planning
   commission rule.
-* **Conservation districts have no application to be "deemed complete".**
-  § 33-605 extends the pause on permits to "211" or "241 calendar days after
-  the application is deemed complete", but § 33-602(a) says "No formal
-  application or petition is required" (`conservation_extension_anchor`).
-  The 181 days themselves have no stated start either; the notice placed in
-  the permitting system (§ 33-603(b)), which § 33-605 names, is the likely one.
+* **A conservation application is never "deemed complete".** § 33-605 extends
+  the pause on permits to "211" or "241 calendar days after the application is
+  deemed complete". § 33-603 speaks of "the application" (§ 33-602(a) only
+  says no "formal application or petition is required"), but no step deems it
+  complete or dates that (`conservation_extension_anchor`). The 181 days
+  themselves have no stated start either; the notice placed in the permitting
+  system (§ 33-603(b)), which § 33-605 names, is the likely one.
+* **Council deferrals.** § 33-605 counts HAHC deferrals ("once", "two or more
+  times") but says of council only that "60 days will be added" if it "defers
+  ... or remands"; read as 60 days once (`council_deferrals_add_once`).
+* **Ordinary maintenance.** § 33-606(b)(1) protects work "which does not
+  involve a structural change or the outward appearance thereof"; read as no
+  structural change and no change in outward appearance
+  (`maintenance_needs_both`).
 
 Also stated, not findings: § 33-424(e) (on a major thoroughfare the MTFP
 right-of-way width prevails over the walkable places plan) and § 33-441(c)
 (the walkable places plan prevails over the TOD plan) are consistent; the
 waiting periods differ by plan, two years after a disapproved MTFP amendment
-(§ 33-376(d)), five after a denied walkable places petition (§ 33-423(h)), one
+or an approved alternative alignment (§ 33-376(d)), five after a denied walkable
+places petition (§ 33-423(h)), one
 after a TOD amendment that evaluated the street (§ 33-443(c)) (`bars_differ`).
 
 Not modelled: the super neighborhood councils' formation (judgment of the
@@ -117,22 +128,55 @@ def mtfpTimely (month : Nat) : Bool := decide (month ≤ 9)
 /-- § 33-377(a), (c): mail and publication "no later than 20 days before the
 date of the public hearing"; (d): mail notice is not needed for a city,
 governmental or transit-authority application presented "at no fewer than two
-public meetings". -/
-def mtfpMailNoticeNeeded (publicApplicant : Bool) (priorMeetings : Nat) : Bool :=
-  !(publicApplicant && decide (2 ≤ priorMeetings))
+public meetings held with civic clubs, super neighborhood councils, or other
+groups representing property owners within the area". `ownerGroupMeetings`
+counts only meetings held with such groups. -/
+def mtfpMailNoticeNeeded (publicApplicant : Bool) (ownerGroupMeetings : Nat) : Bool :=
+  !(publicApplicant && decide (2 ≤ ownerGroupMeetings))
 
 def mtfpNoticeOk (noticeDay hearingDay : Nat) : Bool := daysBefore 20 ⟨noticeDay⟩ ⟨hearingDay⟩
 
-/-- The ineligibility bars, in years: § 33-376(d) "two years", § 33-423(h)
-"five years", § 33-443(c) "one year". -/
+/-- The ineligibility bars, in years: § 33-376(d) "two years" (after a
+disapproval or an approved alternative alignment), § 33-423(h) "five years",
+§ 33-443(c) "one year". -/
 def barYears : String → Nat
   | "MTFP" => 2
   | "WPP" => 5
   | "TODP" => 1
   | _ => 0
 
-/-- A street may be put forward again after the bar. -/
-def eligibleAgain (plan : String) (yearsSince : Nat) : Bool := decide (barYears plan ≤ yearsSince)
+/-- The exceptions. § 33-423(h) bars only inclusion "in a new petition", so not
+an amendment the planning official initiates (§ 33-423(a)(1)), and the official
+"may allow" a new petition on "new information unknown at the time of the prior
+petition or substantially changed circumstances". § 33-443(c) excepts a transit
+station "added to or removed from" the plan within one-half mile, and an error
+the planning official determines. § 33-376(d) has none. -/
+inductive BarException where
+  | cityInitiated | officialAllowed | stationAddedOrRemoved | errorFound
+  deriving DecidableEq, Repr
+
+def exceptsBar : String → BarException → Bool
+  | "WPP", .cityInitiated => true
+  | "WPP", .officialAllowed => true
+  | "TODP", .stationAddedOrRemoved => true
+  | "TODP", .errorFound => true
+  | _, _ => false
+
+/-- A street may be put forward again after the bar, or under an exception. -/
+def eligibleAgain (plan : String) (yearsSince : Nat) (exception : Option BarException := none) : Bool :=
+  decide (barYears plan ≤ yearsSince) || exception.any (exceptsBar plan)
+
+example : eligibleAgain "WPP" 2 (some .officialAllowed) = true ∧
+    eligibleAgain "TODP" 0 (some .stationAddedOrRemoved) = true ∧
+    eligibleAgain "MTFP" 0 (some .officialAllowed) = false := by decide
+
+/-- § 33-376(d): "If the commission votes to disapprove an application ... or if
+the commission approves an alternative street alignment, any street included in
+the application is ineligible". -/
+def mtfpBarred (disapproved alternativeApproved : Bool) (yearsSince : Nat) : Bool :=
+  (disapproved || alternativeApproved) && !eligibleAgain "MTFP" yearsSince
+
+example : mtfpBarred false true 0 = true ∧ mtfpBarred false false 0 = false := by decide
 
 theorem bars_differ :
     eligibleAgain "MTFP" 2 = true ∧ eligibleAgain "WPP" 2 = false ∧ eligibleAgain "TODP" 1 = true := by
@@ -155,6 +199,9 @@ theorem bicycle_quorum_two_readings : bikeQuorum false 0 = 11 ∧ bikeQuorum tru
 
 theorem bicycle_vacancy_lowers_quorum : bikeQuorum false 2 = 10 ∧ bikeQuorum false 2 < bikeQuorum false 0 := by
   decide
+
+/-- One vacancy lowers it only when the ex officio members are not counted. -/
+example : bikeQuorum false 1 < bikeQuorum false 0 ∧ bikeQuorum true 1 = bikeQuorum true 0 := by decide
 
 /-- § 33-403(b): even positions' terms expire January 1, 2018 and every second
 year after; odd positions January 1, 2019 and every second year after. -/
@@ -200,10 +247,15 @@ def secondaryOk (connectsToPrimary : Bool) : Bool := connectsToPrimary
 
 /-- § 33-425(a), (d): mail and website "no later than 30 days before"; (c): "at
 least two notification signs on each street segment ... no later than 15 days
-before". -/
-def wppNoticeOk (mailDay webDay signDay meetingDay signs : Nat) : Bool :=
+before", but the planning official may "approve an alternative to the number and
+location of signs". `approvedAlternative`: one was approved and the signs posted
+as it says. -/
+def wppNoticeOk (mailDay webDay signDay meetingDay signs : Nat) (approvedAlternative : Bool := false) :
+    Bool :=
   daysBefore 30 ⟨mailDay⟩ ⟨meetingDay⟩ && daysBefore 30 ⟨webDay⟩ ⟨meetingDay⟩ &&
-  daysBefore 15 ⟨signDay⟩ ⟨meetingDay⟩ && decide (2 ≤ signs)
+  daysBefore 15 ⟨signDay⟩ ⟨meetingDay⟩ && (decide (2 ≤ signs) || approvedAlternative)
+
+example : wppNoticeOk 0 0 0 40 1 = false ∧ wppNoticeOk 0 0 0 40 1 true = true := by decide
 
 /-! ## §§ 33-441 to 33-446: the transit-oriented development plan -/
 
@@ -218,35 +270,46 @@ structure Segment where
   /-- abutting single-family on lots of 3,500 square feet or more -/
   pctSFLarge : Nat
   majorThoroughfare : Bool
+  /-- in a special minimum lot size or special minimum building line block, or
+  within a special minimum lot size area -/
   specialMinLot : Bool
   gradeSeparated : Bool
   inCBD : Bool
   frontageRoad : Bool
   capped : Bool
   meetsDesignManual : Bool
+  /-- "plans approved by the city engineer showing the location of the
+  back-of-curb or edge of roadway after roadway reconstruction" -/
+  approvedReconstructionPlans : Bool
   connected : Bool
   pctHeavyIndustrial : Nat
+  /-- the station `walkFt` away exists, or is proposed "with a contract for
+  construction approved by METRO" (§ 33-445(a)) -/
+  stationExistingOrContracted : Bool
   deriving DecidableEq, Repr
 
 /-- § 33-444(b)(1)–(7) and the last paragraph: excluded if "More than 75%"
 single-family, or "More than 50%" single-family on lots of 3,500 square feet or
-more, not on a major thoroughfare; special minimum lot size; grade-separated;
-in the central business district; a frontage road unless capped; below the
-design manual; not connected. -/
+more, not on a major thoroughfare; a special minimum lot size or building line
+block or lot size area; grade-separated; in the central business district; a
+frontage road unless capped; a roadway that "does not meet" the design manual's
+width standards "or have plans approved by the city engineer" for
+reconstruction; not connected. -/
 def todEligible (s : Segment) : Bool :=
   potentiallyEligible s.walkFt &&
   !(decide (75 < s.pctSingleFamily) && !s.majorThoroughfare) &&
   !(decide (50 < s.pctSFLarge) && !s.majorThoroughfare) &&
   !s.specialMinLot && !s.gradeSeparated && !s.inCBD && !(s.frontageRoad && !s.capped) &&
-  s.meetsDesignManual && s.connected
+  (s.meetsDesignManual || s.approvedReconstructionPlans) && s.connected
 
-/-- § 33-445(a): primary if within 1,000 feet of a station in a qualifying
-area (one of (1)–(5), a Bool); (b): a connector "300 feet or less in length"
+/-- § 33-445(a): primary if within 1,000 feet of an "existing transit station or
+proposed transit station with a contract for construction approved by METRO" in
+a qualifying area (one of (1)–(5), a Bool); (b): a connector "300 feet or less in length"
 between primary streets "will be designated as a primary TOD street"; (c):
 "shall not be a primary TOD street if" more than a quarter mile long or "More
 than 50%" heavy industrial. `cFirst`: whether (c) overrides (b). -/
 def todPrimary (cFirst : Bool) (s : Segment) (qualifyingArea connectsPrimaries : Bool) : Bool :=
-  let a := decide (s.walkFt ≤ 1000) && qualifyingArea
+  let a := decide (s.walkFt ≤ 1000) && s.stationExistingOrContracted && qualifyingArea
   let b := decide (s.lengthFt ≤ 300) && connectsPrimaries
   let c := decide (1320 < s.lengthFt) || decide (50 < s.pctHeavyIndustrial)
   todEligible s && (if cFirst then (a || b) && !c else b || (a && !c))
@@ -255,7 +318,16 @@ def todPrimary (cFirst : Bool) (s : Segment) (qualifyingArea connectsPrimaries :
 def shortIndustrial : Segment :=
   { walkFt := 800, lengthFt := 200, pctSingleFamily := 0, pctSFLarge := 0, majorThoroughfare := false,
     specialMinLot := false, gradeSeparated := false, inCBD := false, frontageRoad := false,
-    capped := false, meetsDesignManual := true, connected := true, pctHeavyIndustrial := 80 }
+    capped := false, meetsDesignManual := true, approvedReconstructionPlans := false,
+    connected := true, pctHeavyIndustrial := 80, stationExistingOrContracted := true }
+
+/-- A proposed station with no approved contract makes no primary street, and
+approved reconstruction plans answer § 33-444(b)(7). -/
+example :
+    todPrimary false { shortIndustrial with pctHeavyIndustrial := 0, stationExistingOrContracted := false }
+      true false = false ∧
+    todEligible { shortIndustrial with meetsDesignManual := false, approvedReconstructionPlans := true } = true ∧
+    todEligible { shortIndustrial with meetsDesignManual := false } = false := by decide
 
 theorem short_industrial_connector_conflict :
     todPrimary false shortIndustrial false true = true ∧ todPrimary true shortIndustrial false true = false := by
@@ -288,14 +360,29 @@ more elements of preservation. -/
 def heritageOk (blocks elements : Nat) (contiguous bordered sharedHistory : Bool) : Bool :=
   decide (1 ≤ blocks) && decide (1 ≤ elements) && contiguous && bordered && sharedHistory
 
-/-- § 33-505(a): applicants. -/
+/-- § 33-505(a): applicants. (1) "A community-based organization that is
+fiscally sound; in good standing with the state; and has documented work within
+the proposed heritage district that aligns with the community's values and the
+city's strategic plan for community improvement"; (2) "A community-based entity
+that demonstrates fiscal capacity and the ability to implement and sustain its
+vision and strategic plan for the proposed heritage district"; (3) "A civic
+association". -/
 inductive Applicant where
-  | communityOrganization | communityEntity | civicAssociation | other
+  | communityOrganization (fiscallySound goodStanding documentedAlignedWork : Bool)
+  | communityEntity (fiscalCapacity canImplementAndSustain : Bool)
+  | civicAssociation
+  | other
   deriving DecidableEq, Repr
 
 def mayApply : Applicant → Bool
+  | .communityOrganization sound standing work => sound && standing && work
+  | .communityEntity capacity sustain => capacity && sustain
+  | .civicAssociation => true
   | .other => false
-  | _ => true
+
+example : mayApply (.communityOrganization true false false) = false ∧
+    mayApply (.communityOrganization true true true) = true ∧
+    mayApply (.communityEntity true false) = false := by decide
 
 /-- The subsections of § 33-505 as printed, with what each holds. -/
 def section505 : List (Char × String) :=
@@ -335,12 +422,15 @@ def conservationCriteria (common : List Bool) (underrepresented sentiment : Bool
 /-- § 33-605: no plat or permit "until" the HAHC's negative recommendation,
 council's refusal, or "181 calendar days has elapsed, whichever is less";
 "211" after one HAHC deferral, "241 calendar days after the application is
-deemed complete" after two; "60 days will be added" for a council deferral or
-remand. `anchor`: the day counted from: the notice day (the trigger the
-section names) or a deemed-complete day (which § 33-602(a) does not provide). -/
+deemed complete" after two; "If council defers the application or remands the
+application back to HAHC for reconsideration, 60 days will be added".
+`councilDeferrals` counts deferrals and remands. **A choice:** 60 days once
+however many; the text counts repetitions only for HAHC. `anchor`: the day
+counted from: the notice day (the trigger the section names) or a
+deemed-complete day (which no provision fixes). -/
 def pauseEnds (anchor hahcDeferrals councilDeferrals : Nat) (hahcNo councilNo : Option Nat) : Nat :=
   let base := if hahcDeferrals = 0 then 181 else if hahcDeferrals = 1 then 211 else 241
-  let byDays := anchor + base + 60 * councilDeferrals
+  let byDays := anchor + base + (if councilDeferrals = 0 then 0 else 60)
   match hahcNo, councilNo with
   | some h, some c => min (min h c) byDays
   | some h, none => min h byDays
@@ -352,27 +442,44 @@ proposed guidelines, proceed. -/
 def permitMayIssue (day noticeDay : Nat) (end_ : Nat) (appliedBeforeNotice withinGuidelines : Bool) : Bool :=
   day < noticeDay || end_ ≤ day || appliedBeforeNotice || withinGuidelines
 
-/-- What can anchor the 211 / 241 days: § 33-602(a) leaves no application. -/
-def conservationHasApplication : Bool := false
+/-- What can anchor the 211 / 241 days: § 33-603 has "the application", but no
+provision of the article deems it complete. -/
+def conservationHasCompletenessStep : Bool := false
 
 theorem conservation_extension_anchor :
-    conservationHasApplication = false ∧ pauseEnds 0 1 0 none none = 211 ∧ pauseEnds 0 2 1 none none = 301 := by
-  decide
+    conservationHasCompletenessStep = false ∧ pauseEnds 0 1 0 none none = 211 ∧
+    pauseEnds 0 2 1 none none = 301 := by decide
 
-/-- § 33-606(b): ordinary maintenance, landscaping and partial reconstruction
-after a disaster cannot be prevented by a district ordinance. -/
+theorem council_deferrals_add_once :
+    pauseEnds 0 0 1 none none = 241 ∧ pauseEnds 0 0 2 none none = 241 := by decide
+
+/-- § 33-606(b): a district ordinance cannot prevent (1) "Ordinary maintenance,
+repair or replacement of any exterior feature ... which does not involve a
+structural change or the outward appearance thereof"; (2) landscaping; (3)
+partial reconstruction after "fire, storm or other disaster". **A choice:** (1)
+means no structural change and no change in outward appearance. -/
 inductive CdWork where
-  | maintenance | landscaping | disasterReconstruction | other
+  | maintenance (structuralChange changesOutwardAppearance : Bool)
+  | landscaping | disasterReconstruction | other
   deriving DecidableEq, Repr
 
 def cdProtected : CdWork → Bool
+  | .maintenance structural appearance => !structural && !appearance
+  | .landscaping => true
+  | .disasterReconstruction => true
   | .other => false
-  | _ => true
+
+theorem maintenance_needs_both :
+    cdProtected (.maintenance true false) = false ∧ cdProtected (.maintenance false true) = false ∧
+    cdProtected (.maintenance false false) = true := by decide
 
 /-- § 33-607(d): HAHC review "completed in no more than 60 days", no deferral
-without the applicant's consent. -/
-def cdReviewLate (submittedDay today : Nat) (completed : Bool) : Bool :=
-  !completed && !withinDaysStrict ⟨submittedDay⟩ ⟨today⟩ 60
+without the applicant's consent. `completedDay`: `none` while still open. -/
+def cdReviewLate (submittedDay today : Nat) (completedDay : Option Nat) : Bool :=
+  !withinDaysStrict ⟨submittedDay⟩ ⟨completedDay.getD today⟩ 60
+
+example : cdReviewLate 0 90 (some 90) = true ∧ cdReviewLate 0 90 (some 60) = false ∧
+    cdReviewLate 0 61 none = true := by decide
 
 /-- § 33-609: "intentionally, knowingly, recklessly, or with criminal
 negligence" — any culpable mental state — then the § 1-6 fine. -/
@@ -404,9 +511,23 @@ def shortConnector : OpenQuestion where
 def conservationAnchor : OpenQuestion where
   sections := [(.LG, "211.007")]
   question := "Houston Code § 33-605: from what day do the 211 and 241 calendar days run \
-    for a conservation district, which has no application?"
+    for a conservation district, whose application no provision deems complete?"
   assumed := "The day the notice is placed in the permitting system (`pauseEnds`)."
 
+def councilDeferralDays : OpenQuestion where
+  sections := [(.LG, "211.007")]
+  question := "Houston Code § 33-605: are 60 days added once, or for each council deferral \
+    or remand?"
+  assumed := "Once (`pauseEnds`)."
+
+def ordinaryMaintenance : OpenQuestion where
+  sections := [(.LG, "211.003")]
+  question := "Houston Code § 33-606(b)(1): what does 'does not involve a structural change \
+    or the outward appearance thereof' exclude?"
+  assumed := "Any structural change and any change in outward appearance (`cdProtected`)."
+
+theorem councilDeferralDays_settled : Settled councilDeferralDays := sorry
+theorem ordinaryMaintenance_settled : Settled ordinaryMaintenance := sorry
 theorem bicycleQuorum_settled : Settled bicycleQuorum := sorry
 theorem shortConnector_settled : Settled shortConnector := sorry
 theorem conservationAnchor_settled : Settled conservationAnchor := sorry

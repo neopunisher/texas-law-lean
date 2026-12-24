@@ -17,10 +17,12 @@ What the text leaves open, each stated as a theorem:
 
 * **Every rental is a conveyance of a leasehold?** § 28-736(b) voids the
   certificate "if the registrant sells or conveys any ownership or leasehold
-  interest" in the property, and only a conveyance "for more than 30 days"
-  calls for a new application. Read literally, renting the unit to a guest for
-  a weekend (a lease of under 30 days) voids the certificate without anyone
-  needing a new one (`literal_guest_voids`; `CaseLaw.leasehold`).
+  interest" in the property. A new application is called for by "any change in
+  ownership", "including but not limited to" a conveyance of an interest "for
+  more than 30 days". Read literally, renting the unit to a guest for a weekend
+  (a lease of under 30 days, no change in ownership) voids the certificate
+  without anyone needing a new one (`literal_guest_voids`;
+  `CaseLaw.leasehold`).
 * **Occupancy limits that are not set.** § 28-741(b)(4)b. requires every
   listing to show "the maximum permitted occupancy limits"; the article sets
   none, so the figure must come from elsewhere (the Construction or Fire Code)
@@ -87,28 +89,76 @@ def renewalTimely (daysBefore : Nat) : Bool := daysBefore ≤ 90
 /-- The article's deadline for acting on a renewal: none. -/
 def directorDeadline : Option Nat := none
 
-/-- § 28-733(a) grounds. -/
+/-- § 28-733(a) grounds, and (b)'s revocation of an owner's remaining
+certificates. -/
 inductive Ground where
   | error | falseInfo | noSupplement | hotTax
   | twoAbatements | twoNoiseConvictions | listedConviction
+  | portfolio
   deriving DecidableEq, Repr
 
-/-- § 28-733(a)(5), (6): two abatements; two chapter 30 convictions from
-citations on two occasions within twelve months. -/
+/-- § 28-733(a)(5): "Two or more instances" of the City removing or abating a
+nuisance. -/
 def twoAbatements (n : Nat) : Bool := 2 ≤ n
--- unlike Common.plusMonths, twelve months is a flat 365 days.
-def noiseGround (citationDays : List Nat) (convictions : Nat) : Bool :=
-  2 ≤ convictions && citationDays.any fun a => citationDays.any fun b => a < b && b - a < 365
+
+/-- A citation at the property for a chapter 30 violation. -/
+structure NoiseCitation where
+  day : Day
+  convicted : Bool
+
+/-- § 28-733(a)(6): citations "issued over two separate occasions within a
+twelvemonth period ..., resulting in two or more convictions". The convictions
+counted are those the citations of that period resulted in. -/
+def noiseGround (citations : List NoiseCitation) : Bool :=
+  citations.any fun s =>
+    let period := citations.filter fun c =>
+      decide (s.day ≤ c.day) && decide (c.day < plusMonths s.day 12)
+    period.any (fun c => c.day.n != s.day.n) && 2 ≤ (period.filter (·.convicted)).length
 
 /-- § 28-733(b): three revocations of one owner's certificates "within any
 consecutive twenty-four (24) month period". Months of revocation. -/
 def portfolioRevocable (months : List Nat) : Bool :=
   months.any fun s => 3 ≤ (months.filter fun m => s ≤ m && m < s + 24).length
 
-/-- § 28-733(d): a one-year bar after revocation for grounds (2)–(7) or (b),
-not for (1) error. -/
--- unlike Common.plusYears, one year is a flat 365 days.
-def barred (g : Ground) (daysSince : Nat) : Bool := g != .error && daysSince < 365
+/-- § 28-733(d): after revocation for grounds (2)–(7) or (b), not for (1) error,
+ineligible "for the same short-term rental property" for "the one-year period
+following the date" of revocation. The year is a calendar year (§ 1-2), and its
+last day, the anniversary, is inside the period. -/
+def barred (g : Ground) (sameProperty : Bool) (revoked applied : Day) : Bool :=
+  g != .error && sameProperty && decide (applied ≤ plusYears revoked 1)
+
+/-- An earlier revocation of the applicant's certificate. -/
+structure Revocation where
+  ground : Ground
+  sameProperty : Bool
+  revoked : Day
+
+/-- What § 28-732(b) asks about an application. -/
+structure Application where
+  /-- (1) information "false, misleading, incorrect, or incomplete" -/
+  infoDefective : Bool
+  /-- (2) not a complete application, or reasonably requested information withheld -/
+  incompleteOrWithheld : Bool
+  /-- (3) proof of hotel occupancy tax registration or remittance shown -/
+  hotProofShown : Bool
+  /-- (4) a former registrant's revocation, if any -/
+  revocation : Option Revocation
+  filed : Day
+
+/-- § 28-732(b): "The director may deny ... for any of the following reasons". -/
+inductive DenialReason where
+  | defectiveInfo | incomplete | noHotTaxProof | waitingPeriod
+  deriving DecidableEq, Repr
+
+def denialReasons (a : Application) : List DenialReason :=
+  (if a.infoDefective then [.defectiveInfo] else []) ++
+  (if a.incompleteOrWithheld then [.incomplete] else []) ++
+  (if !a.hotProofShown then [.noHotTaxProof] else []) ++
+  (if a.revocation.any fun r => barred r.ground r.sameProperty r.revoked a.filed
+    then [.waitingPeriod] else [])
+
+/-- Whether the director may deny; "may", so a reason does not compel denial. -/
+def mayDeny (a : Application) : Bool := !(denialReasons a).isEmpty
 
 /-- § 28-734: platforms delist "within ten (10) business days". -/
 def delistTimely (businessDays : Nat) : Bool := businessDays ≤ 10
@@ -118,10 +168,13 @@ no event more than 30 calendar days" after the hearing. -/
 def appealTimely (days : Nat) : Bool := days ≤ 20
 
 /-- § 28-736(b): the certificate is void on conveying any ownership or
-leasehold interest; a new application is needed for a conveyance "for more
-than 30 days". -/
+leasehold interest; "Any change in ownership ..., including but not limited to
+the sale or conveyance of any ownership or leasehold interest therein for more
+than 30 days", requires the new holder to apply. `days` is the term of a
+conveyed interest and matters only where ownership does not change. -/
 def voided (conveysInterest : Bool) : Bool := conveysInterest
-def newApplicationNeeded (conveysInterest : Bool) (days : Nat) : Bool := conveysInterest && 30 < days
+def newApplicationNeeded (changeInOwnership conveysInterest : Bool) (days : Nat) : Bool :=
+  changeInOwnership || (conveysInterest && 30 < days)
 
 /-! ## 3. Operation: §§ 28-741, 28-742 -/
 
@@ -134,10 +187,19 @@ structure Operation where
   listingShowsOccupancy : Bool
   contactResponseMinutes : Nat
   certificatePosted : Bool
+  /-- (5) "available by phone at all times" while any occupants are on the premises -/
+  contactAlwaysAvailable : Bool
+  /-- (5) "authorized to make decisions regarding the premises" -/
+  contactAuthorized : Bool
+  /-- (5) takes "reasonable actions to resolve the emergency condition" -/
+  contactActsReasonably : Bool
+  /-- (5) contacts' names and telephone numbers posted conspicuously -/
+  contactsPosted : Bool
 
 def operationOk (o : Operation) : Bool :=
   1 ≤ o.nights && o.hotPaid && !o.specialEventAdvertised && o.listingShowsNumber &&
-    o.listingShowsOccupancy && o.contactResponseMinutes ≤ 60 && o.certificatePosted
+    o.listingShowsOccupancy && o.contactResponseMinutes ≤ 60 && o.certificatePosted &&
+    o.contactAlwaysAvailable && o.contactAuthorized && o.contactActsReasonably && o.contactsPosted
 
 /-- § 28-742(b): a platform may not list a unit without a registration number. -/
 def platformMayList (hasNumber : Bool) : Bool := hasNumber
@@ -147,7 +209,12 @@ def articleOccupancyLimit : Option Nat := none
 
 /-! ## 4. Statements and proofs -/
 
-theorem literal_guest_voids : voided true = true ∧ newApplicationNeeded true 3 = false := by decide
+theorem literal_guest_voids :
+    voided true = true ∧ newApplicationNeeded false true 3 = false := by decide
+
+/-- An outright sale needs a new application; so does a 31-day lease. -/
+example : newApplicationNeeded true true 0 = true ∧ newApplicationNeeded false true 31 = true ∧
+    newApplicationNeeded false true 30 = false := by decide
 
 theorem occupancy_limit_unset : articleOccupancyLimit = none := rfl
 
@@ -159,13 +226,36 @@ theorem thirty_day_line : isShortTermRental true 29 [] = true ∧ isShortTermRen
 /-- Three revocations in months 1, 12 and 24 qualify; 1, 12 and 25 do not. -/
 example : portfolioRevocable [1, 12, 24] = true ∧ portfolioRevocable [1, 12, 25] = false := by decide
 
-/-- Revocation for error carries no waiting period. -/
-example : barred .error 10 = false ∧ barred .falseInfo 364 = true ∧ barred .falseInfo 365 = false := by
-  decide
+/- Revocation for error carries no waiting period; the anniversary is still
+barred, the next day is not; a span holding 29 February is a calendar year; a
+(b) revocation bars too; another property is not barred. -/
+#guard !barred .error true (date 2026 12 23) (date 2027 1 2)
+#guard barred .falseInfo true (date 2026 12 23) (date 2027 12 23)
+#guard !barred .falseInfo true (date 2026 12 23) (date 2027 12 24)
+#guard barred .falseInfo true (date 2027 3 1) (date 2028 3 1)
+#guard barred .portfolio true (date 2026 12 23) (date 2027 6 1)
+#guard !barred .falseInfo false (date 2026 12 23) (date 2027 6 1)
 
-/-- An emergency contact who answers in 61 minutes breaks § 28-741(b)(5). -/
-example : operationOk ⟨2, true, false, true, true, 61, true⟩ = false ∧
-    operationOk ⟨2, true, false, true, true, 60, true⟩ = true := by decide
+/- Two dismissed citations close together do not borrow the convictions of two
+others years apart; two convicted citations within twelve months suffice. -/
+#guard !noiseGround [⟨date 2026 1 1, false⟩, ⟨date 2026 1 11, false⟩, ⟨date 2031 1 1, true⟩,
+  ⟨date 2036 1 1, true⟩]
+#guard noiseGround [⟨date 2026 1 1, true⟩, ⟨date 2026 12 31, true⟩]
+#guard !noiseGround [⟨date 2026 1 1, true⟩, ⟨date 2027 1 1, true⟩]
+#guard !noiseGround [⟨date 2026 1 1, true⟩, ⟨date 2026 1 1, true⟩]
+
+/- No hotel-tax proof is by itself a reason to deny; a clean application gives none. -/
+#guard denialReasons ⟨false, false, false, none, date 2027 1 5⟩ == [.noHotTaxProof]
+#guard !mayDeny ⟨false, false, true, none, date 2027 1 5⟩
+#guard denialReasons ⟨false, false, true, some ⟨.hotTax, true, date 2026 12 23⟩, date 2027 1 5⟩
+  == [.waitingPeriod]
+
+/-- An emergency contact who answers in 61 minutes breaks § 28-741(b)(5); so
+does posting no contacts, or a contact not always reachable. -/
+example : operationOk ⟨2, true, false, true, true, 61, true, true, true, true, true⟩ = false ∧
+    operationOk ⟨2, true, false, true, true, 60, true, true, true, true, true⟩ = true ∧
+    operationOk ⟨2, true, false, true, true, 60, true, true, true, true, false⟩ = false ∧
+    operationOk ⟨2, true, false, true, true, 60, true, false, true, true, true⟩ = false := by decide
 
 theorem fine_within_cap (f : Cents) (h : fineOk f = true) : f ≤ dollars 500 := by
   simp only [fineOk, inRange, Bool.and_eq_true] at h

@@ -39,7 +39,10 @@ What the text leaves open, each stated as a theorem:
   since Ord. No. 2016-964 Article III is metal recyclers and secondhand resellers
   are Article VI (`stale_article_three`). Read literally, a common-market seller
   of used goods is freed from the metal recycler article, which rarely reaches a
-  seller, and not from Article VI.
+  seller, and not from Article VI. § 7-108(b) exempts a market's vendors from
+  "separate permits for that common market"; that is read here as permits to
+  sell at the market, not as freeing them from Article VI (`cmPermitsNeeded`, an
+  open question below).
 * **An antique dealer that sells is a secondhand reseller.** § 7-121 reaches
   anyone who "offers or exposes for sale" or "possesses with intent to sell" "any
   item that was previously used"; an antique dealer deals in "used items".
@@ -71,11 +74,18 @@ What the text leaves open, each stated as a theorem:
   limits a hold to 60 days; (d) forbids disposal "until the hold is released in
   writing ... or by court order". On day 61 with no release the two disagree
   (`police_hold_two_readings`).
-* **"Five percent or more than the scrap value".** § 7-81 excludes items
-  "selling at five percent or more than the scrap value". The state definition
-  (Occ. Code § 1956.051(3)(D)) says "105 percent or more of the scrap value"; read
-  as "five percent of", the city's words exclude everything bought at melt value
-  (`five_percent_readings`).
+* **"Five percent or more than the scrap value".** § 7-81 excludes "scrap or a
+  broken item selling at five percent or more than the scrap value"; an intact
+  item is not excluded by its price (`intact_never_excluded_by_price`; a choice,
+  since the "Dealer" definition says "items"). The state
+  definition (Occ. Code § 1956.051(3)(D)) says of any item "105 percent or more
+  of the scrap value"; read as "five percent of", the city's words exclude all
+  scrap and broken items bought at melt value (`five_percent_readings`).
+* **A state exception that could swallow the holds.** § 7-82(c) adopts the
+  exceptions of Occ. Code ch. 1956, subch. B. One, § 1956.059(2), excepts metal
+  "reported by a dealer" to a municipal agency under "a municipal ordinance".
+  Every purchase is reported under § 7-88, so read to reach that report the
+  exception would leave § 7-90 nothing to hold (`own_report_two_readings`).
 * **The precious metals penalty points both ways.** §§ 7-88(d) and 7-90(e)
   punish "as provided by section 1-6" (a fine to $500, no floor), but § 7-3
   punishes "any person who shall violate any portion of this chapter" $100 to
@@ -100,16 +110,20 @@ What the text leaves open, each stated as a theorem:
 Choices, each marked "**A choice:**" where made: time is whole hours, the week
 starting Monday; "72 hours ..., excluding weekends and holidays" counts only
 hours falling on business days, while the aluminum-can "24 hours" is clock
-hours; a year is 365 days (§ 1-2 makes it a calendar year); "within N days" includes day N; "for 11 days
-after receipt" runs through the eleventh day after the day of receipt.
+hours; "within N days" includes day N; "for 11 days after receipt" runs through
+the eleventh day after the day of receipt. A year is a calendar year, as § 1-2
+says, counted with Core's `plusYears`.
 
 Not modelled: the contents of applications (§§ 7-18(a), 7-55(a), 7-83, 7-103,
 7-123(a)) beyond what a denial turns on; what "reasonable diligence" or
 "reasonable belief" requires (§§ 7-6, 7-63, 7-129), each a Bool input; the
 administrative rules (§§ 7-53, 7-93); inspections (§ 7-69(a)–(b)); the § 28-34
 open-storage rules and the Fire and Construction Codes adopted by § 7-70; the
-common-market revocation hearing (§§ 7-112 to 7-116); the fees, which are in
-the city fee schedule. A reading aid, not legal advice.
+conditions of each Occupations Code exception § 7-82(c) adopts, and the effect
+of those exceptions beyond the § 7-90(a)–(b) holds (`pmHoldForbids`: the police
+hold, report, record, minor and license definitions of Article IV take no
+exception); the common-market revocation hearing (§§ 7-112 to 7-116); the fees,
+which are in the city fee schedule. A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch07SecondhandDealers
@@ -121,8 +135,9 @@ statute (Occ. Code ch. 1956), unsworn declarations, and tampering with
 evidence or records (revocation grounds, § 7-25). -/
 def cites : List (Code × String) :=
   [(.OC, "1956.001"), (.OC, "1956.037"), (.OC, "1956.038"), (.OC, "1956.051"),
-   (.OC, "1956.063"), (.OC, "1956.123"), (.CP, "132.001"), (.PE, "37.09"), (.PE, "37.10"),
-   (.LG, "54.001")]
+   (.OC, "1956.055"), (.OC, "1956.056"), (.OC, "1956.057"), (.OC, "1956.058"),
+   (.OC, "1956.059"), (.OC, "1956.060"), (.OC, "1956.063"), (.OC, "1956.123"), (.CP, "132.001"),
+   (.PE, "37.09"), (.PE, "37.10"), (.LG, "54.001")]
 
 #guard citesExist cites
 
@@ -174,11 +189,21 @@ authorization, or (2) presents a valid receipt from the city's sale. -/
 def cityPropertyOffense (markedCity authorizedEmployee cityReceipt : Bool) : Bool :=
   markedCity && !(authorizedEmployee || cityReceipt)
 
-/-- § 7-6(a), § 7-63(a), § 7-129(a)–(b): a duty "to immediately report" an
+/-- § 7-6(a), § 7-63(a), § 7-129(a): a duty "to immediately report" an
 offer of property known, or that "by reasonable diligence should" be known, to be
 stolen. The knowledge is a Bool input. -/
 def reportOffense (offeredStolen knewOrShouldKnow reported : Bool) : Bool :=
   offeredStolen && knewOrShouldKnow && !reported
+
+/-- § 7-6(a), § 7-63(a), § 7-129(b): the licensee "shall also report any property
+acquired" that it "subsequently determine[s] or reasonably suspect[s] to be
+stolen property", whatever it knew when the property was offered. -/
+def acquiredReportOffense (acquired laterDeterminedOrSuspected reported : Bool) : Bool :=
+  acquired && laterDeterminedOrSuspected && !reported
+
+/-- Bought without suspicion, suspected a week later and not reported. -/
+example : reportOffense true false false = false ∧
+    acquiredReportOffense true true false = true := by decide
 
 /-! ### The revocation process printed in § 7-6 as "Sec 7-7"
 
@@ -187,9 +212,12 @@ The parsed Code has no § 7-7: its text is printed at the end of § 7-6. §§ 7-
 Days here are business-day numbers. -/
 
 /-- "Sec 7-7"(c): "the request must be made in writing and provided to the
-director within ten business days of the date of the director's notice". -/
+director within ten business days of the date of the director's notice". A
+request made on the date of the notice itself is within them. -/
 def hearingRequestTimely (noticeBizDay requestBizDay : Nat) : Bool :=
-  noticeBizDay < requestBizDay && requestBizDay ≤ noticeBizDay + 10
+  noticeBizDay ≤ requestBizDay && requestBizDay ≤ noticeBizDay + 10
+
+#guard hearingRequestTimely 5 5 && hearingRequestTimely 5 15 && !hearingRequestTimely 5 16
 
 /-- "Sec 7-7"(c): without a request, "the revocation is effective on the 11th
 business day after the date of the director's revocation notice". -/
@@ -209,6 +237,10 @@ structure Business where
   antiqueDealer : Bool
   /-- § 7-16: deals exclusively in used books, sound recordings or non-fur clothing -/
   resaleMediaClothing : Bool
+  /-- § 7-17: is "in the business of buying, trading, or otherwise receiving"
+  used books, magazines and other printed documents, or used clothing not made
+  from fur, whether or not it deals in other things too -/
+  receivesBooksOrClothing : Bool := false
   /-- § 7-51(1)–(3): buys or processes scrap or keeps used metal for shipment -/
   metalBase : Bool
   /-- § 7-121: offers for sale or otherwise disposes commercially of a previously used item -/
@@ -244,12 +276,24 @@ structure Licenses where
   statePawnbroker : Bool
   deriving DecidableEq, Repr
 
-/-- § 7-17: an antique or resale media and clothing dealer needs a license
-"pursuant to this article", or "as a secondhand reseller pursuant to article III",
-or "as a pawnbroker pursuant to state law". -/
-def articleIIOk (b : Business) (l : Licenses) : Bool :=
-  !(b.antiqueDealer || b.resaleMediaClothing) || l.articleII || l.secondhandReseller ||
-  l.statePawnbroker
+/-- § 7-17: an antique or resale media and clothing dealer, and anyone in the
+business of receiving used books, printed documents or non-fur clothing, needs a
+license "pursuant to this article", or "as a secondhand reseller pursuant to
+article III", or "as a pawnbroker pursuant to state law", or must be "acting in
+the employment of one licensed under one of the above-listed laws". -/
+def articleIIOk (b : Business) (l : Licenses) (employedByLicensee : Bool := false) : Bool :=
+  !(b.antiqueDealer || b.resaleMediaClothing || b.receivesBooksOrClothing) || l.articleII ||
+  l.secondhandReseller || l.statePawnbroker || employedByLicensee
+
+/-- A store that takes in used clothing and used furniture, neither an antique
+dealer nor dealing exclusively, needs a license; a clerk of a licensee does not. -/
+example :
+    let store : Business :=
+      { antiqueDealer := false, resaleMediaClothing := false,
+        receivesBooksOrClothing := true, metalBase := false, sellsUsedItems := true,
+        autoDealerOrPawnshop := false }
+    let unlicensed : Licenses := ⟨false, false, false, false⟩
+    articleIIOk store unlicensed = false ∧ articleIIOk store unlicensed true = true := by decide
 
 /-- § 7-122(b): "No person shall operate as a secondhand reseller ... without a
 valid secondhand reseller's license" (§ 7-2 excludes state pawnbrokers). -/
@@ -294,10 +338,23 @@ statute involving the criminal offense of theft, or Texas Penal Code section
 37.09 or 37.10". -/
 def articleIIRevocable (falseInfo error violation : Bool) : Bool := falseInfo || error || violation
 
-/-- §§ 7-21, 7-59, 7-89, 7-126: stock must be "accessible for examination" during
-ordinary business hours; refusing is "a misdemeanor". -/
+/-- §§ 7-59, 7-126 (metal recyclers, secondhand resellers): "The stock or
+inventory" (§ 7-126: "and all records") "shall be accessible for examination"
+during ordinary business hours; refusing violates the chapter (§ 7-3). -/
 def examinationOffense (requestedDuringHours refused : Bool) : Bool :=
   requestedDuringHours && refused
+
+/-- §§ 7-21, 7-89 (Article II and precious metals dealers): only the stock "that
+is openly displayed and available to the public" must be accessible; "Failure to
+permit an examination when requested shall be a misdemeanor". -/
+def displayedStockExaminationOffense
+    (openlyDisplayed availableToPublic requestedDuringHours refused : Bool) : Bool :=
+  openlyDisplayed && availableToPublic && examinationOffense requestedDuringHours refused
+
+/-- Refusing a look at stock in a closed back room is no offense under § 7-21 or
+§ 7-89. -/
+example : displayedStockExaminationOffense false false true true = false ∧
+    displayedStockExaminationOffense true true true true = true := by decide
 
 /-! ## 4. Article III: metal recyclers -/
 
@@ -310,22 +367,34 @@ def mrLicensesNeeded (fixedLocations storageOnlyLots : Nat) : Nat :=
 
 /-- § 7-55(f): "Each license ... shall expire two years from the date of
 issuance"; a renewal "at least 30 calendar days, but not more than 60 calendar
-days, prior to the expiration". Days; **A choice:** two years as 730 days. -/
-def mrExpiry (issuedDay : Nat) : Nat := issuedDay + 730
+days, prior to the expiration". Two calendar years (§ 1-2 "Year, month"). -/
+def mrExpiry (issued : Day) : Day := plusYears issued 2
+
+#guard mrExpiry (date 2027 3 1) = date 2029 3 1
 
 def mrRenewalTimely (expiryDay applicationDay : Nat) : Bool :=
   applicationDay + 30 ≤ expiryDay && expiryDay ≤ applicationDay + 60
 
 /-- § 7-55(a)(8): the applicant and each on-site representative "at least 18
-years of age"; (d)(3)a. denial if any listed person "has been denied a license ...
-or has had such license revoked within the preceding 24 months"; (d)(4) the state
-registration number "within three business days" unless business to business
-only. Months since the denial or revocation, if any. -/
+years of age"; (d)(2) denial if "The requirements of this article and any
+applicable rules and regulations have not been met"; (d)(3)b. if a listed person
+"Is not in compliance with the applicable criminal history provisions of
+subsections (b) and (c) of section 1-10"; (d)(3)a. denial if any listed person
+"has been denied a license ... or has had such license revoked within the
+preceding 24 months"; (d)(4) the state registration number "within three
+business days" unless business to business only. Months since the denial or
+revocation, if any. -/
 def mrMustDeny (ages : List Nat) (monthsSinceDenialOrRevocation : Option Nat)
-    (incompleteOrFalse b2bOnly : Bool) (bizDaysToRegistration : Option Nat) : Bool :=
-  incompleteOrFalse || ages.any (fun a => a < 18) ||
+    (incompleteOrFalse b2bOnly : Bool) (bizDaysToRegistration : Option Nat)
+    (unmet : Bool := false) (criminalHistory : Bool := false) : Bool :=
+  incompleteOrFalse || unmet || criminalHistory || ages.any (fun a => a < 18) ||
   (match monthsSinceDenialOrRevocation with | some m => m < 24 | none => false) ||
   (!b2bOnly && match bizDaysToRegistration with | some d => 3 < d | none => true)
+
+/-- A disqualifying conviction, or an unmet requirement, is enough by itself. -/
+example : mrMustDeny [30] none false false (some 1) = false ∧
+    mrMustDeny [30] none false false (some 1) (criminalHistory := true) = true ∧
+    mrMustDeny [30] none false false (some 1) (unmet := true) = true := by decide
 
 /-- § 7-55(a)(7)a.–b.: residences in the preceding five years and convictions
 within ten years are listed; traffic offenses "punishable by fine only" are not. -/
@@ -348,14 +417,24 @@ def paymentAllowed (p : Payment) (hasCard b2b stateBarsCash : Bool) : Bool :=
 
 /-- § 7-57(d)(5): the card's "expiration date ..., which may not be later than
 two years from the date the card was issued or renewed"; (h) applications and
-copies kept "until the second anniversary". Days. -/
-def cardExpiryValid (issuedDay expiryDay : Nat) : Bool := expiryDay ≤ issuedDay + 730
+copies kept "until the second anniversary". Two calendar years (§ 1-2). -/
+def cardExpiryValid (issued expiry : Day) : Bool := expiry ≤ plusYears issued 2
+
+/-- Exactly two years, across 29 February 2028. -/
+example : cardExpiryValid (date 2027 3 1) (date 2029 3 1) = true ∧
+    cardExpiryValid (date 2027 3 1) (date 2029 3 2) = false := by decide
 
 /-- § 7-58(f): a written designation of authorized personnel "is valid for a
-12-month period after the date provided on the designation"; (g) a transaction
-under an expired designation is a public transaction. Months. -/
-def designationValid (designationMonth txnMonth : Nat) : Bool :=
-  designationMonth ≤ txnMonth && txnMonth < designationMonth + 12
+12-month period after the date provided on the designation unless, prior to the
+expiration of the 12-month period, the company designates new authorized
+personnel and submits that change in writing to the metal recycler"; (g) a
+transaction not under a valid designation is a public transaction. Months;
+`replaced`: such a change was submitted before this transaction. -/
+def designationValid (designationMonth txnMonth : Nat) (replaced : Bool := false) : Bool :=
+  designationMonth ≤ txnMonth && txnMonth < designationMonth + 12 && !replaced
+
+/-- A designation replaced in month 5 no longer covers a sale in month 6. -/
+example : designationValid 0 6 = true ∧ designationValid 0 6 true = false := by decide
 
 /-- § 7-58(e): receipts "not less than three years"; (a)(3) thumbprints "not
 less than two years"; (f)(4) designations three years. Months. -/
@@ -418,11 +497,24 @@ def controllingShare (percent : Nat) : Bool := 50 ≤ percent
 /-- §§ 7-63(b)–(c), 7-129(c)–(d): suspected stolen property held "for 60 days upon
 request by a peace officer", not removed "before the 60th day" unless released
 to an officer, the hold is released, or a court orders it; a written request may
-extend the hold "up to 24 months". Days since the request; months of extension. -/
-def stolenHoldBinding (daysSinceRequest : Nat) (released : Bool) : Bool :=
-  daysSinceRequest < 60 && !released
+extend the hold "up to 24 months". Days since the request; months of extension.
+`extended`: a written extension still runs (`extensionRuns`), "During this
+extended holding period" the property may not be processed or removed. -/
+def stolenHoldBinding (daysSinceRequest : Nat) (released : Bool)
+    (extended : Bool := false) : Bool :=
+  (daysSinceRequest < 60 || extended) && !released
 
 def extensionAllowed (months : Nat) : Bool := months ≤ 24
+
+/-- §§ 7-63(c), 7-129(d): an allowed extension "for up to 24 months from the date
+the request is received" still runs. Whole months since that receipt. -/
+def extensionRuns (months monthsSinceReceipt : Nat) : Bool :=
+  extensionAllowed months && monthsSinceReceipt < months
+
+/-- Extended in writing to 12 months: still held on day 90 unless released. -/
+example : stolenHoldBinding 90 false (extensionRuns 12 2) = true ∧
+    stolenHoldBinding 90 true (extensionRuns 12 2) = false ∧
+    stolenHoldBinding 400 false (extensionRuns 12 13) = false := by decide
 
 /-- § 7-63.1(a): unlawful for anyone other than a metal recycler or a person
 described by Occ. Code § 1956.123 "to possess a used catalytic converter that
@@ -499,8 +591,13 @@ def publicPurchaseHours (d : Day) (minute : Nat) : Bool :=
 /-- § 7-71(a): grounds for revoking a metal recycler license; (b) on suspension
 of the state registration, public purchases of regulated material stop and the
 director is told "within three days". -/
-def mrRevocable (noncompliance fraud denialGround newConviction : Bool) : Bool :=
-  noncompliance || fraud || denialGround || newConviction
+def mrRevocable (noncompliance fraud denialGround newConviction : Bool)
+    (error : Bool := false) : Bool :=
+  noncompliance || fraud || denialGround || newConviction || error
+
+/-- (a)(3): "or the license was otherwise obtained or issued in error". -/
+example : mrRevocable false false false false = false ∧
+    mrRevocable false false false false (error := true) = true := by decide
 
 def stateSuspensionNoticeTimely (suspensionDay noticeDay : Nat) : Bool :=
   noticeDay ≤ suspensionDay + 3
@@ -518,9 +615,10 @@ def varianceStandards (notSelfCreated intentAndSafety : Bool)
   notSelfCreated && intentAndSafety && 3 * total ≤ 4 * commercial && 4 * residential ≤ total
 
 /-- § 7-75: "valid for 20 years from the date of issuance"; renewal "not more
-than 30 days prior to the expiration". Days; **A choice:** 20 years as 7,305
-days (five leap days). -/
-def varianceExpiry (issuedDay : Nat) : Nat := issuedDay + 20 * 365 + 5
+than 30 days prior to the expiration". Calendar years (§ 1-2). -/
+def varianceExpiry (issued : Day) : Day := plusYears issued 20
+
+#guard varianceExpiry (date 2027 3 1) = date 2047 3 1
 
 def varianceRenewalWindow (expiryDay applicationDay : Nat) : Bool :=
   applicationDay < expiryDay && expiryDay ≤ applicationDay + 30
@@ -531,11 +629,20 @@ def varianceHearingRequestTimely := hearingRequestTimely
 
 /-! ## 5. Article IV: crafted precious metals dealers -/
 
-/-- § 7-81: "scrap or a broken item selling at five percent or more than the
-scrap value". Reading A: 105 percent or more of scrap value (Occ. Code
-§ 1956.051(3)(D)). Reading B: five percent or more of scrap value. Prices in cents. -/
-def excludedReadingA (price scrap : Nat) : Bool := 105 * scrap ≤ 100 * price
-def excludedReadingB (price scrap : Nat) : Bool := 5 * scrap ≤ 100 * price
+/-- § 7-81: "Crafted precious metal" is jewelry and the like "other than a coin, a
+bar, a commemorative medallion, or scrap or a broken item selling at five percent
+or more than the scrap value of the item": whether the price takes an item out.
+**A choice:** the price words take out only scrap or a broken item (qualifying
+"scrap" as well as "a broken item"), never an intact one. The "Dealer" definition
+words the exception without that limit ("items that the dealer purchases for five
+percent or more"), and Occ. Code § 1956.051(3)(D) excludes any "item selling at
+105 percent or more"; this follows the city's definition of the metal itself.
+Reading A: 105 percent or more of scrap value (the state's figure). Reading B:
+five percent or more of scrap value. Prices in cents. -/
+def excludedReadingA (scrapOrBroken : Bool) (price scrap : Nat) : Bool :=
+  scrapOrBroken && 105 * scrap ≤ 100 * price
+def excludedReadingB (scrapOrBroken : Bool) (price scrap : Nat) : Bool :=
+  scrapOrBroken && 5 * scrap ≤ 100 * price
 
 /-- § 7-81: "Temporary dealer ... for a period of time not to exceed one year";
 "Permanent registered location means a location where a crafted precious metals
@@ -549,6 +656,35 @@ by one; a separate license for each permanent location; (b) city and state
 license numbers on "all forms of advertisement". -/
 def pmLicenseOffense (licensedHere pawnbrokerOrEmployee numbersOnAds : Bool) : Bool :=
   !(licensedHere || pawnbrokerOrEmployee) || (licensedHere && !numbersOnAds)
+
+/-- § 7-82(c): "Exceptions to the applicability of this article are as provided in
+the Texas Occupations Code, Chapter 1956, Subchapter B": the exceptions there, by
+how the metal was acquired. Whether an exception's own conditions (notices,
+statements, records) are met is a finding. -/
+inductive StateException where
+  /-- § 1956.055: another dealer's stock-in-trade, already reported -/
+  | reportedStock
+  /-- § 1956.056: a dissolution, liquidation, bulk or household sale -/
+  | liquidationSale
+  /-- § 1956.057: a judicial sale, or one on process issued by a court -/
+  | judicialSale
+  /-- § 1956.058: payment for other crafted precious metal, to a seller of new metal -/
+  | tradeIn
+  /-- § 1956.059: government surplus, or metal reported to an agency under a law
+  other than this article -/
+  | government
+  /-- § 1956.060: acquired by a Finance Code ch. 371 pawnshop licensee or affiliate -/
+  | pawnshopAct
+  deriving DecidableEq, Repr
+
+/-- The article reaches an acquisition only outside every exception. **A choice:**
+§ 1956.059(2) excepts metal "reported by a dealer as an acquisition or a
+purchase" to an agency "under another law of this state or a municipal
+ordinance". The report § 7-88 requires is not such a report here: if it were,
+every reported item would leave the article, and § 7-90(b), which runs from "the
+required report", would bind nothing. So `.government` is not the case of an item
+reported only under this article. -/
+def pmArticleApplies (exc : Option StateException) : Bool := exc.isNone
 
 /-- § 7-84: a temporary license application "not later than 30 business days
 prior to the desired effective date". Business-day numbers. -/
@@ -600,6 +736,16 @@ def holdB (reportDay day : Nat) (excepted : Bool) : Bool := day < reportDay + 11
 def pmDisposalForbidden (receiptDay reportDay day : Nat) (excepted : Bool) : Bool :=
   holdA receiptDay day || holdB reportDay day excepted
 
+/-- §§ 7-82(c), 7-90: the holds bind only metal the article applies to;
+`pmDisposalForbidden` is the § 7-90 rule for such metal. -/
+def pmHoldForbids (exc : Option StateException) (receiptDay reportDay day : Nat)
+    (excepted : Bool) : Bool :=
+  pmArticleApplies exc && pmDisposalForbidden receiptDay reportDay day excepted
+
+/-- Silverware bought at a sale on execution of court process, sold 3 days later. -/
+example : pmHoldForbids none 0 0 3 false = true ∧
+    pmHoldForbids (some .judicialSale) 0 0 3 false = false := by decide
+
 /-- § 7-90(c): a police hold "for a period not to exceed 60 days"; (d) no disposal
 "until the hold is released in writing ... or by court order". Days since the
 hold notice. -/
@@ -616,20 +762,37 @@ def srMinorOffense (sellerAge : Nat) (accompaniedWithConsent : Bool) : Bool :=
   isMinor sellerAge && !accompaniedWithConsent
 
 /-- § 7-92(a): grounds to revoke a precious metals dealer license. -/
-def pmRevocable (falseInfo error noncompliance violation : Bool) : Bool :=
-  falseInfo || error || noncompliance || violation
+def pmRevocable (falseInfo error noncompliance violation : Bool)
+    (criminalHistory : Bool := false) : Bool :=
+  falseInfo || error || noncompliance || violation || criminalHistory
+
+/-- (a)(4): "or is not in compliance with the criminal history provisions of
+section 1-10". -/
+example : pmRevocable false false false false = false ∧
+    pmRevocable false false false false (criminalHistory := true) = true := by decide
 
 /-- §§ 7-88(d), 7-90(e): violations "punished as provided by section 1-6". -/
 def pmPenaltyBy16 (days : Nat) : Cents × Cents := generalPenalty days
 
 /-! ## 6. Article V: common markets -/
 
+/-- § 7-101: what a space is let to sell, "used goods or handicrafts, artisan
+products and original works of art, including the activities conducted at
+'certified farmer's markets,'"; `other` is anything else. -/
+inductive SpaceUse where
+  | usedGoods | handicrafts | artisanProducts | originalArt | certifiedFarmersMarket | other
+  deriving DecidableEq, Repr
+
 /-- § 7-101: "any tract of land ... on which three or more spaces, booths and/or
 rooms are rented or let for a period not to exceed eight consecutive days, for
-the purpose of selling used goods or handicrafts". Each space: days let, and
-whether used goods or crafts are sold from it. -/
-def commonMarket (spaces : List (Nat × Bool)) : Bool :=
-  3 ≤ (spaces.filter fun s => s.1 ≤ 8 && s.2).length
+the purpose of selling" one of those. Each space: days let, and what is sold from
+it. -/
+def commonMarket (spaces : List (Nat × SpaceUse)) : Bool :=
+  3 ≤ (spaces.filter fun s => s.1 ≤ 8 && s.2 != .other).length
+
+/-- Three one-day stalls of a certified farmer's market are a common market. -/
+example : commonMarket [(1, .certifiedFarmersMarket), (1, .certifiedFarmersMarket),
+    (1, .certifiedFarmersMarket)] = true := by decide
 
 /-- § 7-102: a license for each location; owner and operator "co-licensees". -/
 def cmLicenseesNeeded (ownerIsOperator : Bool) : Nat := if ownerIsOperator then 1 else 2
@@ -641,8 +804,11 @@ and no part of the fee is refunded on a § 7-105 rejection. -/
 def cmMustIssue (incompleteOrFalse anyRevocation feePaid : Bool) : Bool :=
   !incompleteOrFalse && !anyRevocation && feePaid
 
-/-- § 7-107: "shall expire one year from the date of issuance". Days. -/
-def cmExpiry (issuedDay : Nat) : Nat := issuedDay + 365
+/-- § 7-107: "shall expire one year from the date of issuance". One calendar year
+(§ 1-2). -/
+def cmExpiry (issued : Day) : Day := plusYears issued 1
+
+#guard cmExpiry (date 2027 6 1) = date 2028 6 1
 
 /-- § 7-106: "personal to the applicant and is neither transferable, nor
 alienable". -/
@@ -656,6 +822,19 @@ inductive FeeTier where
 
 def feeTier (booths : Nat) : FeeTier :=
   if booths ≤ 10 then .upTo10 else if booths ≤ 20 then .from11to20 else .over20
+
+/-- § 7-108(b): "The operator of the common market must obtain the common market
+license; said license will cover all vendors within that market and said vendors
+are exempt from obtaining separate permits for that common market": one license,
+however many vendors. **A choice:** the "separate permits" are permits to sell at
+that market, not dealer licenses: § 7-117 still holds a five-day seller to "all
+applicable requirements" of "articles II or III". So `articleVIOk` still asks a
+secondhand reseller there for its own license. The other reading has most force
+for a seller under five days, whom § 7-117 excuses from those two articles but,
+as now numbered, not from Article VI (`vendorPermits`). -/
+def cmPermitsNeeded (vendors : Nat) : Nat := 1 + 0 * vendors
+
+#guard cmPermitsNeeded 25 = 1
 
 /-- § 7-109(a): a record of each letting "unless such space ... is rented or let
 for 30 consecutive days or more and ... will be open for business not less than
@@ -708,10 +887,17 @@ def srMustDeny (incompleteOrFalse unmet : Bool) (monthsSince : Option Nat) : Boo
   incompleteOrFalse || unmet || (match monthsSince with | some m => m < 12 | none => false)
 
 /-- § 7-123(e): "shall expire one year from the date of issuance"; renewal "not
-more than 30 days prior to the expiration". Days. -/
-def srExpiry (issuedDay : Nat) : Nat := issuedDay + 365
+more than 30 days prior to the expiration". One calendar year (§ 1-2). -/
+def srExpiry (issued : Day) : Day := plusYears issued 1
 
-def srRenewalTimely (expiryDay applicationDay : Nat) : Bool := expiryDay ≤ applicationDay + 30
+#guard srExpiry (date 2027 6 1) = date 2028 6 1
+
+/-- § 7-123(e): the application is "prior to the expiration", and "not more than
+30 days prior". Day numbers; the window of `varianceRenewalWindow`. -/
+def srRenewalTimely (expiryDay applicationDay : Nat) : Bool :=
+  applicationDay < expiryDay && expiryDay ≤ applicationDay + 30
+
+#guard srRenewalTimely 100 70 && !srRenewalTimely 100 69 && !srRenewalTimely 100 200
 
 /-- § 7-124(c): a reseller without a permanent place of business in the city
 needs a license "for each location at a show"; (b) one with a permanent place
@@ -832,20 +1018,33 @@ theorem exceptions_matter_on_late_report :
     pmDisposalForbidden 0 5 14 false = true ∧ pmDisposalForbidden 0 5 14 true = false := by
   decide
 
+/-- An item received and reported the same day: free that day if the § 7-88
+report counted under § 1956.059(2), held if it does not. -/
+theorem own_report_two_readings (r : Nat) :
+    pmHoldForbids (some .government) r r r false = false ∧
+      pmHoldForbids none r r r false = true := by
+  simp [pmHoldForbids, pmArticleApplies, pmDisposalForbidden, holdA]
+
 /-- A police hold on day 61 with no written release: over under (c), binding
 under (d). -/
 theorem police_hold_two_readings : policeHoldC 61 = false ∧ policeHoldD false = true := by decide
 
-/-- An item bought at its melt value: crafted precious metal under the state's
-105 percent (and the city's reading A), outside the article under reading B. -/
+/-- A broken item bought at its melt value: crafted precious metal under reading A
+(105 percent, as the state says), outside the article under reading B. -/
 theorem five_percent_readings :
-    excludedReadingA 10000 10000 = false ∧ excludedReadingB 10000 10000 = true ∧
-    excludedReadingA 10500 10000 = true := by decide
+    excludedReadingA true 10000 10000 = false ∧ excludedReadingB true 10000 10000 = true ∧
+    excludedReadingA true 10500 10000 = true := by decide
+
+/-- An intact item is never excluded by its price, under either reading. -/
+theorem intact_never_excluded_by_price (p s : Nat) :
+    excludedReadingA false p s = false ∧ excludedReadingB false p s = false := by
+  simp [excludedReadingA, excludedReadingB]
 
 /-- Reading B excludes whatever reading A does. -/
-theorem reading_b_wider (p s : Nat) (h : excludedReadingA p s = true) :
-    excludedReadingB p s = true := by
-  simp [excludedReadingA, excludedReadingB] at *; omega
+theorem reading_b_wider (b : Bool) (p s : Nat) (h : excludedReadingA b p s = true) :
+    excludedReadingB b p s = true := by
+  simp [excludedReadingA, excludedReadingB] at *
+  exact ⟨h.1, by omega⟩
 
 /-- § 7-3 sets a $100 floor for any violation of the chapter; § 1-6, named by
 §§ 7-88(d) and 7-90(e), has none. One day of an unfiled precious metals report:
@@ -879,9 +1078,9 @@ theorem one_year_is_both :
     (permanentPeriod 13 && !temporaryPeriod 13) = true := by decide
 
 /-- "Sec 7-7"(c): the request window and the effective date meet with no gap
-and no overlap: every business day after the notice is either in time for a
+and no overlap: every business day from the notice on is either in time for a
 request or on or after the day revocation takes effect. -/
-theorem request_window_meets_effect (n b : Nat) (h : n < b) :
+theorem request_window_meets_effect (n b : Nat) (h : n ≤ b) :
     (hearingRequestTimely n b = true ∧ b < revocationEffectiveDay n) ∨
     (hearingRequestTimely n b = false ∧ revocationEffectiveDay n ≤ b) := by
   simp only [hearingRequestTimely, revocationEffectiveDay]
@@ -945,10 +1144,11 @@ theorem record_exception_outside_market (d w : Nat) (h : d ≤ 8) :
     cmRecordRequired d w = true := by
   simp [cmRecordRequired]; omega
 
-/-- Three craft stalls let for a weekend make a common market; two do not; a
-stall let for nine days does not count. -/
-example : commonMarket [(2, true), (2, true), (2, true)] = true ∧
-    commonMarket [(2, true), (2, true), (9, true)] = false := by decide
+/-- Three craft stalls let for a weekend make a common market; a stall let for
+nine days, or selling something else, does not count. -/
+example : commonMarket [(2, .handicrafts), (2, .handicrafts), (2, .usedGoods)] = true ∧
+    commonMarket [(2, .handicrafts), (2, .handicrafts), (9, .handicrafts)] = false ∧
+    commonMarket [(2, .handicrafts), (2, .handicrafts), (2, .other)] = false := by decide
 
 /-- The § 7-108 tiers cover every count of booths, at their edges. -/
 example : feeTier 0 = .upTo10 ∧ feeTier 10 = .upTo10 ∧ feeTier 11 = .from11to20 ∧
@@ -1057,8 +1257,17 @@ def fivePercent : OpenQuestion where
   sections := [(.OC, "1956.051")]
   question := "Houston Code § 7-81: does 'five percent or more than the scrap value' mean \
     105 percent of scrap value, as Occupations Code § 1956.051(3)(D) says, or five percent \
-    of it?"
-  assumed := "Both readings are modelled (`excludedReadingA`, `excludedReadingB`)."
+    of it? Do the words qualify 'scrap' as well as 'a broken item', and is an intact item \
+    ever excluded by its price, as the words of the 'Dealer' definition suggest?"
+  assumed := "Both percentages are modelled (`excludedReadingA`, `excludedReadingB`); the \
+    price excludes only scrap or a broken item."
+
+def ownReport : OpenQuestion where
+  sections := [(.OC, "1956.059")]
+  question := "Houston Code § 7-82(c): does the Occupations Code § 1956.059(2) exception for \
+    metal reported to a municipal agency under a municipal ordinance reach metal reported \
+    under Houston Code § 7-88 itself, taking it out of the § 7-90 holds?"
+  assumed := "No; it reaches only a report under some other law (`StateException.government`)."
 
 def policeHold : OpenQuestion where
   sections := [(.OC, "1956.037")]
@@ -1073,11 +1282,20 @@ def penaltyFloor : OpenQuestion where
   assumed := "Both are modelled (`chapterFine`, `pmPenaltyBy16`); the highest fine is the \
     same."
 
+def vendorPermits : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 7-108(b): does the exemption of a common market's vendors from \
+    'separate permits for that common market' also free a vendor from the secondhand reseller \
+    license of § 7-122?"
+  assumed := "No; it reaches only permits to sell at that market (`cmPermitsNeeded`)."
+
+theorem vendorPermits_settled : Settled vendorPermits := sorry
 theorem circularDefinitions_settled : Settled circularDefinitions := sorry
 theorem staleArticleThree_settled : Settled staleArticleThree := sorry
 theorem minorSellers_settled : Settled minorSellers := sorry
 theorem fivePercent_settled : Settled fivePercent := sorry
 theorem policeHold_settled : Settled policeHold := sorry
+theorem ownReport_settled : Settled ownReport := sorry
 theorem penaltyFloor_settled : Settled penaltyFloor := sorry
 
 end CaseLaw

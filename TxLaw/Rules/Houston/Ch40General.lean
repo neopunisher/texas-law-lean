@@ -22,18 +22,14 @@ What the text leaves open, each stated as a theorem:
   visibility buffer a "rectangular area" and, one sentence later, "this
   triangular area", with legs of 14 and 6 feet. The two readings differ by half:
   84 or 42 square feet (`buffer_shape_halves_area`), and a point can be inside
-  one and not the other (`buffer_readings_differ`).
+  one and not the other (`buffer_readings_differ`). **A choice:** `inBuffer` is
+  the rectangle, which Exhibits 40-32-1 and 40-32-2 (drawings, printed
+  p. 2716.1) both draw, 14 by 6.
 * **Ten days from mailing is seven from delivery.** A rejected café applicant
   has "ten days of the date of the mailing" to ask for a hearing (§ 40-10.1(d)(2)),
   but every notice under the section "shall be deemed delivered three days after
-  deposit" in the mail ((d)(5)). Read together, the applicant has seven days
+  deposit" in the mail ((d)(7)). Read together, the applicant has seven days
   after the notice is deemed delivered (`cafe_hearing_window_after_delivery`).
-* **"Subsection (d)(7)" names nothing.** § 40-10.1(d)(4) and (e)(4) except
-  their cases from "the notice provisions of subsection (d)(7)". As printed,
-  (d) has paragraphs (1) to (5); the notice rules are the last sentences of
-  (d)(5), and stray "(6)" and "(7)" appear in the middle of conditions k. and o.
-  (`cafe_d7_missing`). Read as pointing to the ten-day notice of (d)(5), the
-  exception makes sense.
 * **At least 2,000, but more than 10,000.** § 40-31's convention is one with "at
   least 2,000 peak room nights or in excess of 10,000 room nights": the first
   limit includes its edge, the second does not (`convention_edges`). The two
@@ -47,7 +43,8 @@ What the text leaves open, each stated as a theorem:
   crosses midnight and is 8 hours long (`sidewalk_door_window_hours`).
 
 Choices, each marked "**A choice:**" where made: "between A and B" and "from A
-to B" include both ends; a day count "within N days" includes day N.
+to B" include both ends; a day count "within N days" includes day N, and a
+distance "within N feet" includes N. A "year" is a calendar year (§ 1-2).
 
 Not modelled: the city engineer's duties (§ 40-2), the street light fee's amount
 (§ 40-3, set by Houston Public Works), the café application's contents (§ 40-10.1(d)(1)),
@@ -119,9 +116,11 @@ def annualMapScaleLiteral (feetPerInch : Nat) : Bool := 200 ≤ feetPerInch
 /-- The reading that keeps the detail: "not less" detail than 200 feet to the inch. -/
 def annualMapScaleDetail (feetPerInch : Nat) : Bool := feetPerInch ≤ 200
 
-/-- § 40-4(a): sheets "15 1/2 inches by 23 inches or even multiple thereof". In
-half inches: 31 by 46. -/
-def sheetOk (wHalfIn hHalfIn k : Nat) : Bool := k ≥ 1 && wHalfIn == 31 * k && hHalfIn == 46 * k
+/-- § 40-4(a): sheets "15 1/2 inches by 23 inches or even multiple thereof, or as
+may be required by the city engineer". In half inches: 31 by 46; `required` is
+the size the city engineer requires, if any. -/
+def sheetOk (wHalfIn hHalfIn k : Nat) (required : Option (Nat × Nat) := none) : Bool :=
+  (k ≥ 1 && wHalfIn == 31 * k && hHalfIn == 46 * k) || required == some (wHalfIn, hHalfIn)
 
 /-- § 40-6: pipes "shall all be made and laid prior to the paving". Laid after
 paving is a violation. -/
@@ -148,10 +147,11 @@ def markerStatus (installedAfter2008 : Bool) : MarkerStatus :=
 subdivision identification markers". -/
 def markerCountNeedsApproval (n : Nat) : Bool := 2 < n
 
-/-- § 40-7(c): no unrelated advertising and no "moving, electronic, LED or other
-changeable message". -/
-def markerContentOk (unrelatedAdvertising changeableMessage : Bool) : Bool :=
-  !unrelatedAdvertising && !changeableMessage
+/-- § 40-7(c): a marker "must contain the name of the recorded subdivision", with
+no unrelated advertising and no "moving, electronic, LED or other changeable
+message". -/
+def markerContentOk (hasRecordedName unrelatedAdvertising changeableMessage : Bool) : Bool :=
+  hasRecordedName && !unrelatedAdvertising && !changeableMessage
 
 /-- § 40-7(h): the city may act "After expiration of the 30-day notice", except
 for its own right-of-way work, when no notice is needed. -/
@@ -193,20 +193,35 @@ public property" is unlawful; convicted only if no defense applies. -/
 def saleOffense (onPublicProperty : Bool) (f : SaleFacts) : Bool :=
   onPublicProperty && !affirmativeDefense f && !frozenDessertDefense f
 
-/-- § 40-9(b): the "CAUTION—CHILDREN" sign: block letters "not less than six
-inches high and one-half inch wide", black on yellow, visible front and rear,
-with flashers at each end. Sizes in eighths of an inch. -/
+/-- § 40-8(d): unlawful "to cause or aid a minor in conduct prohibited by this
+section or to provide foodstuffs, liquids or any other goods to a minor with
+knowledge that the minor intends to sell or offer for sale such goods in
+contravention of this section". -/
+def minorSupplierOffense (toMinor causedOrAidedProhibitedSale providedGoods
+    knewMinorIntendsProhibitedSale : Bool) : Bool :=
+  toMinor && (causedOrAidedProhibitedSale || (providedGoods && knewMinorIntendsProhibitedSale))
+
+/-- § 40-9(b): a sign "mounted on the top of the truck and bearing the warning
+'CAUTION—CHILDREN'", clearly visible front and rear; block letters "not less
+than six inches high and one-half inch wide", black on yellow; flashers at each
+end "displaying yellow to the front and red to the rear and which operate
+continuously while the truck is stopped". Sizes in eighths of an inch. -/
 structure TruckSign where
   letterHeightEighths : Nat
   letterWidthEighths : Nat
   blackOnYellow : Bool
   visibleFrontAndRear : Bool
   flashersBothEnds : Bool
+  mountedOnTop : Bool
+  bearsCautionChildren : Bool
+  flashersYellowFrontRedRear : Bool
+  flashContinuouslyWhileStopped : Bool
   deriving Repr
 
 def signOk (s : TruckSign) : Bool :=
   48 ≤ s.letterHeightEighths && 4 ≤ s.letterWidthEighths && s.blackOnYellow &&
-    s.visibleFrontAndRear && s.flashersBothEnds
+    s.visibleFrontAndRear && s.flashersBothEnds && s.mountedOnTop && s.bearsCautionChildren &&
+    s.flashersYellowFrontRedRear && s.flashContinuouslyWhileStopped
 
 /-- § 40-9(b): "a fine of not less than $100.00 nor more than $500.00 and each
 day's violation shall be a separate offense." Fine range over `days`. -/
@@ -228,8 +243,9 @@ one-half feet and not more than 12 feet high". Height in inches. -/
 def clearanceHeightOk (inches : Nat) : Bool := 54 ≤ inches && inches ≤ 144
 
 /-- § 40-10.1(d)(3): a licence "shall be valid for a period of one year from the
-date of its issuance". Days since issuance. **A choice:** 365 days. -/
-def cafeLicenseValid (daysSinceIssue : Nat) : Bool := daysSinceIssue < 365
+date of its issuance", to be renewed "prior to that anniversary date". A year is
+a calendar year (§ 1-2; Common's `anniversary`). -/
+def cafeLicenseValid (issued today : Day) : Bool := issued ≤ today && today < anniversary issued 1
 
 /-- § 40-10.1(d)(4): insurance of "$1,000,000.00 combined single limit ... each
 occurrence, and $2,000,000.00 annual aggregate". -/
@@ -242,8 +258,9 @@ or the licensee's license shall be deemed revoked". Days after the insurer's not
 def cafeRevokedForInsurance (daysAfterNotice : Nat) (replaced : Bool) : Bool :=
   !replaced && 5 < daysAfterNotice
 
-/-- Conditions on a café licence, § 40-10.1(d)(5). Lengths in inches, light in
-hundredths of a footcandle. -/
+/-- Conditions on a café licence, § 40-10.1(d)(5) a.–t. (d. only says what the
+licence does not convey). Lengths in inches, light in hundredths of a
+footcandle. -/
 structure CafeFacts where
   /-- g. temporary barrier height above the sidewalk -/
   barrierHeight : Nat := 0
@@ -253,35 +270,79 @@ structure CafeFacts where
   spillLight : Nat := 0
   /-- i. anything in the public clearance way -/
   inClearanceWay : Bool := false
-  /-- b. a permanent improvement in or on the sidewalk -/
+  /-- b. a permanent improvement in or on the sidewalk, or an appurtenance not
+  removable -/
   permanentImprovement : Bool := false
-  /-- o. food or drink served to a patron who is not seated -/
+  /-- o. food or drink served to a patron who is not seated at a table -/
   servesStanding : Bool := false
   /-- q. outdoor storage, preparation or waiters' stations -/
   outdoorPrep : Bool := false
   /-- t. operated other than on the abutting property -/
   offAbutting : Bool := false
+  /-- a. standing water, disrepair or a hazardous defect in the sidewalk -/
+  sidewalkDefective : Bool := false
+  /-- c. the licence assigned, sold or otherwise transferred -/
+  transferred : Bool := false
+  /-- e. a requested inspection not allowed -/
+  refusedInspection : Bool := false
+  /-- f. another state or city rule, such as a food or health ordinance, broken -/
+  otherRuleBroken : Bool := false
+  /-- f. the licence is "subject to the availability of utilities": none available -/
+  utilitiesUnavailable : Bool := false
+  /-- g. enclosed other than by a temporary barrier, or the barrier not easily
+  removed, or affixed other than by approved removable clips or devices -/
+  improperEnclosure : Bool := false
+  /-- h. ingress or egress to another building or business obstructed -/
+  obstructsNeighbors : Bool := false
+  /-- h. clearance from utility lines short of the building code -/
+  utilityClearanceShort : Bool := false
+  /-- j. lighting inadequate, its source seen from a residence, obtrusive, too
+  bright on the street, or like a traffic signal -/
+  otherLightingFault : Bool := false
+  /-- k. access to a hydrant, street light, telephone, mailbox, transit stop or
+  other public facility obstructed -/
+  obstructsPublicFacility : Bool := false
+  /-- l. no permanent markers at the corners of the clearance way -/
+  cornerMarkersMissing : Bool := false
+  /-- m. a sign the Sign Code does not permit -/
+  unpermittedSign : Bool := false
+  /-- n. conduct of patrons and employees not supervised -/
+  unsupervised : Bool := false
+  /-- p. application information no longer true and correct -/
+  applicationUntrue : Bool := false
+  /-- s. no certificate of occupancy in force -/
+  noOccupancyCertificate : Bool := false
   deriving Repr
 
-/-- § 40-10.1(d)(5): the conditions with numbers in them, and the others as facts. -/
+/-- § 40-10.1(d)(5): every condition observed. "within two feet of the curbline"
+includes exactly two feet. -/
 def cafeConditionsMet (c : CafeFacts) : Bool :=
   c.barrierHeight ≤ 36 &&              -- g. "three feet or less in height"
-  24 ≤ c.distanceFromCurb &&           -- r. "within two feet of the curbline"
+  24 < c.distanceFromCurb &&           -- r. "within two feet of the curbline"
   c.spillLight ≤ 50 &&                 -- j. "in excess of five-tenths footcandle"
   !c.inClearanceWay && !c.permanentImprovement && !c.servesStanding &&
-  !c.outdoorPrep && !c.offAbutting
+  !c.outdoorPrep && !c.offAbutting && !c.sidewalkDefective && !c.transferred &&
+  !c.refusedInspection && !c.otherRuleBroken && !c.utilitiesUnavailable && !c.improperEnclosure &&
+  !c.obstructsNeighbors && !c.utilityClearanceShort && !c.otherLightingFault &&
+  !c.obstructsPublicFacility && !c.cornerMarkersMissing && !c.unpermittedSign &&
+  !c.unsupervised && !c.applicationUntrue && !c.noOccupancyCertificate
 
-/-- § 40-10.1(d)(5): "Failure to observe any of the above conditions shall
-result in up to a one-year suspension". Suspension length, days. -/
-def cafeSuspensionOk (days : Nat) : Bool := days ≤ 365
+/-- § 40-10.1(d)(6): "Failure to observe any of the above conditions shall
+result in up to a one-year suspension". A suspension from `start` to `stop`; a
+calendar year (§ 1-2). -/
+def cafeSuspensionOk (start stop : Day) : Bool := stop ≤ anniversary start 1
 
-/-- § 40-10.1(d)(5): notices "shall be deemed delivered three days after deposit". -/
+/-- § 40-10.1(d)(7): notices "shall be deemed delivered three days after deposit". -/
 def deemedDelivered (mailDay : Nat) : Nat := mailDay + 3
 
-/-- § 40-10.1(d)(5): the suspension takes effect "upon the expiration of the
-ten-day notice period" unless a hearing is asked for before then. -/
+/-- § 40-10.1(d)(6): the suspension takes effect "upon the expiration of the
+ten-day notice period" unless a hearing is asked for "prior to the expiration".
+Day 10 is still within the period. -/
 def suspensionEffective (noticeDay today : Nat) (hearingRequested : Bool) : Bool :=
-  !hearingRequested && noticeDay + 10 ≤ today
+  !hearingRequested && noticeDay + 10 < today
+
+#guard !suspensionEffective 0 10 false
+#guard suspensionEffective 0 11 false
 
 /-- § 40-10.1(d)(2): a rejected applicant may ask for a hearing "within ten
 days of the date of the mailing of the notice of rejection". -/
@@ -289,18 +350,19 @@ def rejectionHearingTimely (mailDay requestDay : Nat) : Bool :=
   mailDay ≤ requestDay && requestDay ≤ mailDay + 10
 
 /-- § 40-10.1(e)(2): "three such notices ... within a one-year period" call for
-a revocation hearing. Days of the notices; **A choice:** a period of 365 days,
-first to last notice. -/
-def revocationHearingDue (notices : List Nat) : Bool :=
-  notices.any fun a => (notices.filter fun b => a ≤ b && b < a + 365).length ≥ 3
+a revocation hearing. Days of the notices; a calendar year (§ 1-2) from the
+first counted notice, short of its anniversary. -/
+def revocationHearingDue (notices : List Day) : Bool :=
+  notices.any fun a => (notices.filter fun b => a ≤ b && b < anniversary a 1).length ≥ 3
 
 /-- § 40-10.1(f)(2): a licensee licensed on or before 1 June 1985 "shall have
 60 days to provide a bond", or the licence terminates. -/
 def oldCafeTerminated (daysSince : Nat) (bondDelivered : Bool) : Bool :=
   60 < daysSince && !bondDelivered
 
-/-- The (d)(7) the section cites, against the paragraphs (d) prints. -/
-def cafeDParagraphs : List Nat := [1, 2, 3, 4, 5]
+/-- The paragraphs § 40-10.1(d) prints (pp. 2705-2710): (5) the conditions,
+(6) suspension, (7) notices, the "(d)(7)" that (d)(4) and (e)(4) except. -/
+def cafeDParagraphs : List Nat := [1, 2, 3, 4, 5, 6, 7]
 
 /-! ## 6. Doors, mailboxes, trees, banners, house numbers: §§ 40-11 to 40-16 -/
 
@@ -340,7 +402,7 @@ def curbPermitMustIssue (addressesGiven leafletsDisclaim : Bool) : Bool :=
   addressesGiven && leafletsDisclaim
 
 /-- § 40-16(e): the permit lasts "one year from the date of issuance". -/
-def curbPermitValid (daysSinceIssue : Nat) : Bool := daysSinceIssue < 365
+def curbPermitValid (issued today : Day) : Bool := issued ≤ today && today < anniversary issued 1
 
 /-! ## 7. Prohibitions: §§ 40-17 to 40-27 -/
 
@@ -382,11 +444,22 @@ inductive ImpedeKind where
   | impedeRoadway | blockSidewalk | blockEntrance
   deriving DecidableEq, Repr
 
+/-- § 40-27(a) "Block", for a sidewalk: "to place, plant, leave, or erect any
+object or thing" that would "prevent or restrict public use of or access to any
+part of the sidewalk, or that would render the use of the sidewalk unreasonably
+dangerous or difficult". -/
+def sidewalkBlockConduct (placedObject preventsOrRestricts dangerousOrDifficult : Bool) : Bool :=
+  placedObject && (preventsOrRestricts || dangerousOrDifficult)
+
+#guard !sidewalkBlockConduct false true true
+#guard sidewalkBlockConduct true true false
+
 /-- § 40-27: facts for an alleged impeding or blocking. -/
 structure ImpedeFacts where
   kind : ImpedeKind
-  /-- "unreasonably difficult or dangerous" (impede), or "prevent or restrict"
-  (block); a judgment, given as a fact -/
+  /-- the (a) definition is met: a roadway's use made "unreasonably difficult or
+  dangerous" (impede); an entrance or exit made "impassable"; or, for a
+  sidewalk, `sidewalkBlockConduct` (block) -/
   conduct : Bool
   /-- (a) "Block shall not mean any activity authorized ... or any expressive activity" -/
   authorizedOrExpressive : Bool := false
@@ -416,24 +489,27 @@ def mayEnforce (f : ImpedeFacts) : Bool := impedeOffense f && f.warned && f.fail
 /-- § 40-29: notice to police and fire "at least 24 hours before the closing". Hours. -/
 def closingNoticeOk (hoursBefore : Nat) : Bool := 24 ≤ hoursBefore
 
-/-- § 40-30(c)(4): the three criteria for a banner district. -/
-def bannerDistrictCriteria (rowFeet : Nat) (primarilyNonresidential noDanger : Bool) : Bool :=
-  60 ≤ rowFeet && primarilyNonresidential && noDanger
+/-- § 40-30(c)(4): the three criteria for a banner district; a. asks for "paved
+public streets with rights-of-way not less than 60 feet wide". -/
+def bannerDistrictCriteria (paved : Bool) (rowFeet : Nat) (primarilyNonresidential noDanger : Bool) :
+    Bool :=
+  paved && 60 ≤ rowFeet && primarilyNonresidential && noDanger
 
 /-- § 40-30(c)(2): council hears the request "within 45 days of the date of filing". -/
 def bannerHearingTimely (daysAfterFiling : Nat) : Bool := daysAfterFiling ≤ 45
 
 /-- § 40-30(c)(6): after a failed request, no new one for the area "until one
 year has elapsed from the date of the filing of the prior request". -/
-def bannerRefilingAllowed (daysSincePriorFiling : Nat) : Bool := 365 ≤ daysSincePriorFiling
+def bannerRefilingAllowed (priorFiling today : Day) : Bool := anniversary priorFiling 1 ≤ today
 
 /-- § 40-30(e): a written notice follows an oral removal order "within five days". -/
 def writtenRemovalTimely (daysAfterOral : Nat) : Bool := daysAfterOral ≤ 5
 
-/-- § 40-31(a): a convention generates "at least 2,000 peak room nights or in
-excess of 10,000 room nights". -/
-def isConvention (peakRoomNights roomNights : Nat) : Bool :=
-  2_000 ≤ peakRoomNights || 10_000 < roomNights
+/-- § 40-31(a): a convention is an event "scheduled to be conducted at the George
+R. Brown Convention Center" anticipated to generate "at least 2,000 peak room
+nights or in excess of 10,000 room nights". -/
+def isConvention (atGeorgeRBrown : Bool) (peakRoomNights roomNights : Nat) : Bool :=
+  atGeorgeRBrown && (2_000 ≤ peakRoomNights || 10_000 < roomNights)
 
 /-- § 40-31(c): display from "ten days before the opening date" to "not more than
 five days after the closing date". Days, relative to a common origin. -/
@@ -446,6 +522,30 @@ inductive BannerWord where
   deriving DecidableEq, Repr
 
 def specialBannerContentOk (ws : List BannerWord) : Bool := ws.all (· != .other)
+
+/-- § 40-31(d): the six street segments, or anywhere else. -/
+inductive BannerSegment where
+  | americasPolkToTexas | laBranchRuskToDallas | lamarCrawfordToAmericas
+  | dallasBagbyToCrawford | mcKinneyCrawfordToAmericas | walkerAmericasToMain
+  | elsewhere
+  deriving DecidableEq, Repr
+
+/-- § 40-31(b): "unlawful to display any special event banner without written
+confirmation by the director ... that a convention is scheduled". -/
+def specialBannerOffense (displayed writtenConfirmation : Bool) : Bool :=
+  displayed && !writtenConfirmation
+
+/-- § 40-31(b)–(d) with (a): displayed only for a convention, confirmed in
+writing, "only on the following specific street segments", in the window, with
+the allowed words. -/
+def specialBannerDisplayAllowed (convention writtenConfirmation : Bool) (at_ : BannerSegment)
+    (opening closing day : Nat) (ws : List BannerWord) : Bool :=
+  convention && !specialBannerOffense true writtenConfirmation && at_ != .elsewhere &&
+    specialBannerWindow opening closing day && specialBannerContentOk ws
+
+#guard specialBannerDisplayAllowed true true .laBranchRuskToDallas 100 103 101 [.welcome]
+#guard !specialBannerDisplayAllowed true false .laBranchRuskToDallas 100 103 101 [.welcome]
+#guard !specialBannerDisplayAllowed true true .elsewhere 100 103 101 [.welcome]
 
 /-- § 40-31(f): the report is due "On July 1 in each odd year beginning in 2007". -/
 def reportYear (y : Nat) : Bool := 2007 ≤ y && y % 2 == 1
@@ -465,6 +565,12 @@ def inBufferRect (x y : Nat) : Bool := x ≤ 14 && y ≤ 6
 (x/14 + y/6 ≤ 1, i.e. 6x + 14y ≤ 84). -/
 def inBufferTriangle (x y : Nat) : Bool := 6 * x + 14 * y ≤ 84
 
+/-- § 40-32(b): the buffer. **A choice:** the rectangle, which the first sentence
+names and Exhibits 40-32-1 and 40-32-2 draw (hatched, 14 by 6, corner marked). -/
+def inBuffer (x y : Nat) : Bool := inBufferRect x y
+
+#guard inBuffer 14 6
+
 /-- § 40-32(d): an object permitted and in place before 1 October 2020 is not a violation. -/
 def bufferViolation (obstructs approved grandfathered : Bool) : Bool :=
   obstructs && !approved && !grandfathered
@@ -482,9 +588,27 @@ theorem truck_sign_within_general (days : Nat) :
   show 100 * 100 * days ≤ 500 * 100 * days
   omega
 
-/-- Six-inch letters half an inch wide are just enough. -/
-example : signOk ⟨48, 4, true, true, true⟩ = true := by decide
-example : signOk ⟨47, 4, true, true, true⟩ = false := by decide
+/-- Six-inch letters half an inch wide are just enough; flashers that stop with
+the truck, or a sign not on top, are not. -/
+def compliantSign : TruckSign := ⟨48, 4, true, true, true, true, true, true, true⟩
+
+example : signOk compliantSign = true := by decide
+example : signOk { compliantSign with letterHeightEighths := 47 } = false := by decide
+#guard !signOk { compliantSign with mountedOnTop := false }
+#guard !signOk { compliantSign with bearsCautionChildren := false }
+#guard !signOk { compliantSign with flashersYellowFrontRedRear := false }
+#guard !signOk { compliantSign with flashContinuouslyWhileStopped := false }
+
+/-- § 40-8(d): a wholesaler who knows the child will vend on a sidewalk. -/
+example : minorSupplierOffense true false true true = true ∧
+    minorSupplierOffense true false true false = false := by decide
+
+/-- § 40-4(a): 24 by 36 inch sheets pass only if the city engineer requires them. -/
+example : sheetOk 48 72 1 (some (48, 72)) = true ∧ sheetOk 48 72 1 = false := by decide
+
+/-- § 40-7(c): a marker without the subdivision's name fails. -/
+example : markerContentOk false false false = false ∧ markerContentOk true false false = true := by
+  decide
 
 /-- § 40-3: $150 a month of operating cost is a $1,800 fee, none under the grant. -/
 example : streetLightFee 150_00 false = 1_800_00 ∧ streetLightFee 150_00 true = 0 := by decide
@@ -528,14 +652,16 @@ theorem insurance_replacement_fits : 5 < 10 ∧
 example : clearanceHeightOk 54 = true ∧ clearanceHeightOk 53 = false ∧
     clearanceHeightOk 144 = true ∧ clearanceHeightOk 145 = false := by decide
 
-/-- A barrier of 36 inches and a table 24 inches from the curb pass; 37 inches or
-23 inches fail. -/
-example : cafeConditionsMet { barrierHeight := 36, distanceFromCurb := 24 } = true := by decide
+/-- A barrier of 36 inches and a table 25 inches from the curb pass; 37 inches, or
+a table two feet from the curb, fail. -/
+example : cafeConditionsMet { barrierHeight := 36, distanceFromCurb := 25 } = true := by decide
+example : cafeConditionsMet { distanceFromCurb := 24 } = false := by decide
+example : cafeConditionsMet { obstructsPublicFacility := true } = false := by decide
 example : cafeConditionsMet { barrierHeight := 37 } = false := by decide
 example : cafeConditionsMet { distanceFromCurb := 23 } = false := by decide
 example : cafeConditionsMet { spillLight := 51 } = false := by decide
 
-/-- § 40-10.1(d)(2) with (d)(5): ten days from mailing is seven days from the
+/-- § 40-10.1(d)(2) with (d)(7): ten days from mailing is seven days from the
 day the notice is deemed delivered. -/
 theorem cafe_hearing_window_after_delivery (mail : Nat) :
     rejectionHearingTimely mail (deemedDelivered mail + 7) = true ∧
@@ -545,14 +671,27 @@ theorem cafe_hearing_window_after_delivery (mail : Nat) :
   · rw [Bool.and_eq_true, decide_eq_true_iff, decide_eq_true_iff]; omega
   · rw [Bool.and_eq_false_iff, decide_eq_false_iff_not, decide_eq_false_iff_not]; omega
 
-/-- § 40-10.1 cites a (d)(7) that (d) does not print. -/
-theorem cafe_d7_missing : 7 ∉ cafeDParagraphs ∧ cafeDParagraphs.length = 5 := by decide
+/-- The (d)(7) that (d)(4) and (e)(4) cite is printed. -/
+theorem cafe_d7_present : 7 ∈ cafeDParagraphs ∧ cafeDParagraphs.length = 7 := by decide
 
-/-- Three notices within a year call for a revocation hearing; three spread over
+/-! Three notices within a year call for a revocation hearing; three spread over
 more than a year do not. -/
-example : revocationHearingDue [10, 100, 300] = true := by decide
-example : revocationHearingDue [10, 200, 400] = false := by decide
-example : revocationHearingDue [10, 200] = false := by decide
+#guard revocationHearingDue [date 2027 1 10, date 2027 4 10, date 2027 10 27]
+#guard !revocationHearingDue [date 2027 1 10, date 2027 7 19, date 2028 2 4]
+#guard !revocationHearingDue [date 2027 1 10, date 2027 7 19]
+
+/-- A year across 29 February has 366 days: day 365 is still within it. -/
+example : (date 2027 3 1).plus 365 = date 2028 2 29 := by decide
+#guard cafeLicenseValid (date 2027 3 1) (date 2028 2 29)
+#guard !cafeLicenseValid (date 2027 3 1) (date 2028 3 1)
+#guard !cafeLicenseValid (date 2027 3 1) (date 2027 2 28)
+#guard !curbPermitValid (date 2027 3 1) (date 2027 2 28)
+#guard curbPermitValid (date 2027 3 1) (date 2028 2 29)
+#guard revocationHearingDue [date 2027 3 1, date 2027 8 1, date 2028 2 29]
+#guard !bannerRefilingAllowed (date 2027 3 1) (date 2028 2 29)
+#guard bannerRefilingAllowed (date 2027 3 1) (date 2028 3 1)
+#guard cafeSuspensionOk (date 2027 3 1) (date 2028 3 1)
+#guard !cafeSuspensionOk (date 2027 3 1) (date 2028 3 2)
 
 /-- § 40-12(b): the door window is 10 p.m. to 6 a.m., 8 hours across midnight;
 at noon the door must be shut. -/
@@ -579,15 +718,19 @@ example : impedeOffense ⟨.blockEntrance, true, false, true, true, false, true�
 example : impedeOffense ⟨.blockSidewalk, true, false, true, true, false, true⟩ = true := by decide
 
 /-- § 40-30: a right-of-way of 60 feet qualifies, 59 does not. -/
-example : bannerDistrictCriteria 60 true true = true ∧
-    bannerDistrictCriteria 59 true true = false := by decide
+example : bannerDistrictCriteria true 60 true true = true ∧
+    bannerDistrictCriteria true 59 true true = false ∧
+    bannerDistrictCriteria false 60 true true = false := by decide
 
 /-- § 40-31(a): the two limits treat their edges differently. Exactly 2,000 peak
 room nights qualifies; exactly 10,000 total room nights does not. They count
 different things, so neither edge contradicts the other. -/
 theorem convention_edges :
-    isConvention 2_000 0 = true ∧ isConvention 1_999 10_000 = false ∧
-    isConvention 0 10_001 = true := by decide
+    isConvention true 2_000 0 = true ∧ isConvention true 1_999 10_000 = false ∧
+    isConvention true 0 10_001 = true := by decide
+
+/-- Room nights alone do not make a convention of an event held elsewhere. -/
+example : isConvention false 3_000 9_000 = false := by decide
 
 /-- § 40-31(c): a convention open days 100 to 103 may show banners from day 90
 to day 108: 19 days. -/
@@ -628,17 +771,10 @@ def bufferShape : OpenQuestion where
   sections := [(.LG, "54.001")]
   question := "Houston Code § 40-32(b): is the pedestrian safety and visibility buffer \
     the 'rectangular area' 14 by 6 feet, or 'this triangular area' on those legs?"
-  assumed := "Both readings are modelled (`inBufferRect`, `inBufferTriangle`); neither \
-    is taken as the law. The exhibits the section names are not in the text."
-
-def cafeNoticeCrossRef : OpenQuestion where
-  sections := [(.LG, "54.001")]
-  question := "Houston Code § 40-10.1(d)(4), (e)(4): which notice provisions does \
-    'subsection (d)(7)' mean, when (d) prints paragraphs (1) to (5)?"
-  assumed := "The ten-day notice and hearing at the end of (d)(5)."
+  assumed := "The rectangle (`inBuffer`), as the section's first sentence says and \
+    Exhibits 40-32-1 and 40-32-2 draw it; `inBufferTriangle` is the other reading."
 
 theorem bufferShape_settled : Settled bufferShape := sorry
-theorem cafeNoticeCrossRef_settled : Settled cafeNoticeCrossRef := sorry
 
 end CaseLaw
 

@@ -29,10 +29,11 @@ Findings, each stated as a theorem:
   towing under subsection (c) of section 26-264", but § 26-264(c) says "A vehicle
   may be booted or towed at any time on any day" (`every_time_is_authorized`), so
   the two-hour hearing never becomes due (`two_hour_hearing_never_due`).
-* **The earliest listing.** A citation is "unresolved" only after 30 days, so
-  no vehicle can be listed before the 31st day after its newest needed citation;
-  the notice must go out at least 15 days before listing
-  (`earliest_listing`).
+* **The earliest listing.** A citation is "unresolved" only after 30 days, and the
+  notice, at least 15 days before listing, needs a vehicle that is already
+  delinquent or has two unresolved citations (§ 26-263(c)). So no vehicle can be
+  listed before the 46th day after some citation was issued
+  (`listing_needs_46_days`, `earliest_listing`).
 * **One disability citation is enough** to make a vehicle delinquent, where other
   citations need three (`one_disability_citation_suffices`).
 * **Late hearings cost storage regardless of outcome** (§ 26-266(g)), worked out.
@@ -100,18 +101,55 @@ unresolved parking citations are outstanding or on which any single unresolved
 parking citation related to parking in a space designated for a transport
 vehicle for a person with disabilities is outstanding, which citations were
 issued during the time the vehicle has been registered to or otherwise held by
-the owner." -/
-def delinquent (today : Nat) (cs : List Citation) : Bool :=
-  decide (3 ≤ (counting today cs).length) || (counting today cs).any (·.disability)
+the owner." And "Vehicle means either a 'motor vehicle' or a 'trailer' ...
+provided that it shall not include a vehicle registered to any governmental
+entity or agency thereof." -/
+def delinquent (today : Nat) (cs : List Citation) (governmentRegistered : Bool := false) : Bool :=
+  !governmentRegistered &&
+    (decide (3 ≤ (counting today cs).length) || (counting today cs).any (·.disability))
 
 /-- § 26-263(c): "At least 15 days prior to placing a delinquent vehicle on the
 delinquent vehicle list, the parking official shall mail a notice". -/
 def noticeTimely (noticeDay listDay : Nat) : Bool := noticeDay + 15 ≤ listDay
 
-/-- § 26-263(b)–(c): may the vehicle be listed on `listDay`? Delinquent then,
-and noticed at least 15 days before. -/
-def mayList (cs : List Citation) (noticeDay listDay : Nat) : Bool :=
-  delinquent listDay cs && noticeTimely noticeDay listDay
+/-- § 26-263(c): what must be true when the notice goes out. It lists the
+"unresolved parking citations" of a delinquent vehicle; or, "For a vehicle that is
+not yet a delinquent vehicle", it advises "that there are already two unresolved
+parking citations and that a third parking citation (which shall also be
+specified in the notice) will become unresolved if an appearance is not made
+thereon by the date specified for placement". `listDay` stands for that date. -/
+def noticeGrounds (cs : List Citation) (noticeDay listDay : Nat) : Bool :=
+  delinquent noticeDay cs ||
+    (decide (2 ≤ (counting noticeDay cs).length) &&
+      cs.any fun c => c.currentOwner && decide (c.issued ≤ noticeDay) &&
+        !unresolved noticeDay c && unresolved listDay c)
+
+/-- § 26-263(d): a request for a hearing on the notice. -/
+structure HearingRequest where
+  /-- the day the clerk of the municipal courts received it -/
+  received : Nat
+  /-- "the date specified in the notice for placement of the vehicle on the
+  delinquent vehicle list" -/
+  dateSpecified : Nat
+  /-- has the applicant been afforded the opportunity for a hearing? -/
+  afforded : Bool
+  deriving DecidableEq, Repr
+
+/-- § 26-263(d): a request received "before the date specified" gets "an
+opportunity for a hearing prior to placement of the vehicle on the delinquent
+vehicle list". Is that opportunity still owed? -/
+def hearingOwed : Option HearingRequest → Bool
+  | none => false
+  | some r => decide (r.received < r.dateSpecified) && !r.afforded
+
+/-- § 26-263(b)–(d): may the vehicle be listed on `listDay`? "after notice has been
+issued as provided in subsection (c), and a hearing, if requested, under
+subsection (d)": delinquent then, noticed at least 15 days before on grounds (c)
+allows, and no requested hearing still owed. -/
+def mayList (cs : List Citation) (noticeDay listDay : Nat) (governmentRegistered : Bool := false)
+    (hearing : Option HearingRequest := none) : Bool :=
+  delinquent listDay cs governmentRegistered && noticeTimely noticeDay listDay &&
+    noticeGrounds cs noticeDay listDay && !hearingOwed hearing
 
 /-- § 26-263(e): once listed, a vehicle comes off only if "(1) All unresolved
 parking citations ... are resolved by appearance; (2) ... the vehicle was not
@@ -213,19 +251,35 @@ def decisionTimely (minutesAfter : Nat) : Bool := minutesAfter ≤ 60
 
 /-! ### § 26-267: offenses -/
 
-/-- § 26-267(a)–(c): removing or tampering with a boot (other than an officer or
-city employee), moving a booted vehicle (except "under the written direction
-of a peace officer"), or removing the notice on a booted vehicle (other than an
-officer, employee, or the owner or operator). -/
-def offense26_267 (official : Bool) (tampers moves writtenDirection removesNotice ownerOrOperator : Bool) :
+/-- Who acts, as § 26-267(a) and (c) sort them. `officer` includes a person the
+city authorizes by contract to act as one (§ 26-261 "Officer"). -/
+inductive Actor where
+  | officer | cityEmployee | otherAuthorized | other
+  deriving DecidableEq, Repr
+
+/-- § 26-267(a)–(c): (a) removing or tampering with a boot, "other than an officer,
+employee of the city, or other authorized person acting in the course and scope
+of his duties under this article"; (b) moving a booted vehicle, "except under the
+written direction of a peace officer"; (c) removing the notice on a booted
+vehicle, "other than an officer or employee of the city acting in the course and
+scope of his duties or the owner or operator". The scope words reach each of the
+persons listed before them; (c) does not except an "other authorized person". -/
+def offense26_267 (who : Actor) (inScope tampers moves writtenDirection removesNotice ownerOrOperator : Bool) :
     Bool :=
-  (tampers && !official) || (moves && !writtenDirection) ||
-    (removesNotice && !official && !ownerOrOperator)
+  (tampers && !(who != .other && inScope)) || (moves && !writtenDirection) ||
+    (removesNotice && !((who == .officer || who == .cityEmployee) && inScope) && !ownerOrOperator)
 
 /-- § 26-267(d): "a fine of not less than $200.00 nor more than $500.00, and each
 day that any violation continues shall constitute a separate offense". -/
 def fineRange26_267 (days : Nat) : Cents × Cents :=
   (perDay (dollars 200) days, perDay (dollars 500) days)
+
+/-- § 26-267(d), second sentence: "To the extent that any conduct declared to be
+unlawful under this section also constitutes a violation of any valid and
+applicable state law, then such unlawful conduct shall be punishable as provided
+by state law." `none`: state law sets the punishment, not the city's range. -/
+def punishment26_267 (alsoStateViolation : Bool) (days : Nat) : Option (Cents × Cents) :=
+  if alsoStateViolation then none else some (fineRange26_267 days)
 
 /-- Where the notice on a booted vehicle is placed, and where § 26-267(c) says it
 is placed: (section, subsection path). -/
@@ -277,11 +331,50 @@ theorem unresolved_needs_31_days (today : Nat) (c : Citation) (h : unresolved to
   simp only [unresolved, Bool.and_eq_true, decide_eq_true_eq] at h
   omega
 
-/-- The earliest listing: a vehicle with one disability citation issued on day 0
-can be listed on day 31 at the earliest, with notice no later than day 16. -/
+/-- The earliest listing: with one disability citation issued on day 0, the notice
+can go out on day 31 at the earliest and the vehicle be listed on day 46. -/
 theorem earliest_listing :
-    mayList [⟨0, none, true, true⟩] 16 31 = true ∧ mayList [⟨0, none, true, true⟩] 16 30 = false ∧
-    mayList [⟨0, none, true, true⟩] 17 31 = false := by decide
+    mayList [⟨0, none, true, true⟩] 31 46 = true ∧ mayList [⟨0, none, true, true⟩] 30 45 = false ∧
+    mayList [⟨0, none, true, true⟩] 31 45 = false := by decide
+
+/-- A notice mailed on day 16, when nothing is yet unresolved, does not count. -/
+example : mayList [⟨0, none, true, true⟩] 16 31 = false := by decide
+
+/-- No listing comes before the 46th day after some citation was issued. -/
+theorem listing_needs_46_days (cs : List Citation) (noticeDay listDay : Nat) (gov : Bool)
+    (h : Option HearingRequest) (hl : mayList cs noticeDay listDay gov h = true) :
+    ∃ c ∈ cs, c.issued + 46 ≤ listDay := by
+  simp only [mayList, Bool.and_eq_true] at hl
+  obtain ⟨⟨⟨_, ht⟩, hg⟩, _⟩ := hl
+  have hne : ∃ c, c ∈ counting noticeDay cs := by
+    simp only [noticeGrounds, delinquent, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      List.any_eq_true] at hg
+    rcases hg with ⟨_, h3 | ⟨c, hc, _⟩⟩ | ⟨h2, _⟩
+    · exact List.exists_mem_of_length_pos (by omega)
+    · exact ⟨c, hc⟩
+    · exact List.exists_mem_of_length_pos (by omega)
+  obtain ⟨c, hc⟩ := hne
+  simp only [counting, List.mem_filter, Bool.and_eq_true] at hc
+  have h31 := unresolved_needs_31_days noticeDay c hc.2.2
+  simp only [noticeTimely, decide_eq_true_eq] at ht
+  exact ⟨c, hc.1, by omega⟩
+
+/-- No notice goes out before anything is unresolved. Two unresolved citations and
+a third named in the notice will do; two citations alone will not. -/
+example : mayList [⟨0, none, false, true⟩, ⟨1, none, false, true⟩, ⟨2, none, false, true⟩] 1 33 = false := by
+  decide
+example : mayList [⟨0, none, false, true⟩, ⟨0, none, false, true⟩, ⟨14, none, false, true⟩] 31 46 = true ∧
+    mayList [⟨0, none, false, true⟩, ⟨0, none, false, true⟩] 31 46 = false := by decide
+
+/-- A vehicle registered to a government is never delinquent. -/
+example : delinquent 40 [⟨0, none, true, true⟩] true = false ∧
+    mayList [⟨0, none, true, true⟩] 31 46 true = false := by decide
+
+/-- A hearing asked for before the date in the notice must be offered first; one
+asked for on that date or later does not hold up the listing. -/
+example : mayList [⟨0, none, true, true⟩] 31 46 false (some ⟨40, 46, false⟩) = false ∧
+    mayList [⟨0, none, true, true⟩] 31 46 false (some ⟨40, 46, true⟩) = true ∧
+    mayList [⟨0, none, true, true⟩] 31 46 false (some ⟨46, 46, false⟩) = true := by decide
 
 /-- A booted vehicle may be towed after 72 hours without arrangements, not at
 72. -/
@@ -328,12 +421,20 @@ example : hearingTimely 2 = true ∧ hearingTimely 3 = false := by decide
 
 /-- The owner may take the notice off; a passer-by may not. Moving a booted car
 on a peace officer's written direction is lawful. -/
-example : offense26_267 false false false false true true = false ∧
-    offense26_267 false false false false true false = true ∧
-    offense26_267 false false true true false false = false := by decide
+example : offense26_267 .other false false false false true true = false ∧
+    offense26_267 .other false false false false true false = true ∧
+    offense26_267 .other false false true true false false = false := by decide
 
-/-- Three days of tampering: $600 to $1,500. -/
+/-- An off-duty city employee who pries off a boot commits the offense; an
+authorized person acting in scope does not, but may not take the notice off. -/
+example : offense26_267 .cityEmployee false true false false false false = true ∧
+    offense26_267 .otherAuthorized true true false false false false = false ∧
+    offense26_267 .otherAuthorized true false false false true false = true := by decide
+
+/-- Three days of tampering: $600 to $1,500, unless it also breaks state law. -/
 example : fineRange26_267 3 = (dollars 600, dollars 1_500) := by decide
+example : punishment26_267 true 1 = none ∧
+    punishment26_267 false 1 = some (dollars 200, dollars 500) := by decide
 
 /-- A vehicle towed 31 days ago and not redeemed may go to auction. -/
 example : disposable 30 = false ∧ disposable 31 = true := by decide

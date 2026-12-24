@@ -133,16 +133,22 @@ def cbdParkingFine (acts : Nat) : Cents × Cents :=
 /-! ### Division 2: the permit -/
 
 /-- § 26-392(a): a complete application is approved unless "(1) ... materially
-false ...; (2) The applicant ... has had a valet parking service permit revoked
+false or incorrect or the applicant has failed in any material way to comply with
+this article; (2) The applicant ... has had a valet parking service permit revoked
 during the preceding one year period; (3) ... insurance ... does not meet ...
 section 26-411 ...; (4) ... unresolved parking citations ...; or (5) ... not in
-compliance with the criminal history provisions of section 1-10". -/
-def permitIssues (complete paid falseInfo insuranceOk unresolved criminalOk : Bool)
-    (daysSinceRevocation : Option Nat) : Bool :=
-  complete && paid && !falseInfo && insuranceOk && !unresolved && criminalOk &&
-    match daysSinceRevocation with
+compliance with the criminal history provisions of section 1-10". The year of
+(2) is a calendar year (§ 1-2); `revoked` is the day of the last revocation. -/
+def permitIssues (complete paid falseInfo failedToComply insuranceOk unresolved criminalOk : Bool)
+    (revoked : Option Day) (today : Day) : Bool :=
+  complete && paid && !falseInfo && !failedToComply && insuranceOk && !unresolved && criminalOk &&
+    match revoked with
     | none => true
-    | some d => 365 ≤ d
+    | some d => plusYears d 1 ≤ today
+
+#guard !permitIssues true true false true true false true none (date 2027 1 1)
+/- The year from 1 March 2027 takes in 29 February 2028. -/
+#guard !permitIssues true true false false true false true (some (date 2027 3 1)) (date 2028 2 29)
 
 /-- § 26-394 (and § 26-446 for zones): valid "for one year"; renewal "at least 30
 days prior to the expiration". Days before expiry the renewal was filed. -/
@@ -156,12 +162,23 @@ def indemnityTail : Nat := 2 * 365
 
 /-- § 26-411: general liability "$500,000.00 Each Occurrence and $500,000.00
 Annual Aggregate"; automobile or garage liability "$500,000.00 Combined Single
-Limit per Accident"; cancellation only on "30 days' advance written notice";
+Limit per Accident", either one "Endorsed to Include Garage Keepers Legal
+Liability Including Comprehensive and Collision Coverage for Vehicle Storage and
+Coverage for Vehicle Driven by or at Direction of Permittee"; "The city shall be
+named as an additional insured on the commercial general liability and garage
+liability policies" (`cityNamed`: on each of those carried); cancellation only on
+"30 days' advance written notice";
 "A permit shall be automatically suspended ... for any period of time that any of
 the insurance required ... is not in effect." -/
-def insuranceOk (glOccurrence glAggregate autoOrGarage : Cents) (noticeDays : Nat) : Bool :=
+def insuranceOk (glOccurrence glAggregate autoOrGarage : Cents) (noticeDays : Nat)
+    (garageKeepersEndorsed cityNamed : Bool) : Bool :=
   decide (dollars 500_000 ≤ glOccurrence) && decide (dollars 500_000 ≤ glAggregate) &&
-    decide (dollars 500_000 ≤ autoOrGarage) && decide (30 ≤ noticeDays)
+    decide (dollars 500_000 ≤ autoOrGarage) && decide (30 ≤ noticeDays) &&
+    garageKeepersEndorsed && cityNamed
+
+#guard insuranceOk 50000000 50000000 50000000 30 true true
+#guard !insuranceOk 50000000 50000000 50000000 30 false true
+#guard !insuranceOk 50000000 50000000 50000000 30 true false
 
 def permitInForce (issued revoked insuranceInEffect : Bool) : Bool :=
   issued && !revoked && insuranceInEffect
@@ -264,10 +281,34 @@ a scheduled event and while the zone is in operation". Minutes before the event
 the sign was flipped. -/
 def flipSignOk (minutesBefore : Nat) : Bool := minutesBefore ≤ 120
 
+/-- What became of an appeal from a denied transfer. -/
+inductive Appeal where
+  | notTaken
+  | pending
+  /-- decided on `day`, leaving the transfer denied -/
+  | upheld (day : Nat)
+  /-- the denial was set aside -/
+  | reversed
+  deriving DecidableEq, Repr
+
 /-- § 26-448(a): after a transfer is denied the zone "shall terminate on the 30th
-day following notice of denial and any appeal"; (b) changes need notice "not less
-than ten days prior". -/
-def transferZoneEnds (dayOfDenial : Nat) : Nat := dayOfDenial + 30
+day following notice of denial and any appeal therefrom, unless the applicant
+comes into compliance with this article"; (b) changes need notice "not less than
+ten days prior". The day the zone ends; `none` while no end date is fixed (an
+appeal is pending), or if the denial was reversed or the applicant has come into
+compliance. **A choice:** when an appeal upholds the denial, the thirty days run
+from its decision. -/
+def transferZoneEnds (noticeDay : Nat) (appeal : Appeal) (complies : Bool) : Option Nat :=
+  if complies then none
+  else match appeal with
+    | .notTaken => some (noticeDay + 30)
+    | .pending => none
+    | .upheld d => some (d + 30)
+    | .reversed => none
+
+#guard transferZoneEnds 0 .notTaken false == some 30 && transferZoneEnds 0 (.upheld 45) false == some 75
+#guard transferZoneEnds 0 .pending false == none && transferZoneEnds 0 .notTaken true == none
+#guard transferZoneEnds 0 .reversed false == none
 def changeNoticeOk (daysBefore : Nat) : Bool := 10 ≤ daysBefore
 
 /-- § 26-449: a temporary zone needs an application "not later than seven business
@@ -355,9 +396,10 @@ days at a time. -/
 example : specialEvent false 12 72 = true ∧ specialEvent false 13 24 = false ∧
     specialEvent true 1 1 = false ∧ specialEvent false 1 73 = false := by decide
 
-/-- A revocation 364 days ago bars a new permit; 365 days ago does not. -/
-example : permitIssues true true false true false true (some 364) = false ∧
-    permitIssues true true false true false true (some 365) = true := by decide
+/-- A revocation bars a new permit until a calendar year has run. -/
+example : permitIssues true true false false true false true (some (date 2026 1 10)) (date 2027 1 9) = false ∧
+    permitIssues true true false false true false true (some (date 2026 1 10)) (date 2027 1 10) = true := by
+  decide
 
 /-- A police suspension stops even a permitted operation. -/
 example : mayOperate true true = false := by decide
@@ -407,6 +449,13 @@ def drivingRecord : OpenQuestion where
     convictions spread over three years?"
   assumed := "No: the count is per 12-month window (`recordOk`)."
 
+def transferAppeal : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 26-448(a): when a denied transfer is appealed, is 'the 30th day \
+    following notice of denial and any appeal therefrom' counted from the decision of the appeal?"
+  assumed := "Yes (`transferZoneEnds`)."
+
+theorem transferAppeal_settled : Settled transferAppeal := sorry
 theorem zoneSize_settled : Settled zoneSize := sorry
 theorem drivingRecord_settled : Settled drivingRecord := sorry
 

@@ -57,11 +57,16 @@ culpable mental state.
 * **§ 1-10(c)'s deferred adjudication has no end.** (a)(ii) bars an applicant
   on deferred adjudication only until five years after supervision ends; (c)(ii)
   says only "is subject to deferred adjudication". Read as "ever placed on" it
-  bars forever (`deferred_adjudication_c_has_no_end`).
+  bars forever on the ordinance's words (`deferred_adjudication_c_has_no_end`).
+  Chapter 53, which §§ 1-9 and 1-10(c) bring in, closes most of this: after a
+  dismissal and discharge, Occupations Code § 53.021(c)–(e) lets an old
+  deferral count only in the cases `mayConsiderDeferred` lists.
 * **A parking-lot fee is also a user fee.** § 1-13(b) defines "parking fee"
   (to park in a city-owned lot) and "user fee" (for the use of a city-owned
   facility), and excludes user fees from the CPI increase; every parking fee
-  meets the user-fee definition (`parking_fee_is_user_fee`).
+  meets the user-fee definition (`parking_fee_is_user_fee`). A fee for the use
+  of a city service likewise answers to both "service fee" and "user fee"
+  (`service_fee_may_be_user_fee`).
 * **A $50 fee crosses § 1-14's line after one CPI increase.** The $50.00
   threshold is not itself a fee and is not indexed; a 2% increase takes a
   $50.00 fee to $51.00 and brings on the administrative fee
@@ -74,7 +79,8 @@ reference), § 1-3 (catchlines), § 1-4 (amendment form), § 1-8 (severability),
 § 1-16 (non-substantive corrections); the definitions in § 1-2 that name an
 officer or a code; the list of offenses in § 1-10 beyond the look-back
 periods (each offense is a Bool input: "listed offense"); the Occupations
-Code chapter 53 judgment, a Bool input. A reading aid, not legal advice.
+Code chapter 53 judgment, a Bool input apart from § 53.021(c)–(e) on deferred
+adjudication. A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch01GeneralProvisions
@@ -217,12 +223,25 @@ theorem aider_violates : violatesWithAiding false true = true := rfl
 
 /-- § 1-9(a)(2): "within 30 days of the date of the notice"; otherwise "the
 application shall be rejected". Read with the § 1-2 count (notice day not
-counted). -/
+counted). The limit for applicants other than taxicab applicants
+(`evidenceAccepted`). -/
 def evidenceTimely (noticeDay evidenceDay : Day) : Bool := withinDaysStrict noticeDay evidenceDay 30
 
 /-- § 1-9(a)(2): taxicab applicants "at least ten days prior to the date on
 which the hearing is to be held". -/
 def taxicabTimely (evidenceDay hearingDay : Day) : Bool := daysBefore 10 evidenceDay hearingDay
+
+/-- § 1-9(a)(2): the 30-day limit, then "provided, however, applicants for
+taxicab permits shall provide the director ... with the information required in
+the notice at least ten days prior to the date on which the hearing is to be
+held". **A choice:** the proviso replaces the 30-day limit for them; it is not
+a second limit on top of it. -/
+def evidenceAccepted (taxicab : Bool) (noticeDay evidenceDay hearingDay : Day) : Bool :=
+  if taxicab then taxicabTimely evidenceDay hearingDay else evidenceTimely noticeDay evidenceDay
+
+/-- Notice 1 June, evidence 6 July (day 35), hearing 1 August. -/
+example : evidenceAccepted true (date 2026 6 1) (date 2026 7 6) (date 2026 8 1) = true ∧
+    evidenceAccepted false (date 2026 6 1) (date 2026 7 6) (date 2026 8 1) = false := by decide
 
 /-- § 1-9(a)(2): the hearing notice follows the evidence: "If the applicant
 provides the city with evidence ... the applicant shall be given notice that a
@@ -232,13 +251,15 @@ theorem taxicab_ten_days_set_by_city (e : Day) :
     taxicabTimely e (e.plus 10) = true ∧ taxicabTimely e (e.plus 9) = false := by
   simp [taxicabTimely, daysBefore, Day.plus]
 
-/-- § 1-9(g), as printed with part of its text displaced into the history
-note: review in district court is sought "within 30 days after the date the
-decision was rendered", and "There shall be no appeal to city council". -/
+/-- § 1-9(c), an unlettered paragraph: the hearing official informs of the
+"right to file an action in the district court in Harris County for review ...
+within 30 days after the date the decision was rendered". § 1-9(d): "There
+shall be no appeal to city council". -/
 def reviewTimely (decisionDay filingDay : Day) : Bool := withinDaysStrict decisionDay filingDay 30
 
-/-- § 1-9(d): an applicant who "fails to appear at the hearing" is denied;
-on a revocation the city must still make "a prima facie case". -/
+/-- § 1-9(c), an unlettered paragraph: an applicant who "fails to appear at the
+hearing" is denied; on a revocation the city must still make "a prima facie
+case". -/
 inductive HearingKind where
   | application | revocation
   deriving DecidableEq, Repr
@@ -251,8 +272,8 @@ theorem revocation_needs_proof_even_if_absent :
 
 /-! ## § 1-10: look-back periods -/
 
-/-- The criminal history of one listed offense, in whole calendar months
-before the application. -/
+/-- The criminal history of one listed offense: periods in whole calendar
+months before the application, and the state of the conviction. -/
 structure History where
   /-- months since conviction -/
   convictedAgo : Option Nat := none
@@ -267,6 +288,12 @@ structure History where
   sexualOrViolentFelony : Bool := false
   /-- set aside as invalid, or chapter 53 relief found -/
   relieved : Bool := false
+  /-- convicted of it "since the application was filed" -/
+  convictedSinceFiling : Bool := false
+  /-- the judgment of conviction has been satisfied (§ 1-10(b)(8)) -/
+  satisfied : Bool := false
+  /-- a further appeal of the conviction is available (§ 1-10(b)(8)) -/
+  appealAvailable : Bool := false
   deriving DecidableEq, Repr
 
 /-- Within a period of `y` years "immediately preceding the date of the
@@ -310,24 +337,75 @@ theorem game_room_two_readings :
     let h : History := { convictedAgo := some 36, releasedAgo := some 36 }
     gameRoomLeadIn h = true ∧ gameRoomItem h = false := by decide
 
-/-- § 1-10(b): "within the five-year period". No deferred-adjudication clause. -/
+/-- § 1-10(b): "within the five-year period". No deferred-adjudication clause.
+Item (8) narrows what a conviction is (`groundB8`). -/
 def groundB (h : History) : Bool :=
   !h.relieved && (within 5 h.convictedAgo || within 5 h.releasedAgo)
+
+/-- The second ground in each of § 1-10(a), (b) and (c): a license or permit is
+"subject to denial, revocation, or refusal for renewal" if its holder "has been
+convicted of any of the designated offenses since the application was filed",
+unless the conviction was set aside or chapter 53 relief is found. -/
+def groundSinceFiling (h : History) : Bool := !h.relieved && h.convictedSinceFiling
+
+/-- A conviction after filing is a ground though none preceded the application. -/
+example : groundSinceFiling { convictedSinceFiling := true } = true ∧
+    groundA false { convictedSinceFiling := true } = false ∧
+    groundSinceFiling { convictedSinceFiling := true, relieved := true } = false := by decide
+
+/-- § 1-10(b)(8), occupational licenses and permits: "conviction means that a
+final adjudication of guilt ... has been entered that has not been satisfied
+and for which no further appeal is available". -/
+def itemEightConviction (h : History) : Bool := !h.satisfied && !h.appealAvailable
+
+/-- § 1-10(b)(8): such a conviction is a ground "for a period of five years
+following the date of such conviction". The same definition governs a
+conviction since filing (`itemEightConviction` with `groundSinceFiling`).
+**A choice:** the § 1-10(b) lead-in's clause on time in jail "for such a
+conviction" also applies, although item (8) counts only from the conviction. -/
+def groundB8 (h : History) : Bool := itemEightConviction h && groundB h
+
+/-- A year-old theft-of-service conviction: a ground while unsatisfied and
+final, not once the fine is paid or while an appeal lies. -/
+example : groundB8 { convictedAgo := some 12 } = true ∧
+    groundB8 { convictedAgo := some 12, satisfied := true } = false ∧
+    groundB8 { convictedAgo := some 12, appealAvailable := true } = false := by decide
 
 /-- § 1-10(c)(ii): "is subject to deferred adjudication", read as *currently
 under* supervision. -/
 def groundCCurrent (h : History) : Bool :=
   !h.relieved && (within 10 h.convictedAgo || within 10 h.releasedAgo || h.deferred == some none)
 
-/-- § 1-10(c)(ii), read as *ever placed on* deferred adjudication. -/
+/-- § 1-10(c)(ii), read as *ever placed on* deferred adjudication. The
+ordinance's words only; `mayConsiderDeferred` is the state's limit. -/
 def groundCEver (h : History) : Bool :=
   !h.relieved && (within 10 h.convictedAgo || within 10 h.releasedAgo || h.deferred.isSome)
 
-/-- Deferred adjudication completed 40 years ago: no ground under (a) or the
-"current" reading of (c), a permanent ground under the "ever" reading. -/
+/-- Deferred adjudication completed 40 years ago: on the ordinance's words, no
+ground under (a) or the "current" reading of (c), a permanent ground under the
+"ever" reading. -/
 theorem deferred_adjudication_c_has_no_end :
     let h : History := { deferred := some (some 480) }
     groundA false h = false ∧ groundCCurrent h = false ∧ groundCEver h = true := by decide
+
+/-- Occupations Code § 53.021(c)–(e), for a deferred adjudication on a plea of
+guilty or nolo contendere that ended `completedAgo` months before the
+application in dismissal and discharge. The city "may not consider a person to
+have been convicted" unless the offense is one "described by Article
+62.001(5)", supervision ended "less than five years before", or a conviction
+would make the person ineligible "by operation of law", and in each case the
+city also finds a continued threat or a chance to repeat the conduct
+(`threatOrRepeat`). `exemptLicense`: (e), a license to provide law enforcement
+or public health, education, or safety services, or financial services in an
+industry regulated by a person listed in Government Code § 411.0765(b)(18),
+where (c) does not apply. -/
+def mayConsiderDeferred (completedAgo : Nat)
+    (art62Offense ineligibleByLaw threatOrRepeat exemptLicense : Bool) : Bool :=
+  exemptLicense || ((art62Offense || completedAgo < 60 || ineligibleByLaw) && threatOrRepeat)
+
+/-- The 40-year-old deferral for an offense outside art. 62.001(5) that would
+not disqualify by law may not be counted, even with a threat finding. -/
+example : mayConsiderDeferred 480 false false true false = false := by decide
 
 /-- § 1-10(a)(2): a wrecker driver's felony sexual or violent conviction is a
 ground however old; any other wrecker driver's conviction lapses at seven years. -/
@@ -347,9 +425,20 @@ theorem periods_nest (ago : Option Nat) :
 
 /-- § 1-10(a)(2)j: "Four or more moving violations ..., each of which arises
 from a separate incident, occurring within any 12-month period during the
-three years immediately preceding the application". `vs`: months ago of each. -/
+three years immediately preceding the application". `vs`: months ago of each
+separate incident, one entry per incident (`wreckerMovingViolations`). -/
 def wreckerMoving (vs : List Nat) : Bool :=
   (List.range 25).any fun w => decide (4 ≤ (vs.filter fun v => w ≤ v && v < w + 12 && v < 36).length)
+
+/-- § 1-10(a)(2)j from the violations themselves, each as (months ago, incident):
+those "which arises from a separate incident" count once per incident. -/
+def wreckerMovingViolations (vs : List (Nat × Nat)) : Bool :=
+  wreckerMoving <| Prod.fst <$>
+    vs.foldr (fun v kept => if kept.any (·.2 == v.2) then kept else v :: kept) []
+
+/-- Four violations written at one stop are one incident; at four stops, four. -/
+example : wreckerMovingViolations [(1, 7), (1, 7), (1, 7), (1, 7)] = false ∧
+    wreckerMovingViolations [(1, 7), (1, 8), (1, 9), (1, 10)] = true := by decide
 
 /-- § 1-10(c)(1)i (chapter 46 and SGT licenses): "Three or more moving
 violations ... within the two years immediately preceding the application". -/
@@ -396,9 +485,13 @@ def lawfulToOperate (lastDay renewedDay day : Day) : Bool := day ≤ lastDay || 
 
 /-- § 1-12(f): for proximity rules, "a lapsed permit shall be considered to
 still exist during the grace period ... and until the resolution of any late
-renewal application". -/
-def deemedExisting (lastDay day : Day) (pendingLateApplication : Bool) : Bool :=
-  withinDaysStrict lastDay day 30 || pendingLateApplication
+renewal application". `barred`: § 1-12(e), "The provisions of this section
+shall not apply" where a superseding state or federal law prohibits the late
+filing, so a lapsed permit is then not deemed to exist. -/
+def deemedExisting (lastDay day : Day) (pendingLateApplication : Bool) (barred : Bool := false) :
+    Bool :=
+  decide (day ≤ lastDay) ||
+    (!barred && (withinDaysStrict lastDay day 30 || pendingLateApplication))
 
 /-- A permit whose last day is 30 June 2026. -/
 theorem grace_day_thirty : mustAcceptRenewal (date 2026 6 30) (date 2026 7 30) true false = true := by
@@ -414,6 +507,11 @@ theorem exists_but_may_not_operate :
     deemedExisting (date 2026 6 30) (date 2026 7 10) false = true ∧
       lawfulToOperate (date 2026 6 30) (date 2026 7 20) (date 2026 7 10) = false := by decide
 
+/-- Where the late filing is barred there is no grace existence; an unexpired
+permit still exists. -/
+example : deemedExisting (date 2026 6 30) (date 2026 7 10) false true = false ∧
+    deemedExisting (date 2026 6 30) (date 2026 6 30) false true = true := by decide
+
 /-! ## § 1-13: annual CPI increase -/
 
 /-- § 1-13(b), (d): the kinds of fee. -/
@@ -422,22 +520,48 @@ inductive FeeKind where
   | otherAutomatic
   deriving DecidableEq, Repr
 
-/-- § 1-13(d): the section "shall not apply to" fees under other automatic
-increases, "Contract fees", "Franchise fees" and "User fees". -/
-def cpiApplies : FeeKind → Bool
+/-- § 1-13(d): the section "shall not apply to" a fee "subject to other
+automatic increase provisions or to other limitations or provisions in this Code
+or other applicable law" (`.otherAutomatic`, `otherLimitation`), "Contract
+fees", "Franchise fees" and "User fees".
+**A choice:** a fee is classed by the one kind named, so a parking or service
+fee is increased although it may also meet the user-fee definition. -/
+def cpiApplies (k : FeeKind) (otherLimitation : Bool := false) : Bool :=
+  !otherLimitation &&
+  match k with
   | .contract | .franchise | .user | .otherAutomatic => false
   | _ => true
 
+/-- A permit fee fixed or capped by state law is not increased. -/
+example : cpiApplies .permit true = false ∧ cpiApplies .permit = true := by decide
+
 /-- § 1-13(b): "User fee means a fee paid to the city for the use of a
-city-owned or controlled facility, structure, recreational or other area";
+city-owned or controlled facility, structure, recreational or other area or for
+the use of a transportation or other facility or service provided by the city";
 "Parking fee means a fee paid to the city to park a vehicle in a city-owned
 parking lot, garage or other structure". The facts of a fee. -/
 structure FeeFacts where
   forUseOfCityFacility : Bool
   forParkingInCityLot : Bool
+  /-- "for the use of a transportation or other facility or service provided by
+  the city" -/
+  forUseOfCityService : Bool := false
 
-def meetsUserFee (f : FeeFacts) : Bool := f.forUseOfCityFacility
+def meetsUserFee (f : FeeFacts) : Bool := f.forUseOfCityFacility || f.forUseOfCityService
 def meetsParkingFee (f : FeeFacts) : Bool := f.forParkingInCityLot
+
+/-- A fare for a city-provided shuttle is a user fee. -/
+example : meetsUserFee
+    { forUseOfCityFacility := false, forParkingInCityLot := false, forUseOfCityService := true } =
+      true := by decide
+
+/-- "Service fee means a fee paid to the city for the provision of a service
+provided to a person by the city": paying to use that service also meets the
+user-fee definition, yet a fee classed as a service fee is increased. -/
+theorem service_fee_may_be_user_fee :
+    meetsUserFee { forUseOfCityFacility := false, forParkingInCityLot := false,
+                   forUseOfCityService := true } = true ∧
+      cpiApplies .service = true ∧ cpiApplies .user = false := by decide
 
 /-- A city lot is a city-owned facility, so parking in it is using one. -/
 def consistent (f : FeeFacts) : Bool := !f.forParkingInCityLot || f.forUseOfCityFacility
@@ -449,9 +573,9 @@ theorem parking_fee_is_user_fee (f : FeeFacts) (hc : consistent f = true)
 
 /-- § 1-13(a): increased "by a percentage equal to the percentage increase" in
 the CPI; "If there is a decrease ... or ... no increase ..., the fees then
-existing shall remain unchanged." Cents; `bp` the CPI change in basis points
-(signed). **A choice:** rounding down, which § 1-13(g) leaves to the finance
-director. -/
+existing shall remain unchanged." Cents; `bp` the CPI change that this
+January 1 applies (`januaryBp`), in basis points (signed). **A choice:**
+rounding down, which § 1-13(g) leaves to the finance director. -/
 def adjust (fee : Cents) (bp : Int) : Cents :=
   if 0 < bp then fee + fee * bp.toNat / 10000 else fee
 
@@ -459,6 +583,25 @@ theorem adjust_never_lowers (fee : Cents) (bp : Int) : fee ≤ adjust fee bp := 
   unfold adjust; split
   · exact Nat.le_add_right _ _
   · exact Nat.le_refl _
+
+/-- § 1-13(e): for a new fee or adjustment effective "on a date other than
+January 1, the next following January 1 increase will be prorated", to the CPI
+increase "that has occurred between the fee effective date and that January 1".
+`yearBp`: the 12-month figure; `sinceBp`: the change since `effective`. For the
+first January 1 after `effective`; later ones take `yearBp`.
+**A choice:** where the 12-month figure shows a decrease or no increase there is
+no January 1 increase to prorate, and by § 1-13(a) "the fees then existing shall
+remain unchanged", whatever the change since `effective`. -/
+def januaryBp (effective : Day) (yearBp sinceBp : Int) : Int :=
+  let (_, m, d) := effective.ymd
+  if (m = 1 ∧ d = 1) ∨ yearBp ≤ 0 then yearBp else sinceBp
+
+/-- A $100 fee effective 1 July 2026: $102, not $104, on 1 January 2027. -/
+example : adjust (dollars 100) (januaryBp (date 2026 7 1) 400 200) = dollars 102 ∧
+    adjust (dollars 100) (januaryBp (date 2026 1 1) 400 200) = dollars 104 := by decide
+
+/-- The 12-month figure fell: no increase, though the CPI rose since July. -/
+example : adjust (dollars 100) (januaryBp (date 2026 7 1) (-100) 200) = dollars 100 := by decide
 
 /-- § 1-13(c): "each end of the range of such fee shall be subject to this
 provision"; adjusting both ends keeps the range in order. -/
@@ -487,10 +630,15 @@ example : adjustYears (dollars 100) [300, -300] = dollars 103 := by decide
 /-! ## § 1-14: administrative fee -/
 
 /-- § 1-14: collected "for any license, permit or service for which the fee is
-greater than $50.00", unless another administrative-fee provision applies.
--/
-def adminFeeDue (fee : Cents) (otherProvision : Bool) : Bool :=
-  decide (dollars 50 < fee) && !otherProvision
+greater than $50.00". It "shall not apply to fees that are subject to other
+administrative fee provisions" (`otherProvision`) "or to other limitations or
+provisions in this Code or other applicable law" (`otherLimitation`). -/
+def adminFeeDue (fee : Cents) (otherProvision : Bool) (otherLimitation : Bool := false) : Bool :=
+  decide (dollars 50 < fee) && !otherProvision && !otherLimitation
+
+/-- A $100 fee limited by state law draws no administrative fee. -/
+example : adminFeeDue (dollars 100) false true = false ∧ adminFeeDue (dollars 100) false = true := by
+  decide
 
 theorem fifty_dollars_exactly_no_admin_fee : adminFeeDue (dollars 50) false = false := by decide
 
@@ -503,7 +651,9 @@ theorem cpi_pushes_fee_over_admin_threshold :
 
 /-! ## § 1-15: national background checks -/
 
-/-- § 1-15(a)(1)–(13): the authorizations that require fingerprints. -/
+/-- § 1-15(a)(1)–(13): the authorizations that require fingerprints. Item (1)
+is "All licenses issued pursuant to article II of Chapter 8 of this Code except
+retail supply dealer licenses" (`fingerprintsRequired`). -/
 inductive Checked where
   | ch8ArtII | wreckerDriver | gameRoom | privateStorageLot | sobEntertainerManager
   | valetParking | vehicleImmobilization | ch46OrSgt | preciousMetals | boardingHome
@@ -516,30 +666,44 @@ inductive Sub where
   deriving DecidableEq, Repr
 
 /-- § 1-15(e): the results are "used to determine compliance with section
-1-10". The § 1-10 paragraphs that give the grounds for each: metal recyclers
-have two, (b)(9) for misdemeanors "greater than a Class C" and (c)(2) for
-felonies. (Several of these businesses also appear in the (b)(8) table of
-occupational permits; that table is not listed here.) -/
+1-10". The § 1-10 paragraphs that give the grounds for each. The table in
+(b)(8) of "Occupational licenses or permits" adds that item to the article II
+automotive licenses, chapter 46 permits (not SGT licenses), valet parking,
+vehicle immobilization, dance halls and metal recyclers; metal recyclers also
+have (b)(9) for misdemeanors "greater than a Class C" and (c)(2) for felonies.
+**A choice:** the table's "Precious Metals Dealers" and "Sexually Oriented
+Businesses" lines cite §§ 7-16 to 7-50 and 28-81 to 28-150, not the articles for
+crafted precious metals dealers or for entertainers and managers, so (b)(8) is
+not added to those two. -/
 def groundsIn : Checked → List (Sub × Nat)
-  | .ch8ArtII => [(.a, 1)] | .wreckerDriver => [(.a, 2)] | .gameRoom => [(.a, 3)]
+  | .ch8ArtII => [(.a, 1), (.b, 8)] | .wreckerDriver => [(.a, 2)] | .gameRoom => [(.a, 3)]
   | .preciousMetals => [(.a, 5)] | .privateStorageLot => [(.b, 1)]
-  | .sobEntertainerManager => [(.b, 2)] | .valetParking => [(.b, 4)]
-  | .vehicleImmobilization => [(.b, 5)] | .boardingHome => [(.b, 6)]
-  | .danceHall => [(.b, 7)] | .byob => [(.b, 10)] | .ch46OrSgt => [(.c, 1)]
-  | .metalRecycler => [(.b, 9), (.c, 2)]
+  | .sobEntertainerManager => [(.b, 2)] | .valetParking => [(.b, 4), (.b, 8)]
+  | .vehicleImmobilization => [(.b, 5), (.b, 8)] | .boardingHome => [(.b, 6)]
+  | .danceHall => [(.b, 7), (.b, 8)] | .byob => [(.b, 10)] | .ch46OrSgt => [(.c, 1), (.b, 8)]
+  | .metalRecycler => [(.b, 8), (.b, 9), (.c, 2)]
 
-/-- § 1-15(c): fingerprints are required for these. -/
-def fingerprintsRequired (_c : Checked) : Bool := true
+/-- § 1-15(a), (c): each applicant for these "shall be required to provide a
+complete set of fingerprints"; a retail supply dealer license, though issued
+under article II of Chapter 8, is excepted by (a)(1). -/
+def fingerprintsRequired (c : Checked) (retailSupplyDealer : Bool := false) : Bool :=
+  !(c == .ch8ArtII && retailSupplyDealer)
 
-/-- Each of the thirteen authorizations checked under § 1-15 has its own
-paragraphs of grounds in § 1-10; no two share them. -/
+example : fingerprintsRequired .ch8ArtII true = false ∧ fingerprintsRequired .ch8ArtII = true := by
+  decide
+
+/-- Dance halls and valet parking share item (b)(8). -/
+example : (Sub.b, 8) ∈ groundsIn .danceHall ∧ (Sub.b, 8) ∈ groundsIn .valetParking := by decide
+
+/-- No two of the thirteen authorizations checked under § 1-15 have the same
+list of § 1-10 paragraphs, though several share item (b)(8). -/
 theorem checks_match_grounds_one_to_one (c d : Checked) (h : groundsIn c = groundsIn d) :
     c = d := by
   cases c <;> cases d <;> simp_all [groundsIn]
 
 /-- A metal recycler's license is checked against two look-back periods:
-five years for (b)(9), ten for (c)(2). -/
-example : groundsIn .metalRecycler = [(.b, 9), (.c, 2)] := rfl
+five years for (b)(8) and (b)(9), ten for (c)(2). -/
+example : groundsIn .metalRecycler = [(.b, 8), (.b, 9), (.c, 2)] := rfl
 
 /-! ### Questions for case law -/
 
@@ -572,12 +736,49 @@ def deferredInC : OpenQuestion where
   sections := [(.OC, "53.021")]
   question := "Houston Code § 1-10(c)(ii): is an applicant who completed deferred \
     adjudication long ago still one who 'is subject to deferred adjudication'?"
-  assumed := "Both readings modelled (`groundCCurrent`, `groundCEver`)."
+  assumed := "Both readings modelled (`groundCCurrent`, `groundCEver`); on either, \
+    Occupations Code § 53.021(c)-(e) limits what may be counted (`mayConsiderDeferred`)."
+
+def taxicabProviso : OpenQuestion where
+  sections := [(.OC, "53.021")]
+  question := "Houston Code § 1-9(a)(2): does the taxicab proviso, ten days before the \
+    hearing, replace the 30-day limit for evidence or add to it?"
+  assumed := "It replaces it (`evidenceAccepted`)."
+
+def itemEightJail : OpenQuestion where
+  sections := [(.OC, "53.021")]
+  question := "Houston Code § 1-10(b)(8): does the lead-in's five years after release from \
+    jail apply to item (8), which counts five years from the date of conviction?"
+  assumed := "It applies (`groundB8`)."
+
+def itemEightReach : OpenQuestion where
+  sections := [(.OC, "53.021")]
+  question := "Houston Code § 1-10(b)(8): do the table's 'Precious Metals Dealers' and \
+    'Sexually Oriented Businesses' lines, which cite §§ 7-16 to 7-50 and 28-81 to 28-150, \
+    reach crafted precious metals dealers and entertainer and manager permits?"
+  assumed := "They do not (`groundsIn`)."
+
+def userFeeOverlap : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 1-13(b), (d)(4): is a parking or service fee that also meets \
+    the user-fee definition excluded from the CPI increase?"
+  assumed := "No: a fee is classed by the one kind named (`cpiApplies`)."
+
+def prorationAfterDecrease : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 1-13(a), (e): when the 12-month CPI figure shows no increase, \
+    is a fee set mid-year still increased by the CPI rise since its effective date?"
+  assumed := "No: it remains unchanged (`januaryBp`)."
 
 theorem provisoDirection_settled : Settled provisoDirection := sorry
 theorem computationAfterEvent_settled : Settled computationAfterEvent := sorry
 theorem gameRoomPeriod_settled : Settled gameRoomPeriod := sorry
 theorem deferredInC_settled : Settled deferredInC := sorry
+theorem taxicabProviso_settled : Settled taxicabProviso := sorry
+theorem itemEightJail_settled : Settled itemEightJail := sorry
+theorem itemEightReach_settled : Settled itemEightReach := sorry
+theorem userFeeOverlap_settled : Settled userFeeOverlap := sorry
+theorem prorationAfterDecrease_settled : Settled prorationAfterDecrease := sorry
 
 end CaseLaw
 

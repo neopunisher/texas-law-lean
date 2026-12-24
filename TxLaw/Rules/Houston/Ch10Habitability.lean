@@ -18,8 +18,9 @@ high-risk rental building (HRRB) test of ten citations in six months, counted
 one per day (§ 10-171); registration and appeal deadlines (§ 10-172); the
 $250–$2,000 fine and the manager's defense (§ 10-173); the inspection, access and
 termination timetable (§ 10-174); transfer of ownership, 180 days and a 90-day
-extension (§ 10-175); the repeat-offender count and its 12-month extension
-(§ 10-176); the online listing (§ 10-178); and landlord training (§ 10-179).
+extension (§ 10-175); the 12-month extension of registration and the
+repeat-offender count (§ 10-176); the online listing (§ 10-178); and landlord
+training (§ 10-179).
 
 Findings, each stated as a theorem:
 
@@ -52,17 +53,19 @@ Findings, each stated as a theorem:
   action". Any corrective action after the notice puts the earliest § 10-174
   termination past the § 10-171(d) six months (`termination_outlasts_six_months`).
 * **The owner's 15 days can outrun the official's 30.** § 10-174(a) requires the
-  initial inspection "within 30 days" of registration but gives the owner up to
-  "fifteen (15) calendar days" to provide access after a request; a request on
-  day 20 lets the owner lawfully hold the inspection to day 35
+  initial inspection "within 30 days" of registration but gives the owner "a
+  reasonable length of time, no more than fifteen (15) calendar days" to provide
+  access after a request; where fifteen days is reasonable, a request on day 20
+  lets the owner lawfully hold the inspection to day 35
   (`access_can_outrun_deadline`).
 * **The appeal is written twice.** §§ 10-172(d) and 10-176(g) give the same
   15-day appeal and 30-business-day decision in the same words
   (`appeal_stated_twice`).
-* **Transfer: at most 270 days.** 180 days, plus an extension: "No extension
-  shall exceed 90 days from the date the building official grants" it; the latest the new
-  owner can be held to is day 270, reached only if the extension is granted on
-  day 180 (`transfer_max`).
+* **Transfer: 270 days only on a choice.** 180 days, plus an extension: "No
+  extension shall exceed 90 days from the date the building official grants" it.
+  The text does not say when it must be granted or how often. Read as one
+  extension granted within the 180 days, the latest deadline is day 270
+  (`transfer_max`); a grant on day 200 would run to day 290.
 
 Not modelled: the Fire Code, Existing Building Code, Chapters 41 and 43 and the
 Property Code security-device sections that § 10-155(1) adopts by reference
@@ -123,12 +126,13 @@ example : isMFRB [(.condo, true), (.condo, true), (.condo, true)] = false := by 
 example : isMFRB [(.lease, true), (.lease, true), (.lease, true)] = true := by decide
 example : isMFRB [(.lease, true), (.lease, true), (.college, true)] = false := by decide
 
-/-- § 10-152: ASEC has two police, two Public Works, and one each from fire,
-health, housing, solid waste, an owner and a tenant, plus an ex-officio
-mayor's representative. -/
-def asecVoting : Nat := 2 + 2 + 1 + 1 + 1 + 1 + 1 + 1
+/-- § 10-152 ASEC (1)–(8): two police, two Public Works, and one each from fire,
+health, housing, solid waste, an owner and a tenant; (9) adds an "Ex-officio
+representative from the office of the mayor". The text says nothing about who
+votes. -/
+def asecRepresentatives : Nat := 2 + 2 + 1 + 1 + 1 + 1 + 1 + 1
 
-theorem asec_size : asecVoting = 10 ∧ asecVoting + 1 = 11 := by decide
+theorem asec_size : asecRepresentatives = 10 ∧ asecRepresentatives + 1 = 11 := by decide
 
 /-! ## §§ 10-151, 10-153: conflicts and leases -/
 
@@ -144,12 +148,24 @@ def violationWithLease (violation _leaseExcuses : Bool) : Bool := violation
 
 /-! ## § 10-154: registration -/
 
-/-- § 10-154(e): an MFRB "not in existence on January 1, 2010" is registered "no
-later than 30 days after the MFRB receives a Certificate of Occupancy"; (g) an
-amended form "No later than 30 days after" the owner knows or should know a
-statement is wrong. Days elapsed. -/
-def registrationLate (daysSinceTrigger : Nat) (filed : Bool) : Bool :=
-  decide (30 < daysSinceTrigger) && !filed
+/-- § 10-154(e), (g): the 30-day count. (g): an amended form "No later than 30 days
+after" the owner knows or should know a statement is wrong. Days since the trigger,
+now and (if the form has been filed) on filing. -/
+def registrationLate (daysSinceTrigger : Nat) (filedOnDay : Option Nat) : Bool :=
+  decide (30 < filedOnDay.getD daysSinceTrigger)
+
+/-- § 10-154(e): the deadline "no later than 30 days after the MFRB receives a
+Certificate of Occupancy" is only for an MFRB "not in existence on January 1,
+2010". -/
+def newBuildingRegistrationLate (existedOnJan1_2010 : Bool) (daysSinceCertificate : Nat)
+    (filedOnDay : Option Nat) : Bool :=
+  !existedOnJan1_2010 && registrationLate daysSinceCertificate filedOnDay
+
+/-- Filing on day 45 does not cure lateness. -/
+example : newBuildingRegistrationLate false 45 (some 45) = true ∧
+    newBuildingRegistrationLate false 45 (some 30) = false ∧
+    newBuildingRegistrationLate false 31 none = true ∧
+    newBuildingRegistrationLate true 45 none = false := by decide
 
 /-- § 10-154(a)(1)–(7): the form's seven required disclosures. -/
 def registrationItems : Nat := 7
@@ -174,17 +190,18 @@ structure Adopted where
 def Adopted.ok (a : Adopted) : Bool :=
   a.fire && a.existingBuilding && a.numbering && a.addresses && a.pools && a.securityDevices
 
-/-- § 10-155(3): a posted document is placed per the Building Code, or "no more
-than five feet from each mailbox facility" (or, with no mailbox facility,
-somewhere "equally conspicuous"), protected from weather. Inches from the
+/-- § 10-155(3): a posted document is placed (a) "as provided by the Building Code",
+or (b) as "an accurate copy ... reasonably protected from weather and in a place
+conspicuous to ordinary tenants no more than five feet from each mailbox facility"
+(or, with no mailbox facility, in a place "equally conspicuous"). Inches from the
 farthest mailbox facility, `none` if there is none. -/
 def postingPlaceOk (perBuildingCode : Bool) (inchesFromMailbox : Option Nat)
-    (weatherProtected equallyConspicuous : Bool) : Bool :=
+    (weatherProtected conspicuous accurateCopy : Bool) : Bool :=
   perBuildingCode ||
-  (weatherProtected &&
+  (accurateCopy && weatherProtected && conspicuous &&
     match inchesFromMailbox with
     | some d => decide (d ≤ 60)
-    | none => equallyConspicuous)
+    | none => true)
 
 /-- § 10-155(2): post a valid certificate, and the notice "in a font 28 points or
 larger, in both English and Spanish". -/
@@ -196,8 +213,11 @@ def standardsViolation (a : Adopted) (contentOk placeOk : Bool) : Bool :=
   !(a.ok && contentOk && placeOk)
 
 example : postingContentOk true 27 true true = false := by decide
-example : postingPlaceOk false (some 60) true false = true := by decide
-example : postingPlaceOk false (some 61) true false = false := by decide
+example : postingPlaceOk false (some 60) true true true = true := by decide
+example : postingPlaceOk false (some 61) true true true = false := by decide
+/-- Close to the mailboxes but hidden, or not an accurate copy: not posted. -/
+example : postingPlaceOk false (some 12) true false true = false ∧
+    postingPlaceOk false (some 12) true true false = false := by decide
 
 /-! ## §§ 10-157, 10-158: the MFRB inspection program -/
 
@@ -232,10 +252,19 @@ theorem lawful_day_bounds (f d : Nat) (h : mayInspectOn f d = true) :
 day of the said 30 consecutive days". Day paid, day the window opens. -/
 def feeTimely (dayPaid firstDay : Nat) : Bool := dayPaid < firstDay
 
-/-- § 10-157(e): no delay "solely because the owner did not receive or did not
-understand" the letter, if it was prepared and sent as required. -/
-def inspectionDelayed (letterSentProperly ownerReceivedAndUnderstood : Bool) : Bool :=
-  !letterSentProperly && !ownerReceivedAndUnderstood
+/-- § 10-157(c)–(e): no inspection until 45 days after the letter is mailed, sent
+as (d) requires; (e): none is delayed "solely because the owner did not receive or
+did not understand a letter prepared and sent as required". **A choice:** a letter
+not sent as (c) and (d) require holds up the inspection even if the owner got and
+understood it; (e) speaks only to a letter properly sent. -/
+def inspectionDelayed (letterSentProperly _ownerReceivedAndUnderstood : Bool) : Bool :=
+  !letterSentProperly
+
+/-- § 10-157(e): non-receipt of a properly sent letter delays nothing. -/
+theorem non_receipt_no_ground (r : Bool) : inspectionDelayed true r = false := rfl
+
+/-- Receipt does not cure a letter not sent to both addresses. -/
+example : inspectionDelayed false true = true := by decide
 
 /-- § 10-157(f): no inspector enters a unit "without the written permission of a
 person who has a legal right to occupy the unit". -/
@@ -277,54 +306,90 @@ def maxTotal (r : Cents × Cents) (v d : Nat) : Cents := perDay r.2 d * v
 
 example : maxTotal fine159 2 10 = dollars 40_000 := by decide
 
-/-- § 10-173(d): a cited manager "shall not be personally liable" if the manager
-"timely provides" the owner's name, current street address and telephone
-number (Local Government Code § 250.003). -/
-def managerLiable (citedManager providedOwnerInfoTimely : Bool) : Bool :=
-  citedManager && !providedOwnerInfoTimely
+/-- § 10-173(d): a cited manager "shall not be personally liable" if, "in accordance
+with section 250.003", the manager "timely provides" the owner's name, current street
+address and telephone number. Local Government Code § 250.003(a) sets the time: "not
+later than the fifth calendar day after the date the citation is issued".
+`providedOnDay`: calendar days after issue, `none` if not provided. **A choice:**
+"in accordance with" says how and when to provide, so the defense is open to any
+§ 10-317 "manager" ("an individual authorized by the owner of property to control or
+supervise the property"); § 250.003's own limits to employees and to property with a
+certificate are not read in (`managerLiableStateLimits` is the other reading). -/
+def managerLiable (citedManager : Bool) (providedOnDay : Option Nat) : Bool :=
+  citedManager && !(providedOnDay.any fun d => decide (d ≤ 5))
+
+example : managerLiable true (some 5) = false ∧ managerLiable true (some 6) = true ∧
+    managerLiable true none = true := by decide
+
+/-- The other reading: the defense is § 250.003's, only for an "employee of the
+owner ... or of a company that manages the property" (a), and only for property with
+"a certificate of occupancy or a certificate of completion" (b). -/
+def managerLiableStateLimits
+    (citedManager employeeOfOwnerOrManagementCo certificateIssued : Bool)
+    (providedOnDay : Option Nat) : Bool :=
+  citedManager &&
+  !(employeeOfOwnerOrManagementCo && certificateIssued && providedOnDay.any fun d => decide (d ≤ 5))
+
+/-- The readings part where the manager is no employee or there is no certificate. -/
+example : managerLiableStateLimits true true false (some 1) = true ∧
+    managerLiableStateLimits true false true (some 1) = true ∧
+    managerLiable true (some 1) = false := by decide
 
 /-! ## § 10-171: the high-risk rental building -/
 
-/-- A citation, by the calendar day it was issued (days numbered from any
-fixed origin) and whether it is for one of the § 10-171(b)(1)–(9) matters. -/
+/-- A citation, by the calendar day it was issued and whether it is for one of the
+§ 10-171(b)(1)–(9) matters. -/
 structure Citation where
-  day : Nat
+  day : Day
   listed : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
 
 /-- The distinct days in a list. -/
-def distinctDays (ds : List Nat) : List Nat := ds.eraseDups
+def distinctDays (ds : List Day) : List Day := ds.eraseDups
 
 /-- § 10-171(b), (c): an MFRB is an HRRB if it "receives ten or more citations in
 a 6-month period" for listed matters, "Multiple citations issued ... on a single
-calendar day" counting as one. The 6-month period is the 182 days ending on
-`today` (**a choice:** six months as 182 days). -/
-def hrrbCount (cs : List Citation) (today : Nat) : Nat :=
-  (distinctDays ((cs.filter fun c => c.listed && decide (today < c.day + 182) &&
+calendar day" counting as one. Six months are calendar months (§ 1-2 "Year,
+month"): a period beginning on a citation's day still includes `today` if `today`
+is before the same date six months on. -/
+def hrrbCount (cs : List Citation) (today : Day) : Nat :=
+  (distinctDays ((cs.filter fun c => c.listed && decide (today < plusMonths c.day 6) &&
     decide (c.day ≤ today)).map Citation.day)).length
 
-def isHRRB (cs : List Citation) (today : Nat) : Bool := 10 ≤ hrrbCount cs today
+def isHRRB (cs : List Citation) (today : Day) : Bool := 10 ≤ hrrbCount cs today
 
 /-- Twelve citations on one day: one, by § 10-171(c). -/
 theorem needs_ten_days :
-    isHRRB (List.replicate 12 ⟨100, true⟩) 100 = false ∧
-    isHRRB ((List.range 10).map fun d => ⟨100 + d, true⟩) 109 = true := by decide
+    isHRRB (List.replicate 12 ⟨date 2026 3 1, true⟩) (date 2026 3 1) = false ∧
+    isHRRB ((List.range 10).map fun d => ⟨(date 2026 3 1).plus d, true⟩) (date 2026 3 10) =
+      true := by decide
 
 /-- Citations more than six months old drop out. -/
-example : isHRRB ((List.range 10).map fun d => ⟨d, true⟩) 190 = false := by decide
+example : isHRRB ((List.range 10).map fun d => ⟨(date 2026 1 1).plus d, true⟩)
+    (date 2026 7 10) = false := by decide
+
+/-- Nine citations on 1–9 July and a tenth on 31 December are within one 6-month
+period, though 1 July is 183 days back. -/
+example : isHRRB (⟨date 2026 12 31, true⟩ ::
+    (List.range 9).map fun d => ⟨(date 2026 7 1).plus d, true⟩) (date 2026 12 31) = true := by
+  decide
 
 /-- § 10-176(c): a repeat offender if it "incurs five or more citations ... within
 a twelve-month period after having first been designated". No same-day rule:
-every citation counts. 365 days after `designated`. -/
-def repeatOffender (cs : List Citation) (designated : Nat) : Bool :=
+every citation counts. Twelve calendar months from `designated`. -/
+def repeatOffender (cs : List Citation) (designated : Day) : Bool :=
   5 ≤ (cs.filter fun c => c.listed && decide (designated ≤ c.day) &&
-    decide (c.day < designated + 365)).length
+    decide (c.day < plusMonths designated 12)).length
 
 /-- Five citations on one day make a repeat offender, though ten on one day do
 not make an HRRB. -/
 theorem repeat_offender_counts_every_citation :
-    repeatOffender (List.replicate 5 ⟨200, true⟩) 100 = true ∧
-    isHRRB (List.replicate 10 ⟨200, true⟩) 200 = false := by decide
+    repeatOffender (List.replicate 5 ⟨date 2026 6 1, true⟩) (date 2026 3 1) = true ∧
+    isHRRB (List.replicate 10 ⟨date 2026 6 1, true⟩) (date 2026 6 1) = false := by decide
+
+/-- A twelve-month period spanning 29 February keeps its last day. -/
+example : repeatOffender (List.replicate 5 ⟨date 2028 5 31, true⟩) (date 2027 6 1) = true ∧
+    repeatOffender (List.replicate 5 ⟨date 2028 6 1, true⟩) (date 2027 6 1) = false := by decide
 
 /-- § 10-171(e): the HRRB rules "shall not apply to any building with any" of the
 four excepted kinds of room, even one. -/
@@ -335,9 +400,13 @@ example : hrrbExcepted (.college :: List.replicate 200 .lease) = true := by deci
 
 /-! ## § 10-172: registration and appeal -/
 
-/-- § 10-172(c): the owner registers "within 15 days after receipt of notice". -/
-def hrrbRegistrationLate (daysSinceNotice : Nat) (registered : Bool) : Bool :=
-  decide (15 < daysSinceNotice) && !registered
+/-- § 10-172(c): the owner registers "within 15 days after receipt of notice". Days
+since receipt, now and (if registered) on registration. -/
+def hrrbRegistrationLate (daysSinceNotice : Nat) (registeredOnDay : Option Nat) : Bool :=
+  decide (15 < registeredOnDay.getD daysSinceNotice)
+
+example : hrrbRegistrationLate 20 (some 20) = true ∧ hrrbRegistrationLate 20 (some 15) = false ∧
+    hrrbRegistrationLate 16 none = true := by decide
 
 /-- § 10-172(d): an appeal "within 15 days of receiving the notice of
 designation"; a decision "within 30 business days" of filing. -/
@@ -378,14 +447,24 @@ the 15 days to register, day 75 after the designation notice. -/
 theorem latest_follow_up (t : Timetable) (h : t.ok = true) : t.followUp ≤ 60 := by
   simp [Timetable.ok] at h; omega
 
-/-- § 10-174(a): the owner provides access "no more than fifteen (15) calendar
-days from receipt of said request". The latest day the owner may lawfully
-provide access, after a request on day `r`. -/
-def latestAccess (requestDay : Nat) : Nat := requestDay + 15
+/-- § 10-174(a): the owner provides access "within a reasonable length of time, no
+more than fifteen (15) calendar days from receipt of said request". The latest day
+the owner may lawfully provide access, after a request on day `r`;
+`reasonableDays`, the reasonable length of time, is a judgment, taken as an
+input. -/
+def latestAccess (requestDay reasonableDays : Nat) : Nat := requestDay + min reasonableDays 15
 
-/-- A request on day 20 after registration lets the owner lawfully hold access
-to day 35, past the 30-day deadline for the initial inspection. -/
-theorem access_can_outrun_deadline : 30 < latestAccess 20 ∧ latestAccess 15 ≤ 30 := by decide
+theorem latestAccess_le (r t : Nat) : latestAccess r t ≤ r + 15 := by
+  unfold latestAccess; omega
+
+/-- Where fifteen days is reasonable, a request on day 20 after registration lets
+the owner lawfully hold access to day 35, past the 30-day deadline for the initial
+inspection. -/
+theorem access_can_outrun_deadline : 30 < latestAccess 20 15 ∧ latestAccess 15 15 ≤ 30 := by
+  decide
+
+/-- Where three days is reasonable, fifteen are not allowed. -/
+example : latestAccess 20 3 = 23 := by decide
 
 /-- § 10-174(d)(1): termination after "a continuous period of six months from
 the date of completion of the last required corrective action"; (2) or when the
@@ -405,8 +484,12 @@ theorem termination_outlasts_six_months (c : Nat) (hc : 0 < c) :
   simp [mayTerminate, registeredUnder171]; omega
 
 /-- § 10-176(a): if the manager "has failed to resolve all violations ... within a
-6-month period" after the notice, registration is extended "for 12 months". -/
-def registrationMonths (resolvedWithinSix : Bool) : Nat := if resolvedWithinSix then 6 else 12
+6-month period" after the notice, the building official "shall extend the time
+period ... for 12 months": the six months of § 10-171(d) and twelve more. -/
+def registrationMonths (resolvedWithinSix : Bool) : Nat :=
+  if resolvedWithinSix then 6 else 6 + 12
+
+#guard registrationMonths false = 18
 
 /-! ## § 10-175: transfer of ownership -/
 
@@ -420,21 +503,23 @@ def goodFaith (permits commenced committed documented : Bool) : Bool :=
   permits && commenced && committed && documented
 
 /-- § 10-175(c), (d): the new owner's deadline, in days after the transfer: 180,
-or, with an extension granted on day `g` (at most 180), up to 90 days from `g`,
-whichever is later. -/
+or, with an extension granted on day `g`, up to 90 days from `g`, whichever is
+later. **A choice:** one extension, granted within the 180 days; the text sets
+neither limit, only that no extension runs more than 90 days from its grant. -/
 def transferDeadline (extension : Option (Nat × Nat)) : Nat :=
   match extension with
   | none => 180
   | some (grantedDay, days) => max 180 (grantedDay + min days 90)
 
-/-- The latest deadline is day 270, reached only by a full extension granted on
-day 180. -/
+/-- With the extension granted by day 180, the latest deadline is day 270. -/
 theorem transfer_max (g d : Nat) (hg : g ≤ 180) : transferDeadline (some (g, d)) ≤ 270 := by
   simp only [transferDeadline]; omega
 
 example : transferDeadline (some (180, 120)) = 270 := by decide
 /-- An extension granted on day 60 adds nothing. -/
 example : transferDeadline (some (60, 90)) = 180 := by decide
+/-- Nothing in the text stops a grant after day 180; it would pass day 270. -/
+example : transferDeadline (some (200, 90)) = 290 := by decide
 
 /-! ## §§ 10-178, 10-179 -/
 
@@ -468,8 +553,34 @@ def registrationEnd : OpenQuestion where
   assumed := "Both are modelled (`registeredUnder171`, `mayTerminate`); neither is \
     taken as the law."
 
+def defectiveLetter : OpenQuestion where
+  sections := [(.LG, "214.219")]
+  question := "Houston Code § 10-157(c)–(e): may an MFRB be inspected when the letter \
+    was not sent as subsections (c) and (d) require, but the owner received and \
+    understood it?"
+  assumed := "No (`inspectionDelayed`): subsection (e) speaks only to a letter sent as \
+    required."
+
+def managerDefenseLimits : OpenQuestion where
+  sections := [(.LG, "250.003")]
+  question := "Houston Code § 10-173(d): does 'in accordance with section 250.003' \
+    confine the manager's defense to employees and to property with a certificate of \
+    occupancy or completion, as Local Government Code § 250.003 does?"
+  assumed := "No: only the fifth-day deadline is read in (`managerLiable`); the \
+    other reading is `managerLiableStateLimits`."
+
+def transferExtension : OpenQuestion where
+  sections := [(.LG, "214.219")]
+  question := "Houston Code § 10-175(c), (d): must an extension be granted within the \
+    180 days, and may there be more than one?"
+  assumed := "One extension, granted within the 180 days (`transferDeadline`, \
+    `transfer_max`)."
+
 theorem hrrbDivision_settled : Settled hrrbDivision := sorry
 theorem registrationEnd_settled : Settled registrationEnd := sorry
+theorem defectiveLetter_settled : Settled defectiveLetter := sorry
+theorem managerDefenseLimits_settled : Settled managerDefenseLimits := sorry
+theorem transferExtension_settled : Settled transferExtension := sorry
 
 end CaseLaw
 

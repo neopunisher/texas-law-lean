@@ -11,7 +11,7 @@ writes out every section that states a number, a deadline, a threshold or a
 condition (the council's rules of procedure, § 2-2, are in
 `Ch02CouncilRules.lean`):
 
-* **Officers and employees** (Art. I–II): the 45-day filing deadline (§ 2-3),
+* **Officers and employees** (Art. I–II): the filing deadline (§ 2-3),
   circulator affidavits (§ 2-3.1), moving expenses past 100 miles (§ 2-22),
   solicitation of funds (§ 2-23), the compensation cap (§ 2-25), wage
   assignments (§ 2-26), facsimile signatures and Table 2-1001 (§§ 2-27, 2-1001),
@@ -42,6 +42,10 @@ condition (the council's rules of procedure, § 2-2, are in
 
 Findings, each stated as a theorem:
 
+* **§ 2-3's 45 days is displaced.** Election Code § 143.007(c) closes filing on
+  the 78th day before a uniform election date, so an application filed between
+  the 78th and the 45th day is late (`section_2_3_days_displaced`), unless no one
+  had filed for the office and § 143.008 carries the deadline to the 57th day.
 * **Leases worth $1,000,000 or less need no appraisal.** § 2-241(c) covers
   sales and leases above $1,000,000; (d) covers only *sales* at or below it
   (`small_lease_no_appraisal_rule`). Charter Art. VII, § 9 requires two
@@ -99,7 +103,8 @@ open TxLaw.Rules TxLaw.Rules.Houston.Common
 def cites : List (Code × String) :=
   [(.CP, "101.023"), (.CP, "101.101"), (.BC, "3.506"), (.LG, "203.044"), (.LG, "203.025"),
    (.LG, "202.001"), (.LG, "252.021"), (.LG, "54.001"), (.PE, "30.05"), (.PE, "46.03"),
-   (.GV, "618.001")]
+   (.GV, "618.001"), (.EL, "41.001"), (.EL, "143.005"), (.EL, "143.007"),
+   (.EL, "143.008"), (.EL, "1.006")]
 
 #guard citesExist cites
 
@@ -131,15 +136,48 @@ is now chapter 45A. -/
 
 /-- § 2-3: candidates file "with the mayor at least 45 days prior to the
 election day" and pay the Charter filing fee "or submitting in lieu of a filing
-fee a nomination petition". Days are counted by § 1-2 ("Computation of time"):
-the filing day is not counted, election day is. `qualified` (all legally
-applicable qualifications) is a Bool input. -/
-def onBallot (qualified feePaid petition : Bool) (filed election : Day) : Bool :=
-  qualified && (feePaid || petition) && daysBefore 45 filed election
+fee a nomination petition". The 45 days does not govern: Election Code
+§ 143.007(c) sets "the day of the filing deadline" for an election on a uniform
+election date at "the 78th day before election day", and § 143.005(a) supersedes
+even a home-rule charter's "timely filing" requirement with it. § 143.007(a):
+filing opens "the 30th day before the date of the filing deadline".
+§ 143.008: for "an office with a four-year term", if "no candidate has filed" by
+that deadline it "is extended to ... the 57th day before election day", except
+for an election held on the date of the state and county general election.
+§ 1.006(a): a last day on a weekend or legal holiday runs to the next business
+day. A city general election is taken to be on a uniform date (§ 41.001(a)); the
+5 p.m. closing hour is not modelled. `qualified` (all legally applicable
+qualifications) is a Bool input; `noneFiledByDeadline`: no candidate had filed
+for the office by the 78th-day deadline. -/
+def onBallot (qualified feePaid petition : Bool) (filed election : Day)
+    (noneFiledByDeadline : Bool := false) (fourYearTerm : Bool := true)
+    (onStateElectionDate : Bool := false) (holiday : Holidays := noHolidays) : Bool :=
+  let daysOut := if noneFiledByDeadline && fourYearTerm && !onStateElectionDate then 57 else 78
+  let lastDay := Day.rollPast (fun d => isWeekend d || holiday d) ⟨election.n - daysOut⟩
+  qualified && (feePaid || petition) && decide (filed.n ≤ lastDay.n) &&
+  decide (election.n ≤ filed.n + (78 + 30))
 
-/-- For an election on 2 November 2027 the last filing day is 18 September. -/
-example : onBallot true true false (date 2027 9 18) (date 2027 11 2) = true := by decide
-example : onBallot true true false (date 2027 9 19) (date 2027 11 2) = false := by decide
+/-- For an election on 2 November 2027 filing runs from 17 July to 16 August. -/
+example : onBallot true true false (date 2027 8 16) (date 2027 11 2) = true := by decide
+example : onBallot true true false (date 2027 8 17) (date 2027 11 2) = false := by decide
+example : onBallot true true false (date 2027 7 17) (date 2027 11 2) = true := by decide
+example : onBallot true true false (date 2027 7 16) (date 2027 11 2) = false := by decide
+
+/-- With no one filed, the deadline moves to the 57th day, 6 September 2027;
+that is Labor Day, so 7 September is still in time. -/
+example :
+    let laborDay : Holidays := fun d => d == date 2027 9 6
+    onBallot true true false (date 2027 9 7) (date 2027 11 2)
+      (noneFiledByDeadline := true) (holiday := laborDay) = true ∧
+    onBallot true true false (date 2027 9 8) (date 2027 11 2)
+      (noneFiledByDeadline := true) (holiday := laborDay) = false ∧
+    onBallot true true false (date 2027 9 7) (date 2027 11 2) (holiday := laborDay) = false := by
+  decide
+
+/-- 18 September 2027 is 45 days before the election, and too late. -/
+theorem section_2_3_days_displaced :
+    daysBefore 45 (date 2027 9 18) (date 2027 11 2) = true ∧
+    onBallot true true false (date 2027 9 18) (date 2027 11 2) = false := by decide
 
 /-- § 2-3.1(b): the affidavit form is for a circulator who "(a) is not
 registered to vote in the City of Houston or (b) is not a resident", and swears
@@ -150,11 +188,17 @@ def circulatorAffidavitFits (registered resident : Bool) (age : Nat) : Bool :=
 /-- § 2-4: no officer or employee "shall have authority to waive" the Charter's
 notice of claims (Art. IX, § 11); § 2-74: a notice "not filed with the city
 secretary's office ... shall be presumed not to have been received by the
-city". -/
-def noticeOfClaimReceived (filedWithCitySecretary _waivedByOfficer : Bool) : Bool :=
-  filedWithCitySecretary
+city". A presumption, so proof that the city did receive the notice rebuts it
+(`receiptProved`). Whether "actual notice" makes a notice unnecessary at all
+(Civil Practice and Remedies Code § 101.101(c)) is a separate question. -/
+def noticeOfClaimReceived (filedWithCitySecretary _waivedByOfficer : Bool)
+    (receiptProved : Bool := false) : Bool :=
+  filedWithCitySecretary || receiptProved
 
-/-- An officer's waiver does not stand in for filing. -/
+/-- Handed to the city attorney and acknowledged, never filed: received. -/
+example : noticeOfClaimReceived false false true = true := rfl
+
+/-- An officer's waiver does not stand in for filing or proof of receipt. -/
 theorem no_waiver (w : Bool) : noticeOfClaimReceived false w = false := rfl
 
 /-- § 2-22: moving expenses may be paid for a person with "special professional
@@ -168,12 +212,24 @@ inductive ExemptFunction where
   | cityCountyUnionDance | christmasShoeFund | funeralFlowers
   deriving DecidableEq, Repr
 
-/-- § 2-23(a), (b): a city employee may not solicit funds or sell tickets for a
+/-- § 2-23(a): a city employee may not solicit funds or sell tickets for a
 function "not approved and permitted by law or ordinance or approved by the city
-council", except the seven exempt functions. (c): a violation is "grounds for
-termination or other appropriate disciplinary action". -/
-def solicitationUnlawful (exempt : Option ExemptFunction) (permittedByLaw councilApproved : Bool) : Bool :=
-  exempt.isNone && !permittedByLaw && !councilApproved
+council", except the seven exempt functions. (b): an employee taking part in the
+solicitation of funds for a non-exempt purpose "must first obtain the approval
+and permission of the city council". **A choice:** (a) lets "law or ordinance"
+permit what (b) says the council must first approve; for funds (b) is followed, so
+permission by law or ordinance alone is not enough (§ 1-2: the greater
+restriction controls) (`CaseLaw.lawPermittedSolicitation`). `councilApproved`:
+obtained beforehand; `solicitingFunds` is `false` for selling tickets only.
+(c): a violation is "grounds for termination or other appropriate disciplinary
+action". -/
+def solicitationUnlawful (exempt : Option ExemptFunction) (permittedByLaw councilApproved : Bool)
+    (solicitingFunds : Bool := true) : Bool :=
+  exempt.isNone && !councilApproved && (solicitingFunds || !permittedByLaw)
+
+example : solicitationUnlawful none true false = true := rfl
+example : solicitationUnlawful none true false (solicitingFunds := false) = false := rfl
+example : solicitationUnlawful (some .funeralFlowers) false false = false := rfl
 
 /-- § 2-25: an employee injured on the job "shall not receive more than his base
 salary, plus longevity" when payments come from general funds. Cents. -/
@@ -238,6 +294,13 @@ def tableReqs : DocCategory → List Req
 structure FacsimileFacts where
   /-- a certificate was filed with the city secretary -/
   certificateFiled : Bool
+  /-- Table 2-1001 'A': the certificate "contains a likeness of the facsimile signature" -/
+  hasLikeness : Bool
+  /-- 'A': "the signature of the officer who has adopted it" -/
+  hasOfficerSignature : Bool
+  /-- 'A': "a description of the documents to which the facsimile signature may be affixed",
+  which covers this one -/
+  describesDocument : Bool
   /-- a revocation notice was filed (§ 2-27(d)) -/
   revoked : Bool
   /-- the certifying officer still holds office (§ 2-27(d)) -/
@@ -248,10 +311,14 @@ structure FacsimileFacts where
   purchasingAgentSigned : Bool
   deriving DecidableEq, Repr
 
-/-- § 2-27(d): a certificate is effective if filed; it "shall automatically lose
-its effectiveness when the person making the certificate ceases to hold office",
-and a revoked one when the revocation notice is filed. -/
-def certificateEffective (f : FacsimileFacts) : Bool := f.certificateFiled && !f.revoked && f.inOffice
+/-- § 2-27(d): a certificate is effective only "if it contains the required
+elements and is filed with the city secretary" (the elements: Table 2-1001 'A');
+it "shall automatically lose its effectiveness when the person making the
+certificate ceases to hold office", and a revoked one when the revocation notice
+is filed. -/
+def certificateEffective (f : FacsimileFacts) : Bool :=
+  f.certificateFiled && f.hasLikeness && f.hasOfficerSignature && f.describesDocument &&
+  !f.revoked && f.inOffice
 
 def Req.met (f : FacsimileFacts) : Req → Bool
   | .A => certificateEffective f
@@ -269,13 +336,23 @@ def facsimileValid (c : DocCategory) (o : Officer) (f : FacsimileFacts) : Bool :
 theorem every_row_needs_certificate (c : DocCategory) : (tableReqs c).contains .A = true := by
   cases c <;> decide
 
-/-- No facsimile signature is valid once its maker has left office. -/
+/-- Under § 2-27's authorization no facsimile signature is valid once its maker
+has left office. § 2-27(f) leaves other council or Government Code ch. 618
+authority open. -/
 theorem left_office_invalid (c : DocCategory) (o : Officer) (f : FacsimileFacts)
     (h : f.inOffice = false) : facsimileValid c o f = false := by
   cases c <;> simp [facsimileValid, tableReqs, Req.met, certificateEffective, h]
 
-/-- The mayor pro tem may not sign purchase orders by facsimile. -/
+/-- Table 2-1001 does not extend § 2-27's authority over purchase orders to the
+mayor pro tem. § 2-27(f) "shall not preclude" facsimile signatures the council or
+Government Code ch. 618 otherwise authorizes, which this does not model. -/
 example : (tableOfficers .purchaseOrders).contains .mayorProTem = false := by decide
+
+/-- A filed certificate that does not describe the documents is not effective. -/
+example : facsimileValid .acceptances .mayor
+    ⟨true, true, true, false, false, true, false, false, false⟩ = false := by decide
+example : facsimileValid .acceptances .mayor
+    ⟨true, true, true, true, false, true, false, false, false⟩ = true := by decide
 
 /-- § 2-28(b): an officer, agent or employee responding to an emergency within
 the course and scope of employment may act "to deal reasonably and effectively"
@@ -384,10 +461,18 @@ def purchaseAllowed (appropriationAvailable : Bool) : Bool := appropriationAvail
 
 /-- § 2-60(a), (e): office equipment may be rented month to month "without taking
 formal bids when the monthly rental does not exceed" the Charter Art. II, § 19a
-limit; a price increase above it sends the rental to competitive bids. (d): every
-lease lets the city terminate "upon 30 days' written notice". Cents. -/
-def rentalWithoutBids (monthly charterLimit : Cents) (terminableOn30Days : Bool) : Bool :=
-  monthly ≤ charterLimit && terminableOn30Days
+limit; a price increase above it sends the rental to competitive bids. (d):
+agreements are authorized "when the obligations therefor are governed by the laws
+of the state and the obligations of the city do not exceed that of a bailee for
+hire", and every lease lets the city terminate "upon 30 days' written notice".
+Cents. -/
+def rentalWithoutBids (monthly charterLimit : Cents)
+    (terminableOn30Days governedByStateLaw atMostBaileeForHire : Bool) : Bool :=
+  monthly ≤ charterLimit && terminableOn30Days && governedByStateLaw && atMostBaileeForHire
+
+example : rentalWithoutBids 500_00 1_000_00 true true true = true := by decide
+/-- A lease that makes the city insure the equipment is not authorized. -/
+example : rentalWithoutBids 500_00 1_000_00 true true false = false := by decide
 
 /-- § 2-61: fees for subpoenaed fire department records when "the city is not a
 party", unless prohibited by state or federal law, and never "in excess of any
@@ -398,8 +483,14 @@ def subpoenaFeeOk (cityIsParty prohibited : Bool) (fee : Cents) (stateLimit : Op
     | none => true
 
 /-- § 2-70: typed ordinances are kept loose "until not less than 250 leaves or
-500 pages of typewriting have accumulated", then bound. -/
-def mustBind (leaves pages : Nat) : Bool := 250 ≤ leaves || 500 ≤ pages
+500 pages of typewriting have accumulated", then bound. "In lieu of such books"
+the city secretary may keep permanent indexed microfilm copies, or copies in an
+electronic format, "stored or maintained in an electronic storage system or in a
+manner that enables searching or locating" (`keptInLieu`). -/
+def mustBind (leaves pages : Nat) (keptInLieu : Bool := false) : Bool :=
+  !keptInLieu && (250 ≤ leaves || 500 ≤ pages)
+
+example : mustBind 250 500 = true ∧ mustBind 250 500 (keptInLieu := true) = false := by decide
 
 /-- §§ 2-72 ("each certificate"), 2-73 ("each petition or request for
 consent"), 2-96 (certified copies), 2-97 ("each letter issued") and 2-125 ("the
@@ -447,11 +538,16 @@ structure Approval where
   transferred : Bool
   /-- "limited to only the event or item for which the approval is granted" -/
   sameEventOrItem : Bool
+  /-- § 2-84(e): permission terminated for a breach not cured to the city's satisfaction -/
+  terminated : Bool := false
+  /-- § 2-84(f): revoked for false or inaccurate information or a violation of the division -/
+  revoked : Bool := false
   deriving DecidableEq, Repr
 
 def Approval.ok (a : Approval) : Bool :=
   a.mayorApproved && a.promotesInterest && a.agreesToConform && a.samplesSubmitted &&
-  a.acknowledgesInspection && a.agreementExecuted && !a.transferred && a.sameEventOrItem
+  a.acknowledgesInspection && a.agreementExecuted && !a.transferred && a.sameEventOrItem &&
+  !a.terminated && !a.revoked
 
 /-- §§ 2-83–2-85: a use is permitted if official by a city employee or official,
 or an approved purpose with every § 2-84 condition met; the § 2-85 uses are
@@ -464,11 +560,13 @@ def usePermitted (u : SealUse) (cityPersonnel : Bool) (a : Approval) : Bool :=
 
 /-- § 2-85: the uses "specifically prohibited" for "the city seal or any
 department logo"; (2) advertisement or promotion is prohibited "Except as
-provided in section 2-83" (official use by city personnel). -/
-def prohibited285 (u : SealUse) (cityPersonnel : Bool) : Bool :=
+provided in section 2-83". § 2-83(b) covers city personnel only "in connection
+with the performance of official city business or city sanctioned events", so a
+promotion within it is classed `.official`; any other `.advertisement` is
+prohibited, whoever makes it. -/
+def prohibited285 (u : SealUse) (_cityPersonnel : Bool) : Bool :=
   match u with
-  | .campaign | .misleading => true
-  | .advertisement => !cityPersonnel
+  | .campaign | .advertisement | .misleading => true
   | _ => false
 
 /-- § 2-86: "It shall be unlawful for any person to use the city seal or any
@@ -490,6 +588,15 @@ theorem logo_offense_depends_on_reading (a : Approval) :
     sealOffense true .departmentLogo .other false a = true ∧
     sealOffense false .departmentLogo .other false a = false := by
   refine ⟨rfl, rfl, rfl⟩
+
+/-- A city employee's logo on an advertisement for his own business is an offense. -/
+example (a : Approval) : sealOffense false .departmentLogo .advertisement true a = true := rfl
+
+/-- A revoked approval no longer permits the use. -/
+example :
+    let a : Approval := ⟨true, true, true, true, true, true, false, true, false, true⟩
+    usePermitted .approvedPurpose false a = false ∧
+    sealOffense false .citySeal .approvedPurpose false a = true := by decide
 
 /- § 1-6(a), for § 2-86 and the other offenses with no fine of their own: "a
 fine of not exceeding $500.00"; "Each day any violation ... shall continue shall
@@ -567,8 +674,11 @@ def cityRecord (createdOrReceivedOnBusiness : Bool) (excluded : Option NotARecor
 
 /-- §§ 2-112, 2-118, 2-122: records may be destroyed, transferred or disposed of
 "only according to" a records control schedule; "unauthorized destruction ... is
-prohibited" (an offense under § 1-6, $500 a day). -/
-def disposalLawful (record scheduledNow : Bool) : Bool := !record || scheduledNow
+prohibited" (an offense under § 1-6, $500 a day). § 2-120 allows one exception
+before schedules exist, a one-time destruction: `oneTimeDestruction` is the
+result of `oneTimeDestructionOk`, for a destruction only. -/
+def disposalLawful (record scheduledNow : Bool) (oneTimeDestruction : Bool := false) : Bool :=
+  !record || scheduledNow || oneTimeDestruction
 
 /-- § 2-121: permanent records shall never be transferred to private
 individuals, historical societies, museums, colleges or universities. -/
@@ -588,11 +698,28 @@ the records control schedule shall be adopted". -/
 def scheduleAdopted (workingDaysElapsed extension : Nat) (objected : Bool) : Bool :=
   attorneyDeadline extension ≤ workingDaysElapsed && !objected
 
-/-- § 2-120: before a one-time destruction, the city attorney "shall give notice
+/-- § 2-120: "Prior to the adoption of records control schedules for an office, a
+one-time destruction of accumulated obsolete records of that office may be made
+by or under the supervision of the records management officer if approved by the
+director and librarian". It is "one-time": `alreadyUsed` means the office has had
+its destruction under this section. `obsolete` stays a finding: the term "shall include"
+records no longer created and no longer needed. The city attorney "shall give notice
 within 30 working days of any records he believes should not be destroyed".
 **A choice:** destruction waits until the 30 working days have run. -/
-def oneTimeDestructionOk (workingDaysSinceList : Nat) (heldBack : Bool) : Bool :=
-  30 ≤ workingDaysSinceList && !heldBack
+def oneTimeDestructionOk (workingDaysSinceList : Nat)
+    (heldBack approvedByDirectorAndLibrarian obsolete underRecordsOfficer : Bool)
+    (schedulesAdopted : Bool := false) (alreadyUsed : Bool := false) : Bool :=
+  !schedulesAdopted && !alreadyUsed && obsolete && underRecordsOfficer &&
+  approvedByDirectorAndLibrarian && 30 ≤ workingDaysSinceList && !heldBack
+
+example : oneTimeDestructionOk 30 false true true true = true ∧
+    oneTimeDestructionOk 30 false false true true = false ∧
+    oneTimeDestructionOk 30 false true false true = false ∧
+    oneTimeDestructionOk 30 false true true false = false ∧
+    oneTimeDestructionOk 30 false true true true (schedulesAdopted := true) = false ∧
+    oneTimeDestructionOk 30 false true true true (alreadyUsed := true) = false := by decide
+/-- An approved one-time destruction is lawful without a schedule. -/
+example : disposalLawful true false (oneTimeDestructionOk 30 false true true true) = true := by decide
 
 /-! ### Payments to and from the city: §§ 2-138, 2-139, 2-154 -/
 
@@ -631,15 +758,19 @@ theorem frozen_funds_readings_differ :
     feeFrozenFirst true 11 = 0 ∧ feeFrozenSecond true 11 = 24_00 ∧
     feeFrozenFirst true 10 = feeFrozenSecond true 10 := by decide
 
-/-- § 2-154: vouchers, warrants and checks may be destroyed "after the lapse of 15
-years from the date of issuance" (cancelled bonds and coupons, from
-cancellation), with the legal department's approval. **A choice:** the
-anniversary itself counts as lapsed. -/
-def mayDestroy (legalApproval : Bool) (issued today : Day) : Bool :=
-  legalApproval && decide (anniversary issued 15 ≤ today)
+/-- § 2-154: the controller may destroy "old vouchers, warrants and checks,
+representing completed transactions, and still in his possession, after the lapse
+of 15 years from the date of issuance" (cancelled bonds and coupons, from
+cancellation), with the legal department's approval. For bonds and coupons
+`issued` is the cancellation date and the first two conditions are not stated:
+pass `true`. **A choice:** the anniversary itself counts as lapsed. -/
+def mayDestroy (legalApproval completedTransaction inPossession : Bool) (issued today : Day) : Bool :=
+  legalApproval && completedTransaction && inPossession && decide (anniversary issued 15 ≤ today)
 
-example : mayDestroy true (date 2010 6 1) (date 2025 6 1) = true := by decide
-example : mayDestroy true (date 2010 6 1) (date 2025 5 31) = false := by decide
+example : mayDestroy true true true (date 2010 6 1) (date 2025 6 1) = true := by decide
+example : mayDestroy true true true (date 2010 6 1) (date 2025 5 31) = false := by decide
+/-- A check still outstanding is not a completed transaction. -/
+example : mayDestroy true false true (date 2010 6 1) (date 2025 6 2) = false := by decide
 
 /-! ## 3. City property and legal matters: Art. VI–X -/
 
@@ -651,11 +782,16 @@ def mayorMayAccept (consideration : Option Cents) (previouslyApproved : Bool) : 
   | none => true
   | some c => c ≤ 25_00 || previouslyApproved
 
-/-- § 2-236(a): city land not needed for city purposes "may be sold to the highest
-bidder upon authorization of the city council"; the price "shall never be for less
-than the market value fixed by city council". -/
-def landSaleOk (authorized highestBid : Bool) (price marketValue : Cents) : Bool :=
-  authorized && highestBid && marketValue ≤ price
+/-- § 2-236(a): city land "determined not to be needed for city purposes, shall
+be advertised and may be sold to the highest bidder upon authorization of the
+city council"; the price "shall never be for less than the market value fixed by
+city council". -/
+def landSaleOk (notNeeded advertised authorized highestBid : Bool) (price marketValue : Cents) :
+    Bool :=
+  notNeeded && advertised && authorized && highestBid && marketValue ≤ price
+
+example : landSaleOk true true true true 100 100 = true := by decide
+example : landSaleOk true false true true 100 100 = false := by decide
 
 /-- §§ 2-237, 2-238, 2-239(2): streets, alleys, easements and narrow strips sell
 for the fee-schedule fee, the appraised value ("not less than one appraisal") or
@@ -791,10 +927,17 @@ theorem plan_fee_adds_up (t : Nat) : planFeeUpfront t + planFeeOnCompletion t = 
 /-- § 2-284: the building-plans notice service runs for "each two-year
 registration period"; it is discontinued on failure to renew and "shall resume
 upon renewal"; (g): no notice for a request by a governmental entity or law
-enforcement agency. Days since registration or renewal. **A choice:** a
-two-year period is 730 days. -/
-def ownerNotified (daysSinceRenewal : Nat) (governmentRequest : Bool) : Bool :=
-  daysSinceRenewal < 2 * 365 && !governmentRequest
+enforcement agency. `renewed` is the day of registration or renewal. A year is
+"a calendar year" (§ 1-2 "Year, month"). **A choice:** the period ends with the
+day before the second anniversary (`CaseLaw.registrationPeriodEnd`). -/
+def ownerNotified (renewed today : Day) (governmentRequest : Bool) : Bool :=
+  decide (renewed ≤ today) && decide (today < plusYears renewed 2) && !governmentRequest
+
+/-- A period spanning 29 February 2028 has 731 days. -/
+example : ownerNotified (date 2027 3 1) (date 2029 2 28) false = true ∧
+    ownerNotified (date 2027 3 1) (date 2029 3 1) false = false := by decide
+/-- A request made before the owner registered draws no notice. -/
+example : ownerNotified (date 2027 3 1) (date 2027 2 28) false = false := by decide
 
 /-- § 2-295: outside the housing and community development department, no position
 may be funded with CDBG money "unless the funding of the position with those funds
@@ -808,8 +951,9 @@ def cdbgFundingOk (inHCDD councilAuthorized reimbursementUnderAgreement : Bool) 
 /-- § 2-302: who is a "covered person". -/
 inductive CoveredRole where
   | electedOfficial | boardMember | employee
-  /-- approved in writing, under direction, and holding a city badge -/
-  | volunteer (approvedInWriting badge : Bool)
+  /-- "approved in writing by and works under the direction of" the mayor, the
+  controller, a council member or a city employee, and issued a city badge -/
+  | volunteer (approvedInWriting underDirection badge : Bool)
   /-- a super neighborhood member, while acting at a meeting -/
   | superNeighborhood (atMeeting : Bool)
   | none
@@ -817,13 +961,17 @@ inductive CoveredRole where
 
 def CoveredRole.covered : CoveredRole → Bool
   | .electedOfficial | .boardMember | .employee => true
-  | .volunteer a b => a && b
+  | .volunteer a d b => a && d && b
   | .superNeighborhood m => m
   | .none => false
+
+example : (CoveredRole.volunteer true false true).covered = false := rfl
 
 /-- Facts of a claim against a covered person. -/
 structure ClaimFacts where
   role : CoveredRole
+  /-- § 2-303(a): the claim is one "alleging acts or omissions ... during the course
+  and scope of his assigned duties" -/
   inCourseAndScope : Bool
   /-- § 2-303(e)(1): the alleged acts are intentional or willful -/
   allegedWillful : Bool
@@ -833,15 +981,38 @@ structure ClaimFacts where
   broughtByCity : Bool
   /-- § 2-305(1): working days from receipt of written notice to notifying the city attorney -/
   notifiedAfter : Nat
+  /-- § 2-305(1): and "as soon as practicable" -/
+  asSoonAsPracticable : Bool := true
+  /-- § 2-305(2): cooperated and, on request, assisted in settlements, suits and contribution -/
+  cooperated : Bool := true
+  /-- § 2-305(3): attended hearings and trials and assisted with evidence and witnesses -/
+  attendedAndAssisted : Bool := true
+  /-- § 2-305(4): voluntarily paid, assumed an obligation or incurred an expense
+  without the city's consent -/
+  paidWithoutConsent : Bool := false
+  /-- § 2-305(4): "except at the covered person's own cost" -/
+  atOwnCost : Bool := false
   deriving DecidableEq, Repr
 
-/-- §§ 2-303, 2-305: the city represents a covered person sued for acts "during
-the course and scope of his assigned duties", except a willful case so determined
-or a suit by the city, if the person notified the city attorney "no later than
-five working days after receipt". -/
+/-- § 2-305: what a covered person "must" do "to receive the benefits": notify,
+cooperate, attend, and make no voluntary payment without consent. -/
+def dutiesMet (c : ClaimFacts) : Bool :=
+  c.asSoonAsPracticable && c.notifiedAfter ≤ 5 && c.cooperated && c.attendedAndAssisted &&
+  !(c.paidWithoutConsent && !c.atOwnCost)
+
+/-- §§ 2-303, 2-305: the city represents a covered person on a claim "alleging
+acts or omissions ... during the course and scope of his assigned duties", except
+a willful case so determined or a suit by the city, if the person meets the
+§ 2-305 duties. -/
 def represented (c : ClaimFacts) : Bool :=
   c.role.covered && c.inCourseAndScope && !(c.allegedWillful && c.attorneyFoundWillful) &&
-  !c.broughtByCity && c.notifiedAfter ≤ 5
+  !c.broughtByCity && dutiesMet c
+
+/-- Timely notice is not enough if the person then fails to cooperate. -/
+example : represented {
+    role := .employee, inCourseAndScope := true, allegedWillful := false,
+    attorneyFoundWillful := false, broughtByCity := false, notifiedAfter := 1,
+    cooperated := false } = false := by decide
 
 /-- § 2-304(c): payments "shall not exceed $100,000.00 to any one person or
 $300,000.00 for any single occurrence of personal injury or death or $10,000.00 for
@@ -868,27 +1039,52 @@ theorem indemnity_within_ttca :
     (indemnityCaps true).2 ≤ ttcaMunicipality.2.2 := by decide
 
 /-- § 2-304(a)–(c): what the city pays of a judgment against a represented person.
-(b) excludes exemplary damages and damages for official misconduct. -/
+(b) excludes exemplary damages and damages for official misconduct. (c) caps the
+payments on behalf of one covered person: per claimant (`paidBefore`, already
+paid to this one) and per single occurrence (`paidToOthers`, already paid to
+other claimants from the same occurrence). -/
 def cityPays (c : ClaimFacts) (compensatory _exemplary misconduct paidBefore : Cents)
-    (propertyOnly : Bool) : Cents :=
-  if represented c then min (compensatory - misconduct) ((indemnityCaps propertyOnly).1 - paidBefore)
+    (propertyOnly : Bool) (paidToOthers : Cents := 0) : Cents :=
+  if represented c then
+    min (compensatory - misconduct)
+      (min ((indemnityCaps propertyOnly).1 - paidBefore)
+        ((indemnityCaps propertyOnly).2 - (paidBefore + paidToOthers)))
   else 0
 
 /-- Exemplary damages are never paid. -/
-theorem exemplary_not_paid (c : ClaimFacts) (comp ex mis pb : Nat) (p : Bool) :
-    cityPays c comp ex mis pb p ≤ comp := by
+theorem exemplary_not_paid (c : ClaimFacts) (comp ex mis pb others : Nat) (p : Bool) :
+    cityPays c comp ex mis pb p others ≤ comp := by
   unfold cityPays; split
   · exact Nat.le_trans (Nat.min_le_left _ _) (Nat.sub_le _ _)
   · exact Nat.zero_le _
 
+/-- The fourth $100,000 claimant from one occurrence gets nothing, and a second
+$10,000 property claim likewise. -/
+example :
+    let c : ClaimFacts := {
+      role := .employee, inCourseAndScope := true, allegedWillful := false,
+      attorneyFoundWillful := false, broughtByCity := false, notifiedAfter := 1 }
+    cityPays c (dollars 100_000) 0 0 0 false (dollars 300_000) = 0 ∧
+    cityPays c (dollars 100_000) 0 0 0 false (dollars 250_000) = dollars 50_000 ∧
+    cityPays c (dollars 10_000) 0 0 0 true (dollars 10_000) = 0 := by decide
+
 /-! ## 4. Boards and commissions: Art. XI -/
 
-/-- § 2-316(a), (b): a board member must reside in the city at appointment and
+/-- § 2-316(a): a board member must reside in the city at appointment and
 throughout, except where the board's ordinance provides otherwise, for full-time
-city employees, and for incumbents (and their reappointment); moving out vacates
-the seat. -/
-def residencyOk (resident ordinanceException fullTimeEmployee incumbent : Bool) : Bool :=
-  resident || ordinanceException || fullTimeEmployee || incumbent
+city employees, and for one "presently serving" (and reappointment). (b): one who
+"removes his actual residence or domicile" from the city during a term is
+disqualified and the seat is vacant. **A choice:** (a)(3) does not excuse such a
+move, or (b) would never operate; the exceptions for an ordinance and for
+full-time employees, who need not live in the city at all, do
+(`CaseLaw.residencyAfterMove`). -/
+def residencyOk (resident ordinanceException fullTimeEmployee incumbent : Bool)
+    (movedOutDuringTerm : Bool := false) : Bool :=
+  ordinanceException || fullTimeEmployee || (!movedOutDuringTerm && (resident || incumbent))
+
+/-- A sitting member who moves to Katy mid-term loses the seat. -/
+example : residencyOk false false false true (movedOutDuringTerm := true) = false := rfl
+example : residencyOk false false false true = true := rfl
 
 /-- How a board's quorum is counted. -/
 inductive Quorum where
@@ -1011,8 +1207,13 @@ the same for full terms on the disabilities commission. -/
 def consecutiveTermsOk (terms : Nat) : Bool := terms ≤ 2
 
 /-- § 2-362(g): positions exempt from § 2-316(a) residency if the holder works or
-has a business in the city. -/
-def literacyResidencyExempt (p : Nat) : Bool := [1, 2, 4, 5, 7, 12, 15, 23, 24].contains p
+has a business in the city ("provided those positions are occupied by persons
+working or having a business within the corporate limits"). -/
+def literacyResidencyExempt (p : Nat) (worksOrHasBusinessInCity : Bool) : Bool :=
+  [1, 2, 4, 5, 7, 12, 15, 23, 24].contains p && worksOrHasBusinessInCity
+
+example : literacyResidencyExempt 4 true = true ∧ literacyResidencyExempt 4 false = false := by
+  decide
 
 /-- § 2-363: the coalition submits "at least three months before each term
 expires a list of at least five candidates" for positions 16 and 17; otherwise
@@ -1226,8 +1427,11 @@ def informalNoticeOk (daysNotice : Nat) : Bool := 7 ≤ daysNotice
 
 /-- § 2-523(b)(2), (3): the climate action plan reduces emissions "to zero percent
 of the 2014 baseline by the year 2050", and is updated "not later than five years
-after the adoption of the most recent" plan. -/
-def climatePlanCurrent (adoptedYear thisYear : Nat) : Bool := thisYear ≤ adoptedYear + 5
+after the adoption of the most recent" plan. A year is a calendar year (§ 1-2). -/
+def climatePlanCurrent (adopted today : Day) : Bool := decide (today ≤ plusYears adopted 5)
+
+example : climatePlanCurrent (date 2020 4 22) (date 2025 4 22) = true ∧
+    climatePlanCurrent (date 2020 4 22) (date 2025 12 1) = false := by decide
 
 /-- The target, as a percentage of the 2014 baseline, in a year. -/
 def climateTarget (year : Nat) : Option Nat := if year = 2050 then some 0 else none
@@ -1250,8 +1454,32 @@ def frozenFunds : OpenQuestion where
     waived if the debt is paid within ten days of the mailed notice?"
   assumed := "Both readings are modelled (`feeFrozenFirst`, `feeFrozenSecond`)."
 
+def lawPermittedSolicitation : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 2-23(a), (b): may a city employee solicit funds for a \
+    non-exempt purpose that a law or ordinance permits, without the city council's prior \
+    approval?"
+  assumed := "No: (b) requires the council's approval first for any non-exempt solicitation \
+    of funds."
+
+def residencyAfterMove : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 2-316(a), (b): does a board member who moves out of the city \
+    during a term keep the seat under any of subsection (a)'s exceptions?"
+  assumed := "Yes under an ordinance exception or as a full-time city employee; no merely as a \
+    member presently serving."
+
+def registrationPeriodEnd : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 2-284(b), (d): is the second anniversary of registration or \
+    renewal inside the two-year registration period?"
+  assumed := "No: the period ends with the day before the anniversary."
+
 theorem departmentSeal_settled : Settled departmentSeal := sorry
 theorem frozenFunds_settled : Settled frozenFunds := sorry
+theorem lawPermittedSolicitation_settled : Settled lawPermittedSolicitation := sorry
+theorem residencyAfterMove_settled : Settled residencyAfterMove := sorry
+theorem registrationPeriodEnd_settled : Settled registrationPeriodEnd := sorry
 
 end CaseLaw
 

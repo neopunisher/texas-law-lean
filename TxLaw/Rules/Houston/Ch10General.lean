@@ -29,8 +29,9 @@ Findings, each stated as a theorem:
 * **Five days' grace or every day?** §§ 10-6 and 10-7 make "each day that such
   condition is allowed to continue after five days' notice" a separate offense,
   while § 1-6(a) makes "each day any violation ... shall continue" a separate
-  offense. Read with § 1-6, a spray that runs ten days after notice is ten
-  offenses; read as the specific rule displacing the general one, five
+  offense. Read with § 1-6, a spray that runs for the ten days after notice is
+  ten offenses (more if it ran before notice too); read as the specific rule
+  displacing the general one, five
   (`grace_vs_general_count`). The specific rule is the likelier reading
   (`CaseLaw.graceDisplacesGeneral`).
 * **"Solely" makes the exceptions narrow.** § 10-3(a) waives the declaration
@@ -154,19 +155,31 @@ def PermitWork.waived : PermitWork → Bool
   | .interiorRemodel re => !re
   | .other => false
 
+/-- The paragraph of § 10-3(a) an item of work falls under; `0` for none. -/
+def PermitWork.paragraph : PermitWork → Nat
+  | .demolition => 1
+  | .repair _ => 2
+  | .interiorRemodel _ => 3
+  | .other => 0
+
 /-- § 10-3(a): "no such declaration need be submitted to obtain a permit solely
-for the following". Read literally, "solely for" one of (1)–(3): a permit for
-exactly one item, that item waived. -/
+for the following". Read narrowly, "solely for" one of (1)–(3): all the permit's
+work is waived work of the same paragraph (two like-material repairs are still
+solely for repair). -/
 def declarationRequired (work : List PermitWork) : Bool :=
   match work with
-  | [w] => !w.waived
-  | _ => true
+  | [] => true
+  | w :: rest => !(w.waived && rest.all fun x => x.waived && x.paragraph == w.paragraph)
+
+/-- Two items of one waived kind need no declaration. -/
+example : declarationRequired [.repair true, .repair true] = false ∧
+    declarationRequired [.repair true, .repair false] = true := by decide
 
 /-- A gentler reading: the permit is solely for waived work, of whatever kinds. -/
 def declarationRequiredLoose (work : List PermitWork) : Bool :=
   !(work ≠ [] && work.all PermitWork.waived)
 
-/-- Read literally, a permit to demolish a building and repair another with
+/-- Read narrowly, a permit to demolish a building and repair another with
 like materials needs a declaration, though neither alone would; the loose
 reading waives it. -/
 theorem two_exempt_kinds_need_declaration :
@@ -220,8 +233,15 @@ grace. -/
 def offensesAfterNotice (daysSinceNotice : Nat) : Nat := daysSinceNotice - 5
 
 /-- § 1-6(a): "Each day any violation ... shall continue shall constitute a
-separate offense", from the first day, with no grace. -/
-def offensesGeneral (daysSinceNotice : Nat) : Nat := daysSinceNotice
+separate offense", from the first day, with no grace: the days the violation had
+already run when notice was given, and the days since. -/
+def offensesGeneral (daysBeforeNotice daysSinceNotice : Nat) : Nat :=
+  daysBeforeNotice + daysSinceNotice
+
+/-- Spray from 20 days before notice to 10 days after: thirty offenses by § 1-6(a),
+five by § 10-6. -/
+example : offensesGeneral 20 10 = 30 ∧ offensesAfterNotice 10 = 5 ∧
+    perDay generalFineCap (offensesGeneral 20 10) = dollars 15_000 := by decide
 
 /-- § 10-6: the duty. `deposits`: foam or water spray from the equipment
 "blows onto or is otherwise deposited on any other person's property". -/
@@ -234,20 +254,21 @@ persons or other property therein". -/
 def fireLiableViolation (liable endangersNeighbors endangersOccupants : Bool) : Bool :=
   liable && (endangersNeighbors || endangersOccupants)
 
-/-- Ten days after notice: five offenses by §§ 10-6, 10-7, ten by § 1-6(a);
-up to $2,500 or $5,000. -/
+/-- A condition that runs for the ten days after notice, with none counted before:
+five offenses by §§ 10-6, 10-7, ten by § 1-6(a); up to $2,500 or $5,000. -/
 theorem grace_vs_general_count :
-    offensesAfterNotice 10 = 5 ∧ offensesGeneral 10 = 10 ∧
+    offensesAfterNotice 10 = 5 ∧ offensesGeneral 0 10 = 10 ∧
     perDay generalFineCap (offensesAfterNotice 10) = dollars 2_500 ∧
-    perDay generalFineCap (offensesGeneral 10) = dollars 5_000 := by decide
+    perDay generalFineCap (offensesGeneral 0 10) = dollars 5_000 := by decide
 
 /-- Within the five days no day is an offense under the specific rule. -/
 theorem no_offense_in_grace (d : Nat) (h : d ≤ 5) : offensesAfterNotice d = 0 := by
   simp only [offensesAfterNotice]; omega
 
-/-- After the grace, the two counts differ by exactly five. -/
-theorem counts_differ_by_five (d : Nat) (h : 5 ≤ d) :
-    offensesGeneral d = offensesAfterNotice d + 5 := by
+/-- After the grace, the two counts differ by the five days and the days before
+notice. -/
+theorem counts_differ_by_five (b d : Nat) (h : 5 ≤ d) :
+    offensesGeneral b d = offensesAfterNotice d + 5 + b := by
   simp only [offensesGeneral, offensesAfterNotice]; omega
 
 /-! ## § 10-8: access rights -/
@@ -327,24 +348,61 @@ def appealTimely (daysAfterPublication : Nat) : Bool := daysAfterPublication ≤
 
 example : appealTimely 10 = true ∧ appealTimely 11 = false := by decide
 
-/-- § 10-35: the official "is empowered to issue a permit to maintain" where
-the building went up without a § 10-32 permit "through inadvertence, mistake or
-ignorance" and "a permit would have been granted in the initial instance".
-Both are findings, taken as inputs. -/
-def mayIssueMaintainPermit (builtWithoutPermit innocent wouldHaveGranted : Bool) : Bool :=
-  builtWithoutPermit && innocent && wouldHaveGranted
+/-- What a line or easement under a building serves. -/
+inductive Utility where
+  | sanitarySewer | stormSewer | waterMain | electricConduit
+  deriving DecidableEq, Repr
+
+/-- § 10-35: the official "is empowered to issue a permit to maintain" where a
+building "has been constructed upon or across any sanitary sewer, storm sewer,
+water main or easement granted for the purpose of constructing and maintaining such
+utilities" (not, as § 10-32 does, electric line conduits) without a § 10-32 permit
+"through inadvertence, mistake or ignorance", and "a permit would have been granted
+in the initial instance". The last two are findings, taken as inputs. -/
+def mayIssueMaintainPermit (across : List Utility)
+    (builtWithoutPermit innocent wouldHaveGranted : Bool) : Bool :=
+  across.any (· != .electricConduit) && builtWithoutPermit && innocent && wouldHaveGranted
+
+/-- An electric-conduit easement alone is outside § 10-35. -/
+example : mayIssueMaintainPermit [.electricConduit] true true true = false ∧
+    mayIssueMaintainPermit [.electricConduit, .waterMain] true true true = true := by decide
 
 /-- § 10-35: a knowing builder cannot get a permit to maintain, whatever the
 merits. -/
-theorem knowing_builder_cannot_maintain (w : Bool) : mayIssueMaintainPermit true false w = false := by
-  rfl
+theorem knowing_builder_cannot_maintain (u : List Utility) (w : Bool) :
+    mayIssueMaintainPermit u true false w = false := by
+  simp [mayIssueMaintainPermit]
 
 /-- § 10-35 gives "the same right to appeal" as § 10-34, so the same ten days. -/
 def maintainAppealTimely : Nat → Bool := appealTimely
 
-/-- § 10-36: the builder "assumes all of the risks" and "the city shall never be
-liable", "regardless of whether a permit has been issued". -/
-def cityLiableForDamage (_permitIssued : Bool) : Bool := false
+/-- What occasioned damage to a building. -/
+inductive DamageCause where
+  /-- "the granting of permission to build or construct the same" -/
+  | grantOfPermission
+  /-- "the supervision, operation and maintenance" of a sewer, water main or
+  electric line conduit -/
+  | utilityOperation
+  /-- any other of "the risks incident to such construction" (which risks are
+  incident is a judgment) -/
+  | incidentRisk
+  | other
+  deriving DecidableEq, Repr
+
+/-- § 10-36: one who builds over the § 10-32 sewers, mains or lines "assumes all of
+the risks incident to such construction, and the city shall never be liable for any
+damage occasioned to any such building ... by reason of" either of the first two
+causes, "Regardless of whether a permit has been issued". Whether § 10-36 bars the
+city's liability; `false` leaves it to other law. -/
+def cityLiabilityBarred (cause : DamageCause) (builtOverLine _permitIssued : Bool) : Bool :=
+  builtOverLine && cause != .other
+
+/-- A city truck backing into the building is neither a cause § 10-36 names nor a
+risk of building over a line. -/
+example : cityLiabilityBarred .other true false = false ∧
+    cityLiabilityBarred .incidentRisk true false = true ∧
+    cityLiabilityBarred .utilityOperation true false = true ∧
+    cityLiabilityBarred .utilityOperation false false = false := by decide
 
 /-- § 10-37: what the owner bears when the city tunnels or excavates under the
 building: the damage to the building, and the city's "added cost", as the
@@ -354,7 +412,7 @@ def ownerBears (damageToBuilding cityAddedCost : Cents) : Cents := damageToBuild
 /-- A permit does not shift the cost: §§ 10-36, 10-37 apply "regardless of
 whether a permit has been issued". -/
 theorem permit_does_not_shift_risk (p : Bool) (d c : Cents) :
-    cityLiableForDamage p = false ∧ ownerBears d c = d + c := ⟨rfl, rfl⟩
+    cityLiabilityBarred .utilityOperation true p = true ∧ ownerBears d c = d + c := ⟨rfl, rfl⟩
 
 /-! ### Questions for case law -/
 

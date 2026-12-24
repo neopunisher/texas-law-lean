@@ -97,7 +97,8 @@ structure Survey where
 
 /-- The kinds of area that issue permits. -/
 inductive Area where
-  | rpp
+  /-- a residential parking permit area; each has its own number -/
+  | rpp (area : Nat)
   | washingtonAve | museumPark | midtown
   | zone1 | zone2 | zone3
   deriving DecidableEq, Repr
@@ -125,8 +126,12 @@ def residentialArea (residentialFeet countedFeet : Nat) : Bool :=
   decide (75 * countedFeet ≤ 100 * residentialFeet)
 
 /-- § 26-291: "the parking official can consider a street of 500 feet in length
-or greater to be two blockfaces". -/
-def mayBeTwoBlockfaces (streetFeet : Nat) : Bool := 500 ≤ streetFeet
+or greater to be two blockfaces of approximately equal length for purposes of
+this article if requested by the applicants". -/
+def mayBeTwoBlockfaces (streetFeet : Nat) (applicantsRequested : Bool) : Bool :=
+  decide (500 ≤ streetFeet) && applicantsRequested
+
+#guard !mayBeTwoBlockfaces 600 false && mayBeTwoBlockfaces 500 true && !mayBeTwoBlockfaces 499 true
 
 /-- § 26-291 "Curbside parking space means 20 linear feet of curb, excluding
 those portions of the curb where the parking of any motor vehicle is not
@@ -213,6 +218,8 @@ def visitorPermitIssues (ownerOrTenant : Bool) : Bool := residentVI ownerOrTenan
 
 /-- Who may violate a permit area's restriction, and why they may be excused. -/
 structure Exempt where
+  /-- utility vehicle "in actual use in the construction, operation, removal or
+  repair of utility property or facilities" -/
   utilityWorkHere : Bool
   /-- clearly identified government vehicle on official business -/
   government : Bool
@@ -221,11 +228,15 @@ structure Exempt where
   awayFromOffice : Bool
   emergency : Bool
   deliveryHere : Bool
+  /-- utility vehicle "engaged in authorized work" (in the designated area,
+  § 26-295(1); in a parking benefit district, §§ 26-729(1), 26-764(1)) -/
+  authorizedWork : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 26-295: affirmative defenses to an Article VI violation. -/
 def defense26_295 (e : Exempt) : Bool :=
-  e.utilityWorkHere || (e.government && e.awayFromOffice) || e.emergency || e.deliveryHere
+  e.utilityWorkHere || e.authorizedWork || (e.government && e.awayFromOffice) || e.emergency ||
+    e.deliveryHere
 
 /-- § 26-293(a): parking without a permit "in a curbside parking space on any
 day or during any hours for which commuter vehicle parking is prohibited by one
@@ -234,40 +245,72 @@ def offense26_293 (restrictedNow displaysPermit : Bool) (e : Exempt) : Bool :=
   restrictedNow && !displaysPermit && !defense26_295 e
 
 /-- § 26-294 (and §§ 26-724, 26-785): revoke after "three or more violations ...
-within any one year period". Days of adjudicated violations; is there a window
-of 365 days holding three? -/
-def mustRevoke (days : List Nat) : Bool :=
-  days.any fun d => decide (3 ≤ (days.filter fun e => d ≤ e && e < d + 365).length)
+within any one year period". Days of adjudicated violations; is there a period of
+one calendar year (§ 1-2), starting on one of them, holding three? -/
+def mustRevoke (days : List Day) : Bool :=
+  days.any fun d => decide (3 ≤ (days.filter fun e => d ≤ e && e < plusYears d 1).length)
 
-/-- § 26-341(b) (and §§ 26-723(a), 26-784(a)–(b)): a revoked permit "shall not be
-reissued for a period of two years from the date of such revocation". -/
-def reissuable (daysSinceRevocation : Nat) : Bool := 2 * 365 ≤ daysSinceRevocation
+/- The year from 1 March 2027 is 366 days and ends on 29 February 2028. -/
+#guard mustRevoke [date 2027 3 1, date 2027 6 1, date 2028 2 29]
 
-/-- § 26-346 (and §§ 26-726, 26-787): a residential permit must be "permanently
-adhered" (else "not ... a valid permit"), a visitor or service permit hung from
-the mirror, unless the official accepts a plate number on file. -/
+/-- § 26-341(b): "no permit that has been revoked ... shall be reissued for a
+period of two years from the date of such revocation" (so too §§ 26-723(a),
+26-784(a)–(b)). § 1-2:
+"year" means a calendar year, so the period is 731 days when it takes in a
+29 February. -/
+def reissuable (revoked today : Day) : Bool := plusYears revoked 2 ≤ today
+
+#guard !reissuable (date 2027 3 1) (date 2029 2 28) && reissuable (date 2027 3 1) (date 2029 3 1)
+
+/-- § 26-346: a residential permit must be "permanently adhered" (else "not ...
+a valid permit"), a visitor or service permit hung from the mirror, unless the
+official accepts a plate number on file. Article VI only; §§ 26-726 and 26-787
+are `presumedNoPermit`. -/
 def displayValid (p : PermitVI) (adhered hung plateOnFile : Bool) : Bool :=
   plateOnFile || match p with
     | .residential => adhered
     | _ => hung
 
+/-- §§ 26-726, 26-787: a permit must be "conspicuously displayed", and "Any
+failure to display a permit shall create a presumption that no permit exists".
+Only § 26-787 (community parking program) lets the official "accept a valid
+license plate number on file ... in lieu of affixing or hanging a permit";
+§ 26-726 (benefit districts) has no such exception. Neither says how the permit
+is fixed. -/
+def presumedNoPermit (communityProgram displayed plateOnFile : Bool) : Bool :=
+  !displayed && !(communityProgram && plateOnFile)
+
+#guard presumedNoPermit false false true && !presumedNoPermit true false true
+
 /-- §§ 26-292, 26-702, 26-762 (and §§ 26-347(a), 26-723(d), 26-784(e)): a permit
 "does not excuse compliance with any other provisions of state law or this Code
-relating to parking, including ... parking meter payment, 'no parking' signs and
-restricted parking for persons with disabilities". Parking on a permit is
-lawful only where the permit covers the place and time and every other rule is
-met. -/
+relating to parking". §§ 26-292 and 26-702 list "parking meter payment, 'no
+parking' signs and restricted parking for persons with disabilities"; § 26-762
+lists "tow-away zone" signs in place of meter payment, and in a community parking
+program a permit does excuse the meter fee (§ 26-763(a), `offense26_763`).
+Parking on a permit is lawful only where the permit covers the place and time and
+every other rule is met. -/
 def permitParkingLawful (permitCovers otherRulesMet : Bool) : Bool := permitCovers && otherRulesMet
 
 /- §§ 26-296, 26-705, 26-765: "To the extent of any inconsistency, the more
 restrictive provision shall govern." Two time limits, in minutes: the shorter
 governs (`Common.controllingCeiling`, as § 1-2 "Generally" also says). -/
 
-/-- § 26-298: a vehicle "parked in violation of this chapter" may be towed on a
-parking compliance officer's authority; § 26-706 in a benefit district only "in
-a tow-away zone restricted to parking by permit only". -/
-def towable (violation towAwayZone benefitDistrict : Bool) : Bool :=
-  violation && (!benefitDistrict || towAwayZone)
+/-- § 26-298: a parking compliance officer or police designee "may authorize the
+towing of a vehicle parked in violation of this chapter". § 26-706 grants the
+same officers that power for "a tow-away zone restricted to parking by permit
+only in violation of this article" and takes nothing away: "The authority
+granted by this article is cumulative of the powers granted by this chapter"
+(§ 26-705). So any violation of chapter 26 will do, in a benefit district or
+not. § 26-298 acts "Pursuant to Texas Occupations Code Section 2308.354(a)",
+and § 2308.354(c) says that subsection "does not apply to a vehicle owned by an
+electric, gas, water, or telecommunications utility while the vehicle is parked
+for the purpose of conducting work on a facility of the utility that is located
+below, above, or adjacent to the street". -/
+def towable (chapterViolation : Bool) (utilityOwned atWorkOnFacility : Bool := false) : Bool :=
+  chapterViolation && !(utilityOwned && atWorkOnFacility)
+
+#guard !towable true true true && towable true true false && towable true false true
 
 /-- §§ 26-722, 26-783: permit vehicles "may park in a designated area restricted
 to permit parking ... during the days and times as established by the traffic
@@ -275,6 +318,8 @@ engineer"; § 26-347(d) (and §§ 26-723(g), 26-784(h)): "valid only in the ...
 area for which it is issued". -/
 def permitCovers (issuedFor parkedIn : Area) (designatedNow : Bool) : Bool :=
   decide (issuedFor = parkedIn) && designatedNow
+
+#guard !permitCovers (.rpp 1) (.rpp 2) true && permitCovers (.rpp 1) (.rpp 1) true
 
 /-! ### Article XI: parking benefit districts -/
 
@@ -319,7 +364,7 @@ def benefitPermits (addresses : Nat) : Nat := addresses
 /-- § 26-729: defenses to § 26-728(a); unlike § 26-295(2) the government
 vehicle need not be away from the operator's office. -/
 def defense26_729 (e : Exempt) : Bool :=
-  e.utilityWorkHere || e.government || e.emergency || e.deliveryHere
+  e.utilityWorkHere || e.authorizedWork || e.government || e.emergency || e.deliveryHere
 
 /-- § 26-728(a): parking "without a permit in a designated parking area in a
 parking benefit district on any day or during any hours for which parking is
@@ -346,20 +391,28 @@ def membershipEnds (successiveUnexcused : Nat) : Bool := 3 ≤ successiveUnexcus
 /-- § 26-753(b): Museum Park: 5–9 regular members, "A majority ... shall be
 representatives of the Museum Park Super Neighborhood, with at least one ...
 from the executive committee", and "At least one ... from the Houston Museum
-District Association". -/
-def museumCommitteeOk (regular superNbhd execCmte museumAssn : Nat) : Bool :=
+District Association"; regular members are "at least 18 years of age" (that each
+is a Museum Park business owner or resident with an interest is assumed). **A
+choice:** one member may represent both the Super Neighborhood and the
+Association; the text does not say they are different people. -/
+def museumCommitteeOk (regular superNbhd execCmte museumAssn : Nat) (allAdults : Bool) : Bool :=
   decide (5 ≤ regular ∧ regular ≤ 9) && decide (regular < 2 * superNbhd) &&
-    decide (1 ≤ execCmte ∧ execCmte ≤ superNbhd) && decide (1 ≤ museumAssn) &&
-    decide (superNbhd + museumAssn ≤ regular)
+    decide (superNbhd ≤ regular) && decide (1 ≤ execCmte ∧ execCmte ≤ superNbhd) &&
+    decide (1 ≤ museumAssn ∧ museumAssn ≤ regular) && allAdults
+
+#guard museumCommitteeOk 5 5 1 1 true && !museumCommitteeOk 5 3 1 1 false
 
 /-- § 26-756(b): Midtown: 5–9 regular members; "A majority ... shall be business
 or commercial property owners in Midtown or their designees, with at least one
 member being a representative from the executive committee of the Midtown Super
 Neighborhood." The executive-committee member may or may not be one of the
-majority; the text does not say. -/
-def midtownCommitteeOk (regular owners execCmte : Nat) : Bool :=
+majority; the text does not say. Regular members are "at least 18 years of
+age". -/
+def midtownCommitteeOk (regular owners execCmte : Nat) (allAdults : Bool) : Bool :=
   decide (5 ≤ regular ∧ regular ≤ 9) && decide (regular < 2 * owners) && decide (1 ≤ execCmte) &&
-    decide (owners ≤ regular ∧ execCmte ≤ regular)
+    decide (owners ≤ regular ∧ execCmte ≤ regular) && allAdults
+
+#guard !midtownCommitteeOk 5 3 1 false
 
 /-- § 26-743(a): after the first period, members are appointed "for a term of two
 years". In days. -/
@@ -380,13 +433,18 @@ def section26_711Period : Option Nat := none
 
 /-- § 26-761 "Residential means ... apartment complexes with eight or fewer
 dwelling units"; "Multi-family means ... an aggregate of between nine and 125
-dwelling units". -/
-def residentialXII (units : Nat) : Bool := decide (units ≤ 8)
+dwelling units". "Hotels, suites hotels, motels, boardinghouses and day care
+centers shall not be considered to be residential." -/
+def residentialXII (units : Nat) (hotelEtc : Bool := false) : Bool :=
+  decide (units ≤ 8) && !hotelEtc
 def multiFamily (units : Nat) : Bool := decide (9 ≤ units ∧ units ≤ 125)
 
 /-- § 26-761 "Resident means the owner or tenant of residential property or a
 dwelling unit in a multi-family property." -/
-def residentXII (units : Nat) : Bool := residentialXII units || multiFamily units
+def residentXII (units : Nat) (hotelEtc : Bool := false) : Bool :=
+  residentialXII units hotelEtc || multiFamily units
+
+#guard !residentialXII 6 true && !residentXII 6 true && residentXII 6
 
 /-- The kind of building for § 26-781(a). -/
 inductive Building where
@@ -428,14 +486,21 @@ def cppValidDays (business : Bool) : Nat := if business then 30 else 365
 /-- § 26-764: defenses to § 26-763(b) only. (1) a utility vehicle "in actual use
 in the construction, operation, removal or repair of utility property or
 facilities or engaged in authorized work in a parking benefit district"
-(`utilityWorkHere` is the first limb, which needs no district); (2) government
+(`utilityWorkHere` is the first limb, which needs no district; `authorizedWork`
+is the second, which does); (2) government
 business; (3) emergency vehicle; (4) delivery "to conduct business at a
 residence or business establishment in a parking benefit district". The words
 "in a parking benefit district" are read as written; `inDistrict` says whether
 the place is in one (Zones 2 and 3 overlap the Museum Park and Midtown
 districts; Zone 1 does not). -/
 def defense26_764 (inDistrict : Bool) (e : Exempt) : Bool :=
-  e.utilityWorkHere || e.government || e.emergency || (e.deliveryHere && inDistrict)
+  e.utilityWorkHere || (e.authorizedWork && inDistrict) || e.government || e.emergency ||
+    (e.deliveryHere && inDistrict)
+
+#guard defense26_764 true ⟨false, false, false, false, false, true⟩
+#guard !defense26_764 false ⟨false, false, false, false, false, true⟩
+#guard defense26_295 ⟨false, false, false, false, false, true⟩
+#guard defense26_729 ⟨false, false, false, false, false, true⟩
 
 /-- § 26-763(a)–(b): at a metered space during meter hours, a permit or the
 meter fee; under a time-limit sign, a permit; with § 26-764's defenses for (b)
@@ -475,31 +540,33 @@ example : allowedAnnually .visitor = some 4 ∧ allowedAnnually .oneDay = some 1
 
 /-- Three violations within a year mean revocation; three spread over two years
 do not. -/
-example : mustRevoke [0, 100, 364] = true ∧ mustRevoke [0, 200, 400] = false := by decide
+example : mustRevoke [date 2027 1 1, date 2027 4 10, date 2027 12 31] = true ∧
+    mustRevoke [date 2027 1 1, date 2027 7 19, date 2028 2 4] = false := by decide
 
 /-- A revoked permit returns no sooner than two years later. -/
-example : reissuable 729 = false ∧ reissuable 730 = true := by decide
+example : reissuable (date 2026 12 1) (date 2028 11 30) = false ∧
+    reissuable (date 2026 12 1) (date 2028 12 1) = true := by decide
 
 /-- A delivery truck serving a house in the area is excused under § 26-295; a
 government car parked at its driver's own office is not. -/
-example : offense26_293 true false ⟨false, false, false, false, true⟩ = false ∧
-    offense26_293 true false ⟨false, true, false, false, false⟩ = true := by decide
+example : offense26_293 true false ⟨false, false, false, false, true, false⟩ = false ∧
+    offense26_293 true false ⟨false, true, false, false, false, false⟩ = true := by decide
 
 /-- The same government car is excused in a parking benefit district, which
 drops the office condition. -/
-example : offense26_728 true false ⟨false, true, false, false, false⟩ = false := by decide
+example : offense26_728 true false ⟨false, true, false, false, false, false⟩ = false := by decide
 
 /-- A Washington Avenue permit is no good in Midtown, and no permit cures a
 "no parking" sign. -/
 example : permitCovers .washingtonAve .midtown true = false ∧
-    permitParkingLawful (permitCovers .rpp .rpp true) false = false := by decide
+    permitParkingLawful (permitCovers (.rpp 1) (.rpp 1) true) false = false := by decide
 
 /-- A two-hour sign and a one-hour sign: one hour governs. -/
 example : controllingCeiling 120 60 = 60 := by decide
 
-/-- In a benefit district, a violation outside a tow-away zone is not towable
-under § 26-706. -/
-example : towable true false true = false ∧ towable true false false = true := by decide
+/-- Any violation of the chapter is towable under § 26-298, in a tow-away zone
+or not (a utility's own vehicle at work excepted); lawful parking is not. -/
+example : towable true = true ∧ towable false = false := by decide
 
 /-- Washington Avenue: $500,000 of revenue, $200,000 of costs: $180,000 to
 projects, $120,000 to ParkHouston, and a project may start. -/
@@ -537,13 +604,15 @@ theorem section_26_711_states_no_period : section26_711Period = none := rfl
 
 /-- The smallest Museum Park committee works: five members, three from the
 super neighborhood (one on its executive committee), one from the museum
-district association. Four from the super neighborhood and two from the
-association do not fit in five. -/
-example : museumCommitteeOk 5 3 1 1 = true ∧ museumCommitteeOk 5 4 1 2 = false := by decide
+district association. Two from the super neighborhood are no majority of
+five. -/
+example : museumCommitteeOk 5 3 1 1 true = true ∧ museumCommitteeOk 5 2 1 1 true = false := by
+  decide
 
 /-- A Midtown committee of five: three owners and one executive-committee
 member is enough. -/
-example : midtownCommitteeOk 5 3 1 = true ∧ midtownCommitteeOk 5 2 1 = false := by decide
+example : midtownCommitteeOk 5 3 1 true = true ∧ midtownCommitteeOk 5 2 1 true = false := by
+  decide
 
 /-- A Washington Avenue committee of nine needs five business owners. -/
 example : committeeOk 9 5 true = true ∧ committeeOk 9 4 true = false := by decide
@@ -558,7 +627,8 @@ theorem tower_tenant_is_not_a_resident : residentXII 200 = false ∧ residentXII
 
 /-- Exactly the buildings over 125 units fall out. -/
 theorem resident_gap (u : Nat) : residentXII u = false ↔ 125 < u := by
-  simp only [residentXII, residentialXII, multiFamily, Bool.or_eq_false_iff, decide_eq_false_iff_not]
+  simp only [residentXII, residentialXII, multiFamily, Bool.not_false, Bool.and_true,
+    Bool.or_eq_false_iff, decide_eq_false_iff_not]
   omega
 
 /-- A 9-unit ordinary multi-family building: 4.5 permits by the text, 4 by the
@@ -575,16 +645,19 @@ example : businessPermitZone .zone3 = false ∧ businessPermitZone .zone1 = true
 
 /-- Zone 1 lies in no parking benefit district, so a delivery van overstaying
 a time limit there has no § 26-764 defense; at a place in a district it would.
-A utility crew repairing a line has the defense anywhere. -/
+A utility crew repairing a line has the defense anywhere; one on other
+authorized work has it only in a district. -/
 theorem zone1_loses_delivery_defense :
-    let van : Exempt := ⟨false, false, false, false, true⟩
-    let crew : Exempt := ⟨true, false, false, false, false⟩
+    let van : Exempt := ⟨false, false, false, false, true, false⟩
+    let crew : Exempt := ⟨true, false, false, false, false, false⟩
+    let other : Exempt := ⟨false, false, false, false, false, true⟩
     defense26_764 false van = false ∧ defense26_764 true van = true ∧
-      defense26_764 false crew = true := by decide
+      defense26_764 false crew = true ∧ defense26_764 false other = false ∧
+      defense26_764 true other = true := by decide
 
 /-- § 26-764 defends only time-limit violations: an ambulance at an unpaid meter
 in a program area has no Article XII defense. -/
-example : offense26_763 false true true false false false ⟨false, false, false, true, false⟩ = true := by
+example : offense26_763 false true true false false false ⟨false, false, false, true, false, false⟩ = true := by
   decide
 
 /-- A business permit runs 30 days; a resident permit a year. -/
@@ -619,6 +692,14 @@ def zone1Defenses : OpenQuestion where
     excused?"
   assumed := "Read as written (`defense26_764`), Zone 1 has no delivery defense."
 
+def museumDualMember : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 26-753(b): may one regular member of the Museum Park committee \
+    count both as a Super Neighborhood representative and as the Museum District Association \
+    representative?"
+  assumed := "Yes (`museumCommitteeOk`); the text does not require different people."
+
+theorem museumDualMember_settled : Settled museumDualMember := sorry
 theorem halfPermit_settled : Settled halfPermit := sorry
 theorem museumThreshold_settled : Settled museumThreshold := sorry
 theorem zone1Defenses_settled : Settled zone1Defenses := sorry

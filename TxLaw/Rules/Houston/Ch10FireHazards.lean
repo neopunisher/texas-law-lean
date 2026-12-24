@@ -25,8 +25,9 @@ Findings, each stated as a theorem:
   fibre is stored "in quantities in excess of 100 cubic feet", or "of a quantity
   less than 100 cubic feet" other than in a metal-lined bin. Exactly 100 cubic
   feet, in an open pile, is neither (`exactly_100_is_no_hazard`); one cubic foot
-  more or less and it is. Item (9)'s catch-all ("extreme risk to human life")
-  could still reach it, but only on that much higher showing.
+  more or less and it is. Item (9)'s catch-all ("an extreme risk to human life"
+  whose continuance "will, under all probabilities, result in a loss of human
+  life") could still reach it, but only on that much higher showing.
 * **A new tenant the day after notice.** § 10-302(a) punishes rent accepted only
   "after the expiration of such time limit"; § 10-302(b) punishes renting to a
   new tenant "thereafter" (after notice) "without abolishing the fire hazard",
@@ -87,15 +88,18 @@ inductive Holding where
   | fiduciary
   deriving DecidableEq, Repr
 
-/-- How many persons answer as "owner". -/
+/-- How many persons answer as "owner". "Owner" has its "customary and ordinary
+meaning and, in addition thereto" items a.–d., so a corporate owner answers itself,
+beside its president, general agent, general manager and directors. -/
 def answerable : Holding → Nat
   | .coOwned n => n
-  | .corporate d a m => 1 + (if a then 1 else 0) + (if m then 1 else 0) + d
+  | .corporate d a m => 1 + 1 + (if a then 1 else 0) + (if m then 1 else 0) + d
   | .leased => 2
   | .fiduciary => 1
 
-/-- A corporation with a general manager and five directors: seven owners. -/
-example : answerable (.corporate 5 false true) = 7 := by decide
+/-- A corporation with a general manager and five directors: the corporation, its
+president, the manager and the directors. -/
+example : answerable (.corporate 5 false true) = 8 := by decide
 
 /-! ## § 10-298: fire hazards -/
 
@@ -157,8 +161,12 @@ structure Building where
   safeguards : LodgingSafeguards
   /-- (8) substantially dilapidated and rotten, occupancy "extremely hazardous" -/
   rotten : Bool
-  /-- (9) any other condition making occupancy "an extreme risk to human life" -/
+  /-- (9) any other "dangerous, defective and hazardous condition" making
+  occupancy "an extreme risk to human life" -/
   extremeRisk : Bool
+  /-- (9), also required: its "continued existence ... will, under all
+  probabilities, result in a loss of human life" -/
+  probableLossOfLife : Bool
   deriving DecidableEq, Repr
 
 /-- § 10-298(1)–(9): the building is a fire hazard. -/
@@ -168,13 +176,21 @@ def isFireHazard (b : Building) : Bool :=
   fibreHazard b.wooden b.fibreCubicFeet b.fibreInMetalBin ||
   (b.wooden && b.lodging && b.stories == 2 && !b.safeguards.all) ||
   (b.wooden && b.rotten) ||
-  b.extremeRisk
+  (b.extremeRisk && b.probableLossOfLife)
+
+/-- Item (9) needs both elements: extreme risk alone is not enough. -/
+example :
+    let b : Building := ⟨false, false, false, false, false, false, 0, false, false, 1,
+      ⟨false, false, false, false, false⟩, false, true, false⟩
+    isFireHazard b = false ∧ isFireHazard { b with probableLossOfLife := true } = true := by
+  decide
 
 /-- Item (7) names only two-story buildings: a three-story wooden lodging house
-with none of the safeguards is not a hazard under (7), only under (8) or (9). -/
+with none of the safeguards is not a hazard under (7), only if another item
+applies. -/
 theorem three_story_lodging_outside_item7 :
     let b : Building := ⟨true, false, false, false, false, false, 0, false, true, 3,
-      ⟨false, false, false, false, false⟩, false, false⟩
+      ⟨false, false, false, false, false⟩, false, false, false⟩
     isFireHazard b = false ∧ isFireHazard { b with stories := 2 } = true := by decide
 
 /-! ## §§ 10-299, 10-305: placards -/
@@ -186,17 +202,21 @@ def placardLettersOk (eighths : Nat) (red : Bool) : Bool := decide (20 ≤ eight
 /-! ## §§ 10-300, 10-301: notice and the duty to abolish -/
 
 /-- § 10-300(a), (c): notice "normally ... in writing by mail or delivery", orally
-"if the circumstances are urgent", or posted by the placard if the owner cannot
-be found or reached. -/
+"if the circumstances are urgent and delay would endanger life", or posted by the
+placard if the owner cannot be found or reached. -/
 inductive NoticeMode where
   | writing | oral | posted
   deriving DecidableEq, Repr
 
-def noticeValid (m : NoticeMode) (urgent ownerUnreachable : Bool) : Bool :=
+def noticeValid (m : NoticeMode) (urgent delayEndangersLife ownerUnreachable : Bool) : Bool :=
   match m with
   | .writing => true
-  | .oral => urgent
+  | .oral => urgent && delayEndangersLife
   | .posted => ownerUnreachable
+
+/-- Urgency without danger to life from delay does not permit oral notice. -/
+example : noticeValid .oral true false false = false ∧
+    noticeValid .oral true true false = true := by decide
 
 /-- § 10-301(a): the hazard is abolished either way: "correcting the physical
 condition" or "causing the building to be vacated". -/
@@ -289,17 +309,25 @@ theorem total_stricter (vs : List Nat) (d n : Bool) (h : visitsOkTotal vs d n = 
   omega
 
 /-- § 10-306: entry by repairers, "after first giving notice ... and subject to
-his regulation", is allowed without the 30-minute limit. -/
+his regulation", is allowed without the 30-minute limit. **A choice:** other visits
+are measured each by itself (`visitsOkEach`), the narrower offense, though that
+leaves "in any one day" little to do; the other reading is `visitsOkTotal`. -/
 def entryLawful (hours : Nat) (living : Bool) (visits : List Nat) (daylight noticed repairer : Bool) :
     Bool :=
   !occupancyUnlawful306 hours || (!living && (repairer && noticed || visitsOkEach visits daylight noticed))
 
 /-! ## §§ 10-307 to 10-311 -/
 
-/-- § 10-307: vacated, then reoccupied "without correcting the hazardous physical
-condition": an offense each day, "No additional notice ... required". -/
-def reoccupancyOffense (vacatedToAbolish reoccupied corrected : Bool) : Bool :=
-  vacatedToAbolish && reoccupied && !corrected
+/-- § 10-307: an owner who abolished the hazard by vacating and "thereafter
+reconstitutes the fire hazard by allowing or causing human occupancy to be resumed
+without correcting the hazardous physical condition": an offense each day, "No
+additional notice ... required". -/
+def reoccupancyOffense (vacatedToAbolish reoccupied ownerAllowedOrCaused corrected : Bool) : Bool :=
+  vacatedToAbolish && reoccupied && ownerAllowedOrCaused && !corrected
+
+/-- Squatters the owner neither allowed nor caused make him no offender. -/
+example : reoccupancyOffense true true false false = false ∧
+    reoccupancyOffense true true true false = true := by decide
 
 /-- § 10-308: tearing down or defacing a placard: $250–$2,000. -/
 def placardOffense (toreOrDefaced : Bool) : Bool := toreOrDefaced
@@ -310,10 +338,22 @@ def occupancyLawful (marshalFindsRemedied : Bool) (hoursSincePlacard : Nat) : Bo
   marshalFindsRemedied || !occupancyUnlawful306 hoursSincePlacard
 
 /-- § 10-311: every building with a § 10-298 hazard is "declared a public
-nuisance"; the marshal must act immediately if occupancy "constitutes a
-substantial hazard to human life". -/
+nuisance"; and the marshal is "directed to proceed with immediate abatement action
+pursuant to this article whenever he finds upon inspection thereof that the
+continued occupancy of any building constitutes a substantial hazard to human life
+from potential conflagration". **A choice:** "any building" is read as any of the
+buildings the section has just declared nuisances: the inspection is "thereof", and
+the action is "pursuant to this article", whose placards and duties (§§ 10-299,
+10-301) reach only a fire hazard. -/
 def immediateAbatement (b : Building) (substantialHazard : Bool) : Bool :=
   isFireHazard b && substantialHazard
+
+/-- A building fitting none of items (1)–(9) is not reached, whatever the finding. -/
+example :
+    let b : Building := ⟨false, false, false, false, false, false, 0, false, false, 1,
+      ⟨false, false, false, false, false⟩, false, false, false⟩
+    immediateAbatement b true = false ∧
+    immediateAbatement { b with badGas := true } true = true := by decide
 
 /-! ### Questions for case law -/
 
@@ -323,10 +363,18 @@ def thirtyMinutes : OpenQuestion where
   sections := [(.LG, "214.001")]
   question := "Houston Code § 10-306: do 'short visits not exceeding 30 minutes in any one \
     day' limit each visit to 30 minutes or all visits in a day to 30 minutes together?"
-  assumed := "Both readings are modelled (`visitsOkEach`, `visitsOkTotal`); neither is \
-    taken as the law."
+  assumed := "Both readings are modelled (`visitsOkEach`, `visitsOkTotal`); \
+    `entryLawful` computes with the per-visit one."
+
+def immediateAbatementScope : OpenQuestion where
+  sections := [(.LG, "214.001")]
+  question := "Houston Code § 10-311: does the duty of immediate abatement reach 'any \
+    building' whose occupancy is a substantial conflagration hazard, or only one with \
+    a § 10-298 condition?"
+  assumed := "Only one with a § 10-298 condition (`immediateAbatement`)."
 
 theorem thirtyMinutes_settled : Settled thirtyMinutes := sorry
+theorem immediateAbatementScope_settled : Settled immediateAbatementScope := sorry
 
 end CaseLaw
 

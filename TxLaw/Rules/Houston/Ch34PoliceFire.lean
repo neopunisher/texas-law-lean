@@ -49,18 +49,19 @@ What the text leaves open, each stated as a theorem:
   (`vacation_payout_readings_differ`). Both readings are modelled.
 * **News media cards lapse before they can be renewed.** A card is "issued for
   the current calendar year" (§ 34-129), and renewal forms are submitted
-  "Between January 1st and January 30th inclusive" (§ 34-136): no renewal can
-  be made before the card expires, and January 31 is outside the window
-  (`no_renewal_before_expiry`, `january_31_outside`).
+  "Between January 1st and January 30th inclusive" (§ 34-136): after January of
+  the card's year no renewal day comes until the card has expired, and January
+  31 is outside the window (`no_renewal_before_expiry`, `january_31_outside`).
 * **"Complainant" is defined for one subsection, which never uses it.**
   § 34-165(d): "As used in this subsection, 'complainant' means a person
   claiming to be the victim of police misconduct"; (c) and (e) use the word, (d)
   only defines it; and a firefighter's accuser is never a "complainant" under it
   (`complainant_definition_misplaced`).
-* **The fire holiday lists disagree.** § 34-59(e)(3) gives one accrual to an
-  Emergency Operations member called in on the listed holidays, a list without
-  the day after Thanksgiving; (e)(4), for the same member, pays time and a half
-  on a list that includes it (`day_after_thanksgiving_split`).
+* **The fire holiday lists disagree.** § 34-59(e)(3) gives an accrual for the
+  shift worked to an Emergency Operations member called in on the listed
+  holidays, a list without the day after Thanksgiving; (e)(4), for the same
+  member, pays time and a half on a list that includes it. Called in that day,
+  he accrues only the day-off holiday of (e)(2) (`day_after_thanksgiving_split`).
 * **The police and fire comp time rules read differently.** Police comp time is
   cashed at the greater of "regular rate of pay over the last three years"
   (§ 34-35(d)(3)c.1.), fire at the "average regular rate" (§ 34-59); and
@@ -133,11 +134,18 @@ inductive PrintPurpose where
   deriving DecidableEq, Repr
 
 /-- § 34-1(a), (c): a fee "based upon the cost", not above the fee schedule
-amount "per set", not where (b) exempts it or state or federal law forbids it.
-The largest fee chargeable, in cents. -/
-def printFee (p : PrintPurpose) (cost scheduleMax : Cents) (lawForbids : Bool) : Cents :=
+amount "per set", not where (b) exempts it or state or federal law prohibits it,
+and not "in excess of any fee limitation established by a valid and applicable
+state or federal law" (`lawLimit`, if there is one). The largest fee chargeable,
+in cents. -/
+def printFee (p : PrintPurpose) (cost scheduleMax : Cents) (lawForbids : Bool)
+    (lawLimit : Option Cents := none) : Cents :=
   match p with
-  | .other => if lawForbids then 0 else min cost scheduleMax
+  | .other =>
+    if lawForbids then 0
+    else match lawLimit with
+      | some l => min (min cost scheduleMax) l
+      | none => min cost scheduleMax
   | _ => 0
 
 /-- § 34-2(a): a chief may designate an acting holder when a classified position
@@ -197,11 +205,14 @@ def refuseAssistOffense (summoned refused uniformOrId : Bool) : Bool :=
 /-- § 34-28: a weapon may be destroyed if not evidence, not ordered returned, and
 "for a period of not less than 90 days has remained unidentified or unclaimed ...
 after notice", or the owner cannot be found; before three officers of lieutenant
-rank or higher. -/
+rank or higher. But "abandoned pistols which have been classified as 'antiques'
+or 'collector's items' by a qualified expert" (`antiquePistol`) "shall be
+disposed of pursuant to the provisions of article IV", so not destroyed under
+this rule. -/
 def mayDestroyWeapon (evidence orderedReturned : Bool) (daysSinceNotice : Nat)
-    (ownerUnknown : Bool) (witnessesLtOrAbove : Nat) : Bool :=
-  !evidence && !orderedReturned && (decide (90 ≤ daysSinceNotice) || ownerUnknown) &&
-  decide (3 ≤ witnessesLtOrAbove)
+    (ownerUnknown : Bool) (witnessesLtOrAbove : Nat) (antiquePistol : Bool := false) : Bool :=
+  !antiquePistol && !evidence && !orderedReturned &&
+  (decide (90 ≤ daysSinceNotice) || ownerUnknown) && decide (3 ≤ witnessesLtOrAbove)
 
 /-- The articles of Chapter 34 as printed. § 34-28 sends antique pistols to
 "article IV"; notice is under "section 34-29 et seq.", repealed. -/
@@ -332,18 +343,35 @@ without the day after Thanksgiving. -/
 def calledInAccrualList : List Holiday :=
   [.july4, .dec24, .dec25, .jan1, .mlk, .memorial, .labor, .veterans, .thanksgiving]
 
-/-- § 34-59(e)(1): hours off for each holiday accrued: 12 on the 46.7-hour
-Emergency Operations schedule, 12 on a 12-hour day, 10 on a ten-hour day, 8
-otherwise. Accrual and payout value: 8 hours. -/
-def holidayHoursOff (shiftHours : Nat) : Nat :=
-  if shiftHours = 24 ∨ shiftHours = 12 then 12 else if shiftHours = 10 then 10 else 8
+/-- § 34-59(e)(1): hours off for each holiday accrued: a. 12 in the Emergency
+Operations Division on "the average of 46.7 hours per week work schedule"
+(`emergencyOps467`); b. 12 in "the Office of Emergency Communications assigned
+to a 12-hour work day" (`emergencyComms`); c. 10 on "a ten-hour work day"; d.
+"Any other classified employee: 8 hours." Accrual and payout value: 8 hours. -/
+def holidayHoursOff (shiftHours : Nat) (emergencyOps467 : Bool := false)
+    (emergencyComms : Bool := false) : Nat :=
+  if emergencyOps467 || (emergencyComms && shiftHours == 12) then 12
+  else if shiftHours = 10 then 10 else 8
 
-/-- § 34-59(e)(3): accruals (of 8 hours each) for an Emergency Operations member on
-the 46.7-hour schedule: two if normally scheduled on a listed holiday and the full
-24-hour shift is worked; one if called in on a day of the second list. -/
-def fireHolidayAccruals (h : Holiday) (normallyScheduled fullShift calledIn : Bool) : Nat :=
-  if normallyScheduled then (if fullList.contains h && fullShift then 2 else 0)
-  else if calledIn && calledInAccrualList.contains h then 1 else 0
+/-- § 34-59(e)(2), (3), (5): the holidays (8 hours each) that an Emergency
+Operations member on the 46.7-hour schedule accrues for one holiday.
+Normally scheduled to work it: on paid leave, it "is considered to have not been
+observed and the holiday shall be accrued" ((e)(5)), one; on a holiday (e)(3)
+does not list (`.other`), one, as for any employee "unable to take the holiday"
+((e)(1)); on a listed day, two, "provided the member is physically on-duty and
+completes the entire 24-hour shift" ((e)(3)). Not normally scheduled: the holiday "falls on a
+regularly scheduled day off" and is accrued ((e)(2)), one; if he is called in on
+a day of the second list, "one eight-hour accrual for the holiday shift worked"
+((e)(3)) as well.
+**A choice:** the called-in accrual is added to the day-off accrual; read as the
+only one, (e)(3)'s second sentence would give nothing (e)(2) does not.
+**A choice:** a scheduled member not on leave who does not complete the shift
+of a listed day accrues none, though (e)(1) posts hours to one "unable to take the holiday". -/
+def fireHolidayAccruals (h : Holiday) (normallyScheduled fullShift calledIn : Bool)
+    (onPaidLeave : Bool := false) : Nat :=
+  if normallyScheduled then
+    if onPaidLeave || !fullList.contains h then 1 else if fullShift then 2 else 0
+  else 1 + (if calledIn && calledInAccrualList.contains h then 1 else 0)
 
 /-- § 34-59(e)(4): the called-in member is paid time and a half on the full list. -/
 def fireCalledInTimeAndHalf (h : Holiday) (calledIn : Bool) : Bool := calledIn && fullList.contains h
@@ -382,17 +410,24 @@ the event would interfere with government use. -/
 def trackRefund (fee : Cents) (withdrawnForInterference : Bool) : Cents :=
   if withdrawnForInterference then fee else 0
 
-/-- § 34-36(a): the permit issues, first come first served, if (1) no
-interference, (2) the chief's safety regulations are met, (3) the indemnity is
-signed, (4) the insurance is furnished. (e) no spectator fee; (f) no alcohol. -/
-def trackPermitIssues (noInterference safetyRegs indemnity : Bool) (i : Insurance) (feePaid : Bool) : Bool :=
-  noInterference && safetyRegs && indemnity && insuranceOk i && feePaid
+/-- § 34-36(a), (b): the permit issues, first come first served, "upon proper
+application therefor and payment of the permit fee" if (1) no interference, (2)
+the chief's safety regulations are met, (3) the indemnity is signed, (4) the
+insurance is furnished; and "The insurance policy must be approved by the city
+attorney prior to the granting of any permit". A proper application is on the
+supplied form (`onForm`), 180 to 30 days ahead. (e) no spectator fee; (f) no
+alcohol. -/
+def trackPermitIssues (noInterference safetyRegs indemnity : Bool) (i : Insurance) (feePaid : Bool)
+    (onForm : Bool) (daysBefore : Nat) (policyApproved : Bool) : Bool :=
+  onForm && trackApplicationTimely daysBefore && noInterference && safetyRegs && indemnity &&
+  insuranceOk i && policyApproved && feePaid
 
-/-- § 34-37(a): the city is liable for a lost loaned item only for gross negligence
-of its employees, and then for no more than the lesser of $5,000 and the lender's
-stated value. Cents. -/
-def museumLiability (grossNegligence : Bool) (statedValue : Cents) : Cents :=
-  if grossNegligence then min (dollars 5_000) statedValue else 0
+/-- § 34-37(a): the city is liable for a lost loaned item only for "gross
+negligence of City of Houston employees while working within the course and
+scope of their employment" (`inScope`), and then for no more than the lesser of
+$5,000 and the lender's stated value. Cents. -/
+def museumLiability (grossNegligence inScope : Bool) (statedValue : Cents) : Cents :=
+  if grossNegligence && inScope then min (dollars 5_000) statedValue else 0
 
 /-- § 34-37(f): when the museum closes, the lender has 30 days from notice to take
 the item; then it is stored at the lender's risk; "after one year of storage"
@@ -411,10 +446,12 @@ approval of the director of the public health". -/
 def voucherPayable (requestedByPolice healthDirectorApproved : Bool) : Bool :=
   requestedByPolice && healthDirectorApproved
 
-/-- § 34-39: touching a mounted patrol horse in a way one "knows or should
-reasonably believe" would alarm it is an offense; the rider's own control is not. -/
-def horseOffense (contact shouldKnowAlarming isMountedOfficerControl : Bool) : Bool :=
-  contact && shouldKnowAlarming && !isMountedOfficerControl
+/-- § 34-39: touching a horse "which is in use on official duties by an officer of
+the Houston Police Mounted Patrol" (`inPatrolUse`), mounted or not, in a way one
+"knows or should reasonably believe" would alarm it is an offense; the officer's
+own control of his mount is not. -/
+def horseOffense (contact shouldKnowAlarming isMountedOfficerControl inPatrolUse : Bool) : Bool :=
+  contact && inPatrolUse && shouldKnowAlarming && !isMountedOfficerControl
 
 /-- § 34-40: outside officers attend a police training course only "after city
 needs have been accommodated". Seats left for them. -/
@@ -481,10 +518,13 @@ def lgFineCap (fireSafetyOrHealth : Bool) : Cents :=
 example : lgFineCap true = stateCap .fireSafety ∧ lgFineCap true = stateCap .publicHealthSanitation ∧
     lgFineCap false = stateCap .ordinary := by decide
 
-/-- § 34-62(c): a donation is accepted if on the master list or the chief agrees,
-new, and free of corporate logos. -/
-def donationAcceptable (onList chiefAgrees isNew noLogos : Bool) : Bool :=
-  (onList || chiefAgrees) && isNew && noLogos
+/-- § 34-62(c), (d): a donation meets the criteria if on the master list or the
+chief agrees, new, and free of corporate logos; and "The donating party shall
+apply in writing and the application must be approved by the fire chief or his
+designated representative prior to the acceptance of any donations." -/
+def donationAcceptable (onList chiefAgrees isNew noLogos appliedInWriting applicationApproved : Bool) :
+    Bool :=
+  (onList || chiefAgrees) && isNew && noLogos && appliedInWriting && applicationApproved
 
 /-! ## 4. Article IV: news media identification -/
 
@@ -504,9 +544,10 @@ def vehicleCardIssuable (holdsPersonalCard qualifies : Bool) : Bool := holdsPers
 
 /-- § 34-130(a): a cardholder enters police or fire lines "except where such
 admission would be dangerous to human life or substantially interfere";
-the official in charge decides. Not into buildings or private property. -/
-def mayEnterLine (card dangerous interferes privateProperty : Bool) : Bool :=
-  card && !dangerous && !interferes && !privateProperty
+the official in charge decides. The card "does not in itself authorize access to
+buildings or private property" inside the lines. -/
+def mayEnterLine (card dangerous interferes privateProperty : Bool) (building : Bool := false) : Bool :=
+  card && !dangerous && !interferes && !privateProperty && !building
 
 /-- § 34-129: a card is "issued for the current calendar year": valid through
 December 31 of the year of issue. Days of the year, 1 to 365. -/
@@ -531,8 +572,15 @@ and failing to surrender a revoked card "within three days after notice" are eac
 punished by "not less than $100.00 nor more than $500.00". -/
 def lineFine : Cents × Cents := (dollars 100, dollars 500)
 
-def surrenderLate (daysAfterNotice : Nat) (surrendered : Bool) : Bool :=
-  !surrendered && 3 < daysAfterNotice
+/-- § 34-134(c): a revoked card "shall be surrendered to the police chief within
+three days after notice of revocation". Whether the holder has failed to.
+`surrenderedOn`: the day it was surrendered, counting the day of notice as day
+0, if it has been; `daysElapsed`: days since notice, which count while it has
+not. -/
+def surrenderLate (surrenderedOn : Option Nat) (daysElapsed : Nat) : Bool :=
+  match surrenderedOn with
+  | some d => decide (3 < d)
+  | none => decide (3 < daysElapsed)
 
 /-- § 34-135: the board has three members; a written appeal "within seven (7) days";
 a decision within "twenty-one (21) days". -/
@@ -549,7 +597,8 @@ def cardReturnTimely (days : Nat) : Bool := days ≤ 10
 
 /-! ## 5. Article V: subdivision security organizations -/
 
-/-- § 34-152: the seven qualifications. -/
+/-- § 34-151(3): what makes an "organization"; § 34-152: its seven
+qualifications. -/
 structure SecurityOrg where
   licensedGuardCompany : Bool
   commissionedOfficers : Bool
@@ -558,22 +607,43 @@ structure SecurityOrg where
   receivesDigitalAlarms : Bool
   answersAllAlarms : Bool
   noCityCost : Bool
+  /-- § 34-151(3): "a non-profit corporation, organization, or association" -/
+  nonProfit : Bool
+  /-- § 34-151(3): "organized by and maintained for the sole benefit of property
+  owners within the residential subdivision" -/
+  byAndForOwners : Bool
+  /-- § 34-151(3): the subdivision is "located within the city" -/
+  inCity : Bool
   deriving DecidableEq, Repr
 
-/-- "twenty-four-hour a day, seven-day a week": 168 hours. -/
+/-- § 34-151(3): a subdivision security organization. -/
+def isOrganization (o : SecurityOrg) : Bool := o.nonProfit && o.byAndForOwners && o.inCity
+
+/-- § 34-152: an organization that meets the seven requirements. "twenty-four-hour
+a day, seven-day a week": 168 hours. -/
 def orgQualified (o : SecurityOrg) : Bool :=
+  isOrganization o &&
   o.licensedGuardCompany && o.commissionedOfficers && decide (168 ≤ o.patrolHoursPerWeek) &&
   decide (168 ≤ o.dispatchHoursPerWeek) && o.receivesDigitalAlarms && o.answersAllAlarms &&
   o.noCityCost
 
-/-- § 34-153: radio access needs qualification, a written application, equipment
-given to the city, and agreement to the chief's rules. § 34-154: access may be
-revoked if the organization is no longer qualified, fails substantially to
-comply, or overloads the system. -/
-def radioAccess (o : SecurityOrg) (applied equipmentDonated agreedRules : Bool)
-    (substantialNoncompliance overloads : Bool) : Bool :=
-  orgQualified o && applied && equipmentDonated && agreedRules &&
-  !substantialNoncompliance && !overloads
+/-- § 34-153: a qualified organization "may apply for and receive access" on a
+written application, equipment provided to the city, and written agreement to
+the chief's rules. -/
+def radioMayApply (o : SecurityOrg) (applied equipmentDonated agreedRules : Bool) : Bool :=
+  orgQualified o && applied && equipmentDonated && agreedRules
+
+/-- § 34-154: "Upon approval by the chief of police as provided in section 34-153
+..., the organization shall have access". The chief "may suspend or revoke any
+such approval"; until he does, it stands. `approved`: the chief has approved
+under § 34-153, on the conditions of `radioMayApply`. -/
+def radioAccess (approved suspendedOrRevoked : Bool) : Bool := approved && !suspendedOrRevoked
+
+/-- § 34-154(1)–(3): whether the chief may suspend or revoke, "upon a finding" that
+the organization or its guard company is no longer qualified, has failed to
+substantially comply with the rules, or impairs or overloads the system. -/
+def radioRevocable (noLongerQualified substantialNoncompliance overloads : Bool) : Bool :=
+  noLongerQualified || substantialNoncompliance || overloads
 
 /-! ## 6. Article VI: investigations of employee misconduct -/
 
@@ -597,6 +667,9 @@ structure Interrogation where
   onScene : Bool
   threatened : Bool
   unreasonablyLong : Bool
+  /-- § 34-166: "reasonable interruptions to permit the employee to attend to
+  personal physical necessities" were allowed -/
+  interruptionsAllowed : Bool
   deriving DecidableEq, Repr
 
 /-- §§ 34-161, 34-163, 34-165, 34-166, 34-167: the interrogation is lawful. -/
@@ -604,7 +677,7 @@ def interrogationOk (i : Interrogation) : Bool :=
   (i.duringWorkingHours || (i.chiefFindsSerious && i.paidOvertime)) &&
   (!i.atHome || i.employeeConsentsHome) &&
   (i.onScene || (i.writtenNoticeGiven && i.complaintVerified)) &&
-  !i.threatened && !i.unreasonablyLong
+  !i.threatened && !i.unreasonablyLong && i.interruptionsAllowed
 
 /-- § 34-162: time missed for the investigation may not be weighed in discipline.
 The time counted against the employee is always zero. -/
@@ -663,11 +736,17 @@ def mayMonitor207b (p : Place) : Bool :=
 and the schedule. -/
 example : printFee .cityLicense 40_00 25_00 false = 0 := by decide
 example : printFee .other 40_00 25_00 false = 25_00 := by decide
+/-- A $10 limit set by state law beats both cost and schedule. -/
+example : printFee .other 40_00 25_00 false (some 10_00) = 10_00 := by decide
 
 /-- The fee never exceeds the schedule amount. -/
-theorem print_fee_capped (p : PrintPurpose) (c m : Cents) (b : Bool) : printFee p c m b ≤ m := by
-  cases p <;> simp only [printFee] <;>
-    first | exact Nat.zero_le _ | (split <;> first | exact Nat.zero_le _ | exact Nat.min_le_right _ _)
+theorem print_fee_capped (p : PrintPurpose) (c m : Cents) (b : Bool) (l : Option Cents) :
+    printFee p c m b l ≤ m := by
+  cases p <;> cases b <;> cases l <;>
+    first
+    | exact Nat.zero_le _
+    | exact Nat.min_le_right _ _
+    | exact Nat.le_trans (Nat.min_le_left _ _) (Nat.min_le_right _ _)
 
 /-- A sergeant (rank 3) may act as lieutenant (rank 4) after one day's absence, not
 as captain (rank 5). -/
@@ -707,6 +786,9 @@ three lieutenants, it may. -/
 example : mayDestroyWeapon false false 89 false 3 = false ∧
     mayDestroyWeapon false false 90 false 3 = true ∧
     mayDestroyWeapon false false 90 false 2 = false := by decide
+
+/-- An antique pistol unclaimed for 100 days is not destroyed. -/
+example : mayDestroyWeapon false false 100 false 3 true = false := by decide
 
 /-- Ten overtime hours earn fifteen hours of comp time. -/
 example : compTenths 100 = 150 := by decide
@@ -749,18 +831,27 @@ theorem vacation_monotone (y : Nat) : vacationDays y ≤ vacationDays (y + 1) :=
 example : 15 * fireDayHours true = 180 ∧ 15 * fireDayHours false = 120 := by decide
 
 /-- Called in on the day after Thanksgiving, an Emergency Operations member not
-normally scheduled accrues no holiday under (e)(3) but is paid time and a half
-under (e)(4); on Thanksgiving, both. -/
+normally scheduled accrues nothing for the shift worked under (e)(3), only the
+day-off holiday of (e)(2), but is paid time and a half under (e)(4); called in on
+Thanksgiving, he accrues both. -/
 theorem day_after_thanksgiving_split :
-    fireHolidayAccruals .dayAfterThanksgiving false false true = 0 ∧
+    fireHolidayAccruals .dayAfterThanksgiving false false true = 1 ∧
+    fireHolidayAccruals .dayAfterThanksgiving false false false = 1 ∧
     fireCalledInTimeAndHalf .dayAfterThanksgiving true = true ∧
-    fireHolidayAccruals .thanksgiving false false true = 1 := by decide
+    fireHolidayAccruals .thanksgiving false false true = 2 := by decide
+
+/-- Christmas on a day off, not called in: one accrual. Scheduled but on paid
+leave: one. Scheduled and working a holiday (e)(3) does not list: one. -/
+example : fireHolidayAccruals .dec25 false false false = 1 ∧
+    fireHolidayAccruals .dec25 true false false true = 1 ∧
+    fireHolidayAccruals .other true true false = 1 := by decide
 
 /-- A scheduled member who works the full Christmas shift accrues two holidays, 16 hours. -/
 example : 8 * fireHolidayAccruals .dec25 true true false = 16 := by decide
 
 /-- One accrued holiday (8 hours) buys 12 hours off on a 24-hour schedule. -/
-example : holidayHoursOff 24 = 12 ∧ holidayHoursOff 10 = 10 ∧ holidayHoursOff 8 = 8 := by decide
+example : holidayHoursOff 24 true = 12 ∧ holidayHoursOff 12 false true = 12 ∧
+    holidayHoursOff 12 = 8 ∧ holidayHoursOff 10 = 10 ∧ holidayHoursOff 8 = 8 := by decide
 
 /-- A firefighter hired in 2018 who leaves with 20 accrued holidays is paid for 11
 (88 hours); on disability, for 20 (160 hours). -/
@@ -789,17 +880,36 @@ meeting the per-person minimum with an equal aggregate satisfies both. -/
 example : insuranceOk ⟨dollars 300_000, dollars 1_000_000, dollars 1_000_000⟩ = true ∧
     insuranceOk ⟨dollars 300_000, dollars 1_000_000, dollars 999_999⟩ = false := by decide
 
-/-- A loaned item worth $8,000 lost by gross negligence: $5,000; by ordinary
-negligence: nothing. -/
-example : museumLiability true (dollars 8_000) = dollars 5_000 ∧
-    museumLiability false (dollars 8_000) = 0 := by decide
+/-- A loaned item worth $8,000 lost by gross negligence on the job: $5,000; by
+ordinary negligence, or outside the scope of employment: nothing. -/
+example : museumLiability true true (dollars 8_000) = dollars 5_000 ∧
+    museumLiability false true (dollars 8_000) = 0 ∧
+    museumLiability true false (dollars 8_000) = 0 := by decide
 
 /-- After the museum closes, the item becomes the museum's 395 days after notice. -/
 example : loanStatus 30 true = .lenderMayTake ∧ loanStatus 394 true = .storedAtLenderRisk ∧
     loanStatus 395 true = .giftToMuseum := by decide
 
-/-- A rider guiding his own horse commits no § 34-39 offense. -/
-example : horseOffense true true true = false := by decide
+/-- A rider guiding his own horse commits no § 34-39 offense, nor does one who
+prods a patrol horse that is not in use on official duties. -/
+example : horseOffense true true true true = false ∧ horseOffense true true false false = false ∧
+    horseOffense true true false true = true := by decide
+
+/-- A track permit needs the city attorney's approval of the policy and an
+application in time. -/
+example :
+    let i : Insurance := ⟨dollars 300_000, dollars 1_000_000, dollars 1_000_000⟩
+    trackPermitIssues true true true i true true 60 true = true ∧
+    trackPermitIssues true true true i true true 60 false = false ∧
+    trackPermitIssues true true true i true true 29 true = false := by decide
+
+/-- No donation is accepted before the written application is approved. -/
+example : donationAcceptable true false true true true true = true ∧
+    donationAcceptable true false true true false false = false := by decide
+
+/-- A card does not open a city building inside a fire line. -/
+example : mayEnterLine true false false false = true ∧
+    mayEnterLine true false false false true = false := by decide
 
 /-- A candidate with 12 years, 2 as senior captain, is eligible; with 1, not. -/
 example : fireChiefEligible 12 2 = true ∧ fireChiefEligible 12 1 = false ∧
@@ -822,8 +932,8 @@ theorem hazmat_fine_needs_category :
     hazmatFine.2 ≤ lgFineCap true ∧ ¬ hazmatFine.2 ≤ lgFineCap false ∧
     hazmatFine.1 ≤ lgFineCap false := by decide
 
-/-- A card issued in 2026 is invalid on 1 January 2027, and no day before then is in
-the renewal window. -/
+/-- A renewal day is always in January. A card issued in 2026 is invalid on 1
+January 2027, and after January 2026 no renewal day comes before then. -/
 theorem no_renewal_before_expiry (m d : Nat) (h : renewalWindow m d = true) : m = 1 := by
   simp only [renewalWindow, Bool.and_eq_true, beq_iff_eq] at h; exact h.1
 
@@ -839,26 +949,44 @@ theorem vehicle_needs_personal (q : Bool) : vehicleCardIssuable false q = false 
 example : mediaAppealTimely 7 = true ∧ mediaAppealTimely 8 = false ∧ boardDecisionDue 7 = 28 := by
   decide
 
-/-- A revoked card surrendered on day 3 is on time; unsurrendered on day 4, late. -/
-example : surrenderLate 3 false = false ∧ surrenderLate 4 false = true := by decide
+/-- A revoked card surrendered on day 3 is on time, on day 10 late; still held on
+day 4, late. -/
+example : surrenderLate (some 3) 30 = false ∧ surrenderLate (some 10) 30 = true ∧
+    surrenderLate none 3 = false ∧ surrenderLate none 4 = true := by decide
 
 /-- A guard company patrolling 12 hours a day is not qualified. -/
-example : orgQualified ⟨true, true, 84, 168, true, true, true⟩ = false := by decide
+example : orgQualified ⟨true, true, 84, 168, true, true, true, true, true, true⟩ = false := by decide
 
-/-- No radio access without qualification. -/
+/-- A for-profit company meeting all of § 34-152's items is not an organization,
+so it cannot qualify. -/
+example : orgQualified ⟨true, true, 168, 168, true, true, true, false, true, true⟩ = false ∧
+    orgQualified ⟨true, true, 168, 168, true, true, true, true, true, true⟩ = true := by decide
+
+/-- No application for radio access without qualification. -/
 theorem radio_needs_qualification (o : SecurityOrg) (h : orgQualified o = false)
-    (a b c d e : Bool) : radioAccess o a b c d e = false := by
-  simp [radioAccess, h]
+    (a b c : Bool) : radioMayApply o a b c = false := by
+  simp [radioMayApply, h]
+
+/-- No access before the chief approves; a ground for revocation does not end an
+approval until he acts on it. -/
+example : radioAccess false false = false ∧ radioRevocable false true false = true ∧
+    radioAccess true false = true ∧ radioAccess true true = false := by decide
 
 /-- An interrogation at the employee's home without consent is unlawful even during
 working hours with full notice. -/
-example : interrogationOk ⟨true, false, false, true, false, true, true, false, false, false⟩ = false := by
-  decide
+example : interrogationOk ⟨true, false, false, true, false, true, true, false, false, false, true⟩ =
+    false := by decide
 
 /-- Off-hours interrogation needs both the chief's finding and overtime pay. -/
-example : interrogationOk ⟨false, true, false, false, false, true, true, false, false, false⟩ = false ∧
-    interrogationOk ⟨false, true, true, false, false, true, true, false, false, false⟩ = true := by
+example : interrogationOk ⟨false, true, false, false, false, true, true, false, false, false, true⟩ =
+      false ∧
+    interrogationOk ⟨false, true, true, false, false, true, true, false, false, false, true⟩ = true := by
   decide
+
+/-- Refusing the employee any break makes an otherwise lawful interrogation
+unlawful. -/
+example : interrogationOk ⟨true, false, false, false, false, true, true, false, false, false, false⟩ =
+    false := by decide
 
 /-- § 34-165(d)'s definition reaches only accusers of police misconduct and is
 scoped to (d), while the word is used only in (c) and (e). -/
@@ -905,7 +1033,23 @@ def complainantScope : OpenQuestion where
   assumed := "The definition is read as applying to the whole section, as written \
     limited to police misconduct (`isComplainant`)."
 
+def calledInDayOff : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 34-59(e)(2)–(3): does an Emergency Operations member called in \
+    on a holiday that falls on his day off accrue a holiday for the day off and another for \
+    the shift worked, or only one?"
+  assumed := "Two on a day of (e)(3)'s second list (`fireHolidayAccruals`)."
+
+def partialHolidayShift : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 34-59(e)(1), (3): does an Emergency Operations member scheduled \
+    on a listed holiday who does not complete the 24-hour shift, and is not on paid leave, accrue \
+    a holiday?"
+  assumed := "No (`fireHolidayAccruals`)."
+
 theorem vacationPayout_settled : Settled vacationPayout := sorry
+theorem calledInDayOff_settled : Settled calledInDayOff := sorry
+theorem partialHolidayShift_settled : Settled partialHolidayShift := sorry
 theorem complainantScope_settled : Settled complainantScope := sorry
 
 end CaseLaw

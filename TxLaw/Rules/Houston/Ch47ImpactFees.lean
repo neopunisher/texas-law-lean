@@ -72,10 +72,12 @@ What the text leaves open, each stated as a theorem:
   "multiplied by the sum of water impact fees and wastewater impact fees" until
   the water fee reaches the wastewater fee; § 47-316(b) freezes the wastewater
   fee meanwhile. So the water fee closes the gap faster than the index alone
-  (`water_catches_up`).
+  (`water_catches_up`). § 47-384(d) suspended the water fee's adjustment from
+  May 19, 2021 until it resumed "effective July 1, 2026"
+  (`water_index_suspended`).
 
-Choices, each marked "**A choice:**" where made: a year is 365 days;
-"within" includes its last day.
+Choices, each marked "**A choice:**" where made; "within" includes its last
+day.
 
 Not modelled: purposes and authority (§§ 47-311, 47-312, 47-381, 47-382,
 47-881, 47-882), definitions not used in a rule, the application contents
@@ -113,31 +115,47 @@ utility service sufficient to ... dispose of an average of 1,575 gallons per
 day". Gallons per day for `acres` (in hundredths of an acre). -/
 def standardBase (acresHundredths : Nat) : Nat := 1_575 * acresHundredths / 100
 
-/-- § 47-313(a): no building permit for development needing more capacity
-without an unexpired reservation for "at least as great as the additional
-amount required" and proof the impact fees were paid; (b) not for wholesale
-district contracts. -/
-def buildingPermitAllowed (wholesaleDistrict : Bool) (needed reserved : Nat)
+/-- § 47-313(a): "no building permit shall be issued with respect to any building
+or new development in the wastewater benefit area, which will require
+additional wastewater capacity" without an unexpired reservation for "at least
+as great as the additional amount required" and proof the impact fees were
+paid; (b) not for wholesale district contracts. -/
+def buildingPermitAllowed (inBenefitArea wholesaleDistrict : Bool) (needed reserved : Nat)
     (reservationValid feesPaid : Bool) : Bool :=
-  wholesaleDistrict || needed == 0 || (reservationValid && needed ≤ reserved && feesPaid)
+  !inBenefitArea || wholesaleDistrict || needed == 0 ||
+    (reservationValid && needed ≤ reserved && feesPaid)
+
+/-- The bar stops at the benefit area's edge. -/
+example : buildingPermitAllowed false false 10 0 false false = true ∧
+    buildingPermitAllowed true false 10 0 false false = false := by decide
 
 /-- §§ 47-316(b), 47-384(b), 47-884(c): on July 1 each year the fee rises by the
 index's percentage increase "(if any)", but "shall never exceed the maximum".
 Increase in basis points. -/
 def indexed (fee maximum : Cents) (bp : Nat) : Cents := min (fee + fee * bp / 10_000) maximum
 
+/-- § 47-384(d): the water fee's index adjustment is suspended "Effective May 19,
+2021" and resumes "effective July 1, 2026": none on July 1 of 2021 to 2025. -/
+def waterIndexSuspended (julyYear : Nat) : Bool := 2021 ≤ julyYear && julyYear < 2026
+
 /-- § 47-384(b): until the water fee reaches the wastewater fee, it rises by the
 index times "the sum of water impact fees and wastewater impact fees"; after,
-by the index times the water fee. § 47-316(b): the wastewater fee "shall remain
-unchanged until the water impact fee equals or exceeds" it. -/
-def nextYear (water wastewater waterMax wastewaterMax : Cents) (bp : Nat) : Cents × Cents :=
+by the index times the water fee; not at all while (d) suspends it. § 47-316(b):
+the wastewater fee "shall remain unchanged until the water impact fee equals or
+exceeds" it. The fees on July 1 of `julyYear`. -/
+def nextYear (julyYear : Nat) (water wastewater waterMax wastewaterMax : Cents) (bp : Nat) :
+    Cents × Cents :=
   if water < wastewater then
-    (min (water + (water + wastewater) * bp / 10_000) waterMax, wastewater)
-  else (indexed water waterMax bp, indexed wastewater wastewaterMax bp)
+    (if waterIndexSuspended julyYear then water
+      else min (water + (water + wastewater) * bp / 10_000) waterMax, wastewater)
+  else
+    (if waterIndexSuspended julyYear then water else indexed water waterMax bp,
+      indexed wastewater wastewaterMax bp)
 
 /-- §§ 47-319(1), 47-393(1), 47-893(1): the fee is "the number of service units
-... multiplied by" the fee per unit; less (§ 47-319(3)–(4), 47-393(3), 47-893(4))
-units already reserved or used by razed structures; "shall not exceed" the
+... multiplied by" the fee per unit; less (§ 47-319(3)–(4), 47-393(3))
+units already reserved or used by razed structures (drainage counts surface
+instead: `drainageFee`); "shall not exceed" the
 maximum per unit at assessment times the units (§§ 47-319(6), 47-393(5)); and
 less credits and offsets, but an offset never beyond the fee due
 (§§ 47-321(b), 47-395(b), 47-895(b)). -/
@@ -147,9 +165,17 @@ def impactFee (units priorUnits : Nat) (perUnit maxPerUnit credit : Cents) (lowC
     let gross := (units - priorUnits) * perUnit
     min gross (units * maxPerUnit) - credit
 
-/-- §§ 47-319(2), 47-393(2), 47-893(3): exempt if "an initial purchase price ...
-that does not exceed the latest available 12-month listing for median price". -/
-def lowCost (price median : Cents) : Bool := price ≤ median
+/-- §§ 47-319(2), 47-393(2), 47-893(3): "the house must be a single family
+residence located within city limits having an initial purchase price ... that
+does not exceed the latest available 12-month listing for median price". -/
+def lowCost (singleFamily inCityLimits : Bool) (price median : Cents) : Bool :=
+  singleFamily && inCityLimits && price ≤ median
+
+/-- A cheap house in the extraterritorial jurisdiction, or a duplex, is not
+exempt. -/
+example : lowCost true true 200_000_00 300_000_00 = true ∧
+    lowCost true false 200_000_00 300_000_00 = false ∧
+    lowCost false true 200_000_00 300_000_00 = false := by decide
 
 /-- §§ 47-326, 47-386: an existing development connected after a main extension
 pays the computed fee less "a credit against the fee equal to the charge for one
@@ -163,11 +189,16 @@ def applyCredit : Cents → List Cents → List Cents
   | _, [] => []
   | c, f :: fs => (f - c) :: applyCredit (c - f) fs
 
-/-- § 47-893(2), (4): drainage: a credit equal to the existing impervious
-surface; if the new impervious surface "is less than or equal to the existing
-impervious surface, no impact fee is due". Service units in hundredths. -/
-def drainageFee (newUnits existingUnits : Nat) (rate : Cents) : Cents :=
-  (newUnits - existingUnits) * rate / 100
+/-- § 47-893(2): on an improved lot, a credit equal to "the existing impervious
+surface on which drainage fees are being paid at the time a building permit
+application is submitted" (`paidUnits`); (4): where the development "involves
+the alteration of existing structures", the fee is on the units over "the
+existing impervious surface", and at "less than or equal ... no impact fee is
+due". Service units in hundredths. **A choice:** for an alteration (4) counts
+all existing surface, paid on or not. -/
+def drainageFee (newUnits existingUnits paidUnits : Nat) (alteration : Bool) (rate : Cents) :
+    Cents :=
+  (newUnits - (if alteration then existingUnits else paidUnits)) * rate / 100
 
 /-! ## 2. When assessed and collected -/
 
@@ -191,13 +222,21 @@ def wastewaterAssessedAt (platBefore reservationBefore : Bool) : Event :=
   | false, false => .platApprovalOrReservationFirst -- (4)
 
 /-- §§ 47-318, 47-392: collected "at the time of issuance of building permits",
-or at connection if no permit; § 47-892 drainage "at or before" the permit. -/
+or at connection if no permit; § 47-892 drainage "at or before" the permit.
+§ 47-318 alone adds: "Provided, however, the developer and the department may
+agree to an earlier date for payment to reserve wastewater capacity". -/
 inductive CollectAt where
   | permit
   | connection
+  | agreedEarlierDate
   deriving DecidableEq, Repr
 
-def collectedAt (permitRequired : Bool) : CollectAt := if permitRequired then .permit else .connection
+def collectedAt (permitRequired : Bool) (wastewaterEarlierAgreed : Bool := false) : CollectAt :=
+  if wastewaterEarlierAgreed then .agreedEarlierDate
+  else if permitRequired then .permit else .connection
+
+example : collectedAt true = .permit ∧ collectedAt false = .connection ∧
+    collectedAt true true = .agreedEarlierDate := by decide
 
 /-- § 47-891: drainage fees assessed on permit applications "submitted after
 April 3, 2014". -/
@@ -283,17 +322,43 @@ def smallReservation (wouldQualify underCapacity residentialAtBase : Bool)
 
 /-- § 47-333(a): restrictions when facilities operate "at 85 percent of their
 legally permitted capacity" and more would overload them. **A choice:** at 85
-percent or more. -/
-def restrictionsRequired (loadPct : Nat) (wouldOverload : Bool) : Bool := 85 ≤ loadPct && wouldOverload
+percent or more. (b): restrictions too when they are "regularly operating at a
+level which substantially exceeds their design or legally permitted capacity"
+(a finding). -/
+def restrictionsRequired (loadPct : Nat) (wouldOverload substantiallyExceeds : Bool) : Bool :=
+  (85 ≤ loadPct && wouldOverload) || substantiallyExceeds
 
-/-- § 47-333(a)(1)–(5): reservations still issued in a restricted area. -/
+/-- The kinds of development § 47-333(a) and (b) except. -/
 inductive Exempt where
   | firePoliceSchoolHealth | noIncrease | septicExtension | priorCommitment | wasteloadPlan
   | atOrBelowBase
   | other
   deriving DecidableEq, Repr
 
-def issuedDespiteRestriction (e : Exempt) : Bool := e != .other
+/-- § 47-333(a)(1)–(5), (b)(1)–(4): reservations still issued in a restricted
+area. Neither restriction reaches reservations "conditioned upon the
+acquisition or construction of wastewater facilities". `underB`: the area is
+restricted under (b), which has no septic-tank or standard-base-level exception
+and admits fire, police, school and health facilities "only where the director
+finds" a "minimal effect". Where (a) applies too, (b)'s narrower list governs
+(§ 1-2, the greater restriction). -/
+def issuedDespiteRestriction (e : Exempt) (underB minimalEffect conditionedOnFacilities : Bool) :
+    Bool :=
+  conditionedOnFacilities ||
+    if underB then
+      match e with
+      | .firePoliceSchoolHealth => minimalEffect
+      | .noIncrease | .priorCommitment | .wasteloadPlan => true
+      | .septicExtension | .atOrBelowBase | .other => false
+    else e != .other
+
+example : restrictionsRequired 150 false true = true ∧ restrictionsRequired 85 true false = true ∧
+    restrictionsRequired 85 false false = false := by decide
+
+example : issuedDespiteRestriction .septicExtension false false false = true ∧
+    issuedDespiteRestriction .septicExtension true false false = false ∧
+    issuedDespiteRestriction .firePoliceSchoolHealth true false false = false ∧
+    issuedDespiteRestriction .other false false true = true := by decide
 
 /-- § 47-333(d): notice posted "for a period of ten days". -/
 def postingDays : Nat := 10
@@ -336,10 +401,15 @@ def minimumSubscriptionOk (minSub total cityShare : Cents) : Bool :=
   100 * minSub ≤ 85 * (total - cityShare)
 
 /-- § 47-352(a): non-site-specific applications "may not exceed 15 percent of the
-minimum subscription amount"; (c) refunds "within 60 days" of cancellation. -/
+minimum subscription amount"; (c) on cancellation, refunds "within 60 days of
+the close of the subscription period". -/
 def nonSiteOk (nonSite minSub : Cents) : Bool := 100 * nonSite ≤ 15 * minSub
 def proceeds (subscribed minSub : Cents) (councilApproved : Bool) : Bool :=
   minSub ≤ subscribed || councilApproved
+def refundDeadline (periodClosed : Day) : Day := periodClosed.plus 60
+
+/-- Counted from June 1, whenever the cancellation notice goes out. -/
+example : refundDeadline (date 2027 6 1) = date 2027 7 31 := by decide +kernel
 
 /-! ## 6. Drainage: §§ 47-894 to 47-904 -/
 
@@ -347,10 +417,14 @@ def proceeds (subscribed minSub : Cents) (councilApproved : Bool) : Bool :=
 off all or a significant portion" and the owner's covenant. -/
 def drainageAdjustment (noOutflow covenant : Bool) : Bool := noOutflow && covenant
 
-/-- § 47-895(a): an offset needs a plan facility, no reimbursement, serving only
-the city system, not on-site drainage; (b) in the same service area. -/
-def drainageOffset (inPlan reimbursed onlyCity onSite sameArea : Bool) : Bool :=
-  inPlan && !reimbursed && onlyCity && !onSite && sameArea
+/-- § 47-895(a): an offset is "pursuant to a development agreement approved by
+the city", for a plan facility, not reimbursed, serving only the city system,
+not on-site drainage; (b) in the same service area. -/
+def drainageOffset (agreement inPlan reimbursed onlyCity onSite sameArea : Bool) : Bool :=
+  agreement && inPlan && !reimbursed && onlyCity && !onSite && sameArea
+
+example : drainageOffset false true false true false true = false ∧
+    drainageOffset true true false true false true = true := by decide
 
 /-- § 47-896: a benefit-area owner may connect by agreement only if "adequate
 capacity exists". -/
@@ -359,9 +433,15 @@ def benefitAreaAgreement (capacity : Bool) : Bool := capacity
 /-- § 47-904: a drainage letter expires unless progress is made "within two
 years", with "an additional two years" on evidence of progress; progress
 includes spending "more than five percent of the most recent appraised market
-value". Years held; spending in cents. -/
+value". Years held; spending in cents. The added years are "to complete the
+project or make additional progress". **A choice:** one extension, four years
+in all. -/
 def letterAlive (years : Nat) (progressShown : Bool) : Bool :=
   years ≤ 2 || (progressShown && years ≤ 4)
+
+/-- The other reading of "or make additional progress": each showing made before
+expiry adds two more years. The year the letter then expires. -/
+def letterExpiryRenewable (timelyShowings : Nat) : Nat := 2 + 2 * timelyShowings
 
 def spendingIsProgress (spent appraised : Cents) : Bool := 20 * spent > appraised
 
@@ -424,7 +504,13 @@ theorem drainage_refund_narrower :
 /-- § 47-384: with the water fee at $1,000 and the wastewater fee at $2,000, a
 3% index raises water by $90 (3% of $3,000), not $30. -/
 theorem water_catches_up :
-    nextYear 1_000_00 2_000_00 10_000_00 10_000_00 300 = (1_090_00, 2_000_00) := by decide
+    nextYear 2026 1_000_00 2_000_00 10_000_00 10_000_00 300 = (1_090_00, 2_000_00) := by decide
+
+/-- § 47-384(d): on July 1, 2023 the same index leaves both fees where they
+were; once the water fee has caught up, only the wastewater fee moves. -/
+theorem water_index_suspended :
+    nextYear 2023 1_000_00 2_000_00 10_000_00 10_000_00 300 = (1_000_00, 2_000_00) ∧
+    nextYear 2023 2_000_00 2_000_00 10_000_00 10_000_00 300 = (2_000_00, 2_060_00) := by decide
 
 /-- The yearly adjustment never passes the maximum. -/
 theorem indexed_capped (f m : Cents) (b : Nat) : indexed f m b ≤ m := Nat.min_le_right _ _
@@ -458,8 +544,11 @@ theorem credit_never_raises (c : Cents) (fs : List Cents) : (applyCredit c fs).s
 /-- §§ 47-326, 47-386: an existing house (one unit) pays nothing on connection. -/
 example : existingConnectionFee 1 1_500_00 = 0 := by decide
 
-/-- § 47-893(4): rebuilding with less impervious surface owes no fee. -/
-example : drainageFee 300 350 1_000_00 = 0 ∧ drainageFee 350 300 1_000_00 = 500_00 := by decide
+/-- § 47-893(2), (4): altering to less impervious surface owes no fee; rebuilding
+on paid-for surface pays for the excess; surface no drainage fee was paid on
+earns no credit. -/
+example : drainageFee 300 350 350 true 1_000_00 = 0 ∧ drainageFee 350 300 300 false 1_000_00 = 500_00 ∧
+    drainageFee 350 300 0 false 1_000_00 = 3_500_00 := by decide
 
 /-- § 47-317: each combination of facts has exactly one assessment rule. -/
 example : wastewaterAssessedAt false false = .platApprovalOrReservationFirst := rfl
@@ -491,6 +580,10 @@ progress it lasts to four. -/
 example : letterAlive 3 false = false ∧ letterAlive 3 true = true ∧ letterAlive 5 true = false := by
   decide
 
+/-- Showings in years two and four: on the renewable reading the letter runs to
+year six. -/
+example : letterExpiryRenewable 0 = 2 ∧ letterExpiryRenewable 2 = 6 := by decide
+
 /-- § 47-904(b)(4): exactly five percent is not "more than five percent". -/
 example : spendingIsProgress 5_000_00 100_000_00 = false ∧ spendingIsProgress 5_000_01 100_000_00 = true := by
   decide
@@ -518,8 +611,22 @@ def capitalRecovery : OpenQuestion where
   assumed := "No: § 47-325 expressly supersedes the capital recovery provisions; the \
     § 47-332 condition is read as spent and the impact fee is what is paid."
 
+def alterationCredit : OpenQuestion where
+  sections := [(.LG, "395.001")]
+  question := "Houston Code § 47-893(2), (4): when existing structures are altered, does \
+    impervious surface on which no drainage fee is being paid still count against the fee?"
+  assumed := "Yes: (4) measures against all 'existing impervious surface' (`drainageFee`)."
+
+def renewableLetter : OpenQuestion where
+  sections := [(.LG, "395.001")]
+  question := "Houston Code § 47-904(a): does further progress during the two added years \
+    extend a drainage letter again?"
+  assumed := "No: one extension (`letterAlive`); the other reading is `letterExpiryRenewable`."
+
 theorem tenPercentRefund_settled : Settled tenPercentRefund := sorry
 theorem capitalRecovery_settled : Settled capitalRecovery := sorry
+theorem alterationCredit_settled : Settled alterationCredit := sorry
+theorem renewableLetter_settled : Settled renewableLetter := sorry
 
 end CaseLaw
 

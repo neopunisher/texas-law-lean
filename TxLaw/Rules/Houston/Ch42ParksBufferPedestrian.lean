@@ -30,7 +30,8 @@ What the text leaves open, each stated as a theorem:
 * **"Section 52-252".** § 42-254(a)(3)d. sends deferred fees to "subsection (c) of section 52-252";
   the deferral is in § 42-252(c)(5), and there is no § 52-252 (`deferredFeeRef`, checked by `#guard`).
 * **A shorter building, a wider buffer.** A high-rise is measured to "the finished floor of the
-  highest habitable floor", a mid-rise "to the top of structure". A 100-foot building whose top floor
+  highest habitable floor, or to the highest floor of a parking garage", a mid-rise "to the top of
+  structure". A 100-foot building with no parking garage whose top floor
   is at 74 feet is a mid-rise (15-foot buffer on a local street); a 77-foot building with a floor at 76
   is a high-rise (40 feet) (`shorter_building_bigger_buffer`).
 * **Mid-rises on collectors.** § 42-272(a)(1)c. requires a buffer only for a mid-rise "residential"
@@ -171,10 +172,12 @@ def bufferingApplies (streets : List Street) (inMAC : Bool) : Bool :=
   !inMAC && !(streets.any fun s => s == .majorThoroughfare || s == .transitCorridor)
 
 /-- § 42-1: "High-rise means a structure greater than 75 feet in height measured from grade to the
-finished floor of the highest habitable floor"; "Mid-rise means a structure 65 feet or greater measured
-from grade to the top of structure but less than a high-rise". -/
-def highRise (floorFt : Nat) : Bool := 75 < floorFt
-def midRise (floorFt topFt : Nat) : Bool := 65 ≤ topFt && !highRise floorFt
+finished floor of the highest habitable floor, or to the highest floor of a parking garage"; "Mid-rise
+means a structure 65 feet or greater measured from grade to the top of structure but less than a
+high-rise". `floorFt` is the highest habitable floor, `garageFt` the highest parking garage floor (0 if
+none); either one above 75 feet makes a high-rise. -/
+def highRise (floorFt : Nat) (garageFt : Nat := 0) : Bool := 75 < floorFt || 75 < garageFt
+def midRise (floorFt topFt : Nat) (garageFt : Nat := 0) : Bool := 65 ≤ topFt && !highRise floorFt garageFt
 
 /-- § 42-272(a)(1): a buffer is triggered "if the majority of the lots or tracts abutting the shared
 side property line are in use for or restricted to single family residential or multi-unit residential
@@ -185,20 +188,29 @@ def bufferTriggered (abuttingLots residentialLots lineLen residentialLen : Nat) 
 /-- § 42-272(a)(1)a.–d.: high-rise on a collector, 30 feet; high-rise on "only local streets", 40 feet;
 "mid-rise residential structure ... local street only", 15 feet; "No buffer area is required for
 buildings less than 65 feet in height". **A choice:** height in (d) is to the top of structure. -/
-def bufferDepth (streets : List Street) (floorFt topFt : Nat) (residential : Bool) : Nat :=
+def bufferDepth (streets : List Street) (floorFt topFt : Nat) (residential : Bool)
+    (garageFt : Nat := 0) : Nat :=
   if topFt < 65 then 0
-  else if highRise floorFt then
+  else if highRise floorFt garageFt then
     if streets.any (· == .collector) then 30 else if streets.all (· == .local) then 40 else 0
-  else if midRise floorFt topFt && residential && streets.all (· == .local) then 15
+  else if midRise floorFt topFt garageFt && residential && streets.all (· == .local) then 15
   else 0
 
-/-- § 42-272(a)(2): the high-rise landscape buffer: "a ten-foot landscape buffer", "An eight-foot tall
-solid masonry wall", "At least one tree ... for every 20 feet", "minimum caliper of 1.5 inches"
-(tenths of an inch). **A choice:** whole 20-foot lengths. -/
+/-- § 42-272(a)(2): the high-rise landscape buffer: "a ten-foot landscape buffer"; a. "An eight-foot tall
+solid masonry wall ... or an eightfoot tall wooden fence if a utility easement runs along the property
+line" (`wallFt` is its height; the material is not checked); b. "no paving or other impervious cover"
+(`impervious`); c. "No mechanical equipment" (`mechanical`); d. "At least one tree ... for every 20
+feet", "minimum caliper of 1.5 inches" (tenths of an inch), but "Compliance with this subsection is not
+required where a utility easement runs along, over or on the shared property line" (`utilityEasement`).
+**A choice:** whole 20-foot lengths.
+**A choice:** "this subsection" in d. is item d., the trees: item a. provides a fence for a line with a
+utility easement, so the easement does not lift the whole buffer. -/
 def treesForBuffer (lineFt : Nat) : Nat := lineFt / 20
 
-def landscapeOk (bufferFt wallFt trees lineFt caliperTenths : Nat) : Bool :=
-  10 ≤ bufferFt && 8 ≤ wallFt && treesForBuffer lineFt ≤ trees && 15 ≤ caliperTenths
+def landscapeOk (bufferFt wallFt trees lineFt caliperTenths : Nat)
+    (utilityEasement impervious mechanical : Bool := false) : Bool :=
+  10 ≤ bufferFt && 8 ≤ wallFt && !impervious && !mechanical &&
+  (utilityEasement || (treesForBuffer lineFt ≤ trees && 15 ≤ caliperTenths))
 
 /-! ### § 42-273: major activity centers -/
 
@@ -289,16 +301,26 @@ def softscapeOk (singleFamily : Bool) (softscape realmArea driveways : Nat) : Bo
 
 def fenceOk (inches : Nat) (isOpaque : Bool) : Bool := inches ≤ 48 && !isOpaque
 
-/-- § 42-622 automobile-related uses are prohibited except the listed ones; (4) cutback parking or
-on-street drop-off "where a minimum pedestrian realm width of ten feet is maintained behind the
-back-of-curb". -/
+/-- § 42-622 automobile-related uses are prohibited except the listed ones: (1) a perpendicular
+driveway; (2) a drop-off along a secondary street "that is beyond the minimum pedestrian realm width
+required by this division and approved by the traffic engineer"; (3) one along a primary street "that is
+beyond the minimum pedestrian realm width" when the planning official, with the traffic engineer, finds
+unique traffic circulation conditions (`primaryDropOffApproved` is that finding); (4) cutback parking or
+on-street drop-off "approved by the traffic engineer where a minimum pedestrian realm width of ten feet
+is maintained behind the back-of-curb"; (5) below-grade uses.
+**A choice:** (4)'s approval is required of cutback parking as well as of the drop-off area. -/
 inductive AutoUse where
-  | perpendicularDriveway | secondaryDropOff | primaryDropOffApproved | cutback (realmBehind : Nat)
+  | perpendicularDriveway
+  | secondaryDropOff (beyondMinimum engineerApproved : Bool)
+  | primaryDropOffApproved (beyondMinimum : Bool)
+  | cutback (realmBehind : Nat) (engineerApproved : Bool)
   | belowGrade | other
   deriving DecidableEq, Repr
 
 def autoUseAllowed : AutoUse → Bool
-  | .cutback r => 10 ≤ r
+  | .secondaryDropOff beyond approved => beyond && approved
+  | .primaryDropOffApproved beyond => beyond
+  | .cutback r approved => approved && 10 ≤ r
   | .other => false
   | _ => true
 
@@ -307,9 +329,10 @@ def autoUseAllowed : AutoUse → Bool
 /-- § 42-651: "(1) A minimum of 50% of the ground floor façade ... along a primary street shall be
 transparent ... (2) A minimum of 40% ... along a secondary street"; "(3) When a building has facades on
 three or more [such] streets, the applicant may designate ... one secondary street frontage to be
-exempted". Not for single-family. -/
+exempted". Not for single-family. `exempt`: the frontage is the one designated; a primary frontage
+cannot be. -/
 def facadeOk (singleFamily primary exempt : Bool) (transparentPct : Nat) : Bool :=
-  singleFamily || exempt || (if primary then 50 else 40) ≤ transparentPct
+  singleFamily || (!primary && exempt) || (if primary then 50 else 40) ≤ transparentPct
 
 def exemptionAvailable (streetsWithFacades : Nat) : Bool := 3 ≤ streetsWithFacades
 
@@ -323,18 +346,28 @@ def entrancesOk (nonSingleFamily : Bool) (publicEntrances : Nat) (nonEmergencyDo
 on the same street are under one ownership, legal interest, or common control". -/
 def spacingApplies (lotsUnderCommonControl : Nat) : Bool := 1 ≤ lotsUnderCommonControl
 
-def spacingOk (lotsUnderCommonControl gapFt : Nat) : Bool :=
-  !spacingApplies lotsUnderCommonControl || 300 ≤ gapFt
+/-- § 42-653(1)b. "A lot that has linear street frontage along three or more walkable places streets or
+transit-oriented development streets may have one nonprimary street that is exempt for the driveway
+standards of this section." `chosen`: this is the one street so treated. -/
+def exemptStreet (wpOrTodStreets : Nat) (primary chosen : Bool) : Bool :=
+  3 ≤ wpOrTodStreets && !primary && chosen
+
+/-- § 42-653(1), with `exempt` the (1)b. exemption (`exemptStreet`). -/
+def spacingOk (lotsUnderCommonControl gapFt : Nat) (exempt : Bool := false) : Bool :=
+  exempt || !spacingApplies lotsUnderCommonControl || 300 ≤ gapFt
 
 /-- § 42-653(2) "The maximum width of a driveway shall be 30 feet for a two-way driveway or 15 feet wide
-for two one-way driveways." -/
-def drivewayWidthOk (twoWay : Bool) (widthFt : Nat) : Bool := widthFt ≤ (if twoWay then 30 else 15)
+for two one-way driveways." Not on the street (1)b. exempts (`exempt`). -/
+def drivewayWidthOk (twoWay : Bool) (widthFt : Nat) (exempt : Bool := false) : Bool :=
+  exempt || widthFt ≤ (if twoWay then 30 else 15)
 
 /-- § 42-653(1)a. "When a lot has linear street frontage along more than one street, no new driveway
-shall be permitted along a primary street", unless every street is primary and this is the one the
-applicant selected. -/
-def newPrimaryDrivewayOk (frontingStreets : Nat) (onPrimary allPrimary selected : Bool) : Bool :=
-  !onPrimary || frontingStreets ≤ 1 || (allPrimary && selected)
+shall be permitted along a primary street. If two or more streets are designated as a primary ...
+street, then the applicant may select one street where the driveway standards otherwise required by the
+section may apply". `selected`: this primary street is the one selected. -/
+def newPrimaryDrivewayOk (frontingStreets : Nat) (onPrimary : Bool) (primaryStreets : Nat)
+    (selected : Bool) : Bool :=
+  !onPrimary || frontingStreets ≤ 1 || (2 ≤ primaryStreets && selected)
 
 /-- § 42-654(a) "two bicycle spaces ... for each 10,000 square feet of gross floor area up to 150,000
 square feet of GFA"; (b) "One bicycle space ... for every 20 dwelling units". Two readings of the
@@ -420,9 +453,10 @@ takes the development out of the division. -/
 example : privateRoadwayAs true true = .majorThoroughfare ∧
     bufferingApplies [privateRoadwayAs true true] false = false := by decide
 
-/-- Every high-rise is at least 65 feet to the top (the top is at or above the highest floor). -/
-theorem high_rise_is_tall (floor top : Nat) (h : floor ≤ top) (hr : highRise floor = true) :
-    65 ≤ top := by
+/-- Every high-rise is at least 65 feet to the top (the top is at or above the highest habitable and
+garage floors). -/
+theorem high_rise_is_tall (floor garage top : Nat) (h : floor ≤ top) (hg : garage ≤ top)
+    (hr : highRise floor garage = true) : 65 ≤ top := by
   simp [highRise] at hr; omega
 
 /-- The two measures cross: a 100-foot building whose highest floor is at 74 feet is a mid-rise; a
@@ -437,6 +471,10 @@ theorem mid_rise_on_collector_no_buffer :
     bufferDepth [.collector] 60 70 true = 0 ∧ bufferDepth [.local] 60 70 false = 0 ∧
     bufferDepth [.local] 60 70 true = 15 := by decide
 
+/-- A top habitable floor at 20 feet, but a parking garage floor at 90: a high-rise, 40 feet on local
+streets. -/
+example : highRise 20 90 = true ∧ bufferDepth [.local] 20 95 false 90 = 40 := by decide
+
 /-- A high-rise on a collector and a local street: 30 feet. -/
 example : bufferDepth [.collector, .local] 100 110 false = 30 := by decide
 
@@ -446,6 +484,10 @@ example : bufferTriggered 5 3 100 60 = true ∧ bufferTriggered 4 2 100 100 = fa
 
 /-- 210 feet of line: ten trees. -/
 example : landscapeOk 10 8 10 210 15 = true ∧ landscapeOk 10 8 9 210 15 = false := by decide
+
+/-- No trees are needed over a utility easement; paving or air-conditioning units are never allowed. -/
+example : landscapeOk 10 8 0 200 0 true = true ∧ landscapeOk 10 8 10 200 15 false true = false ∧
+    landscapeOk 10 8 10 200 15 false false true = false := by decide
 
 /-- 400 acres with 12 acres single-family meets item (4); 13 does not. -/
 example : macEligible 2 false 400 10_000_000 12 2 true = true ∧
@@ -482,11 +524,20 @@ example : softscapeOk false 280 1_000 200 = true ∧ softscapeOk false 281 1_000
 /-- A 48-inch see-through fence is fine; an opaque one is not. -/
 example : fenceOk 48 false = true ∧ fenceOk 48 true = false ∧ fenceOk 49 false = false := by decide
 
-/-- Cutback parking needs ten feet of realm behind the curb. -/
-example : autoUseAllowed (.cutback 10) = true ∧ autoUseAllowed (.cutback 9) = false := by decide
+/-- Cutback parking needs ten feet of realm behind the curb and the traffic engineer's approval. -/
+example : autoUseAllowed (.cutback 10 true) = true ∧ autoUseAllowed (.cutback 9 true) = false ∧
+    autoUseAllowed (.cutback 10 false) = false := by decide
+
+/-- A drop-off inside the minimum realm width is prohibited, on either kind of street. -/
+example : autoUseAllowed (.secondaryDropOff false false) = false ∧
+    autoUseAllowed (.secondaryDropOff true true) = true ∧
+    autoUseAllowed (.primaryDropOffApproved false) = false := by decide
 
 /-- A primary façade at 45 percent fails; a secondary one passes. -/
 example : facadeOk false true false 45 = false ∧ facadeOk false false false 45 = true := by decide
+
+/-- A designation exempts a secondary frontage, never a primary one. -/
+example : facadeOk false false true 0 = true ∧ facadeOk false true true 0 = false := by decide
 
 /-- Any lot at all is under someone's ownership, so the spacing rule always applies. -/
 theorem spacing_condition_always_met (n : Nat) (h : 0 < n) : spacingApplies n = true := by
@@ -496,8 +547,17 @@ theorem spacing_condition_always_met (n : Nat) (h : 0 < n) : spacingApplies n = 
 example : spacingOk 1 200 = false ∧ spacingOk 1 300 = true := by decide
 
 /-- A corner lot may not add a driveway on its primary street. -/
-example : newPrimaryDrivewayOk 2 true false false = false ∧ newPrimaryDrivewayOk 1 true false false = true := by
+example : newPrimaryDrivewayOk 2 true 1 false = false ∧ newPrimaryDrivewayOk 1 true 1 false = true := by
   decide
+
+/-- Two primary streets and one secondary: the selected primary street may have a driveway. -/
+example : newPrimaryDrivewayOk 3 true 2 true = true ∧ newPrimaryDrivewayOk 3 true 2 false = false ∧
+    newPrimaryDrivewayOk 2 true 1 true = false := by decide
+
+/-- On a lot on three such streets, one non-primary street is free of the spacing and width limits. -/
+example : spacingOk 1 200 (exemptStreet 3 false true) = true ∧
+    drivewayWidthOk true 40 (exemptStreet 3 false true) = true ∧
+    exemptStreet 2 false true = false ∧ exemptStreet 3 true true = false := by decide
 
 /-- 9,000 square feet: no bicycle spaces, or two. 15,000: two or four. -/
 theorem bike_fraction_two_readings :
@@ -543,6 +603,21 @@ def bikeFraction : OpenQuestion where
   assumed := "Three readings are modelled (`bike_fraction_two_readings`, \
     `bike_proportional_reading`); § 26-491(b), by analogy, favours the proportional one."
 
+def treeExemption : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-272(a)(2)d.: does 'Compliance with this subsection is not required \
+    where a utility easement runs along ... the shared property line' lift only the tree requirement, or \
+    the whole landscape buffer?"
+  assumed := "Only the trees of item d."
+
+def cutbackApproval : OpenQuestion where
+  sections := [(.LG, "212.002")]
+  question := "Houston Code § 42-622(4): does 'approved by the traffic engineer' reach on-street cutback \
+    parking, or only the on-street drop-off and loading area?"
+  assumed := "Both need the approval."
+
+theorem treeExemption_settled : Settled treeExemption := sorry
+theorem cutbackApproval_settled : Settled cutbackApproval := sorry
 theorem parkThresholds_settled : Settled parkThresholds := sorry
 theorem heightBasis_settled : Settled heightBasis := sorry
 theorem bikeFraction_settled : Settled bikeFraction := sorry

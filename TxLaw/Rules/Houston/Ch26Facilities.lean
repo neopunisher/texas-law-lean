@@ -32,9 +32,6 @@ Findings, each stated as a theorem:
   must be displayed on dashboard"), a missing receipt is apparent non-payment,
   booting is lawful, and the $25 cap applies when the receipt turns up
   (`apparent_nonpayment_reading`). Both are modelled.
-* **An empty item.** § 26-616(b) lists "(4) Notice to See receipt for expiration
-  time and; No in-and-out privileges if applicable. (5)" — item (5) has no text
-  (`item_5_is_empty`).
 * **Several boots cost one.** § 26-662(3): the total for removing more than one
   boot may not exceed the fee for one (`many_boots_one_fee`).
 * **The one-hour rule waives the fee, not the parking.** § 26-662(6), worked out.
@@ -102,11 +99,19 @@ structure BootFacts where
 
 /-! ### Scope -/
 
-/-- §§ 26-602, 26-642: the articles apply to facilities "that use booting or
-towing to enforce against unauthorized vehicles", but not to booting "in the
-exercise of a statutory or contractual lien right" or "by a commercial office
-building owner or manager in the building's parking facility"; Article X also
-not to Article V booting of delinquent vehicles. -/
+/-- § 26-602: Article IX applies "to parking facilities that use booting or towing
+to enforce against unauthorized vehicles in the facility", but not to a facility
+that boots "in exercise of a statutory or contractual lien right" or to "Any
+commercial office building owner or manager who installs or removes a boot in the
+building's parking facility". It has no exception for Article V. -/
+def appliesArtIX (bootsOrTows lien officeBuilding : Bool) : Bool :=
+  bootsOrTows && !lien && !officeBuilding
+
+/-- § 26-642: Article X applies to facilities that "cause or allow the booting or
+towing of unauthorized vehicles", but not to "the booting of vehicles" under
+Article V, under a lien right, or by a commercial office building owner or
+manager. `articleV` is about the boot in question: Article V booting at a lot
+does not take the lot's other boots out of Article X. -/
 def applies (bootsOrTows lien officeBuilding articleV : Bool) : Bool :=
   bootsOrTows && !lien && !officeBuilding && !articleV
 
@@ -131,13 +136,13 @@ def bigSignOk (h w letters : Nat) : Bool := 24 ≤ h && 24 ≤ w && 6 ≤ letter
 def letteringOk (inches : Nat) : Bool := 1 ≤ inches
 
 /-- § 26-616(b): what an unauthorized-vehicle sign must state, item by item, as
-printed. Item (5) is printed with no text. -/
+printed. -/
 def section26_616bItems : List (Nat × String) :=
   [(1, "how to pay for parking ... and the hourly or other fee"),
    (2, "the telephone number for the police department's auto dealers detail"),
    (3, "Paper receipts must be displayed on dashboard; Save digital receipt"),
-   (4, "See receipt for expiration time and; No in-and-out privileges"),
-   (5, "")]
+   (4, "Notice to See receipt for expiration time and"),
+   (5, "No in-and-out privileges if applicable")]
 
 /-- § 26-617(b): the receipt directive and expiration time "in at least 14 point
 font size". -/
@@ -174,8 +179,10 @@ def lightingOk (night unattended : Bool) (tenthsFc m : Nat) : Bool :=
 
 /-- § 26-623: a special event fee may be collected "only prospectively from the
 drivers of vehicles entering and paying for parking after the initiation of the
-special event parking fee". Minute the car entered and paid, minute the fee began. -/
-def eventFeeChargeable (paidAt feeStart : Nat) : Bool := feeStart ≤ paidAt
+special event parking fee". The minute the car entered, the minute its driver
+paid, the minute the fee began: both acts must come after it. -/
+def eventFeeChargeable (enteredAt paidAt feeStart : Nat) : Bool :=
+  decide (feeStart < enteredAt) && decide (feeStart < paidAt)
 
 /-- § 26-624: digital payment records kept "for a period of one year"; § 26-662(10):
 booting forms "for a period of three years". In days. -/
@@ -185,7 +192,10 @@ def bootFormDays : Nat := 3 * 365
 /-! ### When booting is unlawful -/
 
 /-- § 26-644(a)–(b) with § 26-617(a), (d), (e): the reasons a boot is unlawful.
-An overstay and an unpaid rate change leave a fee unpaid, so both readings
+§ 26-617(a) bars booting "for non-payment of parking fees in a parking facility
+that does not provide receipts", whether or not the public may use it;
+§ 26-644(b)(3) bars any boot at a paid facility "accessible to the public" that
+gives none. An overstay and an unpaid rate change leave a fee unpaid, so both readings
 count them as non-payment. The `nonPaymentStrict` flag picks the reading for a
 receipt bought but not shown: strict (not non-payment, as § 26-617(e) separates
 "Failing to display a receipt" from "Non-payment") or apparent (non-payment as
@@ -199,7 +209,8 @@ def bootUnlawful (strict : Bool) (f : BootFacts) (r : Reason) : Bool :=
   !f.permit ||                                         -- § 26-644(a)
   !f.signsOk ||                                        -- (b)(1)
   !f.operatingRulesOk ||                               -- (b)(2)
-  (f.paidPublicFacility && !f.givesReceipts) ||        -- (b)(3), § 26-617(a)
+  (f.paidPublicFacility && !f.givesReceipts) ||        -- (b)(3)
+  (isNonPayment strict r && !f.givesReceipts) ||       -- § 26-617(a)
   !f.registered ||                                     -- (b)(4)
   !isNonPayment strict r ||                            -- (b)(5), § 26-617(d)
   f.validReceiptDisplayed ||                           -- (b)(6)
@@ -234,7 +245,9 @@ def feeAfterDelay (bootFee parking : Cents) (minutes : Nat) : Cents :=
   (if minutes ≤ 60 then bootFee else 0) + parking
 
 /-- § 26-662(2): the notice must warn of "the possibility that the vehicle may be
-towed after 24 hours". Hours booted. -/
+towed after 24 hours". Is `hours` after booting inside the time the warning speaks
+of? This is what the notice must say; the section does not itself forbid an
+earlier tow. -/
 def towWarned (hours : Nat) : Bool := 24 < hours
 
 /-- § 26-662(8): an office "open and manned 24 hours a day, seven days a week,
@@ -251,13 +264,16 @@ def bootVehicleSignOk (inches : Nat) : Bool := 2 ≤ inches
 manager in the booting service; no rebates. -/
 def interestOk (ownsShare takesRebate : Bool) : Bool := !ownsShare && !takesRebate
 
-/-- § 26-652(a): a complete, signed application is approved unless false, a
+/-- § 26-652(a): a complete, signed application is approved unless "(1) The
+information provided in the application is materially false or incorrect or the
+applicant has failed in any material way to comply with this article", a
 revocation "during the preceding one year period", insurance short, unresolved
 citations, "any unpaid final judgment relating to booting from a justice court",
 or criminal history. -/
 def bootPermitIssues (complete falseInfo insuranceOk unresolved unpaidJudgment criminalOk : Bool)
-    (daysSinceRevocation : Option Nat) : Bool :=
-  complete && !falseInfo && insuranceOk && !unresolved && !unpaidJudgment && criminalOk &&
+    (daysSinceRevocation : Option Nat) (materialNoncompliance : Bool := false) : Bool :=
+  complete && !falseInfo && !materialNoncompliance && insuranceOk && !unresolved &&
+    !unpaidJudgment && criminalOk &&
     match daysSinceRevocation with
     | none => true
     | some d => 365 ≤ d
@@ -277,10 +293,12 @@ def bootInsuranceOk (occ agg auto : Cents) (tailDays noticeDays : Nat) : Bool :=
     30 ≤ noticeDays
 
 /-- § 26-663(b)–(c): background checks before an employee boots; notice before a
-new facility. § 26-664: an operator must "(1) Be 18 years of age or older" and
-wear a picture ID, name tag and company shirt. -/
-def operatorOk (age : Nat) (backgroundChecked uniform : Bool) : Bool :=
-  18 ≤ age && backgroundChecked && uniform
+new facility. § 26-664: an operator must "(1) Be 18 years of age or older",
+"(2) Wear a picture ID, name tag ... and shirt, jacket or vest", and "(3) Ensure
+that the vehicle he utilizes ... has signage as required by section
+26-662(11)". Courtesy (item (4)) is not modelled. -/
+def operatorOk (age : Nat) (backgroundChecked uniform vehicleSigned : Bool) : Bool :=
+  18 ≤ age && backgroundChecked && uniform && vehicleSigned
 
 /-- § 26-665: operations "are subject to temporary suspension when the police
 official determines that the continued operation of the service constitutes a
@@ -338,8 +356,14 @@ example : bootUnlawful false { okFacts with givesReceipts := false } .nonPayment
 /-- The ordinary lawful boot: no payment, all in order. -/
 example : bootUnlawful true okFacts .nonPayment = false := by decide
 
-/-- § 26-616(b)(5) is printed empty. -/
-theorem item_5_is_empty : (section26_616bItems.lookup 5) = some "" := by decide
+/-- § 26-616(b)(5) is the in-and-out notice, apart from item (4). -/
+theorem item_5_no_in_and_out :
+    section26_616bItems.lookup 5 = some "No in-and-out privileges if applicable" := by decide
+
+/-- A facility closed to the public that gives no receipts still may not boot for
+non-payment (§ 26-617(a)). -/
+example : bootUnlawful true ⟨true, true, true, false, false, true, false, false⟩ .nonPayment = true := by
+  decide
 
 /-- Three boots on one car cost what one does. -/
 theorem many_boots_one_fee (fee : Cents) (n : Nat) : totalBootFee fee n = fee := rfl
@@ -361,23 +385,33 @@ example : temporaryFacility 30 3 = true ∧ temporaryFacility 31 1 = false ∧
 example : lightingOk true false 6 (21 * 60) = false ∧ lightingOk true false 0 (12 * 60) = true ∧
     lightingOk false false 0 (21 * 60) = true := by decide
 
-/-- A driver who paid before the event fee started pays nothing more. -/
-example : eventFeeChargeable 100 120 = false ∧ eventFeeChargeable 130 120 = true := by decide
+/-- A car that entered before the event fee started is not charged it, even if the
+driver pays afterwards; "after" leaves out the minute of initiation. -/
+example : eventFeeChargeable 100 130 120 = false ∧ eventFeeChargeable 125 130 120 = true ∧
+    eventFeeChargeable 120 120 120 = false := by decide
 
 /-- Caution tape does not close a lot. -/
 example : closureOk .tape = false ∧ closureOk .chain = true := by decide
 
 /-- A 16-year-old may collect fees at a lot but may not boot cars. -/
-example : facilityAttendantAge 16 = true ∧ operatorOk 16 true true = false := by decide
+example : facilityAttendantAge 16 = true ∧ operatorOk 16 true true true = false := by decide
+/-- An unmarked truck disqualifies an otherwise qualified operator. -/
+example : operatorOk 18 true true false = false ∧ operatorOk 18 true true true = true := by decide
 
 /-- An office-building owner booting in his own garage is outside both articles. -/
-example : applies true false true false = false ∧ applies true false false false = true := by decide
+example : appliesArtIX true false true = false ∧ applies true false true false = false ∧
+    applies true false false false = true := by decide
+/-- An Article V boot is outside Article X, but the lot that tows stays under
+Article IX. -/
+example : applies true false false true = false ∧ appliesArtIX true false false = true := by decide
 
 /-- A revocation 300 days ago bars a booting permit; so does an unpaid justice
 court judgment. -/
 example : bootPermitIssues true false true false false true (some 300) = false ∧
     bootPermitIssues true false true false true true none = false ∧
     bootPermitIssues true false true false false true none = true := by decide
+/-- So does a material failure to comply with the article. -/
+example : bootPermitIssues true false true false false true none true = false := by decide
 
 /-- Article X fines are above Article IX's in both ends. -/
 example : (fineRange false).2 < (fineRange true).1 := by decide
@@ -387,7 +421,7 @@ police official finds hazardous for a reason the list does not name. -/
 example : suspendable false false true false = true ∧ suspendable false false false true = true ∧
     suspendable false false false false = false := by decide
 
-/-- The tow warning: a booted car may be towed only after 24 hours. -/
+/-- The tow warning speaks of towing "after 24 hours". -/
 example : towWarned 24 = false ∧ towWarned 25 = true := by decide
 
 /-! ### Questions for case law -/

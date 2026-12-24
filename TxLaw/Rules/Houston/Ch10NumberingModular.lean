@@ -32,10 +32,11 @@ Findings, each stated as a theorem:
   for every building permitted after 2010 (`two_inch_exception_swallowed`).
   Read literally, *any* permit after 2010 (a re-roof) triggers the 4-inch rule
   for an old building (`any_permit_triggers_four_inches`).
-* **The modular setback is six feet between buildings.** § 10-234's "property
-  line" includes "an imaginary line midway between a modular home and any other
-  structure on the same property"; three feet on each side of that line means
-  six feet between them (`modular_six_feet_from_neighbors`).
+* **The modular setback is at least six feet between buildings.** § 10-234's
+  "property line" includes "an imaginary line midway between a modular home and
+  any other structure on the same property"; three feet on each side of that line
+  means six feet between them (`modular_six_feet_from_neighbors`), and twice the
+  Construction Code's distance where that is more than three feet.
 * **Stale state references.** §§ 10-231(3), (4), (6) and 10-245 rest on "Article
   5221f, Vernon's Texas Civil Statutes" and the "Texas Department of Labor and
   Standards"; both are gone (the statute was codified as Occupations Code
@@ -195,12 +196,19 @@ def isModularHome (offsite transportable permanentFoundation manufactured masonr
   offsite && transportable && permanentFoundation && !manufactured && !masonry
 
 /-- § 10-234: "No portion of any modular home may be less than three feet from
-any property line", which includes "an imaginary line midway between a modular
-home and any other structure on the same property". Inches to the true property
-line, to the nearest structure, and the Construction Code's figure. -/
+any property line and may not be nearer to any property line than that distance
+specified in the Construction Code"; "property line" includes "an imaginary line
+midway between a modular home and any other structure on the same property", so
+both distances run to that line too. Inches to the nearest true property or
+easement line, to the nearest structure, and the Construction Code's figure. -/
 def setbackOk (inchesToLine inchesToStructure constructionCodeInches : Nat) : Bool :=
   decide (36 ≤ inchesToLine) && decide (constructionCodeInches ≤ inchesToLine) &&
-  decide (36 ≤ inchesToStructure / 2)
+  decide (36 ≤ inchesToStructure / 2) && decide (constructionCodeInches ≤ inchesToStructure / 2)
+
+/-- A Construction Code distance of 60 inches runs to the midway line: 72 inches
+from another structure is too close, 120 is enough. -/
+example : setbackOk 100 72 60 = false ∧ setbackOk 100 119 60 = false ∧
+    setbackOk 100 120 60 = true := by decide
 
 /-- Six feet from any other structure on the lot: the midway line puts three
 feet on each side. -/
@@ -215,9 +223,18 @@ inductive ModularUse where
 
 def mustMeetConstructionCode (u : ModularUse) : Bool := u == .other
 
-/-- § 10-235: no modular home on property "within Fire Zones One and Two", except
-in transit on public streets. -/
-def fireZoneViolation (inFireZone inTransitOnStreet : Bool) : Bool := inFireZone && !inTransitOnStreet
+/-- § 10-235: no modular home on property "within Fire Zones One and Two"; the
+section does not prohibit transportation through them on the public streets "when
+such transportation is accomplished in compliance with all other applicable
+statutes and ordinances". **A choice:** only compliant transit is excepted, so
+a home moved through the zone without complying with other law violates this
+section too (`CaseLaw.transitThroughFireZone`). -/
+def fireZoneViolation (inFireZone inTransitOnStreet compliesWithOtherLaw : Bool) : Bool :=
+  inFireZone && !(inTransitOnStreet && compliesWithOtherLaw)
+
+/-- Moved through the zone without complying with other law: not excepted. -/
+example : fireZoneViolation true true false = true ∧ fireZoneViolation true true true = false := by
+  decide
 
 /-- § 10-236: a permit is required unless the property "is a factory lot" or the
 home "was permanently installed on the property prior to May 1, 1980". -/
@@ -376,5 +393,22 @@ example : permitBarredByText false true = false := by decide
 
 /-! Article VII names no penalty: § 1-6(a), "not exceeding $500.00", is Common's
 `generalFineCap` (and `generalMaxFine` for a continuing violation). -/
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+def transitThroughFireZone : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 10-235 bars a modular home on a person's property within Fire \
+    Zones One and Two, and 'shall not prohibit' transporting one through them on the public \
+    streets 'in compliance with all other applicable statutes and ordinances'. Is transport \
+    that breaks some other law also a violation of § 10-235, or only of that other law?"
+  assumed := "Also a violation of § 10-235: only compliant transit is excepted \
+    (`fireZoneViolation`)."
+
+theorem transitThroughFireZone_settled : Settled transitThroughFireZone := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.Houston.Ch10NumberingModular

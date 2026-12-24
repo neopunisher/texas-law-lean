@@ -127,16 +127,34 @@ def unpermittedGenerator (needsPermit hasPermit containsRegulated : Bool) : Bool
   needsPermit && !hasPermit && containsRegulated
 
 /-- § 47-471(e)–(g): surfactants etc. are unlawful in an interceptor, except
-incidental to personal hygiene, or at a residential-only site. -/
-def surfactantOffense (introduced hygiene residential : Bool) : Bool :=
-  introduced && !hygiene && !residential
+(f) "incidental to normal personal hygiene"; (g) by "the owner or operator of
+the site ..., or an employee or agent of the owner or operator", with the
+service "being performed under the direction of a biological pretreatment
+service permit holder" and "all notices and reports ... timely filed"; or at
+a site "used exclusively for residential purposes". -/
+def surfactantOffense (introduced hygiene residential : Bool)
+    (siteOwnerOrAgent underPermitHolder noticesFiled : Bool := false) : Bool :=
+  introduced && !hygiene && !residential &&
+    !(siteOwnerOrAgent && underPermitHolder && noticesFiled)
+
+example : surfactantOffense true false false true true true = false ∧
+    surfactantOffense true false false true true false = true := by decide
 
 /-- § 47-544(b): mixing is defended only if all four hold. -/
 def mixingDefense (noReaction facilityAuthorized transporterAuthorized vehicleOk : Bool) : Bool :=
   noReaction && facilityAuthorized && transporterAuthorized && vehicleOk
 
-/-- §§ 47-522, 47-532: portable toilet waste is a defense. -/
+/-- § 47-532: it is "an affirmative defense ... that the waste consists
+exclusively of portable toilet waste". -/
 def portableToiletDefense (onlyPortable : Bool) : Bool := onlyPortable
+
+/-- § 47-522 (keeping manifests): its defense also needs the toilets to be the
+transporter's: "exclusively of portable toilet waste from portable toilets
+provided by the transporter". -/
+def retentionDefense (onlyPortable providedByTransporter : Bool) : Bool :=
+  onlyPortable && providedByTransporter
+
+example : retentionDefense true false = false ∧ retentionDefense true true = true := by decide
 
 /-! ## 3. Permits -/
 
@@ -152,18 +170,27 @@ def generatorTermMonths : Nat := 12
 no later than 15 days after the event. Days the city has, given the filing day. -/
 def cityDaysLeft (filedOnDay : Nat) : Nat := 15 - filedOnDay
 
-/-- §§ 47-425, 47-439(a), 47-476(a), 47-485: a late amendment voids the permit;
-§§ 47-439(b), 47-476(b): the 15 days do not apply to adding drivers, vehicles
-or persons, who simply may not act until added. -/
-def permitVoid (daysSinceEvent : Nat) (applied : Bool) (addingPerson : Bool) : Bool :=
-  !addingPerson && !applied && 15 < daysSinceEvent
+/-- §§ 47-425, 47-439(a), 47-476(a), 47-485: "Failure to timely submit an
+application for an amendment shall cause the ... permit ... to become void",
+timely being "within 15 days" of the event, so a later filing does not undo
+it. §§ 47-439(b), 47-476(b): the 15 days do not apply to adding drivers,
+vehicles or persons, or (§ 47-439(b)) "the changing of the transporter's
+manager"; they simply may not act until added. `addingPerson`: the amendment is
+one of these. `filedOnDay`: the day after the event on which the application was
+filed, if it was. -/
+def permitVoid (daysSinceEvent : Nat) (filedOnDay : Option Nat) (addingPerson : Bool) : Bool :=
+  !addingPerson && 15 < daysSinceEvent && !filedOnDay.any (· ≤ 15)
+
+example : permitVoid 30 (some 20) false = true ∧ permitVoid 30 (some 15) false = false ∧
+    permitVoid 15 none false = false ∧ permitVoid 30 none true = false := by decide
 
 /-- § 47-435(a)(4), § 47-473(a)(4): denial if a permit was "revoked or refused for
-renewal for cause within one calendar year". -/
--- unlike Common.plusYears (§ 1-2 calendar year), the year is counted as 365 days.
-def deniedForPriorRevocation (daysSinceRevocation : Option Nat) : Bool :=
-  match daysSinceRevocation with
-  | some d => d ≤ 365
+renewal for cause within one calendar year" of the application's filing. § 1-2:
+"year" means "a calendar year", so the year runs to the same date a year after
+the revocation (`plusYears`), that date included. -/
+def deniedForPriorRevocation (revoked : Option Day) (filed : Day) : Bool :=
+  match revoked with
+  | some r => decide (filed ≤ plusYears r 1)
   | none => false
 
 /-- §§ 47-437, 47-474: a transporter or biological pretreatment permit "shall
@@ -199,10 +226,12 @@ def monthlyReportTimely (dayOfMonth : Nat) : Bool := dayOfMonth ≤ 15
 /-- § 47-482: the drying bed's berm "not less than two feet in height" with "at
 least one foot of freeboard"; cover "shall not be more than eight inches nor less
 than four inches in height above the wall", extending "at least one foot beyond" the berm;
-"at least ten feet from any property boundary". Inches. -/
+"at least ten feet from any property boundary"; (5) "All construction must
+comply with the Construction Code". Inches. -/
 def dryingBedOk (bermIn freeboardIn coverAboveIn overhangIn setbackIn : Nat)
-    (imperviousBase imperviousBerm covered ventilated returnsToTrap : Bool) : Bool :=
-  imperviousBase && imperviousBerm && covered && ventilated && returnsToTrap &&
+    (imperviousBase imperviousBerm covered ventilated returnsToTrap constructionCode : Bool) :
+    Bool :=
+  imperviousBase && imperviousBerm && covered && ventilated && returnsToTrap && constructionCode &&
   24 ≤ bermIn && 12 ≤ freeboardIn && 4 ≤ coverAboveIn && coverAboveIn ≤ 8 &&
   12 ≤ overhangIn && 120 ≤ setbackIn
 
@@ -215,13 +244,21 @@ def dryingBedTermAnnualReading : Option Nat := some generatorTermMonths
 /-! ## 4. Cleaning, interceptors and discharges -/
 
 /-- § 47-512(b): evacuated "at least once every 90 days", unless a notice of
-waiver is in effect (e); (c) more often when 25 percent or more of the wetted
-height holds solids or grease, the discharge exceeds the limits, or there is a
-history of non-compliance; (f) "In any event ... at least once every 180 days".
-Days since the last full evacuation. -/
+waiver is in effect (e); (c) "more frequently than once every 90 days" when 25
+percent or more of the wetted height holds solids or grease, the discharge
+exceeds the limits, or there is a history of non-compliance; (f) "In any event
+... at least once every 180 days". Days since the last full evacuation. (a):
+none of this applies to "generators whose city-regulated waste consists solely
+of residential septic tank waste" (`septicOnly`). **A choice:** (c) names no
+shorter interval, so on one of its grounds an interceptor is overdue only once
+the interval can no longer be shorter than 90 days: from day 90. Not tested
+here: (a)'s own duty to clean "as often as necessary to comply with the effluent
+discharge parameters" and so that no fat, oil or grease shows in the sample
+well, which can be broken before day 90. -/
 def cleaningOverdue (days : Nat) (waiver : Bool) (pctWettedHeight : Nat)
-    (exceeds history : Bool) : Bool :=
-  180 < days || (!waiver && 90 < days) || 25 ≤ pctWettedHeight || exceeds || history
+    (exceeds history : Bool) (septicOnly : Bool := false) : Bool :=
+  !septicOnly && (180 < days || (!waiver && 90 < days) ||
+    (90 ≤ days && (25 ≤ pctWettedHeight || exceeds || history)))
 
 /-- § 47-512(e): a revoked waiver may not be resubmitted "until six months from
 the date of revocation". -/
@@ -342,10 +379,22 @@ theorem waiver_floor :
     cleaningOverdue 181 true 0 false false = true ∧ cleaningOverdue 150 true 0 false false = false ∧
     cleaningOverdue 91 false 0 false false = true := by decide
 
-/-- Whatever the waiver, a trap is never lawfully left past 180 days. -/
+/-- Whatever the waiver, a trap § 47-512 covers is never lawfully left past 180
+days. -/
 theorem never_past_180 (d p : Nat) (w e h : Bool) (hd : 180 < d) :
     cleaningOverdue d w p e h = true := by
   simp [cleaningOverdue, hd]
+
+/-- § 47-512(a): for residential septic tank waste alone, nothing is overdue. -/
+theorem septic_only_exempt (d p : Nat) (w e h : Bool) :
+    cleaningOverdue d w p e h true = false := by
+  simp [cleaningOverdue]
+
+/-- § 47-512(c): a ground shortens the interval; it does not make a trap
+evacuated yesterday overdue. -/
+example : cleaningOverdue 1 false 0 false true = false ∧ cleaningOverdue 89 false 25 false false = false ∧
+    cleaningOverdue 90 false 25 false false = true ∧ cleaningOverdue 90 false 0 false false = false := by
+  decide
 
 /-- §§ 47-437, 47-474: a permit issued March 5, 2026 expires January 31, 2027. -/
 example : expiresOn (date 2026 3 5) = date 2027 1 31 := by decide +kernel
@@ -365,8 +414,9 @@ example : insuranceOk 250_000_00 500_000_00 30 = true ∧ insuranceOk 250_000_00
 
 /-- § 47-482: a 24-inch berm with 12 inches of freeboard, cover 6 inches up and a
 foot beyond, 10 feet from the line, passes; a 9-inch cover gap fails. -/
-example : dryingBedOk 24 12 6 12 120 true true true true true = true ∧
-    dryingBedOk 24 12 9 12 120 true true true true true = false := by decide
+example : dryingBedOk 24 12 6 12 120 true true true true true true = true ∧
+    dryingBedOk 24 12 9 12 120 true true true true true true = false ∧
+    dryingBedOk 24 12 6 12 120 true true true true true false = false := by decide
 
 /-- § 47-513: a restaurant permit applied for September 1, 2006 needs an
 interceptor; one on August 31 does not. -/
@@ -382,10 +432,11 @@ theorem mixing_needs_all (a b c d : Bool) (h : mixingDefense a b c d = true) :
 /-- § 47-543: five days in storage is too long. -/
 example : storageOk 4 true = true ∧ storageOk 5 true = false := by decide
 
-/-- § 47-435(a)(4): a revocation 366 days ago no longer bars a permit.
-**A choice:** "one calendar year" as 365 days. -/
-example : deniedForPriorRevocation (some 365) = true ∧ deniedForPriorRevocation (some 366) = false := by
-  decide
+/-- § 47-435(a)(4): a calendar year, here 366 days long, still bars the permit;
+the next day it does not. -/
+example : deniedForPriorRevocation (some (date 2027 3 1)) (date 2028 3 1) = true ∧
+    deniedForPriorRevocation (some (date 2027 3 1)) (date 2028 3 2) = false := by
+  decide +kernel
 
 /-! ### Questions for case law -/
 
@@ -411,6 +462,13 @@ def dryingBedTerm : OpenQuestion where
     perpetually, or 12 months like other generator permits under § 47-424?"
   assumed := "Both readings are modelled."
 
+def shorterInterval : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-512(c): how much 'more frequently than once every 90 days' \
+    must an interceptor be evacuated when one of the three grounds applies?"
+  assumed := "No particular interval: overdue from day 90, not before."
+
+theorem shorterInterval_settled : Settled shorterInterval := sorry
 theorem classCBlockage_settled : Settled classCBlockage := sorry
 theorem greaseIsRefuse_settled : Settled greaseIsRefuse := sorry
 theorem dryingBedTerm_settled : Settled dryingBedTerm := sorry

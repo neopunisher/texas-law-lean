@@ -34,7 +34,8 @@ What the text leaves open, each stated as a theorem:
   § 33-151) measures at 6, 12 or 54 inches according to the diameter being
   measured. A tapering trunk 4.2" at 6 inches and 3.9" at 12 inches fits no
   rule (`caliper_can_be_undefined`); with a tapering trunk at most one rule
-  fits (`caliper_at_most_one`). Nursery practice reads it as a cascade
+  fits (`caliper_at_most_one`), but a trunk wider higher up can fit two
+  (`caliper_can_be_two`). Nursery practice reads it as a cascade
   (measure at 6 inches; if over four, at 12; if over eight there, at 54),
   which always gives an answer (`caliper_cascade_defined`); the text does not
   say so.
@@ -73,13 +74,19 @@ What the text leaves open, each stated as a theorem:
   three-quarters of front footage excludes single-family properties; where
   all abut homes, zero signatures meet it (`petition_vacuous_along_homes`);
   § 33-104(g) lets the council designate without a petition anyway.
+* **What a variance reaches.** §§ 33-105(b) and 33-160(a) allow a variance in
+  the paragraph on replacement; it is read as excusing replacement, not the
+  20-day notice (`variance_leaves_notice`).
+* **A big tree once the cap bites.** § 33-123(a)(1) credits a 4-inch tree as
+  two, (5) caps that credit with the fund's at half the requirement; read as
+  claimed tree by tree, one not claimed still counting once as planted
+  (`big_trees_still_count_once`).
 
 Not modelled: the street- and parking-lot tree lists; the appendices and
 figures of Ord. No. 91-1701; Chapter 16 of the Infrastructure Design Manual
 (a Bool: complied); "reasonable use", hardship and the public interest in
 variances and waivers (Bool inputs); the director's judgment on permission
-(§ 33-155). The parkway-tree caliper threshold is printed illegibly ("1 7
-inches") and is an input. A reading aid, not legal advice.
+(§ 33-155). A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch33Trees
@@ -127,15 +134,25 @@ def rule6 (d : Trunk) : Bool := d 6 ≤ 40
 def rule12 (d : Trunk) : Bool := 40 < d 12 && d 12 ≤ 80
 def rule54 (d : Trunk) : Bool := 80 < d 54
 
-/-- The caliper, if exactly one rule is consistent. -/
+/-- The caliper, if exactly one rule is consistent; `none` if none is, or two
+are. -/
 def caliper (d : Trunk) : Option Nat :=
-  if rule6 d then some (d 6) else if rule12 d then some (d 12) else if rule54 d then some (d 54)
+  if rule6 d && !rule12 d && !rule54 d then some (d 6)
+  else if !rule6 d && rule12 d && !rule54 d then some (d 12)
+  else if !rule6 d && !rule12 d && rule54 d then some (d 54)
   else none
 
 /-- 4.2" at 6 inches, 3.9" at 12 and 54. -/
 def taper : Trunk := fun h => if h ≤ 6 then 42 else 39
 
 theorem caliper_can_be_undefined : caliper taper = none := by decide
+
+/-- 4.0" at 6 inches, 5.0" above. -/
+def flare : Trunk := fun h => if h ≤ 6 then 40 else 50
+
+/-- The six-inch and twelve-inch rules both fit, with different answers. -/
+theorem caliper_can_be_two : rule6 flare = true ∧ rule12 flare = true ∧ caliper flare = none := by
+  decide
 
 /-- The cascade reading: measure at 6 inches; over four inches there, measure
 at 12; over eight there, at 54. **A choice:** not in the text. -/
@@ -152,8 +169,13 @@ theorem caliper_at_most_one (d : Trunk) (h1 : d 12 ≤ d 6) (h2 : d 54 ≤ d 12)
 
 /-- § 33-101 "Tree means any ... tree which at the time of planting has a
 caliper equal to or greater than 1 1/2 inches as measured six inches above the
-root collar, which is not less than six feet in height". -/
-def plantableTree (caliperAt6 heightIn : Nat) : Bool := 15 ≤ caliperAt6 && 72 ≤ heightIn
+root collar, which is not less than six feet in height as measured from the
+root collar, and which meets the Standard for Nursery Stock Specifications as
+established by the American Association of Nurserymen (1986 ed.)". -/
+def plantableTree (caliperAt6 heightIn : Nat) (meetsNurseryStandard : Bool) : Bool :=
+  15 ≤ caliperAt6 && 72 ≤ heightIn && meetsNurseryStandard
+
+example : plantableTree 20 96 false = false ∧ plantableTree 15 72 true = true := by decide
 
 /-- Street classes. -/
 inductive Street where
@@ -202,17 +224,19 @@ inductive Protected where
 
 /-- § 33-101: "Corridor tree ... caliper of 20 inches or more"; "Green
 corridor tree ... 15 inches or more"; "Parkway tree ... equal to or greater
-than [an illegible threshold]". -/
+than 1½ inches" (the printed page; the extracted text garbles the ½). -/
 def protectedKind (streetList inSetback inGreenCorridor inParkway designated : Bool)
-    (cal parkwayMin : Nat) : Option Protected :=
+    (cal : Nat) : Option Protected :=
   if designated then some .designated
   else if streetList && inSetback && inGreenCorridor && 150 ≤ cal then some .greenCorridor
   else if streetList && inSetback && !inGreenCorridor && 200 ≤ cal then some .corridor
-  else if streetList && inParkway && parkwayMin ≤ cal then some .parkway
+  else if streetList && inParkway && 15 ≤ cal then some .parkway
   else none
 
-example : protectedKind true true false false false 199 0 = none := by decide
-example : protectedKind true true true false false 150 0 = some .greenCorridor := by decide
+example : protectedKind true true false false false 199 = none := by decide
+example : protectedKind true true true false false 150 = some .greenCorridor := by decide
+example : protectedKind true false false true false 30 = some .parkway ∧
+    protectedKind true false false true false 14 = none := by decide
 
 /-! ## §§ 33-102 to 33-109: Division 1 -/
 
@@ -269,12 +293,23 @@ structure Removal where
   plantingDays : Nat
   assurance : Bool
   withinSixMonths : Bool
-  /-- storm or accident made it an immediate threat -/
+  /-- damage from "fire, wind storm, accident or other cause" (§ 33-105(d);
+  § 33-160(c): "other natural cause", see `otherCauseNotNatural`) made it an
+  immediate threat -/
   emergency : Bool
   /-- days from removal to the after-the-fact notice -/
   afterNoticeDays : Option Nat
   /-- removed by a utility or government, reasonably required -/
   publicUtility : Bool
+  /-- the owner "caused the circumstances to be documented" -/
+  documented : Bool
+  /-- the threat's cause was not fire, wind storm, accident or a natural one -/
+  otherCauseNotNatural : Bool
+  /-- a variance (§§ 33-135 to 33-137) was granted dispensing with replacement -/
+  replacementVariance : Bool
+  /-- the planted trees are from the street tree list, in the area adjacent to
+  the street (§ 33-160(a)(1)) -/
+  plantedStreetListAdjacent : Bool
   deriving DecidableEq, Repr
 
 /-- § 33-105(b): replacement "on the basis of one caliper inch of tree planted
@@ -291,31 +326,66 @@ def noticeMet (r : Removal) : Bool :=
   | some d => 20 ≤ d
   | none => false
 
-/-- § 33-105(d): affirmative defense: an immediate threat after fire, storm or
-accident, with notice "within ten days following the removal"; (e): a utility
-or government removal "reasonably required". -/
+/-- § 33-105(d): affirmative defense: an immediate threat from "fire, wind
+storm, accident or other cause", "provided that the owner of the tree caused the
+circumstances to be documented and filed written notice of the removal ...
+within ten days following the removal"; (e): a utility or government removal
+"reasonably required". -/
 def removalDefense (r : Removal) : Bool :=
-  (r.emergency && match r.afterNoticeDays with | some d => d ≤ 10 | none => false) ||
+  (r.emergency && r.documented &&
+    match r.afterNoticeDays with | some d => d ≤ 10 | none => false) ||
   r.publicUtility
 
-/-- § 33-105(a): the section reaches protected trees except where Division 2
-applies, or the tree is not designated and stands on single-family land. -/
-def sec105Applies (division2 designated singleFamily : Bool) : Bool :=
-  !division2 && (designated || !singleFamily)
+/-- § 33-160(c), (d): the same, but the other cause must be an "other natural
+cause". -/
+def removalDefense160 (r : Removal) : Bool :=
+  removalDefense { r with emergency := r.emergency && !r.otherCauseNotNatural }
 
-/-- An offense under § 33-105. -/
+/-- § 33-105(a): the section reaches protected trees unless (1) the tree is on
+"the site of a construction or enlargement of a building or parking lot such
+that division 2 of this article is applicable" (a city street project brings in
+Division 2 under § 33-121(a)(4) but is neither), or (2) the tree is not
+designated and stands on single-family land. -/
+def sec105Applies (division2 buildingOrParkingLot designated singleFamily : Bool) : Bool :=
+  !(division2 && buildingOrParkingLot) && (designated || !singleFamily)
+
+/-- A street reconstruction: Division 2 applies, and so does § 33-105. -/
+example : sec105Applies true false false false = true ∧ sec105Applies true true false false = false := by
+  decide
+
+/-- An offense under § 33-105. § 33-105(b): "A variance may be requested".
+**A choice:** a variance granted excuses the replacement it dispenses with, not
+the notice of subsection (c). -/
 def offense105 (applies : Bool) (r : Removal) : Bool :=
-  applies && !(replacementMet r && noticeMet r) && !removalDefense r
+  applies && !((replacementMet r || r.replacementVariance) && noticeMet r) && !removalDefense r
 
 /-- A 20-inch corridor tree removed after 19 days' notice, fully replaced:
 an offense for the notice alone. -/
-example : offense105 true ⟨200, 200, 0, some 19, 10, false, false, false, none, false⟩ = true := by
+example : offense105 true
+    ⟨200, 200, 0, some 19, 10, false, false, false, none, false, false, false, false, true⟩ = true := by
   decide
-example : offense105 true ⟨200, 120, 80, some 20, 30, false, false, false, none, false⟩ = false := by
+example : offense105 true
+    ⟨200, 120, 80, some 20, 30, false, false, false, none, false, false, false, false, true⟩ = false := by
   decide
-/-- Storm damage with notice on day 10 after removal is a defense; day 11 is not. -/
-example : offense105 true ⟨200, 0, 0, none, 0, false, false, true, some 10, false⟩ = false := by decide
-example : offense105 true ⟨200, 0, 0, none, 0, false, false, true, some 11, false⟩ = true := by decide
+/-- Documented storm damage with notice on day 10 after removal is a defense;
+day 11 is not, nor is day 5 with nothing documented. -/
+example : offense105 true
+    ⟨200, 0, 0, none, 0, false, false, true, some 10, false, true, false, false, true⟩ = false := by
+  decide
+example : offense105 true
+    ⟨200, 0, 0, none, 0, false, false, true, some 11, false, true, false, false, true⟩ = true := by
+  decide
+example : offense105 true
+    ⟨200, 0, 0, none, 0, false, false, true, some 5, false, false, false, false, true⟩ = true := by
+  decide
+
+/-- A variance from replacement answers the replacement, not late notice. -/
+theorem variance_leaves_notice :
+    offense105 true
+      ⟨200, 0, 0, some 20, 0, false, false, false, none, false, false, false, true, true⟩ = false ∧
+    offense105 true
+      ⟨200, 0, 0, some 19, 0, false, false, false, none, false, false, false, true, true⟩ = true := by
+  decide
 
 /-- Which section a per-inch fee is paid under. -/
 inductive FeeSection where
@@ -375,23 +445,34 @@ inductive HouseOption where
 
 /-- § 33-110(a)(4), (5): "building sites less than 5,000 square feet" need one
 tree; "5,000 square feet or greater", one of a.–d. `approvedElsewhere`: the
-planning official let a new tree go elsewhere on the site. -/
-def houseOk (siteSqFt : Nat) (o : HouseOption) (approvedElsewhere : Bool) : Bool :=
-  if siteSqFt < 5000 then
-    match o with
-    | .small preserved inRow => preserved || inRow || approvedElsewhere
-    | _ => false
-  else
-    match o with
-    | .small _ _ => false
-    | .twoNew inRow => 1 ≤ inRow
-    | .oneFourInch ok => ok
-    | .preservedPlusNew ok => ok
-    | .twoPreserved ok => ok
+planning official let a new tree go elsewhere on the site. (a)(3): the trees
+"must be of species listed on the street tree list or the parking lot tree
+list" (`listedSpecies`). (b): the director may excuse them "and instead
+authorize the property owner to purchase credits" where there is no room for
+even one (`excusedCreditsBought`: excused, and the credits bought). -/
+def houseOk (siteSqFt : Nat) (o : HouseOption) (approvedElsewhere listedSpecies excusedCreditsBought : Bool) :
+    Bool :=
+  excusedCreditsBought || (listedSpecies &&
+    if siteSqFt < 5000 then
+      match o with
+      | .small preserved inRow => preserved || inRow || approvedElsewhere
+      | _ => false
+    else
+      match o with
+      | .small _ _ => false
+      | .twoNew inRow => 1 ≤ inRow
+      | .oneFourInch ok => ok
+      | .preservedPlusNew ok => ok
+      | .twoPreserved ok => ok)
 
 theorem house_threshold :
-    houseOk 4999 (.small false true) false = true ∧ houseOk 5000 (.small false true) false = false ∧
-    houseOk 5000 (.twoNew 1) false = true := by decide
+    houseOk 4999 (.small false true) false true false = true ∧
+    houseOk 5000 (.small false true) false true false = false ∧
+    houseOk 5000 (.twoNew 1) false true false = true := by decide
+
+/-- An unlisted species does not count; an excused owner with credits needs no tree. -/
+example : houseOk 4000 (.small true false) false false false = false ∧
+    houseOk 4000 (.small false false) false false true = true := by decide
 
 /-! ## § 33-111: electric meters -/
 
@@ -412,8 +493,10 @@ example : meterScreenOk 3 true true true 36 23 false = false := by decide
 /-- The triggers of § 33-121(a). -/
 structure Project where
   newNonresidentialOrMultifamily : Bool
-  /-- enlargement of the exterior, square feet -/
+  /-- enlargement of the exterior dimensions of an existing building, square feet -/
   enlargementSqFt : Nat
+  /-- the enlarged building is nonresidential or multifamily residential -/
+  enlargedNonresidentialOrMultifamily : Bool
   newOrExpandedParkingLot : Bool
   /-- a city street project over the full pavement width; its length -/
   cityStreetLengthFt : Option Nat
@@ -423,16 +506,20 @@ structure Project where
   temporaryClassroom : Bool
   deriving DecidableEq, Repr
 
-/-- § 33-121(a), (c): "an enlargement exceeding 1,000 square feet"; a city
-project "at least 30 feet in length". -/
+/-- § 33-121(a), (c): "an enlargement exceeding 1,000 square feet in area of
+the exterior dimensions of an existing nonresidential or multifamily residential
+building"; a city project "at least 30 feet in length". -/
 def division2Applies (p : Project) : Bool :=
-  (p.newNonresidentialOrMultifamily || decide (1000 < p.enlargementSqFt) ||
+  (p.newNonresidentialOrMultifamily ||
+   (p.enlargedNonresidentialOrMultifamily && decide (1000 < p.enlargementSqFt)) ||
    p.newOrExpandedParkingLot ||
    match p.cityStreetLengthFt with | some l => 30 ≤ l | none => false) &&
   !p.reconstructionExempt && !p.temporaryClassroom
 
-example : division2Applies ⟨false, 1000, false, none, false, false⟩ = false := by decide
-example : division2Applies ⟨false, 1001, false, none, false, false⟩ = true := by decide
+example : division2Applies ⟨false, 1000, true, false, none, false, false⟩ = false := by decide
+example : division2Applies ⟨false, 1001, true, false, none, false, false⟩ = true := by decide
+/-- A single-family house enlarged by 1,500 square feet. -/
+example : division2Applies ⟨false, 1500, false, false, none, false, false⟩ = false := by decide
 
 /-! ## § 33-122: the landscape plan -/
 
@@ -463,31 +550,58 @@ structure Plan where
   paidTrees : Nat
   /-- (a)(3) total caliper (tenths) of preserved on-site trees of 1.5" or more -/
   preservedTenths : Nat
-  /-- (a)(4) preserved right-of-way street trees -/
-  preservedStreetTrees : Nat
+  /-- (a)(4) preserved right-of-way street trees, per block face, same order as
+  `streetRequiredBySide` -/
+  preservedStreetBySide : List Nat
   deriving DecidableEq, Repr
 
-/-- § 33-123(a): the credit. (1) "two trees for each tree with a caliper of four
-inches or more"; (3) "one tree ... for each 1 1/2 total caliper inches". -/
-def credited (p : Plan) : Nat :=
-  p.plantedRegular + 2 * p.plantedBig + p.paidTrees + p.preservedTenths / 15 + p.preservedStreetTrees
+/-- § 33-123(a)(1), (2), (5): the credit for big trees and the fund together.
+(1): "two trees for each tree with a caliper of four inches or more"; (2): "The
+maximum allowable credit under this option shall not exceed 30 percent"; (5):
+"The combined credit under items (1) and (2) ... may not exceed 50 percent". The
+limits cap the credit; exceeding one does not fail the plan. § 33-123(a): the
+credits "may be claimed". **A choice:** both trees of (1) are credit under the
+limit, and a 4-inch tree whose credit is not claimed counts once, as planted.
+The result is the best number `k` of big trees to claim. -/
+def bigAndPaidCredit (p : Plan) : Nat :=
+  let paid := min p.paidTrees (3 * p.required / 10)
+  ((List.range (p.plantedBig + 1)).map fun k =>
+    (p.plantedBig - k) + min (2 * k + paid) (p.required / 2)).foldl max 0
 
-/-- § 33-123(a)(2): "The maximum allowable credit under this option shall not
-exceed 30 percent"; (5): "The combined credit under items (1) and (2) ... may
-not exceed 50 percent"; (6): street trees "never ... less than 50 percent of
-the number required in section 33-126 ... separately to each side". **A
-choice:** the (1) credit counted as both trees. -/
+/-- § 33-123(a)(4): "one street tree preserved for each street tree otherwise
+required to be planted in the same blockface". -/
+def preservedStreetCredit (p : Plan) : Nat :=
+  (List.zipWith min p.preservedStreetBySide p.streetRequiredBySide).sum
+
+/-- § 33-123(a): the credit. (3) "one tree ... for each 1 1/2 total caliper
+inches". -/
+def credited (p : Plan) : Nat :=
+  p.plantedRegular + bigAndPaidCredit p + p.preservedTenths / 15 + preservedStreetCredit p
+
+/-- The requirement met, and § 33-123(a)(6): street trees "never ... less than
+50 percent of the number required in section 33-126 ... separately to each
+side". -/
 def planOk (p : Plan) : Bool :=
   decide (p.required ≤ credited p) &&
-  decide (10 * p.paidTrees ≤ 3 * p.required) &&
-  decide (2 * (2 * p.plantedBig + p.paidTrees) ≤ p.required) &&
   (List.zip p.streetRequiredBySide p.streetProvidedBySide).all fun (r, g) => decide (r ≤ 2 * g)
 
-/-- Ten trees required: three big trees and four paid exceed both caps; three
-regular, one big (two credits), three paid and three preserved caliper inches
-(two credits) meet the requirement within them. -/
-example : planOk ⟨10, [4], [2], 3, 3, 4, 0, 0⟩ = false := by decide
-example : planOk ⟨10, [4], [2], 3, 1, 3, 30, 0⟩ = true := by decide
+/-- Ten trees required: three big trees and four paid count only seven (one
+claimed as two and three paid make the five; two count once), so two regular
+trees do not reach ten; three regular, one big (two credits), three paid and
+three preserved caliper inches (two credits) do. -/
+example : planOk ⟨10, [4], [2], 2, 3, 4, 0, [0]⟩ = false := by decide
+example : planOk ⟨10, [4], [2], 3, 1, 3, 30, [0]⟩ = true := by decide
+/-- Credit beyond a cap is ignored, not punished. -/
+example : planOk ⟨10, [4], [4], 10, 3, 0, 0, [0]⟩ = true ∧
+    planOk ⟨10, [4], [4], 10, 0, 4, 0, [0]⟩ = true := by decide
+/-- Larger trees never lose the fund's credit: seven 4-inch trees and three paid
+meet ten, as seven smaller trees and three paid do. -/
+example : planOk ⟨10, [4], [4], 0, 7, 3, 0, [0]⟩ = true ∧
+    planOk ⟨10, [4], [4], 7, 0, 3, 0, [0]⟩ = true := by decide
+/-- Ten preserved street trees where the block face needs four give four. -/
+example : planOk ⟨10, [4], [4], 0, 0, 0, 0, [10]⟩ = false := by decide
+
+theorem big_trees_still_count_once : planOk ⟨10, [4], [4], 0, 10, 0, 0, [0]⟩ = true := by decide
 
 /-- § 33-123(a)(2): the fund's planting cost, "$500.00 per fifteen-gallon
 container-grown tree", cost-adjusted from January 2002. -/
@@ -496,9 +610,18 @@ def fundCostPerTree (a b : Nat) : Cents := costAdjusted (dollars 500) a b
 /-! ## § 33-124: artificial lots -/
 
 /-- § 33-124: if "the building site is over two acres", an artificial lot that
-"does not exceed 50 percent of the area of the building site". Square feet. -/
-def artificialLotOk (siteSqFt lotSqFt : Nat) (includesWork : Bool) : Bool :=
-  decide (87120 < siteSqFt) && decide (2 * lotSqFt ≤ siteSqFt) && includesWork
+(1) "Wholly includes the area on which the construction work is to be done",
+(2) "does not exceed 50 percent of the area of the building site" and (3)
+"includes all proposed and existing buildings and structures, access drives,
+appurtenant parking ..., and other areas functionally appurtenant". Square
+feet. -/
+def artificialLotOk (siteSqFt lotSqFt : Nat) (includesWork includesBuildingsAndAppurtenances : Bool) :
+    Bool :=
+  decide (87120 < siteSqFt) && decide (2 * lotSqFt ≤ siteSqFt) && includesWork &&
+  includesBuildingsAndAppurtenances
+
+example : artificialLotOk 130680 50000 true false = false ∧ artificialLotOk 130680 50000 true true = true := by
+  decide
 
 /-! ## § 33-126: street trees -/
 
@@ -569,14 +692,19 @@ inductive Buffer where
   of six feet along the entire property line" -/
   | fence (heightIn : Nat) (entireLine : Bool)
   /-- (2) "a minimum width of 15 feet of green space", a screen "of at least six
-  feet in height ... within three annual growing seasons" -/
-  | evergreen (widthFt : Nat) (heightAfterThreeSeasonsIn : Nat)
+  feet in height ... within three annual growing seasons"; "No buildings,
+  structures, storage of materials, or parking shall be permitted within the
+  buffer area" (`areaClear`) -/
+  | evergreen (widthFt : Nat) (heightAfterThreeSeasonsIn : Nat) (areaClear : Bool)
   deriving DecidableEq, Repr
 
 /-- § 33-128: required next to existing single-family property. -/
 def bufferOk (adjacentSingleFamily : Bool) : Buffer → Bool
   | .fence h e => !adjacentSingleFamily || (decide (72 ≤ h) && e)
-  | .evergreen w h => !adjacentSingleFamily || (decide (15 ≤ w) && decide (72 ≤ h))
+  | .evergreen w h clear => !adjacentSingleFamily || (decide (15 ≤ w) && decide (72 ≤ h) && clear)
+
+example : bufferOk true (.evergreen 15 72 false) = false ∧ bufferOk true (.evergreen 15 72 true) = true := by
+  decide
 
 /-! ## § 33-129: planting distances -/
 
@@ -632,20 +760,30 @@ def bondOk (bond cost : Cents) : Bool := decide (5 * cost ≤ 4 * bond)
 example : bondOk 125000 100000 = true ∧ bondOk 124999 100000 = false := by decide
 
 /-- § 33-138(a): vegetation must "appear healthy for a minimum of two years from
-the issuance of the final certificate of occupancy". Days. -/
--- unlike Common.plusYears, two years is a flat 730 days.
-def upkeepDuty (finalCO day : Nat) : Bool := withinDaysStrict ⟨finalCO⟩ ⟨day⟩ 730
+the issuance of the final certificate of occupancy". § 1-2: "year" is a calendar
+year (`plusYears`). -/
+def upkeepDuty (finalCO day : Day) : Bool := decide (day.n ≤ (plusYears finalCO 2).n)
 
-/-- § 33-131(c)(1): defense if the tree "died more than two years after the
-issuance of the certificate of occupancy", read as the first (possibly
-conditional) certificate. -/
--- unlike Common.plusYears, two years is a flat 730 days.
-def deathDefense (firstCO deathDay : Nat) : Bool := !withinDaysStrict ⟨firstCO⟩ ⟨deathDay⟩ 730
+/-- § 33-131(c)(1): defense if "The person caused the tree or shrub to be planted
+and maintained in accordance with this article, but the tree or shrub died more
+than two years after the issuance of the certificate of occupancy", read as the
+first (possibly conditional) certificate. Calendar years, as above. -/
+def deathDefense (plantedAndMaintained : Bool) (firstCO deathDay : Day) : Bool :=
+  plantedAndMaintained && decide ((plusYears firstCO 2).n < deathDay.n)
 
-/-- A conditional certificate on day 0, the final on day 180, a tree dead on day
-800: the defense is open, the duty still runs. -/
+/-- A conditional certificate on 1 January 2027, the final on 1 July, a tree dead
+on 1 March 2029: the defense is open, the duty still runs. -/
 theorem defense_opens_before_duty_ends :
-    deathDefense 0 800 = true ∧ upkeepDuty 180 800 = true := by decide
+    deathDefense true (date 2027 1 1) (date 2029 3 1) = true ∧
+    upkeepDuty (date 2027 7 1) (date 2029 3 1) = true := by decide
+
+/-- Two calendar years over 29 February 2028 are 731 days: a death on the
+anniversary is not "more than two years after". -/
+example : deathDefense true (date 2027 3 1) (date 2029 3 1) = false ∧
+    upkeepDuty (date 2027 3 1) (date 2029 3 1) = true := by decide
+
+/-- Never maintained: no defense however late the tree dies. -/
+example : deathDefense false (date 2027 1 1) (date 2030 1 1) = false := by decide
 
 /-- § 33-138(b): replace "within one year from receipt of the written notice or
 between November 1st and April 1st, whichever period is less". Day of a
@@ -668,10 +806,17 @@ def varianceGranted (yes voting : Nat) (c1 c2 c3 c4 : Bool) (historic c5 : Bool)
   decide (voting / 2 < yes) && c1 && c2 && c3 && c4 && (!historic || c5)
 
 /-- § 33-139(c): notice of the waiver decision "No later than the thirtieth
-calendar day following the filing"; (b): granted when all four findings hold. -/
+calendar day following the filing"; (a): granted when requested if the area "is
+too small to accommodate the required planting without damage to existing
+utilities, curbs, sidewalks, roadways, street lights or drainage facilities" and
+the requirements "may not be otherwise satisfied"; (b): also granted when all
+four findings hold. -/
 def waiverDecisionTimely (filedDay noticeDay : Nat) : Bool := withinDaysStrict ⟨filedDay⟩ ⟨noticeDay⟩ 30
-def waiverGranted (damage notContrary notDetrimental noViolation : Bool) : Bool :=
-  damage && notContrary && notDetrimental && noViolation
+def waiverGranted (areaTooSmall noOtherWay damage notContrary notDetrimental noViolation : Bool) : Bool :=
+  (areaTooSmall && noOtherWay) || (damage && notContrary && notDetrimental && noViolation)
+
+example : waiverGranted true true true false true true = true ∧
+    waiverGranted true false true false true true = false := by decide
 
 /-! ## Article VI: trees in the street -/
 
@@ -685,10 +830,13 @@ def streetArticleTree (cal : Nat) (onStreetList : Bool) : Bool :=
 one-half or more of the area of the trunk ... is situated in" it. -/
 def substantialPart (trunkAreaIn trunkArea : Nat) : Bool := decide (trunkArea ≤ 2 * trunkAreaIn)
 
-/-- §§ 33-153, 33-154: the defenses to § 33-152. -/
-def defense152 (idmComplied directorPermission emergencyUtility licensedHouseMoverWithPermission : Bool) :
-    Bool :=
-  idmComplied || directorPermission || emergencyUtility || licensedHouseMoverWithPermission
+/-- §§ 33-153, 33-154: the defenses to § 33-152. The emergency-repair and
+house-mover defenses cover only a removal ("reasonably removed the tree",
+§ 33-153(3); "removed a tree in order to move a house", § 33-154). `removal`:
+the act charged is a removal, not construction within the dripline. -/
+def defense152 (idmComplied directorPermission emergencyUtility licensedHouseMoverWithPermission
+    removal : Bool) : Bool :=
+  idmComplied || directorPermission || (removal && (emergencyUtility || licensedHouseMoverWithPermission))
 
 /-- § 33-152: unlawful to remove such a tree, or to build within its dripline,
 without a defense. -/
@@ -698,15 +846,41 @@ def offense152 (cal : Nat) (onList : Bool) (inAreaSqIn trunkSqIn : Nat) (removed
 
 example : offense152 15 true 50 100 true false = true := by decide
 example : offense152 15 true 49 100 true false = false := by decide
+/-- An emergency repair defends removing the tree, not digging under it. -/
+example : offense152 20 true 100 100 true (defense152 false false true false false) = true ∧
+    offense152 20 true 100 100 true (defense152 false false true false true) = false := by decide
 
 /-- § 33-155: "In the event that the director proposes to deny an application,
 ... the applicant is afforded the opportunity for an informal hearing ...
 before the decision to deny ... is made final." -/
 def denialFinal (hearingOffered : Bool) : Bool := hearingOffered
 
-/-- § 33-160: replacement inch for inch or the fund, notice 20 days before,
-the same defenses. -/
-def offense160 (r : Removal) : Bool := !(replacementMet r && noticeMet r) && !removalDefense r
+/-- § 33-160(a)(1): planted inches count only if "from the street tree list" and
+"in the area adjacent to the street"; the fund and the planting times as in
+§ 33-105. -/
+def replacementMet160 (r : Removal) : Bool :=
+  replacementMet (if r.plantedStreetListAdjacent then r else { r with plantedInches := 0 })
+
+/-- § 33-160: "a tree that is situated in whole or in substantial part within a
+street" (a § 33-151 tree; substantial part as in § 33-152) removed without the
+replacement (or a variance from it, read as in `offense105`) and notice 20 days
+before; defenses (c), (d). -/
+def offense160 (cal : Nat) (onList : Bool) (inAreaSqIn trunkSqIn : Nat) (r : Removal) : Bool :=
+  streetArticleTree cal onList && substantialPart inAreaSqIn trunkSqIn &&
+  !((replacementMet160 r || r.replacementVariance) && noticeMet r) && !removalDefense160 r
+
+/-- An unlisted 10-inch tree is not a tree of this article. -/
+example : offense160 100 false 100 100
+    ⟨100, 0, 0, none, 0, false, false, false, none, false, false, false, false, true⟩ = false := by decide
+/-- Replacements off the street tree list do not count. -/
+example : offense160 200 false 100 100
+    ⟨200, 200, 0, some 20, 30, false, false, false, none, false, false, false, false, false⟩ = true := by
+  decide
+/-- A threat from a cause that is not natural (and no accident) excuses under
+§ 33-105(d) but not under § 33-160(c). -/
+example :
+    let r : Removal := ⟨200, 0, 0, none, 0, false, false, true, some 5, false, true, true, false, true⟩
+    offense105 true r = false ∧ offense160 200 true 100 100 r = true := by decide
 
 /-- The requirement each section names. -/
 inductive Requirement where
@@ -752,9 +926,9 @@ def caliperHeight : OpenQuestion where
   sections := [(.LG, "54.001")]
   question := "Houston Code §§ 33-101, 33-151: at what height is the caliper of a tree \
     measured when its diameter crosses four (or eight) inches between the candidate heights?"
-  assumed := "Each rule is applied only where self-consistent; such a tree has no caliper \
-    (`caliper_can_be_undefined`). The nursery cascade (`caliperCascade`) is the likely \
-    answer."
+  assumed := "Each rule is applied only where self-consistent; a tree fitting none, or two, \
+    has no caliper (`caliper_can_be_undefined`, `caliper_can_be_two`). The nursery cascade \
+    (`caliperCascade`) is the likely answer."
 
 def streetTreeRounding : OpenQuestion where
   sections := [(.LG, "54.001")]
@@ -777,6 +951,21 @@ def whichCertificate : OpenQuestion where
   assumed := "From the first certificate issued (`deathDefense`), which can open the \
     defense before § 33-138(a)'s duty ends."
 
+def varianceScope : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 33-105(b), 33-160(a): can a variance excuse the 20-day notice \
+    of removal, or only the replacement requirement?"
+  assumed := "Only the replacement (`offense105`, `offense160`)."
+
+def bigTreeCredit : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 33-123(a)(1), (5): does the 50 percent limit reach both trees \
+    credited for a 4-inch tree, or only the extra one?"
+  assumed := "Both, claimed tree by tree; a 4-inch tree not claimed counts once \
+    (`bigAndPaidCredit`)."
+
+theorem varianceScope_settled : Settled varianceScope := sorry
+theorem bigTreeCredit_settled : Settled bigTreeCredit := sorry
 theorem caliperHeight_settled : Settled caliperHeight := sorry
 theorem streetTreeRounding_settled : Settled streetTreeRounding := sorry
 theorem feeAdjustmentScope_settled : Settled feeAdjustmentScope := sorry
