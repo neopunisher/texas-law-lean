@@ -46,6 +46,10 @@ Things the text leaves open are stated rather than settled quietly:
   count as exceeding the limit)
   (`e_deadline_within_year_for_other_districts`).
 * § 25.112(f) cites § 39.131, which is not in the current code on disk.
+* The § 25.112(b) and (e) deadlines: `cs_b` and `cs_e` give the 30th day or
+  October 1 itself; `cs_bOn` and `cs_eOn` add the weekend and holiday extension
+  of Gov't Code § 311.014(b). The statements above about the (e) deadline are
+  about `cs_e`. Which days are closed is supplied by the case.
 
 Not modelled: § 25.081(d) (commissioner rules, including what a "minute of
 operation" is and how many minutes make a day); the year-round system of
@@ -165,14 +169,21 @@ a calendar that provides fewer minutes of operation than required under
 Subsection (a)". **A choice:** the minutes "required under Subsection (a)" are
 read as the 75,600, matching how (b) and (g) use "fewer than the number of
 minutes required under Subsection (a)" and § 25.0815(a) "fewer minutes ... than
-required under Section 25.081(a)". The other reading is `op_fNet`. -/
-def op_f (y : OperationYear) : Bool := y.calendarMinutes < minMinutes
+required under Section 25.081(a)". The other reading is `op_fNet`. A district
+exempt under (e) "from the minimum minutes of operation requirement" has no
+minutes required of it, so (f) does not reach it. (`op_g2` measures whether
+Memorial Day instruction "would be required" against the waived minimum, since
+that asks what the district must actually reach.) -/
+def op_f (y : OperationYear) : Bool := !op_e y && y.calendarMinutes < minMinutes
+
+/-- The minimum a district on a § 25.0815 waiver is held to: 75,600 less the
+waiver, capped at 420. -/
+def waivedMinimum (y : OperationYear) : Nat := minMinutes - min y.safetyWaiver maxSafetyWaiver
 
 /-- § 25.081(f), the other reading: (a) opens "Except as authorized under ...
 Section 25.0815", so for a waived district the requirement is 75,600 less the
-waiver (capped at 420). -/
-def op_fNet (y : OperationYear) : Bool :=
-  y.calendarMinutes < minMinutes - min y.safetyWaiver maxSafetyWaiver
+waiver (capped at 420). The (e) exemption applies on this reading too. -/
+def op_fNet (y : OperationYear) : Bool := !op_e y && y.calendarMinutes < waivedMinimum y
 
 /-- § 25.081(f): the cut is "proportional". **A choice:** in proportion to the
 calendar's share of 75,600 minutes; the text does not give the formula. -/
@@ -188,15 +199,19 @@ student instruction on Memorial Day to compensate for minutes of instruction
 lost because of school closures" caused by a calamity; the commissioner then
 "shall approve" fewer minutes. **A choice:** "would be required" is read as: no
 (b) approval, the calendar itself met (a) (so the shortfall comes from the
-closures), and even all make-up possible on other days leaves it short. -/
+closures), and even all make-up possible on other days leaves it short. The
+minimum measured against is the one the district is held to, 75,600 less any
+§ 25.0815 waiver ((a): "Except as authorized under ... Section 25.0815"): a
+district that can reach that without Memorial Day is not required to use it.
+A district exempt under (e) is held to no minimum, so nothing requires it to
+make up minutes. -/
 def op_g2 (y : OperationYear) : Bool :=
-  !y.bApproved && 0 < y.calamityLost && minMinutes ≤ y.calendarMinutes
-    && operated y + y.makeupRoom < minMinutes
+  !op_e y && !y.bApproved && 0 < y.calamityLost && waivedMinimum y ≤ y.calendarMinutes
+    && operated y + y.makeupRoom < waivedMinimum y
 
 /-- § 25.0815(a), (b)(2)(B): a waiver allowing "fewer minutes ... than required
 under Section 25.081(a)", but not "by more than 420 minutes". -/
-def s0815 (y : OperationYear) : Bool :=
-  minMinutes - min y.safetyWaiver maxSafetyWaiver ≤ operated y
+def s0815 (y : OperationYear) : Bool := waivedMinimum y ≤ operated y
 
 /-- The year complies with § 25.081. **A choice:** an approval under (b) or (g)
 excuses the year whatever the minutes, as neither says how many fewer are
@@ -209,7 +224,7 @@ Day would have supplied (`memorialDayMinutes`, one day's operation, a figure
 left to (d)(2) rule), so the (g) approval excuses the district only if it is
 short by no more than that. -/
 def op_g2Narrow (memorialDayMinutes : Nat) (y : OperationYear) : Bool :=
-  op_g2 y && minMinutes ≤ operated y + memorialDayMinutes
+  op_g2 y && waivedMinimum y ≤ operated y + memorialDayMinutes
 
 /-! ### § 25.112 -/
 
@@ -252,11 +267,25 @@ def cs_a2YearEnd (y : SchoolYear) (dist : District) (d : Nat) : Bool :=
 school year (`school_year_end_matters` shows the other reading differs). -/
 def cs_a2 (y : SchoolYear) (dist : District) (d : Nat) : Bool := cs_a2School y dist d
 
+/-- Gov't Code § 311.014(b), for a day in the running count: a last day that is
+a Saturday, Sunday or legal holiday "is extended to include the next day that is
+not". `closed d` says day `d` is one of those; the case supplies it. -/
+def extended (closed : Nat → Bool) (d : Nat) : Nat :=
+  ((⟨d⟩ : Day).rollPast fun x => closed x.n).n
+
 /-- § 25.112(b): notice "not later than the 30th day after the first day of the
-12-week period". -/
+12-week period". This tests the 30th day itself; see `cs_bOn`. -/
 def cs_b (dist : District) : Bool :=
   match dist.selectedStart, dist.noticeDay with
   | some s, some n => n ≤ s + 30
+  | _, _ => false
+
+/-- § 25.112(b) with Gov't Code § 311.014(b): a 30th day that is a Saturday,
+Sunday or legal holiday is extended. Chapter 311 applies to this code
+(§ 311.002(1)). **A choice**, recorded as `CaseLaw.weekendExtension`. -/
+def cs_bOn (closed : Nat → Bool) (dist : District) : Bool :=
+  match dist.selectedStart, dist.noticeDay with
+  | some s, some n => n ≤ extended closed (s + 30)
   | _, _ => false
 
 /-- § 25.112(d): a hardship exception is in force. "An exception expires at the
@@ -277,9 +306,11 @@ def cs_dFromGrant (y : SchoolYear) (dist : District) (d : Nat) : Bool :=
 def capApplies (y : SchoolYear) (dist : District) (d : Nat) : Bool :=
   inYear y d && !cs_a1 y dist d && !cs_a2 y dist d && !cs_d y dist d
 
-/-- The same, but an (a)(1) window counts only if (b) notice was timely. -/
-def capAppliesStrict (y : SchoolYear) (dist : District) (d : Nat) : Bool :=
-  inYear y d && !(cs_a1 y dist d && cs_b dist) && !cs_a2 y dist d && !cs_d y dist d
+/-- The same, but an (a)(1) window counts only if (b) notice was timely
+(`cs_bOn`). With no closed days supplied, that is by the 30th day itself. -/
+def capAppliesStrict (y : SchoolYear) (dist : District) (d : Nat)
+    (closed : Nat → Bool := fun _ => false) : Bool :=
+  inYear y d && !(cs_a1 y dist d && cs_bOn closed dist) && !cs_a2 y dist d && !cs_d y dist d
 
 /-- The class is lawful on day `d`. -/
 def classLawful (y : SchoolYear) (dist : District) (d : Nat) (lvl : Level) (n : Nat) : Bool :=
@@ -288,12 +319,20 @@ def classLawful (y : SchoolYear) (dist : District) (d : Nat) (lvl : Level) (n : 
 /-- § 25.112(e): apply "not later than the later of: (1) October 1; or (2) the
 30th day after the first school day the district exceeds the limit".
 **A choice:** a day on which the limit "does not apply" ((a)(1), (a)(2)) is not
-a day the district "exceeds the limit". -/
+a day the district "exceeds the limit". This is the date before any weekend or
+holiday extension; see `cs_eOn`. -/
 def cs_e (y : SchoolYear) (firstExceed : Nat) : Nat := max y.oct1 (firstExceed + 30)
 
-/-- (e), the same deadline as a calendar clerk would compute it. -/
+/-- (e), the same unextended date computed by cases. -/
 def cs_eByCases (y : SchoolYear) (firstExceed : Nat) : Nat :=
   if firstExceed + 30 ≤ y.oct1 then y.oct1 else firstExceed + 30
+
+/-- § 25.112(e) with Gov't Code § 311.014(b): the last day to apply, extended
+past a Saturday, Sunday or legal holiday. **A choice:** the later of the two
+dates is treated as the last day of a period, also when it is October 1
+(`CaseLaw.weekendExtension`). -/
+def cs_eOn (closed : Nat → Bool) (y : SchoolYear) (firstExceed : Nat) : Nat :=
+  extended closed (cs_e y firstExceed)
 
 /-! ## 3. Statements and proofs -/
 
@@ -301,7 +340,7 @@ def cs_eByCases (y : SchoolYear) (firstExceed : Nat) : Nat :=
 def cites : List (Code × String) :=
   [(.ED, "25.081"), (.ED, "25.112"), (.ED, "25.0815"), (.ED, "25.084"),
    (.ED, "29.0821"), (.ED, "48.005"), (.ED, "25.0811"), (.ED, "25.0812"),
-   (.ED, "25.113"), (.ED, "39A.002")]
+   (.ED, "25.113"), (.ED, "39A.002"), (.GV, "311.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -319,13 +358,13 @@ many minutes the waiver names. -/
 theorem safety_waiver_floor (y : OperationYear) (h : s0815 y = true) : 75_180 ≤ operated y := by
   unfold s0815 at h
   have h' := of_decide_eq_true h
-  simp only [minMinutes, maxSafetyWaiver] at h'
+  simp only [waivedMinimum, minMinutes, maxSafetyWaiver] at h'
   omega
 
 /-- A waiver naming more than 420 minutes gives no more than one naming 420. -/
 theorem safety_waiver_capped (y : OperationYear) (h : 420 ≤ y.safetyWaiver) :
     s0815 y = s0815 { y with safetyWaiver := 420 } := by
-  simp [s0815, operated, maxSafetyWaiver, Nat.min_eq_right h]
+  simp [s0815, waivedMinimum, operated, maxSafetyWaiver, Nat.min_eq_right h]
 
 /-- A district that could reach the shortfall back with make-up on other days
 never gets the (g) approval: (g) reaches only a district whose make-up, done
@@ -333,7 +372,7 @@ and still possible, is less than what the closures took. -/
 theorem g_only_when_makeup_falls_short (y : OperationYear) (h : op_g2 y = true) :
     y.madeUp + y.makeupRoom < y.calamityLost := by
   simp only [op_g2, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at h
-  simp only [operated, minMinutes] at h
+  simp only [operated, waivedMinimum, minMinutes, maxSafetyWaiver] at h
   omega
 
 /-- Making up minutes never costs compliance: moving `k` minutes from "could
@@ -345,7 +384,7 @@ theorem makeup_never_hurts (y : OperationYear) (k : Nat) (hk : k ≤ y.makeupRoo
   simp only at hk
   cases b <;> cases e <;> cases md <;>
     simp [complies, op_g1, op_a, op_b, op_g2, op_e, s0815] at h ⊢ <;>
-    simp only [operated, minMinutes, maxSafetyWaiver] at h ⊢ <;> omega
+    simp only [operated, waivedMinimum, minMinutes, maxSafetyWaiver] at h ⊢ <;> omega
 
 /-- **(g) does not say how many fewer minutes are approved.** A calendar of
 75,600 minutes loses 3,000 to a flood; 1,000 could still be made up on other
@@ -377,19 +416,25 @@ theorem f_waiver_reading_open :
 
 /-- The net reading of (f) never reaches a calendar the 75,600 reading spares. -/
 theorem fNet_narrower (y : OperationYear) (h : op_fNet y = true) : op_f y = true := by
-  simp only [op_fNet, op_f, decide_eq_true_eq] at h ⊢
-  omega
+  simp only [op_fNet, op_f, waivedMinimum, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+  exact ⟨h.1, Nat.lt_of_lt_of_le (of_decide_eq_true h.2) (Nat.sub_le _ _)⟩
 
 /-- A proportional cut never raises funding. -/
 theorem fundingAfterF_le (funding : Nat) (y : OperationYear) : fundingAfterF funding y ≤ funding := by
   unfold fundingAfterF
   split
   · next h =>
-    simp only [op_f, decide_eq_true_eq] at h
+    simp only [op_f, Bool.and_eq_true, decide_eq_true_eq] at h
     apply Nat.div_le_of_le_mul
     rw [Nat.mul_comm minMinutes]
-    exact Nat.mul_le_mul_left _ (Nat.le_of_lt h)
+    exact Nat.mul_le_mul_left _ (Nat.le_of_lt h.2)
   · exact Nat.le_refl _
+
+/-- A district exempt under (e) has no funding cut under (f), however short its
+calendar. -/
+theorem exempt_funding_uncut (funding : Nat) (y : OperationYear) (h : op_e y = true) :
+    fundingAfterF funding y = funding := by
+  simp [fundingAfterF, op_f, h]
 
 /-! ### § 25.112 -/
 
@@ -434,6 +479,26 @@ theorem e_deadline_within_year_for_other_districts (y : SchoolYear) (dist : Dist
     (hm : dist.migratoryAdjusted = false) (hcap : capApplies y dist e = true)
     (hoct : y.oct1 ≤ y.lastDay) :
     cs_e y e ≤ y.lastDay := by
+  unfold capApplies inYear cs_a2 cs_a2School at hcap
+  rw [hm] at hcap
+  by_cases h2 : e ≤ y.lastDay <;> by_cases h3 : y.lastDay < e + twelveWeeks <;>
+    simp [h2, h3] at hcap
+  simp only [cs_e, twelveWeeks] at *
+  omega
+
+/-- The § 311.014(b) extension never shortens the (e) deadline, and moves it at
+most 31 days (the reach of Core's `rollPast`). -/
+theorem e_extension_bounds (closed : Nat → Bool) (y : SchoolYear) (e : Nat) :
+    cs_e y e ≤ cs_eOn closed y e ∧ cs_eOn closed y e ≤ cs_e y e + 31 :=
+  ⟨Day.le_rollPast _ _ 31, Day.rollPast_le _ _ 31⟩
+
+/-- For any other district the extended deadline is within the school year too,
+if October 1 is at least 31 days before the last day of school. -/
+theorem eOn_deadline_within_year_for_other_districts (closed : Nat → Bool) (y : SchoolYear)
+    (dist : District) (e : Nat) (hm : dist.migratoryAdjusted = false)
+    (hcap : capApplies y dist e = true) (hoct : y.oct1 + 31 ≤ y.lastDay) :
+    cs_eOn closed y e ≤ y.lastDay := by
+  have hx := (e_extension_bounds closed y e).2
   unfold capApplies inYear cs_a2 cs_a2School at hcap
   rw [hm] at hcap
   by_cases h2 : e ≤ y.lastDay <;> by_cases h3 : y.lastDay < e + twelveWeeks <;>
@@ -526,6 +591,37 @@ example : complies
       OperationYear) = false := by decide
 -- A calendar of 75,000 minutes with no waiver or approval does not.
 example : complies { calendarMinutes := 75_000 } = false := by decide
+-- An (e)-exempt district on a 43,200-minute calendar: (f) reaches it on neither reading.
+#guard
+  let y : OperationYear := { calendarMinutes := 43_200, adaUnder48005j := true }
+  complies y && !op_f y && !op_fNet y && fundingAfterF 1_000_000 y == 1_000_000
+-- A waived district that can reach 75,180 without Memorial Day and does not: no (g) approval.
+#guard
+  let y : OperationYear :=
+    { calendarMinutes := 75_600, calamityLost := 1_000, makeupRoom := 700, safetyWaiver := 420 }
+  !op_g2 y && !complies y
+-- A waived district whose 75,300-minute calendar met its own minimum can get the (g) approval.
+#guard
+  let y : OperationYear := { calendarMinutes := 75_300, calamityLost := 1_000, safetyWaiver := 420 }
+  op_g2 y && complies y
+-- An (e)-exempt district short after a calamity has no Memorial Day instruction "required" of it.
+#guard
+  let y : OperationYear :=
+    { calendarMinutes := 75_600, calamityLost := 1_000, adaUnder48005j := true }
+  !op_g2 y && complies y
+-- Day 0 = 1 July 2025. Day 130 is Saturday 8 November: (e) and (b) run to Monday, day 132.
+#guard
+  let closed := fun d => isWeekend ((date 2025 7 1).plus d)
+  cs_e ex 100 == 130 && cs_eOn closed ex 100 == 132 &&
+    !cs_b { selectedStart := some 100, noticeDay := some 132 } &&
+    cs_bOn closed { selectedStart := some 100, noticeDay := some 132 } &&
+    !cs_bOn closed { selectedStart := some 100, noticeDay := some 133 }
+-- The same Monday notice keeps the (a)(1) window on the strict reading of (b).
+#guard
+  let closed := fun d => isWeekend ((date 2025 7 1).plus d)
+  let dist : District :=
+    { migratoryAdjusted := true, selectedStart := some 100, noticeDay := some 132 }
+  !capAppliesStrict ex dist 130 closed && capAppliesStrict ex dist 130
 
 namespace CaseLaw
 
@@ -549,8 +645,10 @@ def gWouldBeRequired : OpenQuestion where
   sections := [(.ED, "25.081")]
   question := "When 'would' a district 'be required to provide student instruction on Memorial \
     Day' under § 25.081(g), second sentence?"
-  assumed := "When there is no (b) approval, the calendar itself met 75,600 minutes, there were \
-    calamity closures, and all make-up possible on other days still leaves it short (`op_g2`)."
+  assumed := "When the district is not exempt under (e), there is no (b) approval, the calendar \
+    itself met the minimum the district is held to (75,600 minutes less any § 25.0815 waiver), \
+    there were calamity closures, and all make-up possible on other days still leaves it short of \
+    that minimum (`op_g2`)."
 
 /-- `complies` (and `op_g2Narrow`, `g_amount_silent`). -/
 def approvalExcusesYear : OpenQuestion where
@@ -590,6 +688,14 @@ def eWindowDaysNotExceeding : OpenQuestion where
   assumed := "No: only days on which the limit applies count toward 'first school day the \
     district exceeds the limit' (`cs_e`)."
 
+/-- `cs_bOn`, `cs_eOn` (against `cs_b`, `cs_e`). -/
+def weekendExtension : OpenQuestion where
+  sections := [(.ED, "25.112"), (.GV, "311.002"), (.GV, "311.014")]
+  question := "Does Government Code § 311.014(b) extend the § 25.112(b) and (e) deadlines past a \
+    Saturday, Sunday or legal holiday, including an (e) deadline that is October 1, a date the \
+    text names rather than the end of a counted number of days?"
+  assumed := "Yes, both, October 1 included (`cs_bOn`, `cs_eOn`)."
+
 theorem fRequirementWithWaiver_settled : Settled fRequirementWithWaiver := sorry
 theorem fProportionalFormula_settled : Settled fProportionalFormula := sorry
 theorem gWouldBeRequired_settled : Settled gWouldBeRequired := sorry
@@ -598,6 +704,7 @@ theorem a1OnePeriod_settled : Settled a1OnePeriod := sorry
 theorem a2YearEnd_settled : Settled a2YearEnd := sorry
 theorem dExceptionStart_settled : Settled dExceptionStart := sorry
 theorem eWindowDaysNotExceeding_settled : Settled eWindowDaysNotExceeding := sorry
+theorem weekendExtension_settled : Settled weekendExtension := sorry
 
 end CaseLaw
 

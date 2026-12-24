@@ -24,7 +24,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; 2005-09-01 S.B. 1791: PE 19.03; 2007-09-01 S.B. 228: FA 151.001; and 5 more
 - ✓ proved: The offense is murder, a first degree felony, not capital murder  
   `PE.CapitalMurder.gradeOn committed charge = some Grade.first`
-  — dated rule: checked against the text in force on 2002-01-01; the 21 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2002-01-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 5 more
 - ✓ rejected by the court; the rules agree: Appellant: § 19.02(b)(3) requires intent, knowledge or recklessness  
   `requiredMensOn committed felonyMurderDef = some Culpability.reckless`
   — the rules give `none`; the rejected result was `some (Culpability.reckless)`
@@ -92,7 +93,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false }],
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none }],
   sameTransaction := false,
   sameScheme := false,
   remuneration := false,
@@ -135,7 +138,7 @@ date 2002 1 1
 | `CapitalMurder.deathAvailableOn` | `some false` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some false` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
-**Amended since 2002-01-01** (the collision (date not stated; stand-in)); rows that take no date read today's text: 2003-09-01 (act): PE 19.03, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; 2019-09-01 S.B. 719: CR 37.071, PE 19.03; and 3 more
+**Amended since 2002-01-01** (the collision (date not stated; stand-in)); rows that take no date read today's text: 2003-09-01 (act): PE 1.07, PE 19.03, PE 19.06, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 1.07, PE 12.31; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 S.B. 377: PE 19.03; and 10 more
 
 Open questions these results assume an answer to:
 

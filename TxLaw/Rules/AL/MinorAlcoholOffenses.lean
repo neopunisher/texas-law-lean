@@ -1,13 +1,14 @@
 import TxLaw.Rules.Core
 
 /-!
-# Alcoholic Beverage Code §§ 106.01, 106.03, 106.04, 106.071: minors and alcohol
+# Alcoholic Beverage Code §§ 106.01, 106.03, 106.04, 106.071, 109.61(e): minors and alcohol
 
 Written from the official text as downloaded (current through 2025), in three passes:
 
 1. **Types** – the buyer, the drinking minor, the defendant and his prior record.
 2. **The text, clause by clause** – § 106.01 (`minor`), § 106.03 (sale to a
-   minor, `a03`…`d03`), § 106.04 (consumption, `a04`…`h04`), § 106.071
+   minor, `a03`…`d03`), § 109.61(e) (the transaction-scan defence to it,
+   `e1_109`, `e2_109`, `liable03`), § 106.04 (consumption, `a04`…`h04`), § 106.071
    (punishment, `a071`…`i071`).
 3. **Statements and proofs.**
 
@@ -30,6 +31,8 @@ Fines are in whole dollars, not cents, to match `Core.maxFine`.
 
 Not modelled: what "criminal negligence" (§ 106.03(a)) or "alcoholic beverage"
 means; burden of proof on an affirmative defense versus an exception;
+§ 109.61(f) (the (e) defence does not apply in actions against a license or
+permit, except under commission rules) and (a-2)–(a-4) (disciplinary action);
 §§ 106.02, 106.025, 106.05, 106.07 beyond being sections § 106.071 applies to;
 § 106.115 (alcohol awareness, its extra community service and suspension);
 § 106.071(e) (what kind of community service); Penal Code § 8.07 (age limits on
@@ -71,6 +74,28 @@ structure Sale where
   /-- The seller accessed electronically readable information under § 109.61
   that identifies the license or certificate as invalid. § 106.03(d) -/
   scanShowsInvalid : Bool := false
+  /-- "a transaction scan device identified the license or certificate of the
+  purchaser as valid and that the person is over 21". § 109.61(e)(1) -/
+  scanShowsValidOver21 : Bool := false
+  /-- "the defendant accessed the information". § 109.61(e)(1) -/
+  defendantAccessedScan : Bool := false
+  /-- The defendant "relied on the results in good faith". § 109.61(e)(1) -/
+  reliedInGoodFaith : Bool := false
+  /-- The defendant "is the owner of a store in which alcoholic beverages are sold
+  at retail". § 109.61(e)(2) -/
+  defendantIsStoreOwner : Bool := false
+  /-- "the offense occurs in connection with a sale by an employee of the owner".
+  § 109.61(e)(2) -/
+  soldByOwnersEmployee : Bool := false
+  /-- The owner had provided the employee with "a transaction scan device in
+  working condition". § 109.61(e)(2)(A) -/
+  providedWorkingScanner : Bool := false
+  /-- The owner had provided the employee with "adequate training in the use of
+  the transaction scan device". § 109.61(e)(2)(B) -/
+  providedScanTraining : Bool := false
+  /-- The defendant did "directly or indirectly encourage the employee to violate
+  the law". § 109.61(e)(2)(C) -/
+  encouragedViolation : Bool := false
   deriving DecidableEq, Repr
 
 /-- Those to whom a sexual assault may be reported, § 106.04(f): (1) a health care
@@ -180,8 +205,31 @@ def b03 (s : Sale) : Bool :=
 information under § 109.61 identifies the license or certificate as invalid. -/
 def d03 (s : Sale) : Bool := s.scanShowsInvalid
 
-/-- § 106.03: an offense under (a), unless (b) applies and (d) does not displace it. -/
+/-- § 106.03: an offense under (a), unless (b) applies and (d) does not displace it.
+The affirmative defence of § 109.61(e) is taken off in `liable03`. -/
 def offense03 (s : Sale) : Bool := a03 s && !(b03 s && !d03 s)
+
+/-- § 109.61(e)(1): a scan device "identified the license or certificate of the
+purchaser as valid and that the person is over 21, and the defendant accessed the
+information and relied on the results in good faith". -/
+def e1_109 (s : Sale) : Bool :=
+  s.scanShowsValidOver21 && s.defendantAccessedScan && s.reliedInGoodFaith
+
+/-- § 109.61(e)(2): the defendant is the store owner, an employee made the sale, the
+owner had provided the employee a working scan device and adequate training, and
+the owner did not encourage the employee to violate the law. The text does not ask
+that the employee used the device. -/
+def e2_109 (s : Sale) : Bool :=
+  s.defendantIsStoreOwner && s.soldByOwnersEmployee && s.providedWorkingScanner
+    && s.providedScanTraining && !s.encouragedViolation
+
+/-- § 109.61(e): "an affirmative defense to prosecution under this code, for an
+offense having as an element the age of a person", as a sale to a minor does:
+(1) or (2). -/
+def e109 (s : Sale) : Bool := e1_109 s || e2_109 s
+
+/-- § 106.03 less the affirmative defence of § 109.61(e). -/
+def liable03 (s : Sale) : Bool := offense03 s && !e109 s
 
 /-- (c): "An offense under this section is a Class A misdemeanor." -/
 def c03 : Grade := .classA
@@ -379,11 +427,42 @@ theorem no_offense_selling_to_21 (s : Sale) (h : 21 ≤ s.buyerAge) : offense03 
   simp [offense03, a03, this]
 
 /-- (d) only takes the (b) defence away: a scan showing the license invalid never
-turns an offense into a non-offense. -/
-theorem scan_never_helps_seller (s : Sale) (h : offense03 s = true) :
+turns an offense into a non-offense. A scan showing it valid is another matter
+(`good_faith_scan_is_a_defence`). -/
+theorem invalid_scan_never_helps_seller (s : Sale) (h : offense03 s = true) :
     offense03 { s with scanShowsInvalid := true } = true := by
   simp only [offense03, a03, b03, d03] at *
   cases s; simp_all
+
+/-- § 109.61(e)(1): a scan reading "valid" and "over 21", relied on in good faith,
+defeats liability whether or not § 106.03(b) is met. -/
+theorem good_faith_scan_is_a_defence (s : Sale) (h1 : s.scanShowsValidOver21 = true)
+    (h2 : s.defendantAccessedScan = true) (h3 : s.reliedInGoodFaith = true) :
+    liable03 s = false := by
+  simp [liable03, e109, e1_109, h1, h2, h3]
+
+/-- A 19-year-old's card does not look like him, so (b) fails; the scan reading
+it as valid and over 21, relied on in good faith, is still a defence. Without good
+faith it is not. -/
+example :
+    let s : Sale := { buyerAge := 19,
+                      proof := some { apparentlyValid := true, purportedAge := 22,
+                                      governmentIssued := true },
+                      scanShowsValidOver21 := true, defendantAccessedScan := true,
+                      reliedInGoodFaith := true }
+    offense03 s = true ∧ liable03 s = false ∧
+      liable03 { s with reliedInGoodFaith := false } = true := by
+  decide
+
+/-- § 109.61(e)(2): an owner who supplied the scanner and training is not liable for
+his employee's sale, unless he encouraged the violation. -/
+example :
+    let s : Sale := { buyerAge := 19, defendantIsStoreOwner := true,
+                      soldByOwnersEmployee := true, providedWorkingScanner := true,
+                      providedScanTraining := true }
+    liable03 s = false ∧ liable03 { s with encouragedViolation := true } = true ∧
+      liable03 { s with providedScanTraining := false } = true := by
+  decide
 
 /-- The (b) defence needs a displayed, government-issued document; a minor's
 word alone is no defence, nor is a convincing private-issue card. -/

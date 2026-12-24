@@ -50,7 +50,9 @@ Facts as formalized:
   solicitsMeeting := false,
   intendsSexualAct := false,
   marriedToOther := false,
-  otherConsented := false }
+  otherConsented := false,
+  actorBorn := none,
+  otherBorn := none }
 ```
 ```lean
 -- committed : Day
@@ -80,12 +82,14 @@ date 2009 10 31
 | `ChallengedOffenses.minorOn` | `true` | § 33.021(a)(1), "Minor". Before 1 September 2015, clause (A) was a person who *represents* himself to be under 17; since, one who *is* under 17. |
 | `ChallengedOffenses.former33021b` | `true` | § 33.021(b) (2007): "A person who is 17 years of age or older commits an offense if, with the intent to arouse or gratify the sexual desire of any person, the person, over the Internet ..., intentionally" (1) or (2). |
 | `ChallengedOffenses.s33021b` | `false` | § 33.021(b) from 1 September 2015. |
+| `ChallengedOffenses.notMoreThanThreeYearsOlder` | `true` | "the actor was not more than three years older than the minor". (e)(2) **A choice:** measured by birth days, not completed years. Without both birth days, the completed ages show it only when the actor's is at most two more than the other's: at a difference of three the actor may be almost four years older, so it is not taken as shown. The other person's true age is used, also where the person is a "minor" only because the actor believes so (`CaseLaw.threeYearsOlder`). |
 | `ChallengedOffenses.s33021e` | `false` | § 33.021(e), a defense: married, or "not more than three years older than the minor and the minor consented". It covered (b) and (c) before 1 September 2015 and covers (c) alone since. |
 | `ChallengedOffenses.defense33021eOn` | `false` |  |
 | `ChallengedOffenses.text33021bOn` | `some true` | § 33.021(b), with (e), as in force on `d`; from 1 September 2007. |
 | `ChallengedOffenses.s33021c` | `false` | § 33.021(c), solicitation to meet; read with the current text. |
 | `ChallengedOffenses.grade33021bf` | `Grade.third (max Term.years 10, fine ≤ $10000)` | § 33.021(f), from 1 September 2007: a (b) offense is "a felony of the third degree", second degree if the minor is, or is believed to be, under 14. |
 | `ChallengedOffenses.grade33021bOn` | `some (Grade.third)` |  |
+| `ChallengedOffenses.grade33021cOn` | `some (Grade.second)` | The same from 1 September 2007 (80R SB 6); the earlier grade is not modelled. |
 | `ChallengedOffenses.punishable33021bOn` | `some false` | Whether § 33.021(b) can be punished on `d`. |
 
 **Amended since 2009-10-31** (the offense was alleged to have been committed); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; 2015-06-18 S.B. 1317: PE 21.15; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 S.B. 1135: PE 21.16; 2015-09-01 S.B. 344: PE 33.021; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; and 17 more
@@ -100,4 +104,6 @@ Open questions these results assume an answer to:
   *Assumed:* Nothing recorded here bars it (`punishable2115On`).
 - Does the pre-2019 § 21.16(b) require that the actor knew or recklessly disregarded the lack of consent, and knowingly or recklessly revealed the person's identity?  
   *Assumed:* Not as a matter of the words or of binding precedent: `text2116bOn` reads the words, and `jonesConstruction` records the unpublished reading.
+- § 33.021(e)(2) asks that the actor be 'not more than three years older than the minor'. Is that measured from birth day to birth day, or in completed years of age? Where the person is a minor only because the actor believes so, whose age is compared?  
+  *Assumed:* Birth day to birth day: a day over three years is more (`plusYears`). The other person's true age is compared.
 

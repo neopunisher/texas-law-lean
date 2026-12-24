@@ -19,8 +19,10 @@ day of the preceding month". Money is in cents (`20_00` is $20).
 What is modelled: the exclusions of § 659.042; entitlement under § 659.043(a)
 and the school alternative of (b); the amount under § 659.044(a)–(c) (the $20
 steps), (e) (Texas Juvenile Justice Department, $4/$7 a year) and (f)
-(pre-June 2005 retirees); accrual under § 659.046(a)–(f), month by month, and
-the month in which an increase is first paid.
+(pre-June 2005 retirees); accrual under § 659.046(a)–(e), month by month, and
+the month in which an increase is first paid; § 659.046(f) on the accrued totals
+(`credit`), not month by month, so the month-by-month statements (`paidInMonth`)
+are before (f).
 
 What the text leaves open is stated, not settled quietly:
 * § 659.044(a) has no ceiling, but the increase years listed in (b) and (c)
@@ -175,7 +177,9 @@ the positions". So a month earns one month of credit or none. -/
 def s046c (m : MonthService) : Nat :=
   if s046a m && s046b m && s046d m && s046e m then 1 else 0
 
-/-- Lifetime service credit, in months, over a list of calendar months. -/
+/-- Lifetime service credit, in months, over a list of calendar months, under
+§ 659.046(a)–(e). (f) is not applied: `MonthService` does not say whether a month
+was served in a hazardous duty position (`credit` applies it to totals). -/
 def creditThrough : List MonthService → Nat
   | [] => 0
   | m :: ms => s046c m + creditThrough ms
@@ -308,7 +312,7 @@ def amount (e : Employee) : Cents :=
 
 /-- The amount under (a)–(c) paid in month `n` of a service history, counting the
 months `0, …, n-1` before it: § 659.043(a)(3)'s "not later than the last day of
-the preceding month". -/
+the preceding month". § 659.046(f) is not applied (see `creditThrough`). -/
 def paidInMonth (ms : List MonthService) (n : Nat) : Cents := s044b (creditThrough (ms.take n))
 
 /-! ## 3. Statements and proofs -/
@@ -433,11 +437,20 @@ theorem first_payment_next_month (ms : List MonthService) (a : Nat)
   · simp [s044bYears, show ¬ 2 ≤ creditThrough (ms.take a) / 12 by omega]
   · decide
 
-/-- Pay never goes down from one month to the next under (a)–(c), whatever
-the months hold: credit only accrues. -/
+/-- Before § 659.046(f), pay under § 659.044(a)–(c) never goes down from one
+month to the next, whatever the months hold: (a)–(e) only add credit. (f) can
+take credit away (`pay_can_fall_under_f`). -/
 theorem paid_never_falls (ms : List MonthService) (a : Nat) :
     paidInMonth ms a ≤ paidInMonth ms (a + 1) :=
   b_monotone _ _ (credit_take_succ ms a).1
+
+/-- **§ 659.046(f) can lower pay.** 120 months of service, 72 of them in an
+earlier hazardous duty position, pays $100. A month later the employee holds a
+job entitled to § 659.302 pay: the hazardous months leave credit, 49 months
+remain, and longevity pay is $40. -/
+theorem pay_can_fall_under_f :
+    amount { servedMonths := 120, hazardMonths := 72 } = 100_00 ∧
+    amount { servedMonths := 121, hazardMonths := 72, hdp302 := true } = 40_00 := by decide
 
 /-! ### Entitlement and amount -/
 

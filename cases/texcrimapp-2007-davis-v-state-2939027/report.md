@@ -13,11 +13,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Not in custody before the admission  
   `inCustody before = false`
   — amended since 2001-06-05 and not accounted for: 2001-09-01 (act): CR 38.22; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 - ◌ stale, holds under today's text: Not in custody when he gave the written statement  
   `inCustody after = false`
   — amended since 2001-06-05 and not accounted for: 2001-09-01 (act): CR 38.22; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 
 ## LawCore.Day
 
@@ -74,6 +74,7 @@ date 2001 6 5
   freshWarningsAfterBreak := false,
   assertsFactAboutOffense := false,
   factFoundTrue := false,
+  factTendsToShowGuilt := true,
   factAlreadyKnown := false,
   deafAccused := false,
   qualifiedInterpreter := false,

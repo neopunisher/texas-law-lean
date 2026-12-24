@@ -85,6 +85,7 @@ date 2011 6 1
 | `ChallengedOffenses.grade2115On` | `some (Grade.stateJail)` |  |
 | `ChallengedOffenses.punishable2115On` | `some false` | Whether § 21.15 can be punished on `d`: under the 2007 text, a conviction may rest on (b)(2), (b)(3) or the broadcast part of (b)(1), but not on taking or recording under (b)(1). See `CaseLaw.promotionOfProtectedImage`. |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
+| `ChallengedOffenses.grade33021cOn` | `some (Grade.second)` | The same from 1 September 2007 (80R SB 6); the earlier grade is not modelled. |
 
 **Amended since 2011-06-01** (the offenses were alleged to have been committed (dates not in the opinion; under the 2007 text)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001; 2011-09-01 H.B. 3423: PE 1.07; 2015-06-18 S.B. 1317: PE 21.15; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 S.B. 1135: PE 21.16; 2015-09-01 S.B. 344: PE 33.021; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; and 17 more
 
@@ -98,4 +99,6 @@ Open questions these results assume an answer to:
   *Assumed:* Nothing recorded here bars it (`punishable2115On`).
 - Does the pre-2019 § 21.16(b) require that the actor knew or recklessly disregarded the lack of consent, and knowingly or recklessly revealed the person's identity?  
   *Assumed:* Not as a matter of the words or of binding precedent: `text2116bOn` reads the words, and `jonesConstruction` records the unpublished reading.
+- § 33.021(e)(2) asks that the actor be 'not more than three years older than the minor'. Is that measured from birth day to birth day, or in completed years of age? Where the person is a minor only because the actor believes so, whose age is compared?  
+  *Assumed:* Birth day to birth day: a day over three years is more (`plusYears`). The other person's true age is compared.
 

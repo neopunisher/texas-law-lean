@@ -206,9 +206,12 @@ def deadline (hol : List Day) (adopted : Day) : Day :=
 /-- General wording (f) or (g), § 7959A.0306(g): the district "shall file the
 order with the commission and record the order in the real property records of
 each county in which the district is located", both by the deadline.
-`recorded` has one day per county. -/
-def onTime (hol : List Day) (adopted filed : Day) (recorded : List Day) : Bool :=
-  filed ≤ deadline hol adopted && recorded.all (· ≤ deadline hol adopted)
+`recorded` has one entry for each county in which the district is located: the
+day the order was recorded there, or `none` if it was not. A district lies in at
+least one county, so an empty list is not compliance. -/
+def onTime (hol : List Day) (adopted filed : Day) (recorded : List (Option Day)) : Bool :=
+  filed ≤ deadline hol adopted && !recorded.isEmpty
+    && recorded.all (·.any (· ≤ deadline hol adopted))
 
 /-! ## 3. Statements and proofs -/
 
@@ -450,9 +453,14 @@ example : deadline [] (date 2026 1 8) = date 2026 2 9 := by decide
 -- The same with that Monday a legal holiday: Tuesday, 10 February.
 example : deadline [date 2026 2 9] (date 2026 1 8) = date 2026 2 10 := by decide
 -- Filed with the commission on time but recorded late in one of two counties.
-example : onTime [] (date 2026 1 5) (date 2026 2 4) [date 2026 2 3, date 2026 2 5] = false := by
-  decide
-example : onTime [] (date 2026 1 5) (date 2026 2 4) [date 2026 2 3, date 2026 2 4] = true := by
+example : onTime [] (date 2026 1 5) (date 2026 2 4)
+    [some (date 2026 2 3), some (date 2026 2 5)] = false := by decide
+example : onTime [] (date 2026 1 5) (date 2026 2 4)
+    [some (date 2026 2 3), some (date 2026 2 4)] = true := by decide
+-- Filed on time but never recorded, in any county or in one of two.
+example : onTime [] (date 2026 1 5) (date 2026 1 6) [] = false := by decide
+example : onTime [] (date 2026 1 5) (date 2026 1 6) [none] = false := by decide
+example : onTime [] (date 2026 1 5) (date 2026 1 6) [some (date 2026 1 6), none] = false := by
   decide
 -- Owners of 51% of $10,000,000 of assessed value petition a debt-free MUD that
 -- does not tax; the board may divide it into two new districts.

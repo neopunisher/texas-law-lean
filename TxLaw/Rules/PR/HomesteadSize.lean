@@ -5,11 +5,15 @@ import TxLaw.Rules.Core
 
 How large a homestead may be (§ 41.002) and when it is urban (§ 41.002(c)),
 set against Constitution art. XVI, § 51; what may be enforced against it
-(§ 41.001(a)–(b)); the six-month protection of sale proceeds (§ 41.001(c));
+(§ 41.001(a)–(b)), with what art. XVI, § 50(a)(5), (a)(8), (c), (e) and (f) add
+about which liens are valid (`properlyFixed`); the six-month protection of sale
+proceeds (§ 41.001(c));
 temporary renting (§ 41.003); abandonment (§ 41.004). From the official text
 (current through 2025). Area is in hundredths of an acre (`10_00` is 10 acres);
 dates are `Day`s. The six months of § 41.001(c) are counted under Gov't Code
-§ 311.014(c) (`plusMonths`), made part of the Property Code by § 1.002.
+§ 311.014(c) (`plusMonths`), made part of the Property Code by § 1.002;
+`s41001c` is that period as counted, and `s41001cOn` carries its last day past a
+weekend or holiday under § 311.014(b).
 
 Section 41.002(a)–(b) turn on *use* ("for the purposes of an urban home", "of a
 rural home"), so use is an input (`s41002`); reading (c) as the whole test is a
@@ -36,11 +40,15 @@ village"; tying it to municipal limits is a named reading (`limitsReading`).
 
 Not modelled: what counts as "used for the purposes of" a home; who is a
 family; contiguity; designation under §§ 41.005, 41.021–41.024 (§ 41.005 is
-read only for where "not otherwise entitled" attaches); art. XVI, § 50(a)(6)
-and (k)–(p), taken as given; § 53.254(d)–(g); § 311.014(b) extensions;
-reinvestment of proceeds; what amounts to abandonment; when a lien attaches,
-when property becomes homestead, and whether a prior lien is otherwise valid
-(the two days are given and compared); the order of events within one day (a
+read only for where "not otherwise entitled" attaches); art. XVI, § 50(a)(6),
+(f)(2)(A)–(D) and (k)–(p), taken as given; whether § 50(e) reaches a reverse
+mortgage that pays off an earlier debt (`.reverseMortgage` is not tested under
+it, though a `.refinance` whose new loan is one is held to (e) as written); § 50's
+earlier texts (today's is applied whatever the lien's date, a prior lien apart);
+§ 53.254(d)–(g); reinvestment of proceeds; what amounts to abandonment; when a
+lien attaches, when property becomes homestead, and whether a prior lien is
+otherwise valid (the two days are given and compared); the order of events within
+one day (a
 contract executed on the day work begins, or a lien attaching on the day the
 property becomes homestead, is not "before"); a prior lien on a burial lot
 (`s41001aBurial` takes no timing input); Property Code ch. 209's limits on a property owners'
@@ -112,28 +120,126 @@ structure Home where
   constLoc : ConstLoc := .outside
   deriving DecidableEq, Repr
 
-/-- What an encumbrance secures. § 41.001(b). -/
+/-- Art. XVI, § 50(a)(5)(D): where the owner and spouse executed a contract to
+repair or renovate. -/
+inductive SigningPlace where
+  /-- "the office of a third-party lender making an extension of credit for the
+  work and material" -/
+  | thirdPartyLender
+  /-- "an attorney at law" -/
+  | attorney
+  /-- "a title company" -/
+  | titleCompany
+  | elsewhere
+  deriving DecidableEq, Repr
+
+/-- A contract for work and material "used to repair or renovate existing
+improvements": the § 53.254(a)–(c) facts and those art. XVI, § 50(a)(5)(A)–(D)
+asks for. -/
+structure RepairContract where
+  /-- § 53.254(a), § 50(a)(5)(A): "contracted for in writing" -/
+  written : Bool
+  /-- § 50(a)(5)(B): the day the owner or the owner's spouse first executed it;
+  also § 53.254(b)'s day unless `signedInFull` gives a later one -/
+  executed : Day
+  /-- § 53.254(b): the day material was first furnished or labor first performed -/
+  workBegan : Day
+  ownerMarried : Bool
+  /-- § 53.254(c) -/
+  bothSpousesSigned : Bool
+  /-- § 53.254(a)-(c): the day the last of those who must sign it did, where
+  later than `executed`; `none` if all signed that day -/
+  signedInFull : Option Day := none
+  /-- (A): "the consent of both spouses ... given in the same manner as is
+  required in making a sale and conveyance of the homestead" -/
+  consentAsForSale : Bool := false
+  /-- (B): the day "the owner makes written application for any extension of
+  credit for the work and material"; `none` if no application was made -/
+  applied : Option Day := none
+  /-- (B), (C): "necessary to complete immediate repairs to conditions on the
+  homestead property that materially affect the health or safety" -/
+  immediateRepairs : Bool := false
+  /-- (B), (C): "the owner of the homestead acknowledges such in writing" -/
+  acknowledgedInWriting : Bool := false
+  /-- (C): the contract "expressly provides that the owner may rescind the
+  contract without penalty or charge within three days" -/
+  rescissionClause : Bool := false
+  /-- (D) -/
+  signedAt : SigningPlace := .elsewhere
+  deriving DecidableEq, Repr
+
+/-- What one advance of additional funds in a refinance is for. Art. XVI,
+§ 50(e)(2). -/
+inductive FundsUse where
+  /-- "reasonable costs necessary to refinance such debt" -/
+  | refinanceCosts
+  /-- a purpose of (a)(2) -/
+  | taxes
+  /-- a purpose of (a)(3) -/
+  | owelty
+  /-- a purpose of (a)(5) -/
+  | improvements
+  | other
+  deriving DecidableEq, Repr
+
+/-- What the refinancing loan is. Art. XVI, § 50(e)(1), (f)(1). -/
+inductive NewLoan where
+  /-- neither of the next two -/
+  | ordinary
+  /-- "an extension of credit described by Subsection (a)(6)" (taken as given) -/
+  | homeEquity
+  /-- one "described by Subsection ... (a)(7)", a reverse mortgage (taken as given) -/
+  | reverseMortgage
+  deriving DecidableEq, Repr
+
+/-- The facts art. XVI, § 50(e) and (f) ask about a refinance. The defaults are
+a refinance of (a)(1)-(a)(5) debt that advances nothing more. -/
+structure RefinanceTerms where
+  /-- (e): the debt refinanced is "described by any subsection under Subsections
+  (a)(1)-(a)(5)" -/
+  oldDebtA1toA5 : Bool := true
+  /-- (f): "any portion of" the debt refinanced is an (a)(6) extension of credit -/
+  oldDebtHasA6 : Bool := false
+  /-- (e): what each advance of additional funds is for; none if no more was lent -/
+  additionalFunds : List FundsUse := []
+  newLoan : NewLoan := .ordinary
+  /-- (f)(2): "all of the following conditions are met", (A)-(D) (taken as given) -/
+  meetsF2 : Bool := false
+  deriving DecidableEq, Repr
+
+/-- What an encumbrance secures. § 41.001(b); art. XVI, § 50(a). -/
 inductive Encumbrance where
   /-- (b)(1) -/
   | purchaseMoney
   /-- (b)(2) -/
   | taxes
-  /-- (b)(3), with the § 53.254 facts: a written contract between the owner and
+  /-- (b)(3), constructing new improvements (art. XVI, § 50(a)(5) asks only that
+  they be "contracted for in writing"; repair or renovation of existing ones is
+  `repair`), with the § 53.254 facts: a written contract between the owner and
   the person furnishing work or material (53.254(a)); the day it was executed
-  and the day material was first furnished or labor first performed
+  (**A choice**, as for `repair`: the day of the last signature it needs,
+  `CaseLaw.repairLaterSignature`) and the day material was first furnished or labor first performed
   (53.254(b)); signed by both spouses if the owner is married (53.254(c)). -/
   | improvements (written : Bool) (executed workBegan : Day)
       (ownerMarried bothSpousesSigned : Bool)
+  /-- (b)(3) for work and material to "repair or renovate existing
+  improvements", on art. XVI, § 50(a)(5)'s further conditions. -/
+  | repair (r : RepairContract)
   /-- (b)(4): imposed "against the entirety of the property" by court order or
   written agreement of the parties. -/
   | owelty (againstEntirety byCourtOrder byWrittenAgreement : Bool)
   /-- (b)(5): "the refinance of a lien against a homestead"; `existingLien` is
-  whether there is a lien being refinanced. -/
-  | refinance (existingLien : Bool)
+  whether there is a lien being refinanced. `terms` are what art. XVI,
+  § 50(e)-(f) ask. -/
+  | refinance (existingLien : Bool) (terms : RefinanceTerms := {})
   /-- (b)(6): meets art. XVI, § 50(a)(6) (taken as given). -/
   | homeEquity (meetsConstitution : Bool)
   /-- (b)(7): meets art. XVI, § 50(k)–(p) (taken as given). -/
   | reverseMortgage (meetsConstitution : Bool)
+  /-- Art. XVI, § 50(a)(8), not in § 41.001(b)'s list: "the conversion and
+  refinance of a personal property lien secured by a manufactured home to a lien
+  on real property"; whether there is such a lien being converted. -/
+  | manufacturedHome (personalPropertyLien : Bool)
   /-- anything else -/
   | other
   deriving DecidableEq, Repr
@@ -235,14 +341,69 @@ def s41001b4 (againstEntirety byCourtOrder byWrittenAgreement : Bool) : Bool :=
   againstEntirety && (byCourtOrder || byWrittenAgreement)
 
 /-- § 41.001(b): "Encumbrances may be properly fixed on homestead property for"
-(1)–(7). -/
+(1)–(7). **A choice** for `repair`: the contract is not "executed before" the work
+(§ 53.254(b)) until the last signature it needs is on it
+(`CaseLaw.repairLaterSignature`). -/
 def s41001b : Encumbrance → Bool
   | .purchaseMoney | .taxes => true
   | .improvements w ex wb m s => s41001b3 w ex wb m s
+  | .repair r => s41001b3 r.written (r.signedInFull.getD r.executed) r.workBegan
+      r.ownerMarried r.bothSpousesSigned
   | .owelty ent co wa => s41001b4 ent co wa
-  | .refinance l => l
+  | .refinance l _ => l
   | .homeEquity ok | .reverseMortgage ok => ok
-  | .other => false
+  | .manufacturedHome _ | .other => false
+
+/-- Art. XVI, § 50(a)(5)(B)-(C): "unless the work and material are necessary to
+complete immediate repairs ... and the owner of the homestead acknowledges such
+in writing". -/
+def s50a5Emergency (r : RepairContract) : Bool := r.immediateRepairs && r.acknowledgedInWriting
+
+/-- (A): in writing, "with the consent of both spouses, in the case of a family
+homestead", given as for a sale. Read as asked of a married owner. -/
+def s50a5A (r : RepairContract) : Bool := r.written && (!r.ownerMarried || r.consentAsForSale)
+
+/-- (B): the contract "is not executed by the owner or the owner's spouse before
+the fifth day after the owner makes written application for any extension of
+credit", emergencies apart. **A choice:** with no application there is no fifth
+day to wait for (`CaseLaw.repairWithoutApplication`). -/
+def s50a5B (r : RepairContract) : Bool :=
+  s50a5Emergency r || r.applied.all (fun d => d.plus 5 ≤ r.executed)
+
+/-- (C): the three-day right to rescind is in the contract, emergencies apart. -/
+def s50a5C (r : RepairContract) : Bool := s50a5Emergency r || r.rescissionClause
+
+/-- (D): executed "only at the office of a third-party lender ..., an attorney at
+law, or a title company". No emergency exception. -/
+def s50a5D (r : RepairContract) : Bool := r.signedAt != .elsewhere
+
+/-- Art. XVI, § 50(a)(5) for repair or renovation: (A), (B), (C) "and" (D). -/
+def s50a5 (r : RepairContract) : Bool := s50a5A r && s50a5B r && s50a5C r && s50a5D r
+
+/-- Art. XVI, § 50(e): a refinance of (a)(1)-(a)(5) debt "that includes the
+advance of additional funds may not be secured by a valid lien ... unless" (1) it
+is an (a)(6) extension of credit, or (2) "all the additional funds" are for
+refinancing costs or a purpose of (a)(2), (a)(3) or (a)(5). -/
+def s50e (t : RefinanceTerms) : Bool :=
+  !t.oldDebtA1toA5 || t.newLoan == .homeEquity || t.additionalFunds.all (· != .other)
+
+/-- Art. XVI, § 50(f): a refinance of debt any portion of which is an (a)(6)
+extension "may not be secured by a valid lien ... unless either" (1) the new loan
+is described by (a)(6) or (a)(7), or (2) the conditions of (f)(2) are met. -/
+def s50f (t : RefinanceTerms) : Bool :=
+  !t.oldDebtHasA6 || t.newLoan != .ordinary || t.meetsF2
+
+/-- Whether an encumbrance is one "properly fixed on homestead property":
+§ 41.001(b), held to art. XVI, § 50(c): no lien on the homestead "shall ever be
+valid unless it secures a debt described by this section". So a repair contract
+must also meet § 50(a)(5)(A)-(D), and a refinance § 50(e) and (f). **A choice:**
+a § 50(a)(8) manufactured-home conversion is enforced although § 41.001(b) does
+not list it (`CaseLaw.manufacturedHomeConversion`). -/
+def properlyFixed : Encumbrance → Bool
+  | .repair r => s41001b (.repair r) && s50a5 r
+  | .refinance l t => s41001b (.refinance l t) && s50e t && s50f t
+  | .manufacturedHome l => l
+  | e => s41001b e
 
 /-- The lien had attached before the property became the claimant's homestead:
 "the property has not become a homestead at the execution of the mortgage,
@@ -257,11 +418,12 @@ claim, which never may, however old. `timing`, where shown, says when the lien
 attached and when the property became homestead. The words speak of
 encumbrances fixed "on homestead property" and say nothing of one fixed earlier;
 following `CaseLaw.priorEncumbrance_ruling`, the exemption does not reach a
-lien that attached before, whether or not (b) lists what it secures. -/
+lien that attached before, whether or not (b) lists what it secures. Which liens
+are properly fixed is `properlyFixed`. -/
 def s41001a (e : Option Encumbrance) (timing : Option Timing := none) : Bool :=
   match e with
   | none => false
-  | some e => timing.any (·.attachedBeforeHomestead) || s41001b e
+  | some e => timing.any (·.attachedBeforeHomestead) || properlyFixed e
 
 /-- § 41.001(a): burial lots are exempt on the same terms. The exception
 reaches "encumbrances properly fixed on homestead property". **A choice** for a
@@ -275,8 +437,17 @@ six months after the date of sale". Gov't Code § 311.014(c): a period of months
 counted from a day "ends on the same numerical day in the concluding month ...,
 unless there are not that many days in the concluding month, in which case the
 period ends on the last day of that month" (`plusMonths`). **A choice:**
-protected from the date of sale through the last day of the period, inclusive. -/
+protected from the date of sale through the last day of the period, inclusive.
+This is the period before § 311.014(b); `s41001cOn` applies it. -/
 def s41001c (sale t : Day) : Bool := sale ≤ t && t ≤ plusMonths sale 6
+
+/-- § 41.001(c) with Gov't Code § 311.014(b): "If the last day of any period is a
+Saturday, Sunday, or legal holiday, the period is extended to include the next
+day that is not". **A choice:** "any period" includes a period of protection,
+not only one in which something must be done
+(`CaseLaw.proceedsPeriodWeekend`). -/
+def s41001cOn (holiday : Holidays) (sale t : Day) : Bool :=
+  sale ≤ t && t ≤ (plusMonths sale 6).rollPast (fun d => isWeekend d || holiday d)
 
 /-- § 41.003: temporary renting "does not change its homestead character if the
 homestead claimant has not acquired another homestead". `some true`: character
@@ -424,7 +595,76 @@ however else it complies, so § 41.001(a) does not let it reach property that is
 already homestead. -/
 theorem improvements_need_both_spouses (w : Bool) (executed workBegan : Day) :
     s41001a (some (.improvements w executed workBegan true false)) = false := by
-  simp [s41001a, s41001b, s41001b3]
+  simp [s41001a, properlyFixed, s41001b, s41001b3]
+
+/-- § 50(a)(5)(D): a repair or renovation contract executed anywhere but a
+lender's, attorney's or title company's office fixes no lien, emergency or not. -/
+theorem repair_signed_elsewhere (r : RepairContract) (h : r.signedAt = .elsewhere) :
+    s41001a (some (.repair r)) = false := by
+  simp [s41001a, properlyFixed, s50a5, s50a5D, h]
+
+/-- A roof repair, not an emergency, signed by both spouses at the kitchen table
+with no rescission clause: the § 53.254 facts are all there, and no lien. The
+same contract meeting (A), (C) and (D) is enforced; signed on the fourth day after
+a credit application it is not, on the fifth it is. -/
+example :
+    let kitchen : RepairContract :=
+      { written := true, executed := date 2026 3 1, workBegan := date 2026 3 2,
+        ownerMarried := true, bothSpousesSigned := true }
+    let office : RepairContract :=
+      { kitchen with consentAsForSale := true, rescissionClause := true, signedAt := .titleCompany }
+    s41001b (.repair kitchen) = true ∧ s41001a (some (.repair kitchen)) = false ∧
+    s41001a (some (.repair office)) = true ∧
+    s41001a (some (.repair { office with applied := some (date 2026 2 25) })) = false ∧
+    s41001a (some (.repair { office with applied := some (date 2026 2 24) })) = true := by
+  decide
+
+/-- One spouse signs before the work begins and the other after it: no lien,
+though both have signed. -/
+example :
+    let r : RepairContract :=
+      { written := true, executed := date 2026 3 1, workBegan := date 2026 3 2,
+        ownerMarried := true, bothSpousesSigned := true, consentAsForSale := true,
+        rescissionClause := true, signedAt := .titleCompany }
+    s41001a (some (.repair r)) = true ∧
+    s41001a (some (.repair { r with signedInFull := some (date 2026 3 10) })) = false := by
+  decide
+
+/-- The written emergency acknowledgment excuses (B) and (C); the facts of an
+emergency without it do not. -/
+example :
+    let r : RepairContract :=
+      { written := true, executed := date 2026 3 1, workBegan := date 2026 3 2,
+        ownerMarried := false, bothSpousesSigned := false, signedAt := .attorney,
+        applied := some (date 2026 3 1), immediateRepairs := true }
+    s41001a (some (.repair r)) = false ∧
+    s41001a (some (.repair { r with acknowledgedInWriting := true })) = true := by
+  decide
+
+/-- § 50(e): a purchase-money refinance with extra cash for something else is not
+secured by a valid lien; with the extra only for costs and taxes, or made as an
+(a)(6) loan, it is. -/
+example :
+    s41001a (some (.refinance true)) = true ∧
+    s41001a (some (.refinance true { additionalFunds := [.other] })) = false ∧
+    s41001a (some (.refinance true { additionalFunds := [.refinanceCosts, .taxes] })) = true ∧
+    s41001a (some (.refinance true { additionalFunds := [.refinanceCosts, .other] })) = false ∧
+    s41001a (some (.refinance true { additionalFunds := [.other], newLoan := .homeEquity })) = true := by
+  decide
+
+/-- § 50(f): a home-equity loan refinanced as an ordinary loan needs (f)(2). -/
+example :
+    let t : RefinanceTerms := { oldDebtA1toA5 := false, oldDebtHasA6 := true }
+    s41001a (some (.refinance true t)) = false ∧
+    s41001a (some (.refinance true { t with meetsF2 := true })) = true ∧
+    s41001a (some (.refinance true { t with newLoan := .homeEquity })) = true ∧
+    s41001a (some (.refinance true { t with newLoan := .reverseMortgage })) = true := by
+  decide
+
+/-- § 50(a)(8): enforced, though § 41.001(b) does not list it. -/
+example : s41001b (.manufacturedHome true) = false ∧
+    s41001a (some (.manufacturedHome true)) = true ∧
+    s41001a (some (.manufacturedHome false)) = false := by decide
 
 /-- § 53.254(b): "executed before the material is furnished or the labor is
 performed". A contract signed the day before work begins fixes the lien; one
@@ -495,10 +735,22 @@ theorem naive_six_months_is_not_a_date :
 -- Across a year end: sold November 15, 2025, protected through May 15, 2026 but not May 16.
 example : s41001c (date 2025 11 15) (date 2026 5 15) = true ∧
     s41001c (date 2025 11 15) (date 2026 5 16) = false := by decide
--- Sold August 31, 2025: protected through February 28, 2026, and on the day of sale.
+-- Sold August 31, 2025: the six months end February 28, 2026, and cover the day of sale.
 example : s41001c (date 2025 8 31) (date 2025 8 31) = true ∧
     s41001c (date 2025 8 31) (date 2026 2 28) = true ∧
     s41001c (date 2025 8 31) (date 2026 3 1) = false := by decide
+-- February 28, 2026 is a Saturday, so under § 311.014(b) the protection runs through
+-- Monday, March 2, and through Tuesday the 3rd if the Monday is a legal holiday.
+example : s41001cOn noHolidays (date 2025 8 31) (date 2026 3 1) = true ∧
+    s41001cOn noHolidays (date 2025 8 31) (date 2026 3 2) = true ∧
+    s41001cOn noHolidays (date 2025 8 31) (date 2026 3 3) = false ∧
+    s41001cOn (· == date 2026 3 2) (date 2025 8 31) (date 2026 3 3) = true := by decide
+
+/-- § 311.014(b) only lengthens the protection. -/
+theorem s41001c_le_on (holiday : Holidays) (sale t : Day) (h : s41001c sale t = true) :
+    s41001cOn holiday sale t = true := by
+  simp only [s41001c, s41001cOn, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+  exact ⟨h.1, Nat.le_trans h.2 (LawCore.Day.le_rollPast _ _ _)⟩
 
 /-! ### Renting and abandonment, § 41.003, § 41.004 -/
 
@@ -552,6 +804,38 @@ def proceedsPeriodBounds : OpenQuestion where
     date of sale itself and the last day of the six-month period computed under § 311.014(c)?"
   assumed := "Both, inclusive: protected from the date of sale through the period's last day (`s41001c`)."
 
+/-- `s41001cOn`. -/
+def proceedsPeriodWeekend : OpenQuestion where
+  sections := [(.PR, "41.001"), (.PR, "1.002"), (.GV, "311.014")]
+  question := "When the last of the six months of § 41.001(c) is a Saturday, Sunday or legal \
+    holiday, does Gov't Code § 311.014(b) extend the protection of sale proceeds to the next day \
+    that is not?"
+  assumed := "Yes: (b) speaks of 'any period' (`s41001cOn`; `s41001c` is the period before it)."
+
+/-- `s50a5B`. -/
+def repairWithoutApplication : OpenQuestion where
+  sections := [(.CN, "16.50")]
+  question := "Under art. XVI, § 50(a)(5)(B), may a contract to repair or renovate a homestead \
+    be executed at once when the owner makes no written application for an extension of credit?"
+  assumed := "Yes: with no application there is no fifth day to wait for (`s50a5B`)."
+
+/-- `s41001b (.repair _)`, and the day a caller gives as `executed` in
+`.improvements`. -/
+def repairLaterSignature : OpenQuestion where
+  sections := [(.PR, "53.254")]
+  question := "Under § 53.254(b)-(c), is a married owner's improvement or repair contract 'executed before the \
+    material is furnished or the labor is performed' when one spouse signs before that day and the \
+    other after it?"
+  assumed := "No: it is executed when the last required signature is on it (`s41001b`; for \
+    `.improvements`, the caller gives that day)."
+
+/-- `properlyFixed (.manufacturedHome _)`. -/
+def manufacturedHomeConversion : OpenQuestion where
+  sections := [(.PR, "41.001"), (.CN, "16.50")]
+  question := "May a lien for the conversion and refinance of a manufactured home under art. XVI, \
+    § 50(a)(8) be enforced against a homestead although Property Code § 41.001(b) does not list it?"
+  assumed := "Yes: § 50(a)(8) excepts it from the protection from forced sale (`properlyFixed`)."
+
 /-- `s41001a`'s `timing` (`Timing.attachedBeforeHomestead`). -/
 def priorEncumbrance : OpenQuestion where
   sections := [(.PR, "41.001"), (.CN, "16.50")]
@@ -583,6 +867,10 @@ theorem municipalProvisionScope_settled : Settled municipalProvisionScope := sor
 theorem urbanTestExclusive_settled : Settled urbanTestExclusive := sorry
 theorem burialLotNotHomestead_settled : Settled burialLotNotHomestead := sorry
 theorem proceedsPeriodBounds_settled : Settled proceedsPeriodBounds := sorry
+theorem proceedsPeriodWeekend_settled : Settled proceedsPeriodWeekend := sorry
+theorem repairWithoutApplication_settled : Settled repairWithoutApplication := sorry
+theorem repairLaterSignature_settled : Settled repairLaterSignature := sorry
+theorem manufacturedHomeConversion_settled : Settled manufacturedHomeConversion := sorry
 
 end CaseLaw
 

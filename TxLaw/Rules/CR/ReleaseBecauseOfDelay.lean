@@ -13,6 +13,13 @@ not apply; and one neighbour, art. 17.03(b-1), which takes personal bond away
 from some defendants and so leaves Sec. 1 only its second remedy. Offense
 grades and their jail terms come from `TxLaw.Rules.Core` (Penal Code ch. 12).
 
+Two of the Sec. 2 exclusions turn on the day of arrest, by the transition
+clauses of the acts that added them: Sec. 2(4) reaches only a person arrested
+on or after 1 September 2005 (S.B. 599, § 3), and Sec. 2(5) only a person
+arrested on or after 1 September 2025 (S.B. 1610, §§ 13, 38, 43). Art.
+17.03(b-1) turns on the day the personal bond is executed: it reaches only a
+bond executed on or after 1 September 2017 (S.B. 1576, § 41).
+
 **Stated as theorems, not settled quietly:**
 * Sec. 1 is in the present tense ("if the state is not ready ... within"):
   whether readiness that comes after the period ends the right is a reading,
@@ -33,10 +40,11 @@ competence returns after the period is owed release at once
 state that is ready and later is not; when detention on a later-added
 accusation "commences" (the day counts are taken as given); the amount to which bail must be
 reduced (the article gives none); which court acts (art. 17.03(b)); rearrest
-after release (art. 17.09, Sec. 3); denial of bail altogether under Tex.
-Const. art. I, §§ 11–11d, about which the article says nothing; weekends and
-holidays (Gov't Code § 311.014(b)); a felony punished as a misdemeanor
-(Penal Code § 12.44); a misdemeanor punishable by something other than fine
+after release (art. 17.09, Sec. 3); the former Sec. 3 of art. 17.151, which
+S.B. 599 repealed for arrests from 1 September 2005; denial of bail altogether
+under Tex. Const. art. I, §§ 11–11d, about which the article says nothing;
+weekends and holidays (Gov't Code § 311.014(b)); a felony punished as a
+misdemeanor (Penal Code § 12.44); a misdemeanor punishable by something other than fine
 or jail. This is a reading aid, not legal advice.
 -/
 
@@ -70,6 +78,14 @@ structure Other where
 structure Facts where
   /-- "detained in jail pending trial of an accusation against him". Sec. 1 -/
   detained : Bool := true
+  /-- The day the person was arrested. Sec. 2(4) and 2(5) reach only arrests
+  from the effective dates of the acts that added them (S.B. 599, § 3; S.B.
+  1610, § 38). The default is an arrest to which both apply. -/
+  arrestDay : Day := date 2025 9 1
+  /-- The day the personal bond is, or would be, executed. Art. 17.03(b-1)
+  reaches only a bond executed from 1 September 2017 (S.B. 1576, § 41). The
+  default is a day it reaches. -/
+  bondDay : Day := date 2025 9 1
   /-- The accusation "for which he is being detained". Sec. 1(1)–(4) -/
   accusation : Accusation
   /-- Whole days "from the commencement of his detention"; the day detention
@@ -205,13 +221,18 @@ def s2_3 (f : Facts) : Bool := f.incompetent
 release related to the safety of a victim of the alleged offense or to the
 safety of the community under this article". **A choice:** the closing words
 "under this article" are attached to "previous release", the only thing in the
-sentence that art. 17.151 provides for. -/
+sentence that art. 17.151 provides for. Added by S.B. 599, which "applies only
+to a person who is arrested on or after" 1 September 2005 (§ 3). -/
 def s2_4 (f : Facts) : Bool :=
-  f.detainedForViolation && f.conditionAboutSafety && f.releaseWasUnderThisArticle
+  date 2005 9 1 ≤ f.arrestDay && f.detainedForViolation && f.conditionAboutSafety
+    && f.releaseWasUnderThisArticle
 
 /-- Sec. 2(5): "civilly committed as a sexually violent predator under Chapter
-841, Health and Safety Code" -/
-def s2_5 (f : Facts) : Bool := f.committedNow
+841, Health and Safety Code". Added by S.B. 1610, whose changes to Chapter 17
+"apply only to a person who is arrested on or after" 1 September 2025 (§ 38);
+one arrested earlier "is governed by the law in effect" on the day of arrest,
+which had no such exclusion. -/
+def s2_5 (f : Facts) : Bool := date 2025 9 1 ≤ f.arrestDay && f.committedNow
 
 /-- Sec. 2: "The provisions of this article do not apply to a defendant who is" -/
 def s2 (f : Facts) : Bool := s2_1 f || s2_2 f || s2_3 f || s2_4 f || s2_5 f
@@ -231,8 +252,11 @@ def s1Tolled (f : Facts) : Bool :=
 /-- Art. 17.03(b-1): "A magistrate may not release on personal bond a
 defendant who, at the time of the commission of the charged offense, is
 civilly committed as a sexually violent predator". Unlike (b-2), it has no
-"Except as provided by ... 17.151". -/
-def art17_03_b1 (f : Facts) : Bool := f.committedAtOffense
+"Except as provided by ... 17.151". Added by S.B. 1576, whose § 41 applies
+amended art. 17.03 "only to a personal bond that is executed on or after"
+1 September 2017; an earlier bond "is governed by the law in effect when the
+personal bond was executed", which had no (b-1). -/
+def art17_03_b1 (f : Facts) : Bool := date 2017 9 1 ≤ f.bondDay && f.committedAtOffense
 
 /-- Sec. 1: release "either on personal bond or by reducing the amount of bail
 required", less what art. 17.03(b-1) forbids. (b-1) binds "a magistrate";
@@ -371,7 +395,8 @@ theorem release_owed_when_competence_returns :
 /-- **Sec. 2(5) and art. 17.03(b-1) test commitment at different times.**
 Committed when the offense was committed but not now: the article applies,
 and only reduced bail is left. Committed now but not then: the article does
-not apply at all, though (b-1) alone would not have barred personal bond. -/
+not apply at all (to a person arrested from 1 September 2025), though (b-1)
+alone would not have barred personal bond. -/
 theorem commitment_tests_differ :
     (∃ f : Facts, owed f = true ∧ remedies f = [.reducedBail]) ∧
     (∃ f : Facts, s1 f = true ∧ art17_03_b1 f = false ∧ owed f = false) :=
@@ -405,9 +430,32 @@ example : owed { accusation := .felony, day := 400, servingOtherSentence := true
   decide
 example : owed { accusation := .felony, day := 400, incompetent := true } = false := by decide
 example : owed { accusation := .felony, day := 400, committedNow := true } = false := by decide
+-- S.B. 1610 § 38: arrested 10 August 2025 and held 500 days, Sec. 2(5) does not apply.
+example : owed
+    { accusation := .felony, day := 500, arrestDay := date 2025 8 10, committedNow := true }
+      = true := by decide
+example : owed
+    { accusation := .felony, day := 400, arrestDay := date 2025 8 31, committedNow := true }
+      = true := by decide
+-- S.B. 599 § 3: nor does Sec. 2(4) reach a person arrested before 1 September 2005.
+example : owed
+    { accusation := .felony, day := 400, arrestDay := date 2005 8 31,
+      detainedForViolation := true, conditionAboutSafety := true,
+      releaseWasUnderThisArticle := true } = true := by decide
+example : owed
+    { accusation := .felony, day := 400, arrestDay := date 2005 9 1,
+      detainedForViolation := true, conditionAboutSafety := true,
+      releaseWasUnderThisArticle := true } = false := by decide
 example : owed
     { accusation := .felony, day := 400, detainedForViolation := true,
       conditionAboutSafety := true, releaseWasUnderThisArticle := true } = false := by decide
+-- S.B. 1576 § 41: (b-1) does not reach a personal bond executed before 1 September 2017.
+example : remedies
+    { accusation := .felony, day := 400, arrestDay := date 2016 1 1, bondDay := date 2017 8 31,
+      committedAtOffense := true } = [.personalBond, .reducedBail] := by decide
+example : remedies
+    { accusation := .felony, day := 400, arrestDay := date 2016 1 1, bondDay := date 2017 9 1,
+      committedAtOffense := true } = [.reducedBail] := by decide
 -- Sec. 2(2): also held 10 days on a second felony; excluded until that period too has run.
 example : owed
     { accusation := .felony, day := 400, others := [{ accusation := .felony, day := 10 }] }

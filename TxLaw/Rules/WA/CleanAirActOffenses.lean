@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Water Code §§ 7.177, 7.179, 7.182, 7.183, 7.187, 7.188: Clean Air Act crimes and their penalties
+# Water Code §§ 7.177, 7.179, 7.182, 7.183, 7.187, 7.188, 7.252: Clean Air Act crimes and their penalties
 
 Four offenses of Water Code ch. 7, subch. E, written from the official text as
 downloaded (current through 2025):
@@ -20,6 +20,12 @@ a repeat conviction of the same offense. § 7.187(b) takes outdoor burning out o
 that scheme and grades it as a Class C, B or A misdemeanor by what was burned
 and by prior violations; those grades are punished under Penal Code
 §§ 12.21–12.23 (`maxFine`, `maxConfinement` in `TxLaw.Rules.Core`).
+
+§ 7.252 gives two affirmative defenses to prosecution under §§ 7.182 and 7.183:
+informed consent to a hazard of an occupation or treatment, and an employee's
+normal activities under the employer's orders, "unless the person charged engaged
+in knowing and wilful violations" (`s7252`). They are not elements: `s7182a` and
+`s7183a` say whether (a) is met, `s7252` whether a defense is.
 
 Money is in cents. A confinement cap is a `Term` (days or years); a "year" is
 "12 consecutive months" (Gov't Code § 311.005(12)), so 365 or 366 days, and caps
@@ -42,7 +48,11 @@ as a found fact); § 7.186 (each day a separate offense); Health and Safety Code
 § 382.018(f) (prosecution only under a municipal ordinance); punishment of a
 non-individual for a misdemeanor graded under § 7.187(b) (Penal Code § 12.51);
 the "(H)" fee-based fine, which none of these sections picks;
-whether a substance falls in a listed class (a found fact). This is a reading
+whether a substance falls in a listed class (a found fact); §§ 7.251 and 7.256,
+under which an event "caused solely" by "an act of God, war, strike, riot, or
+other catastrophe" (§ 7.251), or "solely by compliance with the general duty
+clause" of the federal Occupational Safety and Health Act (§ 7.256), is not a
+violation; proof of an affirmative defense (Penal Code § 2.04). This is a reading
 aid, not legal advice.
 -/
 
@@ -119,6 +129,28 @@ structure Conduct where
   /-- "made in strict compliance with Chapter 382 ... or a permit, variance, or
   order issued or a rule adopted by the commission". §§ 7.182(a), 7.183(a) -/
   strictCompliance : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The facts § 7.252 asks about, for a prosecution under § 7.182 or § 7.183. -/
+structure Endangerment where
+  /-- (1): "the conduct charged was freely consented to by the person endangered". -/
+  freelyConsented : Bool := false
+  /-- (1): "the danger and conduct charged were reasonably foreseeable hazards of
+  the person's occupation, business, or profession or a medical treatment or
+  medical or scientific experimentation conducted by professionally approved
+  methods". -/
+  foreseeableHazard : Bool := false
+  /-- (1): "the person endangered had been made aware of the risks involved before
+  giving consent". -/
+  awareBeforeConsent : Bool := false
+  /-- (2): "the person charged was an employee". -/
+  employee : Bool := false
+  /-- (2): "who was carrying out the person's normal activities". -/
+  normalActivities : Bool := false
+  /-- (2): "was acting under orders from the person's employer". -/
+  underOrders : Bool := false
+  /-- (2): "the person charged engaged in knowing and wilful violations". -/
+  knowingAndWilful : Bool := false
   deriving DecidableEq, Repr
 
 /-- What one outdoor burning involved, for § 7.187(b). -/
@@ -228,6 +260,25 @@ def s7183b : FineLetter × ConfLetter := (.E, .F)
 
 /-- § 7.183(c): "for a person other than an individual under Section 7.187(1)(F)". -/
 def s7183c : FineLetter := .F
+
+/-- § 7.252(1): "the conduct charged was freely consented to by the person
+endangered and that the danger and conduct charged were reasonably foreseeable
+hazards of the person's occupation ... and the person endangered had been made
+aware of the risks involved before giving consent". -/
+def s7252_1 (e : Endangerment) : Bool :=
+  e.freelyConsented && e.foreseeableHazard && e.awareBeforeConsent
+
+/-- § 7.252(2): "the person charged was an employee who was carrying out the
+person's normal activities and was acting under orders from the person's
+employer, unless the person charged engaged in knowing and wilful violations". -/
+def s7252_2 (e : Endangerment) : Bool :=
+  e.employee && e.normalActivities && e.underOrders && !e.knowingAndWilful
+
+/-- § 7.252: "It is an affirmative defense to prosecution under Section ...
+7.182, or 7.183 that: (1) ...; or (2) ...". Of this block's offenses only those
+two are named. -/
+def s7252 (o : Offense) (e : Endangerment) : Bool :=
+  (o == .s7182 || o == .s7183) && (s7252_1 e || s7252_2 e)
 
 /-- The fine paragraph each section picks, from its (b) and (c). -/
 def fineLetter : Offense → Defendant → FineLetter
@@ -349,7 +400,8 @@ def burningMaxFineDoubled (b : Burning) (priorConviction : Bool) : Cents :=
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.WA, "7.177"), (.WA, "7.179"), (.WA, "7.182"), (.WA, "7.183"), (.WA, "7.187"),
-   (.WA, "7.188"), (.WA, "7.186"), (.WA, "7.001"), (.HS, "382.018"), (.PE, "6.02"),
+   (.WA, "7.188"), (.WA, "7.186"), (.WA, "7.001"), (.WA, "7.251"), (.WA, "7.252"),
+   (.WA, "7.256"), (.HS, "382.018"), (.PE, "6.02"),
    (.PE, "6.03"), (.PE, "12.21"), (.PE, "12.22"), (.PE, "12.23"), (.PE, "12.51"),
    (.WA, "7.1831"), (.GV, "311.005")]
 
@@ -443,6 +495,24 @@ theorem repeat_reckless_vs_first_knowing :
     confCap .s7183 .individual false = some (.years 5) := by
   simp [fineRange, repeatFine, fineLetter, a1, confCap, confLetter, a2, doubleTerm,
     s7182b, s7183b]
+
+/-! ### § 7.252: affirmative defenses to endangerment -/
+
+-- An employee doing his normal work under his employer's orders recklessly emits:
+-- § 7.182(a) is met, and § 7.252(2) is a defense, unless the violations were
+-- knowing and wilful.
+#guard s7182a { mental := .reckless, emits := true, placesInDanger := true } &&
+  s7252 .s7182 { employee := true, normalActivities := true, underOrders := true }
+#guard !s7252 .s7182
+  { employee := true, normalActivities := true, underOrders := true, knowingAndWilful := true }
+-- Informed consent to an occupational hazard is a defense under either section,
+-- and not one to § 7.177.
+#guard
+  let e : Endangerment :=
+    { freelyConsented := true, foreseeableHazard := true, awareBeforeConsent := true }
+  s7252 .s7182 e && s7252 .s7183 e && !s7252 .s7177 e
+-- Consent given before the person was told of the risks is not enough.
+#guard !s7252 .s7183 { freelyConsented := true, foreseeableHazard := true }
 
 /-! ### § 7.188: doubling -/
 

@@ -6,8 +6,8 @@ import TxLaw.Rules.Core
 Current text as downloaded (through the 89th Legislature, 2025), with earlier
 texts where they change an answer. Art. 27.13 (26.13 governs felony pleas),
 art. 27.14(a) (misdemeanor pleas) and art. 44.02 (appeal after a bargain) are
-read with them, and arts. 1.051(e), 4.05 and 33.03 where a definition turns on
-their words.
+read with them, and arts. 1.051(e), 4.05, 27.18, 28.01 and 33.03 where a
+definition turns on their words.
 
 **Modelled.**
 * art. 26.13(a): which admonishments were required of a plea of guilty or nolo
@@ -17,9 +17,11 @@ their words.
   pre-1975 words; (c) substantial compliance and, on appeal, harm; (d), (d-1)
   oral or written form; (f), (h), (h-1) omissions that are no ground; (i);
 * art. 1.13: the formalities of a jury waiver, defect by defect; what a defect
-  did on appeal; withdrawing a waiver;
+  did on appeal; withdrawing a waiver; art. 27.18(a), the videoconference that
+  excuses presence in open court;
 * art. 1.14(a): what may be waived and what silence loses; (b): forfeiture of a
-  defect in an indictment or information;
+  defect in an indictment or information, with the earlier deadline of art. 28.01
+  Sec. 2;
 * art. 1.15: what counts as evidence behind a felony plea to the court, element
   by element.
 
@@ -36,10 +38,11 @@ charging instrument was presented, for art. 1.14(b).
 * The proviso of art. 44.02 "was repealed" effective September 1, 1986 (note on
   the official page); Tex. R. App. P. 40(b)(1), then 25.2, took its place. The
   words of the earlier rules were not checked.
-* Art. 1.15 before 1991 reached only "felony cases less than capital" (from
-  August 28, 1967 also capital cases where the State waived death), and before
-  June 15, 1971 allowed no oral stipulation: Smith v. State (1967), Beaty v.
-  State (1971), Duran v. State (1977) quote the three texts.
+* Art. 1.15 before 1991 let a jury be waived only in "felony cases less than
+  capital" (from August 28, 1967 to June 14, 1973 also "capital cases where the
+  state has waived the death penalty"; see `needsEvidence`), and before June 15,
+  1971 allowed no oral stipulation: Smith v. State (1967), Beaty v. State (1971),
+  Duran v. State (1977) quote the three texts.
 * The dates of (a)(2)'s plea-bargain inquiry (1977), (a)(3) (1979), (a)(5)
   (1999), (a)(6) (2018), (d-1) (2019) and (h)'s "not a ground" (2005) are from
   the session laws or from opinions. The date of (a)(4) (June 14, 1985) is
@@ -60,9 +63,11 @@ admonishment or on art. 1.15 evidence; the remedy (new trial or acquittal) when
 art. 1.15 evidence is missing; the duty to withdraw a plea to a jury when
 evidence of innocence appears; art. 26.13(e)'s inquiries themselves and (g)
 (discretion); the family-violence firearm warning that was (a)(6) from 2007 to
-2009; art. 27.19 beyond its effect on art. 1.13; misdemeanor waivers between
-1991 and 1997 by a defendant without counsel. This is a reading aid, not legal
-advice.
+2009; art. 27.19 beyond its effect on art. 1.13; art. 27.18(b)–(g), and the
+words of (a) before the 2017 amendments; art. 28.01 beyond the deadline of
+Sec. 2, its earlier words, and a cut-off that falls on a weekend or holiday;
+misdemeanor waivers between 1991 and 1997 by a defendant without counsel. This
+is a reading aid, not legal advice.
 
 **Where the words and a court part.** Richards v. State (Tex. Crim. App. 1978)
 held that a plea before a jury "obviates the necessity" of the (a)(2) "not
@@ -82,14 +87,14 @@ namespace TxLaw.Rules.CR.PleasAndWaivers
 
 def cites : List (Code × String) :=
   [(.CR, "26.13"), (.CR, "1.13"), (.CR, "1.14"), (.CR, "1.15"),
-   (.CR, "27.13"), (.CR, "27.14"), (.CR, "27.19"), (.CR, "44.02"),
-   (.CR, "1.051"), (.CR, "4.05"), (.CR, "33.03")]
+   (.CR, "27.13"), (.CR, "27.14"), (.CR, "27.18"), (.CR, "27.19"), (.CR, "28.01"),
+   (.CR, "44.02"), (.CR, "1.051"), (.CR, "4.05"), (.CR, "33.03")]
 
 #guard citesExist cites
 
 /-- The sections for which the definitions below take the day into account. -/
 def versioned : List (Code × String) :=
-  [(.CR, "26.13"), (.CR, "1.13"), (.CR, "1.14"), (.CR, "1.15")]
+  [(.CR, "26.13"), (.CR, "1.13"), (.CR, "1.14"), (.CR, "1.15"), (.CR, "27.18")]
 
 /-! ## 1. The charge -/
 
@@ -427,6 +432,33 @@ def mayOrderMediation (stateConsentsInWriting : Bool) : Bool := stateConsentsInW
 
 /-! ## 6. Art. 1.13: waiving the jury -/
 
+/-- An appearance by videoconference, as art. 27.18(a) asks about it. -/
+structure Videoconference where
+  /-- (a)(1) "the defendant and the attorney representing the state file with the
+  court written consent": the defendant's -/
+  defendantConsentFiled : Bool := true
+  /-- (a)(1), the State's -/
+  stateConsentFiled : Bool := true
+  /-- (a)(2) "simultaneous, compressed full motion video, and interactive
+  communication of image and sound" between the judge, both lawyers and the
+  defendant -/
+  liveTwoWay : Bool := true
+  /-- (a)(3) "on request of the defendant" -/
+  privateTalkRequested : Bool := false
+  /-- (a)(3) he and his lawyer could "communicate privately without being
+  recorded or heard" -/
+  privateTalkPossible : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 27.18(a): "Notwithstanding any provision of this code requiring that a
+plea or a waiver of a defendant's right be made in open court, a court may
+accept the plea or waiver by videoconference to the court if" (1)–(3) hold.
+Added effective September 1, 1997. It needs both written consents, confined
+defendant or not. -/
+def videoMayBeAccepted (v : Videoconference) (d : Day) : Bool :=
+  decide (date 1997 9 1 ≤ d) && v.defendantConsentFiled && v.stateConsentFiled &&
+  v.liveTwoWay && (!v.privateTalkRequested || v.privateTalkPossible)
+
 /-- The waiver as the record shows it. -/
 structure Waiver where
   charge : Charge := .felony
@@ -449,6 +481,8 @@ structure Waiver where
   hasAttorney : Bool := true
   /-- a confined defendant's plea made as art. 27.19 provides (from 2011) -/
   under2719 : Bool := false
+  /-- the videoconference by which the court accepted the waiver, if it did -/
+  video : Option Videoconference := none
   deriving DecidableEq, Repr
 
 inductive Defect where
@@ -463,7 +497,11 @@ art. 27.14(a), where "the defendant or his counsel may waive a jury". -/
 def s113Reaches (w : Waiver) (d : Day) : Bool :=
   w.charge.isFelony || (decide (date 1991 9 1 ≤ d) && !w.pleadingGuilty)
 
-/-- Every requirement of art. 1.13 the waiver misses on day `d`. -/
+/-- Every requirement of art. 1.13 the waiver misses on day `d`. "In person" and
+"in open court" are excused under art. 27.19, and by a videoconference that
+meets art. 27.18(a) (`videoMayBeAccepted`).
+A choice: art. 27.18(a) names only provisions requiring "open court"; it is read
+to excuse "in person" too (`CaseLaw.videoInPerson`). -/
 def defects (w : Waiver) (d : Day) : List Defect :=
   if !juryWaivable w.charge d ||
       (w.charge == .capitalDeathWaived && capitalNeedsGuiltyPlea d && !w.pleadingGuilty) then
@@ -471,9 +509,10 @@ def defects (w : Waiver) (d : Day) : List Defect :=
   else if !s113Reaches w d then []
   else
     let inmate := w.under2719 && decide (date 2011 9 1 ≤ d)
-    [(!w.inPerson && !inmate, Defect.notInPerson),
+    let byVideo := w.video.any (videoMayBeAccepted · d)
+    [(!w.inPerson && !inmate && !byVideo, Defect.notInPerson),
      (!w.inWriting, .notInWriting),
-     (!w.inOpenCourt && !inmate, .notInOpenCourt),
+     (!w.inOpenCourt && !inmate && !byVideo, .notInOpenCourt),
      (!w.courtApproved, .noCourtApproval),
      (!w.onMinutes, .notOnMinutes),
      (!w.stateAgreed, .noStateConsent),
@@ -614,6 +653,16 @@ inductive ChargeDefect where
   | form
   deriving DecidableEq, Repr
 
+/-- An art. 28.01 pretrial hearing for which the case was set. -/
+structure PretrialSetting where
+  /-- the day set for the hearing -/
+  hearing : Day
+  /-- the day the defendant was given notice of it (Sec. 3) -/
+  noticed : Day
+  /-- "except by permission of the court for good cause shown" -/
+  leaveForGoodCause : Bool := false
+  deriving DecidableEq, Repr
+
 structure Charging where
   /-- the day the instrument was presented -/
   presented : Day
@@ -629,6 +678,8 @@ structure Charging where
   objected : Option Day := none
   /-- the day the case was called to trial on the merits (or the plea taken) -/
   trialDay : Day
+  /-- the pretrial hearing, if the case was set for one -/
+  pretrial : Option PretrialSetting := none
   deriving DecidableEq, Repr
 
 /-- Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does
@@ -639,12 +690,27 @@ misdemeanor does not vest it. -/
 def isChargingInstrument (x : Charging) : Bool :=
   x.accusesPerson && x.offenseIdentifiable && x.showsCourtJurisdiction
 
+/-- Art. 28.01 Sec. 2: "any such preliminary matters not raised or filed seven
+days before the hearing will not thereafter be allowed to be raised or filed,
+except by permission of the court for good cause shown; provided that the
+defendant shall have sufficient notice of such hearing to allow him not less
+than 10 days in which to raise or file such preliminary matters." Exceptions to
+the form or substance of the indictment or information are such matters
+(Sec. 1(4)). Is an objection first made on `objected` barred?
+A choice: the ten days run from the notice to the cut-off seven days before the
+hearing, so notice must come at least 17 days before it
+(`CaseLaw.pretrialNotice`). -/
+def barredByPretrial (p : PretrialSetting) (objected : Day) : Bool :=
+  decide (p.noticed.plus 17 ≤ p.hearing) && decide (p.hearing < objected.plus 7) &&
+  !p.leaveForGoodCause
+
 /-- (b): an objection "before the date on which the trial on the merits
 commences". The day of trial is too late (State v. Turner (Tex. Crim. App.
-1995), a limitations bar on the face of the indictment). -/
+1995), a limitations bar on the face of the indictment). The court may require it
+"at an earlier time in compliance with Article 28.01" (`barredByPretrial`). -/
 def objectedInTime (x : Charging) : Bool :=
   match x.objected with
-  | some d => decide (d < x.trialDay)
+  | some d => decide (d < x.trialDay) && !x.pretrial.any (barredByPretrial · d)
   | none => false
 
 /-- Has the right to complain been forfeited? (b) took effect December 1, 1985.
@@ -735,7 +801,11 @@ def sufficientEvidence (elements : List String) (es : List Evidence) (k : Consen
   !elements.isEmpty && (unproved elements es k d).isEmpty && corroborated elements es k d
 
 /-- Does art. 1.15 require the State's evidence? Only for a felony without "the
-verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. -/
+verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. No day:
+the older words "felony cases less than capital" say in which cases a jury may
+be waived, not which may rest on a plea without evidence; and a capital case in
+which the State waived death "was in effect reduced to a non-capital case"
+(Clardy v. State (1968), on a plea of May 1966). -/
 def needsEvidence (c : Charge) (beforeJury : Bool) : Bool := c.isFelony && !beforeJury
 
 /-- A felony conviction on a plea or a bench trial. -/
@@ -816,6 +886,16 @@ example : waiverReversed videoPlea (date 2020 8 1) (date 2023 1 11) = true := by
 example : mayTryWithoutJury { inPerson := false, inOpenCourt := false } (date 2020 8 1) = false := by
   decide
 
+/-- Art. 27.18(a): both sides filed written consent to a videoconference. -/
+private def consentedVideo : Waiver :=
+  { inPerson := false, inOpenCourt := false, video := some {} }
+example : defects consentedVideo (date 2020 8 1) = [] := by decide
+example : mayTryWithoutJury consentedVideo (date 2020 8 1) = true := by decide
+/-- Without the defendant's consent, and before art. 27.18 was added. -/
+example : validWaiver { consentedVideo with video := some { defendantConsentFiled := false } }
+    (date 2020 8 1) = false := by decide
+example : validWaiver consentedVideo (date 1997 8 31) = false := by decide
+
 /-- Menefee v. State (2009): a stipulation that omits the quantity does not support the plea. -/
 example : sufficientEvidence ["possession", "intent to deliver", "1 to 4 grams"]
     [⟨.writtenStipulation, ["possession", "intent to deliver"], true⟩,
@@ -836,6 +916,27 @@ private def tealCase : Charging :=
   { presented := date 2004 7 1, defect := .missingElement, trialDay := date 2005 1 1 }
 
 example : mayRaiseOnAppeal tealCase = false := by decide
+
+/-- Art. 28.01 Sec. 2: a hearing set for March 2, 2020 on ample notice; the first
+objection is on March 30, two days before trial. -/
+private def lateForPretrial : Charging :=
+  { presented := date 2020 1 10, defect := .form, objected := some (date 2020 3 30),
+    trialDay := date 2020 4 1,
+    pretrial := some { hearing := date 2020 3 2, noticed := date 2020 1 15 } }
+example : mayRaiseOnAppeal lateForPretrial = false := by decide
+/-- With leave for good cause; with notice only 16 days before the hearing. -/
+private def withLeave : PretrialSetting :=
+  { hearing := date 2020 3 2, noticed := date 2020 1 15, leaveForGoodCause := true }
+private def shortNotice : PretrialSetting :=
+  { hearing := date 2020 3 2, noticed := date 2020 2 15 }
+example : mayRaiseOnAppeal { lateForPretrial with pretrial := some withLeave } = true := by decide
+example : mayRaiseOnAppeal { lateForPretrial with pretrial := some shortNotice } = true := by
+  decide
+/-- The seventh day before the hearing is in time, the sixth is not. -/
+example : objectedInTime { lateForPretrial with objected := some (date 2020 2 24) } = true := by
+  decide
+example : objectedInTime { lateForPretrial with objected := some (date 2020 2 25) } = false := by
+  decide
 
 /-! ## 11. Theorems -/
 
@@ -890,6 +991,24 @@ def minutesAndFiling : OpenQuestion where
     decided from June 18, 1997) the State never consented, is the judgment reversed?"
   assumed := "No (`waiverReversed`)."
 theorem minutesAndFiling_settled : Settled minutesAndFiling := sorry
+
+def videoInPerson : OpenQuestion where
+  sections := [(.CR, "27.18"), (.CR, "1.13")]
+  question := "Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in \
+    person' as well as 'in open court', the only words art. 27.18(a) names?"
+  assumed := "Yes (`defects`): otherwise a defendant outside the courtroom could never waive \
+    a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a \
+    way to waive other than 'in person'."
+theorem videoInPerson_settled : Settled videoInPerson := sorry
+
+def pretrialNotice : OpenQuestion where
+  sections := [(.CR, "28.01")]
+  question := "Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days \
+    before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) \
+    suffice?"
+  assumed := "To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least \
+    six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`)."
+theorem pretrialNotice_settled : Settled pretrialNotice := sorry
 
 end CaseLaw
 

@@ -12,15 +12,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Art. 1.15 required evidence and the stipulation does not meet it  
   `needsEvidence conviction.waiver.charge conviction.beforeJury = true ∧ evidenceSatisfied conviction tried = false`
-  — dated rule: checked against the text in force on 1984-06-01; the 38 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1984-06-01; the 43 later amendments to its sections are accounted for
   — other cited sections amended since: 1985-09-01 (act): CR 27.14; 1987-09-01 (act): CR 1.051; 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; and 12 more
 - ✓ proved: Age and marriage are the elements left unproved  
   `unproved elements conviction.evidence conviction.consent tried = ["child younger than 14", "not his spouse"]`
-  — dated rule: checked against the text in force on 1984-06-01; the 38 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1984-06-01; the 43 later amendments to its sections are accounted for
   — other cited sections amended since: 1985-09-01 (act): CR 27.14; 1987-09-01 (act): CR 1.051; 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; and 12 more
 - ✓ proved: The plea by itself is not evidence  
   `sufficientEvidence elements [plea] { } tried = false`
-  — dated rule: checked against the text in force on 1984-06-01; the 38 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1984-06-01; the 43 later amendments to its sections are accounted for
   — other cited sections amended since: 1985-09-01 (act): CR 27.14; 1987-09-01 (act): CR 1.051; 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; and 12 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
@@ -41,7 +41,8 @@ Facts as formalized:
               stateFiledBeforePlea := true,
               stateConsentedInOpenCourt := true,
               hasAttorney := true,
-              under2719 := false },
+              under2719 := false,
+              video := none },
   beforeJury := false,
   elements := ["penetration", "child younger than 14", "not his spouse"],
   evidence := [{ form := TxLaw.Rules.CR.PleasAndWaivers.Proof.writtenStipulation,
@@ -68,7 +69,7 @@ date 1984 6 1
 | `PleasAndWaivers.evidenceSatisfied` | `false` | Art. 1.15's evidence requirement is met (or does not apply). |
 | `PleasAndWaivers.s115Satisfied` | `false` | All the words of art. 1.15: a jury verdict, or a waiver "in accordance with Articles 1.13 and 1.14" and sufficient evidence. What an appeal does with a defective waiver is `waiverReversed`. |
 
-**Amended since 1984-06-01** (the plea was tried (assumed)); rows that take no date read today's text: 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; and 20 more
+**Amended since 1984-06-01** (the plea was tried (assumed)); rows that take no date read today's text: 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13, CR 27.18; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; and 23 more
 
 Open questions these results assume an answer to:
 
@@ -76,4 +77,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

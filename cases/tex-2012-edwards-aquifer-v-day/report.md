@@ -42,7 +42,10 @@ Facts as formalized:
 
 ```lean
 -- permit : Permit
-{ ownsSurface := true, askedAcreFeet := 700, grantedAcreFeet := 14 }
+{ ownsSurface := true,
+  askedAcreFeet := 700,
+  grantedAcreFeet := 14,
+  holder := TxLaw.Rules.WA.GroundwaterOwnership.Holder.stranger }
 ```
 ```lean
 -- decided : Day
@@ -61,7 +64,7 @@ date 2012 2 24
 | `GroundwaterOwnership.preservesOn .fortBend` | `some true` | Does the section in force on `d` leave this regulation standing? |
 | `GroundwaterOwnership.preservesOn .conservationLandDiscrimination` | `some false` | Does the section in force on `d` leave this regulation standing? |
 | `GroundwaterOwnership.preservesOn .unauthorized` | `some false` | Does the section in force on `d` leave this regulation standing? |
-| `GroundwaterOwnership.protectedByTextOn` | `some true` | Is the interest "property" by the text's own words, so that Tex. Const. art. I § 17(a) ("No person's property shall be taken ... without adequate compensation") speaks to it? `none` where the statute does not say what was owned: then only the common law can answer. Whether there **was** a taking is not asked. |
+| `GroundwaterOwnership.protectedByTextOn` | `some true` | Is the interest "property" by the text's own words, so that Tex. Const. art. I § 17(a) ("No person's property shall be taken ... without adequate compensation") speaks to it? From 2011 (a) calls the landowner's ownership real property, and (b) and (c) give "the groundwater ownership and rights described by this section" to "a landowner, including a landowner's lessees, heirs, or assigns", so the surface owner and those three are within the words. `none` where the statute does not say: before 2011, and for anyone else, whose interest the section neither calls property nor says is not. Then only the common law can answer. Whether there **was** a taking is not asked. |
 
 **Amended since 2012-02-24** (the Supreme Court of Texas decided the case); rows that take no date read today's text: 2015-06-10 H.B. 2767: WA 36.001, WA 36.116, WA 36.122; 2015-06-16 H.B. 4112: WA 36.002; 2015-09-01 S.B. 854: WA 36.001, WA 36.113; 2017-09-01 S.B. 1488: WA 36.001; 2017-09-01 S.B. 1009: WA 36.113; 2019-09-01 H.B. 2729: WA 36.101; 2019-09-01 H.B. 1066: WA 36.122; 2023-09-01 H.B. 3059: WA 36.122; 2025-06-20 H.B. 1633: WA 36.113; 2025-09-01 S.B. 766: WA 36.001
 

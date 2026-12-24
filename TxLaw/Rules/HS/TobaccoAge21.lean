@@ -17,8 +17,11 @@ exceptions of (b), (c) and (c-1), the $100 fine of (d), and expunction from the
 Section 161.0815 (approved cessation products), which takes such a product out
 of subchapter H (§ 161.082) but not out of subchapter N (§ 161.252).
 
-**Shown.** Every age line in the three sections, § 161.251 and § 161.255 is
-drawn at 21 and they agree (`age_cutoffs_agree`, `expunction_exactly_when_out_of_class`).
+**Shown.** The age lines that define who is protected and who offends
+(§ 161.081(1-b), § 161.082(a), § 161.251(1-b), § 161.252(a)) and when
+expunction opens (§ 161.255(a)) are drawn at 21 and they agree
+(`age_cutoffs_agree`, `expunction_exactly_when_out_of_class`). The two military
+exceptions draw another line, at 18 (§ 161.082(f)(1), § 161.252(c-1)(1)).
 The military exception of § 161.082(f) reaches only (a)(1) sales: never a gift
 (`gift_has_no_military_exception`) and never (a)(2) (`a2_only_scan_defenses`);
 it turns on the same facts as the buyer's exception in § 161.252(c-1)
@@ -29,7 +32,7 @@ outcome only for buyers aged 18, 19 or 20 (`military_exception_ages`). The
 employment exception of § 161.252(b) needs actual possession
 (`employer_exception_needs_possession`). The possession fine is below the
 Class C maximum (`possession_fine_below_class_C`). § 161.0815 can excuse the
-seller of an approved cessation e-cigarette while its buyer under 21 still
+seller of an approved cessation product while its buyer under 21 still
 commits an offense (`cessation_product_seller_and_buyer_differ`).
 
 **Stated as theorems rather than settled quietly.** Whether § 161.082(d) asks
@@ -71,7 +74,8 @@ inductive EcigKind where
   | componentOrAccessory
   deriving DecidableEq, Repr
 
-/-- What § 161.081(1-a) and § 161.0815 ask about an item. -/
+/-- What § 161.081(1-a) and § 161.0815 ask about an item. For a cigarette or a
+tobacco product, taken as findings, only the two § 161.0815 fields are read. -/
 structure Item where
   /-- (1-a)(A), (C)(ii): which of the three the item is; `none` if none. -/
   kind : Option EcigKind := none
@@ -87,10 +91,13 @@ structure Item where
 
 /-- "A cigarette, e-cigarette, or tobacco product", § 161.082(a) and
 § 161.252(a). What a cigarette or a tobacco product is (Tax Code §§ 154.001,
-155.001) is given as a finding; anything else is tested against § 161.081(1-a). -/
+155.001) is given as a finding; anything else is tested against § 161.081(1-a).
+§ 161.0815 speaks of any "product", so each carries the facts it asks about. -/
 inductive Product where
-  | cigarette
-  | tobaccoProduct
+  | cigarette (i : Item := {})
+  /-- Tax Code § 155.001(15), which can reach an article "made of tobacco or a
+  tobacco substitute", (15)(E). -/
+  | tobaccoProduct (i : Item := {})
   /-- Anything else: covered only if § 161.081(1-a) makes it an e-cigarette. -/
   | other (i : Item)
   deriving DecidableEq, Repr
@@ -111,7 +118,8 @@ inductive Purchase where
 
 /-- An identification document presented to the seller. § 161.082(d)–(e). -/
 structure IdShown where
-  /-- (d): "apparently valid proof of identification". -/
+  /-- (d): "apparently valid proof of identification": it appears genuine and
+  in force. A convincing forgery is apparently valid and not `governmentIssued`. -/
   apparentlyValid : Bool := true
   /-- (e): "a physical description and photograph consistent with the person's appearance". -/
   consistentPhoto : Bool := true
@@ -227,7 +235,7 @@ def outside0815 (i : Item) : Bool := i.fdaApprovedCessation && i.drugFactsPanel
 /-- § 161.082(a): "a cigarette, e-cigarette, or tobacco product", within the
 subchapter (§ 161.0815 takes approved cessation products out of it). -/
 def Product.covered082 : Product → Bool
-  | .cigarette | .tobaccoProduct => true
+  | .cigarette i | .tobaccoProduct i => !outside0815 i
   | .other i => eCigarette i && !outside0815 i
 
 /-- § 161.252(a): the same words, in subchapter N. § 161.251(1-a) gives
@@ -235,7 +243,7 @@ def Product.covered082 : Product → Bool
 only of "this subchapter" (H), so it does not take anything out of § 161.252.
 See `cessation_product_seller_and_buyer_differ`. -/
 def Product.covered252 : Product → Bool
-  | .cigarette | .tobaccoProduct => true
+  | .cigarette _ | .tobaccoProduct _ => true
   | .other i => eCigarette i
 
 /-! ### § 161.082 -/
@@ -255,11 +263,15 @@ was issued by a governmental agency. -/
 def e (i : IdShown) : Bool := i.consistentPhoto && 21 ≤ i.purportedAge && i.governmentIssued
 
 /-- (d): a defense to (a)(1) that the person "presented to the defendant
-apparently valid proof of identification". **A choice:** satisfied only by an
-identification meeting (e). (e) says "if", not "only if"; see `d_two_readings`. -/
+apparently valid proof of identification". Identification meeting (e) always
+satisfies it, and (e) says "if", not "only if": (d) asks only that the proof be
+"apparently valid", so a convincing forgery that no agency issued can satisfy it.
+**A choice:** proof outside (e) must still have a photograph and description
+consistent with the person and purport to show 21 or older; government issue is
+not asked of it. See `d_two_readings`. -/
 def d (t : Transfer) : Bool :=
   match t.idShown with
-  | some i => e i
+  | some i => e i || (i.apparentlyValid && i.consistentPhoto && 21 ≤ i.purportedAge)
   | none => false
 
 /-- (d) read by its own words: any apparently valid identification, or one
@@ -345,7 +357,7 @@ def expungeFee : Cents := 30_00
 def cites : List (Code × String) :=
   [(.HS, "161.081"), (.HS, "161.0815"), (.HS, "161.082"), (.HS, "161.0825"),
    (.HS, "161.083"), (.HS, "161.088"), (.HS, "161.251"), (.HS, "161.252"),
-   (.HS, "161.253"), (.HS, "161.255"), (.HS, "161.257"), (.PE, "12.23")]
+   (.HS, "161.253"), (.HS, "161.255"), (.HS, "161.257"), (.PE, "12.23"), (.TX, "155.001")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -356,7 +368,7 @@ def plainSale (n : Nat) : Transfer := { recipientAge := n }
 /-- A buyer who purchased and possesses a covered item, nothing else. -/
 def plainBuyer (n : Nat) : Holder := { age := n, purchase := .plain }
 
-/-- **The age lines agree.** For every age, the person is a "minor" under
+/-- **The lines at 21 agree.** For every age, the person is a "minor" under
 § 161.081(1-b) exactly when a plain sale to them is an offense under
 § 161.082(a)(1), exactly when their purchase is an offense under
 § 161.252(a)(1), exactly when they cannot yet apply for expunction. -/
@@ -365,7 +377,8 @@ theorem age_cutoffs_agree (n : Nat) :
     (minor n = true ↔ offense252 (plainBuyer n) = true) ∧
     (minor n = true ↔ expungeEligible n = false) := by
   simp [minor, offense082, plainSale, a1, a2, d, f, scanDefense, scanE1, scanE2, offense252,
-    plainBuyer, pa1, pa2, pb, pc, pc1, expungeEligible, Product.covered082, Product.covered252]
+    plainBuyer, pa1, pa2, pb, pc, pc1, expungeEligible, Product.covered082, Product.covered252,
+    outside0815]
   constructor <;> exact ⟨decide_eq_true, of_decide_eq_true⟩
 
 /-- **Expunction opens exactly when the offense closes.** An individual may
@@ -421,7 +434,7 @@ theorem military_card_needs_a_purchase (n : Nat) (h18 : 18 ≤ n) (h21 : n < 21)
     (offense082 { recipientAge := n, purchase := .showingMilitaryId } = false ∧
      offense252 { age := n, purchase := .showingMilitaryId } = false) := by
   simp [offense082, a1, a2, d, f, scanDefense, scanE1, scanE2, offense252, pa1, pa2, pb, pc, pc1,
-    Product.covered082, Product.covered252]
+    Product.covered082, Product.covered252, outside0815]
   omega
 
 /-- (f) changes the outcome only for buyers aged 18, 19 or 20: below 18 it
@@ -454,8 +467,8 @@ theorem c1_reaches_a2 :
 license with her own photograph and true birth date. It is "apparently valid
 proof of identification" in the words of (d), but does not meet (e), because it
 does not purport to show 21 or older. Read literally, (d) is a defense; read
-through (e), it is not, because (e) says when an identification "satisfies"
-(d) ("if"), not that only such an identification does. Section 161.083 pairs
+with (e)'s age element, it is not. (e) says when an identification "satisfies"
+(d) ("if"), not that no other does, so it compels neither. Section 161.083 pairs
 the same phrase (161.083(a)) with the same (e)-style sufficient condition
 (161.083(c)), so it repeats the question rather than settling it. The chosen
 reading `d` has the absurdity canon behind it: on the literal reading a clerk
@@ -465,12 +478,17 @@ theorem d_two_readings :
     ∃ t : Transfer, offense082 t = true ∧ offense082Literal t = false :=
   ⟨{ recipientAge := 19, idShown := some { purportedAge := 19 } }, by decide⟩
 
-/-- A license that meets (e) is a defense under both readings: the readings
-differ only for identification outside (e). -/
+/-- Every defense under the chosen reading is one under the literal reading, so
+identification that meets (e) is a defense under both. -/
 theorem d_readings_agree_within_e (t : Transfer) (h : d t = true) : dLiteral t = true := by
   unfold d at h
   unfold dLiteral
-  split at h <;> simp_all
+  split at h
+  · simp only [Bool.or_eq_true, Bool.and_eq_true] at h ⊢
+    rcases h with h | h
+    · exact Or.inr h
+    · exact Or.inl h.1.1
+  · simp at h
 
 /-- **(1-a)(B) admits two readings.** A battery-powered device that delivers
 nicotine, prescribed to help the patient stop smoking, not FDA-approved with a
@@ -506,6 +524,17 @@ theorem cessation_product_seller_and_buyer_differ :
       .other { kind := some .device, fdaApprovedCessation := true, drugFactsPanel := true }
     offense082 { recipientAge := 19, product := inhaler } = false ∧
     offense252 { age := 19, product := inhaler, purchase := .plain } = true := by
+  decide
+
+/-- § 161.0815 is not limited to e-cigarettes: an approved lozenge with a "Drug
+Facts" panel, found to be a tobacco product, is outside § 161.082 but not
+§ 161.252. Approval without the panel is not enough. -/
+example :
+    let lozenge : Item := { fdaApprovedCessation := true, drugFactsPanel := true }
+    offense082 { recipientAge := 19, product := .tobaccoProduct lozenge } = false ∧
+    offense252 { age := 19, product := .tobaccoProduct lozenge, purchase := .plain } = true ∧
+    offense082 { recipientAge := 19,
+                 product := .tobaccoProduct { fdaApprovedCessation := true } } = true := by
   decide
 
 /-- A product that is no e-cigarette is covered by neither section: a nicotine
@@ -555,12 +584,23 @@ example : offense082 { recipientAge := 20, idShown := some { purportedAge := 22 
 -- (e) draws the line at 21: a license making her 21 is a defense, one making her 20 is not.
 example : offense082 { recipientAge := 20, idShown := some { purportedAge := 21 } } = false ∧
     offense082 { recipientAge := 20, idShown := some { purportedAge := 20 } } = true := by decide
+-- (d) asks only "apparently valid": a convincing forged license with a matching
+-- photo, making a 20-year-old 25, is a defense although no agency issued it.
+-- Not if the forgery is obvious, the photo is of someone else, or it shows under 21.
+example :
+    let forged : IdShown := { purportedAge := 25, governmentIssued := false }
+    let sale (i : IdShown) : Transfer := { recipientAge := 20, idShown := some i }
+    offense082 (sale forged) = false ∧
+    offense082 (sale { forged with apparentlyValid := false }) = true ∧
+    offense082 (sale { forged with consistentPhoto := false }) = true ∧
+    offense082 (sale { forged with purportedAge := 20 }) = true := by decide
 -- (a)(2) draws it at the age of the person the buyer means to supply: a 25-year-old
 -- buying for a 20-year-old friend commits it; buying for a 21-year-old, not.
 example : offense082 { recipientAge := 25, deliverToAge := some 20 } = true ∧
     offense082 { recipientAge := 25, deliverToAge := some 21 } = false := by decide
--- A 17-year-old with a military card: (f)(1) fails.
-example : offense082 { recipientAge := 17, purchase := .showingMilitaryId } = true := by decide
+-- A 17-year-old with a military card: (f)(1) fails. The line there is 18, not 21.
+example : offense082 { recipientAge := 17, purchase := .showingMilitaryId } = true ∧
+    offense082 { recipientAge := 18, purchase := .showingMilitaryId } = false := by decide
 -- The clerk relied in good faith on a scan device: § 161.0825(e)(1), even under (a)(2).
 example : offense082
     { recipientAge := 25, deliverToAge := some 17, scanShowedValid := true,
@@ -588,8 +628,9 @@ def whatSatisfiesD : OpenQuestion where
   question := "Is the defense of § 161.082(d), 'apparently valid proof of identification', \
     made out by any apparently valid identification, or only by one that, like those described \
     in (e), purports to show the person is 21 or older?"
-  assumed := "Only by identification meeting (e) (`d`), not any apparently valid \
-    identification (`dLiteral`)."
+  assumed := "By identification meeting (e), or by other apparently valid identification \
+    with a consistent photograph and description that purports to show 21 or older, such as \
+    a convincing forgery (`d`); not by any apparently valid identification (`dLiteral`)."
 
 /-- `ecigB`, `eCigarette`; witnessed by `ecig_two_readings`. -/
 def cessationQualifier : OpenQuestion where

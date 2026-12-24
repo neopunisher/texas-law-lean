@@ -22,11 +22,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `capitalIn ceiling Version.v1994 = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 1982-11-20 and not accounted for: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1987-09-01 (act): PE 8.07; 1989-09-01 (act): PE 8.07; 1991-09-01 (act): PE 12.31, PE 19.03, PE 8.07; 1993-09-01 (act): PE 19.03; and 18 more
-  — other cited sections amended since: 1985-09-01 (act): CR 37.071; 1991-09-01 (act): CR 37.071; 1993-08-30 (act): CR 37.071; 1999-09-01 (act): CR 37.071; and 6 more
+  — other cited sections amended since: 1985-09-01 (act): CR 37.071; 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): CR 37.071, PE 1.07; and 17 more
 - ◌ stale, holds under today's text: At the most, the hypothetical is murder under § 19.02(a)(3)  
   `gradeIn ceiling Version.v1994 = some Grade.first`
   — amended since 1982-11-20 and not accounted for: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1987-09-01 (act): PE 8.07; 1989-09-01 (act): PE 8.07; 1991-09-01 (act): PE 12.31, PE 19.03, PE 8.07; 1993-09-01 (act): PE 19.03; and 18 more
-  — other cited sections amended since: 1985-09-01 (act): CR 37.071; 1991-09-01 (act): CR 37.071; 1993-08-30 (act): CR 37.071; 1999-09-01 (act): CR 37.071; and 6 more
+  — other cited sections amended since: 1985-09-01 (act): CR 37.071; 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): CR 37.071, PE 1.07; and 17 more
 
 ## TxLaw.Rules.PE.CapitalMurder
 
@@ -45,7 +45,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false }],
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none }],
   sameTransaction := false,
   sameScheme := false,
   remuneration := false,
@@ -78,7 +80,7 @@ Facts as formalized:
 | `CapitalMurder.gradeIn .v2023` | `some (Grade.first)` | The grade under version `v`: capital, else murder in the first degree, or in the second if the defendant proves sudden passion at punishment (§ 19.02(d)); `none` if no death charged is murder. |
 | `CapitalMurder.grade` | `some (Grade.first)` | The grade under today's text. |
 
-**Amended since 1982-11-20** (the offense was committed); rows that take no date read today's text: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): CR 37.071, PE 19.03; 1987-09-01 (act): PE 8.07; 1989-09-01 (act): PE 8.07; 1991-09-01 (act): CR 37.071, PE 12.31, PE 19.03, PE 8.07; 1993-08-30 (act): CR 37.071; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 12.31, PE 19.02, PE 19.03, PE 8.07; 1996-01-01 (act): PE 8.07; 1997-09-01 (act): PE 8.07; 1999-09-01 (act): CR 37.071; 2001-09-01 (act): CR 37.071, PE 8.07; and 15 more
+**Amended since 1982-11-20** (the offense was committed); rows that take no date read today's text: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): CR 37.071, PE 19.03; 1987-09-01 (act): PE 1.07, PE 8.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 8.07; 1991-09-01 (act): CR 37.071, PE 1.07, PE 12.31, PE 19.03, PE 8.07; 1993-08-30 (act): CR 37.071; 1993-09-01 (act): PE 19.03; 1994-09-01 (act): PE 1.07, PE 12.31, PE 19.02, PE 19.03, PE 8.07; 1996-01-01 (act): PE 8.07; 1997-09-01 (act): PE 8.07; 1999-09-01 (act): CR 37.071; and 23 more
 
 Open questions these results assume an answer to:
 

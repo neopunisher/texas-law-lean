@@ -18,7 +18,14 @@ Both are modelled, clause by clause, and nothing here picks one:
 * a watercraft appears only in V1, a tire deflation device only in V2
   (`watercraft_only_in_v1`, `tire_device_only_in_v2`);
 * neither version is always the harsher (`neither_version_dominates`);
-* on the facts both versions name, they agree (`versions_agree_on_common_facts`).
+* without a vehicle, watercraft or tire device, and with a peace officer as
+  pursuer, they agree (`versions_agree_on_common_facts`). That both name a fact
+  does not make them agree on it: both name a vehicle and prior convictions, yet
+  differ on a first vehicle flight; both name serious injury and death, yet, on
+  V2's literal "officer", differ where a federal special investigator's attempt
+  to apprehend causes either one on a flight on foot, with no tire device and
+  (b-1) not shown. (With a car, say, both can reach third degree by different
+  clauses.)
 
 How a court would choose is governed by the Code Construction Act, made
 applicable by Penal Code § 1.05(b), and it turns on facts outside this corpus:
@@ -507,6 +514,11 @@ example : bDash1 .v1 { usedVehicle := true, priorConviction := true } = .third �
 -- Class A under V1, which knows nothing of the device.
 example : bDash1 .v2 { sbiFromTireDevice := true } = .second ∧
     bDash1 .v1 { sbiFromTireDevice := true } = .classA := by decide
+-- Serious injury from a federal special investigator's attempt to apprehend:
+-- third degree under V1 (b)(2)(B), not within V2 (b)(2)(B) as read here.
+example : bDash1 .v1 { pursuer := .federalSpecialInvestigator, sbiFromApprehension := true } = .third ∧
+    bDash1 .v2 { pursuer := .federalSpecialInvestigator, sbiFromApprehension := true } = .classA := by
+  decide
 -- (b-1) on a first flight on foot raises Class A to third degree under either reading.
 example : bDash1 .v1 { smugglingShown := true } = .third ∧
     bDash1Floor .v2 { smugglingShown := true } = .third := by decide

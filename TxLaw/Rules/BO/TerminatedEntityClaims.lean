@@ -24,7 +24,8 @@ filing entity"), § 11.053 (cited by § 11.356(a)(4), (c)(2)), § 1.051 (the Cod
 Construction Act applies to this code), Government Code § 311.014 (computing
 periods of days) and § 311.016 ("must" is a condition precedent).
 
-Time is a day number. The third anniversary of termination is a fact supplied
+Time is a day number (for the functions ending in `On`, which look at the day of
+the week, the number is Core's `Day.n`). The third anniversary of termination is a fact supplied
 with the case (`Facts.thirdAnniversary`), because whether it falls 1,095 or
 1,096 days later depends on the calendar. "The 180th day after" a mailing is the
 mailing day plus 180 (Gov't Code § 311.014(a): first day excluded).
@@ -48,9 +49,13 @@ Recorded rather than settled quietly:
 * "may be extinguished" in § 11.359(b) is read as "is extinguished", the
   reading § 11.358(b)(3) and (f)(3) ("will be extinguished") point to.
 * "notified under Section 11.358(a)" requires a notice that also meets
-  § 11.358(b) (`notified`, `notified_needs_b`).
+  § 11.358(b) (`notified`, `notified_needs_b`), mailed by the entity once it is
+  a terminated one (`notifiedBy`).
 * § 11.359(b)(1) is applied as written, with no exception for a claim already in
   suit when the notice is mailed.
+* § 11.359(b) extinguishes "before the period prescribed by Subsection (a)", so
+  (b)(1) is applied only to a notice whose presentation date falls before the
+  third anniversary (`s359bBefore`).
 
 Proved: the accelerated route never runs past three years
 (`accelerated_never_extends`); the deadline the rejection notice states shortens
@@ -58,8 +63,13 @@ the period exactly when the 180th day comes before the anniversary
 (`notice_shortens_only_when_earlier`); a notice the entity never follows with a
 rejection shortens nothing beyond (b)(1) (`no_rejection_no_shortening`).
 
+Gov't Code § 311.014(b), which carries the last day of "any period" past a
+weekend or holiday, is applied by `s359aOn`, `s358f3TimelyOn`, `extinguishedOn`
+and `s356cOn`; the functions without `On` keep the day the statute or notice
+names.
+
 Not modelled: whether a claim is an "existing claim" (§ 11.001(3), including
-limitations); the weekend and holiday extension of § 311.014(b); what counts
+limitations); what counts
 as "properly" mailed beyond the Bool facts; § 11.356(c)'s "until all judgments
 ... have been fully executed"; the reinstatement sections § 11.359(c) cites
 (§§ 11.153, 11.206, 11.253(d), 11.254, 11.255), reduced to one Bool; whether
@@ -181,7 +191,9 @@ def s359aTimely (anniv d : Nat) : Bool := d ≤ anniv
 
 /-- § 11.359(a): extinguished "unless an action or proceeding is brought on the
 claim not later than the third anniversary of the date of termination".
-**A choice:** "date of termination" here is the "effective date" of § 11.356(a). -/
+**A choice:** "date of termination" here is the "effective date" of § 11.356(a).
+The anniversary is taken as it falls; `s359aOn` carries it past a weekend or
+holiday. -/
 def s359a (f : Facts) : Bool :=
   match f.actionBrought with
   | some d => !s359aTimely f.thirdAnniversary d
@@ -210,6 +222,12 @@ context ... necessarily requires a different construction". Requiring (a) alone
 would change results (`notified_needs_b`). -/
 def notified (n : Notice) : Bool := s358a n && s358b n
 
+/-- § 11.358(a): the notice is one "A terminated filing entity" gives ((b)(3): "by
+the terminated filing entity"), so it is mailed on or after the termination takes
+effect; one mailed earlier, during winding up, shortens nothing. Day numbers do
+not order events within the effective date, which is taken to count. -/
+def notifiedBy (f : Facts) (n : Notice) : Bool := f.terminated ≤ n.mailed && notified n
+
 /-- § 11.358(c): "present the claim in writing ... at the address given by the
 entity in the notice". -/
 def s358c (p : Presentation) : Bool := p.inWriting && p.toNoticeAddress
@@ -229,11 +247,18 @@ brought "not later than the 180th day after" the rejection was mailed "and not
 later than the third anniversary". -/
 def s358f3Timely (rej anniv d : Nat) : Bool := d ≤ rej + 180 && d ≤ anniv
 
+/-- § 11.359(b), opening words: a claim may be extinguished "before the period
+prescribed by Subsection (a)". **A choice:** a failure to present by a date on or
+after the third anniversary does not come before that period ends, so such a
+notice extinguishes nothing under (b)(1); (a) alone governs. (b)(2) is already
+held inside the three years by (b)(2)(B). -/
+def s359bBefore (anniv deadline : Nat) : Bool := deadline < anniv
+
 /-- § 11.359(b)(1): notified, and "fails to properly present the claim in
 writing under Sections 11.358(c) and (d)". -/
 def s359b1 (f : Facts) : Bool :=
   match f.notice with
-  | some n => notified n &&
+  | some n => notifiedBy f n && s359bBefore f.thirdAnniversary n.deadline &&
       (match f.presentation with
        | some p => !(s358c p && s358d n p)
        | none => true)
@@ -251,7 +276,7 @@ Section 11.358(e)" by a notice meeting (f), and the action not brought in time. 
 def s359b2 (f : Facts) : Bool :=
   match f.notice, f.presentation, f.rejection with
   | some n, some p, some r =>
-      notified n && s358c p && s358d n p && s358f r &&
+      notifiedBy f n && s358c p && s358d n p && s358f r &&
         (match f.actionBrought with
          | some d => !s359b2Timely r.mailed f.thirdAnniversary d
          | none => true)
@@ -280,6 +305,65 @@ the third anniversary, matching § 11.359(a)'s "not later than". -/
 def s356c (f : Facts) : Bool :=
   match f.actionBrought with
   | some d => d ≤ f.thirdAnniversary && !extinguished f
+  | none => false
+
+/-! ### Weekends and holidays (Gov't Code § 311.014(b))
+
+**A choice:** each period here is one § 311.014(b) extends: the three years, the
+180 days, and the time to present a claim that ends on the date the notice
+specifies. Where the text says "before" a day, the period's last day is the day
+before it. The 120-day floor of § 11.358(b)(3) limits the date a notice may
+specify and is not moved. See `CaseLaw.periodsEndingOnAWeekend`. -/
+
+/-- The last day of a period, carried past a weekend or holiday. -/
+def extended (holiday : Holidays) (d : Nat) : Nat :=
+  ((⟨d⟩ : Day).rollPast fun x => isWeekend x || holiday x).n
+
+/-- `s359a` with § 311.014(b). -/
+def s359aOn (holiday : Holidays) (f : Facts) : Bool :=
+  s359a { f with thirdAnniversary := extended holiday f.thirdAnniversary }
+
+/-- `s358f3Timely` with § 311.014(b). -/
+def s358f3TimelyOn (holiday : Holidays) (rej anniv d : Nat) : Bool :=
+  d ≤ extended holiday (rej + 180) && d ≤ extended holiday anniv
+
+/-- `s358d` with § 311.014(b). -/
+def s358dOn (holiday : Holidays) (n : Notice) (p : Presentation) : Bool :=
+  s358d { n with deadline := extended holiday n.deadline } p
+
+/-- `s359b1` with § 311.014(b). -/
+def s359b1On (holiday : Holidays) (f : Facts) : Bool :=
+  match f.notice with
+  | some n => notifiedBy f n &&
+      s359bBefore (extended holiday f.thirdAnniversary) (extended holiday n.deadline) &&
+      (match f.presentation with
+       | some p => !(s358c p && s358dOn holiday n p)
+       | none => true)
+  | none => false
+
+/-- `s359b2Timely` with § 311.014(b): "before" a day is "not later than" the day
+before it, and that last day is the one carried forward. -/
+def s359b2TimelyOn (holiday : Holidays) (rej anniv d : Nat) : Bool :=
+  d ≤ extended holiday (rej + 179) && d ≤ extended holiday (anniv - 1)
+
+/-- `s359b2` with § 311.014(b). -/
+def s359b2On (holiday : Holidays) (f : Facts) : Bool :=
+  match f.notice, f.presentation, f.rejection with
+  | some n, some p, some r =>
+      notifiedBy f n && s358c p && s358dOn holiday n p && s358f r &&
+        (match f.actionBrought with
+         | some d => !s359b2TimelyOn holiday r.mailed f.thirdAnniversary d
+         | none => true)
+  | _, _, _ => false
+
+/-- `extinguished` with § 311.014(b). -/
+def extinguishedOn (holiday : Holidays) (f : Facts) : Bool :=
+  (s359aOn holiday f || f.againstEntity && (s359b1On holiday f || s359b2On holiday f)) && !s359c f
+
+/-- `s356c` with § 311.014(b). -/
+def s356cOn (holiday : Holidays) (f : Facts) : Bool :=
+  match f.actionBrought with
+  | some d => d ≤ extended holiday f.thirdAnniversary && !extinguishedOn holiday f
   | none => false
 
 /-- The other reading of "before (A) ... and (B)": the failure happens only once
@@ -446,6 +530,52 @@ example : extinguished { base with retroactiveRevival := true } = false := by de
 example : s356c { base with rejection := none, actionBrought := some 1097 } = false := by decide
 -- The entity never survives to carry on its business. § 11.356(b)
 example : s356a base .continueBusiness 10 = false := by decide
+-- A notice mailed on day 100 by an entity that terminated only on day 200 is not
+-- a § 11.358 notice: suit on day 300 is within the three years.
+example : extinguished
+    { terminated := 200, thirdAnniversary := 1296, notice := some notice₀,
+      actionBrought := some 300 } = false := by decide
+-- A notice mailed on day 1090 with a presentation date of day 1210, past the
+-- third anniversary, extinguishes nothing "before" (a)'s period: suit on day 500
+-- stands, though the claim was never presented.
+example : extinguished
+    { base with notice := some { mailed := 1090, deadline := 1210 }, presentation := none,
+                actionBrought := some 500 } = false := by decide
+
+/-- Terminated 12 December 2023; the third anniversary is Saturday 12 December
+2026, so suit on Monday the 14th is in time and the 15th is not. -/
+def saturdayAnniversary (sued : Day) : Facts :=
+  { terminated := (date 2023 12 12).n, thirdAnniversary := (date 2026 12 12).n,
+    actionBrought := some sued.n }
+
+example : extinguished (saturdayAnniversary (date 2026 12 14)) = true ∧
+    extinguishedOn noHolidays (saturdayAnniversary (date 2026 12 14)) = false ∧
+    s356cOn noHolidays (saturdayAnniversary (date 2026 12 14)) = true ∧
+    extinguishedOn noHolidays (saturdayAnniversary (date 2026 12 15)) = true := by decide
+
+-- A rejection mailed 15 June 2026: the 180th day is Saturday 12 December. The
+-- notice's "not later than" runs to Monday the 14th; § 11.359(b)(2)'s "before"
+-- ends Friday the 11th, a business day, and does not move.
+example : s358f3Timely (date 2026 6 15).n (date 2027 12 12).n (date 2026 12 14).n = false ∧
+    s358f3TimelyOn noHolidays (date 2026 6 15).n (date 2027 12 12).n (date 2026 12 14).n = true ∧
+    s359b2TimelyOn noHolidays (date 2026 6 15).n (date 2027 12 12).n (date 2026 12 14).n = false ∧
+    s359b2TimelyOn noHolidays (date 2026 6 15).n (date 2027 12 12).n (date 2026 12 11).n = true := by
+  decide
+
+/-- The notice's date is Saturday 12 December 2026 and the claim arrives on Monday
+the 14th. It is rejected on 15 December; the 179th day after is Saturday 12 June
+2027. -/
+def saturdayDeadline (sued : Day) : Facts :=
+  { terminated := (date 2025 1 6).n, thirdAnniversary := (date 2028 1 6).n,
+    notice := some { mailed := (date 2026 6 1).n, deadline := (date 2026 12 12).n },
+    presentation := some { received := (date 2026 12 14).n },
+    rejection := some { mailed := (date 2026 12 15).n },
+    actionBrought := some sued.n }
+
+example : s359b1 (saturdayDeadline (date 2027 6 14)) = true ∧
+    s359b1On noHolidays (saturdayDeadline (date 2027 6 14)) = false ∧
+    s359b2On noHolidays (saturdayDeadline (date 2027 6 14)) = false ∧
+    s359b2On noHolidays (saturdayDeadline (date 2027 6 15)) = true := by decide
 
 def cites : List (Code × String) :=
   [(.BO, "11.356"), (.BO, "11.358"), (.BO, "11.359"), (.BO, "11.001"), (.BO, "11.053"),
@@ -499,6 +629,27 @@ def notifiedNeedsB : OpenQuestion where
   assumed := "No: § 11.358(b) says the notice 'must' do (1)-(4), a condition precedent under \
     Gov't Code § 311.016(3) (`notified`)."
 
+/-- `s359bBefore`, and through it `s359b1`, `s359b1On`, `extinguished`. -/
+def lateNoticeDate : OpenQuestion where
+  sections := [(.BO, "11.359"), (.BO, "11.358")]
+  question := "If the date a § 11.358(b)(3) notice specifies falls on or after the third \
+    anniversary of termination, does failing to present by it extinguish under § 11.359(b)(1) a \
+    claim on which suit was brought within the three years?"
+  assumed := "No: § 11.359(b) extinguishes 'before the period prescribed by Subsection (a)', and \
+    § 11.358(a) lets the entity 'shorten the period' (`s359bBefore`)."
+
+/-- `extended`, and through it `s359aOn`, `s358f3TimelyOn`, `extinguishedOn`, `s356cOn`. -/
+def periodsEndingOnAWeekend : OpenQuestion where
+  sections := [(.BO, "11.359"), (.BO, "11.358"), (.BO, "1.051"), (.GV, "311.014")]
+  question := "Does Gov't Code § 311.014(b) extend the periods of §§ 11.358 and 11.359 when \
+    their last day is a weekend or holiday: the three years, the 180 days after a rejection, and \
+    the time to present a claim by the date the notice specifies?"
+  assumed := "Yes for the functions ending in `On`: § 1.051 applies chapter 311, and a period \
+    ending 'before' a day has the day before as its last day. The case law has not been searched \
+    for this."
+
+theorem lateNoticeDate_settled : Settled lateNoticeDate := sorry
+theorem periodsEndingOnAWeekend_settled : Settled periodsEndingOnAWeekend := sorry
 theorem beforeOrNotLaterThan_settled : Settled beforeOrNotLaterThan := sorry
 theorem beforeBothMeansEarlier_settled : Settled beforeBothMeansEarlier := sorry
 theorem threeYearWordsLineUp_settled : Settled threeYearWordsLineUp := sorry

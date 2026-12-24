@@ -24,6 +24,12 @@ The usual three parts: types, the text clause by clause, statements and proofs.
 Money is in cents. "At least p percent of T is complete" is tested as
 `p * T ≤ 100 * done`, so the thresholds meet exactly with no rounding.
 
+By § 3798.901, `s904` and `s905` forbid nothing for bonds that are not payable
+even partly from assessment revenue (for example ad valorem tax bonds under
+§ 3798.251(a)); `true` there says only that these two sections do not stand in the
+way. `s906` is about collecting an assessment used to pay bonds, so its bonds are
+always within § 3798.901.
+
 What the text leaves open is stated, not settled quietly:
 
 * § 3798.906(1) and (3) each list several kinds of facility ("lift station,
@@ -91,6 +97,9 @@ structure CashFlow where
 
 /-- What §§ 3798.904–3798.906 ask about a district. -/
 structure District where
+  /-- The bonds are "payable wholly or partly from revenue derived from
+  assessments on real property in the district". § 3798.901 -/
+  paidFromAssessments : Bool := true
   /-- The engineer's report describing the project has been submitted to the
   commission. § 3798.905(1)(A) -/
   engineersReport : Bool := false
@@ -147,6 +156,10 @@ def atLeastPct (p : Nat) (x : Progress) : Bool := p * x.total ≤ 100 * x.done
 /-- Consecutive pairs of a list: each year and "the following year". -/
 def consecutive {α : Type} (l : List α) : List (α × α) := l.zip l.tail
 
+/-- § 3798.901: "This subchapter applies only to bonds payable wholly or partly
+from revenue derived from assessments on real property in the district." -/
+def s901 (d : District) : Bool := d.paidFromAssessments
+
 /-- § 3798.905(1)(A): "an engineer's report describing the project for which
 the bonds will provide funding" has been submitted to the commission. -/
 def s905_1A (d : District) : Bool := d.engineersReport
@@ -191,15 +204,18 @@ def s905_2 (d : District) : Bool := atLeastPct 75 d.improvements
 /-- § 3798.905(3): "an independent market study ... supporting the development projects". -/
 def s905_3 (d : District) : Bool := d.marketStudy
 
-/-- § 3798.905: "The district may not issue bonds until" (1), (2) and (3).
+/-- § 3798.905: "The district may not issue bonds until" (1), (2) and (3), for
+the bonds § 3798.901 reaches; `true` for other bonds, which it does not forbid.
 This is necessary, not sufficient, for issuing: § 3798.903 (the written
 special-appraisal waiver agreement, required "Before the district may issue
 bonds") is also required and is not modelled. -/
-def s905 (d : District) : Bool := s905_1A d && s905_1B d && s905_2 d && s905_3 d
+def s905 (d : District) : Bool :=
+  !s901 d || (s905_1A d && s905_1B d && s905_2 d && s905_3 d)
 
 /-- § 3798.904: "may not advertise for an issuance of bonds until the
-completion of at least 25 percent of the projected value of the improvements". -/
-def s904 (d : District) : Bool := atLeastPct 25 d.improvements
+completion of at least 25 percent of the projected value of the improvements".
+Only for the bonds § 3798.901 reaches. -/
+def s904 (d : District) : Bool := !s901 d || atLeastPct 25 d.improvements
 
 /-- § 3798.906(1): "at least 95 percent of the underground water, wastewater,
 and drainage facilities ... as certified by the district's engineer".
@@ -271,14 +287,22 @@ theorem atLeastPct_lower (p q : Nat) (x : Progress) (hpq : q ≤ p) (h : atLeast
 always completion enough to advertise, so § 3798.904 never blocks a bond that
 § 3798.905(2) allows. -/
 theorem issue_completion_allows_advertising (d : District) (h : s905_2 d = true) :
-    s904 d = true :=
-  atLeastPct_lower 75 25 _ (by decide) h
+    s904 d = true := by
+  have h25 : atLeastPct 25 d.improvements = true := atLeastPct_lower 75 25 _ (by decide) h
+  simp [s904, h25]
 
 /-- But not the reverse: at half the projected value a district may advertise
 and may not issue. -/
 theorem advertise_before_issue :
     ∃ d : District, s904 d = true ∧ s905_2 d = false :=
   ⟨{ improvements := ⟨50, 100⟩ }, by decide⟩
+
+-- § 3798.901: with nothing built and nothing submitted, bonds payable from
+-- assessments may be neither advertised nor issued; §§ 3798.904–3798.905 forbid
+-- neither for bonds payable solely from ad valorem taxes.
+#guard !s904 { improvements := ⟨0, 100⟩ } && !s905 { improvements := ⟨0, 100⟩ }
+#guard s904 { paidFromAssessments := false, improvements := ⟨0, 100⟩ }
+  && s905 { paidFromAssessments := false, improvements := ⟨0, 100⟩ }
 
 /-- The 75 percent line falls exactly on the cent: with $10,000,000 of projected
 improvements, $7,500,000 complete meets § 3798.905(2) and one cent less does not. -/

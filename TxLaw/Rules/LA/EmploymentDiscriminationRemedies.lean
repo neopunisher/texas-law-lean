@@ -1,7 +1,8 @@
 import TxLaw.Rules.Core
 
 /-!
-# Labor Code §§ 21.202, 21.256, 21.2585: TCHRA deadlines and damage caps
+# Labor Code §§ 21.125(b), 21.128(c), 21.202, 21.256, 21.2585: TCHRA deadlines, bars
+# on relief and damage caps
 
 Written from the official text as downloaded (current through 2025), with the
 sections these depend on: § 21.002 (definitions: "complainant",
@@ -10,6 +11,10 @@ harassment as an unlawful employment practice), § 21.201 (filing a complaint),
 § 21.254 (60 days after notice of the right to sue), § 21.258 (back pay and
 other equitable relief), Labor Code § 1.002 and Government Code §§ 311.005(12)
 ("year" means 12 consecutive months) and 311.014 (computation of time).
+
+§ 21.202(a-1) was added by H.B. 21, 87th Leg. (2021). Under §§ 3–4 of that act
+it applies only to conduct on or after 1 September 2021; harassment before then
+keeps the former law's 180 days (`harassmentDays`).
 
 1. **Types** – the facts the sections ask about. Dates are `Day`s
    (`date 2025 6 15`); money is in cents (`50_000_00` is $50,000).
@@ -28,9 +33,13 @@ Things the text leaves open, stated rather than settled quietly:
   workforce can fall in two bands or in none (`e_bands_can_overlap`,
   `e_bands_can_leave_gap`); and whether weeks of the two years can be pooled
   (`pooling_weeks_differs`).
+* Whether § 21.128(c)'s bar on "damages" also reaches back pay (`totalMoney`
+  keeps it).
 
 Not modelled: whether an unlawful employment practice occurred, or was
-intentional (taken as findings); amendment and
+intentional, and what § 21.125(b) and § 21.128(c) ask the respondent to
+demonstrate (all taken as findings); the declaratory relief, injunctive relief
+and attorney's fees and costs § 21.125(b) still allows; amendment and
 relation back (§ 21.201(e)–(f)); which calendar year is "current" for
 § 21.2585(e) (the two years' weekly headcounts are given as facts); how a
 reduction under (d) is split between compensatory and punitive damages (only
@@ -100,6 +109,20 @@ structure Finding where
   /-- § 21.2585(b): the complainant "demonstrates" (§ 21.002(5)) malice or
   reckless indifference to state-protected rights. -/
   maliceOrRecklessIndifference : Bool := false
+  /-- § 21.125(b): the complainant proved the violation under § 21.125(a) (a
+  protected trait was "a motivating factor") and the "respondent demonstrates
+  that the respondent would have taken the same action in the absence of the
+  impermissible motivating factor". -/
+  sameActionAnyway : Bool := false
+  /-- § 21.128(c): "a discriminatory employment practice involves the provision
+  of a reasonable workplace accommodation under this chapter". -/
+  involvesAccommodation : Bool := false
+  /-- § 21.128(c): "the respondent demonstrates good faith efforts, in
+  consultation with the otherwise qualified individual with a disability who has
+  informed the respondent that accommodation is needed, to identify and make a
+  reasonable workplace accommodation that would provide the individual with an
+  equally effective opportunity and would not cause an undue hardship". -/
+  goodFaithAccommodationEfforts : Bool := false
   deriving DecidableEq, Repr
 
 /-- Amounts found, in cents, before the cap. -/
@@ -126,11 +149,26 @@ unlawful employment practice occurred". Gov't Code § 311.014(a): the first day
 is excluded and the last included. -/
 def s202a (occurred filed : Day) : Bool := filed ≤ occurred.plus 180
 
-/-- § 21.202(a-1): "alleging sexual harassment must be filed not later than the
-300th day after the date the alleged sexual harassment occurred". -/
-def s202a1 (occurred filed : Day) : Bool := filed ≤ occurred.plus 300
+/-- H.B. 21, 87th Leg., § 3: the act "applies only to a sexual harassment
+complaint based on conduct occurring on or after the effective date of this
+Act"; a complaint based on earlier conduct "is governed by the law in effect on
+the date the conduct occurred". § 4: "This Act takes effect September 1,
+2021." -/
+def a1Governs (occurred : Day) : Bool := date 2021 9 1 ≤ occurred
 
-/-- Each allegation on its own clock: (a-1) for sexual harassment, (a) otherwise. -/
+/-- The days to file for sexual harassment on `occurred`: (a-1)'s 300, or for
+earlier conduct the 180 of the former § 21.202(a), which made no exception for
+harassment. The one date given is taken both as the date of the conduct and,
+under the former law, as the date of the practice. -/
+def harassmentDays (occurred : Day) : Nat := if a1Governs occurred then 300 else 180
+
+/-- § 21.202(a-1): "alleging sexual harassment must be filed not later than the
+300th day after the date the alleged sexual harassment occurred"; 180 days for
+harassment before 1 September 2021 (`harassmentDays`). -/
+def s202a1 (occurred filed : Day) : Bool := filed ≤ occurred.plus (harassmentDays occurred)
+
+/-- Each allegation on its own clock: (a-1), with H.B. 21's transition rule, for
+sexual harassment, (a) otherwise. -/
 def Allegation.onTime (al : Allegation) (filed : Day) : Bool :=
   match al.kind with
   | .sexualHarassment => s202a1 al.occurred filed
@@ -145,14 +183,15 @@ reading is `s202bWhole`; see `dismissal_readings_differ`. -/
 def s202b (c : Complaint) : List Allegation :=
   c.allegations.filter fun al => !al.onTime c.filed
 
-/-- Does the complaint allege sexual harassment? (a-1) -/
+/-- Does the complaint allege sexual harassment that (a-1) governs, that is, on
+or after 1 September 2021 (`a1Governs`)? -/
 def allegesSexualHarassment (c : Complaint) : Bool :=
-  c.allegations.any fun al => al.kind == .sexualHarassment
+  c.allegations.any fun al => al.kind == .sexualHarassment && a1Governs al.occurred
 
 /-- The other reading of (a), (a-1) and (b): the unit is the complaint. A
-complaint alleging sexual harassment is "except[ed]" from (a) and is timely if
-filed within 300 days of the harassment it alleges; any other complaint must
-meet (a). `true` means the whole complaint is dismissed. -/
+complaint alleging sexual harassment that (a-1) governs is "except[ed]" from
+(a) and is timely if each harassment it alleges is timely under `s202a1`; any
+other complaint must meet (a). `true` means the whole complaint is dismissed. -/
 def s202bWhole (c : Complaint) : Bool :=
   if allegesSexualHarassment c then
     !c.allegations.all fun al => al.kind != .sexualHarassment || s202a1 al.occurred c.filed
@@ -185,6 +224,16 @@ def s254 (noticeReceived actionBrought : Day) : Bool := actionBrought ≤ notice
 /-- § 21.2585(a): compensatory and punitive damages only "on finding that a
 respondent engaged in an unlawful intentional employment practice". -/
 def s2585a (f : Finding) : Bool := f.intentional
+
+/-- § 21.125(b): where the respondent would have taken the same action anyway,
+the court "may not award damages or issue an order requiring an admission,
+reinstatement, hiring, promotion, or back pay". `true` means the bar applies. -/
+def s125b (f : Finding) : Bool := f.sameActionAnyway
+
+/-- § 21.128(c): in an accommodation complaint, "damages may not be awarded
+under Subchapter F if the respondent demonstrates good faith efforts". § 21.2585
+is in Subchapter F. `true` means the bar applies. -/
+def s128c (f : Finding) : Bool := f.involvesAccommodation && f.goodFaithAccommodationEfforts
 
 /-- § 21.2585(b): punitive damages "against a respondent, other than a
 respondent that is a governmental entity", on malice or reckless indifference. -/
@@ -253,22 +302,28 @@ def employeesPooled (w : Workforce) : Nat := yearCount (w.current ++ w.preceding
 def capped (amount limit : Nat) : Nat := amount - (amount - limit)
 
 /-- What § 21.2585 lets the complainant recover: past pecuniary losses in
-full, plus the (d) sum cut to the cap; nothing without an intentional practice. -/
+full, plus the (d) sum cut to the cap; nothing without an intentional practice,
+or where § 21.125(b) or § 21.128(c) bars damages. -/
 def recovery (r : Respondent) (f : Finding) (aw : Award) : Nat :=
-  if s2585a f then
+  if s2585a f && !s125b f && !s128c f then
     aw.pastPecuniary + capped (s2585dSum r f aw) (cap (employeesForCap r.workforce))
   else 0
 
-/-- All money: back pay and its interest (§ 21.258, outside § 21.2585 by (c)) plus `recovery`. -/
+/-- Back pay and damages, not attorney's fees or costs: back pay and its
+interest (§ 21.258, outside § 21.2585 by (c)), unless § 21.125(b) bars back pay,
+plus `recovery`.
+**A choice:** § 21.128(c) bars only "damages", so back pay, which § 21.258(b)(1)
+gives as "equitable relief" and § 21.125(b) names apart from damages, is kept. -/
 def totalMoney (r : Respondent) (f : Finding) (aw : Award) : Nat :=
-  aw.backPay + aw.backPayInterest + recovery r f aw
+  (if s125b f then 0 else aw.backPay + aw.backPayInterest) + recovery r f aw
 
 /-! ## 3. Statements and proofs -/
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.LA, "21.202"), (.LA, "21.256"), (.LA, "21.2585"), (.LA, "21.002"), (.LA, "21.141"),
-   (.LA, "21.142"), (.LA, "21.201"), (.LA, "21.208"), (.LA, "21.252"), (.LA, "21.254"),
+   (.LA, "21.142"), (.LA, "21.125"), (.LA, "21.128"), (.LA, "21.201"), (.LA, "21.208"),
+   (.LA, "21.252"), (.LA, "21.254"),
    (.LA, "21.258"), (.LA, "21.259"), (.LA, "1.002"), (.GV, "311.005"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
@@ -280,8 +335,8 @@ def cites : List (Code × String) :=
 shorter: whatever is on time under (a) is on time under (a-1). -/
 theorem harassment_deadline_never_shorter (d filed : Day) (h : s202a d filed = true) :
     s202a1 d filed = true := by
-  simp [s202a, s202a1, Day.le_def, Day.plus] at *
-  omega
+  simp [s202a, s202a1, harassmentDays, Day.le_def, Day.plus] at *
+  split <;> omega
 
 /-- …but the two clocks start at different events: (a) at "the alleged
 unlawful employment practice", (a-1) at "the alleged sexual harassment". Under
@@ -453,13 +508,14 @@ theorem capped_eq_min (amount limit : Nat) : capped amount limit = min amount li
 cap is recovered in full. -/
 theorem recovery_bounds (r : Respondent) (f : Finding) (aw : Award) :
     recovery r f aw ≤ aw.pastPecuniary + cap (employeesForCap r.workforce) ∧
-    (s2585a f = true → s2585dSum r f aw ≤ cap (employeesForCap r.workforce) →
+    (s2585a f = true → s125b f = false → s128c f = false →
+      s2585dSum r f aw ≤ cap (employeesForCap r.workforce) →
       recovery r f aw = aw.pastPecuniary + s2585dSum r f aw) := by
   simp only [recovery, capped]
   constructor
   · split <;> omega
-  · intro ha hle
-    simp [ha]
+  · intro ha hb hc hle
+    simp [ha, hb, hc]
     omega
 
 /-- **Past pecuniary losses are outside the cap.** (d) lists "future pecuniary
@@ -484,19 +540,36 @@ theorem punitive_shares_the_cap (r : Respondent) (f : Finding) (aw : Award) (p :
     (hfull : cap (employeesForCap r.workforce) ≤ aw.futurePecuniary + aw.nonpecuniary) :
     recovery r f { aw with punitive := p } = recovery r f aw := by
   simp only [recovery, s2585dSum, capped]
-  cases s2585a f <;> cases s2585b r f <;> simp <;> omega
+  cases s2585a f <;> cases s125b f <;> cases s128c f <;> cases s2585b r f <;> simp <;> omega
 
 /-- **Back pay is never capped.** (c) keeps it out of compensatory damages, so
-each dollar of back pay found is a dollar more recovered. -/
-theorem back_pay_not_capped (r : Respondent) (f : Finding) (aw : Award) (x : Nat) :
+unless § 21.125(b) bars it, each dollar of back pay found is a dollar more
+recovered. -/
+theorem back_pay_not_capped (r : Respondent) (f : Finding) (aw : Award) (x : Nat)
+    (h : s125b f = false) :
     totalMoney r f { aw with backPay := aw.backPay + x } = totalMoney r f aw + x := by
-  simp [totalMoney, recovery, s2585dSum]
+  simp [totalMoney, recovery, s2585dSum, h]
   omega
 
 /-- No § 21.2585 damages without an intentional practice; back pay may remain. (a) -/
 theorem no_damages_without_intent (r : Respondent) (aw : Award) :
     totalMoney r { intentional := false } aw = aw.backPay + aw.backPayInterest := by
-  simp [totalMoney, recovery, s2585a]
+  simp [totalMoney, recovery, s2585a, s125b]
+
+/-- **Same action anyway: neither damages nor back pay**, whatever was intended
+and however malicious. § 21.125(b) still lets the court award "attorney's fees
+and costs demonstrated to be directly attributable only to the pursuit of a
+complaint under Subsection (a)", which `totalMoney` does not count. -/
+theorem same_action_no_money (r : Respondent) (f : Finding) (aw : Award)
+    (h : s125b f = true) : totalMoney r f aw = 0 := by
+  simp [totalMoney, recovery, h]
+
+/-- Good-faith accommodation efforts take away the damages and leave the back
+pay. § 21.128(c) -/
+theorem good_faith_leaves_back_pay (r : Respondent) (f : Finding) (aw : Award)
+    (h : s128c f = true) (hb : s125b f = false) :
+    recovery r f aw = 0 ∧ totalMoney r f aw = aw.backPay + aw.backPayInterest := by
+  simp [totalMoney, recovery, h, hb]
 
 /-! ### Worked cases -/
 
@@ -514,6 +587,25 @@ example : totalMoney { governmental := true, workforce := ⟨List.replicate 52 3
     { maliceOrRecklessIndifference := true }
     { backPay := 40_000_00, nonpecuniary := 150_000_00, punitive := 250_000_00 }
     = 190_000_00 := by decide
+-- The 300-employee employer would have discharged anyway (§ 21.125(b)): no
+-- damages and no back pay.
+#guard totalMoney { workforce := ⟨List.replicate 52 300, []⟩ } { sameActionAnyway := true }
+  { backPay := 40_000_00, nonpecuniary := 150_000_00 } == 0
+-- Good-faith accommodation efforts (§ 21.128(c)): no damages; back pay stays.
+-- Efforts outside an accommodation complaint bar nothing.
+#guard recovery { workforce := ⟨List.replicate 52 50, []⟩ }
+  { involvesAccommodation := true, goodFaithAccommodationEfforts := true }
+  { nonpecuniary := 30_000_00 } == 0
+#guard totalMoney { workforce := ⟨List.replicate 52 50, []⟩ }
+  { involvesAccommodation := true, goodFaithAccommodationEfforts := true }
+  { backPay := 10_000_00, nonpecuniary := 30_000_00 } == 10_000_00
+#guard recovery { workforce := ⟨List.replicate 52 50, []⟩ }
+  { goodFaithAccommodationEfforts := true } { nonpecuniary := 30_000_00 } == 30_000_00
+-- Harassment on 1 July 2021, before H.B. 21: a complaint on 1 April 2022 (day 274) is
+-- late. On 31 August 2021 the limit is still day 180; from 1 September it is day 300.
+#guard s202b ⟨date 2022 4 1, [⟨.sexualHarassment, date 2021 7 1⟩]⟩ != []
+#guard !s202a1 (date 2021 8 31) (date 2022 2 28)
+#guard s202a1 (date 2021 9 1) (date 2022 6 28) && !s202a1 (date 2021 9 1) (date 2022 6 29)
 -- Race discrimination on 1 January 2025: a complaint on 30 June (day 180) is on time, on
 -- 1 July it is not; for sexual harassment on 1 January, 28 October (day 300) is on time
 -- and 29 October is not.
@@ -536,7 +628,7 @@ def s202aOn (holiday : Holidays) (occurred filed : Day) : Bool :=
 
 /-- `s202a1` with § 311.014(b). -/
 def s202a1On (holiday : Holidays) (occurred filed : Day) : Bool :=
-  filed ≤ extended holiday (occurred.plus 300)
+  filed ≤ extended holiday (occurred.plus (harassmentDays occurred))
 
 /-- `s254` with § 311.014(b). -/
 def s254On (holiday : Holidays) (noticeReceived actionBrought : Day) : Bool :=
@@ -555,6 +647,11 @@ time. -/
 example : s202a (date 2026 6 1) (date 2026 11 30) = false ∧
     s202aOn noHolidays (date 2026 6 1) (date 2026 11 30) = true ∧
     s202aOn noHolidays (date 2026 6 1) (date 2026 12 1) = false := by decide
+
+-- Harassment on 31 August 2021, before H.B. 21: day 180 is Sunday 27 February 2022, so
+-- Monday the 28th is in time.
+#guard s202a1On noHolidays (date 2021 8 31) (date 2022 2 28)
+#guard !s202a1On noHolidays (date 2021 8 31) (date 2022 3 1)
 
 /-! ### Questions for case law
 
@@ -595,6 +692,16 @@ def poolingYears : OpenQuestion where
     calendar year or all in the preceding one, or may weeks of the two years be added together?"
   assumed := "All in one year (`employeesForCap`), not pooled (`employeesPooled`)."
 
+/-- `s128c`, `totalMoney` and `good_faith_leaves_back_pay` depend on this. -/
+def accommodationBackPay : OpenQuestion where
+  sections := [(.LA, "21.128"), (.LA, "21.258"), (.LA, "21.125")]
+  question := "When the respondent demonstrates the good faith accommodation efforts of \
+    § 21.128(c), so that 'damages may not be awarded under Subchapter F', may the court still \
+    award back pay?"
+  assumed := "Yes: back pay is equitable relief under § 21.258(b), not damages, and only \
+    damages are barred (`totalMoney`)."
+
+theorem accommodationBackPay_settled : Settled accommodationBackPay := sorry
 theorem mixedComplaintDeadline_settled : Settled mixedComplaintDeadline := sorry
 theorem feb29Anniversary_settled : Settled feb29Anniversary := sorry
 theorem headcountForCap_settled : Settled headcountForCap := sorry

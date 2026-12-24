@@ -13,15 +13,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The good-faith exception does not apply  
   `s3823b bloodEvidence = false`
   — amended since 2016-07-09 and not accounted for: 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 - ✓ proved: The blood evidence is excluded  
   `excludedOn obtained bloodEvidence = true`
-  — dated rule: checked against the text in force on 2016-07-09; the 6 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2016-07-09; the 7 later amendments to its sections are accounted for
   — other cited sections amended since: 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 45A.105
 - ✓ rejected by the court; the rules agree: Trial court: the good-faith exception lets the blood evidence in  
   `excludedOn obtained bloodEvidence = false`
   — the rules give `true`; the rejected result was `false`
-  — dated rule: checked against the text in force on 2016-07-09; the 6 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2016-07-09; the 7 later amendments to its sections are accounted for
   — other cited sections amended since: 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 45A.105
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
@@ -92,12 +92,14 @@ date 2016 7 9
 | `StatementsAndSuppression.excludedOn` | `true` | Art. 38.23 keeps the evidence out, as the text stood when it was obtained. Its source, art. 727a, took effect 7 June 1925 and governed trials from then (*Odenthal v. State*, 106 Tex. Crim. 1); before, *Welchek v. State* let such evidence in. |
 | `StatementsAndSuppression.excluded` | `true` | The same under the current text. |
 
-**Amended since 2016-07-09** (the blood was drawn); rows that take no date read today's text: 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
+**Amended since 2016-07-09** (the blood was drawn); rows that take no date read today's text: 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  

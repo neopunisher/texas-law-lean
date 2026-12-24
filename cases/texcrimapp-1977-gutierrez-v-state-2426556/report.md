@@ -149,7 +149,7 @@ Facts as formalized:
 | `CriminalLimitations.excluded` | `0` | 12.05(a)–(b): the time "the accused is absent from the state" and the time during pendency "shall not be computed in the period of limitation". Absence before the person was "the accused" is not such time. A day that is both is one day, so it comes off once. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 1975-07-12** (the escape was committed); rows that take no date read today's text: 1975-09-01 (act): CR 12.01, PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.01, PE 22.04, PE 25.03; 1979-09-01 (act): PE 22.01, PE 22.02, PE 28.02, PE 43.25; 1981-09-01 (act): PE 21.11, PE 22.04, PE 28.02, PE 71.02; 1983-09-01 (act): CR 12.01, PE 19.03, PE 22.01, PE 22.011, PE 22.02, PE 22.021; 1985-08-26 (act): CR 12.01; 1985-09-01 (act): GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): CR 12.01, CR 12.03, PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; and 172 more
+**Amended since 1975-07-12** (the escape was committed); rows that take no date read today's text: 1975-09-01 (act): CR 12.01, PE 15.01; 1977-06-10 (act): PE 43.25, PE 71.02; 1977-07-22 (act): PE 22.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.01, PE 22.04, PE 25.03; 1979-09-01 (act): PE 22.01, PE 22.02, PE 28.02, PE 43.25; 1981-09-01 (act): PE 21.11, PE 22.04, PE 28.02, PE 71.02; 1983-09-01 (act): CR 12.01, PE 19.03, PE 22.01, PE 22.011, PE 22.02, PE 22.021; 1985-08-26 (act): CR 12.01; 1985-09-01 (act): GV 311.002, GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): CR 12.01, CR 12.03, PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; and 172 more
 
 Open questions these results assume an answer to:
 
@@ -173,6 +173,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  
   *Assumed:* Yes: every period excludes its first day as 12.04 excludes the day of commission (`counted`).
+- When the last day to present an indictment, information or complaint is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) let it be presented on the next day that is none of these?  
+  *Assumed:* Yes: `lastDayOn` and `timelyOn` carry the last day forward; `lastDay` and `timely` give the day arts. 12.01-12.05 reach without it.
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -186,6 +188,7 @@ Facts as formalized:
                offenseDay := 716819,
                daysToFinal := 175,
                juvenile := false,
+               conductDay := date 2013 12 1,
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
@@ -195,6 +198,7 @@ Facts as formalized:
                offenseDay := 716362,
                daysToFinal := 1822,
                juvenile := false,
+               conductDay := date 2013 12 1,
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
@@ -227,9 +231,9 @@ Facts as formalized:
 | `RepeatFelonyOffenders.S42.reach` | `true` | (d) and (e): "the trial of a felony offense other than a state jail felony punishable under Section 12.35(a)". The words take in a state jail felony within § 12.35(c), and a capital felony. |
 | `RepeatFelonyOffenders.S42.e` | `false` | § 12.42(e): "Notwithstanding Subsection (c) or (d)", civilly committed at the time of the offense: life, or 25 to 99 years. |
 | `RepeatFelonyOffenders.S42.d` | `false` | § 12.42(d): "Except as provided by Subsection (c)(2), (c)(4), or (e)", two previous felony convictions in sequence: life, or 25 to 99 years. A § 12.35(a) state jail felony "may not be used", and (f) does not extend to (d), so a juvenile adjudication is not used either. **A choice:** (d) gives way whenever the conditions of (c)(2) are met, even where (c)(3) or (e) then displaces (c)(2)'s own punishment (`c3_facts_are_c2_facts`); it gives way to (c)(4) only where (c)(4) itself governs, that is, where (c)(3) does not displace it. |
-| `RepeatFelonyOffenders.S425.a` | `false` | § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail felonies punishable under Section 12.35(a)": third degree. **A choice:** § 12.425 does not say whether a juvenile adjudication counts and § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it counts for "Section 12.425", and that is followed throughout this section. |
+| `RepeatFelonyOffenders.S425.a` | `false` | § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail felonies punishable under Section 12.35(a)": third degree. **A choice:** § 12.425 does not say whether a juvenile adjudication counts and § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it counts for "Section 12.425", and that is followed throughout this section, for conduct S.B. 511 reaches (`counts`). |
 | `RepeatFelonyOffenders.S425.b` | `false` | § 12.425(b): on trial of a § 12.35(a) state jail felony, "two felonies other than a state jail felony punishable under Section 12.35(a)" in sequence: second degree. |
-| `RepeatFelonyOffenders.S425.c` | `false` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. |
+| `RepeatFelonyOffenders.S425.c` | `false` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. An adjudication counts here as in (a) and (b) (`counts`), not through § 12.42(f) as `S42.priorFelony` does. |
 | `RepeatFelonyOffenders.base` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)` | The punishment before §§ 12.42 and 12.425: § 12.35(c) for a state jail felony within it, otherwise the range of the offense's own grade (§§ 12.31–12.35(a)). |
 | `RepeatFelonyOffenders.enhancements` | `[PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)]` | Every enhanced punishment the words of §§ 12.42 and 12.425 call for on these facts, after giving effect to each "notwithstanding" clause: (c)(2), (3) and (4) displace (c)(1); (3) and (4) displace (2); (e) displaces all of (c). The "except as provided" clauses are already inside `S42.a`, `b`, `c4`, `d`. |
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
@@ -257,6 +261,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- S.B. 511 (83R) added "or Section 12.425" to Family Code § 51.13(d) and, by its § 12, applies "only to conduct that occurs on or after" 1 December 2013. Is that the juvenile's delinquent conduct, so that an adjudication for earlier conduct never counts under § 12.425, or the conduct on trial? § 51.13(d) as it now reads puts the December 2013 date only beside commitments under § 54.04011.  
+  *Assumed:* The juvenile's conduct, whichever the commitment (`S425.counts`): an adjudication for earlier conduct does not count under § 12.425, however late the offense on trial.
+- Former § 12.42(f) made a juvenile adjudication with commitment a final felony conviction for (a), (b), (c) (from 2003 only (c)(1)) and (e), and former (e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Did the bar take in an adjudication for state jail felony conduct, which was never punished under § 12.35(a)?  
+  *Assumed:* No, by the words "punished under" (`Dated.priorForBC`): it counts under (b) and (c)(1).
 - May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
   *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  

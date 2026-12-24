@@ -664,7 +664,7 @@ def page(title, body, on="", depth=0, desc=""):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Texas Law in Lean">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc or 'Texas law, written as Lean 4 and checked by the kernel, built one block at a time by people and their agents.')}">
 <meta property="og:image" content="{HOST}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Texas Law in Lean: 123,382 sections, 125,739 references checked, 346 rules blocks. law.cartercole.net">
+<meta property="og:image:alt" content="Texas Law in Lean: 123,382 sections, 125,739 references checked, 378 rules blocks. law.cartercole.net">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{HOST}/og.png">
 <link rel="icon" href="data:image/svg+xml,{STAR.replace('"', "'").replace('#', '%23')}">
 <link rel="stylesheet" href="{up}site.css">

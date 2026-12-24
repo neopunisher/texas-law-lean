@@ -13,24 +13,24 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: 7-Eleven is a 'provider' (§ 2.01)  
   `AL.FurnishingAlcoholAndDramShop.provider saleToErnemann = true`
   — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 1997-09-01 (act): AL 106.03; 2005-06-18 S.B. 1255: AL 1.04; and 12 more
 - ◌ stale, holds under today's text: Negligence claims barred: chapter 2 is the exclusive cause of action, purchaser 18 or older (§ 2.03)  
   `AL.FurnishingAlcoholAndDramShop.c03 saleToErnemann = true`
   — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 1997-09-01 (act): AL 106.03; 2005-06-18 S.B. 1255: AL 1.04; and 12 more
 - ◌ stale, holds under today's text: No chapter 2 liability for the sale to the passenger (§ 2.02(b))  
   `AL.FurnishingAlcoholAndDramShop.chapterClaim saleToErnemann = false`
   — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 1997-09-01 (act): AL 106.03; 2005-06-18 S.B. 1255: AL 1.04; and 12 more
 - ◌ stale, holds under today's text: No chapter 2 liability as to the driver, who was not provided alcohol  
   `AL.FurnishingAlcoholAndDramShop.chapterClaim driverBulaich = false`
   — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 1997-09-01 (act): AL 106.03; 2005-06-18 S.B. 1255: AL 1.04; and 12 more
 - ◌ stale, holds under today's text: Court of appeals (reversed): negligence claims not barred  
   `AL.FurnishingAlcoholAndDramShop.c03 saleToErnemann = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 1993-01-01 and not accounted for: 1993-09-01 (act): AL 106.06; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; and 5 more
-  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 2005-06-18 S.B. 1255: AL 1.04; 2007-09-01 S.B. 1257: AL 1.04; and 9 more
+  — other cited sections amended since: 1993-09-01 (act): AL 1.04; 1994-09-01 (act): PE 7.02; 1997-09-01 (act): AL 106.03; 2005-06-18 S.B. 1255: AL 1.04; and 12 more
 
 ## TxLaw.Rules.AL.FurnishingAlcoholAndDramShop
 
@@ -42,6 +42,7 @@ Facts as formalized:
   recipientAge := 25,
   purchasedFor := false,
   gave := true,
+  sold := false,
   relation := TxLaw.Rules.AL.FurnishingAlcoholAndDramShop.Relation.stranger,
   visiblyPresent := false,
   tasting := { school := none,
@@ -63,14 +64,14 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `FurnishingAlcoholAndDramShop.a06` | `false` | § 106.06(a): "purchases an alcoholic beverage for or gives an alcoholic beverage to a minor". |
+| `FurnishingAlcoholAndDramShop.a06` | `false` | § 106.06(a): "purchases an alcoholic beverage for or gives an alcoholic beverage to a minor". A sale is not giving (`Facts.sold`). |
 | `FurnishingAlcoholAndDramShop.b1` | `false` | § 106.06(b)(1): the minor's "adult parent, guardian, or spouse, or an adult in whose custody the minor has been committed by a court, and is visibly present when the minor possesses or consumes the alcoholic beverage". |
 | `FurnishingAlcoholAndDramShop.b2` | `false` | § 106.06(b)(2): "a person lawfully providing an alcoholic beverage to a minor under Section 106.16". **A choice:** lawful only when § 106.16(b) as a whole holds for this recipient, including that the minor only tasted (§ 106.16(a)(2)). See `tasting_readings_differ`. |
 | `FurnishingAlcoholAndDramShop.b2Provision` | `false` | The other reading of § 106.06(b)(2): the provision is lawful when it is made for a tasting meeting § 106.16(b)(1)–(4), whatever the minor then does. |
 | `FurnishingAlcoholAndDramShop.offense` | `false` | The offense, with `b2` as chosen. |
 | `FurnishingAlcoholAndDramShop.cMinus1` | `false` | § 106.06(c-1): "shown on the trial" that the minor, as a result of consumption, "caused another person to suffer serious bodily injury or death". |
 | `FurnishingAlcoholAndDramShop.c06` | `none` | § 106.06(c), (c-1): Class A misdemeanor, "except as provided by Subsection (c-1)", which makes it a state jail felony. `none` if there is no offense. |
-| `FurnishingAlcoholAndDramShop.provider` | `true` | § 2.01(1): a "provider" sells or serves "under authority of a license or permit", or "otherwise sells an alcoholic beverage to an individual". |
+| `FurnishingAlcoholAndDramShop.provider` | `true` | § 2.01(1): a "provider" sells or serves "under authority of a license or permit", or "otherwise sells an alcoholic beverage to an individual". A sale to the recipient (`Facts.sold`) is such a sale, whatever `trade` says. |
 | `FurnishingAlcoholAndDramShop.dangerAnd` | `false` | § 2.02(b)(1), the danger clause, read literally: "a clear danger to himself and others". **A choice:** both. See `danger_clause_readings_differ`. |
 | `FurnishingAlcoholAndDramShop.dangerOr` | `false` | The other reading of the danger clause: to himself or to others. |
 | `FurnishingAlcoholAndDramShop.b02` | `false` | § 2.02(b), as chosen. |
@@ -80,10 +81,12 @@ Facts as formalized:
 | `FurnishingAlcoholAndDramShop.chapterClaim` | `false` | A statutory cause of action under chapter 2, by (b) or (c). |
 | `FurnishingAlcoholAndDramShop.c03` | `true` | § 2.03(c): chapter 2 "provides the exclusive cause of action for providing an alcoholic beverage to a person 18 years of age or older". |
 
-**Amended since 1993-01-01** (the sale and collision (date not given; before the 1997 opinion; assumed 1 January 1993)); rows that take no date read today's text: 1993-09-01 (act): AL 1.04, AL 106.06; 1994-09-01 (act): PE 7.02; 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 H.B. 2868: AL 2.02; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; 2013-09-01 H.B. 3307: AL 1.04; and 10 more
+**Amended since 1993-01-01** (the sale and collision (date not given; before the 1997 opinion; assumed 1 January 1993)); rows that take no date read today's text: 1993-09-01 (act): AL 1.04, AL 106.06; 1994-09-01 (act): PE 7.02; 1997-09-01 (act): AL 106.03, AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 S.B. 1465: AL 106.03; 2005-09-01 H.B. 2868: AL 2.02; 2007-09-01 S.B. 1257: AL 1.04; 2007-09-01 S.B. 904: AL 1.04; 2009-06-19 S.B. 693: AL 106.03; 2011-09-01 H.B. 3474: AL 106.06; and 12 more
 
 Open questions these results assume an answer to:
 
+- Does a person who sells an alcoholic beverage to a minor also 'give' it to the minor under § 106.06(a), or is a sale punishable only under § 106.03, with its criminal negligence requirement and identification defense?  
+  *Assumed:* A sale is not giving: `a06` does not reach a sale (`Facts.sold`), unless the actor also purchased the beverage for the minor (`Facts.purchasedFor`).
 - Is a person 'lawfully providing an alcoholic beverage to a minor under Section 106.16' (§ 106.06(b)(2)) only when the minor in fact only tastes it without swallowing (§ 106.16(a)(2)), or is the provision lawful if made for a tasting that meets § 106.16(b)(1)-(4) whatever the minor then does?  
   *Assumed:* Every condition of § 106.16(b) must hold, including that the minor only tasted (`b16`, `b2`), not merely (b)(1)-(4) (`b2Provision`).
 - Has an adult who purchases an alcoholic beverage for a minor under 18, which someone else then hands over, 'served or provided' it to the minor under § 2.02(c)(2)(A)? § 106.06(a) names 'purchases ... for' separately from 'gives'.  

@@ -158,7 +158,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 10
 | `CriminalLimitations.Period.start` | `some date 2003 12 31` | Where a period starts. |
 | `CriminalLimitations.Period.days` | `3650` | The length in days of a period counted from day `start`, in calendar years (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. |
 | `CriminalLimitations.timely` | `false` | "May be presented within" the period, "and not afterward". |
-| `CriminalLimitations.lastDay` | `some date 2014 1 1` | The last day on which presentment is in time, if there is one. |
+| `CriminalLimitations.lastDay` | `some date 2014 1 1` | The last day on which presentment is in time under arts. 12.01–12.05, if there is one. `lastDayOn` adds the weekend and holiday rule. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
 **Amended since 2003-12-31** (the offense was committed); rows that take no date read today's text: 2004-01-01 (act): TX 162.405; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 1012: PE 42.08; 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 H.B. 3376: CR 12.01, PE 34.02, PE 35.02, PE 71.02; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; 2005-09-01 S.B. 6: PE 22.011, PE 22.04, PE 25.01; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 H.B. 1634: PE 28.02; 2005-09-01 S.B. 563: PE 35A.02; and 144 more
@@ -185,4 +185,6 @@ Open questions these results assume an answer to:
   *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  
   *Assumed:* Yes: every period excludes its first day as 12.04 excludes the day of commission (`counted`).
+- When the last day to present an indictment, information or complaint is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) let it be presented on the next day that is none of these?  
+  *Assumed:* Yes: `lastDayOn` and `timelyOn` carry the last day forward; `lastDay` and `timely` give the day arts. 12.01-12.05 reach without it.
 

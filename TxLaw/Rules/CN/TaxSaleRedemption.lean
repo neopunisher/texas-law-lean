@@ -6,7 +6,8 @@ import TxLaw.Rules.Core
 Written from the official text as downloaded (current through 2025): types,
 the text clause by clause, and what follows from it. Read in: Tax Code
 § 34.01(j), (k) (what a taxing unit bids, and that it need not pay it at
-once), § 1.03 (the Code Construction Act applies to the Tax Code) and
+once), § 1.03 (the Code Construction Act applies to the Tax Code), § 1.06 (an
+act whose last day is a weekend or holiday is timely the next business day) and
 Government Code §§ 311.002, 311.005(12) ("year" means 12 consecutive months),
 311.014 (counting days and months; weekends) and 662.003 (holidays).
 
@@ -50,8 +51,9 @@ kept times 100, so 25 percent of an odd number of cents needs no rounding.
 Not modelled: § 34.21(f)–(l) (paying the assessor-collector, itemized costs,
 possession, quitclaim deeds, transfer of the right); § 34.21(b)(2) and
 § 34.01(p) (warrant sales bid off to a taxing unit); legal holidays under
-Government Code § 311.014(b) (weekends are modelled, in `e1TimelyWkd`; a
-holiday can only move a last day later); personal property, for which neither
+Government Code § 311.014(b) and Tax Code § 1.06 (weekends are modelled, in
+`aTimely`, `aTimelyMar1` and `e1TimelyWkd`; a holiday can only move a last day
+later); personal property, for which neither
 text gives a right of redemption. This is a reading aid, not legal advice.
 -/
 
@@ -166,9 +168,16 @@ application for the warrant was filed", or a mineral interest. -/
 def txTwoYear (s : Status) : Bool := s.homesteadAtFiling || s.agAtFiling || s.mineral
 
 /-- § 34.21(a): "on or before the second anniversary of the date on which the
-purchaser's deed is filed for record". **A choice** for a deed filed on
-29 February: the anniversary is 24 months by § 311.014(c), so 28 February. -/
-def aTimely (filed redeem : Day) : Bool := redeem ≤ plusMonths filed 24
+purchaser's deed is filed for record". When that day is a Saturday or Sunday the
+owner has until the next business day: § 1.06 ("An act is timely if ... the last
+day for the performance of the act is ... a Saturday, Sunday, or legal state or
+national holiday; and ... the act is performed on the next regular business
+day"), and likewise § 311.014(b) through § 1.03. Holidays are not modelled, so a
+redemption late here may still be timely if the anniversary, or the day a weekend
+moves it to, is a legal holiday.
+**A choice** for a deed filed on 29 February: the anniversary is 24 months by
+§ 311.014(c), so 28 February. -/
+def aTimely (filed redeem : Day) : Bool := redeem ≤ weekendExtend (plusMonths filed 24)
 
 /-- The other reading for a 29 February deed: in a common year its
 anniversary is 1 March. Kept only to show that the choice in `aTimely` can
@@ -178,12 +187,15 @@ def anniversaryMar1 (filed : Day) (k : Nat) : Day :=
   if f.month == 2 && f.day == 29 && !isLeapYear (f.year + k) then date (f.year + k) 3 1
   else plusYears filed k
 
-/-- § 34.21(a) on the 1-March reading. -/
-def aTimelyMar1 (filed redeem : Day) : Bool := redeem ≤ anniversaryMar1 filed 2
+/-- § 34.21(a) on the 1-March reading, extended past a weekend as in `aTimely`. -/
+def aTimelyMar1 (filed redeem : Day) : Bool := redeem ≤ weekendExtend (anniversaryMar1 filed 2)
 
 /-- § 34.21(a): "a redemption premium of 25 percent ... during the first year
 ... or 50 percent ... during the second year". A year is 12 months
-(§ 311.005(12)), ending on the anniversary (§ 311.014(c)). -/
+(§ 311.005(12)), ending on the anniversary (§ 311.014(c)). **A choice:** the
+first year is not extended past a weekend, as the last day to redeem is in
+`aTimely`; its end sets the premium, not whether the redemption is in time
+(`CaseLaw.weekendRuleForFirstYear`). -/
 def aPremiumPct (filed redeem : Day) : Nat := if inFirstYear filed redeem then 25 else 50
 
 /-- § 34.21(a), (c): what the owner pays the purchaser, times 100. -/
@@ -236,7 +248,7 @@ def ePremiumPct (filed redeem : Day) : Nat := min (aPremiumPct filed redeem) e2C
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.CN, "8.13"), (.TX, "34.21"), (.TX, "34.01"), (.TX, "34.05"), (.TX, "1.03"),
+  [(.CN, "8.13"), (.TX, "34.21"), (.TX, "34.01"), (.TX, "34.05"), (.TX, "1.03"), (.TX, "1.06"),
    (.GV, "311.002"), (.GV, "311.005"), (.GV, "311.014"), (.GV, "662.003")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
@@ -355,16 +367,37 @@ theorem premium_steps_at_anniversary :
     aDueX100 (date 2025 3 10) (date 2026 3 11) { price := 10_000_00 } = 15_000_00 * 100 := by
   decide
 
-/-- **For a 29 February deed, the reading of "second anniversary" decides a
-case.** Deed filed 29 February 2024: on the reading in `aTimely` (24 months by
-§ 311.014(c)) the second anniversary is 28 February 2026 and a redemption on
-1 March 2026 is late; on the 1-March reading (`aTimelyMar1`) it is timely.
-(The first year, to 28 February 2025, is 365 days after filing.) -/
+/-- **For a 29 February deed, the reading of "second anniversary" can decide a
+case, but a weekend can take the difference away.** Deed filed 29 February 2024:
+on the reading in `aTimely` (24 months by § 311.014(c)) the second anniversary
+is Saturday 28 February 2026, so the owner has at least until Monday 2 March and
+a redemption on 1 March is timely on that reading and on the 1-March reading
+(`aTimelyMar1`). (The first year, to 28 February 2025, is 365 days after
+filing.) Deed filed 29 February 2028: 28 February 2030 is a Thursday, and a
+redemption on 1 March 2030 is late on one reading and timely on the other. -/
 theorem leap_day_deed :
     plusMonths (date 2024 2 29) 24 = date 2026 2 28 ∧
     plusMonths (date 2024 2 29) 12 = (date 2024 2 29).plus 365 ∧
-    aTimely (date 2024 2 29) (date 2026 3 1) = false ∧ aTimelyMar1 (date 2024 2 29) (date 2026 3 1) = true := by
+    isSaturday (date 2026 2 28) = true ∧
+    aTimely (date 2024 2 29) (date 2026 3 1) = true ∧ aTimelyMar1 (date 2024 2 29) (date 2026 3 1) = true ∧
+    aTimely (date 2028 2 29) (date 2030 3 1) = false ∧ aTimelyMar1 (date 2028 2 29) (date 2030 3 1) = true := by
   decide
+
+/-- **A second anniversary on a weekend.** Deed filed 14 March 2024 on a
+homestead: the anniversary is Saturday 14 March 2026, so a redemption on Monday
+16 March is timely under § 34.21(a) and one on 17 March is not (no holiday is
+involved). 16 March is after § 13(c)'s two years as read in `cTimely`
+(`CaseLaw.weekendRuleForConstitution`); the difference favours the owner. -/
+theorem weekend_anniversary :
+    isSaturday (date 2026 3 14) = true ∧ plusMonths (date 2024 3 14) 24 = date 2026 3 14 ∧
+    aTimely (date 2024 3 14) (date 2026 3 16) = true ∧ aTimely (date 2024 3 14) (date 2026 3 17) = false ∧
+    cTimely (date 2024 3 14) (date 2026 3 16) = false := by
+  decide
+
+-- The first year is not extended: deed filed 14 March 2025, first anniversary
+-- Saturday 14 March 2026, and Monday 16 March is at 50 percent on this reading.
+#guard aPremiumPct (date 2025 3 14) (date 2026 3 14) == 25 &&
+  aPremiumPct (date 2025 3 14) (date 2026 3 16) == 50
 
 /-- A limit only narrows: the class § 13(d) allows is inside § 13(c) as read. -/
 theorem d_only_narrows (s : Status) (h : cAsLimitedByD s = true) : c s = true := by
@@ -430,8 +463,9 @@ theorem c_plus_d_can_exceed_both_caps :
 
 namespace CaseLaw
 
-/-- `cTimely`, `inFirstYear`, `cCapPct`, `eTimely`, `aTimely`, `aPremiumPct` and
-`gap_depends_on_last_day`, `leap_day_deed` depend on this. -/
+/-- `cTimely`, `inFirstYear`, `cCapPct`, `eTimely`, `aTimely`, `aPremiumPct`,
+`gap_depends_on_last_day`, `leap_day_deed` and `weekend_anniversary` depend on
+this. -/
 def howPeriodsAreCounted : OpenQuestion where
   sections := [(.CN, "8.13"), (.TX, "34.21")]
   question := "How are Const. art. VIII § 13(c)'s 'two years' and 'first year' and \
@@ -442,17 +476,20 @@ def howPeriodsAreCounted : OpenQuestion where
   assumed := "Calendar months counted as Gov't Code § 311.014(c) counts them, ending on \
     the same day number or the month's last day, that day included; the first year \
     ends on the first anniversary; a 29 February deed's anniversaries fall on 28 \
-    February (`plusMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`)."
+    February (`plusMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`, which then \
+    rolls § 34.21(a)'s last day past a weekend)."
 
-/-- `eTimely`, `cTimely` and `tx_e_can_outrun_cn_e` depend on this. -/
+/-- `eTimely`, `cTimely`, `tx_e_can_outrun_cn_e` and `weekend_anniversary`
+depend on this. -/
 def weekendRuleForConstitution : OpenQuestion where
-  sections := [(.CN, "8.13"), (.GV, "311.014")]
+  sections := [(.CN, "8.13"), (.TX, "1.06"), (.GV, "311.014")]
   question := "When the last day of Const. art. VIII § 13(c)'s two years or § 13(e)'s \
     six months is a Saturday, Sunday or legal holiday, is the period extended to \
-    the next business day, as Gov't Code § 311.014(b) extends § 34.21(e)(1)'s \
-    180 days? Neither § 13 nor Gov't Code § 311.002 says so."
+    the next business day, as Gov't Code § 311.014(b) and Tax Code § 1.06 extend \
+    the periods of § 34.21? Neither § 13 nor Gov't Code § 311.002 says so."
   assumed := "No: the constitutional periods end on their calendar day (`eTimely`, \
-    `cTimely`), while § 34.21(e)(1) is extended past a weekend (`e1TimelyWkd`)."
+    `cTimely`), while § 34.21(a) and (e)(1) are extended past a weekend (`aTimely`, \
+    `e1TimelyWkd`)."
 
 /-- `c`, `cAsLimitedByD`, `suit_sale_classes_can_differ` and
 `warrant_sale_classes_can_differ` depend on this. -/
@@ -468,9 +505,20 @@ def whenIsStatusMeasured : OpenQuestion where
     § 13(d) only narrows that class, to property with the same status both at \
     filing and at sale (`c`, `cAsLimitedByD`)."
 
+/-- `inFirstYear` as used by `aPremiumPct` depends on this. -/
+def weekendRuleForFirstYear : OpenQuestion where
+  sections := [(.TX, "34.21"), (.TX, "1.06"), (.GV, "311.014")]
+  question := "When the first anniversary of the deed's filing is a Saturday, Sunday or \
+    legal holiday, does an owner who redeems on the next business day pay the 25 percent \
+    premium of § 34.21(a)'s 'first year of the redemption period' (Gov't Code \
+    § 311.014(b), Tax Code § 1.06), or the 50 percent of the second year?"
+  assumed := "50 percent: the weekend rules are applied to the last day to redeem, not to \
+    the end of the first year, which sets the premium (`inFirstYear`, `aPremiumPct`)."
+
 theorem howPeriodsAreCounted_settled : Settled howPeriodsAreCounted := sorry
 theorem weekendRuleForConstitution_settled : Settled weekendRuleForConstitution := sorry
 theorem whenIsStatusMeasured_settled : Settled whenIsStatusMeasured := sorry
+theorem weekendRuleForFirstYear_settled : Settled weekendRuleForFirstYear := sorry
 
 end CaseLaw
 

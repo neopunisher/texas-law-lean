@@ -13,11 +13,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The threat evidence called for an art. 38.23 voluntariness instruction  
   `CR.StatementsAndSuppression.voluntariness3823_instruction threatIssue = true`
   — amended since 2003-11-28 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 - ◌ stale, holds under today's text: Lack of sleep alone called for none  
   `CR.StatementsAndSuppression.voluntariness3823_instruction sleepIssue = false`
   — amended since 2003-11-28 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 - ◌ stale, holds under today's text: Proof of intent, knowledge or recklessness proves criminal negligence  
   `s6_02e Culpability.intentional Culpability.criminalNegligence = true ∧
   s6_02e Culpability.knowing Culpability.criminalNegligence = true ∧
@@ -35,19 +35,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
         (injuryToChild CR.JuryChargeAndPunishment.Mental.reckless) =
       true`
   — amended since 2003-11-28 and not accounted for: 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; and 2 more
-  — other cited sections amended since: 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; and 49 more
+  — other cited sections amended since: 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; and 50 more
 - ✓ proved: Felony murder itself needs no culpable mental state  
   `requiredMensOn committed felonyMurderDef = none`
   — dated rule: checked against the text in force on 2003-11-28; the 11 later amendments to its sections are accounted for
   — other cited sections amended since: 2005-09-01 H.B. 383: FA 151.001; 2005-09-01 S.B. 1791: PE 19.03; 2007-09-01 S.B. 228: FA 151.001; 2011-09-01 S.B. 377: PE 19.03; and 4 more
 - ✓ proved: The offense of conviction is murder in the first degree  
   `PE.CapitalMurder.gradeOn committed charge = some Grade.first`
-  — dated rule: checked against the text in force on 2003-11-28; the 19 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2003-11-28; the 27 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; 2011-09-01 H.B. 3423: PE 1.07; and 4 more
 - ◌ stale, holds under today's text: Court of appeals: no art. 38.23 instruction was due on the threat  
   `CR.StatementsAndSuppression.voluntariness3823_instruction threatIssue = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 2003-11-28 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -69,12 +70,14 @@ Facts as formalized:
 | `StatementsAndSuppression.s3822_7_instruction` | `false` | § 7: "When the issue is raised by the evidence, the trial judge shall appropriately instruct the jury". |
 | `StatementsAndSuppression.voluntariness3823_instruction` | `true` | A voluntariness instruction under art. 38.23 needs police overreaching (*Oursbourn v. State*). |
 
-**Amended since 2003-11-28** (the offense was committed); rows that take no date read today's text: 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
+**Amended since 2003-11-28** (the offense was committed); rows that take no date read today's text: 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  
@@ -95,38 +98,51 @@ Facts as formalized:
 ```lean
 -- (injuryToChild .criminalNegligence) : CR.JuryChargeAndPunishment.Offense
 { mental := TxLaw.Rules.CR.JuryChargeAndPunishment.Mental.criminalNegligence,
+  unintendedOnly := false,
   injury := 1,
   victim := "Jazmine",
   elements := ["child younger than 15", "by act"],
   attempt := false,
   averred := [],
-  injuryAverred := 0 }
+  injuryAverred := 0,
+  completing := [] }
 ```
 ```lean
 -- (injuryToChild .intentional) : CR.JuryChargeAndPunishment.Offense
 { mental := TxLaw.Rules.CR.JuryChargeAndPunishment.Mental.intentional,
+  unintendedOnly := false,
   injury := 1,
   victim := "Jazmine",
   elements := ["child younger than 15", "by act"],
   attempt := false,
   averred := [],
-  injuryAverred := 0 }
+  injuryAverred := 0,
+  completing := [] }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `true` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
+| `JuryChargeAndPunishment.required` | `["child younger than 15", "by act"]` | The facts that must be proved to convict of `o`. For an attempt: what was averred done, and the elements that do not wait on completion. |
+| `JuryChargeAndPunishment.needed` | `CR.JuryChargeAndPunishment.Mental.criminalNegligence` | The mental state a conviction of `o` takes. An attempt takes "specific intent to commit an offense" (Penal Code § 15.01(a)), however little the completed offense would need. |
+| `JuryChargeAndPunishment.s3709_1` | `true` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are those of the attempt (`required`): what it avers was done and the elements that do not wait on completion. An attempt "fails to effect the commission of the offense intended" (Penal Code § 15.01(a)), so where neither `completing` nor an injury beyond the averred one says what was not effected, the elements have not been sorted and only the averments are counted; that is a rule of this encoding, not of law, and keeps completed burglary out of attempted burglary (*Pickett*). |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
 | `JuryChargeAndPunishment.s3709_3` | `true` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
+| `JuryChargeAndPunishment.canBeAttempted` | `true` | Penal Code § 15.01(a): "with specific intent to commit an offense". **A choice:** nobody can intend to cause a result recklessly, by criminal negligence or by accident, so there is no attempt at an offense that requires injury or risk (`injury` above 0) and cannot be committed intentionally or knowingly (`unintendedOnly`, or no mental state at all). One that may also be committed that way, such as assault, can be attempted, and so can one that requires no injury. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
+| `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 
-**Amended since 2003-11-28** (the offense was committed); rows that take no date read today's text: 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; and 45 more
+**Amended since 2003-11-28** (the offense was committed); rows that take no date read today's text: 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; and 46 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 
@@ -191,7 +207,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false }],
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none }],
   sameTransaction := false,
   sameScheme := false,
   remuneration := false,
@@ -234,7 +252,7 @@ date 2003 11 28
 | `CapitalMurder.deathAvailableOn` | `some false` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some false` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
-**Amended since 2003-11-28** (the offense was committed); rows that take no date read today's text: 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; 2019-09-01 S.B. 719: CR 37.071, PE 19.03; 2023-09-01 H.B. 6: PE 19.02; and 2 more
+**Amended since 2003-11-28** (the offense was committed); rows that take no date read today's text: 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 1.07, PE 12.31; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; and 9 more
 
 Open questions these results assume an answer to:
 

@@ -15,13 +15,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `CR.PleasAndWaivers.lostBySilence omitted = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 1976-01-01 and not accounted for: 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; and 14 more
-  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; and 23 more
 - ✓ proved: The Fifth Amendment complaint may be raised by habeas corpus  
   `CR.HabeasCorpus.cognizable filed complaint = true`
-  — dated rule: checked against the text in force on 1983-01-01; the 23 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1983-01-01; the 25 later amendments to its sections are accounted for
 - ✓ proved: The death-sentenced applicant's art. 11.07 application is decided on the merits  
   `CR.HabeasCorpus.screen1107 (application filed) = CR.HabeasCorpus.Screen.merits`
-  — dated rule: checked against the text in force on 1983-01-01; the 23 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1983-01-01; the 25 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -36,7 +36,7 @@ TxLaw.Rules.CR.PleasAndWaivers.Right.objectionNotYetAvailable
 |---|---|---|
 | `PleasAndWaivers.lostBySilence` | `false` | Is the right lost by failing to ask for it? Marin v. State, 851 S.W.2d 275 (Tex. Crim. App. 1993): jury and counsel must be expressly waived; most other rights are forfeited by silence. Art. 1.14(a) speaks of waiver and says nothing of silence, so the classes are case law, decided right by right: not forfeited are a right not yet recognized at trial (Ex parte Chambers, 688 S.W.2d 483 (1984); later treatment not checked), the preparation time (Marin), personal presence (Tates v. State (2025)) and the admonishments (Davison v. State, 405 S.W.3d 682 (2013)). `.otherStatutory` is for a right with no class of its own here. |
 
-**Amended since 1976-01-01** (the trial at which no objection was made); rows that take no date read today's text: 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; and 27 more
+**Amended since 1976-01-01** (the trial at which no objection was made); rows that take no date read today's text: 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; and 30 more
 
 Open questions these results assume an answer to:
 
@@ -44,6 +44,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 
 ## TxLaw.Rules.CR.HabeasCorpus
 
@@ -75,15 +79,16 @@ date 1983 1 1
 | `HabeasCorpus.subsequent11071` | `false` |  |
 | `HabeasCorpus.barred11071` | `false` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
 | `HabeasCorpus.screen1107` | `CR.HabeasCorpus.Screen.merits` |  |
-| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. |
 | `HabeasCorpus.stateAnswerDays` | `none` | § 3(b): the State answers "not later than the 30th day after the date the copy of the application is received"; 15th before 1 September 2021 (HB 3774 § 8.01). |
-| `HabeasCorpus.applicantPaysTesting .false` | `false` | § 3(d), since 1 September 2007: the State pays for additional forensic testing, "except that the applicant shall pay ... if the applicant retains counsel". |
-| `HabeasCorpus.applicantPaysTesting .true` | `false` | § 3(d), since 1 September 2007: the State pays for additional forensic testing, "except that the applicant shall pay ... if the applicant retains counsel". |
+| `HabeasCorpus.applicantPaysTesting .false` | `false` | § 3(d), since 1 September 2007: the State pays for additional forensic testing, "except that the applicant shall pay ... if the applicant retains counsel". § 3(e), added with it: that testing "does not include forensic DNA testing as provided for in Chapter 64" (`chapter64Dna`). So `false` for such testing means only that § 3(d) does not charge the applicant, not that the applicant pays nothing: Chapter 64 has its own cost rules (art. 64.03), which this block does not compute. |
+| `HabeasCorpus.applicantPaysTesting .true` | `false` | § 3(d), since 1 September 2007: the State pays for additional forensic testing, "except that the applicant shall pay ... if the applicant retains counsel". § 3(e), added with it: that testing "does not include forensic DNA testing as provided for in Chapter 64" (`chapter64Dna`). So `false` for such testing means only that § 3(d) does not charge the applicant, not that the applicant pays nothing: Chapter 64 has its own cost rules (art. 64.03), which this block does not compute. |
+| `HabeasCorpus.availableBefore` | `true` | § 4(e) for one claim: was its ground available before the day `last`? A choice: it was unless its factual or legal basis was still unavailable, as § 5(d)–(e) measure that, on the day before (`CaseLaw.availableUnder4e`). |
+| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | One ground in a death case. Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. `filing`: the dates §§ 4 and 4A run from. Without them, or where `filingDate` gives no date (counsel appointed before 1 September 1999 and no § 4A date), lateness is not checked. A subsequent application is judged by § 5. |
 | `HabeasCorpus.issuesOrderDue` | `date 1983 1 21` | §§ 8(a), 9(a): the order saying whether fact issues exist is due "not later than the 20th day after the last date the state answers". |
 | `HabeasCorpus.hearingDeadline .false` | `date 1983 1 31` | § 9(b): the hearing within 30 days of the order, postponed "not more than 30 days". |
 | `HabeasCorpus.hearingDeadline .true` | `date 1983 3 2` | § 9(b): the hearing within 30 days of the order, postponed "not more than 30 days". |
 
-**Amended since 1983-01-01** (the application was filed (stand-in day)); rows that take no date read today's text: 1995-09-01 (act): CR 11.07, CR 11.071; 1997-09-01 (act): CR 11.071; 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; 2007-09-01 H.B. 681: CR 11.07; 2007-09-01 H.B. 8: CR 11.071; 2009-09-01 S.B. 1091: CR 11.071; 2010-01-01 (act): CR 11.071; 2010-01-01 S.B. 1091: CR 11.071; 2011-09-01 H.B. 1646: CR 11.071; and 8 more
+**Amended since 1983-01-01** (the application was filed (stand-in day)); rows that take no date read today's text: 1985-09-01 (act): GV 311.002, GV 311.014; 1995-09-01 (act): CR 11.07, CR 11.071; 1997-09-01 (act): CR 11.071; 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; 2007-09-01 H.B. 681: CR 11.07; 2007-09-01 H.B. 8: CR 11.071; 2009-09-01 S.B. 1091: CR 11.071; 2010-01-01 (act): CR 11.071; 2010-01-01 S.B. 1091: CR 11.071; and 9 more
 
 Open questions these results assume an answer to:
 
@@ -97,4 +102,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
   *Assumed:* No: a claim that has been presented is not one that "ha[s] not been" presented.
+- When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?  
+  *Assumed:* Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way.
+- When is a ground "available to the applicant" within art. 11.071 § 4(e), so that a late application waives it?  
+  *Assumed:* Unless its factual or legal basis was still unavailable, as § 5(d)–(e) measure that, on the day before the last filing day.
+- May a ground that art. 11.071 § 4(e) does not waive, because it was not yet available, be decided on a late first application, which §§ 4(c), 4A and 6(a) treat as untimely?  
+  *Assumed:* Yes: only the grounds § 4(e) waives are lost, and no § 4A dismissal is applied (`screen11071`).
 

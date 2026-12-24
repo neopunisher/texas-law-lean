@@ -32,6 +32,11 @@ Things the text leaves open are stated rather than settled quietly:
   (b) and (d) carry (`c_has_no_exemption_clause`). § 25.086(a) exempts from
   "the requirements of compulsory school attendance" generally, so it is
   applied to (c) here: a choice marked at `s85_required`.
+* § 25.087(d) says a student excused under the subsections it lists (not (a))
+  "may not be penalized for that absence" and that a made-up day "shall be
+  counted as a day of compulsory attendance". Neither is read to add a day to
+  § 25.092's count, as the Attorney General read it in 2001, or to settle (a-3):
+  a choice marked at `s92_a` (`made_up_days_reading_matters`).
 * § 25.085(e) begins "after the person's 19th birthday"; (b) ends when the
   birthday is "reached". The birthday itself is put in (e), marked at `s85_e`.
 
@@ -136,7 +141,8 @@ inductive GPeriod where
 structure Record where
   /-- (a): "the days the class is offered". -/
   offered : Nat
-  /-- (a): days the student "is in attendance". -/
+  /-- (a): days the student "is in attendance". A day excused under § 25.087 is
+  not one of them, made up or not (the choice at `s92_a`). -/
   attended : Nat
   /-- (a-3): absences excused under § 25.087(b)(3) (serious or life-threatening
   illness); not among `attended`. -/
@@ -306,18 +312,35 @@ def pctAtLeast (pct : Nat) (x : Nat × Nat) : Bool := pct * x.2 ≤ 100 * x.1
 considered in determining whether the student has satisfied the attendance
 requirement under Subsection (a) or (a-1)". The (attended, offered) pair that
 (a) and (a-1) then look at, under each reading. The text does not choose.
-§ 25.087(d) says such a student "shall be counted as if the student attended
-school", but only "for purposes of calculating the average daily attendance",
-so it does not settle (a-3); the contrast in wording is an argument either way,
-not a resolution. -/
+§ 25.087(d) reaches (b)(3) absences. Its "shall be counted as if the student
+attended school" is only "for purposes of calculating the average daily
+attendance". But it also says the student "may not be penalized for that
+absence" and, "If the student satisfactorily completes the school work, the day
+of absence shall be counted as a day of compulsory attendance", and neither is
+so limited. Both can be argued for `.countedPresent`; neither is read here to
+settle (a-3), whether or not the work is made up (the choice at `s92_a`). -/
 def s92_a3 (r : A3Reading) (sr : Record) : Nat × Nat :=
   match r with
   | .dayDropped => (sr.attended, sr.offered - sr.illnessAbsences)
   | .countedPresent => (sr.attended + sr.illnessAbsences, sr.offered)
 
 /-- § 25.092(a): no credit or final grade "unless the student is in attendance
-for at least 90 percent of the days the class is offered." -/
+for at least 90 percent of the days the class is offered."
+
+**A choice:** a day excused under § 25.087 is not a day "in attendance", even
+when the school work is made up, although § 25.087(d) says the student "may not
+be penalized for that absence" and the day "shall be counted as a day of
+compulsory attendance". Those words are read not to reach this count, which
+makes no allowance for excused absences (Tex. Att'y Gen. Op. No. JC-0398
+(2001), `CaseLaw.madeUpExcusedDay_ag`); (a-3) then takes out (b)(3) days only.
+The other reading is `s92_madeUpCounted`. § 25.092(e), which saves § 25.087(b)'s
+provision on religious holy days, is not modelled. -/
 def s92_a (r : A3Reading) (sr : Record) : Bool := pctAtLeast 90 (s92_a3 r sr)
+
+/-- The other reading of § 25.087(d) at `s92_a`: `n` days excused under the
+subsections (d) lists (not (a)), other than (b)(3) days, whose school work was
+made up count as days attended. -/
+def s92_madeUpCounted (n : Nat) (sr : Record) : Record := { sr with attended := sr.attended + n }
 
 /-- § 25.092(a-1), the band: "at least 75 percent but less than 90 percent of
 the days a class is offered". -/
@@ -573,6 +596,15 @@ theorem a3_reading_decides_who_needs_the_committee :
       pctAtLeast 75 (s92_a3 .dayDropped sr) = false ∧ s92_b .dayDropped sr = true :=
   ⟨{ offered := 100, attended := 71, illnessAbsences := 4, planCompleted := true }, by decide⟩
 
+/-- **Whether a made-up excused day counts decides credit.** A class offered 100
+days; the student attends 86, is excused for 4 more to visit a parent home from
+deployment (§ 25.087(b-4)) and makes up the work. On the chosen reading that is
+86 of 100: (a) is not met. Counted as attended, it is 90 of 100: (a) is met. -/
+theorem made_up_days_reading_matters :
+    let sr : Record := { offered := 100, attended := 86 }
+    s92_a .dayDropped sr = false ∧ s92_a .dayDropped (s92_madeUpCounted 4 sr) = true := by
+  decide
+
 /-! ### Cross-references and citations -/
 
 /-- Every reference the three sections make to another section: where it is
@@ -692,6 +724,33 @@ def earnedUnderA1 : OpenQuestion where
   assumed := "No: `s92_b` reads \"earned\" as credit actually given (`a1CreditGiven`), so such a \
     student may petition."
 
+/-- `s92_a3`, `s92_a`, `s92_a1` (`made_up_days_reading_matters`). -/
+def madeUpExcusedDay : OpenQuestion where
+  sections := [(.ED, "25.087"), (.ED, "25.092")]
+  question := "Do § 25.087(d)'s \"may not be penalized for that absence\" and \"counted as a \
+    day of compulsory attendance\" make an excused day whose school work is made up count \
+    toward the attendance § 25.092(a) and (a-1) require, and for a (b)(3) day does that \
+    decide how (a-3) leaves it out?"
+  assumed := "No: neither reaches § 25.092's count. A day excused other than under (b)(3) is \
+    not a day in attendance, and a (b)(3) day is left to (a-3) whether or not it is made up \
+    (`s92_a3`)."
+
+/-- The Attorney General on excused absences, before (a-3) was enacted. -/
+def madeUpExcusedDay_ag : AgOpinion madeUpExcusedDay where
+  citation := "Tex. Att'y Gen. Op. No. JC-0398 (2001)"
+  opinion := 3897085
+  words := "a student, in order to receive credit under section 25.092, is required actually \
+    to attend class for the requisite period regardless of whether his absences are excused \
+    or unexcused."
+  holding := "Excused absences are not attendance for § 25.092, although the opinion quoted \
+    § 25.087's sentences on penalty and compulsory attendance. It says nothing on (a-3)."
+  agrees := true
+  currency := "§ 25.087 has since added grounds for excuse and keeps the quoted sentences in \
+    (d). § 25.092 has since added final grades, (a-1) and, in 2021, (a-3), which takes out \
+    (b)(3) absences only; the opinion does not govern those. No court decision departing from it \
+    was found in the downloaded opinions."
+
+theorem madeUpExcusedDay_settled : Settled madeUpExcusedDay := sorry
 theorem nineteenthBirthday_settled : Settled nineteenthBirthday := sorry
 theorem exemptionsReachE_settled : Settled exemptionsReachE := sorry
 theorem revocationSemester_settled : Settled revocationSemester := sorry

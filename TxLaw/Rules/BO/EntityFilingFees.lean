@@ -21,6 +21,13 @@ formation and merger fees, which § 4.151(5) needs), § 4.158 (general
 partnership fees, which § 4.155(12) incorporates for LLPs), and § 21.908
 (certificate of validation, which § 4.152(15) cites).
 
+§ 4.155(10) prices a revival; § 153.310(a) limits when one can be made, to "not
+later than the 120th day after the date of mailing of the notice of forfeiture"
+(`s310a`, carried past a weekend or holiday by Gov't Code § 311.014(b)).
+`lpFee (.revival m)` is the price only and does not say revival is still open.
+§§ 153.311 (termination or revocation) and 153.312 (reinstatement) were read for
+what follows.
+
 Money is in cents: `$750` is `750_00`.
 
 Recorded, not settled quietly:
@@ -42,7 +49,9 @@ Not modelled: fees of other entities (§§ 4.156–4.162) except as § 4.151(5)
 needs nonprofit formation fees; whether a filing is "on behalf of a nonprofit
 corporation" (an input here); which LLC instrument is "similar" to which
 corporate one (an input here); fees set by other chapters; refunds, expedited
-service and certified copies. This is a reading aid, not legal advice.
+service and certified copies; whether the secretary of state has terminated or
+revoked under § 153.311 after revival lapsed. This is a reading aid, not legal
+advice.
 -/
 
 namespace TxLaw.Rules.BO.EntityFilingFees
@@ -358,7 +367,8 @@ def s151 (onBehalfOfNonprofit : Bool) : AllEntityFiling → Cents
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.BO, "4.151"), (.BO, "4.152"), (.BO, "4.153"), (.BO, "4.154"), (.BO, "4.155"),
-   (.BO, "4.158"), (.BO, "21.908")]
+   (.BO, "4.158"), (.BO, "21.908"), (.BO, "153.310"), (.BO, "153.311"), (.BO, "153.312"),
+   (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -433,8 +443,9 @@ theorem llc_agent_batch_llcs_only :
 theorem s155_10_linear_through_4 (m : Nat) (h : m ≤ 4) : s155_10 m = 50_00 + 25_00 * m := by
   simp only [s155_10, s155_10A, s155_10B, Cents]; omega
 
-/-- **After the fourth month the late fee is capped:** revival costs $150
-however long the forfeiture has run. -/
+/-- **From the fourth month or part of a month the late fee is capped:** a revival
+filing then costs $150 for any larger count. This is arithmetic about the price,
+not a right to revive however long the forfeiture has run: see `s310a`. -/
 theorem s155_10_capped_from_4 (m : Nat) (h : 4 ≤ m) : s155_10 m = 150_00 := by
   simp only [s155_10, s155_10A, s155_10B, Cents]; omega
 
@@ -451,6 +462,25 @@ theorem revival_below_reinstatement (m : Nat) : s155_10 m < s155_11 := by
 /-- A longer forfeiture never makes revival cheaper. -/
 theorem s155_10_monotone (m k : Nat) (h : m ≤ k) : s155_10 m ≤ s155_10 k := by
   simp only [s155_10, s155_10A, s155_10B, Cents]; omega
+
+/-! ### How long revival stays open, § 153.310(a) -/
+
+/-- § 153.310(a): relieved from the forfeiture "by filing the required report not
+later than the 120th day after the date of mailing of the notice of forfeiture".
+The last day is carried past a weekend or holiday (Gov't Code § 311.014(b)).
+After it there is no revival to price under § 4.155(10); once the certificate or
+registration is terminated or revoked (§ 153.311), the way back is reinstatement
+(§ 153.312), § 4.155(11), `s155_11`. -/
+def s310a (holiday : Holidays) (mailed filed : Day) : Bool :=
+  filed ≤ (mailed.plus 120).rollPast fun d => isWeekend d || holiday d
+
+-- Notice mailed Monday 5 January 2026: day 120 is Tuesday 5 May.
+#guard s310a noHolidays (date 2026 1 5) (date 2026 5 5)
+#guard !s310a noHolidays (date 2026 1 5) (date 2026 5 6)
+-- Mailed Friday 2 January 2026: day 120 is a Saturday, so Monday 4 May is in time.
+#guard s310a noHolidays (date 2026 1 2) (date 2026 5 4)
+-- Mailed 24 months ago: revival is closed, though `lpFee (.revival 24)` is $150.
+#guard !s310a noHolidays (date 2024 12 23) (date 2026 12 23) && lpFee (.revival 24) == 150_00
 
 /-! ### Merger and conversion, § 4.151(5) -/
 

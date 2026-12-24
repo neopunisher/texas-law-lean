@@ -12,13 +12,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The parole instruction under art. 37.07, § 4 as then enacted was not lawfully owed  
   `paroleCharge offense trialDay aggravatedRobberyCount = ParoleCharge.notOwed`
-  — dated rule: checked against the text in force on 1986-06-01; the 132 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 63 more
+  — dated rule: checked against the text in force on 1986-06-01; the 139 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 64 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the § 4 instruction was one the court could give  
   `paroleCharge offense trialDay aggravatedRobberyCount = ParoleCharge.halfOrThirty`
   — the rules give `CR.JuryChargeAndPunishment.ParoleCharge.notOwed`; the rejected result was `CR.JuryChargeAndPunishment.ParoleCharge.halfOrThirty`
-  — dated rule: checked against the text in force on 1986-06-01; the 132 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 63 more
+  — dated rule: checked against the text in force on 1986-06-01; the 139 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 64 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -51,16 +51,22 @@ date 1986 6 1
 | `JuryChargeAndPunishment.hungOnPunishment` | `CR.JuryChargeAndPunishment.Mistrial.wholeCase` | H.B. 3265 (2005) applies to trials in which the guilty verdict is rendered on or after 1 September 2005. Before, "a mistrial shall be declared, the jury shall be discharged". |
 | `JuryChargeAndPunishment.s3707_4a` | `true` | § 4(a): organized crime (from S.B. 549, 1 September 2013) and art. 42A.054 offenses, "unless the defendant has been convicted of an offense under Section 21.02 ..., 22.021 ... (f) ..., or a capital felony". |
 | `JuryChargeAndPunishment.s3707_4b` | `false` | § 4(b): first degree, enhancement under § 12.42(b)–(d), or an undesignated felony of more than 60 years, unless § 21.02(h) or art. 42A.054. |
-| `JuryChargeAndPunishment.s3707_4c` | `false` | § 4(c): second or third degree, enhancement under § 12.42(a), or an undesignated felony of 60 years or less, unless art. 42A.054. A state jail felony is left out: see `stateJailGetsNoParoleCharge`. |
+| `JuryChargeAndPunishment.s3707_4c` | `false` | § 4(c): second or third degree, enhancement under § 12.42(a), or an undesignated felony of 60 years or less, unless art. 42A.054. A state jail felony punished as one is left out: see `stateJailGetsNoParoleCharge`. **A choice:** one raised by § 12.35(c) or § 12.425 is "punishable as a felony of the second or third degree", though § 4 names neither section. |
 | `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.quarterOrFifteenNoCredit` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
 | `JuryChargeAndPunishment.paroleCharge` | `CR.JuryChargeAndPunishment.ParoleCharge.notOwed` | The instruction lawfully owed at a trial held on `trial`. § 4 as first enacted (1985) violated the Texas Constitution (*Rose v. State*, 752 S.W.2d 529); after art. IV, § 11(a) was amended it was reenacted effective 7 November 1989. Error under the struck statute was reviewed for harm beyond a reasonable doubt, not under art. 36.19. |
 
-**Amended since 1986-06-01** (the trial (stand-in: between the offense and the 1987 appeal)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; and 63 more
+**Amended since 1986-06-01** (the trial (stand-in: between the offense and the 1987 appeal)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; and 64 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

@@ -17,7 +17,11 @@ Modelled:
   (§ 222.001(c));
 * §§ 221.003(b), 222.004(b): who must prepay (net liability for the previous
   year "of more than $1,000"), and how much on March 1 and on August 1;
-* § 222.004(a): the three dates joined by "or".
+* § 222.004(a): the three dates joined by "or";
+* Tax Code § 111.053(a), applied to these taxes by Ins. Code § 201.051(d): a due
+  date on a weekend or listed legal holiday moves to the next day that is neither.
+  `rollDue`, `prepayDue` and `DueDates.moved` apply it; `timelyAny` and
+  `timelyAll` compare with the dates they are given, so pass them `moved` dates.
 
 Money is in cents (as `Nat`, so `omega` sees it). A tax is first computed
 exactly, in hundred-thousandths of a cent (a rate of `r`/100,000 on `p` cents is
@@ -251,7 +255,8 @@ end Prepay
 
 /-- § 222.004(a): the dates by which the total tax is due. -/
 structure DueDates where
-  /-- (a)(1): March 1 after the end of the year, as a day number. -/
+  /-- (a)(1): March 1 after the end of the year, as a day number (Core's `Day.n`
+  where `DueDates.moved` is to be applied). -/
   march1 : Nat
   /-- (a)(2): the date the annual statement must be filed with the commissioner. -/
   statement : Option Nat := none
@@ -264,13 +269,39 @@ namespace Sec222_004
 /-- (a)(1)–(3), "not later than: (1) ...; (2) ...; or (3) ...". -/
 def a (d : DueDates) : List Nat := d.march1 :: (d.statement.toList ++ d.comptroller.toList)
 
-/-- Reading "or" as a choice for the payer: paying by any one of the dates is timely. -/
+/-- Reading "or" as a choice for the payer: paying by any one of the dates is timely.
+The dates are taken as given; for Tax Code § 111.053(a) pass `d.moved holiday`. -/
 def timelyAny (d : DueDates) (paid : Nat) : Bool := (a d).any (paid ≤ ·)
 
 /-- Reading the list as cumulative: the earliest listed date governs. -/
 def timelyAll (d : DueDates) (paid : Nat) : Bool := (a d).all (paid ≤ ·)
 
 end Sec222_004
+
+/-! Weekends and holidays. Ins. Code § 201.051(d): "Subtitles A and B, Title 2,
+Tax Code, apply to the administration, collection, and enforcement by the
+comptroller of taxes ... under this code". Tax Code § 111.053 is in them. -/
+
+/-- Tax Code § 111.053(a): "If the date on which a report or payment of any state
+tax is due falls on a Saturday, Sunday, or legal holiday included on the list
+published for the year under Subsection (b), the next day that is not a Saturday,
+Sunday, or legal holiday included on that list becomes the due date." `holiday`
+marks the days on that list. -/
+def rollDue (holiday : Holidays) (d : Day) : Day :=
+  d.rollPast fun x => isWeekend x || holiday x
+
+/-- §§ 221.003(b), 222.004(b): "on March 1 and August 1" of `year`, as moved by
+§ 111.053(a). The annual date of § 221.003(a) for tax year `y` is
+`prepayDue holiday (y + 1) .mar1`. -/
+def prepayDue (holiday : Holidays) (year : Nat) : PayDate → Day
+  | .mar1 => rollDue holiday (date year 3 1)
+  | .aug1 => rollDue holiday (date year 8 1)
+
+/-- § 222.004(a)'s dates, each as moved by § 111.053(a). The day numbers must be
+Core's `Day.n`, so that the weekday is known. -/
+def DueDates.moved (holiday : Holidays) (d : DueDates) : DueDates :=
+  let m : Nat → Nat := fun n => (rollDue holiday ⟨n⟩).n
+  { march1 := m d.march1, statement := d.statement.map m, comptroller := d.comptroller.map m }
 
 /-! ## 3. Statements and proofs -/
 
@@ -279,7 +310,7 @@ def cites : List (Code × String) :=
   [(.IN, "221.001"), (.IN, "221.002"), (.IN, "221.003"), (.IN, "221.004"),
    (.IN, "221.005"), (.IN, "221.006"), (.IN, "222.001"), (.IN, "222.002"),
    (.IN, "222.003"), (.IN, "222.004"), (.IN, "222.005"), (.IN, "222.006"),
-   (.IN, "222.007")]
+   (.IN, "222.007"), (.IN, "201.051"), (.TX, "111.053")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -480,6 +511,18 @@ example (m paid : Nat) :
   simp [Sec222_004.timelyAny, Sec222_004.timelyAll, Sec222_004.a]
 
 /-! ### Worked cases -/
+
+-- March 1, 2026 is a Sunday: the tax for 2025 is timely on Monday, March 2, under
+-- either reading of "or", and late on March 3.
+example :
+    let d := DueDates.moved noHolidays { march1 := (date 2026 3 1).n }
+    Sec222_004.timelyAny d (date 2026 3 2).n = true ∧
+    Sec222_004.timelyAll d (date 2026 3 2).n = true ∧
+    Sec222_004.timelyAny d (date 2026 3 3).n = false := by decide
+-- Were that Monday on the comptroller's list, the date would be Tuesday, March 3.
+#guard prepayDue (· == date 2026 3 2) 2026 .mar1 == date 2026 3 3
+-- August 1, 2026 is a Saturday: the second prepayment is due Monday, August 3.
+example : prepayDue noHolidays 2026 .aug1 = date 2026 8 3 := by decide
 
 -- $1,000,000 of property and casualty premiums: $16,000.
 example : Sec221_002.tax { gross := 1_000_000_00 } = 16_000_00 := by decide

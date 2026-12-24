@@ -69,6 +69,7 @@ Facts as formalized:
 
 - `CR.AppealsArrestAndStrikes.groundApplies` holds for `.b3`, `.c2`
 - `CR.AppealsArrestAndStrikes.challengeable` holds for `.state`, `.defense`
+- `CR.AppealsArrestAndStrikes.deferenceOwed` holds for `.state`, `.defense`
 
 **Words a court has held invalid** (the rows below read the text; these holdings say whether it can be enforced):
 
@@ -97,7 +98,10 @@ Facts as formalized:
 | `AppealsArrestAndStrikes.challengeable .state` | `true` | May this side challenge the juror for cause? Art. 35.16 is "a complete list of challenges for cause" (*Butler v. State*, 830 S.W.2d 125). |
 | `AppealsArrestAndStrikes.challengeable .defense` | `true` | May this side challenge the juror for cause? Art. 35.16 is "a complete list of challenges for cause" (*Butler v. State*, 830 S.W.2d 125). |
 | `AppealsArrestAndStrikes.absolutelyDisqualified` | `false` | May the juror not sit even if both sides consent? Also the only case in which the court should excuse a juror nobody challenged (*Esquivel v. State*, 595 S.W.2d 516). |
-| `AppealsArrestAndStrikes.defersToTrialCourt` | `true` | The answers leave the matter in doubt, so the reviewing court defers. |
+| `AppealsArrestAndStrikes.defersToTrialCourt` | `true` | The answers leave the matter in doubt. Whether the reviewing court then defers on a challenge is `deferenceOwed`. |
+| `AppealsArrestAndStrikes.affirmsInfluence` | `false` | (a)(10): "If the juror answers in the affirmative, the juror shall be discharged without further interrogation by either party or the court." |
+| `AppealsArrestAndStrikes.deferenceOwed .state` | `true` | Is deference owed on this side's challenge? When the juror "vacillates or equivocates on his ability to follow the law", the appellate court defers (*Granados v. State*, 85 S.W.3d 217), but not where the record as a whole is clear (`clearOnWholeRecord`). A choice: nor where the juror meets a ground open to that side that does not turn on those answers, such as kinship, service on the grand jury or a felony conviction (`CaseLaw.deferenceReach`). So deference never saves seating an absolutely disqualified juror. Nor is any owed where (a)(10) requires discharge on the juror's own affirmative answer (`affirmsInfluence`). |
+| `AppealsArrestAndStrikes.deferenceOwed .defense` | `true` | Is deference owed on this side's challenge? When the juror "vacillates or equivocates on his ability to follow the law", the appellate court defers (*Granados v. State*, 85 S.W.3d 217), but not where the record as a whole is clear (`clearOnWholeRecord`). A choice: nor where the juror meets a ground open to that side that does not turn on those answers, such as kinship, service on the grand jury or a felony conviction (`CaseLaw.deferenceReach`). So deference never saves seating an absolutely disqualified juror. Nor is any owed where (a)(10) requires discharge on the juror's own affirmative answer (`affirmsInfluence`). |
 | `AppealsArrestAndStrikes.smithEraPreservation` | `false` | *Smith v. State*, 573 S.W.2d 763 (rehearing denied 15 November 1978), reversed on strikes used up, one of them granted extra, and the challenged juror sitting, with no further strike asked for and refused. Up to that day neither the request nor the count of extra strikes is asked. When between then and *Demouchette v. State*, 731 S.W.2d 75 (1986), each became necessary is not established here; the later rule is applied. |
 | `AppealsArrestAndStrikes.preserved` | `false` | The steps that preserve error from a denied challenge (*Colella v. State*, 915 S.W.2d 834; *Sanchez v. State*, 165 S.W.3d 707). |
 | `AppealsArrestAndStrikes.harmShown` | `true` | Harm: with n extra strikes granted, at least n + 1 wrong denials must be shown (*Green v. State* and *Renteria v. State* (Tex. Crim. App. 2012, 2011); *McCall v. State* (2023), unpublished). A case-law rule, not words of art. 35.16. |
@@ -114,6 +118,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: a bare mistrial is not on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
-- When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
+- When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
+- Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
+  *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
 

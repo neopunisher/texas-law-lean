@@ -46,10 +46,10 @@ Facts as formalized:
 | `JudgmentInterest.s003_a` | `0` | § 304.003(a): the judgment, "including court costs awarded in the judgment and prejudgment interest, if any, earns postjudgment interest". |
 | `JudgmentInterest.rate` | `1800` | The postjudgment rate of a judgment: § 304.002 for a contract judgment, § 304.003 for any other. |
 | `JudgmentInterest.principal` | `0` | What earns the interest: the award, court costs awarded in the judgment, and prejudgment interest. § 304.003(a) says so for judgments under that section. For a contract judgment § 304.002 says only that "a money judgment ... earns" interest, and the same sum is used, because that is the reading the definitions support. § 301.002(a)(12) defines "money judgment" as "a judgment for money", which covers costs the judgment awards. § 304.003(a)'s naming of costs is no ground for leaving them out of a § 304.002 judgment: Finance Code § 1.002 applies Gov't Code ch. 311, and § 311.005(13) says "including" does "not create a presumption that components not expressed are excluded". |
-| `JudgmentInterest.accrualDays` | `0` | The number of days on which interest accrues. Each day is counted once, so two extensions over the same days take those days out once. |
+| `JudgmentInterest.accrualDays` | `1` | The number of days on which interest accrues: the day of rendition, then the days after it through satisfaction. Each day is counted once, so two extensions over the same days take those days out once. |
 | `JudgmentInterest.owed` | `0` | Postjudgment interest on a judgment, on the choices named above. It applies one rate to every day of accrual, so for a contract judgment it assumes the contract rate stays fixed over the period. On a variable-rate contract whose rate changes during accrual, § 304.002 applies the lesser-of test to each rate in turn, and this figure is not what the section gives. |
-| `JudgmentInterest.accrualDaysBothEnds` | `1` | The day count § 304.005(a) might be read to give without Gov't Code § 311.014(a): both the day of rendition and the day of satisfaction count. It adds the day of rendition, unless (b) takes it out. Not the rule; it exists only to show what § 311.014(a) decides. |
-| `JudgmentInterest.owedBothEnds` | `0` | Interest on the both-ends count. |
+| `JudgmentInterest.accrualDaysFirstExcluded` | `0` | The other reading of § 304.005(a): Gov't Code § 311.014(a) takes the day of rendition out of the period, so only the days after it count. Not the reading adopted; it exists to show what the choice in `s005_a` is worth. |
+| `JudgmentInterest.owedFirstExcluded` | `0` | Interest on that count. |
 
 **Amended since 2008-12-01** (the trial court's final judgment was rendered); rows that take no date read today's text: 2025-09-01 H.B. 229: GV 311.005
 
@@ -59,6 +59,8 @@ Open questions these results assume an answer to:
   *Assumed:* The 15th-day determination under § 304.003(b); the caller supplies that prime figure (`Basis.other`, `rate`).
 - Section 304.003(c)(1) states no condition of its own, so read alone it also covers a prime rate below 5 or above 15 percent, where (c)(2) or (c)(3) gives another rate. Does (c)(1) apply only to a prime rate that neither (c)(2) nor (c)(3) describes?  
   *Assumed:* Yes, the specific limbs control: (c)(1) covers a prime rate from 5 to 15 percent (`s003_c1`), so the rate is the prime rate held between 5 and 15 percent (`s003_c`).
+- Section 304.005(a) has postjudgment interest accrue during the period 'beginning on the date the judgment is rendered'. Does interest accrue for the day of rendition itself, or does Government Code § 311.014(a) exclude it as the first day of a period of days?  
+  *Assumed:* It accrues: both the day of rendition and the day of satisfaction count (`s005_a`, `accrualDays`), so the period starts where § 304.104 prejudgment interest ends.
 - Section 304.005(b) says interest does not accrue 'for the period of extension' but does not mark its ends, nor say how overlapping extensions combine. Which days does it remove?  
   *Assumed:* The days after the brief's old due date through the new due date; a day covered by more than one claimant extension is removed once (`s005_b`, `accrualDays`).
 - Sections 304.002 and 304.003 state yearly rates but not how to compute interest for part of a year or how to round. What day-count year and rounding apply?  
@@ -85,10 +87,10 @@ Facts as formalized:
 | `JudgmentInterest.s003_a` | `0` | § 304.003(a): the judgment, "including court costs awarded in the judgment and prejudgment interest, if any, earns postjudgment interest". |
 | `JudgmentInterest.rate` | `500` | The postjudgment rate of a judgment: § 304.002 for a contract judgment, § 304.003 for any other. |
 | `JudgmentInterest.principal` | `0` | What earns the interest: the award, court costs awarded in the judgment, and prejudgment interest. § 304.003(a) says so for judgments under that section. For a contract judgment § 304.002 says only that "a money judgment ... earns" interest, and the same sum is used, because that is the reading the definitions support. § 301.002(a)(12) defines "money judgment" as "a judgment for money", which covers costs the judgment awards. § 304.003(a)'s naming of costs is no ground for leaving them out of a § 304.002 judgment: Finance Code § 1.002 applies Gov't Code ch. 311, and § 311.005(13) says "including" does "not create a presumption that components not expressed are excluded". |
-| `JudgmentInterest.accrualDays` | `0` | The number of days on which interest accrues. Each day is counted once, so two extensions over the same days take those days out once. |
+| `JudgmentInterest.accrualDays` | `1` | The number of days on which interest accrues: the day of rendition, then the days after it through satisfaction. Each day is counted once, so two extensions over the same days take those days out once. |
 | `JudgmentInterest.owed` | `0` | Postjudgment interest on a judgment, on the choices named above. It applies one rate to every day of accrual, so for a contract judgment it assumes the contract rate stays fixed over the period. On a variable-rate contract whose rate changes during accrual, § 304.002 applies the lesser-of test to each rate in turn, and this figure is not what the section gives. |
-| `JudgmentInterest.accrualDaysBothEnds` | `1` | The day count § 304.005(a) might be read to give without Gov't Code § 311.014(a): both the day of rendition and the day of satisfaction count. It adds the day of rendition, unless (b) takes it out. Not the rule; it exists only to show what § 311.014(a) decides. |
-| `JudgmentInterest.owedBothEnds` | `0` | Interest on the both-ends count. |
+| `JudgmentInterest.accrualDaysFirstExcluded` | `0` | The other reading of § 304.005(a): Gov't Code § 311.014(a) takes the day of rendition out of the period, so only the days after it count. Not the reading adopted; it exists to show what the choice in `s005_a` is worth. |
+| `JudgmentInterest.owedFirstExcluded` | `0` | Interest on that count. |
 
 **Amended since 2008-12-01** (the trial court's final judgment was rendered); rows that take no date read today's text: 2025-09-01 H.B. 229: GV 311.005
 
@@ -98,6 +100,8 @@ Open questions these results assume an answer to:
   *Assumed:* The 15th-day determination under § 304.003(b); the caller supplies that prime figure (`Basis.other`, `rate`).
 - Section 304.003(c)(1) states no condition of its own, so read alone it also covers a prime rate below 5 or above 15 percent, where (c)(2) or (c)(3) gives another rate. Does (c)(1) apply only to a prime rate that neither (c)(2) nor (c)(3) describes?  
   *Assumed:* Yes, the specific limbs control: (c)(1) covers a prime rate from 5 to 15 percent (`s003_c1`), so the rate is the prime rate held between 5 and 15 percent (`s003_c`).
+- Section 304.005(a) has postjudgment interest accrue during the period 'beginning on the date the judgment is rendered'. Does interest accrue for the day of rendition itself, or does Government Code § 311.014(a) exclude it as the first day of a period of days?  
+  *Assumed:* It accrues: both the day of rendition and the day of satisfaction count (`s005_a`, `accrualDays`), so the period starts where § 304.104 prejudgment interest ends.
 - Section 304.005(b) says interest does not accrue 'for the period of extension' but does not mark its ends, nor say how overlapping extensions combine. Which days does it remove?  
   *Assumed:* The days after the brief's old due date through the new due date; a day covered by more than one claimant extension is removed once (`s005_b`, `accrualDays`).
 - Sections 304.002 and 304.003 state yearly rates but not how to compute interest for part of a year or how to round. What day-count year and rounding apply?  

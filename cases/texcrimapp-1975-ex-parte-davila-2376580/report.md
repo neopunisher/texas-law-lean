@@ -60,6 +60,7 @@ Facts as formalized:
   actorKnewDonorUnconsented := false,
   married := false,
   monthsActorOlder := 0,
+  bodilyInjuryOrThreat := false,
   actorBelievedVictimAdult := false,
   sameSex := false,
   usedDuressForceOrThreat := false,
@@ -128,7 +129,8 @@ Facts as formalized:
 | `SexualOffenses.sexualAssault` | `false` | **Sexual assault, current text.** The defenses reach only (a)(2). |
 | `SexualOffenses.s22011f1` | `false` | § 22.011(f)(1): first degree if the victim was within § 25.01 or § 25.02. |
 | `SexualOffenses.s22011f2` | `false` | (f)(2): state jail felony for (a)(1) conduct where express consent under (b)(12) is what is missing (`CaseLaw.stateJailReach`). |
-| `SexualOffenses.grade22011` | `none` | The grade under § 22.011(f); `none` if no offense. |
+| `SexualOffenses.s22011a2Stands` | `false` | An offense under (a)(2): the conduct, with no defense of (d) or (e) to it. |
+| `SexualOffenses.grade22011` | `none` | The grade under § 22.011(f); `none` if no offense. The state jail grade of (f)(2) is for an offense "committed under Subsection (a)(1)": it is lost where an offense under (a)(2) is also made out, not where (a)(2) conduct is answered by a defense. **A choice:** one act can be both an (a)(1) offense that lacks only the consent of (b)(12) and an (a)(2) offense with no defense to it. (f)(2) reaches the first and the general second degree grade the second; the text does not say which governs. This computes second degree (`CaseLaw.stateJailBothSubsections`). **A choice:** (f)(1) and (f)(2) both reach a (b)(12)-only offense against a patient within § 25.01 or § 25.02; this computes first degree (`CaseLaw.firstDegreeOrStateJail`). |
 | `SexualOffenses.s22021a1A` | `false` | § 22.021(a)(1)(A), the words of § 22.011(a)(1). |
 | `SexualOffenses.s22021a1B` | `false` | § 22.021(a)(1)(B), the words of § 22.011(a)(2), with the medical care defense of § 22.021(d). The defenses of § 22.011(e) are not carried over. |
 | `SexualOffenses.s22021a2Ai` | `false` | § 22.021(a)(2)(A)(i). |
@@ -164,8 +166,14 @@ Open questions these results assume an answer to:
   *Assumed:* Only under a circumstance of § 22.011(b).
 - § 22.011(f)(2) makes an (a)(1) offense a state jail felony if "the actor has not received express consent as described by Subsection (b)(12)". Which (a)(1) offenses is that?  
   *Assumed:* Only one that is without consent by (b)(12) and no other circumstance.
+- § 22.011(f)(2) makes an offense a state jail felony if it "is committed under Subsection (a)(1)" and express consent under (b)(12) is missing. Is it still a state jail felony when the same act is also an offense under (a)(2)?  
+  *Assumed:* No: it is a felony of the second degree.
+- § 22.011(f)(1) makes an offense a first degree felony if the victim was within § 25.01 or § 25.02, and (f)(2) makes it a state jail felony if express consent under (b)(12) is missing. Which governs when both do?  
+  *Assumed:* (f)(1): it is a felony of the first degree.
 - Did "any touching" in former § 21.01(2) include touching through clothing?  
   *Assumed:* Yes.
 - Before 1 September 2001, did an actor "engage in sexual contact with the child" when the child's body touched the actor's genitals and the child's own anus, breast or genitals were not touched?  
   *Assumed:* The dated rules do not decide it (`none`).
+- Acts 1999, 76th Leg., ch. 1415, § 23 amended § 21.11. From 1 September 1999 to 31 August 2001, did Subsection (a)(1) still read "engages in sexual contact with the child", with no words reaching an actor who caused a child to touch the child's own body?  
+  *Assumed:* Yes, as Pizzo v. State quotes it: there is no offense by contact.
 

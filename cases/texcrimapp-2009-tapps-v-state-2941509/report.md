@@ -13,20 +13,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: A state jail felony conviction makes him a felon under § 46.04(a)  
   `convictedFelon tapps = true`
   — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 25: PE 46.02; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; and 4 more
-  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; and 31 more
+  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; and 37 more
 - ◌ stale, holds under today's text: Within (a)(1): after conviction, before the fifth anniversary of release  
   `a1 tapps possession = true`
   — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 25: PE 46.02; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; and 4 more
-  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; and 31 more
+  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; and 37 more
 - ◌ stale, holds under today's text: Unlawful possession of a firearm by a felon, third degree: affirmed  
   `offenses04 tapps possession = [Grade.third]`
   — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 25: PE 46.02; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; and 4 more
-  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; and 31 more
+  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; and 37 more
 - ◌ stale, holds under today's text: Appellant: a state jail conviction is not a felony, so there is no offense  
   `offenses04 tapps possession = []`
   — the rules give `[Grade.third]`; the rejected result was `[]`
   — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 25: PE 46.02; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; and 4 more
-  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; and 31 more
+  — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; and 37 more
 
 ## TxLaw.Rules.PE.UnlawfulCarryingWeapons
 
@@ -78,15 +78,15 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `UnlawfulCarryingWeapons.convictedFelon` | `true` | "A person who has been convicted of a felony". § 46.04(a) |
+| `UnlawfulCarryingWeapons.convictedFelon` | `true` | "A person who has been convicted of a felony", by (f)–(g), whatever the date. `a1` and `a2` use `convictedFelonOn`, which differs before September 1, 2009. § 46.04(a) |
 | `UnlawfulCarryingWeapons.a1` | `true` | (a)(1): a felon possesses "after conviction and before the fifth anniversary" of the later release. |
 | `UnlawfulCarryingWeapons.a2` | `false` | (a)(2): "after the period described by Subdivision (1), at any location other than the premises at which the person lives". |
 | `UnlawfulCarryingWeapons.barredA` | `true` | Barred under § 46.04(a). |
 | `UnlawfulCarryingWeapons.barredB` | `false` | Barred under § 46.04(b): a family-violence Class A assault, "before the fifth anniversary of the later of" release from confinement or community supervision. |
 | `UnlawfulCarryingWeapons.barredC` | `false` | Barred under § 46.04(c): subject to an order, not an active peace officer, "after receiving notice of the order and before expiration of the order". |
 | `UnlawfulCarryingWeapons.possesses` | `true` | Possesses a firearm; a handgun is one (§ 46.01(5)). |
-| `UnlawfulCarryingWeapons.a1Gang` | `false` | § 46.04(a-1): a gang member carries a handgun in a motor vehicle or watercraft. |
-| `UnlawfulCarryingWeapons.offenses04` | `[Grade.third]` | § 46.04(e): "(a) is a felony of the third degree. ... (a-1), (b), or (c) is a Class A misdemeanor." Offenses committed, with their grades. |
+| `UnlawfulCarryingWeapons.a1Gang` | `false` | § 46.04(a-1): a gang member carries a handgun in a motor vehicle or watercraft. Added by H.B. 1927 § 24: false for an offense before `since02` (§ 28). |
+| `UnlawfulCarryingWeapons.offenses04` | `[Grade.third]` | § 46.04(e): "(a) is a felony of the third degree. ... (a-1), (b), or (c) is a Class A misdemeanor." Offenses committed, with their grades. (a-1) and the meaning of "felony" follow the date of the possession (`a1Gang`, `convictedFelonOn`); (a), (b) and (c) do not (see "Not modelled"). |
 | `UnlawfulCarryingWeapons.a2A` | `false` | (a)(2)(A): "younger than 21 years of age". |
 | `UnlawfulCarryingWeapons.a2B` | `false` | (a)(2)(B): convicted of a listed offense committed in that period. |
 | `UnlawfulCarryingWeapons.premisesOrVehicle` | `false` | (a)(3), (a-7)(2): "on the person's own premises" or "inside of or directly en route to" an owned or controlled vehicle or watercraft. |
@@ -104,9 +104,9 @@ Facts as formalized:
 | `UnlawfulCarryingWeapons.e2` | `false` | § 46.02(e)(2): "a felony of the third degree, if ... prohibited ... under Section 46.04(b) or (c)". |
 | `UnlawfulCarryingWeapons.a7Sentences` | `[]` | Every sentence (e) gives for an (a-7) offense, (e)(1)'s first. |
 | `UnlawfulCarryingWeapons.a7Sentence` | `{ grade := Grade.second, minYears := some 5 }` | The sentence for an (a-7) offense. **A choice:** when (e)(1) and (e)(2) both apply, (e)(1) governs (the higher). See `e_gives_two_grades`, `CaseLaw.a7TwoBars`. |
-| `UnlawfulCarryingWeapons.offenses02` | `[]` | § 46.02(b), (d): (a-4) is Class C; the rest but (a-7) are Class A. |
+| `UnlawfulCarryingWeapons.offenses02` | `none` | The § 46.02 offenses, with their sentences. § 46.02(b), (d): (a-4) is Class C; the rest but (a-7) are Class A. `none` for an offense before `since02`: "An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed" (H.B. 1927 § 28), and that law is not modelled. `some []` means no offense under § 46.02. |
 
-**Amended since 2006-01-01** (the firearm was possessed (stand-in)); rows that take no date read today's text: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; 2009-09-01 H.B. 2240: PE 22.01; 2009-09-01 H.B. 4456: PE 46.01; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 359: PE 42.01; 2011-09-01 S.B. 1416: PE 46.01; 2011-09-01 H.B. 25: PE 46.02; 2013-09-01 H.B. 705: PE 22.01; and 31 more
+**Amended since 2006-01-01** (the firearm was possessed (stand-in)); rows that take no date read today's text: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.33, PE 12.34; 2009-09-01 H.B. 2066: PE 22.01; 2009-09-01 H.B. 2240: PE 22.01; 2009-09-01 H.B. 4456: PE 46.01; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 359: PE 42.01; and 37 more
 
 Open questions these results assume an answer to:
 
@@ -116,6 +116,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`inLookback`: prior < t and t ≤ fifth anniversary of prior). Gov't Code § 311.014(a) and (c), applied by § 1.05(b), point this way by analogy but address days and months, not a period of years.
 - When the release date in § 46.04(a)(1) or (b), or the prior offense date in § 46.02(a)(2)(B), is February 29, is the fifth anniversary in a non-leap year February 28 (as Gov't Code § 311.014(c), applied by § 1.05(b), would give for a month-counted period) or does it fall after February 28?  
   *Assumed:* After February 28 and before March 1 (`fifth`: the date number plus 5_00_00), so February 28 is still before the anniversary.
+- For a firearm possessed before September 1, 2009, before § 46.04(f) and (g), which prior offenses made a person 'convicted of a felony': is it judged when the prior was committed or when the firearm was possessed, and does an out-of-state offense count for having the elements of a Texas felony?  
+  *Assumed:* Judged when committed, by § 1.07(a)(23): designated a felony, or punishable in a penitentiary; matching elements alone do not count (`isFelonyBefore2009`).
 - In § 46.02(a-1)(1), does 'and the handgun is carried in a holster' qualify both '21 years of age or older' and 'licensed', or only 'licensed'?  
   *Assumed:* Both (`a11`), not only the licence (`a11Other`).
 - When an actor under § 46.02(a-7) is prohibited under § 46.04(a) and also under § 46.04(b) or (c), does (e)(1) (second degree, five-year minimum) or (e)(2) (third degree) govern?  

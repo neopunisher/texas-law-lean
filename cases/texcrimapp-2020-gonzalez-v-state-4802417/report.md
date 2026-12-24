@@ -21,7 +21,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The reckless offense is a lesser included offense of the knowing one (art. 37.09)  
   `CR.JuryChargeAndPunishment.lesserIncluded lesser charged = true`
   — amended since 2017-04-24 and not accounted for: 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 S.B. 719: CR 37.071; 2019-09-01 H.B. 2758: CR 42A.054; and 17 more
+  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 S.B. 719: CR 37.071; 2019-09-01 H.B. 2758: CR 42A.054; and 18 more
 
 ## TxLaw.Rules.PE.AssaultGrading
 
@@ -120,7 +120,7 @@ date 2017 4 24
 | `AssaultGrading.s2201b8` | `false` | (b)(8): "a person the actor knows is pregnant at the time of the offense" (2019). |
 | `AssaultGrading.s2201b9` | `false` | (b)(9): "hospital personnel while the person is located on hospital property" (2023). |
 | `AssaultGrading.s2201b10` | `false` | (b)(10): a utility employee or agent the actor "knows or reasonably should know" is one, "while the person is performing a duty" (2025). |
-| `AssaultGrading.s2201b_1` | `false` | (b-1): an actor committed to a civil commitment facility, against an officer of the Texas Civil Commitment Office or a contractor there (2017; from 2023 any assault under (a), before that only (a)(1)). |
+| `AssaultGrading.s2201b_1` | `false` | (b-1): an actor committed to a civil commitment facility, against an officer of the Texas Civil Commitment Office or a contractor there (2017; from 2023 any assault under (a), before that only (a)(1)). From 1 September 2023 (S.B. 1179) each is "a person the actor knows is" one; (d-1)'s uniform presumption dates from 2025. Before 2023 only the contractor performing the service asked for knowledge ("if the actor knows the person or employee is authorized by the state to provide the service"): the officer, on duty or retaliated against, and the contractor retaliated against did not. |
 | `AssaultGrading.s2201b_2` | `true` | (b-2): "a person the actor knows is a peace officer or judge while the officer or judge is lawfully discharging an official duty or in retaliation ..." (2017). (d)'s presumption speaks only of subsection (b), so knowledge is asked. |
 | `AssaultGrading.s2201b_3` | `false` | (b-3): family member, a qualifying prior, and impeded breathing: all three (2009). |
 | `AssaultGrading.s2201b_4` | `false` | (b-4): "in the course of committing an offense under Section 20.05(a)(2)" (6 February 2024). |
@@ -165,4 +165,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: (b) grades 'an offense under this section', so (a) must be met first.
 - § 22.02(a)(2) says 'uses or exhibits a deadly weapon'; (b)(1) raises the grade when 'the actor uses a deadly weapon'. Does a weapon that is exhibited and not otherwise used meet (b)(1)?  
   *Assumed:* Yes: exhibiting a deadly weapon during the assault is counted as using it (`weaponUsed` in `s2202b1A` and `s2202b1B`).
+- § 22.04(l)(3)(A) asks that the actor be 'not more than three years older than the victim'. Is that measured from birth day to birth day, or in completed years of age?  
+  *Assumed:* Birth day to birth day: a day over three years is more (`plusYears`).
+- § 22.04(l)(2) is for an omission causing 'a condition described by Subsection (a)(1), (2), or (3)' and does not name (a-1), whose (1)-(3) list the same conditions. Does the defense answer a facility owner, operator or employee charged under (a-1) for an omission toward a resident?  
+  *Assumed:* No: it answers an offense under (a) only, and one made out under (a-1) stands (`defendedUnderA`, `defended`).
 

@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Civil Practice and Remedies Code §§ 16.024–16.026, 16.030: adverse possession
+# Civil Practice and Remedies Code §§ 16.024–16.026, 16.030–16.032: adverse possession
 
 How long an owner has to sue to recover land held by an adverse possessor,
 how much land the 10-year statute reaches, and what the possessor gets when
@@ -10,9 +10,11 @@ the owner's suit is barred. Written from the official text as downloaded
 § 16.024 (3 years, title or color of title), § 16.025 (5 years, cultivation,
 taxes and a duly registered deed that is not a quitclaim or forged), § 16.026
 (10 years, and the 160-acre rule), § 16.030 (full title; never land dedicated
-to public use) and § 16.061(a) (none of these bars the state or a political
-subdivision), with the § 16.021 definitions as far as these need. A possessor
-may meet several periods; the shortest controls (`barred_iff_shortest`).
+to public use), §§ 16.031(b) and 16.032 (when an owner of surrounding or
+adjoining land does not have the possession § 16.026 describes) and § 16.061(a)
+(none of these bars the state or a political subdivision), with the § 16.021
+definitions as far as these need. A possessor may meet several periods; the
+shortest controls (`barred_iff_shortest`).
 
 Recorded choices (each also under `CaseLaw` at the end):
 * § 16.021(2)(A): the honesty qualifier is read to attach only to "a similar
@@ -26,14 +28,23 @@ Recorded choices (each also under `CaseLaw` at the end):
   cap does not apply and possession is the land actually appropriated (`extent26`).
 * § 16.030(a) and (b) collide for land dedicated to public use; (b) is read as
   the exception under Gov't Code § 311.026(b) (`s030_a_and_b_collide`).
+* §§ 16.031(b), 16.032: possession that is not peaceable and adverse "as
+  described by Section 16.026" loses the 10-year statute only, not the 3- and
+  5-year ones (`s026a`, `five_without_ten`).
 
 Inputs, not decided here: whether possession is "peaceable" and "adverse"
-(§ 16.021(1), (3)); whether a defect "does not want of intrinsic fairness or
-honesty" (§ 16.021(2)(A)); when the cause of action accrues; what land is
+(§ 16.021(1), (3)), apart from §§ 16.031(b) and 16.032; whether a fence is
+"substantial" and possession "actual" (§ 16.032(1), (3)); whether a defect
+"does not want of intrinsic fairness or honesty" (§ 16.021(2)(A)); when the
+cause of action accrues; what land is
 "dedicated to public use"; whether the plaintiff is "this state or a political
 subdivision" (§ 16.061(a)).
 
-Not modelled: legal disability (§ 16.022); tacking (§ 16.023); the 15-year
+Not modelled: legal disability (§ 16.022); tacking (§ 16.023); the suspension
+of limitations for 12 months after a death (§ 16.062) and during absence from
+the state (§ 16.063), which the caller takes out of `Elapsed`; § 16.031(a) (a
+fence around surrounding land does not enclose an interior tract, which the
+caller applies in counting `enclosedAcres`); the 15-year
 combined period for cotenant heirs (§ 16.0265), which is also a bar "under this
 chapter"; the 25-year periods (§§ 16.027, 16.028, cited elsewhere); the
 extent of land acquired under §§ 16.024 and 16.025, which those sections do
@@ -74,6 +85,15 @@ inductive DeedKind where
   | forgedPowerOfAttorney
   deriving DecidableEq, Repr
 
+/-- What fences the tract off from the possessor's surrounding or adjoining land. -/
+inductive Separation where
+  | unfenced
+  /-- "a fence" that is not a substantial one. § 16.031(b)(1) -/
+  | fence
+  /-- "a substantial fence". § 16.032(1) -/
+  | substantialFence
+  deriving DecidableEq, Repr
+
 /-- The instrument, if any, under which the possessor claims. -/
 structure Instrument where
   /-- A deed, rather than some "other memorandum of title". § 16.025(a)(3), § 16.026(c) -/
@@ -88,7 +108,8 @@ structure Instrument where
   kind : DeedKind := .ordinary
   deriving DecidableEq, Repr
 
-/-- What §§ 16.024–16.026, 16.030 and 16.061 ask about the possessor and the land. -/
+/-- What §§ 16.024–16.026, 16.030–16.032 and 16.061 ask about the possessor and
+the land. -/
 structure Facts where
   /-- "an actual and visible appropriation ... under a claim of right that is
   inconsistent with and is hostile to the claim of another". § 16.021(1) -/
@@ -111,16 +132,33 @@ structure Facts where
   occupiedAcres : Nat := 0
   /-- "the number of acres actually enclosed". § 16.026(b) -/
   enclosedAcres : Nat := 0
+  /-- The land is a tract "entirely surrounded" by land the possessor owns or
+  claims: an "interior tract". § 16.031 -/
+  surroundsTract : Bool := false
+  /-- Fenced acres adjoining the land that the possessor owns or claims. § 16.032 -/
+  adjoiningFencedAcres : Nat := 0
+  /-- §§ 16.031(b)(1), 16.032(1) -/
+  separation : Separation := .unfenced
+  /-- Acres in the whole "interior tract" or "land". §§ 16.031(b)(2), 16.032(2) -/
+  tractAcres : Nat := 0
+  /-- Acres of it "cultivated and used for agricultural purposes" or used for
+  "manufacturing purposes". §§ 16.031(b)(2), 16.032(2) -/
+  workedAcres : Nat := 0
+  /-- "there is actual possession of the land". § 16.032(3) -/
+  actualPossession : Bool := false
   /-- "real property dedicated to public use". § 16.030(b) -/
   dedicatedToPublicUse : Bool := false
   /-- The owner suing is "this state or a political subdivision of the state". § 16.061(a) -/
   plaintiffIsStateOrSubdivision : Bool := false
   deriving DecidableEq, Repr
 
-/-- Time from "the day the cause of action accrues" to the day suit is
-brought: whole years (a year is "12 consecutive months", Gov't Code
+/-- The time that has run from "the day the cause of action accrues" to the day
+suit is brought: whole years (a year is "12 consecutive months", Gov't Code
 § 311.005(12)) and the days past the last anniversary, which are fewer than a
-year; the invariant keeps one span from being written two ways. -/
+year; the invariant keeps one span from being written two ways. The caller
+leaves out any time the running was suspended, which is not computed here
+(§ 16.062: for 12 months after a death, or until an executor or administrator
+qualifies, if sooner; § 16.063: absence from this state). -/
 structure Elapsed where
   years : Nat
   extraDays : Nat := 0
@@ -186,8 +224,31 @@ def s025b (f : Facts) : Bool :=
 /-- § 16.025: (a)(1)–(3) all met, and (b) does not exclude the claim; five years. -/
 def s025 (f : Facts) : Bool := peaceableAdverse f && a1 f && a2 f && a3 f && !s025b f
 
-/-- § 16.026(a): possession by one "who cultivates, uses, or enjoys the property"; 10 years. -/
-def s026a (f : Facts) : Bool := peaceableAdverse f && f.cultivatesUsesEnjoys
+/-- §§ 16.031(b)(2), 16.032(2): "at least one-tenth" of the tract is cultivated
+and used for agriculture, or used for manufacturing. -/
+def tenthWorked (f : Facts) : Bool := 0 < f.tractAcres && f.tractAcres ≤ 10 * f.workedAcres
+
+/-- § 16.031(b): possession of an interior tract by the surrounding owner or
+claimant "is not peaceable and adverse possession as described by Section
+16.026 unless" (1) it is separated by a fence or (2) a tenth of it is worked.
+`true`: the exclusion applies. -/
+def s031b (f : Facts) : Bool :=
+  f.surroundsTract && !(f.separation != .unfenced || tenthWorked f)
+
+/-- § 16.032: possession "by a person owning or claiming 5,000 or more fenced
+acres that adjoin the land is not peaceable and adverse as described by Section
+16.026 unless" (1) a substantial fence separates it, (2) a tenth of it is worked
+or (3) there is actual possession. `true`: the exclusion applies. -/
+def s032 (f : Facts) : Bool :=
+  5000 ≤ f.adjoiningFencedAcres &&
+    !(f.separation == .substantialFence || tenthWorked f || f.actualPossession)
+
+/-- § 16.026(a): possession by one "who cultivates, uses, or enjoys the property";
+10 years. §§ 16.031(b) and 16.032 take some possession out of it. **A choice:**
+they are applied here only, not to §§ 16.024 and 16.025; see
+`CaseLaw.exclusionReach`. -/
+def s026a (f : Facts) : Bool :=
+  peaceableAdverse f && f.cultivatesUsesEnjoys && !s031b f && !s032 f
 
 /-- § 16.026(b): the cap "without a title instrument" — "limited ... to 160
 acres ... unless the number of acres actually enclosed exceeds 160", in which
@@ -257,7 +318,8 @@ def acquiresTitle (f : Facts) (e : Elapsed) : Bool := s030a f e && !s030b f
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.CP, "16.021"), (.CP, "16.022"), (.CP, "16.023"), (.CP, "16.024"), (.CP, "16.025"),
-   (.CP, "16.026"), (.CP, "16.0265"), (.CP, "16.030"), (.CP, "16.061"), (.CP, "1.002"),
+   (.CP, "16.026"), (.CP, "16.0265"), (.CP, "16.030"), (.CP, "16.031"), (.CP, "16.032"),
+   (.CP, "16.061"), (.CP, "16.062"), (.CP, "16.063"), (.CP, "1.002"),
    (.GV, "311.005"), (.GV, "311.014"), (.GV, "311.026")]
 
 #guard citesExist cites
@@ -270,11 +332,19 @@ theorem barredAfter_mono (m n : Nat) (e : Elapsed) (h : m ≤ n) (hb : barredAft
   simp [barredAfter, timely] at *
   omega
 
-/-- Whoever meets the 5-year statute meets the 10-year one: § 16.025(a)(1)
-repeats § 16.026(a)'s only requirement. -/
-theorem five_implies_ten (f : Facts) (h : s025 f = true) : s026a f = true := by
+/-- Whoever meets the 5-year statute meets the 10-year one, unless § 16.031(b) or
+§ 16.032 applies: § 16.025(a)(1) repeats § 16.026(a)'s requirement. -/
+theorem five_implies_ten (f : Facts) (h : s025 f = true) (hi : s031b f = false)
+    (ha : s032 f = false) : s026a f = true := by
   simp [s025, s026a, a1] at *
   simp_all
+
+/-- A consequence of the choice in `s026a`: a surrounding owner with a registered
+deed who pays the taxes on an unfenced, grazed interior tract meets the 5-year
+statute and not the 10-year one. -/
+theorem five_without_ten : ∃ f : Facts, s025 f = true ∧ s026a f = false :=
+  ⟨{ cultivatesUsesEnjoys := true, paysTaxes := true,
+     instrument := some { registered := true }, surroundsTract := true }, by decide⟩
 
 /-- The 3-year statute does not need cultivation, use or enjoyment, which both
 the 5- and 10-year statutes demand. -/
@@ -301,9 +371,8 @@ theorem periods_iff_shortest (f : Facts) (e : Elapsed) :
     barredByPeriods f e = true ↔ ∃ n, shortest f = some n ∧ barredAfter n e = true := by
   have h53 := barredAfter_mono 3 5 e (by omega)
   have h105 := barredAfter_mono 5 10 e (by omega)
-  have h5 := five_implies_ten f
   unfold barredByPeriods shortest
-  revert h53 h105 h5
+  revert h53 h105
   cases s024 f <;> cases s025 f <;> cases s026a f <;> simp only [ite_true, ite_false,
     Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.false_or, Bool.or_false,
     Option.some.injEq, exists_eq_left', reduceCtorEq, false_and, exists_false] <;>
@@ -467,6 +536,32 @@ def deed500 : Instrument := { registered := true, fixesBoundaries := true, bound
 -- Under it, possession extends to its boundaries, beyond the 120 acres occupied.
 example : extent26 { instrument := some deed500, occupiedAcres := 120 } = 500 := by decide
 
+/-! ### Surrounding and adjoining owners (§§ 16.031(b), 16.032) -/
+
+/-- A surrounding owner who grazes an unfenced 100-acre interior tract. -/
+def interior : Facts :=
+  { cultivatesUsesEnjoys := true, surroundsTract := true, tractAcres := 100 }
+
+-- Eleven years give nothing, until there is a fence or 10 of the 100 acres are worked.
+example : barred interior { years := 11 } = false ∧
+    acquiresTitle interior { years := 11 } = false := by decide
+example : acquiresTitle { interior with separation := .fence } { years := 11 } = true := by decide
+example : acquiresTitle { interior with workedAcres := 10 } { years := 11 } = true ∧
+    acquiresTitle { interior with workedAcres := 9 } { years := 11 } = false := by decide
+
+/-- An owner of 5,000 adjoining fenced acres who grazes 100 acres of another's land. -/
+def adjoining : Facts :=
+  { cultivatesUsesEnjoys := true, adjoiningFencedAcres := 5000, tractAcres := 100 }
+
+-- An ordinary fence is not enough here; a substantial one, a worked tenth or
+-- actual possession is. At 4,999 acres § 16.032 does not apply.
+example : acquiresTitle adjoining { years := 11 } = false ∧
+    acquiresTitle { adjoining with separation := .fence } { years := 11 } = false := by decide
+example : acquiresTitle { adjoining with separation := .substantialFence } { years := 11 } = true ∧
+    acquiresTitle { adjoining with workedAcres := 10 } { years := 11 } = true ∧
+    acquiresTitle { adjoining with actualPossession := true } { years := 11 } = true ∧
+    acquiresTitle { adjoining with adjoiningFencedAcres := 4999 } { years := 11 } = true := by decide
+
 /-! ### Questions for case law -/
 
 namespace CaseLaw
@@ -506,6 +601,15 @@ def titleInstrumentMeaning : OpenQuestion where
   assumed := "Yes: `extent26` gives the land actually appropriated (§ 16.021(1)), uncapped, \
     for any instrument outside § 16.026(c)."
 
+/-- `s026a`, and `five_without_ten`, depend on this. -/
+def exclusionReach : OpenQuestion where
+  sections := [(.CP, "16.024"), (.CP, "16.025"), (.CP, "16.031"), (.CP, "16.032")]
+  question := "§§ 16.031(b) and 16.032 say that certain possession is not peaceable and \
+    adverse \"as described by Section 16.026\". Do they also defeat the 3- and 5-year \
+    statutes (§§ 16.024, 16.025)?"
+  assumed := "No: only `s026a` applies them."
+
+theorem exclusionReach_settled : Settled exclusionReach := sorry
 theorem honestyQualifierReach_settled : Settled honestyQualifierReach := sorry
 theorem constructiveReach_settled : Settled constructiveReach := sorry
 theorem registeredReach_settled : Settled registeredReach := sorry

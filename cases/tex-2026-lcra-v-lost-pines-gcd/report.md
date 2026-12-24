@@ -56,15 +56,15 @@ date 2022 7 8
 
 | rule | result | what it is |
 |---|---|---|
-| `GroundwaterPermitFinality.denialByLawDay .theHearingOnly` | `some 738526` | The day the request is denied without any act of the board. Water Code § 36.412(e): the 91st day after submission. APA § 2001.146(c): the 55th day after the decision. |
-| `GroundwaterPermitFinality.denialByLawDay .wholeProceeding` | `some 738469` | The day the request is denied without any act of the board. Water Code § 36.412(e): the 91st day after submission. APA § 2001.146(c): the 55th day after the decision. |
-| `GroundwaterPermitFinality.actionInTime .theHearingOnly` | `true` | The board's grant or denial came in time to count: "before the 91st day" under the Water Code, "not later than the 55th day" under the APA. |
-| `GroundwaterPermitFinality.actionInTime .wholeProceeding` | `false` | The board's grant or denial came in time to count: "before the 91st day" under the Water Code, "not later than the 55th day" under the APA. |
-| `GroundwaterPermitFinality.finalOn .theHearingOnly` | `some 738598` | § 36.413(a): the day the decision is final; `none` while rehearing has been granted and no decision rendered. |
-| `GroundwaterPermitFinality.finalOn .wholeProceeding` | `some 738469` | § 36.413(a): the day the decision is final; `none` while rehearing has been granted and no decision rendered. |
-| `GroundwaterPermitFinality.suitTiming .theHearingOnly` | `WA.GroundwaterPermitFinality.SuitTiming.timely` | Where a petition filed on `filed` stands. |
-| `GroundwaterPermitFinality.suitTiming .wholeProceeding` | `WA.GroundwaterPermitFinality.SuitTiming.late` | Where a petition filed on `filed` stands. |
-| `GroundwaterPermitFinality.rehearingDecisionDeadline` | `none` | § 36.4165(e), only for applications submitted on or after 9 June 2023: the day by which a board that granted rehearing must decide again. |
+| `GroundwaterPermitFinality.denialByLawDay .theHearingOnly` | `some 738527` | The day the request is denied without any act of the board. Water Code § 36.412(e): a failure to act "before the 91st day" after submission, so the board has through the 90th day, as § 311.014(b) extends it, and the request is denied the day after. APA § 2001.146(c): the 55th day after the decision, extended likewise. |
+| `GroundwaterPermitFinality.denialByLawDay .wholeProceeding` | `some 738470` | The day the request is denied without any act of the board. Water Code § 36.412(e): a failure to act "before the 91st day" after submission, so the board has through the 90th day, as § 311.014(b) extends it, and the request is denied the day after. APA § 2001.146(c): the 55th day after the decision, extended likewise. |
+| `GroundwaterPermitFinality.actionInTime .theHearingOnly` | `true` | The board's grant or denial came in time to count: "before the 91st day" under the Water Code, "not later than the 55th day" under the APA, each as § 311.014(b) extends it. |
+| `GroundwaterPermitFinality.actionInTime .wholeProceeding` | `false` | The board's grant or denial came in time to count: "before the 91st day" under the Water Code, "not later than the 55th day" under the APA, each as § 311.014(b) extends it. |
+| `GroundwaterPermitFinality.finalOn .theHearingOnly` | `some 738598` | § 36.413(a): the day the decision is final; `none` while rehearing has been granted and no decision rendered. With no request, the period for filing one ends on `filingPeriodEnds` as § 311.014(b) extends it. |
+| `GroundwaterPermitFinality.finalOn .wholeProceeding` | `some 738470` | § 36.413(a): the day the decision is final; `none` while rehearing has been granted and no decision rendered. With no request, the period for filing one ends on `filingPeriodEnds` as § 311.014(b) extends it. |
+| `GroundwaterPermitFinality.suitTiming .theHearingOnly` | `WA.GroundwaterPermitFinality.SuitTiming.timely` | Where a petition filed on `filed` stands. The 60th day of § 36.413(b) is extended by § 311.014(b). |
+| `GroundwaterPermitFinality.suitTiming .wholeProceeding` | `WA.GroundwaterPermitFinality.SuitTiming.late` | Where a petition filed on `filed` stands. The 60th day of § 36.413(b) is extended by § 311.014(b). |
+| `GroundwaterPermitFinality.rehearingDecisionDeadline` | `none` | § 36.4165(e), only for applications submitted on or after 9 June 2023: "if a motion for rehearing is filed and granted by a board under Section 36.412", the day by which the board must decide again, "not later than the 90th day after the date of the decision", extended by § 311.014(b). There is none without a request, or on a grant made after the request was denied by operation of law (`actionInTime`). `r` defaults to the Supreme Court's reading (No. 24-0958). |
 
 **Amended since 2021-11-15** (the board's first decision); rows that take no date read today's text: 2023-06-09 H.B. 1971: WA 36.412, WA 36.4165
 
@@ -72,4 +72,6 @@ Open questions these results assume an answer to:
 
 - Is a written decision rendered after rehearing final when rendered, under § 36.413(a)(2)(B), or must a party file a further request for rehearing before suing?  
   *Assumed:* Final when rendered (`finalOn` takes `renderedAfterRehearing`).
+- When the board's time to grant or deny a request for rehearing ('before the 91st day' after submission) ends on a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) give the board through the next business day, so that the denial by operation of law, and finality, come later?  
+  *Assumed:* Yes: § 311.014(b) speaks of 'the last day of any period' (`actionInTime`, `denialByLawDay`).
 

@@ -22,17 +22,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.022, CP 16.027, CP 16.028, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026, PE 22.011; 1987-09-01 (act): CP 1.002, CP 16.022, PE 22.011; 1989-08-28 (act): GV 311.005; and 31 more
 - ◌ stale, holds under today's text: The ten-year statute is met and had run  
   `(CP.AdversePossessionPeriods.s026a wagner && CP.AdversePossessionPeriods.barredAfter 10 elapsed) = true`
-  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
+  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.031, CP 16.032; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, CP 16.062, CP 16.063, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 - ◌ stale, holds under today's text: Wagner acquired title to the leasehold by adverse possession  
   `CP.AdversePossessionPeriods.acquiresTitle wagner elapsed = true`
-  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
+  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.031, CP 16.032; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, CP 16.062, CP 16.063, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 - ◌ stale, holds under today's text: REVERSED (court of appeals): Wagner did not acquire Vaquillas's interest  
   `CP.AdversePossessionPeriods.acquiresTitle wagner elapsed = false`
   — the rules give `true`; the rejected result was `false`
-  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
+  — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.031, CP 16.032; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, CP 16.062, CP 16.063, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 
 ## TxLaw.Rules.CP.CivilLimitations
 
@@ -46,7 +46,7 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `CivilLimitations.Facts.accrual` | `date 1982 10 31` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some date 1986 10 31` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.lastDay` | `some date 1986 10 31` | The last day of the limitations period, where this file gives a period, before § 16.072 extends it (`lastDayOn` applies that). "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 1982-10-31** (the fraud was discoverable at the latest (October 1982)); rows that take no date read today's text: 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.001, CP 16.002, CP 16.003, CP 16.004, CP 16.022, CP 16.027, CP 16.028, CP 16.051, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026, PE 22.011; 1987-09-01 (act): CP 1.002, CP 16.001, CP 16.022, PE 22.011; 1989-08-28 (act): GV 311.005; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 22.011; 1995-06-15 (act): CP 16.003, CP 16.0045; 1995-08-28 (act): CP 16.002, TX 33.94, TX 33.95; 1995-09-01 (act): PE 22.011; 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-08-30 (act): CP 16.004; and 24 more
 
@@ -80,6 +80,12 @@ Facts as formalized:
   claimedAcres := 0,
   occupiedAcres := 0,
   enclosedAcres := 0,
+  surroundsTract := false,
+  adjoiningFencedAcres := 0,
+  separation := TxLaw.Rules.CP.AdversePossessionPeriods.Separation.unfenced,
+  tractAcres := 0,
+  workedAcres := 0,
+  actualPossession := false,
   dedicatedToPublicUse := false,
   plaintiffIsStateOrSubdivision := false }
 ```
@@ -97,7 +103,10 @@ Facts as formalized:
 | `AdversePossessionPeriods.a3` | `true` | § 16.025(a)(3): "claims the property under a duly registered deed". |
 | `AdversePossessionPeriods.s025b` | `false` | § 16.025(b): "does not apply to a claim based on a quitclaim deed, a forged deed, or a deed executed under a forged power of attorney". |
 | `AdversePossessionPeriods.s025` | `true` | § 16.025: (a)(1)–(3) all met, and (b) does not exclude the claim; five years. |
-| `AdversePossessionPeriods.s026a` | `true` | § 16.026(a): possession by one "who cultivates, uses, or enjoys the property"; 10 years. |
+| `AdversePossessionPeriods.tenthWorked` | `false` | §§ 16.031(b)(2), 16.032(2): "at least one-tenth" of the tract is cultivated and used for agriculture, or used for manufacturing. |
+| `AdversePossessionPeriods.s031b` | `false` | § 16.031(b): possession of an interior tract by the surrounding owner or claimant "is not peaceable and adverse possession as described by Section 16.026 unless" (1) it is separated by a fence or (2) a tenth of it is worked. `true`: the exclusion applies. |
+| `AdversePossessionPeriods.s032` | `false` | § 16.032: possession "by a person owning or claiming 5,000 or more fenced acres that adjoin the land is not peaceable and adverse as described by Section 16.026 unless" (1) a substantial fence separates it, (2) a tenth of it is worked or (3) there is actual possession. `true`: the exclusion applies. |
+| `AdversePossessionPeriods.s026a` | `true` | § 16.026(a): possession by one "who cultivates, uses, or enjoys the property"; 10 years. §§ 16.031(b) and 16.032 take some possession out of it. **A choice:** they are applied here only, not to §§ 16.024 and 16.025; see `CaseLaw.exclusionReach`. |
 | `AdversePossessionPeriods.extent26` | `0` | How far § 16.026 possession extends, in acres. |
 | `AdversePossessionPeriods.extent26Occupied` | `0` | The other reading of (b), for comparison: possession without a title instrument is the land actually occupied, cut down to the cap. |
 | `AdversePossessionPeriods.shortest` | `some 5` | The shortest period whose facts are met, in years. |
@@ -108,7 +117,7 @@ Facts as formalized:
 | `AdversePossessionPeriods.s030b` | `false` | § 16.030(b): "may not acquire through adverse possession any right or title to real property dedicated to public use". |
 | `AdversePossessionPeriods.acquiresTitle` | `true` | Title by adverse possession. (b) is the specific provision and prevails over (a) as its exception (Gov't Code § 311.026(b), applied by CPRC § 1.002); a standard rule of construction, so recorded here rather than left open. |
 
-**Amended since 1981-04-13** (Wagner's predecessor's possession began); rows that take no date read today's text: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1989-09-01 (act): CP 16.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; 2017-09-01 S.B. 1249: CP 16.0265; 2021-09-01 S.B. 885: CP 16.025; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 1981-04-13** (Wagner's predecessor's possession began); rows that take no date read today's text: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.031, CP 16.032, CP 16.061, CP 16.062, CP 16.063, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1989-09-01 (act): CP 16.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; 2017-09-01 S.B. 1249: CP 16.0265; 2021-09-01 S.B. 885: CP 16.025; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 
@@ -120,4 +129,6 @@ Open questions these results assume an answer to:
   *Assumed:* Both: `c26` requires the instrument to be registered and to fix boundaries.
 - Is an unregistered deed, or one that fixes no boundaries, a "title instrument" for § 16.026(b), so that the 160-acre cap does not apply to possession under it?  
   *Assumed:* Yes: `extent26` gives the land actually appropriated (§ 16.021(1)), uncapped, for any instrument outside § 16.026(c).
+- §§ 16.031(b) and 16.032 say that certain possession is not peaceable and adverse "as described by Section 16.026". Do they also defeat the 3- and 5-year statutes (§§ 16.024, 16.025)?  
+  *Assumed:* No: only `s026a` applies them.
 

@@ -12,15 +12,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Art. 1.14: a jury could not be waived in this capital case  
   `mayWaive Right.juryTrial Charge.capitalDeathSought pleaDay = false`
-  — dated rule: checked against the text in force on 1980-10-13; the 40 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1980-10-13; the 45 later amendments to its sections are accounted for
   — other cited sections amended since: 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-09-01 (act): CR 27.14; 1987-09-01 (act): CR 1.051; and 14 more
 - ✓ proved: A guilty plea before a jury needs no art. 1.15 evidence  
   `evidenceSatisfied pleaToJury pleaDay = true`
-  — dated rule: checked against the text in force on 1980-10-13; the 40 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1980-10-13; the 45 later amendments to its sections are accounted for
   — other cited sections amended since: 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-09-01 (act): CR 27.14; 1987-09-01 (act): CR 1.051; and 14 more
 - ✓ proved: Conviction stands although no written jury waiver is in the record  
   `s115Satisfied pleaToJury pleaDay = true`
-  — dated rule: checked against the text in force on 1980-10-13; the 40 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1980-10-13; the 45 later amendments to its sections are accounted for
   — other cited sections amended since: 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-09-01 (act): CR 27.14; 1987-09-01 (act): CR 1.051; and 14 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
@@ -41,7 +41,8 @@ Facts as formalized:
               stateFiledBeforePlea := false,
               stateConsentedInOpenCourt := true,
               hasAttorney := true,
-              under2719 := false },
+              under2719 := false,
+              video := none },
   beforeJury := true,
   elements := ["capital murder"],
   evidence := [],
@@ -63,7 +64,7 @@ date 1980 10 13
 | `PleasAndWaivers.evidenceSatisfied` | `true` | Art. 1.15's evidence requirement is met (or does not apply). |
 | `PleasAndWaivers.s115Satisfied` | `true` | All the words of art. 1.15: a jury verdict, or a waiver "in accordance with Articles 1.13 and 1.14" and sufficient evidence. What an appeal does with a defective waiver is `waiverReversed`. |
 
-**Amended since 1980-10-13** (the offense was committed); rows that take no date read today's text: 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; and 22 more
+**Amended since 1980-10-13** (the offense was committed); rows that take no date read today's text: 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13, CR 27.18; 1999-08-30 (act): CR 26.13; and 25 more
 
 Open questions these results assume an answer to:
 
@@ -71,4 +72,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

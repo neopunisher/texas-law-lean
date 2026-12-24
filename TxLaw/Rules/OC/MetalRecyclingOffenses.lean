@@ -23,8 +23,13 @@ Left open by the words, and stated as theorems instead of settled quietly:
   (`a_subchapter_readings_differ`).
 * (a-2) makes an (a-1) offense "a Class A misdemeanor, except that any fine
   imposed may not exceed $10,000". Read as a second cap on top of § 12.21's
-  $4,000 it would change nothing (`a_2_readings_differ`); this file reads it as
-  replacing the Class A cap.
+  $4,000 it would change nothing for an individual (`a_2_readings_differ`),
+  though it would still limit a business entity's Penal Code § 12.51 fine
+  (`a_2_limits_entity_gain_fine`); this file reads it as replacing the Class A
+  cap.
+* The $10,000 words sit in the Class A sentence of (a-2). This file does not
+  carry them over to the repeat state jail felony, where a business entity's cap
+  is § 12.51's, not § 12.35(b)'s (`a_2_entity_cap_rises_with_prior`).
 * (c-5) speaks of "the detonation of an explosive device", not "the" device of
   the offense (`c_5_readings_differ`).
 * (d)(1) says "a first offense" without saying first of what; on one reading
@@ -36,7 +41,10 @@ stolen or is "regulated material" (§ 1956.001(9)–(10); a catalytic converter 
 regulated metal only when "not attached to a vehicle"); what an "explosive
 device" is (§ 1956.001(6-a)); the documentation rules of § 1956.032(h);
 restitution under (d-1); the comptroller account of (a-4)(1)–(2); prosecution
-under other law (e); § 12.35(c); priors under earlier versions of the section.
+under other law (e); § 12.35(c); priors under earlier versions of the section;
+whether a business entity is criminally responsible at all (Penal Code § 7.22,
+which for a felony asks in (b) that the governing body or a high managerial
+agent authorized, performed or recklessly tolerated it, among other acts).
 This is a reading aid, not legal advice.
 -/
 
@@ -147,15 +155,38 @@ been convicted of a violation of that subsection, the offense is a state jail fe
 def a_2 (priors : List Prior) : Grade :=
   if priors.any (fun p => p.under matches some (.a_1 _)) then .stateJail else .classA
 
-/-- (a-2): "any fine imposed may not exceed $10,000", in cents, for an (a-1)
-offense of grade `g`. **A choice:** the exception replaces § 12.21(1)'s $4,000
-for the Class A grade; read as an extra cap it would have no effect
-(`a_2_readings_differ`), and a statute is read to give effect to every part.
-For a state jail felony the cap is § 12.35(b)'s, also $10,000. -/
+/-- (a-2): "any fine imposed may not exceed $10,000", in cents, for an
+individual convicted of an (a-1) offense of grade `g`; a business entity is
+under `a_2EntityFineCap`. **A choice:** the exception replaces § 12.21(1)'s
+$4,000 for the Class A grade, since an exception to the grade that names a
+higher figure reads as raising the cap; the other reading, an extra cap, leaves
+an individual at $4,000 (`a_2_readings_differ`). For a state jail felony the cap
+is § 12.35(b)'s, also $10,000. -/
 def a_2FineCap (g : Grade) : Nat := if g == .classA then 10_000_00 else min (maxFine g * 100) 10_000_00
 
-/-- (a-2) read as a second cap on top of the grade's own. -/
+/-- (a-2) read as a second cap on top of the grade's own, for an individual. -/
 def a_2FineCapCumulative (g : Grade) : Nat := min (maxFine g * 100) 10_000_00
+
+/-- Penal Code § 12.51(b)–(c), for the two grades an (a-1) offense can have: the
+most a court may fine "a corporation, an association, a limited liability
+company, or another business entity", before (a-2)'s own limit. (b)(2) $10,000
+for a Class A misdemeanor; (b)(1) $20,000 for a felony; (b)(4) $50,000 if "an
+individual suffers serious bodily injury or death" as a result; (c) "in lieu of"
+these, "double the amount gained or caused ... to be lost or damaged, whichever
+is greater" (`gainOrLoss` is that greater amount, 0 without such a finding). -/
+def entityCap1251 (g : Grade) (gainOrLoss : Cents) (seriousInjuryOrDeath : Bool) : Cents :=
+  max (if seriousInjuryOrDeath then 50_000_00 else if g.isFelony then 20_000_00 else 10_000_00)
+    (2 * gainOrLoss)
+
+/-- (a-2) for a business entity, which § 12.51 fines (§ 1.03(b)). Class A: "any
+fine imposed may not exceed $10,000", which limits the § 12.51(b)(4) and (c)
+amounts too. State jail felony: the second sentence of (a-2) sets no limit, so
+§ 12.51's. **A choice:** the $10,000 words stay in their own sentence; see
+`CaseLaw.a2CapOnRepeatOffense`. A metal recycling entity that is a sole
+proprietor is an individual, under `a_2FineCap`. -/
+def a_2EntityFineCap (g : Grade) (gainOrLoss : Cents := 0)
+    (seriousInjuryOrDeath : Bool := false) : Cents :=
+  if g == .classA then 10_000_00 else entityCap1251 g gainOrLoss seriousInjuryOrDeath
 
 /-- (a-3): "an affirmative defense to prosecution of a violation of Section
 1956.021 or 1956.023(d) that the person made a diligent effort to obtain or
@@ -245,7 +276,8 @@ def d2 (f : Facts) : Bool := f.priors.any underSection1956040
 def cites : List (Code × String) :=
   [(.OC, "1956.040"), (.OC, "1956.001"), (.OC, "1956.021"), (.OC, "1956.023"),
    (.OC, "1956.032"), (.OC, "1956.036"), (.OC, "1956.038"), (.OC, "1956.039"),
-   (.PE, "1.07"), (.PE, "12.21"), (.PE, "12.33"), (.PE, "12.34"), (.PE, "12.35")]
+   (.PE, "1.03"), (.PE, "1.07"), (.PE, "7.21"), (.PE, "7.22"), (.PE, "12.21"), (.PE, "12.33"), (.PE, "12.34"),
+   (.PE, "12.35"), (.PE, "12.51")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -280,6 +312,7 @@ converter changes nothing for a catalytic-converter purchase, though under
 (b-1) it raises an ordinary purchase to a state jail felony. -/
 theorem b_2_ignores_noncatalytic_priors :
     grade { offense := .b1, catalytic := true, priors := [{ under := some .b2 }] } = .stateJail ∧
+    grade { offense := .b1, catalytic := true } = .stateJail ∧
     grade { offense := .b1, priors := [{ under := some .b2 }] } = .stateJail ∧
     grade { offense := .b1 } = .classA := by decide
 
@@ -313,23 +346,41 @@ theorem a_hours_prior_counts :
     let ps : List Prior := [{ under := some (.a_1 .s039) }]
     a false ps = .stateJail ∧ aWith underSection1956040 false ps = .stateJail := by decide
 
-/-- The (a-2) fine cap is $10,000 for every (a-1) offense, first or repeat:
-a prior raises the grade, not the fine. -/
+/-- An individual's (a-2) fine cap is $10,000 for every (a-1) offense, first or
+repeat: a prior raises the grade, not the fine. -/
 theorem a_2_cap_ignores_priors (s : A1Section) (ps : List Prior) :
     a_2FineCap (grade { offense := .a_1 s, priors := ps }) = 10_000_00 := by
   simp only [grade, a_2]
   split <;> simp [a_2FineCap, maxFine]
 
-/-- **(a-2) read as a second cap does nothing.** For a first (a-1) offense,
-§ 12.21(1) already caps the fine at $4,000; only if the exception replaces that
-cap does "$10,000" change anything. -/
+/-- **A business entity's cap does rise with a prior**: $10,000 for a first
+(a-1) offense, $20,000 (§ 12.51(b)(1)) for the state jail felony, with no
+finding under § 12.51(b)(4) or (c). -/
+theorem a_2_entity_cap_rises_with_prior (s s' : A1Section) :
+    a_2EntityFineCap (grade { offense := .a_1 s }) = 10_000_00 ∧
+    a_2EntityFineCap (grade { offense := .a_1 s, priors := [{ under := some (.a_1 s') }] })
+      = 20_000_00 := by
+  cases s <;> cases s' <;> decide
+
+/-- **(a-2) read as a second cap does nothing for an individual.** For a first
+(a-1) offense, § 12.21(1) already caps the fine at $4,000; only if the exception
+replaces that cap does "$10,000" change an individual's fine. -/
 theorem a_2_readings_differ (s : A1Section) :
     a_2FineCap (grade { offense := .a_1 s }) = 10_000_00 ∧
     a_2FineCapCumulative (grade { offense := .a_1 s }) = maxFine .classA * 100 := by
   simp [grade, a_2, a_2FineCap, a_2FineCapCumulative, maxFine]
 
-/-- (a-4): the county or city keeps at most $1,000 of any (a-1) fine, and what
-it keeps and what it remits add up to what was collected. -/
+/-- **The $10,000 words do limit a business entity.** An LLC that gained $50,000
+could be fined $100,000 for a Class A misdemeanor under § 12.51(c); (a-2) stops
+it at $10,000, whether it replaces the ordinary cap or adds to it. -/
+theorem a_2_limits_entity_gain_fine :
+    entityCap1251 .classA 50_000_00 false = 100_000_00 ∧
+    min (entityCap1251 .classA 50_000_00 false) 10_000_00 = 10_000_00 ∧
+    a_2EntityFineCap .classA 50_000_00 = 10_000_00 := by decide
+
+/-- (a-4): of an individual's (a-1) fine the county or city keeps at most $1,000,
+and what it keeps and what it remits add up to what was collected. A business
+entity's repeat-offense fine can be larger, and the 10 percent with it. -/
 theorem a_4_split (s : A1Section) (ps : List Prior) (collected : Nat)
     (h : collected ≤ a_2FineCap (grade { offense := .a_1 s, priors := ps })) :
     a_4Retained collected ≤ 1_000_00 ∧ a_4Retained collected + a_4Remitted collected = collected := by
@@ -400,6 +451,15 @@ example : d { offense := .b2 } true 3 = some 90 := by decide
 -- A $10,000 (a-1) fine: $1,000 kept locally, $9,000 to the comptroller.
 example : a_4Retained 10_000_00 = 1_000_00 ∧ a_4Remitted 10_000_00 = 9_000_00 := by
   simp [a_4Retained, a_4Remitted]
+-- An LLC's second § 1956.039 hours offense: state jail felony, fine up to $20,000, of which
+-- the county may keep $2,000.
+#guard
+  let g := grade { offense := .a_1 .s039, priors := [{ under := some (.a_1 .s039) }] }
+  g == .stateJail && a_2EntityFineCap g == 20_000_00 && a_4Retained (a_2EntityFineCap g) == 2_000_00
+-- The same LLC having gained $50,000: § 12.51(c) allows double. An individual stays at $10,000.
+#guard a_2EntityFineCap .stateJail 50_000_00 == 100_000_00 && a_2FineCap .stateJail == 10_000_00
+-- § 12.51(b)(4): $50,000 if someone is seriously hurt as a result of the repeat offense.
+#guard a_2EntityFineCap .stateJail 0 true == 50_000_00 && a_2EntityFineCap .classA 0 true == 10_000_00
 
 namespace CaseLaw
 
@@ -412,12 +472,26 @@ def whatIsAViolationOfThisSubchapter : OpenQuestion where
   assumed := "Only priors for breaking a rule in Subchapter A-3: every offense § 1956.040 \
     defines, and (a-1) priors only for § 1956.036(a) or § 1956.039 (`inSubchapter`, `a`)."
 
-/-- `a_2FineCap`; the other reading is `a_2FineCapCumulative` (`a_2_readings_differ`). -/
+/-- `a_2FineCap`, `a_2EntityFineCap`; the other reading, an extra cap, is
+`a_2FineCapCumulative` for an individual (`a_2_readings_differ`). Either reading
+stops a business entity's first offense at $10,000 (`a_2_limits_entity_gain_fine`). -/
 def a2FineCap : OpenQuestion where
-  sections := [(.OC, "1956.040"), (.PE, "12.21")]
+  sections := [(.OC, "1956.040"), (.PE, "12.21"), (.PE, "12.51")]
   question := "Does § 1956.040(a-2)'s \"except that any fine imposed may not exceed $10,000\" \
     raise the Class A fine cap above § 12.21's $4,000, or is it only a further cap?"
-  assumed := "It replaces the $4,000 cap with $10,000 for the Class A grade (`a_2FineCap`)."
+  assumed := "It replaces the $4,000 cap with $10,000 for the Class A grade (`a_2FineCap`), \
+    and it also limits a business entity's Penal Code § 12.51 fine to $10,000 \
+    (`a_2EntityFineCap`)."
+
+/-- `a_2EntityFineCap`, `entityCap1251`. -/
+def a2CapOnRepeatOffense : OpenQuestion where
+  sections := [(.OC, "1956.040"), (.PE, "12.35"), (.PE, "12.51")]
+  question := "Does the limit in the first sentence of § 1956.040(a-2), \"any fine imposed may \
+    not exceed $10,000\", also bind the state jail felony of the second sentence, holding a \
+    business entity below the fines Penal Code § 12.51 allows for a felony?"
+  assumed := "No: the limit belongs to the Class A offense, so a business entity's repeat (a-1) \
+    offense has § 12.51's caps: $20,000, or $50,000 under (b)(4), or double the gain or loss \
+    under (c) (`a_2EntityFineCap`). An individual's cap is $10,000 either way (§ 12.35(b))."
 
 /-- `a_4Retained`, `a_4Remitted`. -/
 def a4Rounding : OpenQuestion where
@@ -452,6 +526,7 @@ def dFirstOffense : OpenQuestion where
 
 theorem whatIsAViolationOfThisSubchapter_settled : Settled whatIsAViolationOfThisSubchapter := sorry
 theorem a2FineCap_settled : Settled a2FineCap := sorry
+theorem a2CapOnRepeatOffense_settled : Settled a2CapOnRepeatOffense := sorry
 theorem a4Rounding_settled : Settled a4Rounding := sorry
 theorem c4StorageStart_settled : Settled c4StorageStart := sorry
 theorem c5WhichDevice_settled : Settled c5WhichDevice := sorry

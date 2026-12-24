@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The stipulated testimony is sufficient evidence under art. 1.15  
   `evidenceSatisfied conviction pleaDay = true`
-  — dated rule: checked against the text in force on 1994-01-01; the 27 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1994-01-01; the 32 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; and 9 more
 - ✓ rejected by the court; the rules agree: Court of appeals: a stipulation that does not concede the truth of the testimony is inadequate  
   `evidenceSatisfied conviction pleaDay = false`
   — the rules give `true`; the rejected result was `false`
-  — dated rule: checked against the text in force on 1994-01-01; the 27 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1994-01-01; the 32 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; and 9 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
@@ -38,7 +38,8 @@ Facts as formalized:
               stateFiledBeforePlea := true,
               stateConsentedInOpenCourt := true,
               hasAttorney := true,
-              under2719 := false },
+              under2719 := false,
+              video := none },
   beforeJury := false,
   elements := ["specific intent to commit murder", "act beyond mere preparation that failed to kill"],
   evidence := [{ form := TxLaw.Rules.CR.PleasAndWaivers.Proof.writtenStipulation,
@@ -65,7 +66,7 @@ date 1994 1 1
 | `PleasAndWaivers.evidenceSatisfied` | `true` | Art. 1.15's evidence requirement is met (or does not apply). |
 | `PleasAndWaivers.s115Satisfied` | `true` | All the words of art. 1.15: a jury verdict, or a waiver "in accordance with Articles 1.13 and 1.14" and sufficient evidence. What an appeal does with a defective waiver is `waiverReversed`. |
 
-**Amended since 1994-01-01** (the plea was taken (stand-in; not stated)); rows that take no date read today's text: 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19; and 12 more
+**Amended since 1994-01-01** (the plea was taken (stand-in; not stated)); rows that take no date read today's text: 1997-09-01 (act): CR 1.13, CR 26.13, CR 27.18; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 867: CR 26.13; 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 15 more
 
 Open questions these results assume an answer to:
 
@@ -73,4 +74,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

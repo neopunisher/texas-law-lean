@@ -301,9 +301,13 @@ See `person_alone_two_readings`. -/
 def permittedBroad (g : Guardianship) : Bool :=
   within1155_002a g && within1155_006a1Estate g && within1155_005 g
 
-/-- **Narrow reading** of § 1155.005: "the guardian of the person and guardian of the
-estate" are both needed before the aggregate cap applies, so a guardian of the person
-alone answers only to § 1155.002(a). -/
+/-- **Narrow reading** of § 1155.005: its words "the guardian of the person and guardian
+of the estate" do not reach a guardian of the person alone, so with no guardian of the
+estate the fee answers only to § 1155.002(a). With a guardian of the estate the cap
+applies, whether or not the ward also has a guardian of the person.
+**A choice:** a guardian of the estate of a ward with no guardian of the person is held
+to the cap, as on the broad reading. The words could also be read to need both
+guardians; see `CaseLaw.aggregateCapReachesEstateAlone`. -/
 def permittedNarrow (g : Guardianship) : Bool :=
   within1155_002a g && within1155_006a1Estate g && (!g.hasEstateGuardian || within1155_005 g)
 
@@ -545,6 +549,12 @@ example : permittedBroad
       personFee := 3_000_00,
       personLow := { found := true, modifiedTo := 3_000_00 } } = true := by decide
 
+-- A guardian of the estate and no guardian of the person: $1,000 asked against a
+-- § 1155.005 figure of $500. Over the cap on the narrow reading too.
+example : permittedNarrow
+    { ward := { totalIncome := 10_000_00 }, estateFee := 1_000_00,
+      hasEstateGuardian := true } = false := by decide
+
 namespace CaseLaw
 
 /-- `Ward.totalIncome` and every use of `g1155_001_1` (`g1155_002a`, `g1155_003b`, `g1155_005`). -/
@@ -582,6 +592,16 @@ def aggregateCapReachesPersonAlone : OpenQuestion where
   assumed := "Yes: `permittedBroad` applies § 1155.005 to a guardian of the person alone; \
     the narrow reading is `permittedNarrow`."
 
+/-- `permittedBroad` and `permittedNarrow` for a ward with a guardian of the estate only. -/
+def aggregateCapReachesEstateAlone : OpenQuestion where
+  sections := [(.ES, "1155.003"), (.ES, "1155.005")]
+  question := "Does the § 1155.005 cap on 'the aggregate fee of the guardian of the person and \
+    guardian of the estate' limit a guardian of the estate when the ward has no guardian of \
+    the person?"
+  assumed := "Yes: `permittedBroad` and `permittedNarrow` both apply `within1155_005` \
+    whenever there is a guardian of the estate."
+
+theorem aggregateCapReachesEstateAlone_settled : Settled aggregateCapReachesEstateAlone := sorry
 theorem grossIncomeOneFigure_settled : Settled grossIncomeOneFigure := sorry
 theorem modificationPassesCeiling_settled : Settled modificationPassesCeiling := sorry
 theorem lowFeeExceptionScope_settled : Settled lowFeeExceptionScope := sorry

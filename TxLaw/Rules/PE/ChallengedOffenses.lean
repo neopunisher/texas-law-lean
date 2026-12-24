@@ -626,6 +626,11 @@ structure OnlineFacts where
   intendsSexualAct : Bool := false
   marriedToOther : Bool := false
   otherConsented : Bool := false
+  /-- The actor's birth day. Read, with `otherBorn`, for "three years older".
+  (e)(2) -/
+  actorBorn : Option Day := none
+  /-- The other person's true birth day. (e)(2) -/
+  otherBorn : Option Day := none
   deriving DecidableEq, Repr
 
 /-- § 33.021(a)(1)(A) before 1 September 2015: "an individual who represents
@@ -658,11 +663,22 @@ def s33021b (x : OnlineFacts) : Bool :=
   17 ≤ x.actorAge && x.intentToCommitListedOffense && x.electronic && x.intentional
     && x.sexuallyExplicit && (x.otherAge < 17 || believesUnder17 x)
 
+/-- "the actor was not more than three years older than the minor". (e)(2) **A
+choice:** measured by birth days, not completed years. Without both birth days,
+the completed ages show it only when the actor's is at most two more than the
+other's: at a difference of three the actor may be almost four years older, so it
+is not taken as shown. The other person's true age is used, also where the person
+is a "minor" only because the actor believes so (`CaseLaw.threeYearsOlder`). -/
+def notMoreThanThreeYearsOlder (x : OnlineFacts) : Bool :=
+  match x.actorBorn, x.otherBorn with
+  | some actor, some other => decide (other ≤ plusYears actor 3)
+  | _, _ => decide (x.actorAge < x.otherAge + 3)
+
 /-- § 33.021(e), a defense: married, or "not more than three years older than
 the minor and the minor consented". It covered (b) and (c) before 1 September
 2015 and covers (c) alone since. -/
 def s33021e (x : OnlineFacts) : Bool :=
-  x.marriedToOther || (x.actorAge ≤ x.otherAge + 3 && x.otherConsented)
+  x.marriedToOther || (notMoreThanThreeYearsOlder x && x.otherConsented)
 
 def defense33021eOn (d : Day) (x : OnlineFacts) : Bool :=
   decide (d < date 2015 9 1) && s33021e x
@@ -685,6 +701,15 @@ def grade33021bf (x : OnlineFacts) : Grade :=
 
 def grade33021bOn (d : Day) (x : OnlineFacts) : Option Grade :=
   if date 2007 9 1 ≤ d then some (grade33021bf x) else none
+
+/-- § 33.021(f), second sentence: "An offense under Subsection (c) is a felony of
+the second degree." Whatever the minor's age. -/
+def grade33021cf : Grade := .second
+
+/-- The same from 1 September 2007 (80R SB 6); the earlier grade is not
+modelled. -/
+def grade33021cOn (d : Day) : Option Grade :=
+  if date 2007 9 1 ≤ d then some grade33021cf else none
 
 /-- *Ex parte Lo*. -/
 def lo : Invalidation where
@@ -736,6 +761,34 @@ example :
     grade33021bf { x with believedAge := some 14 } = .third ∧
     grade33021bf { x with otherAge := 13 } = .second ∧
     grade33021bf { x with otherAge := 14 } = .third := by decide
+
+/-- § 33.021(e)(2) by birth days. Born 1 January 2000 and 1 December 2003, on 15
+December 2019 they are 19 and 16 but three years and eleven months apart: no
+defense. Exactly three years apart is within it; a day more is not. -/
+example :
+    let x : OnlineFacts := { actorAge := 19, otherAge := 16, electronic := true, intentional := true,
+                             sexuallyExplicit := false, intentToArouse := false, solicitsMeeting := true,
+                             intendsSexualAct := true, otherConsented := true,
+                             actorBorn := some (date 2000 1 1), otherBorn := some (date 2003 12 1) }
+    s33021e x = false ∧ s33021c x = true ∧
+      s33021c { x with otherBorn := some (date 2003 1 1) } = false ∧
+      s33021c { x with otherBorn := some (date 2003 1 2) } = true := by decide
+
+/-- Without birth days: completed ages two apart show the defense, three apart do
+not. -/
+example :
+    let x : OnlineFacts := { actorAge := 19, otherAge := 16, electronic := true, intentional := true,
+                             sexuallyExplicit := false, intentToArouse := false, otherConsented := true }
+    s33021e x = false ∧ s33021e { x with actorAge := 18 } = true := by decide
+
+/-- A (c) solicitation of a 15-year-old is second degree, where a (b) offense
+against the same child is third. -/
+example :
+    let x : OnlineFacts := { actorAge := 40, otherAge := 15, electronic := true, intentional := true,
+                             sexuallyExplicit := false, intentToArouse := false, solicitsMeeting := true,
+                             intendsSexualAct := true }
+    s33021c x = true ∧ grade33021cOn (date 2020 1 1) = some .second ∧
+      grade33021bOn (date 2020 1 1) x = some .third := by decide
 
 /-! ## § 36.03: coercion of a public servant or voter -/
 
@@ -879,6 +932,9 @@ structure MisuseFacts where
   misusedGovernmentThing : Bool
   /-- The only act relied on as the misuse is a governor's veto. -/
   onlyActIsVeto : Bool
+  /-- The culpable mental state of the misuse: "he intentionally or knowingly".
+  § 39.02(a) -/
+  mental : Culpability := .intentional
   deriving DecidableEq, Repr
 
 /-- *Perry*, Count I. -/
@@ -893,9 +949,10 @@ def perryVeto : Invalidation where
     violates separation of powers."
   holding := "Prosecuting a governor for the veto itself violates the separation of powers."
 
-/-- § 39.02(a)(2). -/
+/-- § 39.02(a)(2): with that intent, "he intentionally or knowingly: ...
+misuses government property" or another thing of value. -/
 def s3902a2 (x : MisuseFacts) : Bool :=
-  x.publicServant && x.intentToBenefitOrHarm && x.misusedGovernmentThing
+  x.publicServant && x.intentToBenefitOrHarm && x.mental.proves .knowing && x.misusedGovernmentThing
 
 /-- § 39.02(a)(2), less what `perryVeto` reaches. The holding rests on the
 separation of powers under the Texas Constitution, not on words of § 39.02. -/
@@ -904,6 +961,13 @@ def punishable3902a2 (x : MisuseFacts) : Bool := s3902a2 x && !x.onlyActIsVeto
 /-- The same from 1 September 1994, the recodification. -/
 def punishable3902a2On (d : Day) (x : MisuseFacts) : Option Bool :=
   if date 1994 9 1 ≤ d then some (punishable3902a2 x) else none
+
+/-- A reckless misuse is not within (a)(2); a knowing one is. -/
+example :
+    let x : MisuseFacts := { publicServant := true, intentToBenefitOrHarm := true,
+                             misusedGovernmentThing := true, onlyActIsVeto := false, mental := .reckless }
+    s3902a2 x = false ∧ punishable3902a2 x = false ∧ s3902a2 { x with mental := .knowing } = true := by
+  decide
 
 /-! ## Open questions -/
 
@@ -939,10 +1003,20 @@ def jonesMentalStates : OpenQuestion where
   assumed := "Not as a matter of the words or of binding precedent: `text2116bOn` reads the \
     words, and `jonesConstruction` records the unpublished reading."
 
+/-- `notMoreThanThreeYearsOlder`. -/
+def threeYearsOlder : OpenQuestion where
+  sections := [(.PE, "33.021")]
+  question := "§ 33.021(e)(2) asks that the actor be 'not more than three years older than the \
+    minor'. Is that measured from birth day to birth day, or in completed years of age? Where \
+    the person is a minor only because the actor believes so, whose age is compared?"
+  assumed := "Birth day to birth day: a day over three years is more (`plusYears`). The other \
+    person's true age is compared."
+
 theorem lawrenceScope_settled : Settled lawrenceScope := sorry
 theorem resignationDemand_settled : Settled resignationDemand := sorry
 theorem promotionOfProtectedImage_settled : Settled promotionOfProtectedImage := sorry
 theorem jonesMentalStates_settled : Settled jonesMentalStates := sorry
+theorem threeYearsOlder_settled : Settled threeYearsOlder := sorry
 
 end CaseLaw
 

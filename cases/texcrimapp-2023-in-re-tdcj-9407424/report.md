@@ -41,4 +41,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
   *Assumed:* No: a claim that has been presented is not one that "ha[s] not been" presented.
+- When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?  
+  *Assumed:* Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way.
+- When is a ground "available to the applicant" within art. 11.071 § 4(e), so that a late application waives it?  
+  *Assumed:* Unless its factual or legal basis was still unavailable, as § 5(d)–(e) measure that, on the day before the last filing day.
+- May a ground that art. 11.071 § 4(e) does not waive, because it was not yet available, be decided on a late first application, which §§ 4(c), 4A and 6(a) treat as untimely?  
+  *Assumed:* Yes: only the grounds § 4(e) waives are lost, and no § 4A dismissal is applied (`screen11071`).
 

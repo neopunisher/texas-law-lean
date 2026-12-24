@@ -1,4 +1,5 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.PE.VoluntaryIntoxication
 
 /-!
 # Penal Code § 8.01: the insanity defense
@@ -11,8 +12,13 @@ to 1983" one who knew his conduct was wrong could still defend on being
 State*, 892 S.W.2d 864 (Tex. Crim. App. 1994)); that prong was "eliminated in
 August of 1983".
 
-**Modelled.** § 8.01(a) and (b), and the burden in § 2.04(d). The fields are the
-findings of fact a jury (or a judge) makes; the rules say what follows from them.
+**Modelled.** § 8.01(a) and (b), the burden in § 2.04(d), and the bar of
+§ 8.04(a): "Voluntary intoxication does not constitute a defense to the
+commission of crime", so a condition that voluntary intoxication caused is no
+defense under § 8.01 (evidence of temporary insanity so caused may still be
+introduced "in mitigation of the penalty", § 8.04(b):
+`VoluntaryIntoxication.admissibleInMitigation`). The fields are the findings of
+fact a jury (or a judge) makes; the rules say what follows from them.
 
 **One word, two readings.** (a) asks whether the actor "did not know that his
 conduct was wrong" and does not say wrong by what measure. `a` reads it as
@@ -21,7 +27,9 @@ conduct was wrong" and does not say wrong by what measure. `a` reads it as
 State*, 270 S.W.3d 586 (Tex. Crim. App. 2008)). `insaneUnder` also gives the
 moral reading, and `readings_differ` shows where they part.
 
-**Not modelled.** What makes a disease or defect "severe"; who must find the
+**Not modelled.** What makes a disease or defect "severe"; whether a lasting
+disease left by past use of a substance is still "intoxication" under § 8.04(d)
+(it decides what goes in `causedByIntoxication`); who must find the
 conduct was committed, and the verdict and commitment procedure of Code of
 Criminal Procedure ch. 46C; whether the evidence was enough to submit the issue
 (§ 2.04(c)). This is a reading aid, not legal advice.
@@ -39,6 +47,10 @@ structure Facts where
   /-- Whatever the actor did not know, he did not know it "as a result of" the
   disease or defect. -/
   asResultOfDisease : Bool := true
+  /-- The intoxication (§ 8.04(d)) that caused the condition relied on, if
+  intoxication caused it: a finding. `none` if it did not, including when the
+  actor was also intoxicated but the disease is what kept him from knowing. -/
+  causedByIntoxication : Option VoluntaryIntoxication.Facts := none
   /-- The actor knew that society's law forbids the conduct. A finding of fact. -/
   knewAgainstLaw : Bool
   /-- The actor knew the conduct was wrong by his own moral lights, whatever the
@@ -66,10 +78,18 @@ def didNotKnowWrong (f : Facts) : Wrong → Bool
   | .illegal => !f.knewAgainstLaw
   | .moral => !f.knewMorallyWrong
 
+/-- § 8.04(a): "Voluntary intoxication does not constitute a defense to the
+commission of crime." The condition relied on was caused by intoxication that
+this bars. Involuntary intoxication is not barred here: (a) speaks only of the
+voluntary kind (`VoluntaryIntoxication.CaseLaw.involuntaryIntoxication`). -/
+def barredByIntoxication (f : Facts) : Bool :=
+  f.causedByIntoxication.any fun i => VoluntaryIntoxication.defense i == .noDefense
+
 /-- (a) under a chosen reading of "wrong": "the actor, as a result of severe
-mental disease or defect, did not know that his conduct was wrong". -/
+mental disease or defect, did not know that his conduct was wrong", unless
+§ 8.04(a) bars the cause. -/
 def insaneUnder (f : Facts) (w : Wrong) : Bool :=
-  b f && f.asResultOfDisease && didNotKnowWrong f w
+  b f && f.asResultOfDisease && didNotKnowWrong f w && !barredByIntoxication f
 
 /-- (a), the affirmative defense as the Court of Criminal Appeals reads it. The
 defendant must prove it "by a preponderance of evidence" (§ 2.04(d)); the fields
@@ -98,6 +118,24 @@ theorem needs_causation (f : Facts) (w : Wrong) (h : f.asResultOfDisease = false
     insaneUnder f w = false := by
   simp [insaneUnder, h]
 
+/-- § 8.04(a): insanity caused by voluntary intoxication is no defense, under
+either reading of "wrong", whatever else was found. -/
+theorem voluntary_intoxication_no_defense (f : Facts) (w : Wrong) (i : VoluntaryIntoxication.Facts)
+    (hc : f.causedByIntoxication = some i) (hi : i.intoxicated = true) (hv : i.voluntary = true) :
+    insaneUnder f w = false := by
+  simp [insaneUnder, barredByIntoxication, VoluntaryIntoxication.defense, hc, hi, hv]
+
+/-- A temporary psychosis from a drug taken voluntarily is no defense (it may go
+to the penalty, § 8.04(b)); the same findings without that cause are one. -/
+example :
+    let f : Facts := { severeDiseaseOrDefect := true, knewAgainstLaw := false,
+                       knewMorallyWrong := false }
+    let i : VoluntaryIntoxication.Facts := { temporaryInsanity := true }
+    a { f with causedByIntoxication := some i } = false ∧
+    VoluntaryIntoxication.admissibleInMitigation i = true ∧
+    a { f with causedByIntoxication := some { i with voluntary := false } } = true ∧
+    a f = true := by decide
+
 /-- **The two readings give two answers** for one who knew the act was against
 the law and believed it morally right. -/
 theorem readings_differ :
@@ -114,7 +152,7 @@ example : a { severeDiseaseOrDefect := true, knewAgainstLaw := false,
 example : a { severeDiseaseOrDefect := false, knewAgainstLaw := false,
               knewMorallyWrong := false } = false := by decide
 
-def cites : List (Code × String) := [(.PE, "8.01"), (.PE, "2.04")]
+def cites : List (Code × String) := [(.PE, "8.01"), (.PE, "2.04"), (.PE, "8.04")]
 
 #guard citesExist cites
 

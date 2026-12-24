@@ -169,8 +169,9 @@ def s3 (a : Application) : Bool := s3_1 a && s3_2 a && s3_3 a && s3_4 a
 (1) and (2) are determined. -/
 def s1aShall (a : Application) : Bool := s1a1 a && s1a2 a
 
-/-- Whether the comptroller certifies. (b) and (c) say the comptroller "may
-not certify a person under Subsection (a)", so they qualify (a)'s "shall" by
+/-- Whether the comptroller certifies. (b) says the comptroller "may not
+certify a person under Subsection (a)" and (c) that the comptroller "may not
+certify an applicant under Subsection (a)", so both qualify (a)'s "shall" by
 their own words.
 **A choice:** the "if" of Sec. 1(a) is read as exhaustive (no certification
 without the (a) findings), and an application missing a Sec. 3 item is not

@@ -12,15 +12,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: DTPA damages reformed to $31,500, three times actual damages  
   `maxAward findings = 3150000`
-  — amended since 1993-06-01 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
+  — amended since 1993-06-01 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505, BC 17.5052; 2005-09-01 H.B. 2018: BC 17.50
   — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 - ◌ stale, holds under today's text: The jury's $50,000 in additional damages exceeds the statutory limit  
   `additional findings < 5000000`
-  — amended since 1993-06-01 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
+  — amended since 1993-06-01 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505, BC 17.5052; 2005-09-01 H.B. 2018: BC 17.50
   — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 - ◌ stale, holds under today's text: DTPA damages of $73,500 (trial court, affirmed by the court of appeals)  
   `7350000 ≤ maxAward findings`
-  — amended since 1993-06-01 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505; 2005-09-01 H.B. 2018: BC 17.50
+  — amended since 1993-06-01 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505, BC 17.5052; 2005-09-01 H.B. 2018: BC 17.50
   — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 ## TxLaw.Rules.BC.DtpaDamagesAndNotice
@@ -41,7 +41,7 @@ Facts as formalized:
 | `DtpaDamagesAndNotice.maxAwardAdditive` | `4200000` | The **other** reading of (b)(1), not adopted: up to three times the stated amount *on top of* the actual damages. (h)'s "a total of" cuts against it (`additive_reading_rejected_by_h`); *Tony Gullo v. Chapa* (Tex. 2006) wrote this way (`multipleIsTotalOrAdditional`). |
 | `DtpaDamagesAndNotice.additional` | `2100000` | "additional damages under Subsection (b)" (e), (f)(2): what the multiple adds. |
 
-**Amended since 1993-06-01** (the car was sold (year from the model year; day assumed)); rows that take no date read today's text: 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505, BC 17.506; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+**Amended since 1993-06-01** (the car was sold (year from the model year; day assumed)); rows that take no date read today's text: 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505, BC 17.5052, BC 17.506; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 Open questions these results assume an answer to:
 
@@ -51,6 +51,12 @@ Open questions these results assume an answer to:
   *Assumed:* On top: the knowing maximum is 3 x economic + mental anguish (`maxAward`).
 - Under § 17.50(h), does the 'total of not more than three times actual damages, in accordance with that subsection' still require a knowing or intentional finding, and is the same 3x total available on a knowing finding as on an intentional one?  
   *Assumed:* Yes to both: no multiple without a knowing or intentional finding, and 3 x actual damages for either (`hMax`).
+- Do the limits of § 17.5052(g) and (h) require that the rejected offer have been filed with the rejection affidavit that (f) says 'may be filed'?  
+  *Assumed:* Yes: only a filed offer reaches the (g) finding, since (k) otherwise keeps an offer out of evidence (`offerF`).
+- In § 17.5052(g), are 'the damages found by the trier of fact' the economic and mental anguish damages alone, or do they include the additional damages the trier of fact awards under § 17.50(b)(1)?  
+  *Assumed:* Economic and recoverable mental anguish damages alone, as (j) names them (`offerG` compares the tender with `b1Actual`).
+- Does the fee limit of § 17.5052(h) require the (g) damages finding, and when (g) is found but the fee tender was short, may the consumer still recover fees incurred after the rejected offer?  
+  *Assumed:* The limit needs both findings; otherwise fees are as under § 17.50(d), including those incurred after the offer (`offerH`, `maxFeesAfterOffer`).
 - Does a consumer 'give written notice to the person' under § 17.505(a) by sending a proper notice that the person never receives, given that (c) and (d)(1) speak of receipt?  
   *Assumed:* Yes: giving and receiving are separate facts; (a) is met by giving (`aGiven`), and receipt (`Notice.received`) matters only to (c).
 - In § 17.505(d)'s first sentence, is 'notice was not provided as required by this section' about the consumer giving notice under (a), or about the person receiving it?  

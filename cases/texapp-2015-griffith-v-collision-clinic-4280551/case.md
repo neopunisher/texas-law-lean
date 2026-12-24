@@ -23,9 +23,12 @@ dismissed.
 
 ## Formalization notes
 
-- Governing date: the new contracts, 2014. The threshold was then $50,000 and is
-  $100,000 since 2025; with no expenditure both give the same answer, but the
-  checker marks the claims stale.
+- Governing date: the new contracts, 2014. The day is not stated; 1 June 2014 is
+  used, both as `#date` and as the purchase's `made` day, so the block applies the
+  $50,000 line in force before S.B. 1173 (1 September 2025; $100,000 since). With
+  no expenditure either figure gives the same answer. The checker still marks the
+  claims stale: only the dollar figure is dated, and the rest of the block is
+  today's text.
 - `expenditure := 0` is the uncontroverted evidence, apart from the city paying to
   tow its own vehicles, which the court set aside as not required by the contracts.
 - That the city used some bidding-like steps is shown as `method := .proposals`.

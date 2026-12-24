@@ -31,8 +31,10 @@ Results checked:
 
 ## Formalization notes
 
-- Governing date: the alleged offense, 28 November 1974. The block has no dated
-  rules, so it reads today's § 28.03(a) and the claims may be marked stale. The
+- Governing date: the alleged offense, 28 November 1974. The block dates only the
+  2025 changes to § 28.03 (`committed`, not set here; none of them bears on
+  these facts), so it reads today's § 28.03(a) and the claims may be marked
+  stale. The
   opening words of (a) and (a)(1), as the opinion quotes the 1974 text, are the
   ones the block reads.
 - This is a weak test. The holding is about what an indictment must plead, which
@@ -47,5 +49,5 @@ Results checked:
 ## Analysis
 
 All claims hold under today's text and are marked stale: § 28.03 has been
-amended many times since 1974 and the block has no dated rules. The opening
+amended many times since 1974 and the block dates only the 2025 changes. The opening
 words that carry the consent element are the same as those the opinion quotes.

@@ -16,11 +16,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 1977-08-29 (act): CR 38.21; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 - ✓ proved: The heroin from the car was inadmissible  
   `excludedOn obtained heroin = true`
-  — dated rule: checked against the text in force on 1976-05-06; the 17 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1976-05-06; the 18 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ proved: The needle and syringe were inadmissible  
   `excludedOn obtained needle = true`
-  — dated rule: checked against the text in force on 1976-05-06; the 17 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1976-05-06; the 18 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
 ## LawCore.Day

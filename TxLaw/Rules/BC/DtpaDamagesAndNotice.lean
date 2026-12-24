@@ -1,15 +1,17 @@
 import TxLaw.Rules.Core
 
 /-!
-# Business & Commerce Code §§ 17.50, 17.505: DTPA damages and pre-suit notice
+# Business & Commerce Code §§ 17.50, 17.505, 17.5052: DTPA damages and pre-suit notice
 
 What a prevailing consumer may recover under the Deceptive Trade Practices Act,
-and the 60-day written notice a consumer must give before suing for damages.
+the limits a rejected settlement offer puts on that recovery, and the 60-day
+written notice a consumer must give before suing for damages.
 Written from the official text as downloaded (current through 2025), read with
 the definitions in § 17.45 and the tender defense in § 17.506(d). Three passes:
 
 1. **Types** – the trier of fact's findings, the notice, the suit, the plea in abatement.
-2. **The text, clause by clause** – § 17.50(b)(1), (c), (d), (h); § 17.505(a)–(e).
+2. **The text, clause by clause** – § 17.50(b)(1), (c), (d), (h); § 17.5052(f)–(j);
+   § 17.505(a)–(e).
 3. **Statements and proofs** – the largest award never falls as the mental state
    rises (none, knowing, intentional); the earliest filing day is notice + 60;
    an abatement ends on the day (a) would let suit be filed on the served notice.
@@ -43,12 +45,21 @@ Readings recorded rather than settled quietly:
   as compliance with (a)'s content requirements. **A choice.**
 * § 17.50(c) and (d) can both call for a fee award in one suit, and neither
   mentions the other (`both_fee_awards`).
+* § 17.5052(g) measures a rejected offer against "the damages found by the trier
+  of fact". **A choice:** economic and mental anguish damages, as (j) names them,
+  not the multiple the trier of fact may award (`offerG`).
+* § 17.5052(h) limits fees. **A choice:** only when the court has made both the
+  (g) finding and the fee finding; otherwise fees are as under § 17.50(d),
+  including those incurred after the offer (`offerH`).
 
 Not modelled: whether there is a consumer, a violation or producing cause
 (§ 17.50(a), § 17.45(4)); injunctions, restoration orders and other relief
 (§ 17.50(b)(2)–(4)); prejudgment interest (§ 17.50(f)) beyond noting it is not
 in the base; Chapter 41 CPRC (made inapplicable by § 17.50(g)); the inspection
-request in § 17.505(a); the § 17.506(a)–(c) defenses; what "reasonable detail"
+request in § 17.505(a); the § 17.506(a)–(c) defenses; the windows for tendering
+a settlement offer, what it must contain and when it counts as rejected
+(§ 17.5052(a)–(e), taken as findings); mediation (§ 17.5051); § 17.501, to which
+§ 17.5052(j) is subject; what "reasonable detail"
 means; when a court-ordered abatement begins (the day of the order is taken as
 a fact); holidays and weekends in day counts. This is a reading aid, not legal advice.
 -/
@@ -77,6 +88,38 @@ structure Findings where
   mentalAnguish : Cents := 0
   /-- Knowingly or intentionally, as found. (b)(1) -/
   state : MentalState := .none
+  deriving DecidableEq, Repr
+
+/-- An offer of settlement tendered by the person sued, and what the court finds
+about it. § 17.5052 -/
+structure SettlementOffer where
+  /-- "an amount of money or other consideration, reduced to its cash value, as
+  settlement of the consumer's claim for damages" (d)(1). -/
+  damages : Cents
+  /-- The money offered for "reasonable and necessary attorneys' fees incurred as
+  of the date of the offer" (d)(2). -/
+  fees : Cents
+  /-- The "reasonable and necessary attorneys' fees incurred by the consumer as of
+  the date of the offer", as the court determines them. (h) -/
+  feesIncurred : Cents
+  /-- "complies with this section" (f) -/
+  complies : Bool := true
+  /-- "has been rejected by the consumer" (f); see (e). -/
+  rejected : Bool := true
+  /-- "filed with the court with an affidavit certifying its rejection" (f) -/
+  filed : Bool := true
+  /-- The damages tendered are "substantially the same as" the damages found,
+  though less. (g) -/
+  damagesSubstantiallySame : Bool := false
+  /-- The fees tendered are "substantially the same as" the fees incurred, though
+  less. (h) -/
+  feesSubstantiallySame : Bool := false
+  /-- "the offering party could not perform the offer at the time the offer was
+  made" (i) -/
+  couldNotPerform : Bool := false
+  /-- "the offering party substantially misrepresented the cash value of the
+  offer" (i) -/
+  misrepresentedValue : Bool := false
   deriving DecidableEq, Repr
 
 /-- A written notice. § 17.505(a), and the notice later served under (e). -/
@@ -153,7 +196,10 @@ more than three times actual damages, in accordance with that subsection". So
 the *additional* damages of (e) and (f) are the excess over actual damages.
 **A choice:** for a knowing finding, mental anguish is placed outside the 3×
 economic ceiling, since that clause measures the multiple by economic damages
-alone; putting it inside would be a further, stricter reading. -/
+alone; putting it inside would be a further, stricter reading.
+
+This is the ceiling of § 17.50 alone. A rejected settlement offer can lower it:
+§ 17.5052(g), `maxDamagesAfterOffer`. -/
 def maxAward (f : Findings) : Cents :=
   match f.state with
   | .none => f.economic
@@ -192,6 +238,47 @@ two subsections, each read on its own words, award fees to. -/
 def feeAwards (prevails groundless badFaith harassment : Bool) : List Party :=
   (if prevails then [.consumer] else []) ++
   (if groundless || badFaith || harassment then [.defendant] else [])
+
+/-- § 17.5052(i): the court finds the offering party "could not perform the offer
+at the time the offer was made or ... substantially misrepresented the cash value
+of the offer" — then "Subsections (g) and (h) do not apply". -/
+def offerI (o : SettlementOffer) : Bool := o.couldNotPerform || o.misrepresentedValue
+
+/-- § 17.5052(f): a complying offer, "rejected by the consumer", filed "with an
+affidavit certifying its rejection". **A choice:** (g) is reached only by a
+filed offer, since (k) otherwise keeps an offer out of evidence. -/
+def offerF (o : SettlementOffer) : Bool := o.complies && o.rejected && o.filed
+
+/-- § 17.5052(g): the finding that "the amount tendered in the settlement offer
+for damages ... is the same as, substantially the same as, or more than the
+damages found by the trier of fact", on an offer within (f) and not within (i).
+**A choice:** "the damages found" are economic and recoverable mental anguish
+damages (`b1Actual`), as (j) names them, without the multiple. -/
+def offerG (o : SettlementOffer) (f : Findings) : Bool :=
+  offerF o && !offerI o && (b1Actual f ≤ o.damages || o.damagesSubstantiallySame)
+
+/-- § 17.5052(g) and (j): with the (g) finding, "the consumer may not recover as
+damages any amount in excess of the lesser of" the damages tendered and the
+damages found, so no multiple is left; without it, § 17.50 applies (`maxAward`). -/
+def maxDamagesAfterOffer (o : SettlementOffer) (f : Findings) : Cents :=
+  if offerG o f then min o.damages (b1Actual f) else maxAward f
+
+/-- § 17.5052(h): the (g) finding is made and "the amount tendered ... to
+compensate the consumer for attorneys' fees ... is the same as, substantially
+the same as, or more than" the fees incurred "as of the date of the offer".
+**A choice:** the fee limit needs both findings, since (h) opens "If the court
+makes the finding described by Subsection (g)". -/
+def offerH (o : SettlementOffer) (f : Findings) : Bool :=
+  offerG o f && (o.feesIncurred ≤ o.fees || o.feesSubstantiallySame)
+
+/-- § 17.5052(h) and (j): the most fees recoverable, where `otherwise` is what
+§ 17.50(d) would award. Under (h) "the consumer may not recover attorneys' fees
+greater than the amount of fees tendered"; else (j), "as provided by Section
+17.50(d)". **A choice:** (h)'s first sentence has the court determine the fees
+incurred before the offer; it is read as the measure for the second sentence,
+not as itself cutting off later fees when the fee tender was short. -/
+def maxFeesAfterOffer (o : SettlementOffer) (f : Findings) (otherwise : Cents) : Cents :=
+  if offerH o f then min o.fees otherwise else otherwise
 
 /-- § 17.505(a), contents: "written notice ... advising the person in
 reasonable detail of the consumer's specific complaint and the amount of" the
@@ -328,7 +415,7 @@ def courtAbatedOn (s : Suit) (p : Plea) (orderDay : Nat) (served : Option Notice
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.BC, "17.45"), (.BC, "17.50"), (.BC, "17.505"), (.BC, "17.506")]
+  [(.BC, "17.45"), (.BC, "17.50"), (.BC, "17.505"), (.BC, "17.5052"), (.BC, "17.506")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -375,6 +462,21 @@ theorem maxAward_monotone_economic (e e' m : Nat) (s : MentalState) (h : e ≤ e
     maxAward { economic := e, mentalAnguish := m, state := s }
       ≤ maxAward { economic := e', mentalAnguish := m, state := s } := by
   cases s <;> simp [maxAward, Cents] at * <;> omega
+
+/-- **A rejected offer never raises the damages ceiling.** -/
+theorem offer_never_raises_damages (o : SettlementOffer) (f : Findings) :
+    maxDamagesAfterOffer o f ≤ maxAward f := by
+  unfold maxDamagesAfterOffer
+  split
+  · exact Nat.le_trans (Nat.min_le_right _ _) (actual_le_maxAward f)
+  · exact Nat.le_refl _
+
+/-- With the (i) finding, neither limit applies: damages are as under § 17.50 and
+fees as under § 17.50(d). -/
+theorem offer_i_no_limit (o : SettlementOffer) (f : Findings) (fees : Cents)
+    (h : offerI o = true) :
+    maxDamagesAfterOffer o f = maxAward f ∧ maxFeesAfterOffer o f fees = fees := by
+  simp [maxDamagesAfterOffer, maxFeesAfterOffer, offerH, offerG, h]
 
 /-- § 17.50(h) reaches past "economic damages only": with no culpable mental
 state, $3,000 of economic loss and $2,000 more of other actual damages give
@@ -518,6 +620,38 @@ example : maxAward { economic := 2_000_00, mentalAnguish := 1_000_00, state := .
     = 7_000_00 := by decide
 -- No mental state found: mental anguish is not recoverable at all.
 example : b1Actual { economic := 2_000_00, mentalAnguish := 1_000_00 } = 2_000_00 := by decide
+
+-- § 17.5052: intentional finding, $10,000 economic damages; $10,000 tendered for damages
+-- and $2,000 for fees, $1,500 incurred by then; rejected and filed. Damages stop at
+-- $10,000, not $30,000, and $8,000 of fees at $2,000.
+example :
+    let o : SettlementOffer :=
+      { damages := 10_000_00, fees := 2_000_00, feesIncurred := 1_500_00 }
+    let f : Findings := { economic := 10_000_00, state := .intentional }
+    maxAward f = 30_000_00 ∧ maxDamagesAfterOffer o f = 10_000_00 ∧
+      maxFeesAfterOffer o f 8_000_00 = 2_000_00 := by decide
+-- The same offer, never filed (f), or one the offering party could not perform (i): no limit.
+example :
+    let o : SettlementOffer :=
+      { damages := 10_000_00, fees := 2_000_00, feesIncurred := 1_500_00 }
+    let f : Findings := { economic := 10_000_00, state := .intentional }
+    offerF { o with filed := false } = false ∧
+      maxDamagesAfterOffer { o with filed := false } f = 30_000_00 ∧
+      offerI { o with couldNotPerform := true } = true ∧
+      maxDamagesAfterOffer { o with couldNotPerform := true } f = 30_000_00 ∧
+      maxFeesAfterOffer { o with couldNotPerform := true } f 8_000_00 = 8_000_00 := by decide
+-- $9,000 tendered against $10,000 found: no (g) finding unless "substantially the same",
+-- and then the ceiling is the lesser figure, $9,000.
+example :
+    let o : SettlementOffer := { damages := 9_000_00, fees := 2_000_00, feesIncurred := 1_500_00 }
+    let f : Findings := { economic := 10_000_00, state := .intentional }
+    maxDamagesAfterOffer o f = 30_000_00 ∧ maxFeesAfterOffer o f 8_000_00 = 8_000_00 ∧
+      maxDamagesAfterOffer { o with damagesSubstantiallySame := true } f = 9_000_00 := by decide
+-- Enough for damages, short on fees: damages are limited, fees are not.
+example :
+    let o : SettlementOffer := { damages := 12_000_00, fees := 1_000_00, feesIncurred := 1_500_00 }
+    let f : Findings := { economic := 10_000_00, state := .knowing }
+    maxDamagesAfterOffer o f = 10_000_00 ∧ maxFeesAfterOffer o f 8_000_00 = 8_000_00 := by decide
 
 /-! ## 4. Earlier text: before 1 September 1995
 
@@ -715,6 +849,32 @@ def hMultipleMentalState : OpenQuestion where
   assumed := "Yes to both: no multiple without a knowing or intentional finding, and 3 x actual \
     damages for either (`hMax`)."
 
+/-- `offerF`, `offerG`. -/
+def offerMustBeFiled : OpenQuestion where
+  sections := [(.BC, "17.5052")]
+  question := "Do the limits of § 17.5052(g) and (h) require that the rejected offer have been \
+    filed with the rejection affidavit that (f) says 'may be filed'?"
+  assumed := "Yes: only a filed offer reaches the (g) finding, since (k) otherwise keeps an \
+    offer out of evidence (`offerF`)."
+
+/-- `offerG`, `maxDamagesAfterOffer`. -/
+def offerDamagesFound : OpenQuestion where
+  sections := [(.BC, "17.5052")]
+  question := "In § 17.5052(g), are 'the damages found by the trier of fact' the economic and \
+    mental anguish damages alone, or do they include the additional damages the trier of fact \
+    awards under § 17.50(b)(1)?"
+  assumed := "Economic and recoverable mental anguish damages alone, as (j) names them \
+    (`offerG` compares the tender with `b1Actual`)."
+
+/-- `offerH`, `maxFeesAfterOffer`. -/
+def offerFeeLimit : OpenQuestion where
+  sections := [(.BC, "17.5052")]
+  question := "Does the fee limit of § 17.5052(h) require the (g) damages finding, and when (g) \
+    is found but the fee tender was short, may the consumer still recover fees incurred after \
+    the rejected offer?"
+  assumed := "The limit needs both findings; otherwise fees are as under § 17.50(d), including \
+    those incurred after the offer (`offerH`, `maxFeesAfterOffer`)."
+
 /-- `Notice.received`, `aGiven`, `aReceived`, `aSatisfied`. -/
 def givingWithoutReceipt : OpenQuestion where
   sections := [(.BC, "17.505")]
@@ -788,6 +948,9 @@ def limitationsImpracticability : OpenQuestion where
 theorem multipleIsTotalOrAdditional_settled : Settled multipleIsTotalOrAdditional := sorry
 theorem knowingAnguishOutsideCeiling_settled : Settled knowingAnguishOutsideCeiling := sorry
 theorem hMultipleMentalState_settled : Settled hMultipleMentalState := sorry
+theorem offerMustBeFiled_settled : Settled offerMustBeFiled := sorry
+theorem offerDamagesFound_settled : Settled offerDamagesFound := sorry
+theorem offerFeeLimit_settled : Settled offerFeeLimit := sorry
 theorem givingWithoutReceipt_settled : Settled givingWithoutReceipt := sorry
 theorem providedMeansGiven_settled : Settled providedMeansGiven := sorry
 theorem pleaOnlyInB1Suits_settled : Settled pleaOnlyInB1Suits := sorry

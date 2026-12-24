@@ -33,6 +33,11 @@ Stated rather than settled quietly:
   (c)(1) door notice must say. Whether a late key is an (f) violation, and so
   earns the extra month's rent of (i), changes the recovery
   (`late_key_two_readings`).
+* (g) covers a tenant who is away when the landlord arrives with the key, but
+  says nothing of one who never collects it. Having arrived in time and left the
+  (g) notice, the landlord is read as having done what (f) requires unless the
+  tenant goes to the stated address, or calls the (c)(1) number again, and is
+  not given the key (`gKept`).
 * The offset "less any delinquent rent or other sums" sits inside (h)(2); (i)
   adds its penalty "in addition to the remedies provided by Subsection (h)".
   Whether the offset also reduces the (i) penalty matters only when (f) is
@@ -120,6 +125,12 @@ structure KeyFacts where
   /-- The landlord left a notice on the front door with the arrival time and the
   street address where the key may be had. (g) -/
   leftArrivalNotice : Bool := false
+  /-- The tenant went to that street address during office hours and was not
+  given the key. (f), (g) -/
+  refusedAtAddress : Bool := false
+  /-- After the (g) notice the tenant called the (c)(1) number again and was not
+  given the key. (c)(1)–(2), (f) -/
+  refusedOnLaterCall : Bool := false
   deriving DecidableEq, Repr
 
 /-- One calendar day, as (e) asks about it. -/
@@ -262,11 +273,13 @@ hours a day that the tenant "may call to have a key delivered within two hours
 after calling". **A choice:** a delivery later than two hours is read as making
 the notice's (c)(1) statement untrue, so (c) is not complied with (the same
 reasoning as `d3A`); see `fStrict` for the reading under which it is also an
-(f) violation. -/
+(f) violation. A delivery made late because the tenant was not there when the
+landlord arrived in time, the case (g) provides for, does not make the statement
+untrue. -/
 def c1 (n : DoorNotice) (k : KeyFacts) : Bool :=
   n.allDay && match n.access with
     | .onSite => true
-    | .phone => k.minutesAfterCall ≤ 120
+    | .phone => k.minutesAfterCall ≤ 120 || (k.arrivedTimely && k.tenantAbsent)
 
 /-- (c): a written notice on the front door with the contents of (c)(1)–(3). -/
 def c (x : Lockout) : Bool :=
@@ -274,16 +287,27 @@ def c (x : Lockout) : Bool :=
   | some n => c1 n x.key && n.statesKeyAnyHour && n.statesDelinquency
   | none => false
 
+/-- The landlord arrived in time, found the tenant absent and left the (g)
+notice, and has not since turned the tenant away, at the address it names or on a
+further call ((c)(2): the key is owed "at any hour", and (g) does not say the
+notice ends that). **A choice:** a key the tenant then never asks for again is not
+one the landlord failed to provide; (g) sends the tenant to get it. -/
+def gKept (k : KeyFacts) : Bool :=
+  k.arrivedTimely && k.tenantAbsent && k.leftArrivalNotice && !k.refusedAtAddress &&
+    !k.refusedOnLaterCall
+
 /-- (f): the landlord "must provide the tenant with a key to the changed lock ...
 without regard to whether the tenant pays the delinquent rent". True when (f)
-is violated: no key, or a key only on payment. (f) states no time limit. -/
-def f (k : KeyFacts) : Bool := !k.provided || k.onlyAfterPayment
+is violated: no key (unless `gKept`), or a key only on payment. (f) states no
+time limit. -/
+def f (k : KeyFacts) : Bool := (!k.provided && !gKept k) || k.onlyAfterPayment
 
 /-- The other reading of (f): a key delivered later than the two hours of
 (c)(1), under the telephone option, is also not "provided" as (f) requires. -/
 def fStrict (x : Lockout) : Bool :=
   f x.key || match x.doorNotice with
-    | some n => n.access == .phone && 120 < x.key.minutesAfterCall
+    | some n => n.access == .phone && 120 < x.key.minutesAfterCall &&
+        !(x.key.arrivedTimely && x.key.tenantAbsent)
     | none => false
 
 /-- (g): arriving "in a timely manner in response to a tenant's telephone call to
@@ -507,6 +531,28 @@ theorem late_key_two_readings :
   refine ⟨by decide, by decide, ?_, ?_⟩ <;>
     simp [recovery, h2, h2Gross, h2Penalty, i, hv, hf, hs]
 
+-- (g): the landlord arrived in time, the tenant was away, the notice was left.
+-- Whether the tenant collects the key next morning or never does, nothing is
+-- violated and nothing is recovered.
+#guard
+  let away : KeyFacts :=
+    { minutesAfterCall := 900, arrivedTimely := true, tenantAbsent := true,
+      leftArrivalNotice := true }
+  [away, { away with provided := false }].all fun k =>
+    let x := { lateKeyCase with key := k }
+    c x && !violated x && !fStrict x &&
+      recovery { monthlyRent := 800_00 } (violated x) (f x.key) == 0
+
+-- Turned away at the address or on a further call, or given no (g) notice and no
+-- key: (f) is violated and the (i) month's rent is added.
+#guard
+  let away : KeyFacts :=
+    { provided := false, arrivedTimely := true, tenantAbsent := true, leftArrivalNotice := true }
+  [{ away with refusedAtAddress := true }, { away with refusedOnLaterCall := true },
+      { away with leftArrivalNotice := false }].all fun k =>
+    let x := { lateKeyCase with key := k }
+    f x.key && recovery { monthlyRent := 800_00 } (violated x) (f x.key) == 2_600_00
+
 /-- If `firstFrom` finds a day, `p` holds on it and it is no earlier than the start. -/
 theorem firstFrom_sound (p : Day → Bool) (start : Day) (fuel : Nat) (L : Day)
     (h : firstFrom p start fuel = some L) : p L = true ∧ start ≤ L := by
@@ -597,6 +643,17 @@ def lateKeyViolatesF : OpenQuestion where
     it is provided only on payment (`f`), not as in `fStrict`."
 
 theorem lateKeyViolatesF_settled : Settled lateKeyViolatesF := sorry
+
+/-- `gKept`, and through it `f` and `violated`. -/
+def uncollectedKeyViolatesF : OpenQuestion where
+  sections := [(.PR, "92.0081")]
+  question := "A landlord arrives in time with the new key, finds the tenant absent and leaves \
+    the § 92.0081(g) notice, and the tenant never collects the key. Has the landlord failed to \
+    provide it under (f), earning the additional penalty of (i)?"
+  assumed := "No: unless the tenant goes to the stated address, or calls the (c)(1) number \
+    again, and is not given the key, the landlord has done what (f) requires (`gKept`, `f`)."
+
+theorem uncollectedKeyViolatesF_settled : Settled uncollectedKeyViolatesF := sorry
 
 /-- `recovery` and `offset_scope_differs` depend on this. -/
 def offsetReachesI : OpenQuestion where

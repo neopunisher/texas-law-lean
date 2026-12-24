@@ -16,7 +16,7 @@ move onto new ground after an avulsive event. That answer is the default
 reading here (`Carry.gradualOnly`); the other readings are kept so the
 difference can be seen (`readings_differ_after_a_storm`).
 
-Three things in the text are stated rather than settled quietly.
+Four things in the text are stated rather than settled quietly.
 * The ways the public can have "acquired" the right are listed three different
   ways: § 61.001(8) has presumption; §§ 61.011(a), 61.012, 61.013(a) and Tex.
   Const. art. I § 33(a) do not; § 61.013(c) has estoppel and no presumption
@@ -29,6 +29,12 @@ Three things in the text are stated rather than settled quietly.
 * § 61.020(a) makes dry-beach location prima facie evidence of a public
   easement, and § 61.001(8) asks that the right have been acquired; a spot can
   have the first without the second (`presumption_without_proof`).
+* § 61.021(a) takes only island and peninsula beaches that no public road or
+  ferry reaches out of the subchapter, but §§ 61.001(8) and 61.013(c) say their
+  definitions leave out "a beach that is not accessible ... as provided in
+  Section 61.021". Read by those words, a mainland beach nothing reaches is not a
+  "public beach", while §§ 61.011(a) and 61.020(a) still apply to it
+  (`mainland_without_road`).
 
 Not modelled: the penalties' daily counting; local beach access plans and
 construction certificates (§§ 61.015, 61.013(b)); removal orders
@@ -77,9 +83,11 @@ structure Spot where
   position : Position
   /-- "bordering on the Gulf of Mexico". § 61.001(8) -/
   borderingGulf : Bool := true
-  /-- Not "a beach that is not accessible by a public road or public ferry".
-  §§ 61.001(8), 61.021(a) -/
+  /-- A public road or public ferry reaches the beach. §§ 61.001(8), 61.013(c),
+  61.021(a) -/
   accessible : Bool := true
+  /-- The beach is on an island or a peninsula. § 61.021(a) -/
+  onIslandOrPeninsula : Bool := false
   /-- The State holds title to this ground for a reason other than its lying
   under the tide (that case is `stateOwnedByTide`): a State-owned dry beach.
   Ground owned by a city or county is left `false`: § 61.001(8) says "whether
@@ -169,6 +177,12 @@ def groundsHere (s : Spot) (r : Carry := .gradualOnly) : List Ground :=
      | .gradualOnly => if inBeachArea s && s.change == .gradual then s.provenSeaward else []
      | .rolling => if inBeachArea s then s.provenSeaward else [])
 
+/-- § 61.021(a): "None of the provisions of this subchapter apply to beaches on
+islands or peninsulas that are not accessible by a public road or ferry
+facility for as long as the condition exists." `true` means the spot is left
+out. -/
+def s61_021a (s : Spot) : Bool := s.onIslandOrPeninsula && !s.accessible
+
 /-- § 61.001(8): "'Public beach' means any beach area, whether publicly or
 privately owned, extending inland from the line of mean low tide to the line of
 vegetation bordering on the Gulf of Mexico to which the public has acquired the
@@ -178,7 +192,11 @@ ground in that strip (the wet beach, § 11.012(c), and any State-owned dry
 beach) is counted without proof of a listed ground, as §§ 61.011(a) does for
 "state-owned beaches" and Severance does for both; the words of § 61.001(8)
 itself ask for an acquired right "whether publicly or privately owned". All
-other dry beach needs a listed ground. -/
+other dry beach needs a listed ground. **A choice:** the last sentence is read
+by its own words, "a beach that is not accessible by a public road or public
+ferry", mainland included (§ 61.013(c) repeats them). The other reading takes
+"as provided in Section 61.021" to bring in § 61.021(a)'s limit to islands and
+peninsulas; see `CaseLaw.definitionAccess`. -/
 def s61_001_8 (s : Spot) (r : Carry := .gradualOnly) : Bool :=
   s.borderingGulf && s.accessible && inBeachArea s &&
     (stateOwnedByTide s.position || s.stateOwned ||
@@ -186,9 +204,11 @@ def s61_001_8 (s : Spot) (r : Carry := .gradualOnly) : Bool :=
 
 /-- § 61.011(a): the public "shall have the free and unrestricted right of
 ingress and egress" to the state-owned beaches, and to the larger area "if the
-public has acquired a right of use or easement to or over an area". -/
+public has acquired a right of use or easement to or over an area". It does not
+use the defined term "public beach": the only access exclusion is
+§ 61.021(a)'s. -/
 def s61_011a (s : Spot) (r : Carry := .gradualOnly) : Bool :=
-  s.borderingGulf && s.accessible && inBeachArea s &&
+  s.borderingGulf && !s61_021a s && inBeachArea s &&
     (stateOwnedByTide s.position || s.stateOwned ||
       reaches s61_011a_grounds (groundsHere s r))
 
@@ -241,13 +261,15 @@ owner's title does not include the right to keep the public out and that "there
 is imposed on the area a common law right or easement in favor of the public".
 Prima facie: evidence that can be met, not a conclusion. The subchapter does not
 apply to an island or peninsula beach no public road or ferry reaches
-(§ 61.021(a)). -/
-def s61_020a (s : Spot) : Bool := s.borderingGulf && s.accessible && inBeachArea s
+(§ 61.021(a)); a mainland beach is not left out for want of one. -/
+def s61_020a (s : Spot) : Bool := s.borderingGulf && !s61_021a s && inBeachArea s
 
 /-- § 61.0171(a) (from 1 September 2013): after the line of vegetation is
 "obliterated", and "[f]or the duration of the order, the public beach shall
 extend to a line 200 feet inland from the line of mean low tide". `none` before
-the section existed. No ground of acquisition is asked. -/
+the section existed. No ground of acquisition is asked. It takes no `Spot`:
+check `s61_021a` first, since § 61.0171 is in the subchapter that § 61.021(a)
+takes unreached island and peninsula beaches out of. -/
 def s61_0171a (d : Day) (orderInForce : Bool) (feetFromLowTide : Nat) : Option Bool :=
   if date 2013 9 1 ≤ d then some (orderInForce && feetFromLowTide ≤ 200) else none
 
@@ -342,6 +364,15 @@ be a public beach.** -/
 theorem presumption_without_proof :
     s61_020a afterStorm = true ∧ s61_001_8 afterStorm = false := by decide
 
+/-- **A mainland beach no public road or ferry reaches.** § 61.021(a) does not
+touch it, so the prima facie evidence of § 61.020(a) arises and a proven
+easement gives the right of § 61.011(a); by the words of §§ 61.001(8) and
+61.013(c) it is still not a "public beach". -/
+theorem mainland_without_road :
+    let s : Spot := { position := .dryBeach, accessible := false, established := [.prescription] }
+    s61_020a s = true ∧ s61_011a s = true ∧
+    s61_001_8 s = false ∧ s61_013c_qualified s = false := by decide
+
 /-- **§ 61.0171(a), added after Severance, puts the first 200 feet from low tide
 in the public beach for the length of an order, asking for no proven right.**
 Whether that may be done consistently with Severance is not answered by the
@@ -361,8 +392,12 @@ example : s61_001_8 { position := .wetBeach } = true := by decide
 -- Submerged land is not "beach ... inland from the line of mean low tide".
 example : s61_013c_qualified { position := .submerged } = false := by decide
 -- An island beach no road or ferry reaches is outside the definition and the subchapter.
-example : s61_001_8 { position := .wetBeach, accessible := false } = false ∧
-    s61_020a { position := .dryBeach, accessible := false } = false := by decide
+example :
+    let s : Spot := { position := .wetBeach, accessible := false, onIslandOrPeninsula := true }
+    s61_001_8 s = false ∧ s61_011a s = false ∧ s61_020a s = false := by decide
+-- § 61.021(a) is for islands and peninsulas only, and only while nothing reaches them.
+example : s61_020a { position := .dryBeach, accessible := false } = true ∧
+    s61_020a { position := .dryBeach, onIslandOrPeninsula := true } = true := by decide
 -- A house (a-1) protects: no suit from 2010, unless it was damaged and not rebuilt by 1 September 2013.
 example :
     let s : Spot := { position := .dryBeach, established := [.prescription], structureOnIt := true }
@@ -413,10 +448,22 @@ def lineOrder : OpenQuestion where
     proven in the public beach, given Severance?"
   assumed := "The text is read as written (`s61_0171a`); nothing here says it is enforceable."
 
+/-- `s61_001_8`, `s61_013c_qualified`; compare `s61_021a`,
+`mainland_without_road`. -/
+def definitionAccess : OpenQuestion where
+  sections := [(.NR, "61.001"), (.NR, "61.013"), (.NR, "61.021")]
+  question := "Do §§ 61.001(8) and 61.013(c), in leaving out 'a beach that is not accessible by \
+    a public road or public ferry as provided in Section 61.021', leave out every such beach, or \
+    only those on islands or peninsulas, which are all § 61.021(a) names?"
+  assumed := "Every such beach, by the definitions' own words (`s61_001_8`, \
+    `s61_013c_qualified`); §§ 61.011(a) and 61.020(a) lose only the island and peninsula beaches \
+    of § 61.021(a)."
+
 theorem rollingEasement_settled : Settled rollingEasement := sorry
 theorem c013Qualifier_settled : Settled c013Qualifier := sorry
 theorem presumptionEffect_settled : Settled presumptionEffect := sorry
 theorem lineOrder_settled : Settled lineOrder := sorry
+theorem definitionAccess_settled : Settled definitionAccess := sorry
 
 end CaseLaw
 

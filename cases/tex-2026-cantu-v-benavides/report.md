@@ -31,7 +31,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     { claim := __src.claim, filed := __src.filed, answered := __src.answered, agreedDeadline := __src.agreedDeadline,
       preliminaryDeadline := __src.preliminaryDeadline, daysStayed := __src.daysStayed, holidays := __src.holidays,
       defendantIs := __src.defendantIs, reports := __src.reports, objected := some (date 2020 3 9),
-      cureDeadline := __src.cureDeadline, decided := __src.decided }) =
+      cureDeadline := __src.cureDeadline, decided := __src.decided, commenced := __src.commenced }) =
   Disposition.extensionAvailable`
   — dated rule: checked against the text in force on 2020-01-02; the 22 later amendments to its sections are accounted for
   — other cited sections amended since: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014, CP 74.353; 2023-09-01 H.B. 4595: CP 51.014; and 3 more
@@ -54,10 +54,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Had no report been served at all, the denial would have been appealable  
   `appealableByRight
     (let __src := order;
-    { signed := __src.signed, actionFiled := __src.actionFiled, court := __src.court, familyCode := __src.familyCode,
-      motion := __src.motion, movant := __src.movant, grounds := __src.grounds, outcome := __src.outcome,
-      extensionGranted := __src.extensionGranted, ordersDemandedRelief := __src.ordersDemandedRelief,
-      operatesPendingSuit := __src.operatesPendingSuit }) =
+    { signed := __src.signed, actionFiled := __src.actionFiled, accrued := __src.accrued, court := __src.court,
+      familyCode := __src.familyCode, motion := __src.motion, movant := __src.movant, grounds := __src.grounds,
+      outcome := __src.outcome, extensionGranted := __src.extensionGranted,
+      ordersDemandedRelief := __src.ordersDemandedRelief, operatesPendingSuit := __src.operatesPendingSuit }) =
   true`
   — amended since 2020-01-02 and not accounted for: 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; 2023-09-01 S.B. 1603: CP 51.014; 2025-09-01 H.B. 40: CP 51.014; and 1 more
 
@@ -108,11 +108,12 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `CommonClaims.ReportCase.actionCommenced` | `date 2020 1 2` | The day that chooses the text of § 74.351. |
 | `CommonClaims.statutoryDeadline` | `some date 2020 6 2` | The 120th day, (a). Dated: * 2003 text: "after the date the claim was filed"; 2005 (H.B. 2645): "after the date the original petition was filed". Both count from `filed`. * actions commenced on or after September 1, 2013 (H.B. 658): "after the date each defendant's original answer is filed". `none` while there is no answer. |
 | `CommonClaims.reportDeadline` | `some date 2020 6 2` | The day the report is due: the statutory day, or a later agreed or § 74.353 date. |
 | `CommonClaims.curableReports` | `[{ served := date 2020 3 2, cvServed := true, opinesClaimHasMerit := true, implicatesDefendant := true, statesStandard := true, statesBreach := false, explainsCausation := true, author := CP.CommonClaims.Profession.physician, qualifiedOnStandard := true, qualifiedOnCausation := true }]` | A document good enough to be cured: timely, an expert's opinion that the claim has merit, implicating this defendant (*Scoresby v. Santillan*, 346 S.W.3d 546 (Tex. 2011)). Anything less counts as no report. |
 | `CommonClaims.consideredReports` | `[{ served := date 2020 3 2, cvServed := true, opinesClaimHasMerit := true, implicatesDefendant := true, statesStandard := true, statesBreach := false, explainsCausation := true, author := CP.CommonClaims.Profession.physician, qualifiedOnStandard := true, qualifiedOnCausation := true }]` | The reports the motion is judged on: those timely served and, when such a one earned the extension, those served by the day it ends. |
-| `CommonClaims.isAdequate` | `false` | (i), (r)(6), (l): the reports read together cover standard of care, breach and causation, each from a qualified author, with a CV. One adequately reported theory is enough for the whole claim against the defendant (*Certified EMS v. Potts*, 2013). For a claim that is only vicarious, "defendant" in the report means the person whose conduct is complained of (*Gardner v. U.S. Imaging*, 2008). |
+| `CommonClaims.isAdequate` | `false` | (i), (r)(6), (l): the reports read together cover standard of care, breach and causation, each from a qualified author, with a CV. Only reports served with their CVs count toward this: (a) wants a CV "of each expert listed in the report", and (i) lets separate reports satisfy "any requirement", so a superseded report without one does not spoil a complete one. One adequately reported theory is enough for the whole claim against the defendant (*Certified EMS v. Potts*, 2013). For a claim that is only vicarious, "defendant" in the report means the person whose conduct is complained of (*Gardner v. U.S. Imaging*, 2008). |
 | `CommonClaims.objectionsWaived` | `true` | "failing which all objections are waived": no objection by the deadline, once the deadline has passed. |
 | `CommonClaims.dispose` | `CP.CommonClaims.Disposition.motionDenied` | What the court must or may do with a motion under (b), (c) and (l). |
 | `CommonClaims.feesToDefendant` | `false` | (b): the court "shall, subject to Subsection (c), enter an order that" both "awards ... reasonable attorney's fees and costs" (1) and "dismisses the claim" with prejudice (2): fees are mandatory with dismissal. |
@@ -129,6 +130,12 @@ Open questions these results assume an answer to:
   *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
   *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
+- An employee is sued first for conduct outside the scope of employment and the unit is added later: does (a) bar recovery from the employee without any motion?  
+  *Assumed:* No: the employee leaves on the unit's motion under (e). Stinson v. Fontenot (Tex. 2014, No. 11-1015) rejected the (a) route for conduct in scope only.
+- Does 'Except as to motor vehicles' leave a school or junior college district exposed to anything but a claim for the operation or use of a motor vehicle under § 101.021(1), such as a claim under (2) for a vehicle's condition?  
+  *Assumed:* No: only the § 101.021(1) route, with a motor vehicle.
+- Do (c)(7)–(9) apply in a termination suit not filed by the department? The acts that added them say their changes 'apply only to a suit filed by the Department of Family and Protective Services' on or after the effective date.  
+  *Assumed:* No: in a private suit those three matters may count.
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -138,6 +145,7 @@ Facts as formalized:
 -- order : Order
 { signed := date 2020 9 1,
   actionFiled := date 2020 1 2,
+  accrued := none,
   court := TxLaw.Rules.CP.AppellateJurisdiction.TrialCourt.district,
   familyCode := false,
   motion := TxLaw.Rules.CP.AppellateJurisdiction.Motion.healthCareDismissal,
@@ -160,6 +168,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `AppellateJurisdiction.Order.accrualDay` | `date 2020 1 2` |  |
+| `AppellateJurisdiction.Order.governmentalMovant` | `false` |  |
 | `AppellateJurisdiction.Order.ruled` | `true` |  |
 | `AppellateJurisdiction.Order.denies` | `true` |  |
 | `AppellateJurisdiction.Order.grants` | `false` |  |
@@ -199,4 +209,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 

@@ -25,6 +25,11 @@ these provisions. A reading aid, not legal advice.
 
 `CriminalTrespass`, `Harassment` and `InterferenceWithDuties` apply the
 increases that reach them themselves; do not apply them twice.
+
+**Theft.** § 31.03(f-3) takes the § 12.50 increase away where the penalty of
+§ 31.03(e)(4)(H) applies (a disaster volunteer's theft). `disaster` and
+`punishment` do not apply that exception: for theft call
+`TxLaw.Rules.Theft.increasedElsewhere`, which does. (`Theft` imports this file.)
 -/
 
 namespace TxLaw.Rules.PE.PunishmentIncreases
@@ -143,6 +148,8 @@ def disasterList : List (String × String) :=
   [("20", "05"), ("20", "06"), ("20", "07"), ("22", "01"), ("28", "02"), ("29", "02"),
    ("30", "02"), ("30", "03"), ("30", "04"), ("30", "05"), ("31", "03"), ("38", "15")]
 
+/-- § 12.50(a)–(b). This does not read § 31.03(f-3), which bars the increase for
+some thefts: see `TxLaw.Rules.Theft.increasedElsewhere`. -/
 def disaster (o : Offense) (f : Findings) : Bool :=
   (f.disasterDeclaredBy.isSome || f.evacuationOrder) && among o disasterList &&
     !(among o [("38", "15")] && decide (f.on < date 2025 9 1))

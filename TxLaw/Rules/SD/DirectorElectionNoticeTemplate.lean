@@ -32,6 +32,12 @@ Construction aids (SD § 1.002 applies the Code Construction Act): "week" means
 
 Days are whole-day numbers; a deadline that would fall before day 0 is unmet.
 
+EL § 1.002(a) makes the Election Code apply to "all general, special, and primary
+elections", and EL § 1.006(a) makes an act whose last day is a Saturday, Sunday
+or legal state or national holiday timely on the next regular business day.
+`timelyEL` and `compliesEL` apply it, reading the day numbers as Core's `Day.n`;
+`timely`, `complies` and the section definitions keep the day each section names.
+
 What the text leaves open is stated, not settled quietly:
 
 * "At least 35 days before" and "not later than the 35th day before" agree
@@ -49,10 +55,10 @@ What the text leaves open is stated, not settled quietly:
   `CaseLaw`.
 
 Not modelled: what a "substantial copy" or "general circulation" is (flags);
-weekend and holiday extensions (EL § 1.006(a), GV § 311.014(b)), which may
-move a deadline and are treated in `HospitalDistrictNoticeAndMaturityTemplate`;
-the content of the election order (§ 1004.151(e), § 1015.301(d)); the ballot,
-results and dissolution itself; posting rules of EL § 4.003(b).
+which days are holidays under EL § 1.006(f) (an input to `timelyEL`); any weekend
+rule for the 60 days of § 1004.151(d); the content of the election order
+(§ 1004.151(e), § 1015.301(d)); the ballot, results and dissolution itself;
+posting rules of EL § 4.003(b).
 This is a reading aid, not legal advice.
 -/
 
@@ -195,14 +201,15 @@ def s1015_302bClear (n : Notice) : Bool := atLeastDaysBeforeClear 35 n.firstPub 
 the date the election is ordered." -/
 def s1004_151d (n : Notice) : Bool := n.electionDay ≤ n.orderDay + 60
 
-/-- The whole of each section. -/
+/-- The whole of each section, on its own words; `compliesEL` adds EL § 1.006(a). -/
 def complies (r : WeekReading) : Wording → Notice → Bool
   | .s1004_152, n => s1004_152a r n && s1004_152b n
   | .s1005_053, n => s1005_053 n
   | .s1008_052, n => s1008_052 n
   | .s1015_302, n => s1015_302a r n && s1015_302b n
 
-/-- The timing part only, for the (first) publication. -/
+/-- The timing part only, for the (first) publication, on the section's own words;
+`timelyEL` adds EL § 1.006(a). -/
 def timely : Wording → Notice → Bool
   | .s1004_152, n => s1004_152b n
   | .s1005_053, n => atLeastDaysBefore 35 n.firstPub n.electionDay
@@ -220,6 +227,31 @@ def Wording.twice : Wording → Bool
 
 /-- The latest day for the (first) publication, under each wording. -/
 def latestFirstPub (w : Wording) (e : Nat) : Option Nat := nthDayBefore w.lead e
+
+/-! ### EL § 1.006(a): a last day on a weekend or holiday -/
+
+/-- EL § 1.006(a): "If the last day for performance of an act is a Saturday,
+Sunday, or legal state or national holiday, the act is timely if performed on
+the next regular business day". The last day for the (first) publication as so
+extended. The day number is read as Core's `Day.n`; `holiday` marks the state
+and national holidays of § 1.006(f). **A choice:** applied to all four sections,
+including the "at least" wordings, because EL § 1.002(a) reaches every general
+and special election. See `CaseLaw.electionWeekend`. -/
+def latestFirstPubEL (holiday : Holidays) (w : Wording) (e : Nat) : Option Nat :=
+  (latestFirstPub w e).map fun d =>
+    ((⟨d⟩ : Day).rollPast fun x => isWeekend x || holiday x).n
+
+/-- The timing part with EL § 1.006(a). -/
+def timelyEL (holiday : Holidays) (w : Wording) (n : Notice) : Bool :=
+  (latestFirstPubEL holiday w n.electionDay).any fun d => n.firstPub ≤ d
+
+/-- The whole of each section, with EL § 1.006(a) on the (first) publication. -/
+def compliesEL (holiday : Holidays) (r : WeekReading) : Wording → Notice → Bool
+  | .s1004_152, n => s1004_152a r n && timelyEL holiday .s1004_152 n
+  | .s1005_053, n => timelyEL holiday .s1005_053 n && n.singleNewspaperGC
+  | .s1008_052, n => timelyEL holiday .s1008_052 n
+      && (n.singleNewspaperGC || n.newspapersCollectivelyGC)
+  | .s1015_302, n => s1015_302a r n && timelyEL holiday .s1015_302 n
 
 /-- EL § 4.003(a)(1): publish "not earlier than the 30th day or later than the
 10th day before election day". -/
@@ -305,6 +337,17 @@ theorem timely_iff_latest (w : Wording) (n : Notice) :
   · rw [← phrasings_agree 30 _ _ (by decide)]; exact key 30
   · rw [← phrasings_agree 35 _ _ (by decide)]; exact key 35
 
+/-- EL § 1.006(a) only widens the four sections: a publication on time on a
+section's own words stays on time. -/
+theorem timely_implies_timelyEL (holiday : Holidays) (w : Wording) (n : Notice)
+    (h : timely w n = true) : timelyEL holiday w n = true := by
+  obtain ⟨d, hd, hp⟩ := (timely_iff_latest w n).mp h
+  have hr := LawCore.Day.le_rollPast (fun x => isWeekend x || holiday x) ⟨d⟩ 31
+  simp only [Day.le_def] at hr
+  simp only [timelyEL, latestFirstPubEL, hd, Option.map_some, Option.any_some,
+    decide_eq_true_eq]
+  exact Nat.le_trans hp hr
+
 /-! ### 35 days and 30 days -/
 
 /-- Every 35-day wording is met only by a notice that also meets the 30-day
@@ -358,7 +401,8 @@ theorem loose_iff_two_windows (f s : Nat) (hf : 7 ≤ f) :
     fun ⟨_, _, _, _, _⟩ => ⟨by omega, by omega⟩⟩
 
 /-- **Neither § 1004.152 nor § 1015.302 says the second publication must come
-before the election, but on either reading it does:** at least 22 days before. -/
+before the election, but on either reading it does:** at least 22 days before,
+on the section's own words (`complies`, without EL § 1.006(a)). -/
 theorem second_pub_before_election (r : WeekReading) (w : Wording) (hw : w.twice = true)
     (n : Notice) (h : complies r w n = true) :
     ∃ s, n.secondPub = some s ∧ s + 22 ≤ n.electionDay := by
@@ -389,8 +433,9 @@ example : complies .loose .s1015_302 { electionDay := 100, firstPub := 0 } = fal
 
 /-! ### Against the Election Code and the ordering deadline -/
 
-/-- **No date meets both § 1005.053 and EL § 4.003(a)(1).** 35 days ahead is
-earlier than the 30th day before. This is not a defect: EL § 4.003(d) lets
+/-- **No date meets both § 1005.053 and EL § 4.003(a)(1),** on the two sections'
+own words, without EL § 1.006(a): 35 days ahead is earlier than the 30th day
+before. This is not a defect: EL § 4.003(d) lets
 other law that "prescribes the method of giving notice" supersede § 4.003, and
 a hospital district board is not among the authorities § 4.003(c) keeps under
 (a)(1) regardless. It shows only that one publication cannot serve both rules.
@@ -402,7 +447,8 @@ theorem s1005_excludes_el4003a1 (p e : Nat) :
   omega
 
 /-- § 1008.052 and EL § 4.003(a)(1) overlap on exactly one day: the 30th day
-before the election. Under the § 311.014(a) counting choice; on the clear-days
+before the election. On the two sections' own words, without EL § 1.006(a),
+and under the § 311.014(a) counting choice; on the clear-days
 reading there is no common day (`s1008_clear_misses_el4003a1`). -/
 theorem s1008_meets_el4003a1_only_on_30th_day (p e : Nat) :
     (atLeastDaysBefore 30 p e = true ∧ el4003a1 p e = true) ↔ p + 30 = e := by
@@ -447,11 +493,26 @@ example : timely .s1005_053 { electionDay := 60, firstPub := 25 } = true := by d
 example : timely .s1005_053 { electionDay := 60, firstPub := 26 } = false := by decide
 example : latestFirstPub .s1008_052 60 = some 30 := by decide
 
+-- The 35th day before an election on Saturday 1 May 2027 is Saturday 27 March:
+-- under each 35-day wording, notice on Monday the 29th is late on the section's
+-- words and timely under EL § 1.006(a); Tuesday the 30th is late either way.
+#guard
+  let n : Notice := { electionDay := (date 2027 5 1).n, firstPub := (date 2027 3 29).n }
+  [Wording.s1004_152, .s1005_053, .s1015_302].all fun w =>
+    !timely w n && timelyEL noHolidays w n
+      && !timelyEL noHolidays w { n with firstPub := (date 2027 3 30).n }
+#guard compliesEL noHolidays .anchored .s1005_053
+  { electionDay := (date 2027 5 1).n, firstPub := (date 2027 3 29).n }
+-- A holiday on that Monday moves the last day on to Tuesday.
+#guard timelyEL (· == date 2027 3 29) .s1005_053
+  { electionDay := (date 2027 5 1).n, firstPub := (date 2027 3 30).n }
+
 /-! ### Questions for case law -/
 
 namespace CaseLaw
 
 /-- `atLeastDaysBefore`, `s1005_053`, `s1008_052`, `s1015_302b`, `timely`,
+`latestFirstPubEL`, `timelyEL`, `compliesEL`,
 `phrasings_agree`, `s1004_s1015_agree`, `timely_iff_latest`,
 `thirtyfive_implies_thirty`, `thirty_not_thirtyfive`, `s1005_excludes_el4003a1`
 and `s1008_meets_el4003a1_only_on_30th_day` depend on this. -/
@@ -466,7 +527,7 @@ def atLeastCounting : OpenQuestion where
 
 theorem atLeastCounting_settled : Settled atLeastCounting := sorry
 
-/-- `s1005_053`, `s1008_052` and `complies` depend on this. -/
+/-- `s1005_053`, `s1008_052`, `complies` and `compliesEL` depend on this. -/
 def oneTime : OpenQuestion where
   sections := [(.SD, "1005.053"), (.SD, "1008.052")]
   question := "Does 'published one time' (§§ 1005.053, 1008.052) mean exactly one \
@@ -477,6 +538,17 @@ def oneTime : OpenQuestion where
     ignore `secondPub`)."
 
 theorem oneTime_settled : Settled oneTime := sorry
+
+/-- `latestFirstPubEL`, `timelyEL` and `compliesEL` depend on this. -/
+def electionWeekend : OpenQuestion where
+  sections := [(.SD, "1004.152"), (.SD, "1005.053"), (.SD, "1008.052"), (.SD, "1015.302"),
+    (.EL, "1.002"), (.EL, "1.006")]
+  question := "When the last day for the (first) publication under § 1004.152(b), § 1005.053, \
+    § 1008.052 or § 1015.302(b) is a Saturday, Sunday or legal state or national holiday, does \
+    Election Code § 1.006(a) make publication on the next regular business day timely?"
+  assumed := "Yes (`timelyEL`, `compliesEL`); `timely` and `complies` are the sections read alone."
+
+theorem electionWeekend_settled : Settled electionWeekend := sorry
 
 end CaseLaw
 

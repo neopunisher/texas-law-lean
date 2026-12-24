@@ -13,12 +13,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The denial is appealable under § 51.014(a)(9)  
   `subdivisions denial = [9]`
   — amended since 2010-01-15 and not accounted for: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 - ◌ stale, holds under today's text: An interlocutory appeal under (a)(9) is ordinarily final in the court of appeals  
   `finalInCourtOfAppeals noConflict = true`
   — amended since 2010-01-15 and not accounted for: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 - ◌ stale, holds under today's text: The Supreme Court has jurisdiction because the courts of appeals hold differently  
   `supremeCourtHasJurisdiction review = true`
   — amended since 2010-01-15 and not accounted for: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 - ◌ stale, holds under today's text: The deficient reports do not require dismissal: an extension to cure may be considered  
   `CP.CommonClaims.dispose motion = CP.CommonClaims.Disposition.extensionAvailable`
   — amended since 2010-01-15 and not accounted for: 2011-09-01 S.B. 24: FA 161.001; 2013-09-01 H.B. 658: CP 74.351; 2015-04-02 S.B. 219: FA 161.001; 2015-09-01 S.B. 206: FA 161.001; 2017-09-01 H.B. 7: FA 161.001; 2017-09-01 S.B. 77: FA 161.001; and 13 more
@@ -37,6 +40,7 @@ Facts as formalized:
 -- denial : Order
 { signed := date 2010 1 15,
   actionFiled := date 2009 6 1,
+  accrued := none,
   court := TxLaw.Rules.CP.AppellateJurisdiction.TrialCourt.district,
   familyCode := false,
   motion := TxLaw.Rules.CP.AppellateJurisdiction.Motion.healthCareDismissal,
@@ -59,6 +63,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `AppellateJurisdiction.Order.accrualDay` | `date 2009 6 1` |  |
+| `AppellateJurisdiction.Order.governmentalMovant` | `false` |  |
 | `AppellateJurisdiction.Order.ruled` | `true` |  |
 | `AppellateJurisdiction.Order.denies` | `true` |  |
 | `AppellateJurisdiction.Order.grants` | `false` |  |
@@ -88,7 +94,7 @@ Facts as formalized:
 | `AppellateJurisdiction.b_staysAll` | `false` | (b), second sentence: "An interlocutory appeal under Subsection (a)(3), (5), (8), or (12) also stays all other proceedings". |
 | `AppellateJurisdiction.b_appealsCourtMayLiftStay` | `false` | May the court of appeals lift the statutory stay so the trial court can act? No (*In re Geomet Recycling*, 578 S.W.3d 82 (Tex. 2019)). |
 
-**Amended since 2010-01-15** (the trial court signed the order denying the motions (date not stated)); rows that take no date read today's text: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; and 4 more
+**Amended since 2010-01-15** (the trial court signed the order denying the motions (date not stated)); rows that take no date read today's text: 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; and 5 more
 
 Open questions these results assume an answer to:
 
@@ -98,6 +104,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -135,11 +145,11 @@ Facts as formalized:
 | `AppellateJurisdiction.b3_interlocutoryFinal` | `true` | Former § 22.225(b)(3): "an appeal from an interlocutory order" is "conclusive on the law and facts, and a petition for review is not allowed". |
 | `AppellateJurisdiction.b1_countyCourtFinal` | `false` | Former § 22.225(b)(1): county-court cases, unless a statute's construction or validity is involved. |
 | `AppellateJurisdiction.b_electionFinal` | `false` | Former § 22.225(b), contested elections (*Hill v. Miller*, 714 S.W.2d 313 (Tex. 1986)). |
-| `AppellateJurisdiction.finalInCourtOfAppeals` | `false` | Is the court of appeals' judgment final, so no petition for review lies? |
+| `AppellateJurisdiction.finalInCourtOfAppeals` | `false` | Is the court of appeals' judgment final, so no petition for review lies? Former § 22.225(b) opened "Except as provided by Subsection (c) or (d)", so a petition (d) allows is not barred by any of (b)(1)–(3). |
 | `AppellateJurisdiction.a_formerGrounds` | `true` | Former § 22.001(a)(1)–(6). |
 | `AppellateJurisdiction.supremeCourtHasJurisdiction` | `true` | § 22.001(a): appellate jurisdiction by petition for review, "except in criminal law matters", "of an appealable order or judgment of the trial courts" (before 2017, cases brought to the courts of appeals "from appealable judgment of the trial courts"). For orders signed from September 1, 2017, the one test is then an important question of law; before, the six grounds, subject to § 22.225. |
 
-**Amended since 2010-01-15** (the trial court signed the order denying the motions (date not stated)); rows that take no date read today's text: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; and 4 more
+**Amended since 2010-01-15** (the trial court signed the order denying the motions (date not stated)); rows that take no date read today's text: 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; and 5 more
 
 Open questions these results assume an answer to:
 
@@ -149,6 +159,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 
 ## TxLaw.Rules.CP.CommonClaims
 
@@ -161,11 +175,12 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `CommonClaims.ReportCase.actionCommenced` | `date 2009 6 1` | The day that chooses the text of § 74.351. |
 | `CommonClaims.statutoryDeadline` | `some date 2009 9 29` | The 120th day, (a). Dated: * 2003 text: "after the date the claim was filed"; 2005 (H.B. 2645): "after the date the original petition was filed". Both count from `filed`. * actions commenced on or after September 1, 2013 (H.B. 658): "after the date each defendant's original answer is filed". `none` while there is no answer. |
 | `CommonClaims.reportDeadline` | `some date 2009 9 29` | The day the report is due: the statutory day, or a later agreed or § 74.353 date. |
 | `CommonClaims.curableReports` | `[{ served := date 2009 9 3, cvServed := true, opinesClaimHasMerit := true, implicatesDefendant := true, statesStandard := false, statesBreach := true, explainsCausation := false, author := CP.CommonClaims.Profession.physician, qualifiedOnStandard := true, qualifiedOnCausation := true }]` | A document good enough to be cured: timely, an expert's opinion that the claim has merit, implicating this defendant (*Scoresby v. Santillan*, 346 S.W.3d 546 (Tex. 2011)). Anything less counts as no report. |
 | `CommonClaims.consideredReports` | `[{ served := date 2009 9 3, cvServed := true, opinesClaimHasMerit := true, implicatesDefendant := true, statesStandard := false, statesBreach := true, explainsCausation := false, author := CP.CommonClaims.Profession.physician, qualifiedOnStandard := true, qualifiedOnCausation := true }]` | The reports the motion is judged on: those timely served and, when such a one earned the extension, those served by the day it ends. |
-| `CommonClaims.isAdequate` | `false` | (i), (r)(6), (l): the reports read together cover standard of care, breach and causation, each from a qualified author, with a CV. One adequately reported theory is enough for the whole claim against the defendant (*Certified EMS v. Potts*, 2013). For a claim that is only vicarious, "defendant" in the report means the person whose conduct is complained of (*Gardner v. U.S. Imaging*, 2008). |
+| `CommonClaims.isAdequate` | `false` | (i), (r)(6), (l): the reports read together cover standard of care, breach and causation, each from a qualified author, with a CV. Only reports served with their CVs count toward this: (a) wants a CV "of each expert listed in the report", and (i) lets separate reports satisfy "any requirement", so a superseded report without one does not spoil a complete one. One adequately reported theory is enough for the whole claim against the defendant (*Certified EMS v. Potts*, 2013). For a claim that is only vicarious, "defendant" in the report means the person whose conduct is complained of (*Gardner v. U.S. Imaging*, 2008). |
 | `CommonClaims.objectionsWaived` | `false` | "failing which all objections are waived": no objection by the deadline, once the deadline has passed. |
 | `CommonClaims.dispose` | `CP.CommonClaims.Disposition.extensionAvailable` | What the court must or may do with a motion under (b), (c) and (l). |
 | `CommonClaims.feesToDefendant` | `false` | (b): the court "shall, subject to Subsection (c), enter an order that" both "awards ... reasonable attorney's fees and costs" (1) and "dismisses the claim" with prejudice (2): fees are mandatory with dismissal. |
@@ -182,4 +197,10 @@ Open questions these results assume an answer to:
   *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
   *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
+- An employee is sued first for conduct outside the scope of employment and the unit is added later: does (a) bar recovery from the employee without any motion?  
+  *Assumed:* No: the employee leaves on the unit's motion under (e). Stinson v. Fontenot (Tex. 2014, No. 11-1015) rejected the (a) route for conduct in scope only.
+- Does 'Except as to motor vehicles' leave a school or junior college district exposed to anything but a claim for the operation or use of a motor vehicle under § 101.021(1), such as a claim under (2) for a vehicle's condition?  
+  *Assumed:* No: only the § 101.021(1) route, with a motor vehicle.
+- Do (c)(7)–(9) apply in a termination suit not filed by the department? The acts that added them say their changes 'apply only to a suit filed by the Department of Family and Protective Services' on or after the effective date.  
+  *Assumed:* No: in a private suit those three matters may count.
 

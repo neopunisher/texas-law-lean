@@ -68,7 +68,8 @@ def cites : List (Code × String) :=
   [(.CR, "26.14"), (.CR, "36.07"), (.CR, "36.14"), (.CR, "36.15"), (.CR, "36.19"),
    (.CR, "37.07"), (.CR, "38.23"),
    (.CR, "37.071"), (.CR, "37.072"), (.CR, "37.08"), (.CR, "37.09"), (.CR, "38.14"),
-   (.CR, "42A.054"), (.CR, "44.29"), (.PE, "6.02"), (.PE, "8.07"), (.PE, "12.42"),
+   (.CR, "42A.054"), (.CR, "44.29"), (.PE, "6.02"), (.PE, "8.07"), (.PE, "12.35"), (.PE, "12.42"),
+   (.PE, "12.425"),
    (.PE, "15.01"), (.PE, "21.02"), (.PE, "22.021"), (.PE, "71.02"), (.PE, "71.023")]
 
 #guard citesExist cites
@@ -89,9 +90,15 @@ structure Proceeding where
 
 /-- art. 36.14: "in each felony case and in each misdemeanor case tried in a
 court of record, the judge shall ... deliver to the jury, except in pleas of
-guilty, where a jury has been waived, a written charge". -/
+guilty, where a jury has been waived, a written charge". The charge is delivered
+"to the jury", so none is required once a jury is waived, on either plea; a plea
+of guilty before a jury still calls for one. -/
 def s3614_chargeRequired (p : Proceeding) : Bool :=
-  (p.felony || p.courtOfRecord) && !(p.pleaOfGuilty && p.juryWaived)
+  (p.felony || p.courtOfRecord) && !p.juryWaived
+
+-- A bench trial on a plea of not guilty has no jury to charge.
+#guard s3614_chargeRequired { felony := true, juryWaived := true } == false
+#guard s3614_chargeRequired { felony := true, pleaOfGuilty := true }
 
 /-- What a paragraph of the charge does. -/
 structure Paragraph where
@@ -334,7 +341,13 @@ statutory elements. Facts are matched as written, so use the same words for the
 same fact, and different words for different ones (entry of any part of the
 body and entry of the whole body are different facts). -/
 structure Offense where
+  /-- The least culpable mental state that suffices. For an attempt, that of the
+  offense attempted, not the intent § 15.01(a) adds (`needed`). -/
   mental : Mental
+  /-- The definition reaches no intentional or knowing commission, as with
+  manslaughter (§ 19.04, "recklessly causes the death"). `mental` cannot show
+  this: assault "intentionally, knowingly, or recklessly" is `reckless` too. -/
+  unintendedOnly : Bool := false
   /-- Injury or risk required: 0 none, 1 bodily injury, 2 serious bodily
   injury, 3 death. -/
   injury : Nat := 0
@@ -352,18 +365,43 @@ structure Offense where
   /-- For an attempt only: the injury its averments say was actually done, on
   the scale of `injury` (0 for a miss, 1 for "by shooting him"). -/
   injuryAverred : Nat := 0
+  /-- For an attempt only: those of `elements` that only finishing the offense
+  would supply, such as the entry in attempted burglary. An attempt is proved
+  without them. Every element not listed goes to the intent (§ 15.01(a)) or
+  accompanies the attempt (§ 15.01(b)), so denying it still answers the
+  attempt. -/
+  completing : List String := []
   deriving DecidableEq, Repr
 
 def within (a b : List String) : Bool := a.all b.contains
+
+/-- The facts that must be proved to convict of `o`. For an attempt: what was
+averred done, and the elements that do not wait on completion. -/
+def required (o : Offense) : List String :=
+  if o.attempt then o.elements.filter (fun e => !o.completing.contains e) ++ o.averred
+  else o.elements
+
+/-- The mental state a conviction of `o` takes. An attempt takes "specific
+intent to commit an offense" (Penal Code § 15.01(a)), however little the
+completed offense would need. -/
+def needed (o : Offense) : Mental := if o.attempt then .intentional else o.mental
 
 /-- art. 37.09(1): "established by proof of the same or less than all the facts
 required to establish the commission of the offense charged". Proof of a higher
 mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a
 serious injury is proof of an injury. For a completed offense under a charged
-attempt, the facts required are only what the attempt avers was done. -/
+attempt, the facts required are those of the attempt (`required`): what it
+avers was done and the elements that do not wait on completion. An attempt
+"fails to effect the commission of the offense intended" (Penal Code
+§ 15.01(a)), so where neither `completing` nor an injury beyond the averred one
+says what was not effected, the elements have not been sorted and only the
+averments are counted; that is a rule of this encoding, not of law, and keeps
+completed burglary out of attempted burglary (*Pickett*). -/
 def s3709_1 (l c : Offense) : Bool :=
   let across := c.attempt && !l.attempt
-  within l.elements (if across then c.averred else c.elements) &&
+  let sorted := !c.completing.isEmpty || decide (c.injuryAverred < c.injury)
+  within l.elements
+      (if across then (if sorted then required c else c.averred) else c.elements) &&
     l.mental.rank ≤ c.mental.rank &&
     l.injury ≤ (if across then c.injuryAverred else c.injury) &&
     (l.injury == 0 || l.victim == c.victim)
@@ -383,20 +421,31 @@ def s3709_3 (l c : Offense) : Bool :=
   l.attempt == c.attempt && within l.elements c.elements && within c.elements l.elements &&
     l.injury == c.injury && l.victim == c.victim && l.mental.rank < c.mental.rank
 
+/-- Penal Code § 15.01(a): "with specific intent to commit an offense". **A
+choice:** nobody can intend to cause a result recklessly, by criminal negligence
+or by accident, so there is no attempt at an offense that requires injury or
+risk (`injury` above 0) and cannot be committed intentionally or knowingly
+(`unintendedOnly`, or no mental state at all). One that may also be committed
+that way, such as assault, can be attempted, and so can one that requires no
+injury. -/
+def canBeAttempted (o : Offense) : Bool :=
+  o.injury == 0 || (o.mental != .strict && !o.unintendedOnly)
+
 /-- art. 37.09(4): "an attempt to commit the offense charged or an otherwise
 included offense". -/
 def s3709_4 (l c : Offense) : Bool :=
-  l.attempt && !c.attempt &&
-    (let done := { l with attempt := false, averred := [], injuryAverred := 0 }
+  l.attempt && !c.attempt && canBeAttempted l &&
+    (let done := { l with attempt := false, averred := [], injuryAverred := 0, completing := [] }
      done == c || s3709_1 done c || s3709_2 done c || s3709_3 done c)
 
 /-- The first step: is `l` a lesser included offense of `c`? A matter of the
 pleadings and statutes only, never the evidence (*Hall v. State*). An attempt
 under a completed charge is included only by (4); a completed offense under a
-charged attempt may be included by (1), which has no exception for it. -/
+charged attempt may be included by (1), which has no exception for it. No
+attempt that the law does not know (`canBeAttempted`) is included. -/
 def lesserIncluded (l c : Offense) : Bool :=
   if l.attempt && !c.attempt then s3709_4 l c
-  else s3709_1 l c || s3709_2 l c || s3709_3 l c
+  else (!l.attempt || canBeAttempted l) && (s3709_1 l c || s3709_2 l c || s3709_3 l c)
 
 /-- One version of events that some affirmative evidence supports. That the
 jury might disbelieve the State is not a version of events. -/
@@ -407,21 +456,29 @@ structure Account where
   mentalShown : Option Mental := none
   /-- The worst injury this version allows, if it disputes it. -/
   injuryShown : Option Nat := none
-  /-- On this version the offense was not completed. -/
+  /-- On this version the offense charged was not completed. What a completed
+  lesser offense then lacks is said in `denies` and `injuryShown` (`leaves`). -/
   deniesCompletion : Bool := false
   deriving DecidableEq, Repr
 
-/-- On this version the defendant is still guilty of `l`. -/
-def leaves (l : Offense) (a : Account) : Bool :=
-  l.elements.all (fun e => !a.denies.contains e) &&
-    a.mentalShown.all (fun m => l.mental.rank ≤ m.rank) &&
+/-- On this version the defendant is still guilty of `l`, where `c` is the
+offense charged. That `c` was not completed does not by itself answer a
+completed `l`, which may need less (art. 37.09(1): "the same or less than all
+the facts"): an offense done on the way to a charged attempt, or short of the
+charge's injury or one of its elements. It does answer one that needs every
+element and the whole injury of a completed `c`, differing only in the mental
+state. -/
+def leaves (l : Offense) (a : Account) (c : Offense := l) : Bool :=
+  (required l).all (fun e => !a.denies.contains e) &&
+    a.mentalShown.all (fun m => (needed l).rank ≤ m.rank) &&
     a.injuryShown.all (fun n => (if l.attempt then l.injuryAverred else l.injury) ≤ n) &&
-    (!a.deniesCompletion || l.attempt)
+    (!a.deniesCompletion || l.attempt || c.attempt ||
+      !(within c.elements l.elements && c.injury ≤ l.injury))
 
 /-- On this version the defendant is not guilty of `c`. -/
 def defeats (c : Offense) (a : Account) : Bool :=
-  c.elements.any a.denies.contains ||
-    a.mentalShown.any (fun m => m.rank < c.mental.rank) ||
+  (required c).any a.denies.contains ||
+    a.mentalShown.any (fun m => m.rank < (needed c).rank) ||
     a.injuryShown.any (fun n => n < (if c.attempt then c.injuryAverred else c.injury)) ||
     (a.deniesCompletion && !c.attempt)
 
@@ -434,8 +491,8 @@ included in `c`. On a version that leaves a homicide he is not guilty only of
 an assault (*Jackson*). -/
 def secondStep (l c : Offense) (accounts : List Account)
     (between : List Offense := []) : Bool :=
-  accounts.any fun a => defeats c a && leaves l a &&
-    !between.any (fun m => m != l && lesserIncluded l m && lesserIncluded m c && leaves m a)
+  accounts.any fun a => defeats c a && leaves l a c &&
+    !between.any (fun m => m != l && lesserIncluded l m && lesserIncluded m c && leaves m a c)
 
 /-- Must the court give the defendant the instruction? Only on request. -/
 def defenseEntitled (requested : Bool) (l c : Offense) (accounts : List Account)
@@ -477,14 +534,25 @@ structure Election where
   writtenElectionBeforeVoirDire : Bool := false
   /-- After the guilty finding, changed the election with the State's consent. -/
   changedWithStateConsent : Bool := false
+  /-- A misdemeanor "of which the justice court or municipal court has
+  jurisdiction". -/
+  justiceOrMunicipalMisdemeanor : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 2(b): does the jury (`true`) or the judge (`false`) assess punishment?
 Not for capital cases under art. 37.071 or 37.072, nor for a plea of guilty
-(`s2614`). -/
+(`s2614`). In a justice or municipal court misdemeanor tried to a jury, the jury
+assesses without any election: § 1(b), "they shall assess the punishment in all
+cases where the same is not absolutely fixed by law", "except as provided in
+Section 2". **A choice:** § 2(b) is read with § 2(a), which leaves those cases
+out. -/
 def juryAssesses (e : Election) : Bool :=
-  ((e.juryMayRecommendSupervision && e.swornMotionBeforeTrial) || e.writtenElectionBeforeVoirDire)
-    != e.changedWithStateConsent
+  e.justiceOrMunicipalMisdemeanor ||
+    (((e.juryMayRecommendSupervision && e.swornMotionBeforeTrial) || e.writtenElectionBeforeVoirDire)
+      != e.changedWithStateConsent)
+
+#guard juryAssesses { justiceOrMunicipalMisdemeanor := true }
+#guard juryAssesses {} == false
 
 /-- art. 26.14: where a felony defendant persists in a plea of guilty or nolo
 contendere, "if the punishment is not absolutely fixed by law, a jury shall be
@@ -553,7 +621,9 @@ structure Notice where
   /-- "On timely request of the defendant", made to the State's attorney. -/
   timelyRequest : Bool := true
   given : Bool := true
-  /-- The act ended in a final conviction, probation or a suspended sentence. -/
+  /-- The act "resulted in a final conviction in a court of record or a
+  probated or suspended sentence". A final conviction in a court that is not of
+  record, with neither, is `false` here. -/
   convictedOrProbated : Bool := false
   statesDate : Bool := true
   statesCounty : Bool := true
@@ -575,13 +645,18 @@ inductive Punishable where
   | undesignated (maxYears : Nat)
   deriving DecidableEq, Repr
 
-/-- The prior convictions alleged to enhance punishment. -/
+/-- What is shown to raise the punishment: the prior convictions alleged, or the
+deadly weapon of Penal Code § 12.35(c)(1). -/
 inductive Enhancement where
   | none
   /-- Penal Code § 12.42(a). -/
   | s1242a
   /-- § 12.42(b), (c)(1) or (2), or (d). -/
   | s1242bcd
+  /-- A state jail felony punished as a third or second degree felony under
+  § 12.35(c) or § 12.425. The deadly weapon of § 12.35(c)(1) is also a finding
+  under art. 42A.054(c), so set `listed42A054` when the judgment enters it. -/
+  | stateJailRaised
   deriving DecidableEq, Repr
 
 structure Convicted where
@@ -592,9 +667,11 @@ structure Convicted where
   organizedCrime : Bool := false
   /-- Listed in art. 42A.054(a), or a finding under art. 42A.054(c) or (d). -/
   listed42A054 : Bool := false
-  /-- Convicted under Penal Code § 21.02. -/
+  /-- The offense found is under Penal Code § 21.02, so it is also "punishable
+  under Section 21.02(h)". -/
   under2102 : Bool := false
-  /-- Punishable under Penal Code § 22.021(f). -/
+  /-- Punishable under Penal Code § 22.021(f), and so under § 22.021, which art.
+  42A.054(a) lists. -/
   under22021f : Bool := false
   /-- Punishable under Penal Code § 21.02(h). -/
   under2102h : Bool := false
@@ -611,16 +688,20 @@ def s3707_4a (offense : Day) (c : Convicted) : Bool :=
 /-- § 4(b): first degree, enhancement under § 12.42(b)–(d), or an undesignated
 felony of more than 60 years, unless § 21.02(h) or art. 42A.054. -/
 def s3707_4b (c : Convicted) : Bool :=
-  c.grade != .misdemeanor && c.grade != .capital && !c.under2102h && !c.listed42A054 &&
+  c.grade != .misdemeanor && c.grade != .capital && !c.under2102 && !c.under2102h &&
+    !c.listed42A054 && !c.under22021f &&
     (c.grade == .first || c.enhancement == .s1242bcd ||
       (match c.grade with | .undesignated y => decide (60 < y) | _ => false))
 
 /-- § 4(c): second or third degree, enhancement under § 12.42(a), or an
 undesignated felony of 60 years or less, unless art. 42A.054. A state jail
-felony is left out: see `stateJailGetsNoParoleCharge`. -/
+felony punished as one is left out: see `stateJailGetsNoParoleCharge`. **A
+choice:** one raised by § 12.35(c) or § 12.425 is "punishable as a felony of the
+second or third degree", though § 4 names neither section. -/
 def s3707_4c (c : Convicted) : Bool :=
-  c.grade != .misdemeanor && c.grade != .capital && !c.listed42A054 &&
+  c.grade != .misdemeanor && c.grade != .capital && !c.listed42A054 && !c.under22021f &&
     (c.grade == .second || c.grade == .third || c.enhancement == .s1242a ||
+      c.enhancement == .stateJailRaised ||
       (match c.grade with | .undesignated y => decide (y ≤ 60) | _ => false))
 
 inductive ParoleCharge where
@@ -679,6 +760,7 @@ theorem no_account_no_second_step (l c : Offense) (between : List Offense) :
 leaves the same offense. -/
 theorem charged_is_not_its_own_lesser (c : Offense) (accounts : List Account)
     (between : List Offense) : secondStep c c accounts between = false := by
+  have self : within c.elements c.elements = true := by simp [within]
   simp only [secondStep, List.any_eq_false]
   intro a _ h
   rw [Bool.and_eq_true, Bool.and_eq_true] at h
@@ -860,6 +942,77 @@ example : needsReasonableDoubtCharge true false true = false ∧
     paroleText (date 1990 1 1) { grade := .first, listed42A054 := true }
       = .quarterOrFifteenNoCredit := by decide
 
+-- Attempted burglary under a burglary charge: that he never got in is what
+-- raises the attempt, not what defeats it. Denying the intent still does.
+example :
+    let burglary : Offense := { mental := .intentional, elements := ["entry", "intent"] }
+    let tried : Offense := { burglary with attempt := true, completing := ["entry"] }
+    lesserIncluded tried burglary = true ∧
+    secondStep tried burglary [{ denies := ["entry"] }] = true ∧
+    secondStep tried burglary [{ denies := ["entry"], deniesCompletion := true }] = true ∧
+    secondStep tried burglary [{ denies := ["entry", "intent"] }] = false := by decide
+-- Under an attempted burglary charge, never getting in is no defense to it;
+-- prying the door with no intent to steal, and not getting in, leaves only the
+-- completed lesser offense.
+example :
+    let tried : Offense :=
+      { mental := .intentional, elements := ["entry", "intent"], attempt := true,
+        averred := ["pried door"], completing := ["entry"] }
+    let pried : Offense := { mental := .knowing, elements := ["pried door"] }
+    lesserIncluded pried tried = true ∧
+    secondStep pried tried [{ denies := ["entry"] }] = false ∧
+    defeats tried { denies := ["pried door"] } = true ∧
+    secondStep pried tried [{ mentalShown := some .knowing, deniesCompletion := true }]
+      = true := by decide
+-- A completed lesser offense needing less than a completed charge survives the
+-- charge's not being completed; one differing only in mental state does not.
+example :
+    let murder : Offense := { mental := .intentional, injury := 3, victim := "v" }
+    let wounding : Offense := { murder with mental := .reckless, injury := 2 }
+    secondStep wounding murder [{ deniesCompletion := true }] = true ∧
+    secondStep { murder with mental := .reckless } murder [{ deniesCompletion := true }]
+      = false := by decide
+-- No attempted manslaughter; attempted murder stands.
+example :
+    let murder : Offense := { mental := .intentional, injury := 3, victim := "v" }
+    let manslaughter : Offense := { murder with mental := .reckless, unintendedOnly := true }
+    lesserIncluded { manslaughter with attempt := true } manslaughter = false ∧
+    lesserIncluded { manslaughter with attempt := true } { murder with attempt := true }
+      = false ∧
+    lesserIncluded { murder with attempt := true } murder = true := by decide
+-- Aggravated assault may be reckless but also intentional, so attempting it is
+-- included. A version that shows only recklessness leaves no attempt.
+example :
+    let aggravated : Offense := { mental := .reckless, injury := 2, victim := "v" }
+    let tried : Offense := { aggravated with attempt := true }
+    lesserIncluded tried aggravated = true ∧
+    secondStep tried aggravated [{ deniesCompletion := true }] = true ∧
+    secondStep tried aggravated
+      [{ mentalShown := some .reckless, deniesCompletion := true }] = false := by decide
+-- Under a charged attempt, (1) counts what the attempt itself must prove: the
+-- intent in attempted burglary but not the entry, and the kidnapping in an
+-- attempted capital murder. With `completing` left empty and no injury short,
+-- only the averments count.
+example :
+    let burglary : Offense := { mental := .knowing, elements := ["entry", "intent"] }
+    let tried : Offense := { burglary with attempt := true, completing := ["entry"] }
+    let intentOnly : Offense := { mental := .knowing, elements := ["intent"] }
+    let entryOnly : Offense := { mental := .knowing, elements := ["entry"] }
+    let capital : Offense :=
+      { mental := .intentional, injury := 3, victim := "v", elements := ["kidnapping"],
+        attempt := true }
+    lesserIncluded burglary tried = false ∧
+    lesserIncluded entryOnly tried = false ∧
+    lesserIncluded intentOnly tried = true ∧
+    lesserIncluded entryOnly { burglary with attempt := true } = false ∧
+    lesserIncluded { mental := .knowing, elements := ["kidnapping"] } capital = true := by decide
+-- § 4: a § 21.02 or § 22.021(f) conviction gets no instruction on either flag
+-- alone; a state jail felony raised to a higher degree gets § 4(c)'s.
+example : paroleText (date 2020 1 1) { grade := .first, under2102 := true } = .notOwed ∧
+    paroleText (date 2020 1 1) { grade := .first, under22021f := true } = .notOwed ∧
+    paroleText (date 2020 1 1) { grade := .stateJail, enhancement := .stateJailRaised }
+      = .quarter := by decide
+
 /-! ## 6. What the words do not settle -/
 
 /-- § 4(c) reaches "a felony not designated as a capital felony or a felony of
@@ -872,6 +1025,28 @@ def stateJailGetsNoParoleCharge : OpenQuestion where
   assumed := "No: state jail confinement is not imprisonment with parole or good conduct time, \
     and no § 4 instruction is owed."
 
+def enhancedStateJailInstruction : OpenQuestion where
+  sections := [(.CR, "37.07"), (.PE, "12.35"), (.PE, "12.425")]
+  question := "Is a state jail felony punished as a third or second degree felony under \
+    § 12.35(c) or § 12.425 \"punishable as\" one under art. 37.07, § 4(c), which names \
+    neither section?"
+  assumed := "Yes: the jury is setting a prison term on which parole operates, and § 4(c) \
+    applies."
+
+def attemptOfRecklessResult : OpenQuestion where
+  sections := [(.CR, "37.09"), (.PE, "15.01")]
+  question := "Can there be an attempt, and so a lesser included offense under art. 37.09(4), \
+    of an offense that causes injury or risk only recklessly, by criminal negligence or without \
+    a mental state?"
+  assumed := "No: § 15.01(a) requires specific intent to commit the offense. One that may also \
+    be committed intentionally or knowingly can be attempted."
+
+def justiceCourtPunishment : OpenQuestion where
+  sections := [(.CR, "37.07")]
+  question := "Does art. 37.07, § 2(b), which gives punishment to the judge absent an \
+    election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?"
+  assumed := "No: there the jury assesses punishment under § 1(b)."
+
 def organizedCrimeInstruction : OpenQuestion where
   sections := [(.CR, "37.07"), (.PE, "71.02")]
   question := "A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which \
@@ -883,6 +1058,12 @@ namespace CaseLaw
 theorem stateJailGetsNoParoleCharge_settled : Settled stateJailGetsNoParoleCharge := sorry
 
 theorem organizedCrimeInstruction_settled : Settled organizedCrimeInstruction := sorry
+
+theorem enhancedStateJailInstruction_settled : Settled enhancedStateJailInstruction := sorry
+
+theorem attemptOfRecklessResult_settled : Settled attemptOfRecklessResult := sorry
+
+theorem justiceCourtPunishment_settled : Settled justiceCourtPunishment := sorry
 
 end CaseLaw
 

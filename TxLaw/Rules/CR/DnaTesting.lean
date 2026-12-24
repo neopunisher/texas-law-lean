@@ -61,6 +61,13 @@ are not among the files `tools/check_rulings.py` reads.
   dismissal or actual-innocence relief, and says nothing of an arrest that is
   never charged.
 
+**Weekends and holidays.** Gov't Code § 311.014(b), which carries the last day of
+"any period" past a weekend or legal holiday, reaches these later acts (§ 311.002(2)).
+`counselDeadlineOn`, `stateResponseDeadlineOn` and `forwardResultsByOn` apply it;
+`counselDeadline`, `stateResponseDeadline` and `forwardResultsBy` are the day the
+article names. Art. 38.43(d)'s time to object is extended too
+(`lastDayToObject`; see `CaseLaw.objectionPeriodOnAWeekend`).
+
 **Not modelled.** Whether testing is feasible; Rule 702; the writ remedy of art.
 11.0731; accreditation under art. 38.01; laboratory regulation under § 411.144
 and the DNA fee of § 411.145; art. 11.071. This is a reading aid, not legal
@@ -74,7 +81,8 @@ def cites : List (Code × String) :=
    (.CR, "64.04"), (.CR, "64.05"), (.CR, "38.43"),
    (.GV, "411.141"), (.GV, "411.142"), (.GV, "411.143"), (.GV, "411.1431"),
    (.GV, "411.146"), (.GV, "411.147"), (.GV, "411.1471"), (.GV, "411.1473"),
-   (.GV, "411.148"), (.GV, "411.149"), (.GV, "411.151"), (.GV, "411.153")]
+   (.GV, "411.148"), (.GV, "411.149"), (.GV, "411.151"), (.GV, "411.153"),
+   (.GV, "311.002"), (.GV, "311.014")]
 
 #guard citesExist cites
 
@@ -261,18 +269,51 @@ are reasonable grounds and he is indigent. A guardian is entitled likewise
 def mustAppointCounsel (wishesToMove reasonableGrounds indigent : Bool) : Bool :=
   wishesToMove && reasonableGrounds && indigent
 
-/-- "not later than the 45th day after" the later of the two findings. -/
+/-- Gov't Code § 311.014(b): a last day that is a Saturday, Sunday or legal
+holiday is carried to "the next day that is not" one. `holiday` marks the legal
+holidays. -/
+def extended (holiday : Holidays) (d : Day) : Day :=
+  d.rollPast fun x => isWeekend x || holiday x
+
+/-- "not later than the 45th day after" the later of the two findings; the day the
+article names (`counselDeadlineOn` for the last day an appointment is timely). -/
 def counselDeadline (groundsFound indigencyFound : Day) : Day :=
   ⟨max groundsFound.n indigencyFound.n + 45⟩
+
+/-- `counselDeadline` with § 311.014(b). -/
+def counselDeadlineOn (holiday : Holidays) (groundsFound indigencyFound : Day) : Day :=
+  extended holiday (counselDeadline groundsFound indigencyFound)
+
+-- Day 45 after 7 January 2026 is Saturday 21 February: Monday the 23rd is in time.
+#guard counselDeadline (date 2026 1 7) (date 2026 1 7) == date 2026 2 21
+#guard counselDeadlineOn noHolidays (date 2026 1 7) (date 2026 1 7) == date 2026 2 23
+#guard counselDeadlineOn (· == date 2026 2 23) (date 2026 1 7) (date 2026 1 7) == date 2026 2 24
 
 /-- Art. 64.02(a)(2): the State delivers the evidence or explains in writing by
 "the 60th day after the date the motion is served". The court may then proceed
 whether or not it answered (b). -/
 def stateResponseDeadline (served : Day) : Day := ⟨served.n + 60⟩
 
+/-- `stateResponseDeadline` with § 311.014(b): the last day of the "response period",
+after which the court may proceed under art. 64.03 (64.02(b)). -/
+def stateResponseDeadlineOn (holiday : Holidays) (served : Day) : Day :=
+  extended holiday (stateResponseDeadline served)
+
+-- Day 60 after 7 January 2026 is Sunday 8 March: the period is open through Monday.
+#guard stateResponseDeadline (date 2026 1 7) == date 2026 3 8
+#guard stateResponseDeadlineOn noHolidays (date 2026 1 7) == date 2026 3 9
+
 /-- Art. 64.03(e): the court forwards the results to DPS "not later than the
 30th day after the conclusion of a proceeding". -/
 def forwardResultsBy (concluded : Day) : Day := ⟨concluded.n + 30⟩
+
+/-- `forwardResultsBy` with § 311.014(b). -/
+def forwardResultsByOn (holiday : Holidays) (concluded : Day) : Day :=
+  extended holiday (forwardResultsBy concluded)
+
+-- Day 30 after 2 January 2026 is Sunday 1 February.
+#guard forwardResultsBy (date 2026 1 2) == date 2026 2 1
+#guard forwardResultsByOn noHolidays (date 2026 1 2) == date 2026 2 2
 
 /-- Laboratories the court may use. 64.03(c) -/
 inductive Laboratory where
@@ -418,6 +459,9 @@ structure DestructionNotice where
   mailedToAttorney : Day
   /-- The day a written objection was received, if one was. -/
   objectionReceived : Option Day := none
+  /-- The legal holidays around the end of the time to object (Gov't Code
+  § 311.014(b)). Weekends need not be listed. -/
+  legalHolidays : List Day := []
   deriving Repr
 
 /-- The 91st day after the later of the two dates; `none` without proof of the
@@ -425,16 +469,39 @@ defendant's receipt. -/
 def day91 (n : DestructionNotice) : Option Day :=
   n.defendantReceiptProved.map fun r => ⟨max r.n n.mailedToAttorney.n + 91⟩
 
-/-- Are the conditions of (d) met on day `d`? No written objection received
-before the 91st day, and that day has come. -/
+/-- The last day a written objection stops the destruction: (d) asks that none be
+received "before the 91st day", so the 90th, carried past a weekend or holiday
+(§ 311.014(b)). A choice: the time to object is a "period" within § 311.014(b);
+see `CaseLaw.objectionPeriodOnAWeekend`. -/
+def lastDayToObject (n : DestructionNotice) : Option Day :=
+  (day91 n).map fun d => extended n.legalHolidays.contains (d.minus 1)
+
+/-- Are the conditions of (d) met on day `d`? No written objection received by the
+last day to object, and that day has passed. -/
 def destructionNoticeSatisfied (n : DestructionNotice) (d : Day) : Bool :=
   n.mailedToAll &&
-    match day91 n with
-    | some limit => decide (limit ≤ d) &&
+    match lastDayToObject n with
+    | some last => decide (last < d) &&
         match n.objectionReceived with
-        | some o => !decide (o < limit)
+        | some o => !decide (o ≤ last)
         | none => true
     | none => false
+
+/-- Notice received and mailed 2 March 2026: day 90 is Sunday 31 May. -/
+def sundayNotice : DestructionNotice :=
+  { mailedToAll := true, defendantReceiptProved := some (date 2026 3 2),
+    mailedToAttorney := date 2026 3 2 }
+
+-- An objection on Monday 1 June is in time, so the evidence stays.
+#guard !destructionNoticeSatisfied
+  { sundayNotice with objectionReceived := some (date 2026 6 1) } (date 2026 6 2)
+-- With no objection, the evidence may go on 2 June and not while 1 June is running.
+#guard !destructionNoticeSatisfied sundayNotice (date 2026 6 1)
+#guard destructionNoticeSatisfied sundayNotice (date 2026 6 2)
+-- Were Monday a legal holiday, Tuesday's objection would be in time.
+#guard !destructionNoticeSatisfied
+  { sundayNotice with objectionReceived := some (date 2026 6 2),
+                      legalHolidays := [date 2026 6 1] } (date 2026 6 3)
 
 /-- May evidence other than a sexual assault kit be destroyed on `d`? Both (c)
 and (d): see `CaseLaw.noticeDoesNotShortenRetention`. Where (c) sets no period,
@@ -558,10 +625,16 @@ def permittedUse : Use → Bool
   | .research removed => removed
   | .traitsOrDisease | .other => false
 
-/-- § 411.1431: an elimination sample's record may not be in the database;
-411.142(g)'s other categories may. -/
-def mayStoreRecord (eliminationSample : Bool) (inAListedCategory : Bool) : Bool :=
-  !eliminationSample && inAListedCategory
+/-- §§ 411.142(g)–(h) and 411.1431: the database "may contain" records of (g)'s
+categories, but "only DNA records of DNA analyses performed according to the
+standards adopted by the director" (h), and no record created from an elimination
+sample (411.1431). -/
+def mayStoreRecord (eliminationSample inAListedCategory meetsDirectorStandards : Bool) : Bool :=
+  !eliminationSample && inAListedCategory && meetsDirectorStandards
+
+#guard mayStoreRecord false true true
+#guard !mayStoreRecord false true false
+#guard !mayStoreRecord true true true
 
 /-- Who asks for a sample, analysis or record. § 411.147(c) -/
 inductive Requester where
@@ -642,6 +715,16 @@ def noticeDoesNotShortenRetention : OpenQuestion where
   assumed := "No: (d) adds a condition and lifts none (`mayDestroy`)."
 
 theorem noticeDoesNotShortenRetention_settled : Settled noticeDoesNotShortenRetention := sorry
+
+def objectionPeriodOnAWeekend : OpenQuestion where
+  sections := [(.CR, "38.43"), (.GV, "311.014")]
+  question := "When the 90th day after the later date of art. 38.43(d) is a weekend or legal \
+    holiday, does Gov't Code § 311.014(b) let an objection received on the next business day \
+    stop the destruction?"
+  assumed := "Yes: the time to object is a period of days (`lastDayToObject`). The case law \
+    has not been searched for this."
+
+theorem objectionPeriodOnAWeekend_settled : Settled objectionPeriodOnAWeekend := sorry
 
 end CaseLaw
 

@@ -33,8 +33,8 @@ Results checked:
 
 ## Formalization notes
 
-- Governing date: the offense, 14 August 2000. The block has no dated rules, so
-  the claims read today's § 481.115.
+- Governing date: the offense, 14 August 2000. The block has no dated version of
+  the weight ladder, so the claims read today's § 481.115.
 - `group := .pg1`: cocaine is in Penalty Group 1 (§ 481.102; taken as a fact).
 - `weight := 5770` milligrams: the chemist's net weight of the whole contents of
   the bag. Whether the untested rocks could be counted was the disputed point.

@@ -34,15 +34,34 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `BillOfRightsAndProperty.countedFees` | `0` | The fees counted against the cap: the four third-party fees are left out only under the text in force from 2018. |
+| `BillOfRightsAndProperty.countedFees` | `0` | The fees counted against the cap: the four third-party fees are left out only under the text in force from 2018, and a title examination report only "if its cost is less than the state base premium for a mortgagee policy of title insurance without endorsements". |
 | `BillOfRightsAndProperty.overFeeCap` | `false` |  |
+| `BillOfRightsAndProperty.earlyClosingExcepted` | `false` | (M)(iii): "except a refinance described by Paragraph (Q)(x)(f) of this subdivision, unless the owner on oath requests an earlier closing due to a state of emergency" declared by the president or governor that applies to the area. |
 | `BillOfRightsAndProperty.withinAYearOfLast` | `false` |  |
+| `BillOfRightsAndProperty.forbiddenOpenEnd` | `false` | (F): no open-end account, "unless the open-end account is a home equity line of credit", an exception that came with subsection (t) in 2003. |
+| `BillOfRightsAndProperty.badRepaymentSchedule` | `false` | (L): equal periodic installments, "beginning no later than two months from the date the extension of credit is made", each at least the accrued interest. |
+| `BillOfRightsAndProperty.closedWithoutDayAheadDisclosure` | `false` | (M)(ii): not closed before "one business day after" the owner receives the final disclosure, unless there is an emergency or good cause and the owner's written consent. |
 | `BillOfRightsAndProperty.defects` | `[CN.BillOfRightsAndProperty.Defect.agricultural]` | Every condition the loan fails, as the text stood when it closed. The ban on agricultural homesteads, (a)(6)(I), was repealed for loans from 2018. |
-| `BillOfRightsAndProperty.homeEquityLienValid .false` | `false` | § 50(c): a noncompliant home-equity lien is invalid until cured, however long ago it was made (*Wood v. HSBC Bank*, 505 S.W.3d 542 (Tex. 2016)); a timely cure validates it (*Doody v. Ameriquest*, 49 S.W.3d 342 (Tex. 2001)). |
-| `BillOfRightsAndProperty.homeEquityLienValid .true` | `true` | § 50(c): a noncompliant home-equity lien is invalid until cured, however long ago it was made (*Wood v. HSBC Bank*, 505 S.W.3d 542 (Tex. 2016)); a timely cure validates it (*Doody v. Ameriquest*, 49 S.W.3d 342 (Tex. 2001)). |
+| `BillOfRightsAndProperty.forfeitedWithoutCure` | `false` | (a)(6)(Q)(xi): all principal and interest are forfeit "if the extension of credit is made by a person other than a person described under Paragraph (P)" or without the written consent of each owner and spouse, "unless each owner and each owner's spouse who did not initially consent subsequently consents". (Q)(x)'s cures do not reach these. |
+| `BillOfRightsAndProperty.homeEquityLienValid .false` | `false` | § 50(c): a noncompliant home-equity lien is invalid until cured, however long ago it was made (*Wood v. HSBC Bank*, 505 S.W.3d 542 (Tex. 2016)); a timely cure validates it (*Doody v. Ameriquest*, 49 S.W.3d 342 (Tex. 2001)). No cure validates a loan forfeited under (Q)(xi). |
+| `BillOfRightsAndProperty.homeEquityLienValid .true` | `true` | § 50(c): a noncompliant home-equity lien is invalid until cured, however long ago it was made (*Wood v. HSBC Bank*, 505 S.W.3d 542 (Tex. 2016)); a timely cure validates it (*Doody v. Ameriquest*, 49 S.W.3d 342 (Tex. 2001)). No cure validates a loan forfeited under (Q)(xi). |
 
 Open questions these results assume an answer to:
 
 - After Lingle v. Chevron (2005) dropped the 'substantially advances' test from the Fifth Amendment, is a regulation that fails it still a taking under art. I § 17?  
   *Assumed:* Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`).
+- Once a minor whose claim the period would have cut off can sue, does art. I § 13 protect the claim only for a reasonable time?  
+  *Assumed:* Yes: suit after `disabilityEnded` must be within a reasonable time (`delayReasonable`), as after a late discovery.
+- Under art. I § 17(a)(1)(A), is a taking for transfer to a private entity without eminent domain power allowed where the public at large will use and enjoy the property?  
+  *Assumed:* Yes (`publicAtLargeUses`); otherwise a transfer needs a transferee with eminent domain power.
+- Before 1 September 1981, could a statute give a Court of Civil Appeals a criminal case as "other jurisdiction" under art. V § 6?  
+  *Assumed:* No: criminal appeals belonged to the court of criminal appeals, so `conferredByStatute` gives only civil cases before that day (`coaHasJurisdiction`).
+- After art. XVI § 50(d) (1997), may an owner's statement that property not in actual use is not the homestead still bind him where he designated no other property?  
+  *Assumed:* Yes: (d) adds a safe harbor and leaves the older rule (`disclaimerBinds`).
+- From what dates did art. XVI § 50(a)(6) take its present words in (L), (M)(ii), (M)(iii)'s exceptions, (Q) and (Q)(xi)?  
+  *Assumed:* (M)(iii)'s cure refinance and (Q)(xi) from 13 September 2003, the sworn emergency request from 6 November 2007; (L), (M)(ii) and the other (Q) conditions for every loan from 1998.
+- Does art. XVI § 50(a)(6)(Q)(xi) forfeit principal and interest on a loan closed before 13 September 2003 when the borrower gives notice after that day?  
+  *Assumed:* No: (xi) goes by the closing day. The same failure is one to correct under (Q)(x).
+- Where an owner or spouse who did not initially consent subsequently consents, is the lien valid under art. XVI § 50(a)(6)(A) and (c) without any other cure?  
+  *Assumed:* Yes: later consent removes the consent defect, as well as preventing forfeiture under (Q)(xi).
 

@@ -30,29 +30,38 @@ rejected: earlier art. 1.13 cases involved consent in fact.
   `under2719 := false` (neither art. 27.19 method was used).
 - `inWriting` keeps its default `true`. The opinion speaks of the trial court
   accepting "the Appellants' jury waiver" and does not complain that none was
-  written. This assumption matters for the last claim: with `inWriting := false`
-  the block would reverse.
+  written. The last claim does not turn on this: with `inWriting := false` there
+  would be no express waiver, and the block would reverse on that ground too.
+- `objectedToAbsence := true`: they objected in writing to the videoconference.
 - The State and court consented (plea agreements accepted).
-- Art. 27.18 itself is not modelled.
+- Art. 27.18(a) is modelled (`videoMayBeAccepted`): a videoconference excuses
+  presence only with both written consents on file. `video` is left at its
+  default, `none`; recording the Zoom appearance with the defendant's consent
+  not filed would give the same results, since neither excuses anything.
 
-## Findings: two claims fail
+## Findings before the block review: two claims failed
 
-1. `mayTryWithoutJury` gives `true`. **Suspected block error.** The definition
-   asks only whether the jury is waivable and whether the court and the State
+Both are fixed; see the block review below and `report.md`.
+
+1. `mayTryWithoutJury` gave `true`. **Suspected block error.** The definition
+   asked only whether the jury is waivable and whether the court and the State
    consented. Art. 1.13(a) conditions the right on more: "conditioned, however,
    except as provided by Article 27.19, the waiver must be made in person by the
    defendant in writing in open court with the consent and approval of the
    court, and the attorney representing the state"; art. 1.15 says the same of a
-   felony conviction. As written the function also answers `true` when the
-   defendant never waived at all (Rios). The statute and the opinion agree
-   against it, so the claim is left failing, not `#disputed`.
-2. `waiverReversed` gives `false`. The block treats every missed formality with
+   felony conviction. As written the function also answered `true` when the
+   defendant never waived at all (Rios). The statute and the opinion agreed
+   against it, so the claim was left failing, not `#disputed`.
+2. `waiverReversed` gave `false`. The block treated every missed formality with
    an express waiver as harmless from 18 June 1997 (Johnson v. State, 2002).
    Lira held that the lack of in-person presence, where the defendant objected
    and did not consent in fact, is not harmless and makes the plea voidable.
-   **Suspected gap in the block**: `WaiverAppeal` has no field for an objection
-   or for lack of consent in fact, and its docstring does not cite Lira.
+   **Suspected gap in the block**: `WaiverAppeal` had no field for an objection
+   or for lack of consent in fact, and its docstring did not cite Lira.
 
 ## Block review (later)
 
-The analysis above describes the block before this review. Fixed. `mayTryWithoutJury` now asks for the art. 1.13 formalities, and `WaiverAppeal.objectedToAbsence` reverses a plea taken without the required presence over objection. All three claims hold. The assumption that the jury waiver was written no longer affects the result of the appeal claim.
+Fixed. `mayTryWithoutJury` now asks for the art. 1.13 formalities, and
+`WaiverAppeal.objectedToAbsence` reverses a plea taken without the required
+presence over objection. All three claims hold, each against the text in force
+on 1 August 2020.

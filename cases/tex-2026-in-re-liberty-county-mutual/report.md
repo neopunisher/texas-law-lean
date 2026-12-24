@@ -112,7 +112,9 @@ Facts as formalized:
   purpose := TxLaw.Rules.HS.PrivacyDisclosure.Purpose.payment,
   otherwiseAuthorizedByLaw := false,
   separateAuthorization := false,
-  discloserInsurerOutsideHipaa := false }
+  discloserInsurerOutsideHipaa := false,
+  exemption := none,
+  notPhi := none }
 ```
 
 | rule | result | what it is |

@@ -37,7 +37,7 @@ open TxLaw.Rules
 
 def cites : List (Code × String) :=
   [(.GV, "552.003"), (.GV, "552.024"), (.GV, "552.117"), (.GV, "552.1175"), (.GV, "552.137"),
-   (.GV, "552.147"), (.TX, "25.025"), (.EL, "1.005")]
+   (.GV, "552.147"), (.GV, "311.014"), (.GV, "662.021"), (.TX, "25.025"), (.EL, "1.005")]
 #guard citesExist cites
 
 /-! ## Who a person is -/
@@ -158,6 +158,9 @@ structure Choice where
   stated : Option (Day × Bool) := none
   /-- Later written requests under (e), oldest first. -/
   changes : List (Day × Bool) := []
+  /-- The legal holidays (§ 662.021) around the 14th day; § 311.014 does not list
+  them. -/
+  legalHolidays : List Day := []
   deriving Repr
 
 structure Person where
@@ -211,11 +214,18 @@ inductive Record where
 
 /-! ## § 552.024: the employee's election -/
 
+/-- The last day to state the choice: (b) "not later than the 14th day after".
+(d) calls this "the period established by this section", so a 14th day that is a
+Saturday, Sunday or legal holiday is extended to the next day that is none of
+those (§ 311.014(b)). -/
+def deadline024 (c : Choice) : Day :=
+  (c.triggered.plus 14).rollPast fun d => isWeekend d || c.legalHolidays.contains d
+
 /-- Is public access closed on day `d`? (d): failing to choose in time leaves
 the information public; (e) lets the person close or open it later. -/
 def election024Restricts (c : Choice) (d : Day) : Bool :=
   let initial := match c.stated with
-    | some (day, restrict) => decide (day.n ≤ c.triggered.n + 14) && decide (day ≤ d) && restrict
+    | some (day, restrict) => decide (day ≤ deadline024 c) && decide (day ≤ d) && restrict
     | none => false
   c.changes.foldl (fun now (day, restrict) => if day ≤ d then restrict else now) initial
 
@@ -358,7 +368,14 @@ def clerkMustRedactPosting (p : Person) (i : Info) (asOf : Day) (requested : Boo
 
 /-! ## Tax Code § 25.025: the home address in appraisal records -/
 
-/-- (a)(1)–(37), the ties that bring someone within the section. -/
+/-- (a)(1)–(37), the ties that bring someone within the section.
+
+(a)(9) does not say "current or former". Former and retired judges come in through
+the definitions of "federal judge" and "state judge" ((a-1)(2)–(3)); a marshal has
+no such definition, so a former marshal and that marshal's family are outside it.
+**A choice:** a surviving spouse, a "family member" ((a-1)(1)), is within it
+however the tie records that the marshal left, as in (27): no living marshal has
+one. -/
 def listed25025 (t : Tie) : Bool :=
   let self := t.relation == .self
   let selfOrFamily := self || familyMember t.relation
@@ -368,7 +385,8 @@ def listed25025 (t : Tie) : Bool :=
   | .countyJailer => self && t.currentOrHonorablyRetired                -- (3)
   | .tdcj => self && t.current                                          -- (4)
   | .commissionedSecurityOfficer => self && t.current                   -- (5)
-  | .federalJudge | .federalBankruptcyJudge | .usMarshal | .stateJudge => selfOrFamily -- (9)
+  | .federalJudge | .federalBankruptcyJudge | .stateJudge => selfOrFamily -- (9)
+  | .usMarshal => t.relation == .survivingSpouse || (selfOrFamily && t.current) -- (9)
   | .prosecutor => self                                                 -- (10)
   | .prosecutorStaff => self                                            -- (11)
   | .communitySupervision => self && t.current                          -- (12)
@@ -483,8 +501,9 @@ theorem ordinary_person_address_not_excepted :
     excepted117 { ties := [] } .homeAddress .governmentalBody day0 = false ∧
     appraisalAddressConfidential { ties := [], formAppraisal := true } day0 = false := by decide
 
-/-- The 14th day is in time and the 15th is not; a late statement is no
-election, though a later written request under (e) closes access. -/
+/-- When the 14th day is a weekday and no holiday, it is in time and the 15th is
+not; a late statement is no election, though a later written request under (e)
+closes access. -/
 theorem election_fourteenth_day :
     election024Restricts { triggered := date 2026 3 2, stated := some (date 2026 3 16, true) }
       (date 2026 4 1) = true ∧
@@ -492,6 +511,20 @@ theorem election_fourteenth_day :
       (date 2026 4 1) = false ∧
     election024Restricts { triggered := date 2026 3 2, changes := [(date 2026 3 17, true)] }
       (date 2026 4 1) = true := by decide
+
+/-- A 14th day that is closed is extended (§ 311.014(b)). From Saturday 7 March
+2026 it is Saturday the 21st, so Monday the 23rd is in time and the 24th is not.
+From 11 December 2026 it is Christmas Day, a Friday, so Monday the 28th is in time
+if the 25th is listed as a legal holiday. -/
+theorem election_closed_fourteenth_day :
+    election024Restricts { triggered := date 2026 3 7, stated := some (date 2026 3 23, true) }
+      (date 2026 4 1) = true ∧
+    election024Restricts { triggered := date 2026 3 7, stated := some (date 2026 3 24, true) }
+      (date 2026 4 1) = false ∧
+    election024Restricts { triggered := date 2026 12 11, stated := some (date 2026 12 28, true),
+                           legalHolidays := [date 2026 12 25] } (date 2027 1 4) = true ∧
+    election024Restricts { triggered := date 2026 12 11, stated := some (date 2026 12 28, true) }
+      (date 2027 1 4) = false := by decide
 
 /-- A police officer need do nothing to have the address excepted, but the
 date of birth is outside § 552.117 and needs the § 552.1175 election. -/
@@ -582,6 +615,19 @@ theorem judge_spouse_without_form :
     appraisalAddressConfidential { ties := [{ position := .stateJudge, relation := .adultChild }],
                                    ocaNotified := some (date 2026 1 1) } day0 = false := by decide
 
+/-- A marshal and the marshal's family are within Tax Code § 25.025(a)(9) only
+while the marshal serves, apart from a surviving spouse; a former judge stays
+within it. -/
+theorem former_marshal_appraisal :
+    let p (pos : Position) (r : Relation) (l : Option Departure) : Person :=
+      { ties := [{ position := pos, relation := r, left := l }], formAppraisal := true }
+    appraisalAddressConfidential (p .usMarshal .self none) day0 = true ∧
+    appraisalAddressConfidential (p .usMarshal .spouse none) day0 = true ∧
+    appraisalAddressConfidential (p .usMarshal .self (some {})) day0 = false ∧
+    appraisalAddressConfidential (p .usMarshal .spouse (some {})) day0 = false ∧
+    appraisalAddressConfidential (p .usMarshal .survivingSpouse (some {})) day0 = true ∧
+    appraisalAddressConfidential (p .stateJudge .spouse (some {})) day0 = true := by decide
+
 /-- Deeds and court filings are outside both Government Code exceptions. -/
 theorem clerk_filings_exempt :
     excepted117 (one .peaceOfficer) .homeAddress .clerkFiling day0 = false ∧
@@ -617,6 +663,13 @@ def formerMarshal : OpenQuestion where
   assumed := "They reach them: the position is read at any time."
 
 theorem formerMarshal_settled : Settled formerMarshal := sorry
+
+def survivingSpouseOfMarshal : OpenQuestion where
+  sections := [(.TX, "25.025")]
+  question := "Tax Code § 25.025(a)(9) covers a family member, which includes a surviving spouse ((a-1)(1)), of 'a marshal of the United States Marshals Service', without the words 'current or former'. Is the surviving spouse of a marshal who has died covered, and must the marshal have held office at death?"
+  assumed := "Covered, however the marshal left office."
+
+theorem survivingSpouseOfMarshal_settled : Settled survivingSpouseOfMarshal := sorry
 
 def electionDate : OpenQuestion where
   sections := [(.GV, "552.024"), (.GV, "552.117")]

@@ -34,8 +34,8 @@ Results checked:
   Which court is competent is decided by no block, and this is the question
   the case turns on. Entered as a pending complaint from 26 June 1974 to 13
   April 1977, the block would find the 1977 indictment in time.
-- Block gap (not a wrong computation): `Dates.pendingDays` and `t_c` count any
-  pending "indictment, information or complaint" and do not repeat the
-  competent-court words.
+- `t_c` takes `competentCourt`, and the `Dates.pendingDays` docstring now says
+  that pendency begins only on filing in a court of competent jurisdiction.
+  Which court is competent is still for the caller.
 - The 1976 indictment was itself filed after the five years had run. Claim 3
   counts it anyway, as art. 12.05(b) reads, and the result is the same.

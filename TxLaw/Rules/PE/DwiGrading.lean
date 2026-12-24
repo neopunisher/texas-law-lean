@@ -448,9 +448,10 @@ theorem school_zone_and_one_prior :
 
 /-- A child-passenger DWI with two priors meets both § 49.045(b) ("is a state
 jail felony") and § 49.09(b) (third degree) on their literal words. Construed,
-(b) controls: it names §§ 49.045 and 49.061 expressly, the notes show each was
-put there by the Act that created the section (2003 ch. 787; 2023 ch. 813),
-and the listing would do nothing otherwise; Government Code § 311.026(b) points
+(b) controls: it names §§ 49.045 and 49.061 expressly, each was added to it by
+a later or the same Act (§ 49.045 by H.B. 3582 (2019), sixteen years after
+S.B. 45 (2003) created it; § 49.061 by H.B. 1163 (2023), which created it), and
+the listing would do nothing otherwise; Government Code § 311.026(b) points
 the same way. Third degree is therefore a recorded choice, and `grade` agrees. -/
 theorem child_passenger_with_two_priors :
     applies { offense := .dwiChild, priorOther := 2 } .stateJail = true ∧
@@ -599,8 +600,6 @@ amended since 1994, § 49.065 since 2000, § 49.045 since 2003, § 49.061 since
 
 Former (e) needs the dates of each prior conviction (`Case.record`). If they
 are not given, the counts are used as they stand, as if (e) barred none.
-The notes to `child_passenger_with_two_priors` say § 49.045 was put in (b) by
-the act that created it; S.B. 45 (2003) did not do that: H.B. 3582 (2019) did.
 -/
 
 /-- The versions of §§ 49.04–49.09 modelled, oldest first. -/
@@ -626,8 +625,9 @@ def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all 
 
 /-- **Boundaries.** Each version is the one in force on the day it took effect, and
 not on the day before; before the first, no version is modelled. Checked against
-real cases in `cases/` (each dated case names its version; *Diamond v. State* falls
-on 1 September 2011, the day `v2011` took effect). -/
+real cases in `cases/` that claim their version. The *Diamond v. State* (2020)
+opinion gives no offense date; its case assumes the earliest possible one,
+1 September 2011, the day `v2011` took effect. -/
 theorem versionOn_boundaries :
     ([.v2000, .v2001, .v2003, .v2005, .v2007, .v2011, .v2017, .v2019, .v2023, .v2025] : List Version).all (fun v =>
         versionOn v.since == some v && versionOn ⟨v.since.n - 1⟩ != some v) = true ∧
@@ -675,12 +675,14 @@ Subsection (d); (2) the offense for which the person is being tried was
 committed more than 10 years after the latest of" the dates of (A)–(D)
 (`Prior.released`); "and (3) the person has not been convicted of an offense
 ... within 10 years of the latest date under Subdivision (2)". **A choice:**
-"within 10 years of" that date is read as a conviction, other than this one,
+"within 10 years of" that date is read as a conviction, other than this one
+(another entry of `record`, even one with the same dates and flags, so only one
+entry equal to `p` is set aside: `record.erase p`),
 entered from the prior's judgment up to ten years after the latest date (the
 "intervening" conviction of *Weaver* and *Sparks*); see `CaseLaw.withinTenYearsOf`. -/
 def barred2001 (instant : Day) (record : List Prior) (p : Prior) (literalD : Bool := false) : Bool :=
   !p.alwaysUsable && finalUnderD p literalD && decide (plusYears p.released 10 < instant) &&
-    !record.any fun q => q != p && decide (p.judgment ≤ q.judgment) &&
+    !(record.erase p).any fun q => decide (p.judgment ≤ q.judgment) &&
       decide (q.judgment ≤ plusYears p.released 10)
 
 /-- Is prior `p` barred by (e) in version `v`? Never from H.B. 51 (2005). -/
@@ -939,6 +941,14 @@ example :
     gradeOn (date 2000 6 24) { priorOther := 2, record := [p1, p2] } = some .classB ∧
     gradeOn (date 2000 6 24) { priorOther := 2, record := [p1, p2, p3] } = some .third := by
   decide
+
+/-- Two convictions with the same dates and flags (two victims of one crash,
+entered the same day) are still two: each is the other's intervening conviction,
+and neither is barred. One such conviction alone is. -/
+example :
+    let p : Prior := { committed := date 1990 1 1, judgment := date 1990 6 1 }
+    gradeOn (date 2004 1 1) { priorOther := 2, record := [p, p] } = some .third ∧
+    gradeOn (date 2004 1 1) { priorOther := 1, record := [p] } = some .classB := by decide
 
 /-- Before 1 January 2000 no version is modelled. -/
 example : gradeOn (date 1999 12 31) {} = none := by decide

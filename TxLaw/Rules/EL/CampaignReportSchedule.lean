@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Election Code §§ 254.063–254.064: when a candidate's campaign finance reports are due
+# Election Code §§ 254.063–254.064, 254.181–254.184: when a candidate's campaign finance reports are due
 
 Written from the official text as downloaded (current through the 89th
 Legislature, 2025): types, then the text clause by clause, then what follows.
@@ -10,7 +10,10 @@ What is modelled: the two semiannual reports of § 254.063(b)–(c) (due July 15
 and January 15, covering through June 30 and December 31); the two additional
 reports of an opposed candidate under § 254.064(b)–(c) (due the 30th and 8th
 day before election day, covering through the 40th and from the 39th through
-the 10th day before); the late-opposed rule of (d); the runoff report of (e).
+the 10th day before); the late-opposed rule of (d); the runoff report of (e);
+modified reporting (§§ 254.181–254.184), which excuses an opposed candidate who
+declared not to exceed $500 from all but the semiannual reports, and the 48-hour
+report of § 254.183(b) if the maximum is exceeded late.
 Each report is a `Report`: first day covered, last day covered, last day to
 file, each a `Day`.
 
@@ -42,12 +45,19 @@ day chapter 254 names.
 
 Not modelled: the 5 p.m./midnight hour of § 254.037; the difference between
 "filed" (§ 254.063) and "must be received" (§ 254.064); final reports
-(§ 254.065); whether a report whose period is empty is still due; the
+(§ 254.065); whether a report whose period is empty is still due (`s183d` alone
+takes a side); the
 special near-election reports of § 254.038; officeholder reports
 (§§ 254.093, 254.096); the contents of any report; who counts as a
 "candidate" or has "an opponent whose name is to appear on the ballot" (an
-input: the functions for (b)–(e) assume it, and `s064a` lists the two reports
-only when it holds). This is a reading aid, not legal advice.
+input: the functions for (b)–(e) assume it, and `s064a` lists the reports
+only when it holds); specific-purpose committees, under §§ 254.181–254.184 as
+elsewhere; the statement a declaration of intent must contain (§ 254.182(b));
+the 48 hours of § 254.183(b) counted in hours (two days here); § 254.183(b) for
+a late-opposed candidate whose first report is the one under § 254.064(d).
+`s064b`, `s064c` and `s064e` each describe one report and do not ask whether
+modified reporting excuses it; `s064a` and `runoffReports` do. This is a reading
+aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.EL.CampaignReportSchedule
@@ -67,6 +77,11 @@ structure Report where
 
 /-- Day `x` is in the period the report covers. -/
 def Report.covers (r : Report) (x : Day) : Bool := r.first ≤ x && x ≤ r.last
+
+/-- § 1.006(a): the last day the report is timely. `holiday` marks the state and
+national holidays of § 1.006(f). -/
+def Report.dueOn (holiday : Holidays) (r : Report) : Day :=
+  r.due.rollPast fun d => isWeekend d || holiday d
 
 /-- The earliest `Day`. Stands for "long before" where a day does not exist
 (no treasurer appointment on record, no earlier report). -/
@@ -88,21 +103,43 @@ def Prior.dayAfterLast (p : Prior) : Day :=
   | none => longBefore
   | some l => l.plus 1
 
-/-- The election facts § 254.064 asks about. -/
+/-- Political contributions accepted and political expenditures made on one day
+"in connection with the election". § 254.181. -/
+structure Money where
+  day : Day
+  contributions : Cents := 0
+  expenditures : Cents := 0
+  /-- The part of `expenditures` that is "a filing fee paid by a candidate",
+  § 254.181(b). -/
+  filingFee : Cents := 0
+  deriving DecidableEq, Repr
+
+/-- The election facts §§ 254.064 and 254.181–254.183 ask about. -/
 structure Election where
   /-- Election day. -/
   day : Day
   /-- The candidate "has an opponent whose name is to appear on the ballot". (a)
-  Only `s064a` reads it; `s064b`–`s064e` describe the reports of a person who meets it. -/
+  `s064a` and `s181a`, `s183b` read it; `s064b`–`s064e` describe the reports of a
+  person who meets it. -/
   opposed : Bool := true
   /-- Treasurer appointment and last report. (b), (d) -/
   prior : Prior := {}
+  /-- § 254.182(a): the candidate filed with the treasurer appointment "a written
+  declaration of intent not to exceed $500". -/
+  declared : Bool := false
+  /-- What was accepted and spent, by day. § 254.181. -/
+  money : List Money := []
+  /-- The holidays of § 1.006(f), for the "filing deadline" of § 254.183(b). -/
+  holidays : List Day := []
   deriving DecidableEq, Repr
 
 /-- What (d) gives for a person who becomes opposed on a given day. -/
 inductive DResult where
   /-- (d) does not apply: the person was opposed before the (b) period ended. -/
   | notApplicable
+  /-- § 254.184(b): the person files under the modified schedule and has not
+  exceeded $500, so owes no (d) report (`s181a`). -/
+  | excused
   /-- (d) applies and fixes the first report. -/
   | report (r : Report)
   /-- (d) applies but no report under (b) or (c) covers the day. Whether a
@@ -153,11 +190,70 @@ covers "beginning the 39th day before election day and continuing through the
 def s064c (e : Election) : Report :=
   { first := e.day.minus 39, last := e.day.minus 10, due := e.day.minus 8 }
 
+/-- § 254.181(a)–(b): contributions "that in the aggregate exceed $500" or
+expenditures "that in the aggregate exceed $500", a candidate's filing fee
+"excluded from the $500 maximum expenditure". -/
+def s181b (money : List Money) : Bool :=
+  50000 < (money.map (·.contributions)).sum ||
+    50000 < (money.map fun m => m.expenditures - m.filingFee).sum
+
+/-- "The day the maximum is exceeded" (§ 254.183(b)–(c)): the first day by which
+the totals pass `s181b`, if any.
+
+**A choice:** a runoff is counted as part of the election the declaration was
+filed for, so one $500 maximum covers the main election and the runoff. -/
+def exceededOn (money : List Money) : Option Day :=
+  money.foldl (fun first m =>
+    if s181b (money.filter (·.day ≤ m.day)) then some (first.elim m.day (·.earlier m.day))
+    else first) none
+
+/-- §§ 254.181(a), 254.182(a), 254.183(a): an opposed candidate who filed the
+declaration and has not exceeded $500 "may file a report under this subchapter
+instead". By § 254.184(b) that candidate "is not required to file any reports"
+other than the semiannual ones (`s063b`, `s063c`). -/
+def s181a (e : Election) : Bool := e.opposed && e.declared && (exceededOn e.money).isNone
+
+/-- § 254.183(b): the day the maximum was exceeded, when that is "after the
+filing deadline prescribed by Subchapter C or E for the first report required
+to be filed under the appropriate subchapter". On or before that deadline the
+regular reports are simply due (§ 254.183(a)).
+
+**A choice:** the "first report" is the first one modified reporting excused,
+the 30-day report of § 254.064(b), not an earlier semiannual report, which was
+due in any event; and its "filing deadline" is the day as extended by
+§ 1.006(a). -/
+def s183b (e : Election) : Option Day :=
+  if e.opposed && e.declared then
+    (exceededOn e.money).filter fun x => (s064b e).dueOn (fun d => e.holidays.contains d) < x
+  else none
+
+/-- § 254.183(b)–(c): the report filed "not later than 48 hours after the maximum
+is exceeded", covering "the day the campaign treasurer appointment is filed"
+through "the day the maximum is exceeded", here `x`. -/
+def s183c (e : Election) (x : Day) : Report :=
+  { first := e.prior.treasurerFiled, last := x, due := x.plus 2 }
+
+/-- § 254.183(d): "The reporting period for the next report … begins on the day
+after the last day of the period covered by the report filed under Subsection
+(b)." `next` is a regular report, `x` the day the maximum was exceeded.
+
+**A choice:** `next` is listed only if a day after `x` is left in its period. The
+text moves the first day and does not say whether a report with no day left is
+still owed, even when its deadline has not yet come. -/
+def s183d (next : Report) (x : Day) : List Report :=
+  if x < next.last then [{ next with first := next.first.later (x.plus 1) }] else []
+
 /-- § 254.064(a): "for each election in which a person is a candidate and has an
 opponent whose name is to appear on the ballot, the person shall file two reports."
-The two are the (b) and (c) reports; none if the condition fails. -/
+The two are the (b) and (c) reports; none if the condition fails, and none under
+modified reporting (`s181a`). A candidate who exceeded the $500 maximum after
+the (b) deadline files the 48-hour report and then what is left of the (c)
+report (§ 254.183(b)–(d)). -/
 def s064a (e : Election) : List Report :=
-  if e.opposed then [s064b e, s064c e] else []
+  if !e.opposed || s181a e then []
+  else match s183b e with
+    | none => [s064b e, s064c e]
+    | some x => s183c e x :: s183d (s064c e) x
 
 /-- § 254.064(d): a person who "becomes an opposed candidate after a reporting
 period prescribed by Subsection (b) or (c)" files a first report by "the
@@ -171,9 +267,11 @@ to be the (b)/(c) report, not the § 254.063 semiannual report (or the (e)
 runoff report) that also covers the day (`d_two_reports_cover_the_day`). On
 that reading no report qualifies for a day after the 10th day before election
 day, and the result is `noBOrCPeriod`; another reading takes the semiannual
-report and its deadline (`d_last_nine_days_two_readings`). -/
+report and its deadline (`d_last_nine_days_two_readings`).
+Under modified reporting there is no (d) report (`s181a`, `excused`). -/
 def s064d (e : Election) (becameOpposed : Day) : DResult :=
   if becameOpposed ≤ e.day.minus 40 then .notApplicable
+  else if s181a e then .excused
   else if (s064c e).covers becameOpposed then
     .report { first := e.prior.treasurerFiled, last := (s064c e).last, due := (s064c e).due }
   else .noBOrCPeriod
@@ -184,12 +282,21 @@ main election and continuing through the 10th day before runoff election day". -
 def s064e (main runoff : Day) : Report :=
   { first := main.minus 9, last := runoff.minus 10, due := runoff.minus 8 }
 
+/-- § 254.064(e) read with §§ 254.183(d), 254.184(b): the runoff reports an
+opposed candidate in the runoff of election `e` owes. -/
+def runoffReports (e : Election) (runoff : Day) : List Report :=
+  if s181a e then []
+  else match s183b e with
+    | none => [s064e e.day runoff]
+    | some x => s183d (s064e e.day runoff) x
+
 /-! ## 3. Statements and proofs -/
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.EL, "254.063"), (.EL, "254.064"), (.EL, "254.037"), (.EL, "254.038"),
-   (.EL, "254.065"), (.EL, "254.066"), (.EL, "254.093"), (.EL, "254.096"), (.EL, "1.006")]
+   (.EL, "254.065"), (.EL, "254.066"), (.EL, "254.093"), (.EL, "254.096"), (.EL, "254.181"),
+   (.EL, "254.182"), (.EL, "254.183"), (.EL, "254.184"), (.EL, "1.006")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -274,18 +381,19 @@ theorem b_and_c_partition (e : Election) (h : 40 ≤ e.day.n) (x : Day)
   simp only [s064b, s064c, Day.minus, Day.le_def] at *
   omega
 
-/-- For an opposed candidate, every day from the first day of the (b) period
-through the 10th day before election day is covered by exactly one of the two
-reports § 254.064(a) requires; a candidate without an opponent on the ballot
-has none. -/
-theorem a_reports_cover_once (e : Election) (h : 40 ≤ e.day.n) (x : Day)
+/-- For an opposed candidate who filed no declaration of intent (§ 254.182), every
+day from the first day of the (b) period through the 10th day before election
+day is covered by exactly one of the two reports § 254.064(a) requires; a
+candidate without an opponent on the ballot has none. -/
+theorem a_reports_cover_once (e : Election) (h : 40 ≤ e.day.n) (hd : e.declared = false) (x : Day)
     (h₁ : (s064b e).first ≤ x) (h₂ : x ≤ (s064c e).last) :
     (e.opposed = true → ((s064a e).filter (·.covers x)).length = 1) ∧
     (e.opposed = false → s064a e = []) := by
   have hp := b_and_c_partition e h x h₁ h₂
   constructor
   · intro ho
-    simp only [s064a, ho, ite_true]
+    have hr : s064a e = [s064b e, s064c e] := by simp [s064a, s181a, s183b, ho, hd]
+    rw [hr]
     cases hc : (s064c e).covers x <;> simp_all [List.filter]
   · intro ho
     simp [s064a, ho]
@@ -402,17 +510,19 @@ theorem d_last_nine_days_two_readings :
     (s064e e.day runoff).covers x = true ∧ (s064e e.day runoff).due = date 2025 12 5 := by
   decide
 
-/-- If a person becomes opposed during the eight-day period, (d)'s first report
-is due on the eight-day report's day and, when the treasurer appointment came
-first, covers every day the eight-day report would have covered. -/
+/-- If a person not excused by modified reporting becomes opposed during the
+eight-day period, (d)'s first report is due on the eight-day report's day and,
+when the treasurer appointment came first, covers every day the eight-day report
+would have covered. -/
 theorem d_report_contains_eight_day_period (e : Election) (x : Day)
     (h₁ : e.day.minus 40 < x) (h₂ : x ≤ e.day.minus 10)
-    (ht : e.prior.treasurerFiled ≤ e.day.minus 39) :
+    (ht : e.prior.treasurerFiled ≤ e.day.minus 39) (hm : s181a e = false) :
     ∃ r, s064d e x = .report r ∧ r.due = (s064c e).due ∧
       ∀ y, (s064c e).covers y = true → r.covers y = true := by
   refine ⟨{ first := e.prior.treasurerFiled, last := (s064c e).last, due := (s064c e).due },
     ?_, rfl, ?_⟩
-  · simp only [s064d, covers_eq, decide_eq_true_eq, Day.minus, Day.le_def, Day.lt_def] at *
+  · simp only [s064d, hm, Bool.false_eq_true, ite_false, covers_eq, decide_eq_true_eq, Day.minus,
+      Day.le_def, Day.lt_def] at *
     split
     · omega
     · split
@@ -448,12 +558,50 @@ example : daysBetween (date 2024 1 1) (date 2024 12 31) + 1 = 366 ∧
     daysBetween (s063c 2024 {}).last (s063c 2024 {}).due = 15 := by
   decide
 
-/-! ## Weekends and holidays (§ 1.006) -/
+/-! ### Modified reporting, §§ 254.181–254.184 -/
 
-/-- § 1.006(a): the last day the report is timely. `holiday` marks the state and
-national holidays of § 1.006(f). -/
-def Report.dueOn (holiday : Holidays) (r : Report) : Day :=
-  r.due.rollPast fun d => isWeekend d || holiday d
+-- Declared, and took and spent $300: no 30-day, 8-day, (d) or runoff report.
+#guard
+  let e : Election :=
+    { day := date 2025 11 4, declared := true,
+      money := [{ day := date 2025 9 1, contributions := 30000, expenditures := 30000 }] }
+  s064a e = [] && s064d e (date 2025 10 1) = .excused && runoffReports e (date 2025 12 13) = []
+
+-- $500 exactly does not exceed; nor does $600 spent of which $100 was the filing fee.
+#guard !s181b [{ day := date 2025 9 1, contributions := 50000 }] &&
+  !s181b [{ day := date 2025 9 1, expenditures := 60000, filingFee := 10000 }] &&
+  s181b [{ day := date 2025 9 1, expenditures := 60000 }]
+
+-- Exceeded on Monday, October 6, 2025, the last day for the 30-day report
+-- (October 5 is a Sunday): the regular reports are due (§ 254.183(a)).
+#guard
+  let e : Election :=
+    { day := date 2025 11 4, declared := true,
+      money := [{ day := date 2025 10 6, expenditures := 60000 }] }
+  s064a e = [s064b e, s064c e]
+
+-- Exceeded on October 10, 2025, over two days' spending: a 48-hour report
+-- through that day, then the eight-day report from October 11.
+#guard
+  let e : Election :=
+    { day := date 2025 11 4, declared := true,
+      prior := { treasurerFiled := date 2025 8 1 },
+      money := [{ day := date 2025 10 10, expenditures := 30000 },
+                { day := date 2025 9 1, expenditures := 30000 }] }
+  s064a e = [{ first := date 2025 8 1, last := date 2025 10 10, due := date 2025 10 12 },
+             { first := date 2025 10 11, last := date 2025 10 25, due := date 2025 10 27 }]
+
+-- Exceeded on October 30, 2025, after both deadlines: the 48-hour report alone,
+-- and the runoff report begins October 31.
+#guard
+  let e : Election :=
+    { day := date 2025 11 4, declared := true,
+      money := [{ day := date 2025 10 30, contributions := 60000 }] }
+  s064a e = [{ first := longBefore, last := date 2025 10 30, due := date 2025 11 1 }] &&
+  runoffReports e (date 2025 12 13) =
+    [{ first := date 2025 10 31, last := date 2025 12 3, due := date 2025 12 5 }]
+
+/-! ## Weekends and holidays (§ 1.006) -/
 
 /-- The report is never due earlier for § 1.006. -/
 theorem Report.due_le_dueOn (holiday : Holidays) (r : Report) : r.due ≤ r.dueOn holiday :=
@@ -511,6 +659,35 @@ def dReportEndDay : OpenQuestion where
   assumed := "Where the (c) report it replaces ends, the 10th day before election day \
     (`s064d`)."
 
+/-- `s183b`. -/
+def firstReportForModified : OpenQuestion where
+  sections := [(.EL, "254.183"), (.EL, "254.064"), (.EL, "254.063"), (.EL, "1.006")]
+  question := "In § 254.183(b), is \"the filing deadline ... for the first report required to be \
+    filed under the appropriate subchapter\" the deadline of the first pre-election report that \
+    modified reporting excused, or of any earlier report under the subchapter, such as a \
+    semiannual one? And is it the day as extended by § 1.006(a)?"
+  assumed := "The deadline of the § 254.064(b) 30-day report, as extended by § 1.006(a) \
+    (`s183b`)."
+
+/-- `s183d`, hence `s064a`, `runoffReports`. -/
+def nothingLeftAfterMaximum : OpenQuestion where
+  sections := [(.EL, "254.183"), (.EL, "254.064")]
+  question := "When the report filed under § 254.183(b) already covers every day of a later \
+    pre-election or runoff report (the maximum was exceeded on or after that report's last day), \
+    is the later report still owed by its deadline?"
+  assumed := "No: a report with no day left in its period is not listed (`s183d`)."
+
+/-- `exceededOn`, `runoffReports`. -/
+def maximumAndRunoff : OpenQuestion where
+  sections := [(.EL, "254.181"), (.EL, "254.183"), (.EL, "254.064")]
+  question := "Is a runoff part of \"the election\" for the $500 maximum of §§ 254.181-254.183 \
+    and the declaration of § 254.182, or a separate election with its own maximum?"
+  assumed := "Part of the same election: one declaration and one $500 maximum cover the main \
+    election and the runoff (`exceededOn`, `runoffReports`)."
+
+theorem firstReportForModified_settled : Settled firstReportForModified := sorry
+theorem nothingLeftAfterMaximum_settled : Settled nothingLeftAfterMaximum := sorry
+theorem maximumAndRunoff_settled : Settled maximumAndRunoff := sorry
 theorem whichFirstDayApplies_settled : Settled whichFirstDayApplies := sorry
 theorem januaryFifteenYear_settled : Settled januaryFifteenYear := sorry
 theorem afterAReportingPeriod_settled : Settled afterAReportingPeriod := sorry

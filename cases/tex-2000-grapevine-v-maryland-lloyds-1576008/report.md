@@ -17,7 +17,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       isClaimant := __src.isClaimant, wonOnClaim := __src.wonOnClaim, damages := __src.damages,
       otherReliefOfValue := __src.otherReliefOfValue, hasAttorney := __src.hasAttorney, presented := __src.presented,
       tendered := __src.tendered, insurerContract := __src.insurerContract,
-      insuranceStatuteGivesFees := __src.insuranceStatuteGivesFees }) =
+      insuranceStatuteGivesFees := __src.insuranceStatuteGivesFees, holidays := __src.holidays }) =
   true`
   — dated rule: checked against the text in force on 1997-01-01; the 57 later amendments to its sections are accounted for
   — other cited sections amended since: 1997-06-20 (act): CP 51.014; 1997-09-01 (act): CP 101.001; 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014; and 20 more
@@ -27,7 +27,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     { kind := __src.kind, payer := __src.payer, payerIncorporated := __src.payerIncorporated, commenced := commenced,
       isClaimant := __src.isClaimant, wonOnClaim := __src.wonOnClaim, damages := __src.damages,
       otherReliefOfValue := __src.otherReliefOfValue, hasAttorney := __src.hasAttorney, presented := __src.presented,
-      tendered := __src.tendered, insurerContract := __src.insurerContract, insuranceStatuteGivesFees := true }) =
+      tendered := __src.tendered, insurerContract := __src.insurerContract, insuranceStatuteGivesFees := true,
+      holidays := __src.holidays }) =
   false`
   — dated rule: checked against the text in force on 1997-01-01; the 57 later amendments to its sections are accounted for
   — other cited sections amended since: 1997-06-20 (act): CP 51.014; 1997-09-01 (act): CP 101.001; 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014; and 20 more
@@ -38,7 +39,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       isClaimant := __src.isClaimant, wonOnClaim := __src.wonOnClaim, damages := __src.damages,
       otherReliefOfValue := __src.otherReliefOfValue, hasAttorney := __src.hasAttorney, presented := __src.presented,
       tendered := __src.tendered, insurerContract := __src.insurerContract,
-      insuranceStatuteGivesFees := __src.insuranceStatuteGivesFees }) =
+      insuranceStatuteGivesFees := __src.insuranceStatuteGivesFees, holidays := __src.holidays }) =
   true`
   — the rules give `false`; the rejected result was `true`
   — dated rule: checked against the text in force on 1997-01-01; the 57 later amendments to its sections are accounted for
@@ -55,7 +56,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `CommonClaims.procedureMet` | `true` | § 38.002: a lawyer, presentment, and no tender "before the expiration of the 30th day after the claim is presented". |
+| `CommonClaims.procedureMet` | `true` | § 38.002: a lawyer, presentment, and no tender "before the expiration of the 30th day after the claim is presented". A 30th day that is a weekend or holiday is carried forward (Gov't Code § 311.014(b)). |
 | `CommonClaims.insurerException` | `false` | § 38.006 says "This chapter does not apply" to a contract of an insurer subject to the listed provisions, with no further condition. The block does not apply those words alone: it follows *Grapevine Excavation v. Maryland Lloyds*, 35 S.W.3d 1 (Tex. 2000), which adhered to precedent and held the insurer liable under § 38.001 "unless the insurer is liable for attorney's fees under another statutory scheme". *Travelers v. Mayfield*, 923 S.W.2d 590 (Tex. 1996), had applied the words outright. |
 | `CommonClaims.feesOwed` | `true` | Are fees owed? "in addition to the amount of a valid claim": the claimant must prevail and recover something (*Green Int'l v. Solis*, 1997; *Intercontinental Group v. KB Home*, 295 S.W.3d 650 (Tex. 2009); *MBM Financial v. Woodlands*, 2009). When all is met an award of reasonable fees is mandatory (*Bocquet v. Herring*, 1998). |
 
@@ -71,4 +72,10 @@ Open questions these results assume an answer to:
   *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
   *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
+- An employee is sued first for conduct outside the scope of employment and the unit is added later: does (a) bar recovery from the employee without any motion?  
+  *Assumed:* No: the employee leaves on the unit's motion under (e). Stinson v. Fontenot (Tex. 2014, No. 11-1015) rejected the (a) route for conduct in scope only.
+- Does 'Except as to motor vehicles' leave a school or junior college district exposed to anything but a claim for the operation or use of a motor vehicle under § 101.021(1), such as a claim under (2) for a vehicle's condition?  
+  *Assumed:* No: only the § 101.021(1) route, with a motor vehicle.
+- Do (c)(7)–(9) apply in a termination suit not filed by the department? The acts that added them say their changes 'apply only to a suit filed by the Department of Family and Protective Services' on or after the effective date.  
+  *Assumed:* No: in a private suit those three matters may count.
 

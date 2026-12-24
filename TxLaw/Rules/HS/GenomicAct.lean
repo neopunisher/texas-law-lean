@@ -17,7 +17,9 @@ an entity may not do or must do:
   make it (unless open data) inaccessible to anyone located there, with one
   exception for studies under 28 C.F.R. Part 202 (§ 174.007);
 * certify compliance to the attorney general by 31 December of every year,
-  through an attorney (§ 174.008).
+  through an attorney (§ 174.008); a 31 December that is a weekend or legal
+  holiday is carried to the next day that is not (Gov't Code § 311.014(b), by
+  § 1.002; a choice, `CaseLaw.certificationOnAWeekend`).
 
 The State recovers $10,000 for each violation (§ 174.010). A Texas resident who
 is a patient or research subject and is harmed by the storage or use of her data
@@ -37,8 +39,11 @@ reference moves with the regulation (Gov't Code § 311.027), so `adversaryCountr
 must be changed when the list changes.
 
 **What this reading does not reach** (each a theorem below): a sale of data
-outside bankruptcy; a laboratory that tests Texans' samples outside Texas
-(assumed); a customer who is neither a patient nor a research subject (no
+outside bankruptcy is not reached by § 174.006 (but, as read here,
+`CaseLaw.accessDutyAfterSale`, § 174.007(c) is broken if the data, unless open
+data or Part 202 study data, can then be opened by someone in an adversary
+country); a laboratory that tests Texans' samples outside Texas (assumed); a
+customer who is neither a patient nor a research subject (no
 private suit); reagents and other goods that are neither a sequencer nor
 software; a Venezuelan company (assumed); a private individual who lives in an
 adversary country, as the producer or buyer. **What the words reach, perhaps
@@ -46,8 +51,7 @@ unexpectedly:** a patient who opens her own results while travelling in China.
 
 **Not modelled.** 28 C.F.R. Part 202 itself; federal bankruptcy law (including
 whether it displaces § 174.006, and 11 U.S.C. § 363(b)(1)); false
-certifications; the weekend and holiday rule for 31 December (Gov't Code
-§ 311.014); limitations; other privacy statutes that apply to the same data
+certifications; limitations; other privacy statutes that apply to the same data
 (Bus. & Com. Code chs. 503A and 541, Occ. Code ch. 546, HIPAA). This is a
 reading aid, not legal advice.
 -/
@@ -58,7 +62,7 @@ def cites : List (Code × String) :=
   [(.HS, "174.001"), (.HS, "174.002"), (.HS, "174.003"), (.HS, "174.004"),
    (.HS, "174.005"), (.HS, "174.006"), (.HS, "174.007"), (.HS, "174.008"),
    (.HS, "174.009"), (.HS, "174.010"), (.HS, "174.011"),
-   (.CP, "41.003"), (.CP, "41.004"), (.GV, "311.027")]
+   (.HS, "1.002"), (.CP, "41.003"), (.CP, "41.004"), (.GV, "311.014"), (.GV, "311.027")]
 
 #guard citesExist cites
 
@@ -382,8 +386,11 @@ def a006 (t : Transfer) : Bool :=
   d002_5 t.method && t.texasResident && (t.inBankruptcyProceeding || t.underChapter11Plan) &&
     act2b t.filed && listed t.recipient
 
-/-- **Gap.** Outside bankruptcy, no words of the chapter forbid selling the data,
-even to a foreign government. -/
+/-- **§ 174.006 is about bankruptcy only**: it says nothing of a sale made outside
+one, even to a foreign government. Other words of the chapter can still reach
+such a sale: § 174.007(c) requires the data, other than open data, to be
+"inaccessible to any person located within the borders of a country that is a
+foreign adversary" (see the example after `violations`). -/
 theorem sale_outside_bankruptcy_not_reached (t : Transfer)
     (h : t.inBankruptcyProceeding = false) (h' : t.underChapter11Plan = false) :
     a006 t = false := by
@@ -391,7 +398,10 @@ theorem sale_outside_bankruptcy_not_reached (t : Transfer)
 
 /-! ## 4. § 174.007: storage and access -/
 
-/-- One set of genome sequencing data the entity holds, or has stored for it. -/
+/-- One set of genome sequencing data the entity holds, or has stored for it.
+**A choice:** data it has sold or transferred is listed too, for (c), which
+speaks of the data and of who can reach it, not of what the entity still holds
+(`CaseLaw.accessDutyAfterSale`). -/
 structure Holding where
   method : Method := {}
   /-- Data "of a resident of this state". -/
@@ -482,25 +492,39 @@ structure Certification where
   statesCompliance : Bool := true
   deriving DecidableEq, Repr
 
+/-- The last day to certify for `year`: "December 31", and under Gov't Code
+§ 311.014(b) "If the last day of any period is a Saturday, Sunday, or legal
+holiday, the period is extended to include the next day that is not". `holiday`
+marks the legal holidays. **A choice:** see `CaseLaw.certificationOnAWeekend`. -/
+def certificationDeadline (year : Nat) (holiday : Holidays := noHolidays) : Day :=
+  (date year 12 31).rollPast fun d => isWeekend d || holiday d
+
 /-- § 174.008(a): "Not later than December 31 of each year" the entity "shall
 certify to the attorney general" that it is in compliance. Does this one serve
-for calendar year `year`? -/
-def a008a (year : Nat) (c : Certification) : Bool :=
+for calendar year `year`? A certification made in the days carried into the new
+year also serves for the new year, in which it is made. -/
+def a008a (year : Nat) (c : Certification) (holiday : Holidays := noHolidays) : Bool :=
   c.statesCompliance && decide (date year 1 1 ≤ c.submitted) &&
-    decide (c.submitted ≤ date year 12 31)
+    decide (c.submitted ≤ certificationDeadline year holiday)
 
 /-- § 174.008(b): "An attorney representing" the entity "shall submit the
 certification". -/
 def a008b (c : Certification) : Bool := c.byAttorney
 
 /-- Was the duty of (a) and (b) met for `year`? -/
-def certified (year : Nat) (cs : List Certification) : Bool :=
-  cs.any fun c => a008a year c && a008b c
+def certified (year : Nat) (cs : List Certification) (holiday : Holidays := noHolidays) : Bool :=
+  cs.any fun c => a008a year c holiday && a008b c
 
 example : certified 2025 [{ submitted := date 2025 12 31, byAttorney := true }] = true := by decide
 example : certified 2025 [{ submitted := date 2026 1 1, byAttorney := true }] = false := by decide
 /-- An officer who is not the entity's attorney cannot submit it. -/
 example : certified 2026 [{ submitted := date 2026 6 1 }] = false := by decide
+/-- 31 December 2028 is a Sunday and 1 January 2029 a holiday: Tuesday the 2nd is in
+time for 2028, Wednesday the 3rd is not. -/
+example : certified 2028 [{ submitted := date 2029 1 2, byAttorney := true }]
+      (· == date 2029 1 1) = true ∧
+    certified 2028 [{ submitted := date 2029 1 3, byAttorney := true }]
+      (· == date 2029 1 1) = false := by decide
 
 /-! ## 6. Violations, and § 174.009: the attorney general -/
 
@@ -529,9 +553,13 @@ structure Conduct where
   products : List Product := []
   holdings : List Holding := []
   transfers : List Transfer := []
-  /-- Calendar years whose 31 December has passed and are being asked about. -/
+  /-- Calendar years being asked about, whose last day to certify
+  (`certificationDeadline`) has passed. -/
   deadlinesPassed : List Nat := []
   certifications : List Certification := []
+  /-- Legal holidays that move a 31 December deadline; weekends need not be
+  listed. -/
+  legalHolidays : List Day := []
   deriving DecidableEq, Repr
 
 /-- The breaches of § 174.007 by one holding, after (d). -/
@@ -554,8 +582,29 @@ def violations (e : Entity) (c : Conduct) : List Violation :=
         c.holdings.flatMap breaches007
       else []) ++
     (c.transfers.filter a006).map (fun _ => .bankruptcyTransfer) ++
-    (c.deadlinesPassed.filter fun y => decide (2025 ≤ y) && !certified y c.certifications).map
+    (c.deadlinesPassed.filter fun y => decide (2025 ≤ y) &&
+        !certified y c.certifications fun d => c.legalHolidays.contains d).map
       (fun _ => .noCertification)
+
+/-- A sale to China's government outside bankruptcy: § 174.006 is silent, but data
+the buyer can open in China breaks § 174.007(c). -/
+example :
+    let e : Entity := { researchFacility := true, genomeWorkInTexas := true }
+    let sale : Transfer :=
+      { filed := date 2026 6 1, recipient := { governmentOf := some .china } }
+    let sold : Holding := { accessibleFrom := [.china] }
+    a006 sale = false ∧
+      violations e { day := date 2026 6 1, transfers := [sale], holdings := [sold] } =
+        [.accessibleFromAdversary] := by
+  decide
+
+/-- The attorney's certification of Tuesday 2 January 2029 leaves no violation for
+2028. -/
+example :
+    violations { researchFacility := true, genomeWorkInTexas := true }
+      { day := date 2029 2 1, deadlinesPassed := [2028], legalHolidays := [date 2029 1 1],
+        certifications := [{ submitted := date 2029 1 2, byAttorney := true }] } = [] := by
+  decide
 
 /-- § 174.009(a): "The attorney general may investigate an allegation of a
 violation of this chapter." -/
@@ -786,7 +835,7 @@ def purposeIsNotADuty : OpenQuestion where
   sections := [(.HS, "174.004"), (.HS, "174.010")]
   question := "Is it a violation of the chapter to give a foreign adversary access to Texans' \
     genetic information in a way no operative section names (such as a sale outside \
-    bankruptcy to a listed company), given the purpose stated in § 174.004(a)?"
+    bankruptcy to a listed company that leaves the data closed to everyone in an adversary country), given the purpose stated in § 174.004(a)?"
   assumed := "No: only §§ 174.005–174.008 can be violated (`violations`)."
 
 theorem purposeIsNotADuty_settled : Settled purposeIsNotADuty := sorry
@@ -837,6 +886,26 @@ def transferIsUse : OpenQuestion where
   assumed := "Yes (`storageOrUse`)."
 
 theorem transferIsUse_settled : Settled transferIsUse := sorry
+
+def certificationOnAWeekend : OpenQuestion where
+  sections := [(.HS, "174.008"), (.HS, "1.002"), (.GV, "311.014")]
+  question := "§ 174.008(a) asks for a certification 'Not later than December 31 of each \
+    year'. If that day is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) \
+    let one made on the next business day count for that year, and does the same \
+    certification, made in the new year, also count for the new one?"
+  assumed := "Yes to both (`certificationDeadline`, `a008a`)."
+
+theorem certificationOnAWeekend_settled : Settled certificationOnAWeekend := sorry
+
+def accessDutyAfterSale : OpenQuestion where
+  sections := [(.HS, "174.007"), (.HS, "174.006")]
+  question := "Does the duty of § 174.007(c) to ensure that Texans' data 'is inaccessible to \
+    any person located within' an adversary country reach data the entity has sold or \
+    transferred outside bankruptcy, so that a sale giving a person there access breaks it?"
+  assumed := "Yes: the words name the data, not only what the entity still holds \
+    (`Conduct.holdings`, `breaches007`)."
+
+theorem accessDutyAfterSale_settled : Settled accessDutyAfterSale := sorry
 
 end CaseLaw
 

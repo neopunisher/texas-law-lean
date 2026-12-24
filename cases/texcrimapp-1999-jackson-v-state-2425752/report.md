@@ -13,23 +13,23 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: No instruction on aggravated assault: the evidence showed at least a homicide  
   `defenseEntitled true aggravatedAssault capitalMurder accounts [involuntaryManslaughter] = false`
   — amended since 1993-08-31 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 58 more
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
 - ◌ stale, holds under today's text: Recklessly causing the death was raised as a lesser included offense  
   `defenseEntitled true involuntaryManslaughter capitalMurder accounts = true`
   — amended since 1993-08-31 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 58 more
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
 - ◌ stale, holds under today's text: Capital case: no reasonable-doubt instruction on extraneous offenses is required  
   `needsReasonableDoubtCharge true false true = false`
   — amended since 1993-08-31 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 58 more
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
 - ✓ proved: Capital case: art. 37.07 does not bar the unadjudicated shooting  
   `extraneousAdmissible committed false true true = true`
-  — dated rule: checked against the text in force on 1993-08-31; the 114 later amendments to its sections are accounted for
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 58 more
+  — dated rule: checked against the text in force on 1993-08-31; the 121 later amendments to its sections are accounted for
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
 - ✓ proved: Capital case: the parole instruction was properly refused  
   `paroleText committed convicted = ParoleCharge.notOwed`
-  — dated rule: checked against the text in force on 1993-08-31; the 114 later amendments to its sections are accounted for
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 58 more
+  — dated rule: checked against the text in force on 1993-08-31; the 121 later amendments to its sections are accounted for
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -38,22 +38,26 @@ Facts as formalized:
 ```lean
 -- aggravatedAssault : Offense
 { mental := TxLaw.Rules.CR.JuryChargeAndPunishment.Mental.reckless,
+  unintendedOnly := false,
   injury := 2,
   victim := "Stubblefield",
   elements := [],
   attempt := false,
   averred := [],
-  injuryAverred := 0 }
+  injuryAverred := 0,
+  completing := [] }
 ```
 ```lean
 -- capitalMurder : Offense
 { mental := TxLaw.Rules.CR.JuryChargeAndPunishment.Mental.intentional,
+  unintendedOnly := false,
   injury := 3,
   victim := "Stubblefield",
   elements := ["in the course of retaliation"],
   attempt := false,
   averred := [],
-  injuryAverred := 0 }
+  injuryAverred := 0,
+  completing := [] }
 ```
 ```lean
 -- accounts : List Account
@@ -80,22 +84,31 @@ true
 | `JuryChargeAndPunishment.accompliceHarm .true` | `none` | An accomplice instruction left out (art. 38.14). With substantial other evidence and no rational reason to disbelieve it, the harm is only theoretical. Otherwise the court weighs the record (`none`), even when nothing corroborates the accomplice: art. 36.19 asks what "appear[s] from the record", and *Saunders v. State*, 817 S.W.2d 688 (1991), refused to hold that any such case "must invariably be reversed" (*Casanova*). |
 | `JuryChargeAndPunishment.refusedLesserReverses .false` | `some true` | A raised lesser offense refused over objection. If the jury was left to convict of the charged offense or acquit, there is some harm. If it had another lesser offense before it, the court weighs what rejecting that one shows (*Saunders v. State*, 913 S.W.2d 564 (1995)). |
 | `JuryChargeAndPunishment.refusedLesserReverses .true` | `none` | A raised lesser offense refused over objection. If the jury was left to convict of the charged offense or acquit, there is some harm. If it had another lesser offense before it, the court weighs what rejecting that one shows (*Saunders v. State*, 913 S.W.2d 564 (1995)). |
-| `JuryChargeAndPunishment.s3709_1` | `true` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
+| `JuryChargeAndPunishment.required` | `[]` | The facts that must be proved to convict of `o`. For an attempt: what was averred done, and the elements that do not wait on completion. |
+| `JuryChargeAndPunishment.needed` | `CR.JuryChargeAndPunishment.Mental.reckless` | The mental state a conviction of `o` takes. An attempt takes "specific intent to commit an offense" (Penal Code § 15.01(a)), however little the completed offense would need. |
+| `JuryChargeAndPunishment.s3709_1` | `true` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are those of the attempt (`required`): what it avers was done and the elements that do not wait on completion. An attempt "fails to effect the commission of the offense intended" (Penal Code § 15.01(a)), so where neither `completing` nor an injury beyond the averred one says what was not effected, the elements have not been sorted and only the averments are counted; that is a rule of this encoding, not of law, and keeps completed burglary out of attempted burglary (*Pickett*). |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
 | `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
+| `JuryChargeAndPunishment.canBeAttempted` | `true` | Penal Code § 15.01(a): "with specific intent to commit an offense". **A choice:** nobody can intend to cause a result recklessly, by criminal negligence or by accident, so there is no attempt at an offense that requires injury or risk (`injury` above 0) and cannot be committed intentionally or knowingly (`unintendedOnly`, or no mental state at all). One that may also be committed that way, such as assault, can be attempted, and so can one that requires no injury. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
+| `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 | `JuryChargeAndPunishment.secondStep` | `true` | The second step: "some evidence in the record that would permit a jury to rationally find that, if the defendant is guilty, he is guilty only of the lesser-included offense" (*Safian v. State* (Tex. Crim. App. 2018)). A version that denies any offense at all does not count, nor one on which he is still guilty of an offense `between` the two: list any that include `l` and are included in `c`. On a version that leaves a homicide he is not guilty only of an assault (*Jackson*). |
 | `JuryChargeAndPunishment.defenseEntitled` | `true` | Must the court give the defendant the instruction? Only on request. |
 | `JuryChargeAndPunishment.needsReasonableDoubtCharge .false` | `true` | Is a reasonable-doubt instruction owed for it? Not to re-prove a conviction or a probated or suspended sentence (*Bluitt*). It is owed without request (*Huizar*). A deferred adjudication is neither: *Bluitt* excused it too, but § 3(a)(1) asks for proof "regardless of whether he has previously been charged with or finally convicted of the crime or act". Not owed in a capital sentencing proceeding under art. 37.071 (*Prystash*). |
 | `JuryChargeAndPunishment.needsReasonableDoubtCharge .true` | `false` | Is a reasonable-doubt instruction owed for it? Not to re-prove a conviction or a probated or suspended sentence (*Bluitt*). It is owed without request (*Huizar*). A deferred adjudication is neither: *Bluitt* excused it too, but § 3(a)(1) asks for proof "regardless of whether he has previously been charged with or finally convicted of the crime or act". Not owed in a capital sentencing proceeding under art. 37.071 (*Prystash*). |
 
-**Amended since 1993-08-31** (the offense was committed); rows that take no date read today's text: 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; and 55 more
+**Amended since 1993-08-31** (the offense was committed); rows that take no date read today's text: 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; and 56 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 
@@ -126,15 +139,21 @@ date 1993 8 31
 | `JuryChargeAndPunishment.hungOnPunishment` | `CR.JuryChargeAndPunishment.Mistrial.wholeCase` | H.B. 3265 (2005) applies to trials in which the guilty verdict is rendered on or after 1 September 2005. Before, "a mistrial shall be declared, the jury shall be discharged". |
 | `JuryChargeAndPunishment.s3707_4a` | `false` | § 4(a): organized crime (from S.B. 549, 1 September 2013) and art. 42A.054 offenses, "unless the defendant has been convicted of an offense under Section 21.02 ..., 22.021 ... (f) ..., or a capital felony". |
 | `JuryChargeAndPunishment.s3707_4b` | `false` | § 4(b): first degree, enhancement under § 12.42(b)–(d), or an undesignated felony of more than 60 years, unless § 21.02(h) or art. 42A.054. |
-| `JuryChargeAndPunishment.s3707_4c` | `false` | § 4(c): second or third degree, enhancement under § 12.42(a), or an undesignated felony of 60 years or less, unless art. 42A.054. A state jail felony is left out: see `stateJailGetsNoParoleCharge`. |
+| `JuryChargeAndPunishment.s3707_4c` | `false` | § 4(c): second or third degree, enhancement under § 12.42(a), or an undesignated felony of 60 years or less, unless art. 42A.054. A state jail felony punished as one is left out: see `stateJailGetsNoParoleCharge`. **A choice:** one raised by § 12.35(c) or § 12.425 is "punishable as a felony of the second or third degree", though § 4 names neither section. |
 | `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.notOwed` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
 
-**Amended since 1993-08-31** (the offense was committed); rows that take no date read today's text: 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; and 55 more
+**Amended since 1993-08-31** (the offense was committed); rows that take no date read today's text: 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; and 56 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

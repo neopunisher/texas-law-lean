@@ -13,20 +13,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The art. 1.15 waiver made with the plea did not waive confrontation at punishment  
   `confrontationWaivedAtPunishment separateWaiver = false`
   — amended since 2005-01-01 and not accounted for: 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13; 2011-09-01 H.B. 2847: CR 1.13; 2011-09-01 S.B. 1010: CR 26.13; 2017-09-01 H.B. 1507: CR 26.13; and 3 more
-  — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
+  — other cited sections amended since: 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; and 11 more
 - ◌ stale, holds under today's text: Art. 1.15 applied to the guilt stage of this plea to the court  
   `needsEvidence Charge.felony beforeJury = true`
   — amended since 2005-01-01 and not accounted for: 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13; 2011-09-01 H.B. 2847: CR 1.13; 2011-09-01 S.B. 1010: CR 26.13; 2017-09-01 H.B. 1507: CR 26.13; and 3 more
-  — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
+  — other cited sections amended since: 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; and 11 more
 - ◌ stale, holds under today's text: Art. 1.15 has no application where a jury finds guilt  
   `needsEvidence Charge.felony true = false`
   — amended since 2005-01-01 and not accounted for: 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13; 2011-09-01 H.B. 2847: CR 1.13; 2011-09-01 S.B. 1010: CR 26.13; 2017-09-01 H.B. 1507: CR 26.13; and 3 more
-  — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
+  — other cited sections amended since: 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; and 11 more
 - ◌ stale, holds under today's text: Court of appeals: the written waiver applied at the punishment hearing  
   `confrontationWaivedAtPunishment separateWaiver = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 2005-01-01 and not accounted for: 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13; 2011-09-01 H.B. 2847: CR 1.13; 2011-09-01 S.B. 1010: CR 26.13; 2017-09-01 H.B. 1507: CR 26.13; and 3 more
-  — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
+  — other cited sections amended since: 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; and 11 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -48,10 +48,10 @@ date 2005 1 1
 | `PleasAndWaivers.capitalWaivable` | `true` | May a capital defendant waive a jury at all on day `d`? Art. 1.13(b) from September 1, 1991; from January 1, 1966 to June 14, 1973 art. 1.14 let him when the State gave up death (before August 28, 1967 only on a plea of guilty: `capitalNeedsGuiltyPlea`); otherwise never. |
 | `PleasAndWaivers.capitalNeedsGuiltyPlea` | `false` | Art. 1.14 as first enacted in the 1965 Code: "the defendant may enter a plea of guilty before the court and waive trial by jury". Not guilty and nolo contendere were added effective August 28, 1967. |
 | `PleasAndWaivers.juryWaivable` | `true` | Is this a case in which a jury may be waived on day `d`? Art. 1.13(a): "other than a capital felony case in which the state notifies the court and the defendant that it will seek the death penalty". |
-| `PleasAndWaivers.needsEvidence .false` | `true` | Does art. 1.15 require the State's evidence? Only for a felony without "the verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. |
-| `PleasAndWaivers.needsEvidence .true` | `false` | Does art. 1.15 require the State's evidence? Only for a felony without "the verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. |
+| `PleasAndWaivers.needsEvidence .false` | `true` | Does art. 1.15 require the State's evidence? Only for a felony without "the verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. No day: the older words "felony cases less than capital" say in which cases a jury may be waived, not which may rest on a plea without evidence; and a capital case in which the State waived death "was in effect reduced to a non-capital case" (Clardy v. State (1968), on a plea of May 1966). |
+| `PleasAndWaivers.needsEvidence .true` | `false` | Does art. 1.15 require the State's evidence? Only for a felony without "the verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. No day: the older words "felony cases less than capital" say in which cases a jury may be waived, not which may rest on a plea without evidence; and a capital case in which the State waived death "was in effect reduced to a non-capital case" (Clardy v. State (1968), on a plea of May 1966). |
 
-**Amended since 2005-01-01** (the plea was taken (stand-in; not stated)); rows that take no date read today's text: 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19; 2011-09-01 H.B. 2847: CR 1.13; 2011-09-01 S.B. 1010: CR 26.13; 2011-09-01 S.B. 1522: CR 27.19; 2015-09-01 S.B. 1517: CR 1.051; 2017-09-01 H.B. 1507: CR 26.13; and 7 more
+**Amended since 2005-01-01** (the plea was taken (stand-in; not stated)); rows that take no date read today's text: 2005-09-01 H.B. 867: CR 26.13; 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19; 2011-06-17 S.B. 1233: CR 27.18; 2011-09-01 H.B. 2847: CR 1.13, CR 27.18; 2011-09-01 S.B. 1010: CR 26.13; 2011-09-01 S.B. 1522: CR 27.19; and 10 more
 
 Open questions these results assume an answer to:
 
@@ -59,4 +59,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

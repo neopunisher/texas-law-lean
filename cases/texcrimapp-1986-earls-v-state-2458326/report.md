@@ -23,18 +23,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
           byCheck := __src.byCheck })).isFelony =
     true`
   — amended since 1981-02-14 and not accounted for: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; and 22 more
-  — other cited sections amended since: 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; and 42 more
+  — other cited sections amended since: 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; and 48 more
 - ◌ stale, fails under today's text: Theft from a person was a third degree felony  
   `Theft.grade taking = Grade.third`
   — the rules give `Grade.stateJail`, the claim says `Grade.third`
   — amended since 1981-02-14 and not accounted for: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; and 22 more
-  — other cited sections amended since: 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; and 42 more
+  — other cited sections amended since: 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; and 48 more
 - ◌ stale, disputed under today's text: Theft from a person is a lesser included offense of the robbery charged  
   `JuryChargeAndPunishment.lesserIncluded theftFromPerson robbery = true`
   — why: Art. 37.09(1) asks for the same or less than all the facts required to establish the offense charged; robbery does not require a taking from the person. The court relied on the proof at trial.
   — the rules give `false`, the claim says `true`
   — amended since 1981-02-14 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
-  — other cited sections amended since: 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; and 68 more
+  — other cited sections amended since: 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; and 69 more
 
 ## TxLaw.Rules.Theft
 
@@ -108,8 +108,16 @@ Facts as formalized:
 | `gradeAsCharged .first` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `gradeAsCharged .capital` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `grade` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | The highest grade the State can charge under (e): what it obtains by charging the highest subdivision the facts meet (`grade_is_highest`, `grade_is_chargeable`). The State may charge a lower one instead (`gradeAsCharged`, `state_may_charge_either`). |
+| `f3Bars1250 .classC` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .classB` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .classA` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .stateJail` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .third` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .second` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .first` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .capital` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 
-**Amended since 1981-02-14** (the offense was committed); rows that take no date read today's text: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; 1995-09-01 (act): PE 22.04, PE 31.03; 1997-09-01 (act): PE 31.01, PE 31.03; and 48 more
+**Amended since 1981-02-14** (the offense was committed); rows that take no date read today's text: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; 1995-09-01 (act): PE 22.04, PE 31.03; 1997-09-01 (act): PE 31.01, PE 31.03; and 54 more
 
 Open questions these results assume an answer to:
 
@@ -119,6 +127,8 @@ Open questions these results assume an answer to:
   *Assumed:* Once (`punishedAs`), not once for each (`punishedAsStacked`).
 - In § 46.01(3)(B), 'a replica of an antique or curio firearm manufactured before 1899', does 'manufactured before 1899' describe the firearm that is copied, or the replica?  
   *Assumed:* The firearm that is copied (`Device.replicaOfOneMade`, `Device.isFirearm`): a modern replica of a pre-1899 firearm is not a firearm unless it uses rim fire or center fire ammunition.
+- In § 31.03(f-3), does 'the penalty described by Subsection (e)(4)(H) applies' reach every theft whose facts meet (e)(4)(H), or only one punished as a state jail felony on those facts? What if another state jail subdivision is also met, another is charged, or (f) raises the grade above state jail?  
+  *Assumed:* Only where the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met (`f3Bars1250`). A volunteer's theft graded higher under (e), or charged lower by value, can still be raised under § 12.50; one that (f) raises above state jail cannot.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -127,16 +137,19 @@ Facts as formalized:
 ```lean
 -- theftFromPerson : JuryChargeAndPunishment.Offense
 { mental := TxLaw.Rules.CR.JuryChargeAndPunishment.Mental.knowing,
+  unintendedOnly := false,
   injury := 0,
   victim := "",
   elements := ["theft: unlawful appropriation with intent to deprive", "the property taken from the person of another"],
   attempt := false,
   averred := [],
-  injuryAverred := 0 }
+  injuryAverred := 0,
+  completing := [] }
 ```
 ```lean
 -- robbery : JuryChargeAndPunishment.Offense
 { mental := TxLaw.Rules.CR.JuryChargeAndPunishment.Mental.knowing,
+  unintendedOnly := false,
   injury := 0,
   victim := "",
   elements := ["theft: unlawful appropriation with intent to deprive",
@@ -144,23 +157,33 @@ Facts as formalized:
                "places another in fear of imminent bodily injury or death"],
   attempt := false,
   averred := [],
-  injuryAverred := 0 }
+  injuryAverred := 0,
+  completing := [] }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
+| `JuryChargeAndPunishment.required` | `["theft: unlawful appropriation with intent to deprive", "the property taken from the person of another"]` | The facts that must be proved to convict of `o`. For an attempt: what was averred done, and the elements that do not wait on completion. |
+| `JuryChargeAndPunishment.needed` | `CR.JuryChargeAndPunishment.Mental.knowing` | The mental state a conviction of `o` takes. An attempt takes "specific intent to commit an offense" (Penal Code § 15.01(a)), however little the completed offense would need. |
+| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are those of the attempt (`required`): what it avers was done and the elements that do not wait on completion. An attempt "fails to effect the commission of the offense intended" (Penal Code § 15.01(a)), so where neither `completing` nor an injury beyond the averred one says what was not effected, the elements have not been sorted and only the averments are counted; that is a rule of this encoding, not of law, and keeps completed burglary out of attempted burglary (*Pickett*). |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
 | `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
+| `JuryChargeAndPunishment.canBeAttempted` | `true` | Penal Code § 15.01(a): "with specific intent to commit an offense". **A choice:** nobody can intend to cause a result recklessly, by criminal negligence or by accident, so there is no attempt at an offense that requires injury or risk (`injury` above 0) and cannot be committed intentionally or knowingly (`unintendedOnly`, or no mental state at all). One that may also be committed that way, such as assault, can be attempted, and so can one that requires no injury. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
+| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 
-**Amended since 1981-02-14** (the offense was committed); rows that take no date read today's text: 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; and 69 more
+**Amended since 1981-02-14** (the offense was committed); rows that take no date read today's text: 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; and 70 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

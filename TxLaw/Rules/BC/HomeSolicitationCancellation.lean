@@ -25,6 +25,13 @@ business days. Worked cases use `monFri` (Monday to Friday) and show that the
 answer changes if Saturday counts (`saturday_matters`) or a holiday falls in the
 window (`holiday_matters`).
 
+**A choice:** Gov't Code § 311.014(b) ("If the last day of any period is a
+Saturday, Sunday, or legal holiday, the period is extended") applies to the
+periods of §§ 601.051 and 601.154, counted in business days, as it does to the
+20 days below. It matters only when the calendar counts such a day as a business
+day (`saturday_last_day_extended`). The calendar therefore also says which days
+(b) passes over (`Calendar.closed`).
+
 **The 20 days of § 601.103(e)** are counted under Gov't Code § 311.014: first
 day excluded, last included, and a last day that is a Saturday, Sunday or legal
 holiday extended to the next day that is not. Chapter 311 applies to "each
@@ -47,6 +54,7 @@ Choices (each also in `CaseLaw`):
 * § 601.103(a) "Within a reasonable time after a cancellation ..., the consumer
   must, on demand, tender". **A choice:** the demand and the tender must both
   fall within that time.
+* § 311.014(b) and a period counted in business days: see above.
 
 Not modelled: the form and content of the notices (§§ 601.052–601.055); whether
 a notice was in a valid form; a later cancellation date written on the form
@@ -117,16 +125,20 @@ is supplied, not assumed. §§ 601.051, 601.154 -/
 structure Calendar where
   /-- Is day `d` a business day? -/
   isBusinessDay : Day → Bool
+  /-- Is day `d` "a Saturday, Sunday, or legal holiday"? Gov't Code § 311.014(b) -/
+  closed : Day → Bool := isWeekend
 
 /-- Monday to Friday, no holidays. For worked cases only. -/
-def monFri : Calendar := ⟨isBusinessDay noHolidays⟩
+def monFri : Calendar := { isBusinessDay := isBusinessDay noHolidays }
 
 /-- Monday to Saturday. -/
-def monSat : Calendar := ⟨fun d => !isSunday d⟩
+def monSat : Calendar := { isBusinessDay := fun d => !isSunday d }
 
-/-- A calendar with the given holidays taken out. -/
+/-- A calendar with the given legal holidays: not business days, and passed over
+by § 311.014(b). -/
 def Calendar.withHolidays (c : Calendar) (holiday : Holidays) : Calendar :=
-  ⟨fun d => c.isBusinessDay d && !holiday d⟩
+  { isBusinessDay := fun d => c.isBusinessDay d && !holiday d
+    closed := fun d => c.closed d || holiday d }
 
 /-- One step of § 601.154(3)(A)–(E): whether it is owed, and the day it was done, if it was. -/
 structure Step where
@@ -150,14 +162,24 @@ structure Response where
   honored : Bool := true
   /-- (3)(A): "refund all payments made under the contract or sale"; owed if any were made. -/
   refund : Step := {}
-  /-- (3)(B): "return any goods or property traded in". -/
+  /-- (3)(B): "return any goods or property traded in to the merchant in
+  substantially the same condition as when received by the merchant". The day of
+  the return. -/
   tradeIn : Step := {}
+  /-- (3)(B): what was returned is "in substantially the same condition as when
+  received by the merchant". -/
+  tradeInSameCondition : Bool := true
   /-- (3)(C): "cancel and return a negotiable instrument executed by the consumer". -/
   instrument : Step := {}
   /-- (3)(D): "take any action appropriate to terminate promptly any security interest". -/
   security : Step := {}
-  /-- (3)(E): "restore improvements on real property ... unless the consumer requests otherwise". -/
+  /-- (3)(E): "restore improvements on real property to the same condition as when
+  the merchant took title to or possession of the real property unless the consumer
+  requests otherwise". The day of the restoration. -/
   improvements : Step := {}
+  /-- (3)(E): the improvements were restored "to the same condition as when the
+  merchant took title to or possession of the real property". -/
+  restoredToSameCondition : Bool := true
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -230,10 +252,15 @@ def bdIn (c : Calendar) (s : Day) : Nat → Nat
   | 0 => 0
   | k + 1 => bdIn c s k + (if c.isBusinessDay (s.plus (k + 1)) then 1 else 0)
 
-/-- Day `x` is no later than the `n`th business day after day `s`: fewer than
-`n` business days fall strictly between them, so the whole of the `n`th business
-day counts ("not later than midnight of", "before the end of"). -/
-def byNthBD (c : Calendar) (n : Nat) (s x : Day) : Bool := bdIn c s (daysBetween s x - 1) < n
+/-- Day `x` falls within the period ending with the `n`th business day after day
+`s`, the whole of that day included ("not later than midnight of", "before the
+end of"): each day from `s` up to the day before `x` either has fewer than `n`
+business days after `s` behind it, itself included, or is a Saturday, Sunday or
+legal holiday, past which § 311.014(b) extends the period "to include the next
+day that is not". **A choice:** (b) applies to a period counted in business
+days. -/
+def byNthBD (c : Calendar) (n : Nat) (s x : Day) : Bool :=
+  (List.range (daysBetween s x)).all fun k => decide (bdIn c s k < n) || c.closed (s.plus k)
 
 namespace S051
 
@@ -316,7 +343,8 @@ end S103
 
 namespace S154
 
-/-- An act done no later than the 10th business day after receipt. -/
+/-- An act done within the period ending with the 10th business day after receipt,
+as § 311.014(b) may extend it (`byNthBD`, a choice). -/
 def inTime (c : Calendar) (receivedOn : Day) : Option Day → Bool
   | none => false
   | some d => byNthBD c 10 receivedOn d
@@ -337,14 +365,19 @@ def stepOk (c : Calendar) (r : Response) (s : Step) : Bool := !s.owed || inTime 
 
 /-- (3)(A): "refund all payments made under the contract or sale". -/
 def n3A (c : Calendar) (r : Response) : Bool := stepOk c r r.refund
-/-- (3)(B): return any goods or property traded in. -/
-def n3B (c : Calendar) (r : Response) : Bool := stepOk c r r.tradeIn
+/-- (3)(B): "return any goods or property traded in to the merchant in
+substantially the same condition as when received by the merchant". -/
+def n3B (c : Calendar) (r : Response) : Bool :=
+  stepOk c r r.tradeIn && (!r.tradeIn.owed || r.tradeInSameCondition)
 /-- (3)(C): cancel and return a negotiable instrument. -/
 def n3C (c : Calendar) (r : Response) : Bool := stepOk c r r.instrument
 /-- (3)(D): act to terminate any security interest. -/
 def n3D (c : Calendar) (r : Response) : Bool := stepOk c r r.security
-/-- (3)(E): restore improvements on real property, unless the consumer requests otherwise. -/
-def n3E (c : Calendar) (r : Response) : Bool := stepOk c r r.improvements
+/-- (3)(E): "restore improvements on real property to the same condition as when
+the merchant took title to or possession of the real property unless the consumer
+requests otherwise". -/
+def n3E (c : Calendar) (r : Response) : Bool :=
+  stepOk c r r.improvements && (!r.improvements.owed || r.restoredToSameCondition)
 
 /-- (3): all of (A)–(E), owed only after "a valid notice of cancellation". -/
 def n3 (c : Calendar) (r : Response) : Bool := n3A c r && n3B c r && n3C c r && n3D c r && n3E c r
@@ -472,11 +505,39 @@ theorem monFri_five (s : Day) : 3 ≤ bdIn monFri s 5 := by
   repeat' split
   all_goals omega
 
-/-- Day `x` is past the `n`th business day once `n` business days lie strictly
-between. -/
-theorem past_nth (c : Calendar) (n : Nat) (s x : Day) (h : n ≤ bdIn c s (daysBetween s x - 1)) :
+theorem byNthBD_iff (c : Calendar) (n : Nat) (s x : Day) : byNthBD c n s x = true ↔
+    ∀ k, k < daysBetween s x → bdIn c s k < n ∨ c.closed (s.plus k) = true := by
+  simp [byNthBD]
+
+/-- A count of business days was last raised by a business day. -/
+theorem bdIn_last (c : Calendar) (s : Day) (k : Nat) (h : 0 < bdIn c s k) :
+    ∃ j, j ≤ k ∧ c.isBusinessDay (s.plus j) = true ∧ bdIn c s j = bdIn c s k := by
+  induction k with
+  | zero => simp [bdIn] at h
+  | succ k ih =>
+    by_cases hb : c.isBusinessDay (s.plus (k + 1)) = true
+    · exact ⟨k + 1, Nat.le_refl _, hb, rfl⟩
+    · have e : bdIn c s (k + 1) = bdIn c s k := by simp [bdIn, hb]
+      obtain ⟨j, hj, hbj, hje⟩ := ih (e ▸ h)
+      exact ⟨j, by omega, hbj, hje.trans e.symm⟩
+
+/-- When no business day is a Saturday, Sunday or legal holiday, § 311.014(b) has
+nothing to extend: day `x` is past the `n`th business day once `n` business days
+lie strictly between. -/
+theorem past_nth (c : Calendar) (hopen : ∀ d, c.isBusinessDay d = true → c.closed d = false)
+    (n : Nat) (s x : Day) (hn : 0 < n) (h : n ≤ bdIn c s (daysBetween s x - 1)) :
     byNthBD c n s x = false := by
-  simp [byNthBD]; omega
+  obtain ⟨j, hj, hb, he⟩ := bdIn_last c s _ (Nat.lt_of_lt_of_le hn h)
+  have hpos : 0 < daysBetween s x := Nat.pos_of_ne_zero fun h0 => by
+    rw [h0] at h; simp [bdIn] at h; omega
+  cases hx : byNthBD c n s x
+  · rfl
+  · rcases (byNthBD_iff c n s x).mp hx j (by omega) with h' | h'
+    · omega
+    · rw [hopen _ hb] at h'; contradiction
+
+theorem monFri_open (d : Day) (h : monFri.isBusinessDay d = true) : monFri.closed d = false := by
+  simpa [monFri, isBusinessDay, noHolidays] using h
 
 /-! ### The consumer's three business days (§ 601.051) -/
 
@@ -484,16 +545,17 @@ theorem past_nth (c : Calendar) (n : Nat) (s x : Day) (h : n ≤ bdIn c s (daysB
 three calendar days after signing. -/
 theorem three_calendar_days_always (cal : Calendar) (s x : Day) (h : x ≤ s.plus 3) :
     S051.timely cal s x = true := by
-  have := bdIn_le cal s (daysBetween s x - 1)
+  simp only [S051.timely, byNthBD_iff]
+  intro k hk
+  have := bdIn_le cal s k
   simp only [Day.le_def, Day.plus] at h
-  simp only [S051.timely, byNthBD, decide_eq_true_eq]
-  simp only [daysBetween] at *; omega
+  simp only [daysBetween] at hk; omega
 
 /-- On a Monday–Friday calendar without holidays the window closes by the fifth
 calendar day after signing: notice on the sixth day or later is late. -/
 theorem monFri_closes_by_fifth_day (s x : Day) (h : s.plus 6 ≤ x) :
     S051.timely monFri s x = false := by
-  apply past_nth
+  apply past_nth monFri monFri_open _ _ _ (by omega)
   have h5 := monFri_five s
   have hadd := bdIn_add monFri s 5 (daysBetween s x - 1 - 5)
   simp only [Day.le_def, Day.plus] at h
@@ -509,6 +571,22 @@ theorem saturday_matters :
     S051.timely monSat (date 2026 3 6) (date 2026 3 11) = false := by
   decide
 
+/-- **A last day that is a Saturday is carried to Monday (§ 311.014(b)).** Signed
+on Wednesday, 4 March 2026, with Saturday counted as a business day: the third is
+Saturday the 7th, so notice on Monday the 9th is timely and on the 10th late; with
+Monday a legal holiday the 10th is timely too. -/
+theorem saturday_last_day_extended :
+    S051.timely monSat (date 2026 3 4) (date 2026 3 9) = true ∧
+    S051.timely monSat (date 2026 3 4) (date 2026 3 10) = false ∧
+    S051.timely (monSat.withHolidays (· == date 2026 3 9)) (date 2026 3 4) (date 2026 3 10)
+      = true := by
+  decide
+
+-- The same for the merchant: received Tuesday, 3 March, the tenth Monday–Saturday
+-- business day is Saturday the 14th, so an act on Monday the 16th is in time.
+example : S154.inTime monSat (date 2026 3 3) (some (date 2026 3 16)) = true ∧
+    S154.inTime monSat (date 2026 3 3) (some (date 2026 3 17)) = false := by decide
+
 /-- A holiday in the window extends it: signed Friday, 6 March 2026, with Monday a
 holiday, notice on Thursday is timely; without the holiday it is late. -/
 theorem holiday_matters :
@@ -522,14 +600,15 @@ theorem holiday_matters :
 after receipt. -/
 theorem ten_calendar_days_always (cal : Calendar) (r x : Day) (h : x ≤ r.plus 10) :
     byNthBD cal 10 r x = true := by
-  have := bdIn_le cal r (daysBetween r x - 1)
+  rw [byNthBD_iff]
+  intro k hk
+  have := bdIn_le cal r k
   simp only [Day.le_def, Day.plus] at h
-  simp only [byNthBD, decide_eq_true_eq]
-  simp only [daysBetween] at *; omega
+  simp only [daysBetween] at hk; omega
 
 /-- On a Monday–Friday calendar the merchant's window closes within 14 days of receipt. -/
 theorem monFri_ten_closes (r x : Day) (h : r.plus 15 ≤ x) : byNthBD monFri 10 r x = false := by
-  apply past_nth
+  apply past_nth monFri monFri_open _ _ _ (by omega)
   have h1 : bdIn monFri r 14 = 10 := by
     have := bdIn_add monFri r 7 7
     rw [monFri_week, monFri_week] at this
@@ -545,18 +624,16 @@ notice on or after the day of signing, every day still open to the consumer
 for cancelling is still within the merchant's ten business days. -/
 theorem refund_window_outlasts_cancellation (cal : Calendar) (s r x : Day) (hr : s ≤ r)
     (h : S051.timely cal s x = true) : byNthBD cal 10 r x = true := by
-  simp only [S051.timely, byNthBD, decide_eq_true_eq] at *
-  by_cases hx : x ≤ r
-  · have : daysBetween r x - 1 = 0 := by simp only [daysBetween, Day.le_def] at *; omega
-    rw [this]; simp [bdIn]
-  · have := bdIn_add cal s (daysBetween s r) (daysBetween r x - 1)
-    simp only [Day.le_def] at hr hx
-    have e1 : daysBetween s r + (daysBetween r x - 1) = daysBetween s x - 1 := by
-      simp only [daysBetween]; omega
-    have e2 : s.plus (daysBetween s r) = r :=
-      congrArg LawCore.Day.mk (Nat.add_sub_cancel' hr)
-    rw [e1, e2] at this
-    omega
+  simp only [S051.timely, byNthBD_iff] at *
+  intro j hj
+  simp only [Day.le_def] at hr
+  have e1 : s.plus (daysBetween s r) = r := congrArg LawCore.Day.mk (Nat.add_sub_cancel' hr)
+  have e2 : s.plus (daysBetween s r + j) = r.plus j :=
+    congrArg LawCore.Day.mk (show s.n + (r.n - s.n + j) = r.n + j by omega)
+  rcases h (daysBetween s r + j) (by simp only [daysBetween] at *; omega) with h | h
+  · rw [bdIn_add, e1] at h
+    exact Or.inl (by omega)
+  · exact Or.inr (e2 ▸ h)
 
 -- Not paid, nothing delivered, nothing traded in: honoring the cancellation is all § 601.154 asks.
 example : S154.complies monFri true { receivedOn := date 2026 3 2 } = true := by decide
@@ -568,6 +645,18 @@ example : S154.complies monFri true
       refund := { owed := true, doneOn := some (date 2026 3 5) },
       tradeIn := { owed := true } } = false := by
   decide
+
+-- (3)(B) and (E): returned or restored in time, but not in the condition required.
+example : S154.complies monFri true
+    { receivedOn := date 2026 3 2, tradeIn := { owed := true, doneOn := some (date 2026 3 5) },
+      tradeInSameCondition := false } = false := by decide
+example : S154.complies monFri true
+    { receivedOn := date 2026 3 2, improvements := { owed := true, doneOn := some (date 2026 3 5) },
+      restoredToSameCondition := false } = false := by decide
+example : S154.complies monFri true
+    { receivedOn := date 2026 3 2,
+      tradeIn := { owed := true, doneOn := some (date 2026 3 5) },
+      improvements := { owed := true, doneOn := some (date 2026 3 5) } } = true := by decide
 
 /-- What the literal reading of (1) (`S154.complies`, a choice) gives for a
 notice that is not a valid cancellation. Goods were delivered and payments made;
@@ -709,6 +798,15 @@ def whatIsABusinessDay : OpenQuestion where
   assumed := "Left as a parameter (`Calendar`); worked cases assume Monday–Friday \
     without holidays (`monFri`)."
 
+/-- `byNthBD`, `saturday_last_day_extended`. -/
+def businessDayPeriodExtended : OpenQuestion where
+  sections := [(.BC, "601.051"), (.BC, "601.154"), (.GV, "311.014"), (.GV, "311.002")]
+  question := "If a Saturday or a legal holiday counts as a business day and the third business \
+    day of § 601.051, or the tenth of § 601.154, falls on one, does Gov't Code § 311.014(b) \
+    extend the period to the next day that is not a Saturday, Sunday or legal holiday?"
+  assumed := "Yes: (b) speaks of \"the last day of any period\", and chapter 311 applies to \
+    chapter 601 (§ 311.002(2)) (`byNthBD`)."
+
 /-- `S154.complies`, `invalid_notice_needs_only_reply`. -/
 def whichNoticeNeedsReply : OpenQuestion where
   sections := [(.BC, "601.154")]
@@ -735,6 +833,7 @@ def whatMustBeWithinReasonableTime : OpenQuestion where
     only by a tender in that time (`S103.a`)."
 
 theorem whatIsABusinessDay_settled : Settled whatIsABusinessDay := sorry
+theorem businessDayPeriodExtended_settled : Settled businessDayPeriodExtended := sorry
 theorem whichNoticeNeedsReply_settled : Settled whichNoticeNeedsReply := sorry
 theorem noticeWhenNothingDelivered_settled : Settled noticeWhenNothingDelivered := sorry
 theorem whatMustBeWithinReasonableTime_settled : Settled whatMustBeWithinReasonableTime := sorry

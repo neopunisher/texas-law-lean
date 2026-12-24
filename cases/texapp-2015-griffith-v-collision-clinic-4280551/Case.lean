@@ -10,7 +10,8 @@ namespace Cases.C4280551
 
 #date "the wrecker contracts were made" (date 2014 6 1)
 
-def wrecker : MuniPurchase := { expenditure := 0, method := .proposals }
+def wrecker : MuniPurchase :=
+  { expenditure := 0, made := date 2014 6 1, method := .proposals }
 
 #rules wrecker
 

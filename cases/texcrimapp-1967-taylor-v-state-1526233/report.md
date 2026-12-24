@@ -12,11 +12,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The entry into the car to find its owner was lawful  
   `excludedOn obtained firstEntry = false`
-  — dated rule: checked against the text in force on 1966-06-01; the 20 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1966-06-01; the 21 later amendments to its sections are accounted for
   — other cited sections amended since: 1974-01-01 (act): CR 18.16, PE 7.02; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 - ✓ proved: The marihuana from the trunk was admissible  
   `excludedOn obtained trunk = false`
-  — dated rule: checked against the text in force on 1966-06-01; the 20 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1966-06-01; the 21 later amendments to its sections are accounted for
   — other cited sections amended since: 1974-01-01 (act): CR 18.16, PE 7.02; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 
 ## LawCore.Day

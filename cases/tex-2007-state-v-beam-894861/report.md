@@ -25,23 +25,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Not entitled to expunction on 16 February 2006  
   `CR.ExpunctionWaitingPeriods.entitled arrest dismissal = false`
   — amended since 2005-06-20 and not accounted for: 2025-01-01 H.B. 4504: CR 55A.051, CR 55A.052, CR 55A.053, CR 55A.054
-  — other cited sections amended since: 2025-01-01 H.B. 4504: CR 55A.001, CR 55A.002, CR 55A.151, CR 55A.152, CR 55A.153, CR 55A.154, CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 S.B. 1667: CR 55A.203, CR 55A.253, CR 55A.254
+  — other cited sections amended since: 2025-01-01 H.B. 4504: CR 55A.001, CR 55A.002, CR 55A.151, CR 55A.152, CR 55A.153, CR 55A.154, CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 S.B. 1667: CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 H.B. 229: GV 311.005
 - ◌ stale, holds under today's text: Not entitled even if no information had been presented  
   `CR.ExpunctionWaitingPeriods.entitled
     (let __src := arrest;
     { grade := __src.grade, released := __src.released, finalConviction := __src.finalConviction,
       chargePending := __src.chargePending, supervision := __src.supervision, warrant42A751b := __src.warrant42A751b,
       absconded := __src.absconded, daysSinceArrest := __src.daysSinceArrest, felonyCharge := __src.felonyCharge,
-      prosecutorCertifies := __src.prosecutorCertifies, limitationsExpired := __src.limitationsExpired })
+      prosecutorCertifies := __src.prosecutorCertifies, limitationsExpired := __src.limitationsExpired,
+      arrested := __src.arrested, acquitted := __src.acquitted, criminalEpisode := __src.criminalEpisode,
+      otherEpisodeOffense := __src.otherEpisodeOffense })
     { } =
   false`
   — amended since 2005-06-20 and not accounted for: 2025-01-01 H.B. 4504: CR 55A.051, CR 55A.052, CR 55A.053, CR 55A.054
-  — other cited sections amended since: 2025-01-01 H.B. 4504: CR 55A.001, CR 55A.002, CR 55A.151, CR 55A.152, CR 55A.153, CR 55A.154, CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 S.B. 1667: CR 55A.203, CR 55A.253, CR 55A.254
+  — other cited sections amended since: 2025-01-01 H.B. 4504: CR 55A.001, CR 55A.002, CR 55A.151, CR 55A.152, CR 55A.153, CR 55A.154, CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 S.B. 1667: CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 H.B. 229: GV 311.005
 - ◌ stale, holds under today's text: Court of appeals (reversed): entitled to expunction on the petition of 16 February 2006  
   `CR.ExpunctionWaitingPeriods.entitled arrest dismissal = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 2005-06-20 and not accounted for: 2025-01-01 H.B. 4504: CR 55A.051, CR 55A.052, CR 55A.053, CR 55A.054
-  — other cited sections amended since: 2025-01-01 H.B. 4504: CR 55A.001, CR 55A.002, CR 55A.151, CR 55A.152, CR 55A.153, CR 55A.154, CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 S.B. 1667: CR 55A.203, CR 55A.253, CR 55A.254
+  — other cited sections amended since: 2025-01-01 H.B. 4504: CR 55A.001, CR 55A.002, CR 55A.151, CR 55A.152, CR 55A.153, CR 55A.154, CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 S.B. 1667: CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 H.B. 229: GV 311.005
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -174,7 +176,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 2
 | `CriminalLimitations.Period.start` | `some date 2005 6 20` | Where a period starts. |
 | `CriminalLimitations.Period.days` | `730` | The length in days of a period counted from day `start`, in calendar years (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. |
 | `CriminalLimitations.timely` | `true` | "May be presented within" the period, "and not afterward". |
-| `CriminalLimitations.lastDay` | `some date 2007 6 21` | The last day on which presentment is in time, if there is one. |
+| `CriminalLimitations.lastDay` | `some date 2007 6 21` | The last day on which presentment is in time under arts. 12.01–12.05, if there is one. `lastDayOn` adds the weekend and holiday rule. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
 **Amended since 2005-06-20** (the offense was committed (assumed by the court: 20 June 2005)); rows that take no date read today's text: 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 H.B. 3376: CR 12.01, PE 34.02, PE 35.02, PE 71.02; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; 2005-09-01 S.B. 6: PE 22.011, PE 22.04, PE 25.01; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 H.B. 1634: PE 28.02; 2005-09-01 S.B. 563: PE 35A.02; 2007-06-15 H.B. 1121: PE 20A.01, PE 20A.02; 2007-09-01 H.B. 716: CR 12.01; 2007-09-01 H.B. 8: CR 12.01, PE 21.02, PE 22.021, PE 38.17, PE 43.25; and 141 more
@@ -201,6 +203,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  
   *Assumed:* Yes: every period excludes its first day as 12.04 excludes the day of commission (`counted`).
+- When the last day to present an indictment, information or complaint is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) let it be presented on the next day that is none of these?  
+  *Assumed:* Yes: `lastDayOn` and `timelyOn` carry the last day forward; `lastDay` and `timely` give the day arts. 12.01-12.05 reach without it.
 
 ## TxLaw.Rules.CR.ExpunctionWaitingPeriods
 
@@ -219,7 +223,11 @@ Facts as formalized:
   felonyCharge := false,
   instrumentPresented := true,
   prosecutorCertifies := false,
-  limitationsExpired := false }
+  limitationsExpired := false,
+  arrested := none,
+  acquitted := false,
+  criminalEpisode := false,
+  otherEpisodeOffense := false }
 ```
 ```lean
 -- dismissal : CR.ExpunctionWaitingPeriods.Dismissal
@@ -255,14 +263,15 @@ Facts as formalized:
 | `ExpunctionWaitingPeriods.art053a2E` | `false` | 55A.053(a)(2)(E): "the indictment or information was void" |
 | `ExpunctionWaitingPeriods.art053a2` | `false` | 55A.053(a)(2): the court finds one of (A)–(E). |
 | `ExpunctionWaitingPeriods.art054` | `false` | 55A.054: "prosecution ... is no longer possible because the limitations period has expired" |
+| `ExpunctionWaitingPeriods.art151` | `false` | 55A.151: "A court may not order the expunction of records and files relating to an arrest for an offense for which a person is subsequently acquitted" if the offense "arose out of a criminal episode" and the person "was convicted of or remains subject to prosecution for at least one other offense" of it. True when the bar applies. The article names no subchapter, so it reaches this one. |
 | `ExpunctionWaitingPeriods.art153` | `false` | 55A.153: "Notwithstanding any provision of Subchapter A, B, or C, a person may not expunge records and files relating to an arrest that occurs pursuant to a warrant issued under Article 42A.751(b)." True when the bar applies. |
 | `ExpunctionWaitingPeriods.art154` | `false` | 55A.154: an absconder "is not eligible under Article 55A.052(a)(1), (2), or (3) or 55A.054". True when the bar applies. |
 | `ExpunctionWaitingPeriods.route052` | `false` | Entitlement under 55A.052: subchapter applies, nothing presented, and a waiting period has run (unless 55A.154 bars it) or the state certifies. 55A.052(b): limitations does not matter, so `limitationsExpired` is not read. |
 | `ExpunctionWaitingPeriods.route053` | `false` | Entitlement under 55A.053. 55A.053(d): limitations does not matter. |
 | `ExpunctionWaitingPeriods.route054` | `false` | Entitlement under 55A.054, unless 55A.154 bars it. |
-| `ExpunctionWaitingPeriods.entitled` | `false` | Entitled to expunction under Subchapter B, subject to 55A.153. |
+| `ExpunctionWaitingPeriods.entitled` | `false` | Entitled to expunction under Subchapter B, subject to 55A.151 and 55A.153. |
 
-**Amended since 2005-06-20** (the offense was committed (assumed by the court: 20 June 2005)); rows that take no date read today's text: 2025-01-01 H.B. 4504: CR 55A.001, CR 55A.002, CR 55A.051, CR 55A.052, CR 55A.053, CR 55A.054, CR 55A.151, CR 55A.152, CR 55A.153, CR 55A.154, CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 S.B. 1667: CR 55A.203, CR 55A.253, CR 55A.254
+**Amended since 2005-06-20** (the offense was committed (assumed by the court: 20 June 2005)); rows that take no date read today's text: 2025-01-01 H.B. 4504: CR 55A.001, CR 55A.002, CR 55A.051, CR 55A.052, CR 55A.053, CR 55A.054, CR 55A.151, CR 55A.152, CR 55A.153, CR 55A.154, CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 S.B. 1667: CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 

@@ -13,8 +13,9 @@ enrolled bills in `data/raw/session-laws/` or from opinions that quote them.
   a motion under (b) must do (deny, extension allowed, dismiss with fees); the
   30-day cure; the discovery stay of (s); interlocutory appeal (§ 51.014(a)(9)).
 * § 101.021 (§ 2): whether governmental immunity is waived, by the vehicle route
-  or the property route, with premise defects (§ 101.022) and the emergency and
-  intentional-tort exclusions (§§ 101.055(2)–(3), 101.057(2)).
+  or the property route, with premise defects (§ 101.022) and the school
+  district, tax, emergency, police and fire, riot, intentional-tort and
+  attractive-nuisance exclusions (§§ 101.051, 101.055, 101.057, 101.059).
 * § 101.106 (§ 3): who is out of the suit, and whether the governmental unit can
   still be sued; the 1985 text for suits filed before September 1, 2003.
 * § 38.001 (§ 4): whether attorney's fees are owed, against whom (dated:
@@ -35,11 +36,13 @@ factfinder's finding. Whether a report's deficiencies can be cured is a judgment
 result here says only that an extension is available. The amount of a reasonable
 fee is for the factfinder.
 
-**Not modelled.** Former art. 4590i § 13.01 (suits filed before September 1,
-2003); qualifications of experts under §§ 74.401–.403 beyond the profession of a
-causation author; the preliminary determination of § 74.353 beyond the later
+**Not modelled.** Former art. 4590i § 13.01 (actions commenced before
+September 1, 2003); qualifications of experts under §§ 74.401–.403 beyond the
+profession of a causation author; the preliminary determination of § 74.353 beyond the later
 date it sets; damages caps (§ 101.023), notice (§ 101.101), discretionary acts
-(§ 101.056), road signs (§ 101.060); Transportation Code §§ 452.056(d) and
+(§ 101.056), road signs (§ 101.060), legislative, judicial and state military
+functions (§§ 101.052–101.054), 9-1-1 service (§ 101.062) and the other
+exclusions of subchapter C not listed above; Transportation Code §§ 452.056(d) and
 452.0561(c), which limit a transit contractor's liability to what the authority's
 would be and which *Fort Worth Transportation Authority v. Rodriguez*, 547 S.W.3d
 830 (Tex. 2018), read to give the contractor's employee the protection of
@@ -54,7 +57,8 @@ namespace TxLaw.Rules.CP.CommonClaims
 def cites : List (Code × String) :=
   [(.CP, "74.351"), (.CP, "74.001"), (.CP, "74.353"), (.CP, "51.014"),
    (.CP, "101.001"), (.CP, "101.021"), (.CP, "101.022"), (.CP, "101.025"),
-   (.CP, "101.055"), (.CP, "101.057"), (.CP, "101.106"),
+   (.CP, "101.051"), (.CP, "101.055"), (.CP, "101.057"), (.CP, "101.059"),
+   (.CP, "101.106"),
    (.CP, "38.001"), (.CP, "38.002"), (.CP, "38.006"),
    (.FA, "161.001"), (.GV, "311.014")]
 
@@ -173,12 +177,13 @@ structure Report where
 
 /-- (r)(5)(C)–(F): who may give the causation opinion. (F), chiropractors, was
 added for actions commenced on or after September 1, 2023 (S.B. 2171). -/
-def causationAuthorOk (defendantIs : Profession) (filed : Day) (r : Report) : Bool :=
+def causationAuthorOk (defendantIs : Profession) (commenced : Day) (r : Report) : Bool :=
   r.qualifiedOnCausation &&
   (r.author == .physician ||
    (r.author == .dentist && defendantIs == .dentist) ||
    (r.author == .podiatrist && defendantIs == .podiatrist) ||
-   (r.author == .chiropractor && defendantIs == .chiropractor && decide (date 2023 9 1 ≤ filed)))
+   (r.author == .chiropractor && defendantIs == .chiropractor &&
+      decide (date 2023 9 1 ≤ commenced)))
 
 /-- One defendant's motion under (b). -/
 structure ReportCase where
@@ -204,6 +209,14 @@ structure ReportCase where
   cureDeadline : Option Day := none
   /-- The day the motion is decided. -/
   decided : Day
+  /-- The day the action (the suit) was commenced, when earlier than `filed`: a
+  defendant added to a pending suit. H.B. 658, S.B. 232 and S.B. 2171 each apply
+  "only to an action commenced on or after" their dates. H.B. 4 (2003) is read
+  the same way; its enrolled words were not checked. -/
+  commenced : Option Day := none
+
+/-- The day that chooses the text of § 74.351. -/
+def ReportCase.actionCommenced (c : ReportCase) : Day := c.commenced.getD c.filed
 
 /-- The 120th day, (a). Dated:
 * 2003 text: "after the date the claim was filed"; 2005 (H.B. 2645): "after the
@@ -211,7 +224,7 @@ structure ReportCase where
 * actions commenced on or after September 1, 2013 (H.B. 658): "after the date
   each defendant's original answer is filed". `none` while there is no answer. -/
 def statutoryDeadline (c : ReportCase) : Option Day :=
-  let anchor := if date 2013 9 1 ≤ c.filed then c.answered else some c.filed
+  let anchor := if date 2013 9 1 ≤ c.actionCommenced then c.answered else some c.filed
   anchor.map fun a => rollForward c.holidays (a.plus (120 + c.daysStayed))
 
 /-- The day the report is due: the statutory day, or a later agreed or
@@ -222,7 +235,7 @@ def reportDeadline (c : ReportCase) : Option Day :=
       | some x => if a < x then x else a
       | none => a
     later (later d c.agreedDeadline)
-      (if date 2021 9 1 ≤ c.filed then c.preliminaryDeadline else none)
+      (if date 2021 9 1 ≤ c.actionCommenced then c.preliminaryDeadline else none)
 
 def Report.qualifies (r : Report) : Bool := r.opinesClaimHasMerit && r.implicatesDefendant
 
@@ -244,40 +257,46 @@ def consideredReports (c : ReportCase) : List Report :=
     | none => false
 
 /-- (i), (r)(6), (l): the reports read together cover standard of care,
-breach and causation, each from a qualified author, with a CV. One adequately
+breach and causation, each from a qualified author, with a CV. Only reports
+served with their CVs count toward this: (a) wants a CV "of each expert listed
+in the report", and (i) lets separate reports satisfy "any requirement", so a
+superseded report without one does not spoil a complete one. One adequately
 reported theory is enough for the whole claim against the defendant (*Certified
 EMS v. Potts*, 2013). For a claim that is only vicarious, "defendant" in the
 report means the person whose conduct is complained of (*Gardner v. U.S.
 Imaging*, 2008). -/
 def isAdequate (c : ReportCase) : Bool :=
-  let rs := consideredReports c
-  rs.all (·.cvServed) &&
+  let rs := (consideredReports c).filter (·.cvServed)
   rs.any (fun r => r.statesStandard && r.qualifiedOnStandard) &&
   rs.any (fun r => r.statesBreach && r.qualifiedOnStandard) &&
-  rs.any (fun r => r.explainsCausation && causationAuthorOk c.defendantIs c.filed r)
+  rs.any (fun r => r.explainsCausation && causationAuthorOk c.defendantIs c.actionCommenced r)
 
 /-- (a), last sentence: objections are due "not later than the later of the 21st
 day after the date the report is served or the 21st day after the date the
-defendant's answer is filed". Before the 2013 text: 21 days after service. -/
-def objectionDeadline (c : ReportCase) (r : Report) : Day :=
+defendant's answer is filed". `none` while there is no answer: the later of the
+two days is not yet known. Before the 2013 text: 21 days after service. -/
+def objectionDeadline (c : ReportCase) (r : Report) : Option Day :=
   let fromService := r.served.plus 21
-  let day := match c.answered with
-    | some a => if date 2013 9 1 ≤ c.filed ∧ fromService < a.plus 21 then a.plus 21
-                else fromService
-    | none => fromService
-  rollForward c.holidays day
+  let day :=
+    if date 2013 9 1 ≤ c.actionCommenced then
+      c.answered.map fun a => fromService.later (a.plus 21)
+    else some fromService
+  day.map (rollForward c.holidays)
 
 /-- "failing which all objections are waived": no objection by the deadline,
 once the deadline has passed. -/
 def objectionsWaived (c : ReportCase) : Bool :=
-  (consideredReports c).all fun r => match c.objected with
-    | some o => decide (objectionDeadline c r < o)
-    | none => decide (objectionDeadline c r < c.decided)
+  (consideredReports c).all fun r => match objectionDeadline c r with
+    | none => false
+    | some d => match c.objected with
+      | some o => decide (d < o)
+      | none => decide (d < c.decided)
 
 inductive Disposition where
   /-- § 74.351 does not reach the case: not a health care liability claim, or
-  filed before September 1, 2003 (art. 4590i governs). -/
+  an action commenced before September 1, 2003 (art. 4590i governs). -/
   | notGoverned
+  /-- The 120 days, or the extension already granted under (c), have not run out. -/
   | reportNotYetDue
   | motionDenied
   /-- The court "may grant one 30-day extension" or may dismiss. *Scoresby*:
@@ -289,15 +308,18 @@ inductive Disposition where
 
 /-- What the court must or may do with a motion under (b), (c) and (l). -/
 def dispose (c : ReportCase) : Disposition :=
-  if c.filed < date 2003 9 1 ∨ isHealthCareLiabilityClaim c.claim = false then .notGoverned
+  if c.actionCommenced < date 2003 9 1 ∨ isHealthCareLiabilityClaim c.claim = false
+  then .notGoverned
   else if isAdequate c then .motionDenied
   else if !(curableReports c).isEmpty && objectionsWaived c then .motionDenied
   else match reportDeadline c with
     | none => .reportNotYetDue
     | some d =>
       if c.decided ≤ d then .reportNotYetDue
-      else if (curableReports c).isEmpty || c.cureDeadline.isSome then .dismissedWithFees
-      else .extensionAvailable
+      else if (curableReports c).isEmpty then .dismissedWithFees
+      else match c.cureDeadline with
+        | some e => if c.decided ≤ e then .reportNotYetDue else .dismissedWithFees
+        | none => .extensionAvailable
 
 /-- (b): the court "shall, subject to Subsection (c), enter an order that" both
 "awards ... reasonable attorney's fees and costs" (1) and "dismisses the claim"
@@ -314,17 +336,19 @@ inductive Discovery where
   | oralDeposition | presuitDeposition
   deriving DecidableEq, Repr
 
-/-- (s): until the report is served, "all discovery ... is stayed except" for
-information "related to the patient's health care" by (1) written discovery,
+/-- (s): until the report is served, "all discovery ... is stayed except for the
+acquisition by the claimant of information" that is "related to the patient's
+health care", by (1) written discovery,
 (2) depositions on written questions, (3) discovery from nonparties. The stay
 reaches a presuit deposition of a potential defendant (*In re Jorden*, 2008), and
 (3) does not reach a provider against whom a health care claim is contemplated
 and on whom no report has been served (*In re Turner*, 2019). Operating policies
 are not "related to the patient's health care" (*In re LCS SP*, 2022). -/
 def discoveryAllowed (method : Discovery) (reportServed : Bool)
-    (aboutPatientsCare : Bool) (fromPotentialDefendantProvider : Bool := false) : Bool :=
+    (aboutPatientsCare : Bool) (fromPotentialDefendantProvider : Bool := false)
+    (byClaimant : Bool := true) : Bool :=
   reportServed ||
-  (aboutPatientsCare && match method with
+  (byClaimant && aboutPatientsCare && match method with
     | .writtenDiscovery192 | .depositionOnWrittenQuestions => true
     | .nonpartyDiscovery205 => !fromPotentialDefendantProvider
     | .oralDeposition | .presuitDeposition => false)
@@ -376,6 +400,30 @@ def afterExtension : ReportCase :=
 example : dispose { afterExtension with reports := [weakReport, cured] } = .motionDenied := by
   decide
 example : dispose afterExtension = .dismissedWithFees := by decide
+/-- While the 30 days are still running there is nothing to dismiss for. -/
+example : dispose { afterExtension with decided := date 2015 9 15 } = .reportNotYetDue := by
+  decide
+/-- A first report without a CV does not spoil a complete one served in time. -/
+example : dispose { afterExtension with
+    reports := [{ served := date 2015 7 1, cvServed := false }, cured] } = .motionDenied := by
+  decide
+/-- Alone, it is a deficient report. -/
+example : dispose { noReportCase with
+    reports := [{ served := date 2015 7 1, cvServed := false }],
+    objected := some (date 2015 7 10) } = .extensionAvailable := by decide
+/-- With no answer filed, no objection is waived and no report is due. -/
+example : dispose { noReportCase with answered := none, reports := [weakReport] }
+    = .reportNotYetDue := by decide
+/-- A doctor added in 2014 to a suit commenced in June 2013: the old text, so the
+120 days run from filing. -/
+example : dispose { noReportCase with
+    commenced := some (date 2013 6 3), filed := date 2014 1 15,
+    answered := some (date 2014 2 10), decided := date 2014 5 20 }
+    = .dismissedWithFees := by decide
+/-- The stay's exception is the claimant's alone. -/
+example : discoveryAllowed .writtenDiscovery192 false true = true := by decide
+example : discoveryAllowed .writtenDiscovery192 false true (byClaimant := false) = false := by
+  decide
 /-- Before 2013 the 120 days ran from filing. -/
 example : reportDeadline { noReportCase with filed := date 2008 3 3 }
     = some (date 2008 7 1) := by decide
@@ -491,10 +539,23 @@ structure TortFacts where
   of Transp. v. Able*, 35 S.W.3d 608 (Tex. 2000)). -/
   jointVenturerDefect : Option Premises := none
   emergency : Option Emergency := none
-  /-- The claim is about the method of providing police or fire protection, § 101.055(3). -/
+  /-- The claim arises "from the failure to provide or the method of providing
+  police or fire protection", § 101.055(3). -/
   policeOrFireMethod : Bool := false
   /-- "arising out of assault, battery, false imprisonment, or any other intentional tort". -/
   intentionalTort : Bool := false
+  /-- The unit is a school district or a junior college district, § 101.051. -/
+  schoolOrJuniorCollegeDistrict : Bool := false
+  /-- What is motor-driven is a motor vehicle, not other motor-driven equipment
+  (matters only under § 101.051). -/
+  motorVehicle : Bool := true
+  /-- "arising in connection with the assessment or collection of taxes", § 101.055(1). -/
+  taxAssessmentOrCollection : Bool := false
+  /-- "connected with any act or omission arising out of civil disobedience, riot,
+  insurrection, or rebellion", § 101.057(1). -/
+  civilDisobedienceOrRiot : Bool := false
+  /-- "based on the theory of attractive nuisance", § 101.059. -/
+  attractiveNuisance : Bool := false
   deriving DecidableEq, Repr
 
 def TortFacts.actorIsEmployee (f : TortFacts) : Bool :=
@@ -503,9 +564,11 @@ def TortFacts.actorIsEmployee (f : TortFacts) : Bool :=
 def TortFacts.officiallyImmune (f : TortFacts) : Bool :=
   f.discretionaryAct && f.objectiveGoodFaith && f.onAssignedWork
 
-/-- §§ 101.055(2)–(3), 101.057(2): "This chapter does not apply". -/
+/-- §§ 101.055, 101.057, 101.059: "This chapter does not apply". § 101.057(1)
+reaches a claim for "injury or death", not for property damage. -/
 def excludedClaim (f : TortFacts) : Bool :=
-  f.intentionalTort || f.policeOrFireMethod ||
+  f.intentionalTort || f.policeOrFireMethod || f.taxAssessmentOrCollection ||
+  f.attractiveNuisance || (f.civilDisobedienceOrRiot && f.harm != .propertyDamage) ||
   (match f.emergency with | some e => e.excluded | none => false)
 
 /-- § 101.021(1): damage, injury or death proximately caused by an employee in
@@ -529,18 +592,26 @@ damage.
   reading of liability "according to Texas law", not on words of (2).
 * A premises defect rests on the unit's own duty, not on any employee's act or
   immunity (*Able*), and a private joint venturer answers for the other
-  venturer's negligence, so the unit does too (*Able*). -/
+  venturer's negligence, so the unit does too (*Able*).
+* "so caused" is by the act or negligence "of an employee acting within his scope
+  of employment", for a thing's defective condition as for its use (premises
+  defects are treated as above). -/
 def propertyRoute (f : TortFacts) : Bool :=
   f.harm != .propertyDamage && f.proximateCause &&
-  ((f.property == .usedByEmployee && f.actorIsEmployee && f.onAssignedWork && f.employeeAtFault &&
-      !f.officiallyImmune) ||
-   (f.property == .defectiveCondition && f.employeeAtFault) ||
+  ((f.actorIsEmployee && f.onAssignedWork && f.employeeAtFault &&
+     ((f.property == .usedByEmployee && !f.officiallyImmune) ||
+      f.property == .defectiveCondition)) ||
    (match f.premises with | some p => premisesDutyBreached p | none => false) ||
    (match f.jointVenturerDefect with | some p => premisesDutyBreached p | none => false))
 
-/-- Is the governmental unit's immunity waived by § 101.021? -/
+/-- Is the governmental unit's immunity waived by § 101.021? § 101.051: "Except
+as to motor vehicles, this chapter does not apply to a school district or to a
+junior college district." A choice: what is left for such a district is the
+vehicle route with a motor vehicle (`CaseLaw.schoolDistrictMotorVehicle`). -/
 def immunityWaived (f : TortFacts) : Bool :=
-  !excludedClaim f && (vehicleRoute f || propertyRoute f)
+  !excludedClaim f &&
+  (if f.schoolOrJuniorCollegeDistrict then vehicleRoute f && f.motorVehicle
+   else vehicleRoute f || propertyRoute f)
 
 /-- Property damage is reached only through a vehicle or motor-driven equipment. -/
 theorem property_damage_needs_vehicle (f : TortFacts) (h : f.harm = .propertyDamage)
@@ -583,6 +654,27 @@ def ventureDefect : TortFacts :=
   { harm := .death, employeeAtFault := false,
     jointVenturerDefect := some { unitActuallyKnew := true } }
 example : immunityWaived ventureDefect = true := by decide
+/-- A contractor's fault, or an employee's off the job, causes nothing "so". -/
+def badChair : TortFacts :=
+  { harm := .personalInjury, employeeAtFault := true, property := .defectiveCondition }
+example : immunityWaived badChair = true := by decide
+example : immunityWaived { badChair with independentContractor := true } = false := by decide
+example : immunityWaived { badChair with onAssignedWork := false } = false := by decide
+/-- A school district answers for its bus, not for its premises or a mower. -/
+example : immunityWaived { busCrash with schoolOrJuniorCollegeDistrict := true } = true := by
+  decide
+example : immunityWaived
+    { harm := .personalInjury, employeeAtFault := true,
+      premises := some { unitActuallyKnew := true }, schoolOrJuniorCollegeDistrict := true }
+    = false := by decide
+example : immunityWaived { busCrash with
+    schoolOrJuniorCollegeDistrict := true, motorVehicle := false } = false := by decide
+/-- Riot (injury, not property damage), taxes and attractive nuisance. -/
+example : immunityWaived { busCrash with civilDisobedienceOrRiot := true } = false := by decide
+example : immunityWaived { busCrash with
+    harm := .propertyDamage, civilDisobedienceOrRiot := true } = true := by decide
+example : immunityWaived { busCrash with taxAssessmentOrCollection := true } = false := by decide
+example : immunityWaived { busCrash with attractiveNuisance := true } = false := by decide
 
 end Examples
 
@@ -635,9 +727,12 @@ a judgment rendered together with the one against the unit (*Thomas v. Oldham*,
 895 S.W.2d 352 (Tex. 1995)).
 
 Current text: (a) suing the unit first bars the employee, in any capacity
-(*Molina v. Alvarado*, 2015); (c) settlement; (e) both sued, on the unit's
-motion; (f) employee sued for conduct in scope, on the employee's motion
-(whether or not the unit is then substituted). -/
+(*Molina v. Alvarado*, 2015); (c) settlement; (e) both sued, at once or the
+unit added later, on the unit's motion; (f) employee sued for conduct in scope,
+on the employee's motion (whether or not the unit is then substituted). Adding
+the unit later does not by itself bring (a) against an employee sued first for
+conduct in scope (*Stinson v. Fontenot*, 2014); for conduct outside it, a
+choice: the same (`CaseLaw.unitAddedAfterEmployee`). -/
 def employeeDismissed (f : ElectionFacts) : Bool :=
   f.theory == .commonLawTort && f.isEmployee &&
   (if f.filed < date 2003 9 1 then f.unitSettled || f.judgmentForOrAgainstUnit
@@ -645,8 +740,9 @@ def employeeDismissed (f : ElectionFacts) : Bool :=
      match f.sued with
      | .unitOnly => false
      | .unitThenEmployee => true
-     | .bothAtOnce => f.unitMovedToDismiss || (f.withinScope && f.employeeMoved.isSome)
-     | .employeeOnly | .employeeThenUnit => f.withinScope && f.employeeMoved.isSome)
+     | .bothAtOnce | .employeeThenUnit =>
+       f.unitMovedToDismiss || (f.withinScope && f.employeeMoved.isSome)
+     | .employeeOnly => f.withinScope && f.employeeMoved.isSome)
 
 /-- (f): the unit was substituted in time: named "on or before the 30th day after
 the date the motion is filed" (or before any motion). It does not decide whether
@@ -691,6 +787,10 @@ example : unitBarred { sueDriver with withinScope := false } = true := by decide
 /-- Suing the city first: the employee is out even if alleged to act for himself. -/
 example : employeeDismissed
     { filed := date 2012 5 1, sued := .unitThenEmployee, withinScope := false } = true := by decide
+/-- (e) reaches a suit against both however it came to be one. -/
+example : employeeDismissed
+    { filed := date 2012 5 1, sued := .employeeThenUnit, withinScope := false,
+      unitMovedToDismiss := true } = true := by decide
 /-- Before 2003, only a judgment or settlement barred the employee. -/
 example : employeeDismissed
     { filed := date 1996 5 1, sued := .bothAtOnce, unitMovedToDismiss := true }
@@ -725,9 +825,9 @@ inductive Payer where
   deriving DecidableEq, Repr
 
 /-- Against whom (b) allows fees. Dated by the day the action was commenced:
-* before September 1, 2021: "from an individual or corporation" (charitable and
-  religious corporations are `corporation` here); LLCs and partnerships are not
-  named (`CaseLaw.oldCorporation`);
+* before September 1, 2021: "from an individual or corporation" (charitable,
+  religious and quasi-governmental payers are reached when incorporated, see
+  `feesOwed`); LLCs and partnerships are not named (`CaseLaw.oldCorporation`);
 * from then (H.B. 1578): "from an individual or organization other than a
   quasi-governmental entity ..., a religious organization, a charitable
   organization, or a charitable trust". -/
@@ -739,13 +839,14 @@ def reachesPayer (commenced : Day) (p : Payer) : Bool :=
   else
     match p with
     | .individual | .corporation => true
-    | .religiousOrganization | .charitableOrganization => true
+    | .religiousOrganization | .charitableOrganization | .quasiGovernmental => true
     | _ => false
 
 structure FeeClaim where
   kind : ClaimKind
   payer : Payer
-  /-- For religious and charitable payers before the 2021 text: it is incorporated. -/
+  /-- For religious, charitable and quasi-governmental payers before the 2021
+  text: it is incorporated. -/
   payerIncorporated : Bool := true
   commenced : Day
   /-- The fee seeker is the one asserting the claim, not defending it. -/
@@ -765,16 +866,18 @@ structure FeeClaim where
   scheme (see `insurerException`). That a listed provision has a fee clause for
   some other kind of claim is not enough. -/
   insuranceStatuteGivesFees : Bool := false
+  holidays : List Day := []
 
 /-- § 38.002: a lawyer, presentment, and no tender "before the expiration of the
-30th day after the claim is presented". -/
+30th day after the claim is presented". A 30th day that is a weekend or holiday
+is carried forward (Gov't Code § 311.014(b)). -/
 def procedureMet (c : FeeClaim) : Bool :=
   c.hasAttorney &&
   match c.presented with
   | none => false
   | some p => match c.tendered with
     | none => true
-    | some t => decide (p.plus 30 < t)
+    | some t => decide (rollForward c.holidays (p.plus 30) < t)
 
 /-- § 38.006 says "This chapter does not apply" to a contract of an insurer
 subject to the listed provisions, with no further condition. The block does not
@@ -795,7 +898,8 @@ def feesOwed (c : FeeClaim) : Bool :=
   (decide (0 < c.damages) || c.otherReliefOfValue) &&
   reachesPayer c.commenced c.payer &&
   (c.payerIncorporated || decide (date 2021 9 1 ≤ c.commenced) ||
-    !(c.payer == .religiousOrganization || c.payer == .charitableOrganization)) &&
+    !(c.payer == .religiousOrganization || c.payer == .charitableOrganization ||
+      c.payer == .quasiGovernmental)) &&
   procedureMet c && !insurerException c
 
 /-- A defendant who defeats the claim gets nothing under § 38.001. -/
@@ -843,6 +947,19 @@ example : feesOwed { breach with damages := 0 } = false := by decide
 example : feesOwed { breach with tendered := some (date 2014 10 20) } = false := by decide
 example : feesOwed { breach with kind := .other } = false := by decide
 example : feesOwed { breach with insurerContract := true } = true := by decide
+/-- Before 2021 an incorporated quasi-governmental payer is a corporation. -/
+example : feesOwed { breach with payer := .quasiGovernmental } = true := by decide
+example : feesOwed { breach with payer := .quasiGovernmental, payerIncorporated := false }
+    = false := by decide
+example : feesOwed { breach with payer := .quasiGovernmental, commenced := date 2022 1 5 }
+    = false := by decide
+/-- The 30th day is Saturday, January 31: a Monday tender is in time. -/
+example : feesOwed { breach with
+    commenced := date 2015 3 2, presented := some (date 2015 1 1),
+    tendered := some (date 2015 2 2) } = false := by decide
+example : feesOwed { breach with
+    commenced := date 2015 3 2, presented := some (date 2015 1 1),
+    tendered := some (date 2015 2 3) } = true := by decide
 
 end Examples
 
@@ -929,10 +1046,20 @@ inductive Act where
   | named (p : Protected) (seriousRisk : Bool := false)
   deriving DecidableEq, Repr
 
-/-- (c): "does not constitute clear and convincing evidence sufficient". -/
-def Act.counts (s : SuitDates) : Act → Bool
+/-- (c)(7) (H.B. 567) and (c)(8)–(9) (H.B. 1151): "apply only to a suit filed
+by the Department of Family and Protective Services". A choice: those words are
+followed, so they protect nothing in a private suit
+(`CaseLaw.privateSuitExclusions`). -/
+def Protected.departmentOnly : Protected → Bool
+  | .ageAppropriateIndependence | .refusedPsychiatricTreatment | .alternativeTreatment => true
+  | _ => false
+
+/-- (c): "does not constitute clear and convincing evidence sufficient".
+`departmentSuit`: the Department of Family and Protective Services filed. -/
+def Act.counts (s : SuitDates) (a : Act) (departmentSuit : Bool := true) : Bool :=
+  match a with
   | .named p risk =>
-    decide (s.filed < p.since) ||
+    decide (s.filed < p.since) || (p.departmentOnly && !departmentSuit) ||
     (risk && (p == .refusedPsychiatricTreatment || p == .alternativeTreatment))
   | _ => true
 
@@ -965,7 +1092,10 @@ structure ParentFacts where
   acts : List Act := []
   /-- Months in a row without support in accordance with ability. -/
   monthsUnsupported : Nat := 0
-  /-- Months from the end of that period to the filing of the petition. -/
+  /-- The last day of that period. -/
+  nonsupportEnded : Option Day := none
+  /-- Used when that day is not given: months from the end of the period to the
+  filing of the petition, a part of a month counted as a whole one. -/
   monthsFromNonsupportToPetition : Nat := 0
   abandonedUnidentified : Bool := false
   identityDiscoverable : Bool := false
@@ -979,8 +1109,14 @@ structure ParentFacts where
   /-- Convicted, put on community supervision (deferred included) or adjudicated,
   as criminally responsible for a child's death or serious injury. -/
   childHarmOffense : Option ListedOffense := none
+  /-- The day that offense was committed (its first element, S.B. 24 § 7.01). If
+  not given, the day the suit was filed stands in for it. -/
+  offenseCommitted : Option Day := none
   priorTerminationOnDE : Bool := false
-  /-- Months from the department's conservatorship in that earlier case to this petition. -/
+  /-- The day the department was granted managing conservatorship in that earlier case. -/
+  earlierConservatorshipGranted : Option Day := none
+  /-- Used when that day is not given: months from it to this petition, a part of
+  a month counted as a whole one. -/
   monthsSinceEarlierConservatorship : Nat := 0
   /-- Months the child has been in the department's managing conservatorship. -/
   monthsInConservatorship : Nat := 0
@@ -1010,6 +1146,11 @@ structure ParentFacts where
   usedDuringPregnancy : Bool := false
   /-- (a)(2): withdrawal, harmful effects, or the substance in the child's body. -/
   newbornShowedEffects : Bool := false
+  /-- This parent was "the cause of the child being born addicted": a mother by
+  her own use; the other parent only if something he did brought it about. -/
+  causedBornAddicted : Bool := false
+  /-- Holidays, for the (d-1) filing date. -/
+  holidays : List Day := []
   leftAtEmergencyInfantProvider : Bool := false
   convictedAgainstOtherParent : Option OtherParentCrime := none
   supervisedForAssaultOnOtherParent : Bool := false
@@ -1020,31 +1161,44 @@ structure ParentFacts where
 require a course of conduct, not one act (`CaseLaw.singleActEndangers`); the
 conduct need not be aimed at the child or injure it (*Tex. Dep't of Human Servs.
 v. Boyd*, 727 S.W.2d 531 (Tex. 1987)). -/
-def established (s : SuitDates) (f : ParentFacts) : Ground → Bool
+def established (s : SuitDates) (f : ParentFacts) (g : Ground)
+    (departmentSuit : Bool := true) : Bool :=
+  match g with
   | .leftIntendingNotToReturn => f.leftChild && f.leftWithNonParent && f.saidWouldNotReturn
   | .leftThreeMonths =>
     f.leftChild && f.leftWithNonParent && !f.saidWouldReturn &&
     !f.adequateSupportProvided && decide (3 ≤ f.monthsAway)
   | .leftSixMonths => f.leftChild && !f.adequateSupportProvided && decide (6 ≤ f.monthsAway)
   | .endangeringSurroundings => f.surroundingsEndangered && f.knewOfSurroundings
-  | .endangeringConduct => decide (2 ≤ (f.acts.filter (·.counts s)).length)
+  | .endangeringConduct =>
+    decide (2 ≤ (f.acts.filter fun a => a.counts s departmentSuit).length)
   | .failedToSupport =>
-    decide (12 ≤ f.monthsUnsupported) && decide (f.monthsFromNonsupportToPetition ≤ 6)
+    -- "a period of one year ending within six months of the date of the filing"
+    decide (12 ≤ f.monthsUnsupported) &&
+    (match f.nonsupportEnded with
+     | some e => decide (minusMonths s.filed 6 ≤ e)
+     | none => decide (f.monthsFromNonsupportToPetition ≤ 6))
   | .unidentifiedAbandonment => f.abandonedUnidentified && !f.identityDiscoverable
   | .abandonedPregnantMother => f.abandonedMotherAndChild
   | .refusedCourtOrder261 => f.defiedOrderUnder261D
   | .schoolOrAbsence => f.majorCauseOfTruancyOrRunaway
   | .relinquishment => f.signedRelinquishment && !f.affidavitRevoked
   | .childDeathOrInjuryCrime =>
+    -- H.B. 8 § 4.01 and S.B. 24 § 7.01 date the additions by the offense
+    let committed := f.offenseCommitted.getD s.filed
     match f.childHarmOffense with
     | some .original => true
-    | some .continuousSexualAbuse => decide (date 2007 9 1 ≤ s.filed)
-    | some .traffickingOrCompelledProstitution => decide (date 2011 9 1 ≤ s.filed)
+    | some .continuousSexualAbuse => decide (date 2007 9 1 ≤ committed)
+    | some .traffickingOrCompelledProstitution => decide (date 2011 9 1 ≤ committed)
     | none => false
   | .priorTerminationDE =>
-    -- (d-1), orders rendered from September 1, 2021: petition within one year
+    -- (d-1), orders rendered from September 1, 2021: petition "not later than
+    -- the first anniversary" (a weekend or holiday carries it, § 311.014(b))
     f.priorTerminationOnDE &&
-    (decide (s.ordered < date 2021 9 1) || decide (f.monthsSinceEarlierConservatorship ≤ 12))
+    (decide (s.ordered < date 2021 9 1) ||
+     match f.earlierConservatorshipGranted with
+     | some d => decide (s.filed ≤ rollForward f.holidays (plusYears d 1))
+     | none => decide (f.monthsSinceEarlierConservatorship ≤ 12))
   | .constructiveAbandonment =>
     decide (6 ≤ f.monthsInConservatorship) && f.departmentMadeReasonableEfforts &&
     !f.regularContact && f.unableToProvideSafeHome
@@ -1060,7 +1214,7 @@ def established (s : SuitDates) (f : ParentFacts) : Ground → Bool
     !(decide (date 2017 9 1 ≤ s.filed) && f.unableToComply && f.goodFaithAndNotAtFault)
   | .drugUse => f.drugUseEndangeredChild && (f.failedDrugProgram || f.usedAfterDrugProgram)
   | .imprisonment => f.convictedForKnowingCrime && decide (24 ≤ f.monthsConfinedFromPetition)
-  | .bornAddicted => f.usedDuringPregnancy && f.newbornShowedEffects
+  | .bornAddicted => f.usedDuringPregnancy && f.newbornShowedEffects && f.causedBornAddicted
   | .safeHaven => f.leftAtEmergencyInfantProvider && !f.saidWouldReturn
   | .crimeAgainstOtherParent =>
     match f.convictedAgainstOtherParent with
@@ -1072,8 +1226,9 @@ def established (s : SuitDates) (f : ParentFacts) : Ground → Bool
   | .solicitationOfMinor => f.convictedOfSolicitingMinor
 
 /-- A ground that was law for the suit and that the facts establish. -/
-def groundProved (s : SuitDates) (f : ParentFacts) (g : Ground) : Bool :=
-  inForce s g && established s f g
+def groundProved (s : SuitDates) (f : ParentFacts) (g : Ground)
+    (departmentSuit : Bool := true) : Bool :=
+  inForce s g && established s f g departmentSuit
 
 def allGrounds : List Ground :=
   [.leftIntendingNotToReturn, .leftThreeMonths, .leftSixMonths, .endangeringSurroundings,
@@ -1103,7 +1258,8 @@ def effortsFindingMet (t : Termination) : Bool :=
 /-- (b): at least one ground and best interest, both; with (f). One ground is
 enough (*In re A.V.*). -/
 def mayTerminate (t : Termination) : Bool :=
-  allGrounds.any (groundProved t.dates t.parent) && t.bestInterestFound && effortsFindingMet t
+  allGrounds.any (fun g => groundProved t.dates t.parent g t.departmentSuit) &&
+  t.bestInterestFound && effortsFindingMet t
 
 /-- A court of appeals must still review a challenged (D) or (E) finding when
 another ground would support the judgment, because of (M) (*In re N.G.*, 577
@@ -1117,9 +1273,9 @@ theorem best_interest_required (t : Termination) (h : t.bestInterestFound = fals
 
 /-- Best interest alone never suffices. -/
 theorem ground_required (t : Termination)
-    (h : ∀ g ∈ allGrounds, groundProved t.dates t.parent g = false) :
+    (h : ∀ g ∈ allGrounds, groundProved t.dates t.parent g t.departmentSuit = false) :
     mayTerminate t = false := by
-  have : allGrounds.any (groundProved t.dates t.parent) = false := by
+  have : allGrounds.any (fun g => groundProved t.dates t.parent g t.departmentSuit) = false := by
     simpa [List.any_eq_false] using h
   simp [mayTerminate, this]
 
@@ -1159,6 +1315,41 @@ example : groundProved dates2019 { acts := [.named .poverty, .named .homeschooli
 example : groundProved dates2019
     { convictedForKnowingCrime := true, monthsConfinedFromPetition := 18 } .imprisonment
     = false := by decide
+/-- The mother's use does not make the father the cause. -/
+example : groundProved dates2019 { usedDuringPregnancy := true, newbornShowedEffects := true }
+    .bornAddicted = false := by decide
+example : groundProved dates2019
+    { usedDuringPregnancy := true, newbornShowedEffects := true, causedBornAddicted := true }
+    .bornAddicted = true := by decide
+/-- (d-1): a petition two weeks after the first anniversary is late. -/
+def priorDE : ParentFacts :=
+  { priorTerminationOnDE := true, earlierConservatorshipGranted := some (date 2022 1 10) }
+example : groundProved { filed := date 2023 1 25, ordered := date 2023 9 1 } priorDE
+    .priorTerminationDE = false := by decide
+example : groundProved { filed := date 2023 1 10, ordered := date 2023 9 1 } priorDE
+    .priorTerminationDE = true := by decide
+/-- (F): a year of nonsupport ending more than six months before the petition. -/
+def unsupported : ParentFacts :=
+  { monthsUnsupported := 12, nonsupportEnded := some (date 2021 1 10) }
+example : groundProved { filed := date 2021 7 25, ordered := date 2022 1 1 } unsupported
+    .failedToSupport = false := by decide
+example : groundProved { filed := date 2021 7 10, ordered := date 2022 1 1 } unsupported
+    .failedToSupport = true := by decide
+/-- (L): compelling prostitution committed before S.B. 24 is not listed. -/
+example : groundProved { filed := date 2012 3 1, ordered := date 2013 1 1 }
+    { childHarmOffense := some .traffickingOrCompelledProstitution,
+      offenseCommitted := some (date 2010 5 1) } .childDeathOrInjuryCrime = false := by decide
+example : groundProved { filed := date 2012 3 1, ordered := date 2013 1 1 }
+    { childHarmOffense := some .traffickingOrCompelledProstitution,
+      offenseCommitted := some (date 2011 10 1) } .childDeathOrInjuryCrime = true := by decide
+/-- (c)(8)–(9) reach the department's suits only. -/
+def refusals : ParentFacts :=
+  { acts := [.named .refusedPsychiatricTreatment, .named .alternativeTreatment] }
+example : groundProved { filed := date 2025 10 1, ordered := date 2026 6 1 } refusals
+    .endangeringConduct = false := by decide
+example : mayTerminate
+    { dates := { filed := date 2025 10 1, ordered := date 2026 6 1 }, parent := refusals,
+      bestInterestFound := true, departmentSuit := false } = true := by decide
 
 end Examples
 
@@ -1201,6 +1392,33 @@ def singleActEndangers : OpenQuestion where
     handling, and did not say that one act is enough."
 
 theorem singleActEndangers_settled : Settled singleActEndangers := sorry
+
+def unitAddedAfterEmployee : OpenQuestion where
+  sections := [(.CP, "101.106")]
+  question := "An employee is sued first for conduct outside the scope of employment and \
+    the unit is added later: does (a) bar recovery from the employee without any motion?"
+  assumed := "No: the employee leaves on the unit's motion under (e). Stinson v. Fontenot \
+    (Tex. 2014, No. 11-1015) rejected the (a) route for conduct in scope only."
+
+theorem unitAddedAfterEmployee_settled : Settled unitAddedAfterEmployee := sorry
+
+def schoolDistrictMotorVehicle : OpenQuestion where
+  sections := [(.CP, "101.051"), (.CP, "101.021")]
+  question := "Does 'Except as to motor vehicles' leave a school or junior college district \
+    exposed to anything but a claim for the operation or use of a motor vehicle under \
+    § 101.021(1), such as a claim under (2) for a vehicle's condition?"
+  assumed := "No: only the § 101.021(1) route, with a motor vehicle."
+
+theorem schoolDistrictMotorVehicle_settled : Settled schoolDistrictMotorVehicle := sorry
+
+def privateSuitExclusions : OpenQuestion where
+  sections := [(.FA, "161.001")]
+  question := "Do (c)(7)–(9) apply in a termination suit not filed by the department? The \
+    acts that added them say their changes 'apply only to a suit filed by the Department of \
+    Family and Protective Services' on or after the effective date."
+  assumed := "No: in a private suit those three matters may count."
+
+theorem privateSuitExclusions_settled : Settled privateSuitExclusions := sorry
 
 end CaseLaw
 

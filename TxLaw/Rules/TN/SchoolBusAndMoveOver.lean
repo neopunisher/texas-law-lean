@@ -17,7 +17,11 @@ Legislature, 2025). Modelled:
 * "bodily injury" and "serious bodily injury" as Penal Code § 1.07(a)(8), (46)
   define them. § 1.07(a) speaks "In this code"; the definitions reach these
   Transportation Code offenses through Penal Code § 1.03(b) (Titles 1–3 "apply
-  to offenses defined by other laws").
+  to offenses defined by other laws");
+* § 542.404(a)–(b): both sections are offenses under Subtitle C and not among its
+  exceptions, so their fines double in a construction or maintenance work zone
+  (§ 472.022(e)(2)) when workers are present, the maximum fine of a Class A
+  misdemeanor or state jail felony included (`gradeMaxFine`).
 
 The two sections share their fine bands and their ladder (fine, repeat fine,
 Class A, state jail felony) but not their triggers, and the differences are
@@ -31,7 +35,9 @@ What the text leaves open is stated rather than settled quietly: both (c)s can
 give two punishments for one offense (`school_bus_gives_two_punishments`,
 `move_over_gives_two_punishments`); § 545.157(c)(3) has two readings
 (`c3_readings_differ`); § 311.014(b) can move the end of the lookback
-(`weekend_extends_lookback`). Each choice made is recorded in `CaseLaw` at the end.
+(`weekend_extends_lookback`); § 542.404(a) speaks of "any written notice to appear
+issued", which may or may not require that one was issued (`a404`). Each choice made
+is recorded in `CaseLaw` at the end.
 
 Not modelled: § 547.701 (the bus's signal equipment) beyond whether the signal
 is operating; the equipment standards of §§ 547.105, 547.305, 547.702; the
@@ -71,6 +77,28 @@ structure Prior where
   convicted : Option Day := none
   deriving DecidableEq, Repr
 
+/-- Where and when the offense was committed, as § 542.404(a) asks, with the
+"construction or maintenance work zone" that § 542.404(b) takes from
+§ 472.022(e)(2). The default is no work zone. -/
+structure WorkZone where
+  /-- § 472.022(e)(2)(A): a portion of a highway or street "where highway
+  construction or maintenance is being undertaken, other than mobile operations" -/
+  underWork : Bool := false
+  /-- § 472.022(e)(2)(B)(i): marked by signs "indicating that it is a construction
+  or maintenance work zone" -/
+  signsZone : Bool := false
+  /-- § 472.022(e)(2)(B)(ii): signs "indicating where the zone begins and ends" -/
+  signsBounds : Bool := false
+  /-- § 472.022(e)(2)(B)(iii): signs "stating: 'Fines double when workers present.'" -/
+  signsDouble : Bool := false
+  /-- § 542.404(a): "when workers are present" -/
+  workersPresent : Bool := false
+  /-- § 542.404(a): "any written notice to appear issued for the offense states on
+  its face that workers were present". `none`: no notice was issued; `some b`: one
+  was, and `b` says whether it states that. -/
+  notice : Option Bool := none
+  deriving DecidableEq, Repr
+
 /-- The offense being punished, under either section. -/
 structure Case where
   /-- The day it was committed. (c)(1) -/
@@ -83,6 +111,8 @@ structure Case where
   priors : List Prior := []
   /-- Injury to another caused by, or resulting from, the offense. (c)(2) -/
   injury : Injury := .none
+  /-- The work-zone facts of § 542.404(a). -/
+  workZone : WorkZone := {}
   deriving DecidableEq, Repr
 
 /-- § 545.066(c)(2): the earlier offense was punishable under it, "if the person
@@ -102,7 +132,9 @@ inductive Punishment where
   | grade (g : Grade)
   deriving DecidableEq, Repr
 
-/-- Order of seriousness of the four punishments the two (c)s use. -/
+/-- Order of seriousness of the four punishments the two (c)s use. Once § 542.404
+doubles them, both fine bands start at $1,000 or more and so rank 1: in a work zone
+the rank does not tell the first-offense fine from the repeat fine. -/
 def Punishment.rank : Punishment → Nat
   | .fine lo _ => if lo < 1_000_00 then 0 else 1
   | .grade g => g.rank
@@ -269,6 +301,36 @@ def baseFine : Punishment := .fine 500_00 1_250_00
 /-- (c)(1) of each section: "not less than $1,000 or more than $2,000". -/
 def repeatFine : Punishment := .fine 1_000_00 2_000_00
 
+/-! ### § 542.404: the doubled fine in a work zone -/
+
+/-- § 472.022(e)(2): a "construction or maintenance work zone" is (A) under work
+and (B) marked by all three signs. -/
+def zone472 (z : WorkZone) : Bool := z.underWork && z.signsZone && z.signsBounds && z.signsDouble
+
+/-- § 542.404(a): committed in such a zone "when workers are present and any written
+notice to appear issued for the offense states on its face that workers were
+present". **A choice:** "any written notice ... issued" conditions only a notice
+that exists, so where none was issued (`notice = none`) the fine still doubles.
+Recorded in `CaseLaw.noNoticeIssued`. No exception applies: the section leaves out
+Chapters 548 and 552 and §§ 545.412 and 545.413 only, and (c) concerns speed
+limits. -/
+def a404 (z : WorkZone) : Bool := zone472 z && z.workersPresent && z.notice != some false
+
+/-- § 542.404(a)(1)–(2): "the minimum fine ... is twice" and "the maximum fine ... is
+twice" what it would be outside the zone. A fine band doubles at both ends; a grade
+stays the same grade, and its maximum fine doubles (`gradeMaxFine`). -/
+def in404 (z : WorkZone) (p : Punishment) : Punishment :=
+  match p with
+  | .fine lo hi => if a404 z then .fine (2 * lo) (2 * hi) else p
+  | .grade _ => p
+
+/-- The most an offense of grade `g` under either section may be fined, in dollars:
+the Penal Code maximum (`maxFine`, §§ 12.21, 12.35(b)), doubled where § 542.404
+applies, since (a)(2) reaches "the maximum fine applicable to the offense" whatever
+its grade. A Class A misdemeanor and a state jail felony have no minimum fine for
+(a)(1) to double. -/
+def gradeMaxFine (z : WorkZone) (g : Grade) : Nat := if a404 z then 2 * maxFine g else maxFine g
+
 /-- § 545.066(c)(2): "a Class A misdemeanor if the person causes serious bodily
 injury to another". -/
 def c066_2 (k : Case) : Bool := k.injury == .serious
@@ -281,13 +343,15 @@ offense was committed. Recorded in `CaseLaw.previouslyConvictedWhen`. "Under
 Subdivision (2)": the earlier offense caused serious bodily injury (`Prior.under2_066`). -/
 def c066_3 (k : Case) : Bool := k.priors.any fun p => p.convictedBefore k.trial && p.under2_066
 
-/-- The punishment under § 545.066(c). **A choice:** where more than one of
-(c)(1)–(3) applies, the most serious governs. -/
+/-- The punishment under § 545.066(c), with the fine doubled where § 542.404(a)
+applies. **A choice:** where more than one of (c)(1)–(3) applies, the most serious
+governs. -/
 def punish066 (k : Case) : Punishment :=
-  if c066_3 k then .grade .stateJail
-  else if c066_2 k then .grade .classA
-  else if c1 k then repeatFine
-  else baseFine
+  in404 k.workZone <|
+    if c066_3 k then .grade .stateJail
+    else if c066_2 k then .grade .classA
+    else if c1 k then repeatFine
+    else baseFine
 
 /-- § 545.066(d): suspension, "not longer than six months", may be ordered for "a
 person convicted of a second or subsequent offense under this section". As
@@ -340,12 +404,14 @@ punishable under (2). -/
 def c157_3both (k : Case) : Bool :=
   c157_2 k && k.priors.any fun p => preceding k p && p.under2_157
 
-/-- The punishment under § 545.157(c), with the same choice as `punish066`. -/
+/-- The punishment under § 545.157(c), with § 542.404 and the same choice as
+`punish066`. -/
 def punish157 (k : Case) : Punishment :=
-  if c157_3 k then .grade .stateJail
-  else if c157_2 k then .grade .classA
-  else if c1 k then repeatFine
-  else baseFine
+  in404 k.workZone <|
+    if c157_3 k then .grade .stateJail
+    else if c157_2 k then .grade .classA
+    else if c1 k then repeatFine
+    else baseFine
 
 /-- § 545.157(d-1): suspension, "not to exceed six months", if "it is shown on the
 trial of the offense that the person has previously been convicted of an offense
@@ -360,7 +426,7 @@ def cites : List (Code × String) :=
   [(.TN, "545.066"), (.TN, "545.157"), (.TN, "547.701"), (.TN, "541.302"),
    (.TN, "541.401"), (.TN, "541.001"), (.TN, "1.002"), (.TN, "542.301"), (.TN, "542.401"),
    (.GV, "311.005"), (.GV, "311.014"), (.PE, "1.07"), (.PE, "1.03"), (.PE, "12.21"),
-   (.PE, "12.35")]
+   (.PE, "12.35"), (.TN, "542.404"), (.TN, "472.022")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -504,7 +570,7 @@ theorem fine_bands_overlap (x : Nat) :
   · rintro ⟨h₁, h₂⟩
     exact ⟨⟨Nat.le_trans (by decide) h₁, h₂⟩, h₁, Nat.le_trans h₂ (by decide)⟩
 
-/-- Both fine bands stop below the Class A maximum of $4,000 (Penal Code
+/-- Outside a work zone both fine bands stop below the Class A maximum of $4,000 (Penal Code
 § 12.21(1); `maxFine` is in dollars, the bands in cents). -/
 theorem fine_bands_below_class_A : 2_000_00 < maxFine .classA * 100 := by decide
 
@@ -549,7 +615,7 @@ theorem injury_thresholds_differ :
 theorem serious_injury_is_class_A_in_both (k : Case) (h : k.injury = .serious) :
     2 ≤ (punish066 k).rank ∧ 2 ≤ (punish157 k).rank := by
   simp only [punish066, punish157, c157_3, c066_2, c157_2, h]
-  constructor <;> (repeat' split) <;> simp_all [Punishment.rank, Grade.rank]
+  constructor <;> (repeat' split) <;> simp_all [in404, Punishment.rank, Grade.rank]
 
 /-- **The felony triggers differ.** Someone convicted ten years ago under
 (c)(2) of each section now commits a new offense that hurts no one. Under
@@ -583,10 +649,11 @@ theorem punish066_injury_mono (k : Case) (i : Injury) :
     (punish066 { k with injury := .none }).rank ≤ (punish066 { k with injury := i }).rank := by
   have h1 : ∀ j : Injury, c1 { k with injury := j } = c1 k := fun _ => rfl
   have h3 : ∀ j : Injury, c066_3 { k with injury := j } = c066_3 k := fun _ => rfl
-  simp only [punish066, c066_2, h1, h3]
+  simp only [punish066, c066_2, h1, h3, in404]
+  generalize a404 k.workZone = w
   generalize c1 k = a
   generalize c066_3 k = b
-  cases i <;> cases a <;> cases b <;> decide
+  cases i <;> cases a <;> cases b <;> cases w <;> decide
 
 /-- More injury never lowers the punishment under § 545.157, other facts fixed. -/
 theorem punish157_injury_mono (k : Case) (i : Injury) :
@@ -594,10 +661,11 @@ theorem punish157_injury_mono (k : Case) (i : Injury) :
   have h1 : ∀ j : Injury, c1 { k with injury := j } = c1 k := fun _ => rfl
   have h3 : ∀ j : Injury, c157_3 { k with injury := j } =
       ((j != .none) && k.priors.any (preceding k)) := fun _ => rfl
-  simp only [punish157, c157_2, h1, h3]
+  simp only [punish157, c157_2, h1, h3, in404]
+  generalize a404 k.workZone = w
   generalize c1 k = a
   generalize k.priors.any (preceding k) = b
-  cases i <;> cases a <;> cases b <;> decide
+  cases i <;> cases a <;> cases b <;> cases w <;> decide
 
 /-- **The suspension triggers differ.** § 545.066(d) asks whether the person is
 "convicted of a second or subsequent offense"; § 545.157(d-1) whether the person
@@ -702,6 +770,42 @@ example :
         priors := [{ committed := date 2015 6 1, injury := i, convicted := some (date 2016 1 4) }] }
     punish066 (k .serious) = .grade .stateJail ∧ punish066 (k .bodily) = baseFine := by decide
 
+/-- A signed work zone with workers present and a notice saying so, for the
+examples below. -/
+def fullZone : WorkZone :=
+  { underWork := true
+    signsZone := true
+    signsBounds := true
+    signsDouble := true
+    workersPresent := true
+    notice := some true }
+
+-- § 545.157(a)(3) in a signed work zone, workers present and the notice saying so:
+-- the first-offense fine is $1,000–$2,500 and the repeat fine $2,000–$4,000
+-- (§ 542.404(a)). The same for a school bus passed there.
+example :
+    let first : Case := { committed := date 2025 10 1, workZone := fullZone }
+    let again : Case := { first with priors := [{ committed := date 2024 10 1 }] }
+    punish157 first = .fine 1_000_00 2_500_00 ∧ punish157 again = .fine 2_000_00 4_000_00 ∧
+    punish066 first = .fine 1_000_00 2_500_00 ∧ punish066 again = .fine 2_000_00 4_000_00 := by
+  decide
+-- No doubling if the notice does not state that workers were present, if workers were
+-- absent, or if the zone lacks the "Fines double" sign. With no notice at all it
+-- doubles (the choice in `a404`).
+example :
+    let k (w : WorkZone) : Case := { committed := date 2025 10 1, workZone := w }
+    punish157 (k { fullZone with notice := some false }) = baseFine ∧
+    punish157 (k { fullZone with workersPresent := false }) = baseFine ∧
+    punish157 (k { fullZone with signsDouble := false }) = baseFine ∧
+    punish157 (k { fullZone with notice := none }) = .fine 1_000_00 2_500_00 := by
+  decide
+-- Bodily injury there: still Class A, with a fine of up to $8,000 rather than $4,000.
+example :
+    punish157 { committed := date 2025 10 1, injury := .bodily, workZone := fullZone }
+      = .grade .classA ∧
+    gradeMaxFine fullZone .classA = 8_000 ∧ gradeMaxFine {} .classA = 4_000 := by
+  decide
+
 /-! ### Questions for case law
 
 Each answer above that needed a choice, written as a question the courts
@@ -751,11 +855,21 @@ def priorsSameSection : OpenQuestion where
     section', must the 'most recent preceding offense' be an offense under § 545.157?"
   assumed := "Yes: only offenses under § 545.157 are counted (`Case.priors`, `c1`)."
 
+/-- `a404`, and through it `punish066`, `punish157`, `gradeMaxFine`. -/
+def noNoticeIssued : OpenQuestion where
+  sections := [(.TN, "542.404"), (.TN, "545.066"), (.TN, "545.157")]
+  question := "Under § 542.404(a) ('and any written notice to appear issued for the offense \
+    states on its face that workers were present'), does the fine double when no written \
+    notice to appear was issued for the offense, or only when a notice was issued and says so?"
+  assumed := "It doubles with no notice: the words condition any notice that is issued and \
+    do not require one (`a404`)."
+
 theorem whichSubdivisionGoverns_settled : Settled whichSubdivisionGoverns := sorry
 theorem secondOffenseUnder2_settled : Settled secondOffenseUnder2 := sorry
 theorem holidayExtension_settled : Settled holidayExtension := sorry
 theorem previouslyConvictedWhen_settled : Settled previouslyConvictedWhen := sorry
 theorem priorsSameSection_settled : Settled priorsSameSection := sorry
+theorem noNoticeIssued_settled : Settled noNoticeIssued := sorry
 
 end CaseLaw
 

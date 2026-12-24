@@ -29,12 +29,14 @@ Facts as formalized:
 -- magistration : Magistration
 { takenBeforeMagistrate := true,
   hours := 0,
+  minutes := 0,
   county := TxLaw.Rules.CR.AppealsArrestAndStrikes.MagistrateCounty.countyOfArrest,
   toExpedite := true,
   warnings := [TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit,
                TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.rightToCounsel,
                TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.rightToSilence,
-               TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.counselAtInterview] }
+               TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.counselAtInterview],
+  offenseCommitted := none }
 ```
 
 **Words a court has held invalid** (the rows below read the text; these holdings say whether it can be enforced):
@@ -43,7 +45,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `AppealsArrestAndStrikes.s1517a_over48Hours` | `false` | (a) "not later than 48 hours after the person is arrested". |
+| `AppealsArrestAndStrikes.s1517a_over48Hours` | `false` | (a) "not later than 48 hours after the person is arrested", to the minute. |
 | `AppealsArrestAndStrikes.sixthAmendmentAttaches` | `true` | "The Sixth Amendment right to trial counsel is triggered by judicial arraignment or Article 15.17 magistration" (*Pecina v. State* (Tex. Crim. App. 2012)), for the offense he is told he is accused of. |
 
 **Amended since 2005-01-01** (the questioning (day not given; a day before trial stands in)); rows that take no date read today's text: 2005-09-01 H.B. 2120: CR 15.17; 2005-09-01 S.B. 451: CR 35.16; 2005-09-01 H.B. 867: CR 44.01; 2007-09-01 H.B. 2391: CR 15.17; 2007-09-01 H.B. 1801: CR 44.01; 2009-09-01 S.B. 415: CR 15.17; 2015-09-01 S.B. 1517: CR 15.17; 2017-01-01 H.B. 2299: CR 44.01; 2017-09-01 H.B. 3165: CR 15.17; 2017-09-01 S.B. 1326: CR 15.17; 2022-01-01 S.B. 6: CR 15.17; 2025-09-01 H.B. 75: CR 15.17; and 3 more
@@ -56,6 +58,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: a bare mistrial is not on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
-- When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
+- When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
+- Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
+  *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
 

@@ -13,9 +13,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: The denial of the City's plea was appealable under § 51.014(a)(8)  
   `subdivisions
     (let __src := order;
-    { signed := signedOn, actionFiled := __src.actionFiled, court := __src.court, familyCode := __src.familyCode,
-      motion := __src.motion, movant := __src.movant, grounds := __src.grounds, outcome := __src.outcome,
-      reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
+    { signed := signedOn, actionFiled := __src.actionFiled, accrued := __src.accrued, court := __src.court,
+      familyCode := __src.familyCode, motion := __src.motion, movant := __src.movant, grounds := __src.grounds,
+      outcome := __src.outcome, reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
       ordersDemandedRelief := __src.ordersDemandedRelief, operatesPendingSuit := __src.operatesPendingSuit }) =
   [8]`
   — dated rule: checked against the text in force on 2015-06-01; the 11 later amendments to its sections are accounted for
@@ -46,6 +46,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -55,6 +59,7 @@ Facts as formalized:
 -- order : Order
 { signed := date 2015 6 1,
   actionFiled := date 2013 6 1,
+  accrued := none,
   court := TxLaw.Rules.CP.AppellateJurisdiction.TrialCourt.district,
   familyCode := false,
   motion := TxLaw.Rules.CP.AppellateJurisdiction.Motion.pleaToJurisdiction,
@@ -80,6 +85,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `AppellateJurisdiction.Order.accrualDay` | `date 2013 6 1` |  |
+| `AppellateJurisdiction.Order.governmentalMovant` | `true` |  |
 | `AppellateJurisdiction.Order.ruled` | `true` |  |
 | `AppellateJurisdiction.Order.denies` | `true` |  |
 | `AppellateJurisdiction.Order.grants` | `false` |  |
@@ -119,4 +126,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 

@@ -411,13 +411,17 @@ theorem mustDissolve_iff_not_barred (p : Petition) (d : District) (h : a p = tru
     mustDissolve p d = !barred .petition d := by
   simp [mustDissolve, barred, h]
 
-/-- **Same outcome, different duty.** A sufficient petition (under both laws)
+/-- **Same outcome, different duties.** A sufficient petition (under both laws)
 filed with a district whose only bonds are secured by assessments: both
 § 3792.0901(c)(1) and LG § 375.264(a) bar dissolution, so the two laws agree
-on the outcome; they differ only in that § 375.264(b) adds a duty to remain in
-existence "solely for the purposes of winding up" and to apply all available
-money to the bonds. An observation from the printed text, not proved here:
-§ 3792.0901 contains no such duty, and (d) displaces § 375.264 entirely. -/
+on that outcome. They do not agree on what follows. Under the general law
+§ 375.264(b) adds a duty to remain in existence "solely for the purposes of
+winding up" and to use all available district money to wind up and to repay or
+defease the bonds, and § 375.2621 makes the board consider the petition within
+60 days and forbids assessment-secured bonds once it confirms the petition.
+Observations from the printed text, not proved here: § 3792.0901 contains no
+winding-up duty, (d) displaces § 375.264 entirely, and § 375.2621 reaches only a
+§ 375.262 petition (see the header). -/
 theorem general_law_adds_wind_up_on_same_facts :
     ∃ (p : Petition) (d : District), a p = true ∧ lg262 p = true ∧
       mustDissolve p d = false ∧ generalMust p d = false ∧ lg264bWindUp true d = true :=

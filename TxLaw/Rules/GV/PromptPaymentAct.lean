@@ -32,7 +32,9 @@ not said to be annual, simple, or on a 365-day year (`day_count_matters`).
 Points a rule of construction settles are recorded as choices: (b-1) and (c) of
 § 2251.021 can both reach one contract with different days, and § 311.025(a)
 ("the statute latest in date of enactment prevails") gives it to (b-1), enacted
-in 2019 (`b1_and_c_overlap`); § 311.014(b) against § 2251.022(b)
+in 2019 (`b1_and_c_overlap`); (b-1) took effect September 1, 2019 and is
+presumed prospective (§ 311.022), so it is applied only to an invoice received on
+or after that day, **a choice** (`S021.b1InForce`); § 311.014(b) against § 2251.022(b)
 (`weekend_tenth_day_gives_two_answers`); § 2251.030(c) against § 2251.025(a)
 (`discount_interest_can_start_before_overdue`). § 2251.002(a)(1) speaks of "the
 political subdivision" though the opening words of (a) speak of any governmental
@@ -212,8 +214,17 @@ def b (k : Contract) : Bool :=
 def bDay (e : Events) : Day := (later e).plus 46
 
 /-- (b-1): "a contract for legal services described by Section 402.0212 owed by
-a state agency". No date of execution is named. -/
+a state agency". No date of execution is named. When (b-1) reaches back is
+`b1InForce`. -/
 def b1 (k : Contract) : Bool := k.payer == .stateAgency && k.legalServices402
+
+/-- (b-1) took effect September 1, 2019 (Acts 2019, ch. 399), and § 311.022
+presumes it prospective: a payment invoiced before then keeps the day the rest of
+the section gives. **A choice:** (b-1) reaches every invoice received on or after
+that day, whatever the date of the contract. The Act's transition clause is not
+in the corpus; the other reading reaches only contracts executed on or after that
+day (`CaseLaw.b1EffectiveDate`). -/
+def b1InForce (e : Events) : Bool := date 2019 9 1 ≤ e.invoiceReceived
 
 /-- (b-1): "overdue on the 46th day after the date the agency receives an invoice". -/
 def b1Day (e : Events) : Day := e.invoiceReceived.plus 46
@@ -226,13 +237,14 @@ def cDay (e : Events) : Day := (later e).plus 46
 
 /-- The overdue day under § 2251.021, or `none` if no subdivision reaches the
 contract. (a) yields to the rest ("Except as otherwise provided by this
-section"). **A choice:** where (b-1) and (c) both apply (`b1_and_c_overlap`),
+section"). (b-1) is applied only when in force (`b1InForce`).
+**A choice:** where (b-1) and (c) both apply (`b1_and_c_overlap`),
 (b-1) is taken. Neither subdivision names the other, but § 311.025(a) settles an
 irreconcilable conflict: "the statute latest in date of enactment prevails", and
 (b-1) was added in 2019 (Acts 2019, ch. 399); § 311.026 (the special provision
 prevails) leans the same way. -/
 def overdue (k : Contract) (e : Events) : Option Day :=
-  if b1 k then some (b1Day e)
+  if b1 k && b1InForce e then some (b1Day e)
   else if b k then some (bDay e)
   else if c k then some (cDay e)
   else if a k then some (aDay e)
@@ -361,7 +373,7 @@ def cites : List (Code × String) :=
    (.GV, "2251.029"), (.GV, "2251.030"), (.GV, "2251.042"), (.GV, "2251.043"),
    (.GV, "2251.051"), (.GV, "2251.052"), (.GV, "2251.053"), (.GV, "2251.054"),
    (.GV, "311.001"), (.GV, "311.002"), (.GV, "311.003"), (.GV, "311.005"),
-   (.GV, "311.014"), (.GV, "311.025"), (.GV, "311.026"), (.GV, "311.031"),
+   (.GV, "311.014"), (.GV, "311.022"), (.GV, "311.025"), (.GV, "311.026"), (.GV, "311.031"),
    (.GV, "402.0212")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
@@ -388,17 +400,50 @@ theorem later_monotone (e e' : Events) (hg : e.goods = e'.goods) (hs : e.service
     (repeat' split) <;> omega
 
 /-- Delaying any event never makes a payment overdue sooner, whichever
-subdivision of § 2251.021 governs. -/
+subdivision of § 2251.021 governs, except that delaying a legal services invoice
+past the start of (b-1) can (`b1_start_can_bring_day_earlier`): hence `hf`. -/
 theorem overdue_monotone (k : Contract) (e e' : Events) (hg : e.goods = e'.goods)
     (hs : e.service = e'.service) (h1 : e.goodsReceived ≤ e'.goodsReceived)
     (h2 : e.serviceCompleted ≤ e'.serviceCompleted) (h3 : e.invoiceReceived ≤ e'.invoiceReceived)
+    (hf : S021.b1 k = true → S021.b1InForce e = S021.b1InForce e')
     (x y : Day) (hx : S021.overdue k e = some x) (hy : S021.overdue k e' = some y) : x ≤ y := by
   have hl := later_monotone e e' hg hs h1 h2 h3
+  have h1b : (S021.b1 k && S021.b1InForce e') = (S021.b1 k && S021.b1InForce e) := by
+    cases h : S021.b1 k
+    · rfl
+    · rw [hf h]
   unfold S021.overdue at hx hy
+  rw [h1b] at hy
   simp only [Day.le_def] at h3 hl ⊢
-  cases hb1 : S021.b1 k <;> cases hb : S021.b k <;> cases hc : S021.c k <;> cases ha : S021.a k <;>
+  cases hb1 : (S021.b1 k && S021.b1InForce e) <;> cases hb : S021.b k <;>
+    cases hc : S021.c k <;> cases ha : S021.a k <;>
     simp [hb1, hb, hc, ha, S021.aDay, S021.bDay, S021.b1Day, S021.cDay] at hx hy <;>
     subst hx <;> subst hy <;> simp only [Day.plus] <;> omega
+
+/-- Where (b-1) begins, a later invoice can mean an earlier overdue day. Services
+completed 2 December 2019 under a 2018 legal services contract: invoiced 31
+August 2019, (a) counts 31 days from the completion (2 January 2020); invoiced a
+day later, (b-1) counts 46 days from the invoice (17 October 2019). -/
+theorem b1_start_can_bring_day_earlier :
+    let k : Contract := { executed := date 2018 1 10, legalServices402 := true }
+    let e : Events := { goods := false, service := true, serviceCompleted := date 2019 12 2,
+                        invoiceReceived := date 2019 8 31 }
+    S021.overdue k e = some (date 2020 1 2) ∧
+    S021.overdue k { e with invoiceReceived := date 2019 9 1 } = some (date 2019 10 17) := by
+  decide
+
+-- (b-1) does not reach back: invoiced in March 2018, the payment is overdue on the
+-- 31st day under (a), not the 46th.
+#guard S021.overdue { executed := date 2018 1 10, legalServices402 := true }
+    { goods := false, service := true, serviceCompleted := date 2018 3 1,
+      invoiceReceived := date 2018 3 5 } = some (date 2018 4 5)
+-- A 1987 contract invoiced in 1987: (c), not (b-1).
+#guard S021.overdue { executed := date 1987 1 15, legalServices402 := true }
+    { goods := false, service := true, serviceCompleted := date 1987 3 12,
+      invoiceReceived := date 1987 3 2 } = some (date 1987 4 27)
+-- The same 2018 contract, invoiced on the day (b-1) took effect: the 46th day.
+#guard S021.overdue { executed := date 2018 1 10, legalServices402 := true }
+    { invoiceReceived := date 2019 9 1, goodsReceived := date 2019 9 1 } = some (date 2019 10 17)
 
 /-- Whatever subdivision governs, the overdue day is at most the 46th day after
 the later event. -/
@@ -407,13 +452,13 @@ theorem overdue_at_most_46 (k : Contract) (e : Events) (o : Day)
   have := invoice_le_later e
   unfold S021.overdue at h
   simp only [Day.le_def] at this ⊢
-  cases hb1 : S021.b1 k <;> cases hb : S021.b k <;> cases hc : S021.c k <;> cases ha : S021.a k <;>
+  cases hb1 : (S021.b1 k && S021.b1InForce e) <;> cases hb : S021.b k <;> cases hc : S021.c k <;> cases ha : S021.a k <;>
     simp [hb1, hb, hc, ha, S021.aDay, S021.bDay, S021.b1Day, S021.cDay] at h <;>
     subst h <;> simp only [Day.plus] <;> omega
 
 /-- **§ 2251.021 gives no overdue day for a contract executed before July 1,
-1986**, unless it is a (b-1) legal services contract or has been renewed,
-amended or extended. (a) starts at September 1, 1987, (c) at July 1, 1986. -/
+1986**, unless it is a legal services payment (b-1) reaches or the contract has
+been renewed, amended or extended. (a) starts at September 1, 1987, (c) at July 1, 1986. -/
 theorem pre_1986_contract_has_no_overdue_day :
     ∃ k : Contract, ∀ e, S021.overdue k e = none :=
   ⟨{ executed := date 1985 6 1 }, fun _ => rfl⟩
@@ -460,18 +505,19 @@ theorem once_a_month_gets_15_more_days (k : Contract) (e : Events) (hb : S021.b 
 
 /-- **(b-1) and (c) can both reach one contract and give different days; the
 later-enactment rule resolves it.** A legal services contract a state agency
-executed in January 1987, invoiced on 2 March 1987 for services completed on
+executed in January 1987, invoiced on 2 March 2020 for services completed on
 12 March: (b-1) counts from the invoice (17 April), (c) from the later event
 (27 April).
 § 311.025(a) gives the point to (b-1), enacted in 2019, and `overdue` follows
-it. The class is small: contracts of 1986–87 not since renewed. -/
+it. The class is small: contracts of 1986–87 not since renewed, invoiced from
+September 2019. -/
 theorem b1_and_c_overlap :
-    ∃ (k : Contract) (e : Events), S021.b1 k = true ∧ S021.c k = true ∧
-      S021.b1Day e = date 1987 4 17 ∧ S021.cDay e = date 1987 4 27 ∧
-      S021.overdue k e = some (date 1987 4 17) :=
+    ∃ (k : Contract) (e : Events), S021.b1 k = true ∧ S021.b1InForce e = true ∧ S021.c k = true ∧
+      S021.b1Day e = date 2020 4 17 ∧ S021.cDay e = date 2020 4 27 ∧
+      S021.overdue k e = some (date 2020 4 17) :=
   ⟨{ executed := date 1987 1 15, legalServices402 := true },
-   { goods := false, service := true, serviceCompleted := date 1987 3 12,
-     invoiceReceived := date 1987 3 2 }, by decide⟩
+   { goods := false, service := true, serviceCompleted := date 2020 3 12,
+     invoiceReceived := date 2020 3 2 }, by decide⟩
 
 /-- The two agree whenever the invoice is the later event. -/
 theorem b1_c_agree_when_invoice_last (e : Events) (h : S021.later e = e.invoiceReceived) :
@@ -521,10 +567,17 @@ theorem harmonized_two_ways (hol : Holidays) (r p : Day) :
   by_cases h : p ≤ (r.plus 10).rollPast (closed hol) 30 <;> simp [h] <;>
     simp only [Day.le_def, Day.plus] at * <;> omega
 
-/-- **The chain composes.** If the entity pays before its payment is overdue,
-the vendor pays within 10 days of receipt, and the subcontractor within 10 days
-of its receipt, the supplier is paid by the 65th day after the later event of
-§ 2251.021(a). -/
+/-- **The chain composes, when no payment spends time in transit.** `g` is the
+day the vendor *receives* the entity's payment and `v` the day the subcontractor
+*receives* the vendor's. If the vendor receives before the payment is overdue,
+pays within 10 days and the subcontractor receives it that day, and the
+subcontractor pays within 10 days, it pays its supplier by the 65th day after the
+later event of § 2251.021(a). The bound does not hold if the entity only mails
+before the payment is overdue and the payments then take days to arrive:
+§ 2251.025(c)–(e) stop the entity's interest without regard to receipt (on
+mailing or transmittal, or on the comptroller's distribution date), while the
+10-day clocks of §§ 2251.022–.023 start at receipt (see the second example
+below). -/
 theorem supplier_paid_within_65_days (k : Contract) (e : Events) (o g v s : Day)
     (ho : S021.overdue k e = some o) (hg : g < o) (hv : S022.a g v = true)
     (hs : S023.a v s = true) : s ≤ (S021.later e).plus 65 := by
@@ -540,6 +593,15 @@ example : S021.overdue { payer := .politicalSubdivision, meetsMonthlyOrLess := t
       = some (date 2026 2 20) ∧
     S022.a (date 2026 2 19) (date 2026 3 1) = true ∧ S023.a (date 2026 3 1) (date 2026 3 11) = true ∧
     (date 2026 1 5).plus 65 = date 2026 3 11 := by
+  decide
+
+/-- Four days in the mail on each of the first two legs: the board mails on 19
+February (in time), the vendor receives on the 23rd and pays on 5 March, the
+subcontractor receives on 9 March and pays on the 19th. Both pass-throughs are
+timely, and the supplier's share leaves on the 73rd day, not by the 65th. -/
+example : S025.stopChosen .politicalSubdivision { sent := date 2026 2 19 } < date 2026 2 20 ∧
+    S022.a (date 2026 2 23) (date 2026 3 5) = true ∧ S023.a (date 2026 3 9) (date 2026 3 19) = true ∧
+    (date 2026 1 5).plus 73 = date 2026 3 19 ∧ (date 2026 1 5).plus 65 < date 2026 3 19 := by
   decide
 
 /-! ### § 2251.025: interest -/
@@ -633,11 +695,22 @@ namespace CaseLaw
 def b1OrC : OpenQuestion where
   sections := [(.GV, "2251.021"), (.GV, "311.025"), (.GV, "311.026")]
   question := "When a state agency owes on a contract for legal services described by \
-    § 402.0212 executed between July 1, 1986 and September 1, 1987, is the payment overdue \
+    § 402.0212 executed between July 1, 1986 and September 1, 1987, and receives the invoice \
+    on or after September 1, 2019, is the payment overdue \
     on the 46th day after the invoice is received (§ 2251.021(b-1)) or on the 46th day \
     after the later of the events in (a)(1)-(3) (§ 2251.021(c))?"
   assumed := "(b-1) governs (`S021.overdue`), as the later enactment (§ 311.025(a)) and \
     the special provision (§ 311.026)."
+
+/-- `S021.b1InForce`, and through it `S021.overdue`. -/
+def b1EffectiveDate : OpenQuestion where
+  sections := [(.GV, "2251.021"), (.GV, "311.022"), (.GV, "311.031")]
+  question := "§ 2251.021(b-1) took effect September 1, 2019. Does it govern every payment for \
+    which the state agency receives the invoice on or after that day, including one under a \
+    legal services contract executed earlier, or only payments under contracts executed on or \
+    after that day?"
+  assumed := "Every invoice received on or after September 1, 2019, whenever the contract was \
+    executed; no invoice received before it (`S021.b1InForce`)."
 
 /-- `S021.d` applies a renewal to every payment modelled under the contract. -/
 def renewalReach : OpenQuestion where
@@ -708,6 +781,7 @@ def discountInterestStart : OpenQuestion where
     at the § 2251.025(b) rate."
 
 theorem b1OrC_settled : Settled b1OrC := sorry
+theorem b1EffectiveDate_settled : Settled b1EffectiveDate := sorry
 theorem renewalReach_settled : Settled renewalReach := sorry
 def politicalSubdivisionDispute_ruling : Ruling politicalSubdivisionDispute where
   citation := "State v. Mid-South Pavers, Inc., 246 S.W.3d 711, 732 (Tex. App.—Austin 2007)"

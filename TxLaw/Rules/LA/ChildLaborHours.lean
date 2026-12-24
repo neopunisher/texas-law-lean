@@ -477,11 +477,18 @@ theorem no_night_rule_outside_term_or_summer :
 
 /-! ### Grade -/
 
-/-- Every offense modelled here (§§ 51.011, 51.013) is a Class B misdemeanor:
-at most a $2,000 fine and 180 days in jail (Penal Code § 12.22). -/
-theorem modelled_offenses_class_B (o : Offense) (h : o = .s011 ∨ o = .s013) :
+/-- § 51.031(a)'s default: an offense under § 51.011 or § 51.013 is a Class B
+misdemeanor, at most a $2,000 fine and 180 days in jail (Penal Code § 12.22).
+The exception is a § 51.011 offense in a § 51.014(d) occupation, which this file
+grades Class A (`minAgeGrade`, `min_age_class_B_iff`). -/
+theorem default_offenses_class_B (o : Offense) (h : o = .s011 ∨ o = .s013) :
     s031 o = .classB ∧ maxFine (s031 o) = 2_000 ∧ maxConfinement (s031 o) = .days 180 := by
   rcases h with rfl | rfl <;> decide
+
+/-- So a § 51.011 offense is Class B exactly when the employment is not in the
+§ 51.014(d) occupation; otherwise `minAgeGrade` makes it Class A. -/
+theorem min_age_class_B_iff (j : Job) : minAgeGrade j = .classB ↔ s014d j = false := by
+  cases h : s014d j <;> simp [minAgeGrade, h, s031, s031b]
 
 /-- **Two answers, a choice recorded:** a 12-year-old employed, unaccompanied,
 to sell for a business that is not a parent's commits the employer to a

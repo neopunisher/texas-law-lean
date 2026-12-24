@@ -72,6 +72,7 @@ date 2013 6 14
 | `ChallengedOffenses.recordingVersionOn` | `some (PE.ChallengedOffenses.RecordingVersion.v2007)` |  |
 | `ChallengedOffenses.grade2115On` | `some (Grade.stateJail)` |  |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
+| `ChallengedOffenses.grade33021cOn` | `some (Grade.second)` | The same from 1 September 2007 (80R SB 6); the earlier grade is not modelled. |
 | `ChallengedOffenses.s3603a1` | `true` | § 36.03(a)(1). `resignation` says whether seeking a resignation is seeking "a specific performance of his official duty"; *Perry* expressly did not decide it (`CaseLaw.resignationDemand`). |
 | `ChallengedOffenses.s3603a2` | `false` | § 36.03(a)(2). |
 | `ChallengedOffenses.s3603c` | `false` | § 36.03(c) as *Perry* construed it: "a member of the governing body of a governmental entity" taking "official action", which includes a threat to act as a member, wherever the recipient sits. |
@@ -95,6 +96,8 @@ Open questions these results assume an answer to:
   *Assumed:* Nothing recorded here bars it (`punishable2115On`).
 - Does the pre-2019 § 21.16(b) require that the actor knew or recklessly disregarded the lack of consent, and knowingly or recklessly revealed the person's identity?  
   *Assumed:* Not as a matter of the words or of binding precedent: `text2116bOn` reads the words, and `jonesConstruction` records the unpublished reading.
+- § 33.021(e)(2) asks that the actor be 'not more than three years older than the minor'. Is that measured from birth day to birth day, or in completed years of age? Where the person is a minor only because the actor believes so, whose age is compared?  
+  *Assumed:* Birth day to birth day: a day over three years is more (`plusYears`). The other person's true age is compared.
 
 ## TxLaw.Rules.PE.ChallengedOffenses
 
@@ -102,7 +105,11 @@ Facts as formalized:
 
 ```lean
 -- countI : MisuseFacts
-{ publicServant := true, intentToBenefitOrHarm := true, misusedGovernmentThing := true, onlyActIsVeto := true }
+{ publicServant := true,
+  intentToBenefitOrHarm := true,
+  misusedGovernmentThing := true,
+  onlyActIsVeto := true,
+  mental := TxLaw.Rules.Culpability.intentional }
 ```
 ```lean
 -- committed : Day
@@ -126,7 +133,8 @@ date 2013 6 14
 | `ChallengedOffenses.recordingVersionOn` | `some (PE.ChallengedOffenses.RecordingVersion.v2007)` |  |
 | `ChallengedOffenses.grade2115On` | `some (Grade.stateJail)` |  |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
-| `ChallengedOffenses.s3902a2` | `true` | § 39.02(a)(2). |
+| `ChallengedOffenses.grade33021cOn` | `some (Grade.second)` | The same from 1 September 2007 (80R SB 6); the earlier grade is not modelled. |
+| `ChallengedOffenses.s3902a2` | `true` | § 39.02(a)(2): with that intent, "he intentionally or knowingly: ... misuses government property" or another thing of value. |
 | `ChallengedOffenses.punishable3902a2` | `false` | § 39.02(a)(2), less what `perryVeto` reaches. The holding rests on the separation of powers under the Texas Constitution, not on words of § 39.02. |
 | `ChallengedOffenses.punishable3902a2On` | `some false` | The same from 1 September 1994, the recodification. |
 
@@ -142,4 +150,6 @@ Open questions these results assume an answer to:
   *Assumed:* Nothing recorded here bars it (`punishable2115On`).
 - Does the pre-2019 § 21.16(b) require that the actor knew or recklessly disregarded the lack of consent, and knowingly or recklessly revealed the person's identity?  
   *Assumed:* Not as a matter of the words or of binding precedent: `text2116bOn` reads the words, and `jonesConstruction` records the unpublished reading.
+- § 33.021(e)(2) asks that the actor be 'not more than three years older than the minor'. Is that measured from birth day to birth day, or in completed years of age? Where the person is a minor only because the actor believes so, whose age is compared?  
+  *Assumed:* Birth day to birth day: a day over three years is more (`plusYears`). The other person's true age is compared.
 

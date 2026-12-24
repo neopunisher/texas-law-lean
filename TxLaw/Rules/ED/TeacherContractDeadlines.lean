@@ -51,6 +51,10 @@ Choices the definitions make, each recorded under `CaseLaw` at the end:
 * § 21.206(a): an express delivery that carries no postmark is timely by the
   day it is delivered, by the first sentence ("shall notify") read with the
   postmark rule's negative implication. Marked at `s206_a_timely`.
+* § 21.206(b): "failure to give the notice required by Subsection (a) within
+  the time specified" is read to include a timely notice delivered another way
+  than (a) requires; on the other reading only lateness renews
+  (`manner_readings_differ`). Marked at `s206_b`.
 * § 21.401(c-1) says "proportionately" but 187 × days ÷ 180 is never a whole
   number for a year of 1 to 179 instruction days (`rounding_always_matters`).
   Rounding up is chosen, marked at `s401_c1_required`.
@@ -304,12 +308,18 @@ def s206_c_applies (n : Notice) : Bool := !n.superintendent
 
 /-- § 21.206(b): "failure to give the notice required by Subsection (a) within
 the time specified constitutes an election to employ the teacher in the same
-professional capacity for the following school year". "The notice required by
-Subsection (a)" includes (a)'s mandatory manner ("must be delivered personally
-by hand delivery … except that …"), so a notice given another way is a failure
-even when on time. Only a substantial-compliance doctrine (case law, not
-modelled) could change this. -/
+professional capacity for the following school year".
+
+**A choice:** "the notice required by Subsection (a)" includes (a)'s mandatory
+manner ("must be delivered personally by hand delivery … except that …"), so a
+notice given another way is a failure even when on time. (b) can also be read
+to reach only a failure "within the time specified", so that a timely written
+notice delivered the wrong way does not renew (`s206_b_timeOnly`). Any
+substantial-compliance doctrine (case law) is not modelled. -/
 def s206_b (n : Notice) : Bool := s206_c_applies n && !(s206_a_manner n && s206_a_timely n)
+
+/-- § 21.206(b) on the other reading: only a failure of time renews. -/
+def s206_b_timeOnly (n : Notice) : Bool := s206_c_applies n && !s206_a_timely n
 
 /-! ### § 21.401: minimum service -/
 
@@ -448,12 +458,18 @@ theorem postmark_rule_reaches_express (L r p : Nat) (hp : p + 10 ≤ L) :
     s206_a_timely { lastDay := L, delivery := some (.express r (some p)) } = true := by
   simp [s206_a_timely, hp]
 
-/-- Worked consequence of the plain reading of (b): a mailed notice with an
+/-- Worked consequence of the choice at `s206_b`: a mailed notice with an
 on-time postmark, sent without first attempting hand delivery, is not "the
 notice required by Subsection (a)", so the contract renews. -/
 theorem mail_without_attempt_renews :
     s206_a_timely { lastDay := 150, delivery := some (.mail 100) } = true ∧
     s206_b { lastDay := 150, delivery := some (.mail 100) } = true := by decide
+
+/-- **Two readings of (b).** The same notice does not renew the contract if only
+a failure "within the time specified" counts. -/
+theorem manner_readings_differ :
+    ∃ n : Notice, s206_a_timely n = true ∧ s206_b n = true ∧ s206_b_timeOnly n = false :=
+  ⟨{ lastDay := 150, delivery := some (.mail 100) }, by decide⟩
 
 /-- No notice at all means renewal, except for a superintendent's term contract. -/
 theorem no_notice_renews (L : Nat) (sup : Bool) :
@@ -537,6 +553,15 @@ def expressDeliveryTiming : OpenQuestion where
   assumed := "The day it is delivered (`s206_a_timely`), by the first sentence and the \
     negative implication of the postmark rule; postmarked express notice uses its postmark."
 
+/-- `s206_b` (`mail_without_attempt_renews`, `manner_readings_differ`). -/
+def wrongMannerRenews : OpenQuestion where
+  sections := [(.ED, "21.206")]
+  question := "Under § 21.206(b), does a written notice given in time but not delivered as \
+    § 21.206(a) requires (for example mailed without first attempting hand delivery) elect \
+    to employ the teacher for the following school year?"
+  assumed := "Yes: `s206_b` counts (a)'s manner of delivery as part of \"the notice required \
+    by Subsection (a)\", not `s206_b_timeOnly`."
+
 /-- `s401_c1_required`. -/
 def proportionateRounding : OpenQuestion where
   sections := [(.ED, "21.401")]
@@ -548,6 +573,7 @@ def proportionateRounding : OpenQuestion where
 theorem failsToComplyAOrB_settled : Settled failsToComplyAOrB := sorry
 theorem gUpcomingSchoolYear_settled : Settled gUpcomingSchoolYear := sorry
 theorem expressDeliveryTiming_settled : Settled expressDeliveryTiming := sorry
+theorem wrongMannerRenews_settled : Settled wrongMannerRenews := sorry
 theorem proportionateRounding_settled : Settled proportionateRounding := sorry
 
 end CaseLaw

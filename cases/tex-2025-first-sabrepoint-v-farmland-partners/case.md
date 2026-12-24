@@ -67,3 +67,10 @@ effective. The block's alternative, `dispositionLateCounts`, matches the court,
 and the claim under it is proved. The block should take *Panchakarla* (2020)
 and this case as settling that question, perhaps with the plenary-power and
 no-appeal conditions the court relied on, which the block has no fields for.
+
+## Block change since the analysis above (December 2026)
+
+`disposition` now gives effect to a late ruling, following this case
+(`CaseLaw.lateRuling_ruling`), and the reading the court rejected is kept as
+`dispositionLateVoid`. All claims are proved. The block still tracks no appeal
+or final judgment, the conditions the court mentioned.

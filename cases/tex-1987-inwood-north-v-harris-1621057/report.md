@@ -61,6 +61,14 @@ Open questions these results assume an answer to:
   *Assumed:* No: such a lot is exempt from every creditor's claim (`s41001aBurial false _ = false`).
 - Does § 41.001(c)'s protection 'for six months after the date of sale' cover the date of sale itself and the last day of the six-month period computed under § 311.014(c)?  
   *Assumed:* Both, inclusive: protected from the date of sale through the period's last day (`s41001c`).
+- When the last of the six months of § 41.001(c) is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) extend the protection of sale proceeds to the next day that is not?  
+  *Assumed:* Yes: (b) speaks of 'any period' (`s41001cOn`; `s41001c` is the period before it).
+- Under art. XVI, § 50(a)(5)(B), may a contract to repair or renovate a homestead be executed at once when the owner makes no written application for an extension of credit?  
+  *Assumed:* Yes: with no application there is no fifth day to wait for (`s50a5B`).
+- Under § 53.254(b)-(c), is a married owner's improvement or repair contract 'executed before the material is furnished or the labor is performed' when one spouse signs before that day and the other after it?  
+  *Assumed:* No: it is executed when the last required signature is on it (`s41001b`; for `.improvements`, the caller gives that day).
+- May a lien for the conversion and refinance of a manufactured home under art. XVI, § 50(a)(8) be enforced against a homestead although Property Code § 41.001(b) does not list it?  
+  *Assumed:* Yes: § 50(a)(8) excepts it from the protection from forced sale (`properlyFixed`).
 - Does the homestead exemption of § 41.001(a), which excepts 'encumbrances properly fixed on homestead property', reach a lien that had attached before the property became homestead?  
   *Assumed:* No: such a lien may be enforced whether or not § 41.001(b) lists what it secures (`s41001a` with a `Timing` whose lien attached first).
 

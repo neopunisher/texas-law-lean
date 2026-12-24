@@ -15,7 +15,11 @@ face geometry. DNA is not on the list. Dated: HB 3186 (2009) added the
 destruction rules, SB 1343 (2017) the voiceprint exemption, and HB 149 (2025),
 in force 1 January 2026, added (b-1), the artificial intelligence exemptions
 and (f). Earlier words were read from the enrolled bills in
-`data/raw/session-laws/`.
+`data/raw/session-laws/`. The exemptions of (e) take what they reach out of the
+whole section: capture, disclosure (`mayDisclose`) and destruction (`destroyBy`).
+HB 3186 § 2(b) gave identifiers already held until 1 October 2009. `destroyBy`
+is the day the section names; `destroyByOn` carries it past a weekend or holiday
+(Gov't Code § 311.014(b)).
 
 **Where the text of ch. 503A gives two answers** (both stated as theorems; the
 first is contestable, see `CaseLaw.specificPermissionControls`):
@@ -52,7 +56,7 @@ namespace TxLaw.Rules.BC.GeneticTesting
 def cites : List (Code × String) :=
   [(.BC, "503A.001"), (.BC, "503A.002"), (.BC, "503A.003"), (.BC, "503A.004"),
    (.BC, "503A.005"), (.BC, "503A.006"), (.BC, "503A.007"), (.BC, "503A.008"),
-   (.BC, "503.001")]
+   (.BC, "503.001"), (.GV, "311.014")]
 
 #guard citesExist cites
 
@@ -429,7 +433,8 @@ def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all 
 structure Use where
   /-- "voiceprint data retained by a financial institution or an affiliate". (e)(1) -/
   financialInstitutionVoiceprint : Bool := false
-  /-- Developing, training, evaluating or offering an AI model or system. (e)(2) -/
+  /-- Developing, training, evaluating, disseminating or otherwise offering an
+  AI model or system. (e)(2) -/
   aiTraining : Bool := false
   /-- A system "used or deployed for the purpose of uniquely identifying a
   specific individual". (e)(2) -/
@@ -507,10 +512,21 @@ structure Passing where
   lawEnforcement : Bool := false
   /-- "in response to a warrant". (c)(1)(D) -/
   warrant : Bool := false
+  /-- What (e) asks about the identifier and its holder. (e)(3) reaches "the
+  development or deployment" of such a system, so `aiSecurityPurpose` is set
+  only where the disclosure is part of it. -/
+  use : Use := {}
+  /-- The version of § 503.001 whose (e) applies. -/
+  version : Version := .v2026
   deriving DecidableEq, Repr
 
-/-- § 503.001(c)(1): may the possessor "sell, lease, or otherwise disclose"? -/
+/-- § 503.001(c)(1): may the possessor "sell, lease, or otherwise disclose"? (e)
+takes what it reaches out of the section, this ban included. **A choice:**
+(e)(2) names "training, processing, or storage", and a sale or disclosure is none
+of them, so holding an identifier to train AI does not lift the ban
+(`CaseLaw.disclosureDuringTraining`). -/
 def mayDisclose (p : Passing) : Bool :=
+  exempt p.version { p.use with aiTraining := false } ||
   !p.capturedForCommercialPurpose || p.consentForDisappearanceOrDeath ||
     p.completesTransaction || p.statuteRequiresOrPermits || (p.lawEnforcement && p.warrant)
 
@@ -519,6 +535,13 @@ theorem consent_does_not_permit_sale : mayDisclose { otherConsent := true } = fa
 
 /-- Handing police an identifier without a warrant is not excepted by (c)(1)(D). -/
 theorem police_need_warrant : mayDisclose { lawEnforcement := true } = false := rfl
+
+/-- A financial institution's voiceprints are outside the ban, (e)(1), from 2017;
+AI training alone is not read to lift it. -/
+example : mayDisclose { otherConsent := true, use := { financialInstitutionVoiceprint := true } }
+      = true ∧
+    mayDisclose { use := { financialInstitutionVoiceprint := true }, version := .v2009 } = false ∧
+    mayDisclose { otherConsent := true, use := { aiTraining := true } } = false := by decide
 
 /-- Why the identifier was collected, for the destruction deadline. -/
 structure Retention where
@@ -531,6 +554,11 @@ structure Retention where
   the day that requirement ends. (c-1) applies only if this is longer than the
   period of (c)(3). -/
   documentNoLongerRequired : Option Day := none
+  /-- What (e) asks about what the holder is doing with the identifier. For one
+  that (f) reaches, this is the later commercial use. -/
+  use : Use := {}
+  /-- The version of § 503.001 whose (e) applies. -/
+  version : Version := .v2026
   deriving Repr
 
 /-- "The first anniversary" of a day. **A choice:** Core's `plusYears`, 12 months
@@ -539,17 +567,35 @@ which § 311.002 applies to this code. So the anniversary of 29 February is
 28 February. -/
 def firstAnniversary (d : Day) : Day := plusYears d 1
 
-/-- The last day to destroy the identifier under (c)(3), (c-1) and (c-2); it
-must also go "within a reasonable time", which may be sooner. `none` while the
-purpose has not expired. (c-1) replaces the deadline only where the document
-must be kept for "a period longer than the period prescribed by Subsection
-(c)(3)", which ends on the first anniversary of the purpose's expiry. -/
+/-- HB 3186 (2009) § 2(b): an identifier held before 1 September 2009 that the
+Act requires to be destroyed is destroyed "on or before October 1, 2009"
+(`data/raw/session-laws/81R/HB03186F.htm`). -/
+def heldIdentifierDate : Day := date 2009 10 1
+
+/-- The last day the section names to destroy the identifier under (c)(3), (c-1)
+and (c-2), before any weekend or holiday (`destroyByOn`); it must also go "within
+a reasonable time", which may be sooner. `none` while the purpose has not
+expired, or where (e) takes the identifier out of the section. (c-1) replaces the
+deadline only where the document must be kept for "a period longer than the
+period prescribed by Subsection (c)(3)", which ends on the first anniversary of
+the purpose's expiry. A day before 1 October 2009 becomes that day, HB 3186
+§ 2(b): such a purpose expired before the Act took effect, and the identifier is
+taken to have been held then. **A choice:** a later day stands
+(`CaseLaw.heldIdentifierLaterAnniversary`). -/
 def destroyBy (r : Retention) : Option Day :=
+  if exempt r.version r.use then none else
   let expiry := match r.purposeExpires with | some d => some d | none => r.employmentEnded
   expiry.map fun e =>
-    match r.documentNoLongerRequired with
-    | some d => if firstAnniversary e < d then firstAnniversary d else firstAnniversary e
-    | none => firstAnniversary e
+    let due := match r.documentNoLongerRequired with
+      | some d => if firstAnniversary e < d then firstAnniversary d else firstAnniversary e
+      | none => firstAnniversary e
+    if due < heldIdentifierDate then heldIdentifierDate else due
+
+/-- `destroyBy` carried past a Saturday, Sunday or legal holiday, Gov't Code
+§ 311.014(b). **A choice:** the time ending on the anniversary is a "period"
+(`CaseLaw.destructionDeadlineRolls`). -/
+def destroyByOn (holiday : Holidays) (r : Retention) : Option Day :=
+  (destroyBy r).map fun d => d.rollPast fun x => isWeekend x || holiday x
 
 example : destroyBy { employmentEnded := some (date 2024 6 30) } = some (date 2025 6 30) := by decide
 /-- A document released before the (c)(3) deadline does not shorten it. -/
@@ -559,6 +605,16 @@ example : destroyBy
 example : destroyBy
     { purposeExpires := some (date 2024 6 30), documentNoLongerRequired := some (date 2030 1 1) }
     = some (date 2031 1 1) := by decide
+/-- (e): no deadline for a financial institution's voiceprints or in AI training. -/
+example : destroyBy { purposeExpires := some (date 2024 6 30),
+                      use := { financialInstitutionVoiceprint := true } } = none ∧
+    destroyBy { purposeExpires := some (date 2024 6 30), use := { aiTraining := true } } = none := by
+  decide
+/-- HB 3186 § 2(b): a purpose that expired in January 2007. -/
+example : destroyBy { purposeExpires := some (date 2007 1 15) } = some (date 2009 10 1) := by decide
+/-- 1 March 2025 is a Saturday: Monday the 3rd. -/
+example : destroyByOn noHolidays { purposeExpires := some (date 2024 3 1) }
+    = some (date 2025 3 3) := by decide
 
 /-- § 503.001(f) (2026): an identifier captured to train AI and later used
 commercially outside (e) is subject to the possession and destruction rules and
@@ -616,6 +672,36 @@ def ownPostingIsNotConsent : OpenQuestion where
     receive consent."
 
 theorem ownPostingIsNotConsent_settled : Settled ownPostingIsNotConsent := sorry
+
+/-- `mayDisclose`. -/
+def disclosureDuringTraining : OpenQuestion where
+  sections := [(.BC, "503.001")]
+  question := "§ 503.001(e)(2) exempts the \"training, processing, or storage\" of biometric \
+    identifiers involved in AI. May a person holding identifiers for that purpose sell or \
+    disclose them without an exception under (c)(1)?"
+  assumed := "No: a sale or disclosure is not training, processing or storage."
+
+theorem disclosureDuringTraining_settled : Settled disclosureDuringTraining := sorry
+
+/-- `destroyBy`. -/
+def heldIdentifierLaterAnniversary : OpenQuestion where
+  sections := [(.BC, "503.001")]
+  question := "H.B. 3186 (2009) § 2(b) says an identifier held before 1 September 2009 that \
+    the Act requires to be destroyed is destroyed by 1 October 2009. Does that cut short the \
+    time of § 503.001(c)(3) where the first anniversary of the purpose's expiry is later?"
+  assumed := "No: it is not yet required to be destroyed, and the later day stands."
+
+theorem heldIdentifierLaterAnniversary_settled : Settled heldIdentifierLaterAnniversary := sorry
+
+/-- `destroyByOn`. -/
+def destructionDeadlineRolls : OpenQuestion where
+  sections := [(.BC, "503.001"), (.GV, "311.014")]
+  question := "§ 503.001(c)(3) and (c-1) require destruction \"not later than the first \
+    anniversary\". When that day is a weekend or holiday, does Gov't Code § 311.014(b) allow \
+    the next business day?"
+  assumed := "Yes (`destroyByOn`)."
+
+theorem destructionDeadlineRolls_settled : Settled destructionDeadlineRolls := sorry
 
 end CaseLaw
 

@@ -23,18 +23,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       anotherStatuteMakesFinal := __src.anotherStatuteMakesFinal, appealableOrder := __src.appealableOrder,
       petitionFiled := __src.petitionFiled }) =
   true`
-  — dated rule: checked against the text in force on 2010-04-14; the 18 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2010-04-14; the 19 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 - ✓ proved: The good-cause extension does not save a certificate filed outside the ten-day window  
   `CertificateOfMerit.timely
     (let __src := filing;
     { complaintFiled := filed, how := __src.how, limitationsExpires := __src.limitationsExpires,
-      allegedNoTime := __src.allegedNoTime, extendedThrough := __src.extendedThrough }) =
+      allegedNoTime := __src.allegedNoTime, extendedThrough := __src.extendedThrough, holidays := __src.holidays }) =
   some false`
   — dated rule: checked against the text in force on 2010-04-14; the 6 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-09-28 H.B. 3: IN 2210.254; 2015-09-01 H.B. 2439: IN 2210.254
 - ✓ proved: The certificate of merit requirement is not jurisdictional  
   `AppellateJurisdiction.jurisdictional certificate false (date 2014 3 28) = false`
-  — dated rule: checked against the text in force on 2010-04-14; the 18 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2010-04-14; the 19 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -72,11 +74,11 @@ Facts as formalized:
 | `AppellateJurisdiction.b3_interlocutoryFinal` | `true` | Former § 22.225(b)(3): "an appeal from an interlocutory order" is "conclusive on the law and facts, and a petition for review is not allowed". |
 | `AppellateJurisdiction.b1_countyCourtFinal` | `false` | Former § 22.225(b)(1): county-court cases, unless a statute's construction or validity is involved. |
 | `AppellateJurisdiction.b_electionFinal` | `false` | Former § 22.225(b), contested elections (*Hill v. Miller*, 714 S.W.2d 313 (Tex. 1986)). |
-| `AppellateJurisdiction.finalInCourtOfAppeals` | `false` | Is the court of appeals' judgment final, so no petition for review lies? |
+| `AppellateJurisdiction.finalInCourtOfAppeals` | `false` | Is the court of appeals' judgment final, so no petition for review lies? Former § 22.225(b) opened "Except as provided by Subsection (c) or (d)", so a petition (d) allows is not barred by any of (b)(1)–(3). |
 | `AppellateJurisdiction.a_formerGrounds` | `true` | Former § 22.001(a)(1)–(6). |
 | `AppellateJurisdiction.supremeCourtHasJurisdiction` | `true` | § 22.001(a): appellate jurisdiction by petition for review, "except in criminal law matters", "of an appealable order or judgment of the trial courts" (before 2017, cases brought to the courts of appeals "from appealable judgment of the trial courts"). For orders signed from September 1, 2017, the one test is then an important question of law; before, the six grounds, subject to § 22.225. |
 
-**Amended since 2010-04-14** (the suit was filed); rows that take no date read today's text: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; and 4 more
+**Amended since 2010-04-14** (the suit was filed); rows that take no date read today's text: 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; and 5 more
 
 Open questions these results assume an answer to:
 
@@ -86,6 +88,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 
 ## TxLaw.Rules.CP.CertificateOfMerit
 
@@ -97,13 +103,14 @@ Facts as formalized:
   how := TxLaw.Rules.CP.CertificateOfMerit.FiledHow.afterward date 2011 4 8,
   limitationsExpires := some date 2010 11 15,
   allegedNoTime := false,
-  extendedThrough := some date 2011 4 8 }
+  extendedThrough := some date 2011 4 8,
+  holidays := [] }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `CertificateOfMerit.exceptionApplies` | `false` | (c): the exception for limitations about to run. |
-| `CertificateOfMerit.timely` | `some false` | (a), (c): was the affidavit filed in time? `none`: undecided (an affidavit merely already on file). |
+| `CertificateOfMerit.exceptionApplies` | `false` | (c): "the period of limitation will expire within 10 days of the date of filing", and the claimant has alleged that for that reason no affidavit could be prepared. Limitations that ran before the filing are not about to expire. **A choice:** the 10th day is not moved off a weekend or holiday; see `CaseLaw.tenthDayOnAWeekend`. |
+| `CertificateOfMerit.timely` | `some false` | (a), (c): was the affidavit filed in time? `none`: undecided (an affidavit merely already on file). **A choice:** the day a court extends the time through moves off a weekend or holiday as the 30th day does; see `CaseLaw.extendedDayOnAWeekend`. |
 
 **Amended since 2010-04-14** (the suit was filed); rows that take no date read today's text: 2011-09-28 H.B. 3: IN 2210.254; 2013-06-14 H.B. 403: CP 150.001; 2015-09-01 H.B. 2439: IN 2210.254; 2019-06-10 S.B. 1928: CP 150.001, CP 150.002; 2023-09-01 H.B. 2007: CP 150.002
 
@@ -111,6 +118,10 @@ Open questions these results assume an answer to:
 
 - § 150.002(b) requires the affiant to be actively engaged in architecture, engineering, or surveying. Can a landscape architect who practises only landscape architecture give the certificate against a landscape architect?  
   *Assumed:* No: the sentence is read as written.
+- § 150.002(c) reaches a case where limitations will expire within 10 days of filing. If the 10th day is a weekend or legal holiday and limitations expires on the next business day, does Gov't Code § 311.014(b) bring the case within the exception?  
+  *Assumed:* No: the 10 days are counted as they fall.
+- If the day through which a court extends the time under § 150.002(c) is a weekend or legal holiday, is an affidavit filed on the next business day in time?  
+  *Assumed:* Yes: the time as extended is a period under Gov't Code § 311.014(b).
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -125,7 +136,7 @@ Facts as formalized:
 |---|---|---|
 | `AppellateJurisdiction.isStatutoryPrerequisite` | `true` | "Statutory prerequisites to a suit". |
 
-**Amended since 2010-04-14** (the suit was filed); rows that take no date read today's text: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; and 4 more
+**Amended since 2010-04-14** (the suit was filed); rows that take no date read today's text: 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; and 5 more
 
 Open questions these results assume an answer to:
 
@@ -135,4 +146,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 

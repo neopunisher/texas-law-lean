@@ -20,6 +20,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `live (controversy true) feeClaims = false ∧ live (controversy false) feeClaims = false`
 - ✓ proved: TRTL and Seago had not prevailed under § 30.022 when the claims became moot  
   `s022b challengeToAct Outcome.pending = false`
+  — other cited sections amended since: 2025-09-01 H.B. 229: GV 311.005
 - ✓ proved: They had not prevailed under the TCPA, so it gives them no fees in this case  
   `TcpaMotionTimeline.movantFees false { } = TcpaMotionTimeline.Award.unavailable ∧ keepsAlive defendantsTcpa = false`
   — other cited sections amended since: 2023-09-01 H.B. 527: CP 27.010

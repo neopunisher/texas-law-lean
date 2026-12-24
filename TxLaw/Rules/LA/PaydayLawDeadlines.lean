@@ -158,19 +158,35 @@ period of days, so § 311.014(b) extends it past a weekend or holiday, as for
 the claim and hearing deadlines. -/
 def s014a (hol : List Day) (discharged : Day) : Day := lastDay hol (discharged.plus 6)
 
+/-- § 61.012(b): "If an employer fails to designate paydays, the employer's
+paydays are the first and 15th day of each month." `designated` lists the paydays
+the employer designated, empty if it designated none. For such an employer the
+result is the 1st and 15th of the month of `d` and of the month after, enough to
+hold the next payday from `d`.
+**A choice:** an employer has failed to designate only if it designated no
+paydays at all; a designation that does not meet § 61.011, as § 61.012(a)
+requires, still supplies the paydays. -/
+def s012b (designated : List Day) (d : Day) : List Day :=
+  if designated.isEmpty then
+    let (y, m, _) := d.ymd
+    let (y', m') := if m == 12 then (y + 1, 1) else (y, m + 1)
+    [date y m 1, date y m 15, date y' m' 1, date y' m' 15]
+  else designated
+
 /-- § 61.014(b): one who leaves "other than by discharge" is paid "not later than
-the next regularly scheduled payday". **A choice:** "next" is the first
-scheduled payday strictly after the day the employee leaves; see
-`s014bSameDay` and `leaving_on_payday_two_readings`. `none` if the schedule
-lists no later payday. **A choice:** § 311.014(b) is not applied, because (b)
-names a payday, not a period of days; a payday that falls on a Saturday stays
-the deadline. -/
+the next regularly scheduled payday". `paydays` lists the designated paydays; if
+it is empty, § 61.012(b) supplies the 1st and 15th (`s012b`). **A choice:**
+"next" is the first scheduled payday strictly after the day the employee leaves;
+see `s014bSameDay` and `leaving_on_payday_two_readings`. `none` if a designated
+schedule lists no later payday. **A choice:** § 311.014(b) is not applied,
+because (b) names a payday, not a period of days; a payday that falls on a
+Saturday stays the deadline. -/
 def s014b (paydays : List Day) (left : Day) : Option Day :=
-  (paydays.filter (left < ·)).min?
+  ((s012b paydays left).filter (left < ·)).min?
 
 /-- The other reading of § 61.014(b): a payday on the day the employee leaves counts. -/
 def s014bSameDay (paydays : List Day) (left : Day) : Option Day :=
-  (paydays.filter (left ≤ ·)).min?
+  ((s012b paydays left).filter (left ≤ ·)).min?
 
 /-- § 61.014: the last day for final pay. -/
 def finalPayDeadline (hol : List Day) (paydays : List Day) (left : Day) : Separation → Option Day
@@ -372,6 +388,19 @@ theorem leaving_on_payday_two_readings :
     s014bSameDay [date 2026 3 6, date 2026 3 20] (date 2026 3 6) = some (date 2026 3 6) ∧
     s014b [date 2026 3 6, date 2026 3 20] (date 2026 3 6) = some (date 2026 3 20) := by decide
 
+/-! ### § 61.012(b): no designated paydays -/
+
+-- Quitting on Monday, 2 March 2026, with no designated paydays: final pay is due 15 March (a Sunday;
+-- a named payday is not extended).
+#guard finalPayDeadline [] [] (date 2026 3 2) .leftOtherwise = some (date 2026 3 15)
+-- Leaving on the 15th: 1 April on the strictly-after reading, that day on the other.
+#guard s014b [] (date 2026 3 15) = some (date 2026 4 1)
+#guard s014bSameDay [] (date 2026 3 15) = some (date 2026 3 15)
+-- After 15 December the next default payday is 1 January.
+#guard s014b [] (date 2026 12 20) = some (date 2027 1 1)
+-- Designated paydays displace the default.
+#guard s012b [date 2026 3 6, date 2026 3 20] (date 2026 3 2) = [date 2026 3 6, date 2026 3 20]
+
 /-! ### § 61.019: criminal nonpayment -/
 
 /-- Neither offense is narrower than the other: (a) needs no intent to keep the
@@ -545,6 +574,14 @@ def nextPaydayStrictlyAfter : OpenQuestion where
   assumed := "The first scheduled payday strictly after the day the employee leaves (`s014b`); \
     the same-day reading is `s014bSameDay`."
 
+/-- `s012b`, and through it `s014b`, `s014bSameDay` and `finalPayDeadline`, depend on this. -/
+def unlawfulDesignation : OpenQuestion where
+  sections := [(.LA, "61.012"), (.LA, "61.011")]
+  question := "Has an employer whose designated paydays do not meet § 61.011 (for example one \
+    payday a month for a non-exempt employee) failed 'to designate paydays', so that § 61.012(b) \
+    makes its paydays the 1st and 15th?"
+  assumed := "No: the default applies only when no paydays were designated (`s012b`)."
+
 /-- `s011a`, `s011b` and `payFrequencyOk` depend on this. -/
 def monthIsCalendarMonth : OpenQuestion where
   sections := [(.LA, "61.011")]
@@ -588,6 +625,7 @@ def wagesInQuestionOrClaimed : OpenQuestion where
 theorem weekendExtensionApplies_settled : Settled weekendExtensionApplies := sorry
 theorem paydayDeadlineNotExtended_settled : Settled paydayDeadlineNotExtended := sorry
 theorem nextPaydayStrictlyAfter_settled : Settled nextPaydayStrictlyAfter := sorry
+theorem unlawfulDesignation_settled : Settled unlawfulDesignation := sorry
 theorem monthIsCalendarMonth_settled : Settled monthIsCalendarMonth := sorry
 theorem nearlyEqualPeriods_settled : Settled nearlyEqualPeriods := sorry
 theorem partialNonpaymentCounts_settled : Settled partialNonpaymentCounts := sorry

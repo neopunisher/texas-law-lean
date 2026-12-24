@@ -30,6 +30,8 @@ Facts as formalized:
 ```lean
 -- lanclos : CR.ReleaseBecauseOfDelay.Facts
 { detained := true,
+  arrestDay := date 2025 9 1,
+  bondDay := date 2025 9 1,
   accusation := TxLaw.Rules.CR.ReleaseBecauseOfDelay.Accusation.felony,
   day := 91,
   readyOn := none,
@@ -51,12 +53,12 @@ Facts as formalized:
 | `ReleaseBecauseOfDelay.s2_1` | `false` | Sec. 2(1): "serving a sentence of imprisonment for another offense while the defendant is serving that sentence" |
 | `ReleaseBecauseOfDelay.s2_2` | `false` | Sec. 2(2): "being detained pending trial of another accusation against the defendant as to which the applicable period has not yet elapsed" |
 | `ReleaseBecauseOfDelay.s2_3` | `false` | Sec. 2(3): "incompetent to stand trial, during the period of the defendant's incompetence" |
-| `ReleaseBecauseOfDelay.s2_4` | `false` | Sec. 2(4): "being detained for a violation of the conditions of a previous release related to the safety of a victim of the alleged offense or to the safety of the community under this article". **A choice:** the closing words "under this article" are attached to "previous release", the only thing in the sentence that art. 17.151 provides for. |
-| `ReleaseBecauseOfDelay.s2_5` | `false` | Sec. 2(5): "civilly committed as a sexually violent predator under Chapter 841, Health and Safety Code" |
+| `ReleaseBecauseOfDelay.s2_4` | `false` | Sec. 2(4): "being detained for a violation of the conditions of a previous release related to the safety of a victim of the alleged offense or to the safety of the community under this article". **A choice:** the closing words "under this article" are attached to "previous release", the only thing in the sentence that art. 17.151 provides for. Added by S.B. 599, which "applies only to a person who is arrested on or after" 1 September 2005 (§ 3). |
+| `ReleaseBecauseOfDelay.s2_5` | `false` | Sec. 2(5): "civilly committed as a sexually violent predator under Chapter 841, Health and Safety Code". Added by S.B. 1610, whose changes to Chapter 17 "apply only to a person who is arrested on or after" 1 September 2025 (§ 38); one arrested earlier "is governed by the law in effect" on the day of arrest, which had no such exclusion. |
 | `ReleaseBecauseOfDelay.s2` | `false` | Sec. 2: "The provisions of this article do not apply to a defendant who is" |
 | `ReleaseBecauseOfDelay.owed` | `true` | The defendant "must be released": Sec. 1 is met and Sec. 2 does not take the defendant out of the article. |
 | `ReleaseBecauseOfDelay.s1Tolled` | `true` | Not a reading of the printed words but a gloss a court might adopt: days on which Sec. 2(1) or 2(3) applied are not counted, so the period ends that many days later. The article has no words for this; Sec. 1 counts "from the commencement of his detention". Kept only to show what such a gloss would change. |
-| `ReleaseBecauseOfDelay.art17_03_b1` | `false` | Art. 17.03(b-1): "A magistrate may not release on personal bond a defendant who, at the time of the commission of the charged offense, is civilly committed as a sexually violent predator". Unlike (b-2), it has no "Except as provided by ... 17.151". |
+| `ReleaseBecauseOfDelay.art17_03_b1` | `false` | Art. 17.03(b-1): "A magistrate may not release on personal bond a defendant who, at the time of the commission of the charged offense, is civilly committed as a sexually violent predator". Unlike (b-2), it has no "Except as provided by ... 17.151". Added by S.B. 1576, whose § 41 applies amended art. 17.03 "only to a personal bond that is executed on or after" 1 September 2017; an earlier bond "is governed by the law in effect when the personal bond was executed", which had no (b-1). |
 | `ReleaseBecauseOfDelay.remedies` | `[CR.ReleaseBecauseOfDelay.Remedy.personalBond, CR.ReleaseBecauseOfDelay.Remedy.reducedBail]` | Sec. 1: release "either on personal bond or by reducing the amount of bail required", less what art. 17.03(b-1) forbids. (b-1) binds "a magistrate"; judges of district, county, statutory county, justice and municipal courts are magistrates by art. 2A.151(4), (10), (11), (13), (14), so (b-1) is taken to bind whoever orders release here. **A choice:** the two articles are read together, 17.151 being satisfied by either form of release. |
 
 **Amended since 2020-11-22** (the 91st day of detention); rows that take no date read today's text: 2021-09-01 H.B. 375: CR 17.03; 2021-12-02 S.B. 6: CR 17.03; 2023-09-01 S.B. 2479: CR 17.03; 2023-09-01 H.B. 165: PE 1.07; 2025-01-01 H.B. 4504: CR 2A.151, PE 1.07; 2025-06-20 S.B. 251: CR 2A.151; 2025-09-01 S.B. 9: CR 17.03, CR 17.09; 2025-09-01 S.B. 1610: CR 17.151; 2025-09-01 H.B. 1620: CR 2A.151; 2025-12-04 H.B. 16: CR 2A.151

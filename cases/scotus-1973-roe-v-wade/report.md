@@ -41,7 +41,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       causesPrematureBirth := __src.causesPrematureBirth, byLicensedPhysician := __src.byLicensedPhysician,
       onMedicalAdvice := __src.onMedicalAdvice, toSaveMothersLife := true,
       dueToMedicalEmergency := __src.dueToMedicalEmergency, calculatedToProduce := __src.calculatedToProduce,
-      motherDies := __src.motherDies })
+      motherDies := __src.motherDies, byThePregnantWoman := __src.byThePregnantWoman })
     none_found =
   false`
   — dated rule: checked against the text in force on 1970-03-01; the 38 later amendments to its sections are accounted for
@@ -68,7 +68,8 @@ Facts as formalized:
   toSaveMothersLife := false,
   dueToMedicalEmergency := true,
   calculatedToProduce := true,
-  motherDies := false }
+  motherDies := false,
+  byThePregnantWoman := false }
 ```
 ```lean
 -- committed : Day
@@ -102,9 +103,9 @@ date 1970 3 1
 | `Abortion.mayBringSuitOn .otherPublic` | `false` | § 171.208(a), (j): who may bring the civil action. |
 | `Abortion.isAbortion4512` | `true` | Art. 4512.1, second sentence: "By 'abortion' is meant that the life of the fetus or embryo shall be destroyed in the woman's womb or that a premature birth thereof be caused." |
 | `Abortion.s4512_6On` | `false` | Art. 4512.6 (art. 1196). Before 20 June 2025: "Nothing in this chapter applies to an abortion procured or attempted by medical advice for the purpose of saving the life of the mother." After (S.B. 31): "It is an exception to the application of this chapter that an abortion is procured, performed, or attempted due to a medical emergency", a condition described by § 170A.002(b)(2). |
-| `Abortion.reaches4512_1On` | `true` | Art. 4512.1: what the words reach on day `d`. Says nothing about whether it can be punished; see `punishableOn`. |
+| `Abortion.reaches4512_1On` | `true` | Art. 4512.1: what the words reach on day `d`, the pregnant female left out: S.B. 31 (2025) § 20(a) construes the chapter so that one "who obtains, attempts to obtain, procures, or attempts to procure an abortion for herself is not guilty as a party, principal, perpetrator, or accomplice". **A choice:** read for every day, since the decisions § 20(b) cites run from 1880 to 1991 (`q4512WomanBefore2025`). Says nothing about whether the act can be punished; see `punishable4512_1On`. |
 | `Abortion.sentence4512_1` | `(2, 5)` | Art. 4512.1: "not less than two nor more than five years; if it be done without her consent, the punishment shall be doubled." Years. |
-| `Abortion.attempt4512_3On` | `false` | Art. 4512.3: "If the means used shall fail to produce an abortion, the offender is nevertheless guilty of an attempt to produce abortion, provided it be shown that such means were calculated to produce that result". Less art. 4512.6. |
+| `Abortion.attempt4512_3On` | `false` | Art. 4512.3: "If the means used shall fail to produce an abortion, the offender is nevertheless guilty of an attempt to produce abortion, provided it be shown that such means were calculated to produce that result". Less art. 4512.6, and less the pregnant female herself (S.B. 31 § 20(a): "attempts to obtain ... or attempts to procure"). |
 | `Abortion.murder4512_4On` | `false` | Art. 4512.4: "If the death of the mother is occasioned by an abortion so produced or by an attempt to effect the same it is murder." |
 | `Abortion.punishable4512_1On` | `false` | Can the act be punished under art. 4512.1? The words reach it and no holding bars it. Assumes the article was not impliedly repealed (`q4512InForce`). |
 
@@ -118,4 +119,6 @@ Open questions these results assume an answer to:
   *Assumed:* Chapter 170A is the test (`violatesSubchapterHOn`).
 - Does s. 245.002(1)(A), an act done with intent to save the life or preserve the health of 'an unborn child', cover an act meant to end the life of one unborn child in order to save another, as with twins?  
   *Assumed:* Yes: the words are not limited to the child whose death is intended (`Purpose.helpUnbornChild`).
+- For conduct before 20 June 2025, when S.B. 31 (2025) s. 20 took effect, is the pregnant female also not guilty under arts. 4512.1-4512.3 for her own abortion? (s. 20 construes an amended chapter as consistent with decisions from Watson v. State (1880) to Robinson v. State (1991).)  
+  *Assumed:* Yes, on every day (`OldAct.byThePregnantWoman`, `Furnisher.byThePregnantWoman`).
 

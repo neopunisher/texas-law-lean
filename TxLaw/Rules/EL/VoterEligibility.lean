@@ -13,7 +13,9 @@ cannot be applied without them.
 What is modelled: the six tests of § 11.002(a) and the five of § 13.001(a);
 deferred adjudication (§ 11.002(b), § 13.001(c)); applying at 17 years and 10
 months (§ 13.001(b)); the effective date of § 13.143(a), early voting (b),
-cancellation (c), and the weekend and holiday rule (e).
+cancellation (c), and the weekend and holiday rule (e). § 11.002(a)(6) is read
+from a registration by `personOn` (no election in view) and by `personVoting`
+(a person offering to vote, where (b) and (e) count).
 
 Where the text is silent it is said so, not settled quietly: (e) calls a late
 application "timely" without giving the registration a date
@@ -265,9 +267,22 @@ def b (holidays : List Day) (r : Registration) (electionDay : Day) : Bool :=
 end s13_143
 
 /-- The person `p` on `day`, with § 11.002(a)(6) read from the registration
-`r` through § 1.005(16): registered exactly when `r` is effective that day. -/
+`r` through § 1.005(16), by § 13.143(a) and (c) alone: no election is in view,
+so neither (b) nor (e) can apply. For a person offering to vote, use
+`personVoting`. -/
 def personOn (r : Registration) (day : Day) (p : Person) : Person :=
   { p with registeredVoter := s13_143.effectiveOn r day }
+
+/-- The person `p` who offers to vote (§ 11.001(a)(1)) on `day` in the election
+held on `electionDay`, where `day` is a day of early voting by that election or
+election day itself (the early voting period is not modelled). § 13.143(a) opens
+"Except as provided by Subsections (b) and (e)": so `r` also counts when it is,
+or "will be", effective on election day, by (b) for early voting and with (e)'s
+timely application (`s13_143.b`, `s13_143.effectiveOnElectionDay`). -/
+def personVoting (holidays : List Day) (r : Registration) (electionDay day : Day) (p : Person) :
+    Person :=
+  { p with registeredVoter := s13_143.effectiveOn r day
+      || (decide (day ≤ electionDay) && s13_143.b holidays r electionDay) }
 
 /-- `r.turns18` is `p`'s 18th birthday: `p` is 18 on `day` exactly when `day`
 is on or after it. -/
@@ -538,6 +553,23 @@ example : a { submitted := date 2024 1 11, turns18 := date 2000 1 1 } = date 202
 -- The 30th day before is a Sunday and the Monday a holiday: Tuesday is timely, Wednesday is not.
 example : e [date 2024 1 8] (date 2024 2 6) (date 2024 1 9) = true ∧
     e [date 2024 1 8] (date 2024 2 6) (date 2024 1 10) = false := by decide +kernel
+-- Submitted 1 January 2024, effective 31 January: on 22 January, voting early for
+-- the 6 February election, registered and qualified ((b)); with no election, not.
+#guard
+  let r : Registration := { submitted := date 2024 1 1, turns18 := date 2000 1 1 }
+  s11_002.a (personVoting [] r (date 2024 2 6) (date 2024 1 22) { ageMonths := 360 }) &&
+    !s11_002.a (personOn r (date 2024 1 22) { ageMonths := 360 })
+-- The 30th day before 5 February 2024 is a Saturday: an application on Monday the
+-- 8th is timely ((e)), and the applicant is a qualified voter on election day.
+#guard
+  let r : Registration := { submitted := date 2024 1 8, turns18 := date 2000 1 1 }
+  s11_002.a (personVoting [] r (date 2024 2 5) (date 2024 2 5) { ageMonths := 360 })
+-- Submitted a day too late for (e), or canceled before the early voting day: not registered.
+#guard !(personVoting [] { submitted := date 2024 1 9, turns18 := date 2000 1 1 }
+    (date 2024 2 5) (date 2024 2 5) { ageMonths := 360 }).registeredVoter
+#guard !(personVoting []
+    { submitted := date 2024 1 1, turns18 := date 2000 1 1, canceledOn := some (date 2024 1 20) }
+    (date 2024 2 6) (date 2024 1 22) { ageMonths := 360 }).registeredVoter
 -- Canceled on 10 April 2024: no longer effective that day.
 example : effectiveOn
     { submitted := date 2024 1 1, turns18 := date 2000 1 1, canceledOn := some (date 2024 4 10) }
@@ -577,7 +609,8 @@ def regularBusinessDay : OpenQuestion where
   assumed := "The next day that is not a Saturday, Sunday, or legal state or national holiday \
     (`s13_143.eClosed`, `s13_143.nextRegularBusinessDay`)."
 
-/-- `s13_143.effectiveOnElectionDay`, `s13_143.b`; see `e_names_no_effective_date`. -/
+/-- `s13_143.effectiveOnElectionDay`, `s13_143.b`, `personVoting`; see
+`e_names_no_effective_date`. -/
 def timelyUnderE : OpenQuestion where
   sections := [(.EL, "13.143")]
   question := "When § 13.143(e) makes an application submitted after the 30th day before an \

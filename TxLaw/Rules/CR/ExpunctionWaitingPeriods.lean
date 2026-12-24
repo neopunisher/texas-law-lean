@@ -13,12 +13,17 @@ Written from the official text as downloaded (Chapter 55A, added by Acts
 * Art. 55A.052(a), no indictment or information presented: the three waiting
   periods from the date of arrest (180 days for Class C, one year for Class B
   or A, three years for a felony or where a felony charge arose from the same
-  transaction) and the prosecutor's certification in (a)(4).
+  transaction) and the prosecutor's certification in (a)(4). A "year" is 12
+  consecutive months (Gov't Code § 311.005(12)), counted on the calendar from
+  the date of arrest when `Arrest.arrested` gives it (`yearsInDays`).
 * Art. 55A.053, indictment or information dismissed or quashed for one of the
   reasons in (a)(2)(A)–(E), with the one-time limits of (b) and (c) on
   veterans treatment court and mental health court dismissals.
 * Art. 55A.054, limitations expired.
-* Two neighbours that cut into these articles by their own terms: art.
+* Three neighbours that cut into these articles by their own terms: art.
+  55A.151 (no expunction of an arrest for an offense of which the person is
+  acquitted while convicted of, or still subject to prosecution for, another
+  offense of the same criminal episode), art.
   55A.153 (an arrest on a warrant under art. 42A.751(b) is never expunged under
   Subchapters A–C) and art. 55A.154 (an absconder loses 55A.052(a)(1)–(3) and
   55A.054, but not (a)(4) or 55A.053).
@@ -30,8 +35,8 @@ transaction shuts (a)(1) and (a)(2) and leaves only the three-year period
 whatever the grade of the arrest (`felony_charge_controls`), and never shortens
 the wait (`felony_charge_never_helps`); the "felony charge" of (a)(1)–(3) can
 matter only if it was not presented by indictment or information
-(`felony_charge_short_of_instrument`); 55A.054 suffices once limitations has
-run, whatever the grade, the time since arrest, any felony charge or
+(`felony_charge_short_of_instrument`); where 55A.151, 55A.153 and 55A.154 do
+not bar it, 55A.054 suffices once limitations has run, whatever the grade, the time since arrest, any felony charge or
 presentment (`limitations_always_suffices`), and is not redundant
 (`art054_not_redundant`); an absconder can use art. 55A.052 only through a
 certification (`absconder_needs_certification`); the one-time limit of
@@ -40,11 +45,9 @@ certification (`absconder_needs_certification`); the one-time limit of
 **Not modelled:** whether an arrest, charge, dismissal or certification
 happened, and what the court must "find"; how the limitations period is
 computed (arts. 12.01–12.05; the expiry is taken as given); art. 55A.152
-(driver's license records); art. 55A.151 (acquittals in a criminal episode
-with another conviction or pending prosecution; Subchapters A and C); petition
-contents, hearing and order (arts. 55A.203, 55A.251–55A.258); calendar years
-(a year is 365 days here; see `yearDays`); an arrest for several offenses of
-different grades. This is a reading aid, not legal advice.
+(driver's license records); petition contents, hearing and order (arts.
+55A.203, 55A.251–55A.258); an arrest for several offenses of different
+grades. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.CR.ExpunctionWaitingPeriods
@@ -62,8 +65,8 @@ inductive Program where
   | other
   deriving DecidableEq, Repr
 
-/-- What arts. 55A.051, 55A.052, 55A.054, 55A.153 and 55A.154 ask about the
-person and the arrest. -/
+/-- What arts. 55A.051, 55A.052, 55A.054, 55A.151, 55A.153 and 55A.154 ask
+about the person and the arrest. -/
 structure Arrest where
   /-- How the offense for which the person was arrested is punishable.
   55A.052(a)(1)–(3). **A choice:** one offense per arrest. -/
@@ -104,6 +107,20 @@ structure Arrest where
   /-- "Prosecution of the person for the offense for which the person was
   arrested is no longer possible because the limitations period has expired." 55A.054 -/
   limitationsExpired : Bool := false
+  /-- "The date of arrest". 55A.052(a)(1)–(3). With it, `daysSinceArrest` ends
+  on `arrested.plus daysSinceArrest` and the one and three years are counted on
+  the calendar. Without it they are the longest they can be (366 and 1,096
+  days; see `yearsInDays`). -/
+  arrested : Option Day := none
+  /-- The person "is subsequently acquitted, whether by the trial court, a court
+  of appeals, or the court of criminal appeals" of the offense of arrest. 55A.151 -/
+  acquitted : Bool := false
+  /-- That offense "arose out of a criminal episode, as defined by Section 3.01,
+  Penal Code". 55A.151 -/
+  criminalEpisode : Bool := false
+  /-- The person "was convicted of or remains subject to prosecution for at least
+  one other offense occurring during the criminal episode". 55A.151 -/
+  otherEpisodeOffense : Bool := false
   deriving DecidableEq, Repr
 
 /-- What art. 55A.053 asks about a presented indictment or information. -/
@@ -133,10 +150,17 @@ structure Dismissal where
 
 /-! ## 2. The text, clause by clause -/
 
-/-- Days in "one year". **A choice:** 365, as in `CR.CriminalLimitations`.
-Where the year after the arrest contains February 29, the anniversary falls on
-day 366, so this count can say a year has elapsed one day early. -/
-def yearDays : Nat := 365
+/-- The length in days of `y` years from the date of arrest. "'Year' means 12
+consecutive months", Gov't Code § 311.005(12), so with the date this is Core's
+`plusYears`, as `CR.CriminalLimitations` counts: the years have elapsed on the
+anniversary (from 29 February, in a year with none, on the 28th, § 311.014(c)).
+Without the date, 365 days a year and one more, the most that `y` of one or
+three years can hold, so that the count never says they have elapsed early; it
+can say so a day late where no 29 February falls in them. -/
+def yearsInDays (arrested : Option Day) (y : Nat) : Nat :=
+  match arrested with
+  | none => 365 * y + 1
+  | some d => daysBetween d (plusYears d y)
 
 /-- 55A.051(1): "the person has been released" -/
 def art051_1 (a : Arrest) : Bool := a.released
@@ -173,13 +197,14 @@ def art052a1 (a : Arrest) : Bool :=
 an offense punishable as a Class B or A misdemeanor and there was no felony
 charge arising out of the same transaction" -/
 def art052a2 (a : Arrest) : Bool :=
-  (a.grade == .classB || a.grade == .classA) && !a.felonyCharge && yearDays ≤ a.daysSinceArrest
+  (a.grade == .classB || a.grade == .classA) && !a.felonyCharge
+    && yearsInDays a.arrested 1 ≤ a.daysSinceArrest
 
 /-- 55A.052(a)(3): "at least three years have elapsed ... if the arrest ... was
 for an offense punishable as a felony or there was a felony charge arising out
 of the same transaction" -/
 def art052a3 (a : Arrest) : Bool :=
-  (a.grade.isFelony || a.felonyCharge) && 3 * yearDays ≤ a.daysSinceArrest
+  (a.grade.isFelony || a.felonyCharge) && yearsInDays a.arrested 3 ≤ a.daysSinceArrest
 
 /-- 55A.052(a)(4): "the attorney representing the state certifies that the
 applicable arrest records and files are not needed" -/
@@ -227,6 +252,13 @@ def art053a2 (d : Dismissal) : Bool :=
 period has expired" -/
 def art054 (a : Arrest) : Bool := a.limitationsExpired
 
+/-- 55A.151: "A court may not order the expunction of records and files relating
+to an arrest for an offense for which a person is subsequently acquitted" if the
+offense "arose out of a criminal episode" and the person "was convicted of or
+remains subject to prosecution for at least one other offense" of it. True when
+the bar applies. The article names no subchapter, so it reaches this one. -/
+def art151 (a : Arrest) : Bool := a.acquitted && a.criminalEpisode && a.otherEpisodeOffense
+
 /-- 55A.153: "Notwithstanding any provision of Subchapter A, B, or C, a person
 may not expunge records and files relating to an arrest that occurs pursuant to
 a warrant issued under Article 42A.751(b)." True when the bar applies. -/
@@ -249,15 +281,15 @@ def route053 (a : Arrest) (d : Dismissal) : Bool := art051 a && art053a1 a d && 
 /-- Entitlement under 55A.054, unless 55A.154 bars it. -/
 def route054 (a : Arrest) : Bool := art051 a && art054 a && !art154 a
 
-/-- Entitled to expunction under Subchapter B, subject to 55A.153. -/
+/-- Entitled to expunction under Subchapter B, subject to 55A.151 and 55A.153. -/
 def entitled (a : Arrest) (d : Dismissal) : Bool :=
-  !art153 a && (route052 a || route053 a d || route054 a)
+  !art151 a && !art153 a && (route052 a || route053 a d || route054 a)
 
 /-- The waiting period of 55A.052(a)(1)–(3), in days, as one function. -/
-def waitDays (g : Grade) (felonyCharge : Bool) : Nat :=
-  if g.isFelony || felonyCharge then 3 * yearDays
+def waitDays (g : Grade) (felonyCharge : Bool) (arrested : Option Day := none) : Nat :=
+  if g.isFelony || felonyCharge then yearsInDays arrested 3
   else if g == .classC then 180
-  else yearDays
+  else yearsInDays arrested 1
 
 /-! ## 3. Statements and proofs -/
 
@@ -265,7 +297,8 @@ def waitDays (g : Grade) (felonyCharge : Bool) : Nat :=
 def cites : List (Code × String) :=
   [(.CR, "55A.001"), (.CR, "55A.002"), (.CR, "55A.051"), (.CR, "55A.052"), (.CR, "55A.053"),
    (.CR, "55A.054"), (.CR, "55A.151"), (.CR, "55A.152"), (.CR, "55A.153"), (.CR, "55A.154"),
-   (.CR, "55A.203"), (.CR, "55A.253"), (.CR, "55A.254")]
+   (.CR, "55A.203"), (.CR, "55A.253"), (.CR, "55A.254"), (.PE, "3.01"),
+   (.GV, "311.005"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -273,42 +306,58 @@ def cites : List (Code × String) :=
 /-- (a)(1)–(3) leave no gap and do not overlap: together they say exactly that
 the one waiting period `waitDays` has run. Every grade falls in one band. -/
 theorem periods_agree (a : Arrest) :
-    (art052a1 a || art052a2 a || art052a3 a) = true ↔ waitDays a.grade a.felonyCharge ≤ a.daysSinceArrest := by
+    (art052a1 a || art052a2 a || art052a3 a) = true
+      ↔ waitDays a.grade a.felonyCharge a.arrested ≤ a.daysSinceArrest := by
   cases a with
-  | mk g r fc cp s w ab days fch ip pc le =>
+  | mk g r fc cp s w ab days fch ip pc le ar aq ce oe =>
     cases g <;> cases fch <;>
-      simp [art052a1, art052a2, art052a3, waitDays, Grade.isFelony, Grade.rank, yearDays] <;>
-      exact decide_eq_true_iff
+      simp [art052a1, art052a2, art052a3, waitDays, Grade.isFelony, Grade.rank]
 
 /-- At most one of (a)(1)–(3) is met for any arrest. -/
 theorem periods_disjoint (a : Arrest) :
     ¬ (art052a1 a = true ∧ art052a2 a = true) ∧ ¬ (art052a1 a = true ∧ art052a3 a = true)
       ∧ ¬ (art052a2 a = true ∧ art052a3 a = true) := by
   cases a with
-  | mk g r fc cp s w ab days fch ip pc le =>
+  | mk g r fc cp s w ab days fch ip pc le ar aq ce oe =>
     cases g <;> cases fch <;> simp [art052a1, art052a2, art052a3, Grade.isFelony, Grade.rank]
 
+/-- One year is never shorter than the 180 days of (a)(1), nor longer than
+three, with the date of arrest or without it. -/
+theorem yearsInDays_order (arrested : Option Day) :
+    180 ≤ yearsInDays arrested 1 ∧ yearsInDays arrested 1 ≤ yearsInDays arrested 3 := by
+  cases arrested with
+  | none => decide
+  | some d =>
+    have h1 : d.plus 365 ≤ plusYears d 1 := (plusMonths_bounds d).2.2.2.1.1
+    have h3 : plusYears d 1 ≤ plusYears d 3 :=
+      plusYears_mono (by omega) (Nat.le_refl d.n : d ≤ d)
+    simp only [Day.le_def, Day.plus] at h1 h3
+    simp only [yearsInDays, daysBetween]
+    omega
+
 /-- The periods are monotone in grade: a more serious arrest never waits less. -/
-theorem waitDays_monotone (g h : Grade) (fc : Bool) (hle : g ≤ h) :
-    waitDays g fc ≤ waitDays h fc := by
+theorem waitDays_monotone (g h : Grade) (fc : Bool) (hle : g ≤ h)
+    (arrested : Option Day := none) : waitDays g fc arrested ≤ waitDays h fc arrested := by
   have h' : g.rank ≤ h.rank := hle
+  have o := yearsInDays_order arrested
   cases g <;> cases h <;> cases fc <;> simp [Grade.rank] at h' <;>
-    simp [waitDays, Grade.isFelony, Grade.rank, yearDays]
+    simp [waitDays, Grade.isFelony, Grade.rank] <;> omega
 
 /-- **A felony charge from the same transaction controls**, whatever the
 arrest was for: (a)(1) and (a)(2) are both shut ("and there was no felony
 charge"), and (a)(3) is met exactly when three years have run. -/
 theorem felony_charge_controls (a : Arrest) (h : a.felonyCharge = true) :
     art052a1 a = false ∧ art052a2 a = false
-      ∧ (art052a3 a = true ↔ 3 * yearDays ≤ a.daysSinceArrest) := by
+      ∧ (art052a3 a = true ↔ yearsInDays a.arrested 3 ≤ a.daysSinceArrest) := by
   simp [art052a1, art052a2, art052a3, h]
 
 /-- 55A.052 read with the single waiting period: (a)(1)–(3) together are `waitDays`. -/
 theorem route052_eq (a : Arrest) :
     route052 a = (art051 a && art052a a
-      && ((decide (waitDays a.grade a.felonyCharge ≤ a.daysSinceArrest) && !art154 a) || art052a4 a)) := by
+      && ((decide (waitDays a.grade a.felonyCharge a.arrested ≤ a.daysSinceArrest) && !art154 a)
+        || art052a4 a)) := by
   have h : (art052a1 a || art052a2 a || art052a3 a)
-      = decide (waitDays a.grade a.felonyCharge ≤ a.daysSinceArrest) := by
+      = decide (waitDays a.grade a.felonyCharge a.arrested ≤ a.daysSinceArrest) := by
     rw [Bool.eq_iff_iff, periods_agree, decide_eq_true_iff]
   simp only [route052, h]
 
@@ -317,7 +366,7 @@ theorem route052_monotone_in_time (a : Arrest) (n : Nat) (hn : a.daysSinceArrest
     (h : route052 a = true) : route052 { a with daysSinceArrest := n } = true := by
   rw [route052_eq] at h ⊢
   cases a with
-  | mk g r fc cp s w ab days fch ip pc le =>
+  | mk g r fc cp s w ab days fch ip pc le ar aq ce oe =>
     dsimp only at h hn ⊢
     simp only [art051, art051_1, art051_2, art051_3, art052a, art052a4, art154] at h ⊢
     simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h ⊢
@@ -331,10 +380,11 @@ the person is entitled with one, the person is entitled without one. -/
 theorem felony_charge_never_helps (a : Arrest) (h : route052 { a with felonyCharge := true } = true) :
     route052 { a with felonyCharge := false } = true := by
   rw [route052_eq] at h ⊢
-  have hw : waitDays a.grade false ≤ waitDays a.grade true := by
-    cases a.grade <;> simp [waitDays, Grade.isFelony, Grade.rank, yearDays]
+  have hw : waitDays a.grade false a.arrested ≤ waitDays a.grade true a.arrested := by
+    have o := yearsInDays_order a.arrested
+    cases a.grade <;> simp [waitDays, Grade.isFelony, Grade.rank] <;> omega
   cases a with
-  | mk g r fc cp s w ab days fch ip pc le =>
+  | mk g r fc cp s w ab days fch ip pc le ar aq ce oe =>
     dsimp only at h hw ⊢
     simp only [art051, art051_1, art051_2, art051_3, art052a, art052a4, art154] at h ⊢
     simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h ⊢
@@ -368,23 +418,24 @@ theorem routes_052_053_exclusive (a : Arrest) (d : Dismissal) :
   simp_all
 
 /-- **55A.054 always suffices once limitations has run**, for a person the
-subchapter reaches who did not abscond and was not arrested on a 42A.751(b)
-warrant: the grade, the days since arrest, any felony charge, whether an
+subchapter reaches who did not abscond, was not arrested on a 42A.751(b)
+warrant and is not under the bar of 55A.151: the grade, the days since arrest, any felony charge, whether an
 indictment or information was presented, and how it ended can all be changed
 without losing entitlement. (`art054_not_redundant` shows this route is
 sometimes the only one open.) -/
 theorem limitations_always_suffices (a : Arrest) (d : Dismissal)
     (g : Grade) (n : Nat) (fc ip : Bool)
     (h051 : art051 a = true) (hw : a.warrant42A751b = false) (hab : a.absconded = false)
-    (hl : a.limitationsExpired = true) :
+    (hl : a.limitationsExpired = true) (h151 : art151 a = false) :
     entitled { a with grade := g, daysSinceArrest := n, felonyCharge := fc,
                       instrumentPresented := ip } d = true := by
   cases a with
-  | mk g0 r fcv cp s w ab days fch ip0 pc le =>
+  | mk g0 r fcv cp s w ab days fch ip0 pc le ar aq ce oe =>
     dsimp only at hw hab hl ⊢
     simp only [art051, art051_1, art051_2, art051_3] at h051
-    simp [entitled, route054, art054, art153, art154, art051, art051_1, art051_2, art051_3,
-      h051, hw, hab, hl]
+    simp only [art151] at h151
+    simp [entitled, route054, art054, art151, art153, art154, art051, art051_1, art051_2,
+      art051_3, h051, h151, hw, hab, hl]
 
 /-- 55A.052(b), 55A.053(d) and 55A.054 together: limitations running never takes
 an expunction away. -/
@@ -393,10 +444,11 @@ theorem limitations_never_hurts (a : Arrest) (d : Dismissal) (h : entitled a d =
   have h52 : route052 { a with limitationsExpired := true } = route052 a := by cases a; rfl
   have h53 : route053 { a with limitationsExpired := true } d = route053 a d := by cases a; rfl
   have h51 : art051 { a with limitationsExpired := true } = art051 a := by cases a; rfl
+  have h151 : art151 { a with limitationsExpired := true } = art151 a := by cases a; rfl
   revert h
-  simp only [entitled, route054, art054, art153, art154, h52, h53, h51]
-  cases route052 a <;> cases route053 a d <;> cases art051 a <;> cases a.absconded <;>
-    intro h <;> simp_all
+  simp only [entitled, route054, art054, art153, art154, h52, h53, h51, h151]
+  cases art151 a <;> cases route052 a <;> cases route053 a d <;> cases art051 a <;>
+    cases a.absconded <;> intro h <;> simp_all
 
 /-- 55A.054 is not redundant: an indictment presented and then dismissed for a
 reason outside 55A.053(a)(2) closes both 55A.052 and 55A.053, yet once
@@ -443,12 +495,32 @@ theorem class_C_supervision_tolerated :
 -- Class C arrest, nothing filed: day 179 is too soon, day 180 is enough.
 example : entitled { grade := .classC, daysSinceArrest := 179 } {} = false := by decide
 example : entitled { grade := .classC, daysSinceArrest := 180 } {} = true := by decide
--- Class A arrest: 364 days is too soon; one year (365 days here) is enough.
-example : entitled { grade := .classA, daysSinceArrest := 364 } {} = false := by decide
-example : entitled { grade := .classA, daysSinceArrest := 365 } {} = true := by decide
+-- Class A arrest with no date given: 365 days may fall short of a year (one with
+-- a 29 February has 366), so only the 366th day is certain.
+example : entitled { grade := .classA, daysSinceArrest := 365 } {} = false := by decide
+example : entitled { grade := .classA, daysSinceArrest := 366 } {} = true := by decide
+-- Class B arrest on 1 March 2023: on 29 February 2024, 365 days on, the year has
+-- not elapsed; on 1 March 2024 it has.
+example : (date 2023 3 1).plus 365 = date 2024 2 29 := by decide
+example : entitled { grade := .classB, arrested := some (date 2023 3 1), daysSinceArrest := 365 } {}
+    = false := by decide
+example : entitled { grade := .classB, arrested := some (date 2023 3 1), daysSinceArrest := 366 } {}
+    = true := by decide
+-- With no 29 February in between, the anniversary is day 365.
+example : entitled { grade := .classA, arrested := some (date 2022 3 1), daysSinceArrest := 364 } {}
+    = false := by decide
+example : entitled { grade := .classA, arrested := some (date 2022 3 1), daysSinceArrest := 365 } {}
+    = true := by decide
+-- Felony arrest on 10 January 2023: three years are up on 10 January 2026, not on
+-- the 9th, which is 1,095 days on.
+example : (date 2023 1 10).plus 1_095 = date 2026 1 9 := by decide
+example : entitled { grade := .third, arrested := some (date 2023 1 10), daysSinceArrest := 1_095 } {}
+    = false := by decide
+example : entitled { grade := .third, arrested := some (date 2023 1 10), daysSinceArrest := 1_096 } {}
+    = true := by decide
 -- Class C arrest with a felony charge from the same transaction: two years is not enough.
 example : entitled { grade := .classC, felonyCharge := true, daysSinceArrest := 730 } {} = false := by decide
-example : entitled { grade := .classC, felonyCharge := true, daysSinceArrest := 1_095 } {} = true := by decide
+example : entitled { grade := .classC, felonyCharge := true, daysSinceArrest := 1_096 } {} = true := by decide
 -- State jail felony arrest, day 10, prosecutor certifies: entitled at once under (a)(4).
 example : entitled { grade := .stateJail, daysSinceArrest := 10, prosecutorCertifies := true } {} = true := by decide
 -- An information presented and still pending: no route at all, limitations included (55A.051(2)).
@@ -459,6 +531,14 @@ example : entitled { grade := .classB, daysSinceArrest := 2_000, instrumentPrese
 example : entitled { grade := .classB, daysSinceArrest := 2_000, instrumentPresented := true } {} = false := by decide
 example : entitled { grade := .classB, daysSinceArrest := 2_000, instrumentPresented := true,
                      limitationsExpired := true } {} = true := by decide
+-- 55A.151: acquitted, but convicted of another offense of the same criminal
+-- episode. Limitations having run does not help; without the other offense it does.
+example : entitled { grade := .classB, daysSinceArrest := 2_000, instrumentPresented := true,
+                     limitationsExpired := true, acquitted := true, criminalEpisode := true,
+                     otherEpisodeOffense := true } {} = false := by decide
+example : entitled { grade := .classB, daysSinceArrest := 2_000, instrumentPresented := true,
+                     limitationsExpired := true, acquitted := true, criminalEpisode := true } {}
+    = true := by decide
 -- 55A.153: a 42A.751(b) warrant arrest stays unexpunged even with certification and limitations run.
 example : entitled { warrant42A751b := true, prosecutorCertifies := true, limitationsExpired := true } {} = false := by decide
 

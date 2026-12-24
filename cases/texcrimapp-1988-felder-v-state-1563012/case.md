@@ -33,11 +33,12 @@ Results checked:
 - `Preservation`: clear and specific challenge (made twice, with reasons), all
   peremptories used, more requested and refused, an identified objectionable
   juror sat.
-- The challengeability of Johnson and Stamford is not claimed: the block has no
-  stance for a juror who would consider parole against the court's instructions
-  and cannot take the oath (Johnson), or one who would answer the deliberateness
-  special issue yes on any finding of intentional murder (Stamford; *Lane v.
-  State*). Both were held biased against law on which the defense may rely
-  (art. 35.16(c)(2)). This is a gap in `Stance.againstDefenseLaw`, so
-  `denialReverses` cannot be run on them.
+- The challengeability of Johnson and Stamford is not claimed. Johnson would
+  consider parole against the court's instructions and could not take the oath;
+  Stamford would answer the deliberateness special issue yes on any finding of
+  intentional murder (*Lane v. State*). Both were held biased against law on
+  which the defense may rely (art. 35.16(c)(2)). The block now has
+  `Stance.weighsParoleAgainstInstructions` and
+  `answersSpecialIssueFromGuiltAlone`, both in `Stance.againstDefenseLaw`, for
+  these; no claim has been added, so `denialReverses` is not run on them.
 - Sufficiency of the evidence on the second special issue is not modelled.

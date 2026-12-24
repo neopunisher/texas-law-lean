@@ -12,11 +12,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The confession was not taken in violation of Miranda  
   `mirandaViolated confessed confession = false`
-  — dated rule: checked against the text in force on 1967-01-24; the 20 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1967-01-24; the 21 later amendments to its sections are accounted for
   — other cited sections amended since: 1974-01-01 (act): CR 18.16, PE 7.02; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 - ✓ proved: The confession was admissible  
   `admissibleOn confessed confession = true`
-  — dated rule: checked against the text in force on 1967-01-24; the 20 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1967-01-24; the 21 later amendments to its sections are accounted for
   — other cited sections amended since: 1974-01-01 (act): CR 18.16, PE 7.02; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 - ✓ proved: He could be heard after asking the magistrate for counsel, having begun the talk himself  
   `policeMayApproach confessed true true true false = true`
@@ -73,6 +73,7 @@ Facts as formalized:
   freshWarningsAfterBreak := false,
   assertsFactAboutOffense := false,
   factFoundTrue := false,
+  factTendsToShowGuilt := true,
   factAlreadyKnown := false,
   deafAccused := false,
   qualifiedInterpreter := false,
@@ -98,7 +99,7 @@ date 1967 1 24
 | `StatementsAndSuppression.s3822_3d` | `true` | § 3(d), from 15 May 1979: a deaf accused's warning must be interpreted by a qualified, sworn interpreter. |
 | `StatementsAndSuppression.s3822_5` | `false` | § 5, the statements the article does not preclude, apart from credibility: in open court, before a grand jury or at an examining trial; res gestae of the arrest or offense; or not stemming from custodial interrogation. |
 | `StatementsAndSuppression.s3822_8` | `false` | § 8 (from 1 September 2001): admissible notwithstanding the article if obtained in another state in compliance with its law or this state's, or by a federal officer in compliance with federal law. What that compliance asks is left to the voluntariness and *Miranda* bars. |
-| `StatementsAndSuppression.s3822_9bars` | `false` | § 9 bars the statement: accused of a listed offense, custodial interrogation in a place of detention on or after 1 March 2018, no electronic recording and no good cause. "Notwithstanding any other provision of this article", so for written statements too. |
+| `StatementsAndSuppression.s3822_9bars` | `false` | § 9 bars the statement: accused of a listed offense, custodial interrogation in a place of detention on or after 1 March 2018, no recording that meets § 9(1) and no good cause (§ 9(2)). "Notwithstanding any other provision of this article", so for written statements too. |
 | `StatementsAndSuppression.inducingPromise` | `false` | A promise that makes a confession involuntary: "positive", "made or sanctioned by a person in authority" and of a character likely to influence the speaker to speak untruthfully (*Fisher v. State*, restated in *Creager v. State*, 952 S.W.2d 852). |
 | `StatementsAndSuppression.coerced` | `false` | Police overreaching: what due process (and art. 38.23) reaches. |
 | `StatementsAndSuppression.involuntary` | `false` | Art. 38.21: not "freely and voluntarily made without compulsion or persuasion". State law also reaches a mind that could not choose, with no police fault (*Oursbourn v. State*, 259 S.W.3d 159). Misstating the evidence alone does not. |
@@ -106,7 +107,7 @@ date 1967 1 24
 | `StatementsAndSuppression.mirandaViolated` | `false` | *Miranda*: custodial interrogation without the four warnings, or without a waiver. It does not ask for the right to terminate. |
 | `StatementsAndSuppression.invocationViolatedOn` | `false` | Further interrogation in custody after an invocation. A volunteered remark is not barred (*Miranda*, 384 U.S. at 478; art. 38.22 § 5). After a request for counsel only the accused may reopen (*Edwards v. Arizona*, 18 May 1981); before that day a later express, understanding waiver was accepted (*Elliott v. State*, 444 S.W.2d 914). After silence, a break and fresh warnings suffice (*Michigan v. Mosley*). An equivocal request for counsel invokes nothing from *Davis v. United States* (24 June 1994); before it "indicates in any manner" was read literally (*Ochoa v. State*, 573 S.W.2d 796). The day is that of the statement. |
 | `StatementsAndSuppression.invocationViolated` | `false` | The same under the current rule. |
-| `StatementsAndSuppression.statutoryBars` | `[]` | The bars art. 38.22 itself raises, on the day the statement was made. Before 29 August 1977 the trigger is custody, asked or not, and the bar holds against impeachment too. |
+| `StatementsAndSuppression.statutoryBars` | `[]` | The bars art. 38.22 itself raises, on the day the statement was made. Before 29 August 1977 the trigger is custody, asked or not, and the bar holds against impeachment too. From 1977 to 1981 an oral statement offered to impeach comes in under § 3(a), so § 3(d) reaches it from 15 May 1979. **A choice:** § 5 says "Nothing in this article precludes the admission of ... a voluntary statement ... that has a bearing upon the credibility of the accused as a witness" (the current words), which could let a deaf accused's voluntary statement in to impeach him with no interpreter. § 3(d) names a statement "under Section 2 or Section 3(a)" and is applied here as a condition on that use, as § 3(a)'s own conditions are (`CaseLaw.deafImpeachmentBefore1981`). |
 | `StatementsAndSuppression.barsOn` | `[]` | Every reason the statement is kept out. Impeachment survives a *Miranda* or invocation violation (*Harris v. New York*, *Oregon v. Hass*; art. 38.22 § 5), never involuntariness. |
 | `StatementsAndSuppression.admissibleOn` | `true` | Is the statement admissible against the accused, on the text in force when it was made? |
 | `StatementsAndSuppression.admissible` | `true` | The same under the current text. |
@@ -118,6 +119,8 @@ Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  
@@ -139,6 +142,7 @@ Facts as formalized:
 -- magistration : Magistration
 { takenBeforeMagistrate := true,
   hours := 13,
+  minutes := 0,
   county := TxLaw.Rules.CR.AppealsArrestAndStrikes.MagistrateCounty.countyOfArrest,
   toExpedite := true,
   warnings := [TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit,
@@ -146,7 +150,8 @@ Facts as formalized:
                TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.rightToSilence,
                TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.appointedCounselIfIndigent,
                TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.examiningTrial,
-               TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable] }
+               TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable],
+  offenseCommitted := none }
 ```
 ```lean
 -- arrested : Day
@@ -160,12 +165,13 @@ date 1967 1 19
 | rule | result | what it is |
 |---|---|---|
 | `AppealsArrestAndStrikes.daysToAppeal` | `15` | (d): 20 days; 15 for an order entered before 1 September 2007 (H.B. 1801 (2007) §§ 2, 4). |
-| `AppealsArrestAndStrikes.lastDayToAppeal` | `date 1967 2 3` | The last day to file. "entered by the court" means the day the judge signed (*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday or Sunday moves to Monday (`CaseLaw.weekendExtends`); holidays are not modelled. |
-| `AppealsArrestAndStrikes.requiredWarnings` | `[CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit, CR.AppealsArrestAndStrikes.Warning.rightToCounsel, CR.AppealsArrestAndStrikes.Warning.appointedCounselIfIndigent, CR.AppealsArrestAndStrikes.Warning.examiningTrial, CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable]` | (a): the warnings required on the day of arrest. "the procedures for requesting appointment of counsel" is in the text H.B. 2120 (2005) amended and is not in the older text quoted in *Darden*; before 1 September 2005 it is not asked for, its starting day not being established here. Arrests before 1 January 1966, under the former Code, are not modelled. |
+| `AppealsArrestAndStrikes.lastDayToAppeal` | `date 1967 2 3` | The last day to file. "entered by the court" means the day the judge signed (*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday, Sunday or legal holiday moves to the next day that is none of those (`CaseLaw.weekendExtends`). `holiday` says which days are legal holidays; with none given, only weekends are carried. |
+| `AppealsArrestAndStrikes.requiredWarnings` | `[CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit, CR.AppealsArrestAndStrikes.Warning.rightToCounsel, CR.AppealsArrestAndStrikes.Warning.appointedCounselIfIndigent, CR.AppealsArrestAndStrikes.Warning.examiningTrial, CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable]` | (a): the warnings required on the day of arrest; the procedures sentence from `shownInForceFrom`. Arrests before 1 January 1966, under the former Code, are not modelled. |
 | `AppealsArrestAndStrikes.missingWarnings` | `[]` | (a): the required warnings not given. |
-| `AppealsArrestAndStrikes.countyAllowed` | `some true` | (a): was the magistrate in a county the text allowed? From 1 September 2005 (H.B. 2120 § 3) any county of this state, to expedite; before, the struck words allowed "a county bordering the county in which the arrest was made", a clause whose starting day is not established here (`none`); the older text quoted in *Darden* names only the county of arrest, and so does the 1965 text quoted in *Charles* (`some false` before 28 August 1967). |
-| `AppealsArrestAndStrikes.s1517a_over48Hours` | `false` | (a) "not later than 48 hours after the person is arrested". |
-| `AppealsArrestAndStrikes.breached` | `false` | Any departure from (a) that is modelled: not taken, over 48 hours, a county not allowed, or a warning left out. The 48 hours are counted only for arrests from 1 September 2005: the limit is in the text H.B. 2120 amended, but its starting day is not established here. |
+| `AppealsArrestAndStrikes.offenseDay` | `date 1967 1 19` | The day whose law governs the county. H.B. 2120 (2005) § 51: the change to art. 15.17 applies "only to an offense committed on or after" 1 September 2005, and an earlier offense stays under "the law in effect when the offense was committed". |
+| `AppealsArrestAndStrikes.countyAllowed` | `some true` | (a): was the magistrate in a county the text allowed? For an offense from 1 September 2005 (H.B. 2120 § 3) any county of this state, to expedite; for an earlier one, whenever the arrest, the struck words allowed "a county bordering the county in which the arrest was made", a clause whose starting day is not established here (`none`); the older text quoted in *Darden* names only the county of arrest, and so does the 1965 text quoted in *Charles* (`some false` for an arrest before 28 August 1967). |
+| `AppealsArrestAndStrikes.s1517a_over48Hours` | `false` | (a) "not later than 48 hours after the person is arrested", to the minute. |
+| `AppealsArrestAndStrikes.breached` | `false` | Any departure from (a) that is modelled: not taken, over 48 hours, a county not allowed, or a warning left out. The 48 hours are counted for arrests from `shownInForceFrom`. |
 | `AppealsArrestAndStrikes.sixthAmendmentAttaches` | `true` | "The Sixth Amendment right to trial counsel is triggered by judicial arraignment or Article 15.17 magistration" (*Pecina v. State* (Tex. Crim. App. 2012)), for the offense he is told he is accused of. |
 
 **Amended since 1967-01-24** (the confession); rows that take no date read today's text: 1967-08-28 (act): CR 14.01, CR 15.17; 1969-09-01 (act): CR 35.16; 1975-09-01 (act): CR 35.16; 1979-05-15 (act): CR 15.17; 1981-08-31 (act): CR 35.16; 1981-09-01 (act): CR 44.01; 1983-09-01 (act): CR 35.16; 1987 (act): CR 44.01; 1987-08-31 (act): CR 15.17; 1989-08-28 (act): CR 15.17; 1991-08-26 (act): CR 15.17, CR 35.16; 1995-09-01 (act): CR 35.16; and 19 more
@@ -178,6 +184,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: a bare mistrial is not on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
-- When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
+- When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
+- Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
+  *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
 

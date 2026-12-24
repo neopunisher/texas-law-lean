@@ -32,6 +32,6 @@ states the ground only as the applicant's:
   weights come from the separate opinions.
 - Which weight is right (field or laboratory) is the dissenters' dispute and is
   not decided by the block; all three are run.
-- Governing date: the offense, 5 April 2007. The block has no dated rules, so
-  the claims read today's text and are marked stale. The bands the opinions cite
+- Governing date: the offense, 5 April 2007. The block has no dated version of
+  the weight ladder, so the claims read today's text and are marked stale. The bands the opinions cite
   (§ 481.116(b), (c)) are those applied here.

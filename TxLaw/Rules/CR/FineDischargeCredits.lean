@@ -14,8 +14,11 @@ Legislature, 2nd Called Session, 2025).
   optional credit for days served as punishment.
 * (c): concurrent (not consecutive) misdemeanor sentences credited per offense.
 * (d): two additional days of credit per day served in an approved program.
-* (e): electronic monitoring discharges "in the same manner" as jail.
-* (f), (g), (j), (k): community service: what the order must specify, the
+* (e): who may be required to use electronic monitoring, which discharges "in
+  the same manner" as jail.
+* (f), (g), (j), (k): community service: who may be required to perform it
+  (neither (e) nor (f) has (a)'s misdemeanor or felony-jail gate, `e_f_without_a`),
+  what the order must specify, the
   16-hours-a-week ceiling absent a no-undue-hardship determination, and $150
   per eight hours.
 * (n): the article does not apply to a court governed by Chapter 45A (a
@@ -51,18 +54,24 @@ namespace TxLaw.Rules.CR.FineDischargeCredits
 /-- The rate in (a) ("$150 for each day") and (k) ("$150 ... for each eight hours"). -/
 def rate : Cents := 150_00
 
-/-- What (a) and (n) ask about the defendant and the court. -/
+/-- What (a), (e), (f) and (n) ask about the defendant and the court. -/
 structure Defendant where
   /-- (a): "convicted of a misdemeanor and the defendant's punishment is assessed
   at a pecuniary fine". -/
   misdemeanorFine : Bool := false
   /-- (a): "confined in a jail after conviction of a felony for which a fine is imposed". -/
   felonyJailFine : Bool := false
-  /-- (a), (e), (f): "unable to pay the fine and costs". -/
+  /-- "Unable to pay the fine and costs" (a); "unable to pay a fine or costs"
+  (e), (f). -/
   unableToPay : Bool := false
   /-- (n): the court is "governed by Chapter 45A" (a justice or municipal court,
   art. 45A.003(a)). -/
   court45A : Bool := false
+  /-- (e): the court is "in a county that operates an electronic monitoring
+  program or contracts with a private vendor to operate" one under Local Gov't
+  Code § 351.904, "or ... is served by a community supervision and corrections
+  department that operates" an approved one. -/
+  monitoringProgram : Bool := false
   deriving DecidableEq, Repr
 
 /-- One day the defendant spends discharging the judgment. -/
@@ -103,15 +112,30 @@ structure Sentences where
 
 /-! ## 2. The text, clause by clause -/
 
-/-- (a): the article reaches a misdemeanor fine, or a felony fine while confined
-after conviction, and only a defendant "unable to pay the fine and costs". -/
+/-- (a): jail or county labor reaches a misdemeanor fine, or a felony fine while
+confined after conviction, and only a defendant "unable to pay the fine and
+costs". This gate is (a)'s own; (e) and (f) state theirs. -/
 def a (d : Defendant) : Bool := (d.misdemeanorFine || d.felonyJailFine) && d.unableToPay
 
 /-- (n): "This article does not apply to a court governed by Chapter 45A." -/
 def n (d : Defendant) : Bool := !d.court45A
 
-/-- Both (a) and (n). -/
+/-- Both (a) and (n): eligible to discharge by jail or county labor. -/
 def eligible (d : Defendant) : Bool := a d && n d
+
+/-- (e): a court with a monitoring program "may require a defendant who is unable
+to pay a fine or costs" to discharge them through it. -/
+def e (d : Defendant) : Bool := d.monitoringProgram && d.unableToPay
+
+/-- (f): "A court may require a defendant who is unable to pay a fine or costs"
+to discharge them "by performing community service". -/
+def f (d : Defendant) : Bool := d.unableToPay
+
+/-- Both (e) and (n): may be required to discharge by electronic monitoring. -/
+def eligibleMonitoring (d : Defendant) : Bool := e d && n d
+
+/-- Both (f) and (n): may be required to discharge by community service. -/
+def eligibleService (d : Defendant) : Bool := f d && n d
 
 /-- (a), (e): "rating such confinement at $150 for each day"; a day of electronic
 monitoring counts "as if the defendant were confined in county jail". -/
@@ -240,7 +264,7 @@ def g (s : ServiceOrder) : Bool :=
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.CR, "43.09"), (.CR, "43.10"), (.CR, "45A.002"), (.CR, "45A.003"),
-   (.GV, "311.002"), (.GV, "311.021")]
+   (.GV, "311.002"), (.GV, "311.021"), (.LG, "351.904")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -455,8 +479,19 @@ theorem aBalance_facts (owed earned : Cents) :
 
 /-- Sanity check of (n): no defendant before a Chapter 45A court is eligible,
 whatever else is true. -/
-theorem n_excludes (dft : Defendant) (h : dft.court45A = true) : eligible dft = false := by
-  simp [eligible, n, h]
+theorem n_excludes (dft : Defendant) (h : dft.court45A = true) :
+    eligible dft = false ∧ eligibleMonitoring dft = false ∧ eligibleService dft = false := by
+  simp [eligible, eligibleMonitoring, eligibleService, n, h]
+
+/-- **(e) and (f) do not depend on (a)'s gate.** A defendant unable to pay, with
+no misdemeanor fine and not confined on a felony (say, costs only on a
+misdemeanor punished by jail, or a felony fine while on community supervision),
+cannot be put to work or confined under (a), but may be required to do community
+service, or monitoring where there is a program. -/
+theorem e_f_without_a :
+    let dft : Defendant := { unableToPay := true, monitoringProgram := true }
+    eligible dft = false ∧ eligibleMonitoring dft = true ∧ eligibleService dft = true := by
+  decide
 
 /-! ### Worked cases -/
 
@@ -475,6 +510,10 @@ example : aBalance 3_000_00 (credit {} (List.replicate 14 {})) = 900_00 := by
   simp [aBalance, credit, dayCredit, aDay, aConfinement, aLabor, d, rate]
 -- A misdemeanor fine the defendant cannot pay, in county court: eligible.
 example : eligible { misdemeanorFine := true, unableToPay := true } = true := by decide
+-- A county court, a defendant unable to pay costs, no fine: community service
+-- under (f); no monitoring without a program.
+example : eligibleService { unableToPay := true } = true
+    ∧ eligibleMonitoring { unableToPay := true } = false := by decide
 -- A (g) order missing the documentation date is incomplete.
 example : g { hours := some 40, administrator := some true } = false := by decide
 

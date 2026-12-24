@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The objection preserved the complaint  
   `preserved tried (some objection) = true`
-  — dated rule: checked against the text in force on 2005-10-05; the 73 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+  — dated rule: checked against the text in force on 2005-10-05; the 79 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 45 more
 - ✓ proved: Preserved error with some harm reverses  
   `s3619 (preserved tried (some objection)) Degree.some = true`
-  — dated rule: checked against the text in force on 2005-10-05; the 73 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+  — dated rule: checked against the text in force on 2005-10-05; the 79 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 45 more
 - ✓ proved: The rules leave harmlessness to the court  
   `reversal
     (let __src := review;
@@ -28,8 +28,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       juryFoundItAnyway := __src.juryFoundItAnyway, punishmentPhase := __src.punishmentPhase,
       minimumPunishment := __src.minimumPunishment }) =
   none`
-  — dated rule: checked against the text in force on 2005-10-05; the 73 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+  — dated rule: checked against the text in force on 2005-10-05; the 79 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 45 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -61,12 +61,18 @@ Facts as formalized:
 | `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `none` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
 
-**Amended since 2005-10-05** (the appeal was decided); rows that take no date read today's text: 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 688: CR 37.07, PE 71.02; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3000: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42; and 38 more
+**Amended since 2005-10-05** (the appeal was decided); rows that take no date read today's text: 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 688: CR 37.07, PE 71.02; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 39 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

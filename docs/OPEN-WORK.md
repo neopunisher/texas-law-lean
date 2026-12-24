@@ -7,11 +7,11 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 29: 8 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 1,039 |
+| Open questions (`Settled` stubs), state law | 1,182 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 974 |
-| Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
-| Sections a rules block cites | 2,643 of 123,382 (2.1%) |
+| Interpretive choices marked "A choice", state law | 1,113 |
+| Case claims (3638): hold / disputed / fail / stale / no dated version | 2179 / 36 / 1 / 1415 / 7 |
+| Sections a rules block cites | 2,724 of 123,382 (2.2%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -93,7 +93,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>AG.InspectionFeeLatePenalties</b> (5) — <code>TxLaw/Rules/AG/InspectionFeeLatePenalties.lean</code></summary>
+<details><summary><b>AG.InspectionFeeLatePenalties</b> (6) — <code>TxLaw/Rules/AG/InspectionFeeLatePenalties.lean</code></summary>
 
 - **advanceMinimumCounts** (AG 63.072, AG 63.071, AG 141.072, AG 141.071): Does the $100 advance minimum annual inspection fee of §§ 63.071(d) and 141.071(d) count toward 'the total amount of inspection fees in a year' (§ 63.072(a)) or the 'tonnage fees' a facility generates (§ 141.072(a)-(b)), so that every tonnage payer reports quarterly?
   - Assumed: No: only the fees the year's distribution produces count (`total`, `s141_072_a`), not the minimum (`totalWithMinimum`, `tonnageWithMinimum`).
@@ -110,18 +110,27 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **zeroFeeCountsAsPaid** (AG 63.072, AG 63.073, AG 141.072, AG 141.073): When the inspection fee due for a period is $0 (no tonnage, or a fee the advance minimum covers), is the fee 'paid' as §§ 63.072, 141.072 require, so that only the report's timing can trigger a penalty under §§ 63.073(a), 141.073(a) and nothing is 'delinquent' under (b)?
   - Assumed: Yes: a $0 fee counts as paid whatever the payment day (`feePaidBy`, `feePaidBefore`).
   - Search: no Texas opinion in the slice cites these sections
+- **beforePeriodsExtend** (GV 311.014, AG 63.073, AG 141.073): §§ 63.073(b) and 141.073(a)-(b) speak of days 'before the 61st day' or 'before the 31st day' following the last day of a quarter. When the 60th or 30th day is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) extend the period to the next business day?
+  - Assumed: Yes: the period's last day is the 60th or 30th, and it is extended (`extended`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
-<details><summary><b>AG.PesticidePenalties</b> (1) — <code>TxLaw/Rules/AG/PesticidePenalties.lean</code></summary>
+<details><summary><b>AG.PesticidePenalties</b> (3) — <code>TxLaw/Rules/AG/PesticidePenalties.lean</code></summary>
 
 - **floorAgainstCap** (AG 76.156): Under § 76.156(b), when more than 500 violations relate to a single incident, does the $25,000 per-incident cap also lower the $50-per-violation minimum, or does the minimum (which would then exceed the cap) govern?
   - Assumed: The cap governs: the minimum is the lesser of $50 per violation and $25,000 (`S156.bLo`).
   - Search: No opinion answers it, so the stub is unchanged. The packet's only candidate is In re Google, LLC (Tex. App.—15th Dist. 2025, opinion 11198460). It names Agric. Code § 76.156 once, in footnote 23 of a separate opinion, as one entry in a list of statutes that let the Attorney General sue for civil …
+- **adminAfterCivil** (AG 76.1555, AG 76.156): After a civil penalty has been recovered under § 76.156, may the department still assess an administrative penalty under § 76.1555 for the same violation, so that the two add up?
+  - Assumed: No. The most recoverable is the larger of the two maxima, not their sum.
+  - Search: no Texas opinion in the slice cites these sections
+- **exemptionAndAdminPenalty** (AG 76.185, AG 76.1555): Does the § 76.185 exemption from a "criminal or civil penalty" also exempt the owner or lessee from an administrative penalty under § 76.1555?
+  - Assumed: No. Chapter 76 names the administrative penalty separately from the civil penalty, so only the § 76.156 civil penalty and the criminal penalty are lifted.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
-<details><summary><b>AL.AlcoholExciseTaxes</b> (4) — <code>TxLaw/Rules/AL/AlcoholExciseTaxes.lean</code></summary>
+<details><summary><b>AL.AlcoholExciseTaxes</b> (5) — <code>TxLaw/Rules/AL/AlcoholExciseTaxes.lean</code></summary>
 
 - **diligenceReachesBeer** (AL 201.011, AL 203.10): Does § 201.011, placed in chapter 201 but naming no chapter, reach a late malt beverage tax payment, so that it is not 'delinquent' for the discount under § 203.10?
   - Assumed: Yes (`Discount.beerDelinquent` uses `Discount.delinquent`, which applies § 201.011).
@@ -135,6 +144,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **diligenceExcusesDelinquency** (AL 201.011, AL 201.06): Is a late liquor tax payment that § 201.011 treats as complying with the timeliness requirements still 'delinquent at the time of payment' under § 201.06(b), so that the 2% discount is lost?
   - Assumed: No: such a payment is not delinquent and keeps the discount (`Discount.delinquent`, not `Discount.delinquentByDate`).
   - Search: The packet reports that no Texas opinion in the corpus cites Alcoholic Beverage Code §§ 201.011 or 201.06. The '201.011' hits in the directory are Labor Code § 201.011 (unemployment definitions), which is unrelated.
+- **dueDateOnAWeekend** (TX 111.053, TX 111.0021, TX 111.0022, AL 201.07, AL 203.03, GV 311.014): If the 15th named by § 201.07(a) or § 203.03(b) is a Saturday, Sunday or legal holiday, does Tax Code § 111.053(a), which speaks of a payment 'of any state tax', make the next business day the due date of the Alcoholic Beverage Code excise taxes?
+  - Assumed: Yes (`Due.liquorOn`, `Due.beerOn`), with the holidays of the comptroller's list. The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -171,7 +183,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>AL.FurnishingAlcoholAndDramShop</b> (4) — <code>TxLaw/Rules/AL/FurnishingAlcoholAndDramShop.lean</code></summary>
+<details><summary><b>AL.FurnishingAlcoholAndDramShop</b> (5) — <code>TxLaw/Rules/AL/FurnishingAlcoholAndDramShop.lean</code></summary>
 
 - **purchaseIsProviding** (AL 2.02, AL 106.06): Has an adult who purchases an alcoholic beverage for a minor under 18, which someone else then hands over, 'served or provided' it to the minor under § 2.02(c)(2)(A)? § 106.06(a) names 'purchases ... for' separately from 'gives'.
   - Assumed: No: only handing it over counts (`Facts.gave`, `c2_02`); purchasing alone (`Facts.purchasedFor`) does not.
@@ -182,6 +194,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **tastingJudgedByOutcome** (AL 106.06, AL 106.16): Is a person 'lawfully providing an alcoholic beverage to a minor under Section 106.16' (§ 106.06(b)(2)) only when the minor in fact only tastes it without swallowing (§ 106.16(a)(2)), or is the provision lawful if made for a tasting that meets § 106.16(b)(1)-(4) whatever the minor then does?
   - Assumed: Every condition of § 106.16(b) must hold, including that the minor only tasted (`b16`, `b2`), not merely (b)(1)-(4) (`b2Provision`).
   - Search: The § 106.16 tasting provision that § 106.06(b)(2) now points to was added in 2015 (H.B. 909) and amended in 2021 (H.B. 1545). No opinion on disk construes it. The only on-disk opinions that cite § 106.16 are the F.F.P. v. Duenez versions (1450285, 2833661), and they cite the older server-training …
+- **saleIsGiving** (AL 106.06, AL 106.03): Does a person who sells an alcoholic beverage to a minor also 'give' it to the minor under § 106.06(a), or is a sale punishable only under § 106.03, with its criminal negligence requirement and identification defense?
+  - Assumed: A sale is not giving: `a06` does not reach a sale (`Facts.sold`), unless the actor also purchased the beverage for the minor (`Facts.purchasedFor`).
+  - Search: no Texas opinion in the slice cites these sections
 - **dangerConjunctive** (AL 2.02): Does § 2.02(b)(1)'s 'a clear danger to himself and others' require a danger both to the intoxicated individual and to others, or is a danger to either enough?
   - Assumed: Both, as the words read (`dangerAnd`, `b02`).
   - Search: No opinion decides whether 'himself and others' is conjunctive. I grepped all opinions on disk for 'himself and/or others' near 'conjunctive' or 'disjunctive' and found nothing. F.F.P. v. Duenez (Tex. 2007) quotes 'himself and others' only to say the Act allows both first-party and third-party …
@@ -245,13 +260,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>BC.DataPrivacyAct</b> (4) — <code>TxLaw/Rules/BC/DataPrivacyAct.lean</code></summary>
+<details><summary><b>BC.DataPrivacyAct</b> (5) — <code>TxLaw/Rules/BC/DataPrivacyAct.lean</code></summary>
 
 - **extensionAndRefusal** (BC 541.052): Does the 45-day extension of § 541.052(b) also extend the 45th-day limit for telling the consumer why the controller declines under (c)?
   - Assumed: No: (c) states its own 45th day with no extension.
   - Search: no Texas opinion in the slice cites these sections
 - **restrictedGovernmentRecord** (BC 541.001): In § 541.001(27), does "unless the consumer has restricted the information to a specific audience" also limit information made available through government records, or only information reasonably believed to be public through media or the consumer?
   - Assumed: Only the second branch: a government record is publicly available whatever the consumer's audience settings.
+  - Search: no Texas opinion in the slice cites these sections
+- **filingInExtendedCurePeriod** (BC 541.154): When the 30th day after the notice is a Saturday, Sunday or legal holiday, and Gov't Code § 311.014(b) extends the cure period, may the attorney general file on or after that 30th day but before the extended period ends?
+  - Assumed: No: filing opens on the last day of the cure period (`mayFile`).
   - Search: no Texas opinion in the slice cites these sections
 - **chargeForUnfoundedFreeRequest** (BC 541.052): May a controller charge for a manifestly unfounded request that is one of the two a year § 541.052(d) says are free of charge?
   - Assumed: Yes: the second sentence of (d) is read as an exception to the first.
@@ -262,11 +280,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>BC.DtpaDamagesAndNotice</b> (11) — <code>TxLaw/Rules/BC/DtpaDamagesAndNotice.lean</code></summary>
+<details><summary><b>BC.DtpaDamagesAndNotice</b> (14) — <code>TxLaw/Rules/BC/DtpaDamagesAndNotice.lean</code></summary>
 
 - **untilSixtiethDayExclusive** (BC 17.505): Under § 17.505(e), an abatement 'continues until the 60th day after' service: may the suit proceed on that 60th day, or only on the day after?
   - Assumed: On the 60th day: the abatement runs through notice + 59 (`runsOn`).
   - Search: No opinion on disk decides whether the suit may go forward on the 60th day after service or only on the day after. The candidates only paraphrase (e) ('continues until the 60th day' / 'will run until').
+- **offerDamagesFound** (BC 17.5052): In § 17.5052(g), are 'the damages found by the trier of fact' the economic and mental anguish damages alone, or do they include the additional damages the trier of fact awards under § 17.50(b)(1)?
+  - Assumed: Economic and recoverable mental anguish damages alone, as (j) names them (`offerG` compares the tender with `b1Actual`).
+  - Search: no Texas opinion in the slice cites these sections
 - **courtAbatementNeedsTimelyPlea** (BC 17.505): Can a court abate under § 17.505(d)'s first sentence ('entitled to an abatement because notice was not provided') when no plea was filed within (c)'s 30-day window?
   - Assumed: No: the entitlement comes from a timely plea under (c) (`dByCourt` requires `cTimely`).
   - Search: Hines held that a defendant must request abatement with the answer or very soon after it, and that a late request waives the objection to lack of notice. That fits the assumed answer (no court abatement without a timely plea). But Hines read the pre-1995 § 17.505, which had no plea-in-abatement …
@@ -282,6 +303,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **givingWithoutReceipt** (BC 17.505): Does a consumer 'give written notice to the person' under § 17.505(a) by sending a proper notice that the person never receives, given that (c) and (d)(1) speak of receipt?
   - Assumed: Yes: giving and receiving are separate facts; (a) is met by giving (`aGiven`), and receipt (`Notice.received`) matters only to (c).
   - Search: No opinion on disk decides whether (a)'s 'give written notice' is met by a notice that never arrives. Hines v. Hash (Tex. 1992) had facts like that (certified letter returned unclaimed) but decided the case on waiver for lack of a timely abatement request. It also read the pre-1995 text, before (c) …
+- **offerMustBeFiled** (BC 17.5052): Do the limits of § 17.5052(g) and (h) require that the rejected offer have been filed with the rejection affidavit that (f) says 'may be filed'?
+  - Assumed: Yes: only a filed offer reaches the (g) finding, since (k) otherwise keeps an offer out of evidence (`offerF`).
+  - Search: no Texas opinion in the slice cites these sections
 - **limitationsImpracticability** (BC 17.505): Under § 17.505(b), is 60 days' notice 'rendered impracticable by reason of the necessity of filing suit' to beat limitations measured from when the consumer was first able to give notice, or from when the consumer actually set out to sue, so that a consumer who waited until shortly before limitations ran is excused?
   - Assumed: From the first day the consumer could give notice (`Suit.readyDay`); a consumer who delays is not excused (`bLimitations`).
   - Search: Winkle Chevy-Olds-Pontiac v. Condon, 830 S.W.2d 740, 745 (Tex. App.-Corpus Christi 1992) applied the (b) limitations exception to a consumer who filed seven days before limitations ran. It did not ask whether he could have given notice earlier, and the defendant did not argue that he could. So it …
@@ -294,6 +318,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **eComplianceMeansContents** (BC 17.505): In § 17.505(e), does notice 'served in compliance with Subsection (a)' mean a notice with (a)'s contents (written, reasonable detail, amounts), since (a)'s 60-days-before-suit timing cannot be met after suit is filed; and can a pre-suit notice that met (a) serve as that notice?
   - Assumed: Contents only (`eEnd` checks `aContents`); a complying pre-suit notice counts, and with no complying notice the abatement has no end.
   - Search: Hines v. Hash (Tex. 1992) said that during an abatement the plaintiff must give notice with (a)'s specific contents, and that if notice is not given while the action is abated, the action should be dismissed. That opinion predates § 17.505(e), which the 1995 amendment added. Its dismissal remedy …
+- **offerFeeLimit** (BC 17.5052): Does the fee limit of § 17.5052(h) require the (g) damages finding, and when (g) is found but the fee tender was short, may the consumer still recover fees incurred after the rejected offer?
+  - Assumed: The limit needs both findings; otherwise fees are as under § 17.50(d), including those incurred after the offer (`offerH`, `maxFeesAfterOffer`).
+  - Search: no Texas opinion in the slice cites these sections
 - **providedMeansGiven** (BC 17.505): In § 17.505(d)'s first sentence, is 'notice was not provided as required by this section' about the consumer giving notice under (a), or about the person receiving it?
   - Assumed: Giving: a court abates only when notice was not given as (a) requires (`dByCourt` uses `aGiven`).
   - Search: No opinion reads 'provided' in § 17.505(d)'s first sentence as giving or as receiving. K.J. v. USA Water Polo (14th Dist. 2012) and Kyle v. Zepeda (1st Dist. 2013, memorandum) only paraphrase (c)-(e) ('if it determines that notice was not provided as required') and decide waiver. The other …
@@ -320,10 +347,13 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>BC.GeneticTesting</b> (4) — <code>TxLaw/Rules/BC/GeneticTesting.lean</code></summary>
+<details><summary><b>BC.GeneticTesting</b> (7) — <code>TxLaw/Rules/BC/GeneticTesting.lean</code></summary>
 
 - **captureForTrainingExempt** (BC 503.001): § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI, and does not say capture. Is capturing them to train AI exempt from the notice and consent of (b)?
   - Assumed: Yes: (f) speaks of an identifier "captured for the purpose of training" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`).
+  - Search: no Texas opinion in the slice cites these sections
+- **destructionDeadlineRolls** (BC 503.001, GV 311.014): § 503.001(c)(3) and (c-1) require destruction "not later than the first anniversary". When that day is a weekend or holiday, does Gov't Code § 311.014(b) allow the next business day?
+  - Assumed: Yes (`destroyByOn`).
   - Search: no Texas opinion in the slice cites these sections
 - **specificPermissionControls** (BC 503A.003, BC 503A.007, BC 503A.006): May a genetic testing company disclose results to law enforcement on a warrant, or to its vendors, without the express consent § 503A.003 requires to disclose results "to another person"? (§ 503A.001(8)'s "person" lists no governmental body, so § 503A.003 may not reach a disclosure to one at all.)
   - Assumed: To government on the terms of § 503A.007(a), the more specific rule; to vendors only with express consent (`unlawfulDisclosure`).
@@ -331,13 +361,19 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **ownPostingIsNotConsent** (BC 503.001): § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?
   - Assumed: No: (b) still asks that the capturer inform the person before capturing and receive consent.
   - Search: no Texas opinion in the slice cites these sections
+- **disclosureDuringTraining** (BC 503.001): § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI. May a person holding identifiers for that purpose sell or disclose them without an exception under (c)(1)?
+  - Assumed: No: a sale or disclosure is not training, processing or storage.
+  - Search: no Texas opinion in the slice cites these sections
+- **heldIdentifierLaterAnniversary** (BC 503.001): H.B. 3186 (2009) § 2(b) says an identifier held before 1 September 2009 that the Act requires to be destroyed is destroyed by 1 October 2009. Does that cut short the time of § 503.001(c)(3) where the first anniversary of the purpose's expiry is later?
+  - Assumed: No: it is not yet required to be destroyed, and the later day stands.
+  - Search: no Texas opinion in the slice cites these sections
 - **marketingIsSecondaryUse** (BC 503A.006): Is marketing on a person's genetic data a use "for a purpose other than the primary purpose" of the testing product, so that § 503A.006(a)(1)(B) asks a separate express consent, whether the company or a third party markets? And are the customized offers that subsection (b) takes out of "marketing" such a use too?
   - Assumed: Marketing on the data is such a use (`needsSeparateExpress`); the first-party content of (b) is not.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
-<details><summary><b>BC.HomeSolicitationCancellation</b> (4) — <code>TxLaw/Rules/BC/HomeSolicitationCancellation.lean</code></summary>
+<details><summary><b>BC.HomeSolicitationCancellation</b> (5) — <code>TxLaw/Rules/BC/HomeSolicitationCancellation.lean</code></summary>
 
 - **whichNoticeNeedsReply** (BC 601.154): Does § 601.154(1), which runs from receipt of "the notice of cancellation", require a reply to a late or otherwise invalid notice, when (3) speaks of "a valid notice"?
   - Assumed: Yes, read literally: (1) is owed on any notice received (`S154.complies`).
@@ -345,6 +381,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **whatMustBeWithinReasonableTime** (BC 601.103): In § 601.103(a), "Within a reasonable time after a cancellation ..., the consumer must, on demand, tender": must the demand, the tender, or both fall within the reasonable time?
   - Assumed: Both: the duty arises only on a demand in that time (as (c) suggests) and is met only by a tender in that time (`S103.a`).
   - Search: The only candidates are the copies of Ferachi v. Cady. They cite former ch. 39 only on whether the Act applies, and say nothing on whether the demand, the tender, or both must fall within a reasonable time under § 601.103(a). No on-disk opinion construes § 601.103.
+- **businessDayPeriodExtended** (BC 601.051, BC 601.154, GV 311.014, GV 311.002): If a Saturday or a legal holiday counts as a business day and the third business day of § 601.051, or the tenth of § 601.154, falls on one, does Gov't Code § 311.014(b) extend the period to the next day that is not a Saturday, Sunday or legal holiday?
+  - Assumed: Yes: (b) speaks of "the last day of any period", and chapter 311 applies to chapter 601 (§ 311.002(2)) (`byNthBD`).
+  - Search: no Texas opinion in the slice cites these sections
 - **whatIsABusinessDay** (BC 601.051, BC 601.154): Chapter 601 does not define "business day". Do Saturdays count, and which holidays are excluded, for § 601.051 and § 601.154(1) and (3)?
   - Assumed: Left as a parameter (`Calendar`); worked cases assume Monday–Friday without holidays (`monFri`).
   - Search: No candidate defines "business day" for chapter 601. Ferachi v. Cady (Fort Worth 2009; opinions 2856267/2856268/2856269) is a memorandum opinion. It held that the predecessor Act (former ch. 39) did not apply to the contract and never reached how to count days. Stone Contractors v. Striley …
@@ -451,8 +490,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>BO.ShareholderMeetingNotice</b> (2) — <code>TxLaw/Rules/BO/ShareholderMeetingNotice.lean</code></summary>
+<details><summary><b>BO.ShareholderMeetingNotice</b> (3) — <code>TxLaw/Rules/BO/ShareholderMeetingNotice.lean</code></summary>
 
+- **hybridNoticeContents** (BO 6.051, BO 21.353): For a meeting held partly by remote communication, must the notice under § 6.051(a)(2) state both the location (A) and the form of the communications system and means of access (B), or, the two being joined by 'or', is either enough?
+  - Assumed: Both, since the meeting meets the condition of each (`a2_6051`), not either (`a2_6051Either`).
+  - Search: no Texas opinion in the slice cites these sections
 - **annualNotHeldOr** (BO 21.351): Under § 21.351(b), may a court order a meeting when the annual meeting was held within the 13-month period but no written consent was executed (the words 'is not held or written consent ... is not executed'), or only when neither occurred?
   - Assumed: Only when neither occurred, since the consent is 'instead of' the meeting (`noAnnualAction`), not the literal 'or' (`noAnnualActionLiteral`).
   - Search: The packet lists no Texas opinion citing BOC § 21.351. A grep of all opinions for § 21.351, '13-month period', 'thirteen month' and former TBCA art. 2.24 found only unrelated matches: Education Code § 21.352, and 'thirteen months' used in other settings. No court has construed the 'not held or ... …
@@ -462,8 +504,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>BO.ShareholderVoteThresholds</b> (5) — <code>TxLaw/Rules/BO/ShareholderVoteThresholds.lean</code></summary>
+<details><summary><b>BO.ShareholderVoteThresholds</b> (6) — <code>TxLaw/Rules/BO/ShareholderVoteThresholds.lean</code></summary>
 
+- **quorumCountsClassShares** (BO 21.358, BO 21.364): For the § 21.358(a) quorum on a fundamental action, do shares that vote only as a class or series (§ 21.364(c), (e)) count among 'the shares entitled to vote at a meeting', including shares whose certificate class vote a § 21.364(d)(1) majority displaces?
+  - Assumed: Those with a vote on the action count: they are entitled to vote at that meeting, so they are in the base and count when present. A share whose only vote is a class vote that is not applied in a (d)(1) case is left out of the base (`meetingShares`).
+  - Search: no Texas opinion in the slice cites these sections
 - **b1NeedsQuorum** (BO 21.358, BO 21.359): Does an election under a § 21.359(b)(1) provision (a portion of all shares entitled to vote), which names no quorum, still need the quorum of § 21.358(a)?
   - Assumed: Yes: § 21.358(a) governs 'the consideration of a matter', so `elected` requires its quorum under (b)(1) as under (a), (b)(2) and (b)(3).
   - Search: No opinion on disk decides it. Brinkman (opinion 4164760) applied the default majority quorum to an election under the default rules and never discusses a § 21.359(b)(1) provision. Keyes v. Weller (10453731) cites § 21.359 only in passing in a concurrence footnote. The stub is unchanged.
@@ -482,7 +527,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>BO.TerminatedEntityClaims</b> (5) — <code>TxLaw/Rules/BO/TerminatedEntityClaims.lean</code></summary>
+<details><summary><b>BO.TerminatedEntityClaims</b> (7) — <code>TxLaw/Rules/BO/TerminatedEntityClaims.lean</code></summary>
 
 - **notifiedNeedsB** (BO 11.359, BO 11.358, GV 311.016): § 11.359(b) applies if the person 'is notified under Section 11.358(a)'. Does a notice that meets § 11.358(a) but not (b) (for example a presentation date fewer than 120 days after mailing, (b)(3)) count?
   - Assumed: No: § 11.358(b) says the notice 'must' do (1)-(4), a condition precedent under Gov't Code § 311.016(3) (`notified`).
@@ -496,27 +541,54 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **mayBeExtinguished** (BO 11.359, BO 11.358, GV 311.016): § 11.359(b) says a claim 'may be extinguished' if (1) or (2) is met, and Gov't Code § 311.016(1) reads 'may' as discretionary. Is the claim then extinguished, the only discretion being the entity's choice under § 11.358(a) to use the procedure at all? The text points that way: § 11.358(b)(3) and (f)(3) make the notices say the claim 'will be extinguished'.
   - Assumed: Extinguished, with no further discretion (`s359b`), relying on § 11.358(a), (b)(3), (f)(3).
   - Search: The candidates are Supreme Court of Texas opinions that cite Gov't Code § 311.016 on 'may' and 'must' in unrelated statutes: Bolton, Pirelli Tire, Samlowski, Iliff, Ad Villarai, Blair, BankDirect, Helena Chemical, Wasson and others. None construes 'may be extinguished' in § 11.359(b). No opinion on …
+- **lateNoticeDate** (BO 11.359, BO 11.358): If the date a § 11.358(b)(3) notice specifies falls on or after the third anniversary of termination, does failing to present by it extinguish under § 11.359(b)(1) a claim on which suit was brought within the three years?
+  - Assumed: No: § 11.359(b) extinguishes 'before the period prescribed by Subsection (a)', and § 11.358(a) lets the entity 'shorten the period' (`s359bBefore`).
+  - Search: no Texas opinion in the slice cites these sections
+- **periodsEndingOnAWeekend** (BO 11.359, BO 11.358, BO 1.051, GV 311.014): Does Gov't Code § 311.014(b) extend the periods of §§ 11.358 and 11.359 when their last day is a weekend or holiday: the three years, the 180 days after a rejection, and the time to present a claim by the date the notice specifies?
+  - Assumed: Yes for the functions ending in `On`: § 1.051 applies chapter 311, and a period ending 'before' a day has the day before as its last day. The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
 - **threeYearWordsLineUp** (BO 11.356, BO 11.359): Do 'until the third anniversary of the effective date' (§ 11.356(a)), 'before the expiration of the three-year period after the date of the entity's termination' (§ 11.356(c)) and 'not later than the third anniversary of the date of termination' (§ 11.359(a)) all end on the same day, with the anniversary included?
   - Assumed: Yes: one termination date, and each period includes the anniversary day (`s356a`, `s356c`, `s359a`).
   - Search: No opinion decides whether the anniversary day itself is included, or whether § 11.356(a), § 11.356(c) and § 11.359(a) end on the same day. In every candidate the suit was filed months or years after the third anniversary, or the entity had been reinstated. Examples: Taylor (terminated Mar. 27, …
 
 </details>
 
-<details><summary><b>CN.BillOfRightsAndProperty</b> (1) — <code>TxLaw/Rules/CN/BillOfRightsAndProperty.lean</code></summary>
+<details><summary><b>CN.BillOfRightsAndProperty</b> (8) — <code>TxLaw/Rules/CN/BillOfRightsAndProperty.lean</code></summary>
 
+- **homeEquityWordingDates** (CN 16.50): From what dates did art. XVI § 50(a)(6) take its present words in (L), (M)(ii), (M)(iii)'s exceptions, (Q) and (Q)(xi)?
+  - Assumed: (M)(iii)'s cure refinance and (Q)(xi) from 13 September 2003, the sworn emergency request from 6 November 2007; (L), (M)(ii) and the other (Q) conditions for every loan from 1998.
+  - Search: no Texas opinion in the slice cites these sections
+- **disclaimerRuleSurvives** (CN 16.50): After art. XVI § 50(d) (1997), may an owner's statement that property not in actual use is not the homestead still bind him where he designated no other property?
+  - Assumed: Yes: (d) adds a safe harbor and leaves the older rule (`disclaimerBinds`).
+  - Search: no Texas opinion in the slice cites these sections
+- **criminalJurisdictionByStatuteBefore1981** (CN 5.6): Before 1 September 1981, could a statute give a Court of Civil Appeals a criminal case as "other jurisdiction" under art. V § 6?
+  - Assumed: No: criminal appeals belonged to the court of criminal appeals, so `conferredByStatute` gives only civil cases before that day (`coaHasJurisdiction`).
+  - Search: no Texas opinion in the slice cites these sections
+- **timeAfterDisability** (CN 1.13): Once a minor whose claim the period would have cut off can sue, does art. I § 13 protect the claim only for a reasonable time?
+  - Assumed: Yes: suit after `disabilityEnded` must be within a reasonable time (`delayReasonable`), as after a late discovery.
+  - Search: no Texas opinion in the slice cites these sections
 - **substantiallyAdvanceSurvives** (CN 1.17): After Lingle v. Chevron (2005) dropped the 'substantially advances' test from the Fifth Amendment, is a regulation that fails it still a taking under art. I § 17?
   - Assumed: Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`).
+  - Search: no Texas opinion in the slice cites these sections
+- **publicUseByPublicUnderPrivateTitle** (CN 1.17): Under art. I § 17(a)(1)(A), is a taking for transfer to a private entity without eminent domain power allowed where the public at large will use and enjoy the property?
+  - Assumed: Yes (`publicAtLargeUses`); otherwise a transfer needs a transferee with eminent domain power.
+  - Search: no Texas opinion in the slice cites these sections
+- **laterConsentValidatesLien** (CN 16.50): Where an owner or spouse who did not initially consent subsequently consents, is the lien valid under art. XVI § 50(a)(6)(A) and (c) without any other cure?
+  - Assumed: Yes: later consent removes the consent defect, as well as preventing forfeiture under (Q)(xi).
+  - Search: no Texas opinion in the slice cites these sections
+- **forfeitureOfEarlierLoans** (CN 16.50): Does art. XVI § 50(a)(6)(Q)(xi) forfeit principal and interest on a loan closed before 13 September 2003 when the borrower gives notice after that day?
+  - Assumed: No: (xi) goes by the closing day. The same failure is one to correct under (Q)(x).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
-<details><summary><b>CN.LegislativeVoteThresholds</b> (10) — <code>TxLaw/Rules/CN/LegislativeVoteThresholds.lean</code></summary>
+<details><summary><b>CN.LegislativeVoteThresholds</b> (11) — <code>TxLaw/Rules/CN/LegislativeVoteThresholds.lean</code></summary>
 
 - **sundayAfterTenthDay** (CN 4.14): Under art. IV § 14, "within ten days (Sundays excepted)", is a return made on a Sunday that falls right after the tenth counted day in time?
   - Assumed: No: the deadline is the tenth non-Sunday after presentation, and anything later is late (`art4_14_tenDays`, `vetoDeadline`), not the count-only reading `tenDaysByCount`.
   - Search: Only three opinions on disk contain 'Sundays excepted': Green International (2384982), its earlier version 2858925, and a Perry brief (4049923). Green International turned on art. IV § 15 (resolutions) and did not apply the ten-day count. The Perry opinions mention the ten-day limit only in passing.
 - **wrongFormOfVeto** (CN 4.14): Under art. IV § 14, what is the effect of a veto in the wrong form: a return to the originating house when adjournment has prevented return, or a filing with the Secretary of State when a return was possible?
-  - Assumed: Neither is a veto: where return is prevented a return counts as no action, and where return is possible a filing is not a return, so the bill becomes law (`art4_14_law`).
+  - Assumed: Neither is a veto: where return is prevented a return made after the adjournment counts as no action, and where return is possible a filing is not a return, so the bill becomes law (`art4_14_law`).
   - Search: Green International v. State, 877 S.W.2d 428 (Tex. App.—Austin 1994) (2384982), is the only candidate on a disputed veto form. It held the resolution failed under art. IV § 15 because the Governor never approved it, 'regardless of whether the Proclamation was an effective veto', and held that …
 - **phasesAreExclusive** (CN 3.5): Does art. III § 5(b) forbid a house to act on (pass) a non-emergency bill during the first sixty days unless four-fifths of its membership vote otherwise under § 5(c), although (b) does not say "only"?
   - Assumed: Yes: before day 61 a bill may be acted on only with an `art3_5c` vote (`mayActOnBill`).
@@ -530,6 +602,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **whoCountsAsAMember** (CN 3.2, CN 3.10, CN 3.5, CN 3.39, CN 4.14, CN 17.1): Do "each House" (art. III § 10), "its membership" (art. III § 5(c)), "all the members elected" (art. III § 39, art. XVII § 1(a)) and "the members of that House" (art. IV § 14) all mean the same number, and does it shrink when seats are vacant?
   - Assumed: One number (`Vote.members`) for all of them, which with no vacancies is the art. III § 2 size, 31 or 150 (`seats`, `full`).
   - Search: No opinion on disk says whether vacancies count in "each House", "its membership", "all the members elected" or "the members of that House". Robinson v. Crown Cork & Seal (895269/2829216/2829217) and Edwards Aquifer v. Chemical Lime (895141/2834550) only quote art. III § 39 or give vote tallies. In …
+- **returnOnAdjournmentDay** (CN 4.14): Under art. IV § 14, is a veto returned to the originating house on the day the Legislature adjourns within the ten days a completed return, or did the adjournment "prevent its return"?
+  - Assumed: A completed return: a return dated on or before the day of adjournment counts, so the bill is not law without an override (`art4_14_law`).
+  - Search: no Texas opinion in the slice cites these sections
 - **firstDayInForce** (CN 3.39): Under art. III § 39, "until ninety days after the adjournment", is a law first in force on the ninetieth day after adjournment or on the ninety-first?
   - Assumed: The ninety-first: in force from `adjournment.plus 91` (`art3_39`).
   - Search: Robinson, Edwards Aquifer, Fire Protection Service v. Survitec (6347127), Legacy Hutto (9951496) and Kimmell (2857840) quote or paraphrase art. III § 39 ('ninety days after the adjournment') or note immediate effect. None decides whether a law is first in force on the 90th or the 91st day. The …
@@ -576,25 +651,31 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CN.TaxSaleRedemption</b> (3) — <code>TxLaw/Rules/CN/TaxSaleRedemption.lean</code></summary>
+<details><summary><b>CN.TaxSaleRedemption</b> (4) — <code>TxLaw/Rules/CN/TaxSaleRedemption.lean</code></summary>
 
 - **howPeriodsAreCounted** (CN 8.13, TX 34.21): How are Const. art. VIII § 13(c)'s 'two years' and 'first year' and § 13(e)'s 'six months' counted (the Code Construction Act does not reach the Constitution), is the day the months end on included in 'within six months from', and when is the 'second anniversary' in § 34.21(a) of a deed filed on 29 February: 28 February or 1 March?
-  - Assumed: Calendar months counted as Gov't Code § 311.014(c) counts them, ending on the same day number or the month's last day, that day included; the first year ends on the first anniversary; a 29 February deed's anniversaries fall on 28 February (`plusMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`).
+  - Assumed: Calendar months counted as Gov't Code § 311.014(c) counts them, ending on the same day number or the month's last day, that day included; the first year ends on the first anniversary; a 29 February deed's anniversaries fall on 28 February (`plusMonths`, `cTimely`, `inFirstYear`, `eTimely`, `aTimely`, which then rolls § 34.21(a)'s last day past a weekend).
   - Search: No candidate opinion decides how the constitutional periods are counted ("two years", "first year", "six months"), whether the last day of the months is included, or where the anniversary of a 29 February deed falls. Syntax v. Hall (1506522) mentions the two-year limit only in passing. Nichols …
-- **weekendRuleForConstitution** (CN 8.13, GV 311.014): When the last day of Const. art. VIII § 13(c)'s two years or § 13(e)'s six months is a Saturday, Sunday or legal holiday, is the period extended to the next business day, as Gov't Code § 311.014(b) extends § 34.21(e)(1)'s 180 days? Neither § 13 nor Gov't Code § 311.002 says so.
-  - Assumed: No: the constitutional periods end on their calendar day (`eTimely`, `cTimely`), while § 34.21(e)(1) is extended past a weekend (`e1TimelyWkd`).
+- **weekendRuleForConstitution** (CN 8.13, TX 1.06, GV 311.014): When the last day of Const. art. VIII § 13(c)'s two years or § 13(e)'s six months is a Saturday, Sunday or legal holiday, is the period extended to the next business day, as Gov't Code § 311.014(b) and Tax Code § 1.06 extend the periods of § 34.21? Neither § 13 nor Gov't Code § 311.002 says so.
+  - Assumed: No: the constitutional periods end on their calendar day (`eTimely`, `cTimely`), while § 34.21(a) and (e)(1) are extended past a weekend (`aTimely`, `e1TimelyWkd`).
   - Search: No opinion on disk decides whether the art. VIII § 13 redemption periods extend past a Saturday, Sunday or holiday. The candidates (Nesbit, Garza v. TABC, Edwards Aquifer v. Chemical Lime, Ex parte Reynoso, Suretec, Carpinteyro, Vieira) deal with deadline counting or Gov't Code § 311.014 in …
+- **weekendRuleForFirstYear** (TX 34.21, TX 1.06, GV 311.014): When the first anniversary of the deed's filing is a Saturday, Sunday or legal holiday, does an owner who redeems on the next business day pay the 25 percent premium of § 34.21(a)'s 'first year of the redemption period' (Gov't Code § 311.014(b), Tax Code § 1.06), or the 50 percent of the second year?
+  - Assumed: 50 percent: the weekend rules are applied to the last day to redeem, not to the end of the first year, which sets the premium (`inFirstYear`, `aPremiumPct`).
+  - Search: no Texas opinion in the slice cites these sections
 - **whenIsStatusMeasured** (CN 8.13, TX 34.21): At what time does Const. art. VIII § 13(c) ask whether property is a residence homestead or land designated for agricultural use; does § 13(d)'s power to 'limit the application of Subsection (c)' to property so used 'when the suit was filed' only narrow (c) or substitute the filing date; and may § 34.21 measure status when the application for a tax warrant was filed, when § 13(d) speaks only of property 'sold pursuant to a suit'?
   - Assumed: § 13(c) looks to the property's status when sold; for suit sales § 13(d) only narrows that class, to property with the same status both at filing and at sale (`c`, `cAsLimitedByD`).
   - Search: No opinion decides when § 13(c) measures homestead or agricultural status, whether § 13(d) only narrows (c), or whether § 34.21 may measure status at the warrant application. Gonzalez v. Razi (338 S.W.3d 167, opinion 2292179) applied § 34.21 and the Tax Code § 11.13 temporary-absence rule to the …
 
 </details>
 
-<details><summary><b>CP.AdversePossessionPeriods</b> (4) — <code>TxLaw/Rules/CP/AdversePossessionPeriods.lean</code></summary>
+<details><summary><b>CP.AdversePossessionPeriods</b> (5) — <code>TxLaw/Rules/CP/AdversePossessionPeriods.lean</code></summary>
 
 - **honestyQualifierReach** (CP 16.021): In § 16.021(2)(A), does "that does not want of intrinsic fairness or honesty" qualify only "a similar defect", or also a muniment "not properly recorded" or "only in writing"?
   - Assumed: Only "a similar defect": `colorOfTitle` treats an unrecorded or only-written muniment as color of title without asking about honesty.
   - Search: No opinion on disk decides whether the clause "that does not want of intrinsic fairness or honesty" in § 16.021(2)(A) reaches the unrecorded or only-written muniment clauses. I grepped every opinion containing "intrinsic fairness" or "similar defect": Hopkins v. State (3d Dist. 2009), Griffin v. …
+- **exclusionReach** (CP 16.024, CP 16.025, CP 16.031, CP 16.032): §§ 16.031(b) and 16.032 say that certain possession is not peaceable and adverse "as described by Section 16.026". Do they also defeat the 3- and 5-year statutes (§§ 16.024, 16.025)?
+  - Assumed: No: only `s026a` applies them.
+  - Search: no Texas opinion in the slice cites these sections
 - **registeredReach** (CP 16.026): In § 16.026(c), does "duly registered" qualify "other memorandum of title" as well as "deed", and does "that fixes the boundaries" qualify the deed as well as the memorandum?
   - Assumed: Both: `c26` requires the instrument to be registered and to fix boundaries.
   - Search: No opinion reads which nouns 'duly registered' and 'that fixes the boundaries' modify in § 16.026(c). James v. Townsend (3d Dist., 2862295) discusses constructive possession under (c) but turns on the record owner's actual possession, not on how (c) is worded. Wilson v. Whetstone (3d Dist. 2010) …
@@ -651,10 +732,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CP.AppellateJurisdiction</b> (3) — <code>TxLaw/Rules/CP/AppellateJurisdiction.lean</code></summary>
+<details><summary><b>CP.AppellateJurisdiction</b> (5) — <code>TxLaw/Rules/CP/AppellateJurisdiction.lean</code></summary>
 
+- **whoMayAppealMedia** (CP 51.014): Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.
+  - Assumed: Yes: the words turn on what the motion is based on (`a6`).
+  - Search: no Texas opinion in the slice cites these sections
 - **firstImpression** (CP 51.014): Is a question of law with no appellate authority either way one on which there is a substantial ground for difference of opinion under § 51.014(d)(1)?
   - Assumed: Yes (`d1`).
+  - Search: no Texas opinion in the slice cites these sections
+- **familyCodeOtherProceedings** (CP 51.014): In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?
+  - Assumed: No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
   - Search: no Texas opinion in the slice cites these sections
 - **venueAsPrerequisite** (GV 311.034): Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).
   - Assumed: Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
@@ -665,10 +752,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CP.CertificateOfMerit</b> (1) — <code>TxLaw/Rules/CP/CertificateOfMerit.lean</code></summary>
+<details><summary><b>CP.CertificateOfMerit</b> (3) — <code>TxLaw/Rules/CP/CertificateOfMerit.lean</code></summary>
 
+- **extendedDayOnAWeekend** (CP 150.002, GV 311.014): If the day through which a court extends the time under § 150.002(c) is a weekend or legal holiday, is an affidavit filed on the next business day in time?
+  - Assumed: Yes: the time as extended is a period under Gov't Code § 311.014(b).
+  - Search: no Texas opinion in the slice cites these sections
 - **landscapeArchitect** (CP 150.002): § 150.002(b) requires the affiant to be actively engaged in architecture, engineering, or surveying. Can a landscape architect who practises only landscape architecture give the certificate against a landscape architect?
   - Assumed: No: the sentence is read as written.
+  - Search: no Texas opinion in the slice cites these sections
+- **tenthDayOnAWeekend** (CP 150.002, GV 311.014): § 150.002(c) reaches a case where limitations will expire within 10 days of filing. If the 10th day is a weekend or legal holiday and limitations expires on the next business day, does Gov't Code § 311.014(b) bring the case within the exception?
+  - Assumed: No: the 10 days are counted as they fall.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -687,19 +780,36 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CP.CommonClaims</b> (4) — <code>TxLaw/Rules/CP/CommonClaims.lean</code></summary>
+<details><summary><b>CP.CommonClaims</b> (7) — <code>TxLaw/Rules/CP/CommonClaims.lean</code></summary>
 
+- **schoolDistrictMotorVehicle** (CP 101.051, CP 101.021): Does 'Except as to motor vehicles' leave a school or junior college district exposed to anything but a claim for the operation or use of a motor vehicle under § 101.021(1), such as a claim under (2) for a vehicle's condition?
+  - Assumed: No: only the § 101.021(1) route, with a motor vehicle.
+  - Search: no Texas opinion in the slice cites these sections
 - **oldCorporation** (CP 38.001): Before September 1, 2021, did 'individual or corporation' reach a limited liability company or a partnership?
   - Assumed: No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
   - Search: no Texas opinion in the slice cites these sections
 - **rossWeight** (CP 74.001, CP 74.351): How many of the non-exclusive Ross factors make a safety claim a health care liability claim?
   - Assumed: Two or more; one alone, such as the place of injury, is not enough.
   - Search: no Texas opinion in the slice cites these sections
+- **unitAddedAfterEmployee** (CP 101.106): An employee is sued first for conduct outside the scope of employment and the unit is added later: does (a) bar recovery from the employee without any motion?
+  - Assumed: No: the employee leaves on the unit's motion under (e). Stinson v. Fontenot (Tex. 2014, No. 11-1015) rejected the (a) route for conduct in scope only.
+  - Search: no Texas opinion in the slice cites these sections
 - **singleActEndangers** (FA 161.001): Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?
   - Assumed: No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
   - Search: no Texas opinion in the slice cites these sections
 - **preReportDepositions** (CP 74.351): Does (u), 'not more than two depositions' notwithstanding the rest of the section, allow oral depositions that the stay of (s) does not?
   - Assumed: No: (u) limits number and adds no kind of deposition.
+  - Search: no Texas opinion in the slice cites these sections
+- **privateSuitExclusions** (FA 161.001): Do (c)(7)–(9) apply in a termination suit not filed by the department? The acts that added them say their changes 'apply only to a suit filed by the Department of Family and Protective Services' on or after the effective date.
+  - Assumed: No: in a private suit those three matters may count.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>CP.DeclaratoryAndAbortionSuitFees</b> (1) — <code>TxLaw/Rules/CP/DeclaratoryAndAbortionSuitFees.lean</code></summary>
+
+- **leapDayAnniversary** (CP 30.022, CP 1.002, GV 311.005, GV 311.014): Under § 30.022(c), when the dismissal or judgment became final, or the time to appeal expired, on 29 February, is the third anniversary 28 February or 1 March of the third year after?
+  - Assumed: 28 February, as § 311.014(c) ends a count of months, before § 311.014(b) is applied (`s022c_timely`).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -771,14 +881,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CP.TcpaMotionTimeline</b> (3) — <code>TxLaw/Rules/CP/TcpaMotionTimeline.lean</code></summary>
+<details><summary><b>CP.TcpaMotionTimeline</b> (5) — <code>TxLaw/Rules/CP/TcpaMotionTimeline.lean</code></summary>
 
+- **capsPastWeekend** (CP 27.004, CP 1.002, GV 311.014): § 27.004 says 'in no event shall the hearing occur more than' 90 or 120 days after service of the motion. When that last day is a weekend or legal holiday, does Gov't Code § 311.014(b) still extend it to the next business day?
+  - Assumed: Yes; 'in no event' is not an express provision otherwise under § 1.002 (`s004ab`, `s004c`).
+  - Search: no Texas opinion in the slice cites these sections
 - **counterclaimException** (CP 27.009): Does 'Except as provided by Subsection (c)' in § 27.009(a) remove all of (a) (costs, fees and sanctions) when a compulsory counterclaim is dismissed, or only the fee award?
   - Assumed: All of (a) (`s009a1`, `s009a2`).
   - Search: § 27.009(c) was added by H.B. 2730, effective Sept. 1, 2019. The candidate opinions (Harper, Youngkin, KBMT, Hall, Sullivan, Rauhauser and others) either predate it or discuss fees under § 27.009(a) only. A grep of the corpus for 'compulsory counterclaim' together with § 27.009 or § 27.009(c) finds …
 - **meaningOfOccur** (CP 27.004, CP 27.005): Do the 90- and 120-day limits of § 27.004(a)-(c) on when the hearing may 'occur' bound the day the hearing concludes (from which § 27.005(a) counts), or only its first day?
   - Assumed: The day it concludes (`s004ab`, `s004c`).
   - Search: None of the opinions on disk decides whether the 90- and 120-day limits in § 27.004 on when the hearing may 'occur' bound the day the hearing concludes or only its first day. In re Lipsky (Tex. App.—Fort Worth 2013, 3103698) decided 'set' versus 'held' under the pre-2013 text, which is a different …
+- **backwardDaysPastWeekend** (CP 27.003, CP 1.002, GV 311.014): § 27.003(d) and (e) require notice 'not later than 21 days before' and a response 'not later than seven days before' the date of the hearing. When the last such day is a weekend or legal holiday, does Gov't Code § 311.014(b) move it, and which way?
+  - Assumed: It is not moved (`s003d`, `s003e`).
+  - Search: no Texas opinion in the slice cites these sections
 - **stayAfterDeemedDenial** (CP 27.003, CP 27.008): When the motion is denied by operation of law under § 27.008(a), does the discovery stay of § 27.003(c), which lasts 'until the court has ruled', end?
   - Assumed: Yes, on the day after the § 27.005(a) deadline (`s003c`).
   - Search: No opinion decides whether the § 27.003(c) discovery stay ('until the court has ruled') ends when the motion is denied by operation of law. Ferchichi (Tex. 2025, 11070314) and First Sabrepoint (Tex. 2025, 11070332) only paraphrase § 27.003(c) in passing. Panchakarla deals with the § 51.014(b) stay …
@@ -810,8 +926,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CR.AppealsArrestAndStrikes</b> (4) — <code>TxLaw/Rules/CR/AppealsArrestAndStrikes.lean</code></summary>
+<details><summary><b>CR.AppealsArrestAndStrikes</b> (5) — <code>TxLaw/Rules/CR/AppealsArrestAndStrikes.lean</code></summary>
 
+- **TxLaw.Rules.CR.AppealsArrestAndStrikes.deferenceReach** (CR 35.16): Which grounds for challenge does the deference owed for a vacillating juror's answers reach?
+  - Assumed: Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
+  - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.CR.AppealsArrestAndStrikes.unlistedUnfitness** (CR 35.16): After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?
   - Assumed: No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
   - Search: no Texas opinion in the slice cites these sections
@@ -821,7 +940,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **TxLaw.Rules.CR.AppealsArrestAndStrikes.quietIntoxication** (CR 14.01): Is public intoxication or driving while intoxicated that threatens no one an offense against the public peace?
   - Assumed: No: there must be violence, a threat or danger.
   - Search: no Texas opinion in the slice cites these sections
-- **TxLaw.Rules.CR.AppealsArrestAndStrikes.weekendExtends** (CR 44.01): When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?
+- **TxLaw.Rules.CR.AppealsArrestAndStrikes.weekendExtends** (CR 44.01): When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?
   - Assumed: Yes, by Tex. R. App. P. 4.1(a).
   - Search: no Texas opinion in the slice cites these sections
 
@@ -855,13 +974,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CR.CrimeVictimCompensationLimits</b> (3) — <code>TxLaw/Rules/CR/CrimeVictimCompensationLimits.lean</code></summary>
+<details><summary><b>CR.CrimeVictimCompensationLimits</b> (4) — <code>TxLaw/Rules/CR/CrimeVictimCompensationLimits.lean</code></summary>
 
 - **extraordinaryExcessUnderA** (CR 56B.106, CR 56B.003): When extraordinary pecuniary loss sought under art. 56B.106(b) exceeds $75,000, or (b)'s catastrophic-injury condition fails, may the unpaid part still be awarded under (a) to the extent it is also pecuniary loss under art. 56B.003(10)(A) or (B) and (a)'s $50,000 has room?
   - Assumed: No carry-over: `b` pays the `extraordinary` amount only through (b), capped at $75,000 and zero when `bMet` fails, and `award` adds nothing of it to (a); callers place amounts (a) can pay in `ordinary`.
   - Search: No relevant opinion. The only candidates, 11130608 and 11130609 (Ford v. University of Texas at Austin, 15th COA 2025, no reporter citation), are both the AG's 2024 Public Information Handbook filed with that case. It mentions art. 56B.003 only to define 'crime victim' for Gov't Code 552.1325 and …
+- **claimantsPerHousehold** (CR 56B.106): Art. 56B.106(c-2) lets relocation and rent be awarded 'to the households of no more than' one victim and one claimant, and (c-3) caps each 'victim or claimant' at $5,000. Where a chosen household holds more than one claimant (or a claimant lives in the victim's household), may each be paid up to $5,000, or is a household paid for only one person?
+  - Assumed: Each is paid up to $5,000: (c-2) counts households and (c-3) caps people (`householdPaid`, `victimHouseholdClaimants`).
+  - Search: no Texas opinion in the slice cites these sections
 - **nonClaimantC1Payee** (CR 56B.106, CR 56B.154, CR 56B.003): Art. 56B.106(c-1) says a dependent, a two-year co-resident family member or a household member of any victim 'may receive compensation' for relocation and rent; art. 56B.154 allows payment only to a claimant or a victim. May a person (c-1) names who is not a claimant under art. 56B.003(2) be paid relocation or rent in their own right?
-  - Assumed: No: only households with `isClaimant && c1Other` are paid (`paidClaimant`); the specific payee rule of art. 56B.154 is read as controlling (c-1)'s general grant.
+  - Assumed: No: only persons with `isClaimant && c1Other` are paid (`paidClaimant`); the specific payee rule of art. 56B.154 is read as controlling (c-1)'s general grant.
   - Search: No relevant opinion. The same two Ford handbook candidates (11130608, 11130609) mention art. 56B.003 only as a definition cross-reference for public-information confidentiality and do not address art. 56B.106(c-1) or art. 56B.154. Searching the whole directory found no opinion on who may be paid …
 - **deceasedVictimC2Options** (CR 56B.106): When the victim is deceased, does art. 56B.106(c-2)(1) ('one victim and one claimant') remain available alongside (c-2)(2) ('two claimants, if the victim is deceased'), or is (c-2)(2) the only limit for a deceased victim?
   - Assumed: Both remain available, and `relocationPaid` uses whichever of (c-2)(1) and (c-2)(2) pays more.
@@ -869,7 +991,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CR.CriminalLimitations</b> (7) — <code>TxLaw/Rules/CR/CriminalLimitations.lean</code></summary>
+<details><summary><b>CR.CriminalLimitations</b> (8) — <code>TxLaw/Rules/CR/CriminalLimitations.lean</code></summary>
 
 - **realPropertyTheftApart** (CR 12.01, PE 31.23): Is real property theft under Penal Code § 31.23, named in art. 12.01(2)(I), also "theft" in (4)(A)?
   - Assumed: No: it is kept apart from (4)(A) and takes ten years under (2)(I) only (`s2I`, `s4A`).
@@ -889,13 +1011,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **mostSeriousObject** (CR 12.03): For art. 12.03(b), what makes one object offense "the most serious", and which governs when two objects are equally serious (e.g. murder and aggravated kidnapping, both first degree felonies)?
   - Assumed: The highest grade; on a tie, the object listed first (`mostSerious`).
   - Search: No opinion construes "most serious offense" in art. 12.03(b) or a tie between objects. State v. Plambeck (1858602) and its dissent only quote art. 12.03(b) in a footnote, and Schunior mentions it only to contrast it with "primary crime".
+- **weekendExtendsLimitation** (CR 12.01, CR 12.02, CR 12.04, GV 311.002, GV 311.014): When the last day to present an indictment, information or complaint is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) let it be presented on the next day that is none of these?
+  - Assumed: Yes: `lastDayOn` and `timelyOn` carry the last day forward; `lastDay` and `timely` give the day arts. 12.01-12.05 reach without it.
+  - Search: no Texas opinion in the slice cites these sections
 - **whichSubdivisionGoverns** (CR 12.01): When two subdivisions of art. 12.01 name one offense and neither says "except as provided by" the other (sexual assault under (1)(C) and (10); trafficking of a disabled child under (6)(A) and (8); injury to, or abandoning or endangering, a disabled child under (7) and (2)(D) or (4)(D)-(E)), which period applies?
   - Assumed: The subdivision printed first: (1) over (10), (6) over (8), (2) or (4) over (7) (`named`).
   - Search: No opinion addresses the overlaps of (1)(C) with (10), (6)(A) with (8), or (7) with (2)(D)/(4)(D)-(E). Most of these subdivisions were added in 2019 or later, and the candidates (Lindsey, Bennett, Phillips, Gonzales, Proctor, Fleming, Schunior, Goodbread, Vasquez, Turner) deal with other questions.
 
 </details>
 
-<details><summary><b>CR.DnaTesting</b> (5) — <code>TxLaw/Rules/CR/DnaTesting.lean</code></summary>
+<details><summary><b>CR.DnaTesting</b> (6) — <code>TxLaw/Rules/CR/DnaTesting.lean</code></summary>
 
 - **noticeDoesNotShortenRetention** (CR 38.43): May evidence be destroyed on notice under art. 38.43(d) before the retention period of (c) has ended, if nobody objects?
   - Assumed: No: (d) adds a condition and lifts none (`mayDestroy`).
@@ -905,6 +1030,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Search: no Texas opinion in the slice cites these sections
 - **faultyLabControls** (CR 64.03): Does art. 64.03(b-1) require testing of faulty-laboratory evidence although (a) allows testing "only if" the (a)(2) showing is made?
   - Assumed: Yes: (b-1) is the later and more specific rule (`mustOrderIn`).
+  - Search: no Texas opinion in the slice cites these sections
+- **objectionPeriodOnAWeekend** (CR 38.43, GV 311.014): When the 90th day after the later date of art. 38.43(d) is a weekend or legal holiday, does Gov't Code § 311.014(b) let an objection received on the next business day stop the destruction?
+  - Assumed: Yes: the time to object is a period of days (`lastDayToObject`). The case law has not been searched for this.
   - Search: no Texas opinion in the slice cites these sections
 - **testingForPunishment** (CR 64.03): Does "would not have been convicted" let testing be ordered to show only that the person would have received a lesser sentence?
   - Assumed: No: `percentNotConvicted` is the chance of no conviction, not of a lesser sentence.
@@ -952,16 +1080,25 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CR.HabeasCorpus</b> (5) — <code>TxLaw/Rules/CR/HabeasCorpus.lean</code></summary>
+<details><summary><b>CR.HabeasCorpus</b> (8) — <code>TxLaw/Rules/CR/HabeasCorpus.lean</code></summary>
 
 - **TxLaw.Rules.CR.HabeasCorpus.dismissedPrior** (CR 11.071): Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?
   - Assumed: No.
   - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.HabeasCorpus.availableUnder4e** (CR 11.071): When is a ground "available to the applicant" within art. 11.071 § 4(e), so that a late application waives it?
+  - Assumed: Unless its factual or legal basis was still unavailable, as § 5(d)–(e) measure that, on the day before the last filing day.
+  - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.CR.HabeasCorpus.innocenceOfDegree** (CR 11.07, CR 11.071): Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?
   - Assumed: Yes.
   - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.HabeasCorpus.filingDateOnAWeekend** (CR 11.071, GV 311.014): When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?
+  - Assumed: Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way.
+  - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.CR.HabeasCorpus.legalBasisOr** (CR 11.071, CR 11.07): Under art. 11.071 § 5(d), is a legal basis that could have been formulated, but had not been recognized, unavailable?
   - Assumed: No: it is read as art. 11.07 § 4(b), unavailable only if neither recognized nor reasonably formulable.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.HabeasCorpus.lateUnavailableGround** (CR 11.071): May a ground that art. 11.071 § 4(e) does not waive, because it was not yet available, be decided on a late first application, which §§ 4(c), 4A and 6(a) treat as untimely?
+  - Assumed: Yes: only the grounds § 4(e) waives are lost, and no § 4A dismissal is applied (`screen11071`).
   - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.CR.HabeasCorpus.laterAdministrationClaim** (CR 11.07): Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?
   - Assumed: No.
@@ -972,13 +1109,22 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CR.JuryChargeAndPunishment</b> (2) — <code>TxLaw/Rules/CR/JuryChargeAndPunishment.lean</code></summary>
+<details><summary><b>CR.JuryChargeAndPunishment</b> (5) — <code>TxLaw/Rules/CR/JuryChargeAndPunishment.lean</code></summary>
 
+- **TxLaw.Rules.CR.JuryChargeAndPunishment.enhancedStateJailInstruction** (CR 37.07, PE 12.35, PE 12.425): Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?
+  - Assumed: Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+  - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.CR.JuryChargeAndPunishment.stateJailGetsNoParoleCharge** (CR 37.07): Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?
   - Assumed: No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
   - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.CR.JuryChargeAndPunishment.organizedCrimeInstruction** (CR 37.07, PE 71.02): A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?
   - Assumed: § 4(a), the one that names § 71.02.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.JuryChargeAndPunishment.attemptOfRecklessResult** (CR 37.09, PE 15.01): Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?
+  - Assumed: No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.CR.JuryChargeAndPunishment.justiceCourtPunishment** (CR 37.07): Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?
+  - Assumed: No: there the jury assesses punishment under § 1(b).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -1017,13 +1163,19 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CR.PleasAndWaivers</b> (2) — <code>TxLaw/Rules/CR/PleasAndWaivers.lean</code></summary>
+<details><summary><b>CR.PleasAndWaivers</b> (4) — <code>TxLaw/Rules/CR/PleasAndWaivers.lean</code></summary>
 
 - **swornConfessionFormalities** (CR 1.15): Must a sworn written confession put in as an exhibit meet the written waiver, court approval and filing that art. 1.15 requires for documentary evidence?
   - Assumed: No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
   - Search: no Texas opinion in the slice cites these sections
+- **videoInPerson** (CR 27.18, CR 1.13): Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?
+  - Assumed: Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+  - Search: no Texas opinion in the slice cites these sections
 - **minutesAndFiling** (CR 1.13): When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?
   - Assumed: No (`waiverReversed`).
+  - Search: no Texas opinion in the slice cites these sections
+- **pretrialNotice** (CR 28.01): Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?
+  - Assumed: To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -1051,13 +1203,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CR.StatementsAndSuppression</b> (7) — <code>TxLaw/Rules/CR/StatementsAndSuppression.lean</code></summary>
+<details><summary><b>CR.StatementsAndSuppression</b> (8) — <code>TxLaw/Rules/CR/StatementsAndSuppression.lean</code></summary>
 
 - **trunkAfterRoss** (CR 38.23): Since United States v. Ross (1 June 1982), does contraband seen or smelled in the passenger compartment alone justify searching the trunk?
   - Assumed: Yes; before that day, no (Gill v. State).
   - Search: no Texas opinion in the slice cites these sections
 - **inventoryContainers** (CR 38.23): May an inventory open a closed container where department policy provides for it? Florida v. Wells allows it under the Fourth Amendment; the plurality in Autran v. State does not under art. I, § 9.
   - Assumed: No: an inventory never justifies opening a closed container.
+  - Search: no Texas opinion in the slice cites these sections
+- **deafImpeachmentBefore1981** (CR 38.22): From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?
+  - Assumed: Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
   - Search: no Texas opinion in the slice cites these sections
 - **usedAgainstEquivalent** (CR 38.22): When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?
   - Assumed: Yes: either one serves for both (`s3822_2a`).
@@ -1097,7 +1252,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>ED.ClassSizeAndOperatingMinutes</b> (8) — <code>TxLaw/Rules/ED/ClassSizeAndOperatingMinutes.lean</code></summary>
+<details><summary><b>ED.ClassSizeAndOperatingMinutes</b> (9) — <code>TxLaw/Rules/ED/ClassSizeAndOperatingMinutes.lean</code></summary>
 
 - **approvalExcusesYear** (ED 25.081): Does an approval of fewer minutes under § 25.081(b) or (g) excuse the year whatever the shortfall, or only up to the minutes approved (for (g), one Memorial Day's worth)?
   - Assumed: It excuses the year whatever the minutes (`complies`), not only the Memorial Day minutes (`op_g2Narrow`).
@@ -1106,7 +1261,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: The whole school year (`cs_d`), not only from the grant (`cs_dFromGrant`).
   - Search: No Texas opinion in the slice cites § 25.112. No court opinion on disk construes the time a § 25.112(d) hardship exception covers.
 - **gWouldBeRequired** (ED 25.081): When 'would' a district 'be required to provide student instruction on Memorial Day' under § 25.081(g), second sentence?
-  - Assumed: When there is no (b) approval, the calendar itself met 75,600 minutes, there were calamity closures, and all make-up possible on other days still leaves it short (`op_g2`).
+  - Assumed: When the district is not exempt under (e), there is no (b) approval, the calendar itself met the minimum the district is held to (75,600 minutes less any § 25.0815 waiver), there were calamity closures, and all make-up possible on other days still leaves it short of that minimum (`op_g2`).
   - Search: The candidates are only AG opinion GA-0713, which does not count and is off-topic (§ 25.094). No court opinion on disk construes the Memorial Day provision in § 25.081(g).
 - **fProportionalFormula** (ED 25.081): § 25.081(f) lets the commissioner 'proportionally reduce' funding for a short calendar. Proportional to what?
   - Assumed: Funding times the calendar's minutes over 75,600 (`fundingAfterF`).
@@ -1114,6 +1269,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **eWindowDaysNotExceeding** (ED 25.112): For § 25.112(e)(2), is a school day in the (a)(1) or (a)(2) window, when the limit 'does not apply', a day the district 'exceeds the limit in Subsection (a)'?
   - Assumed: No: only days on which the limit applies count toward 'first school day the district exceeds the limit' (`cs_e`).
   - Search: No Texas opinion in the slice cites § 25.112. No court opinion on disk construes the § 25.112(e)(2) deadline.
+- **weekendExtension** (ED 25.112, GV 311.002, GV 311.014): Does Government Code § 311.014(b) extend the § 25.112(b) and (e) deadlines past a Saturday, Sunday or legal holiday, including an (e) deadline that is October 1, a date the text names rather than the end of a counted number of days?
+  - Assumed: Yes, both, October 1 included (`cs_bOn`, `cs_eOn`).
+  - Search: no Texas opinion in the slice cites these sections
 - **fRequirementWithWaiver** (ED 25.081, ED 25.0815): Under § 25.081(f), for a district with a § 25.0815 safety-training waiver, are the minutes 'required under Subsection (a)' the full 75,600, or 75,600 less the waiver that (a) itself excepts?
   - Assumed: The full 75,600 (`op_f`), not 75,600 less the waiver (`op_fNet`).
   - Search: The only candidates are Attorney General opinions: GA-0713 (3896904 and 4128277). They do not count, and they cite §§ 25.081-.0952 only in passing on a different question (a justice of the peace's authority under § 25.094). I grepped the whole opinions directory for 25.081, 25.0815, 25.112, 75,600 …
@@ -1154,7 +1312,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>ED.SchoolAttendance</b> (6) — <code>TxLaw/Rules/ED/SchoolAttendance.lean</code></summary>
+<details><summary><b>ED.SchoolAttendance</b> (7) — <code>TxLaw/Rules/ED/SchoolAttendance.lean</code></summary>
 
 - **earnedUnderA1** (ED 25.092): In § 25.092(b), has a student who qualifies under (a-1) (in the 75-90 percent band with a completed plan) but was not given credit "earned class credit or a final grade under Subsection (a-1)", so as to be barred from petitioning the committee?
   - Assumed: No: `s92_b` reads "earned" as credit actually given (`a1CreditGiven`), so such a student may petition.
@@ -1171,14 +1329,21 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **zeroDaysOffered** (ED 25.092): When no days remain to count under § 25.092(a) (no days offered, or under the (a-3) reading that drops them, every day a § 25.087(b)(3) absence), is the 90 percent attendance requirement met?
   - Assumed: Yes: `pctAtLeast` treats zero days offered as meeting every percentage.
   - Search: No opinion considers the § 25.092 90 percent rule when there are zero countable days. Gibson v. Waco ISD (Waco 1998) mentions § 25.092(a) only in a footnote describing district policy. In re B.Y. (Beaumont 2020) applies (a) to a student with many unexcused absences, in a child-support case. George …
+- **madeUpExcusedDay** (ED 25.087, ED 25.092): Do § 25.087(d)'s "may not be penalized for that absence" and "counted as a day of compulsory attendance" make an excused day whose school work is made up count toward the attendance § 25.092(a) and (a-1) require, and for a (b)(3) day does that decide how (a-3) leaves it out?
+  - Assumed: No: neither reaches § 25.092's count. A day excused other than under (b)(3) is not a day in attendance, and a (b)(3) day is left to (a-3) whether or not it is made up (`s92_a3`).
+  - Search: no Texas opinion in the slice cites these sections
+  - Attorney General (agrees): Tex. Att'y Gen. Op. No. JC-0398 (2001): Excused absences are not attendance for § 25.092, although the opinion quoted § 25.087's sentences on penalty and compulsory attendance. It says nothing on (a-3).
 - **revocationSemester** (ED 25.085): Under § 25.085(e), may enrollment be revoked for "more than five absences in a semester" that occurred in an earlier semester of the same school year, or only in the current semester (or in any semester, including earlier years)?
   - Assumed: Any semester of the current school year (`s85_e_mayRevoke`).
   - Search: No court decides which semester counts toward 'more than five absences in a semester' under § 25.085(e). Roberts v. Swain (Houston 1st 2014; no reporter citation) describes a party's argument about (e). It resolved that argument on the evidence (the report cards did not show which absences were …
 
 </details>
 
-<details><summary><b>ED.TeacherContractDeadlines</b> (4) — <code>TxLaw/Rules/ED/TeacherContractDeadlines.lean</code></summary>
+<details><summary><b>ED.TeacherContractDeadlines</b> (5) — <code>TxLaw/Rules/ED/TeacherContractDeadlines.lean</code></summary>
 
+- **wrongMannerRenews** (ED 21.206): Under § 21.206(b), does a written notice given in time but not delivered as § 21.206(a) requires (for example mailed without first attempting hand delivery) elect to employ the teacher for the following school year?
+  - Assumed: Yes: `s206_b` counts (a)'s manner of delivery as part of "the notice required by Subsection (a)", not `s206_b_timeOnly`.
+  - Search: no Texas opinion in the slice cites these sections
 - **expressDeliveryTiming** (ED 21.206): Under § 21.206(a), is a notice sent by an express delivery service that carries no postmark timely by the day it is sent or by the day it is delivered?
   - Assumed: The day it is delivered (`s206_a_timely`), by the first sentence and the negative implication of the postmark rule; postmarked express notice uses its postmark.
   - Search: No opinion on disk decides when a § 21.206(a) notice sent by express delivery without a postmark counts as timely. The only files that use the phrase 'express delivery' in this context (4070100, 4073359, 4073722, all in 03-15-00313-CV) are party briefs that quote the statute. The published § 21.206 …
@@ -1208,11 +1373,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>EL.CampaignReportSchedule</b> (5) — <code>TxLaw/Rules/EL/CampaignReportSchedule.lean</code></summary>
+<details><summary><b>EL.CampaignReportSchedule</b> (8) — <code>TxLaw/Rules/EL/CampaignReportSchedule.lean</code></summary>
 
+- **nothingLeftAfterMaximum** (EL 254.183, EL 254.064): When the report filed under § 254.183(b) already covers every day of a later pre-election or runoff report (the maximum was exceeded on or after that report's last day), is the later report still owed by its deadline?
+  - Assumed: No: a report with no day left in its period is not listed (`s183d`).
+  - Search: no Texas opinion in the slice cites these sections
+- **maximumAndRunoff** (EL 254.181, EL 254.183, EL 254.064): Is a runoff part of "the election" for the $500 maximum of §§ 254.181-254.183 and the declaration of § 254.182, or a separate election with its own maximum?
+  - Assumed: Part of the same election: one declaration and one $500 maximum cover the main election and the runoff (`exceededOn`, `runoffReports`).
+  - Search: no Texas opinion in the slice cites these sections
 - **dReportEndDay** (EL 254.064): § 254.064(d) says when the first report's period begins and when the report is due, but not when its period ends: where does it end?
   - Assumed: Where the (c) report it replaces ends, the 10th day before election day (`s064d`).
   - Search: No opinion addresses where the period of a § 254.064(d) report ends. Rose cites the section only in passing. Montano deals with the (b) 30-day and (c) 8-day reports, and only to decide whether late-filing penalties need TEC notice and whether a corrected report was late.
+- **firstReportForModified** (EL 254.183, EL 254.064, EL 254.063, EL 1.006): In § 254.183(b), is "the filing deadline ... for the first report required to be filed under the appropriate subchapter" the deadline of the first pre-election report that modified reporting excused, or of any earlier report under the subchapter, such as a semiannual one? And is it the day as extended by § 1.006(a)?
+  - Assumed: The deadline of the § 254.064(b) 30-day report, as extended by § 1.006(a) (`s183b`).
+  - Search: no Texas opinion in the slice cites these sections
 - **afterAReportingPeriod** (EL 254.064): In § 254.064(d), does a person "become an opposed candidate after a reporting period prescribed by Subsection (b) or (c)" once the (b) period has ended (after the 40th day before election day), or only after some other point, such as the end of the (c) period?
   - Assumed: Once the (b) period has ended: (d) applies to a person who becomes opposed after the 40th day before election day (`s064d`).
   - Search: No opinion addresses § 254.064(d) or when someone becomes opposed 'after a reporting period'. In Montano the candidate was opposed in the primary from the start, and the court applies only the (b) and (c) deadlines, in a holding about penalty notice. Rose is a passing citation.
@@ -1282,7 +1456,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>EL.MailBallotEligibility</b> (4) — <code>TxLaw/Rules/EL/MailBallotEligibility.lean</code></summary>
+<details><summary><b>EL.MailBallotEligibility</b> (5) — <code>TxLaw/Rules/EL/MailBallotEligibility.lean</code></summary>
 
 - **mailedCopyDeadline** (EL 84.007): When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?
   - Assumed: Only within four business days; the deadline is tested on the first receipt (`timely`), not on both (`timelyBothCopies`).
@@ -1290,6 +1464,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **transportationAssistance** (EL 82.002): Under § 82.002(a)(1) and (b)(1), does a voter whose only likelihood of needing 'personal assistance' to appear at the polling place comes from lacking transportation (needing a ride) have a qualifying physical condition, or is that a 'lack of transportation' that is not sufficient cause? More generally, can (b)(1) or (b)(3) defeat a voter who otherwise has an (a)(1) condition?
   - Assumed: The (a)(1) fact (`preventingCondition`) is found without counting lack of transportation or a work requirement as the reason; given such a condition, (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them).
   - Search: No opinion on disk decides it. The only highest-court candidate is In re State, opinion 10485019 (Tex. 2020). It held that a lack of immunity to COVID-19, by itself, is not a 'physical condition' under § 82.002(a). It never addresses lack of transportation, a ride, or a work requirement as a cause, …
+- **jailedPersonalAppearance** (EL 82.004, EL 82.005): Does § 82.004(b) bar every qualified voter confined in jail from voting by personal appearance without the jail authority's permission, or only a voter who is eligible to vote by mail under § 82.004(a)?
+  - Assumed: Every qualified voter confined in jail: all are eligible for early voting (§ 82.005), and (b) is not limited to Subsection (a) (`s82_004b`).
+  - Search: no Texas opinion in the slice cites these sections
 - **unsolicitedToThoseOver65** (EL 84.012, EL 82.003): Before S.B. 1, could an early voting clerk send an unrequested application to voters 65 or older, all of whom are eligible to vote by mail? Hollins stated its holding for any voter who had not requested one, and also said the clerk's mailing to voters 65 and older was not before the Court.
   - Assumed: No: the holding's words reach every voter who has not requested one (`maySend`).
   - Search: no Texas opinion in the slice cites these sections
@@ -1299,8 +1476,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>EL.PrimaryFilingFeeAndPetition</b> (3) — <code>TxLaw/Rules/EL/PrimaryFilingFeeAndPetition.lean</code></summary>
+<details><summary><b>EL.PrimaryFilingFeeAndPetition</b> (4) — <code>TxLaw/Rules/EL/PrimaryFilingFeeAndPetition.lean</code></summary>
 
+- **fifteenthCourtFee** (EL 172.024, GV 22.201, GV 311.026): Is the filing fee for a justice of the Fifteenth Court of Appeals, who is elected statewide, the $3,750 of § 172.024(a)(2) for an office elected statewide or the court of appeals fee of § 172.024(a)(7)-(8)?
+  - Assumed: The court of appeals fee (`a8`, `fee`): the specific words govern the general ones (GV 311.026(b)); (a)(2) read literally is `a2Literal`.
+  - Search: no Texas opinion in the slice cites these sections
 - **fractionalMinimum** (EL 172.025): When two percent or 20 percent of the vote under § 172.025(2)(B) is not a whole number, is the minimum number of signatures rounded (up, down or to nearest) before comparison?
   - Assumed: No rounding: the petition must have at least the exact fractional minimum, so the required whole number is that minimum rounded up (`meets`, `required`).
   - Search: No opinion on disk decides whether a fractional 2 percent or 20 percent minimum under § 172.025(2)(B) is rounded. A search of every opinion citing §§ 172.024/172.025 for percent and rounding language found nothing. Sachtleben (2992746) records only the parties' agreed figure of 53 signatures, with …
@@ -1353,8 +1533,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>ES.FiduciaryCompensation</b> (4) — <code>TxLaw/Rules/ES/FiduciaryCompensation.lean</code></summary>
+<details><summary><b>ES.FiduciaryCompensation</b> (5) — <code>TxLaw/Rules/ES/FiduciaryCompensation.lean</code></summary>
 
+- **aggregateCapReachesEstateAlone** (ES 1155.003, ES 1155.005): Does the § 1155.005 cap on 'the aggregate fee of the guardian of the person and guardian of the estate' limit a guardian of the estate when the ward has no guardian of the person?
+  - Assumed: Yes: `permittedBroad` and `permittedNarrow` both apply `within1155_005` whenever there is a guardian of the estate.
+  - Search: no Texas opinion in the slice cites these sections
 - **lowFeeExceptionScope** (ES 1155.005, ES 1155.006): Under the § 1155.005 exception 'for a fee the court determines is unreasonably low', does a § 1155.006(a)(1) finding about one guardian's fee lift the aggregate cap altogether, or only take that fee out of the aggregate?
   - Assumed: Only that fee leaves the aggregate; the other guardian's fee still answers to the cap (`within1155_005`, via `counted`), not `within1155_005Lifted`.
   - Search: no Texas opinion in the slice cites these sections
@@ -1402,18 +1585,24 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>ES.SmallEstateAffidavit</b> (8) — <code>TxLaw/Rules/ES/SmallEstateAffidavit.lean</code></summary>
+<details><summary><b>ES.SmallEstateAffidavit</b> (10) — <code>TxLaw/Rules/ES/SmallEstateAffidavit.lean</code></summary>
 
 - **partialIntestacy** (ES 205.001, ES 205.008, ES 22.034, ES 101.001, ES 255.152, ES 202.002): Is a decedent who leaves a will that does not dispose of the whole estate (or an instrument under § 22.034(2) that disposes of nothing) 'a decedent who dies intestate' under § 205.001, as to the undisposed property?
   - Assumed: No: only a decedent who left no will qualifies (`intestate`), following the Code's contrast between dying 'leaving a lawful will' and dying 'intestate' in § 101.001(a)-(b), § 255.152(c) and § 202.002(1)-(2).
   - Search: None of the 15 candidates construes 'a decedent who dies intestate' in § 205.001. The opinions only cite § 101.001 (vesting), § 22.034 (the will definition, Silverman), § 255.152 (anti-lapse, Rhoades) or § 202.002 (heirship jurisdiction, Arnold and Goswami), for unrelated questions. Baker v. …
+- **childWithoutPresumedFather** (ES 22.001, ES 22.004, ES 353.051, ES 205.009): Are the 'minor children' of § 353.051(a), as § 205.009 applies it, limited by § 22.004(b), so that a minor child without a presumed father (a mother's child as well as a father's) is not one; or is a different meaning of 'child' apparent from the context (§ 22.001(a))? And is an adopted child without a presumed father a child (§ 22.004(a))?
+  - Assumed: § 22.004(b) applies as written: a child without a presumed father does not count, unless adopted (`Child.isChild`).
+  - Search: no Texas opinion in the slice cites these sections
+- **relianceOnFalseStatement** (ES 205.006, ES 205.007): May a bona fide purchaser for value rely under § 205.006(b) on an approved and recorded affidavit whose statement that the conditions of § 205.001(1)-(3) exist is false, and may an undisclosed heir then recover under § 205.006(c) from the heir who was paid? May the purchaser rely although an heir the affidavit leaves out did not swear to it, as § 205.002(a)(1)(B) asks of each distributee with capacity?
+  - Assumed: Yes to all: the affidavit need only state the conditions, and be sworn to as to the distributees it discloses, to be one the purchaser may rely on (`s006bRely`, `s006c`, `asRecorded`).
+  - Search: no Texas opinion in the slice cites these sections
 - **truthOfConditionsForTitle** (ES 205.002, ES 205.006, ES 205.007): Does an affidavit 'show the existence of the conditions' of § 205.001(1)-(3) under § 205.002(a)(2) by stating them, or only if they are true; and may homestead title be transferred under § 205.006(a) by an affidavit that states them falsely (for example, non-exempt assets over $75,000 stated as under it), given that § 205.007(a)(2), (c) and (d) contemplate untrue statements?
   - Assumed: Stating them meets § 205.002(a)(2) (`s002a2`), but § 205.006(a) requires the conditions to be true in fact (`s006a`, not `s006aStatedOnly`).
   - Search: The only candidate is Redus v. JP Morgan Chase (10484487, 14th COA 2024). It holds that § 205.007(a) releases a payor of insurance checks even though the affidavit was later declared void. It does not decide whether § 205.002(a)(2) is met merely by stating the conditions, or whether § 205.006(a) …
 - **chapterRequirementsForTitle** (ES 205.006, ES 205.001): Does 'an affidavit that meets the requirements of this chapter' in § 205.006(a) require every condition of § 205.001, including the distributees' delivery of copies under § 205.001(6) and § 205.004?
   - Assumed: No: a conforming affidavit (§ 205.002), filed (§ 205.001(4)) and approved (§ 205.003), recorded as § 205.006(a) says (`s006a`).
   - Search: Redus cites § 205.001 only in a descriptive footnote and decides payor liability under § 205.007. Alimi (11349012, 1st COA 2026) dismisses for lack of a justiciable controversy after a disclaimer. Neither decides what 'meets the requirements of this chapter' in § 205.006(a) requires, or whether the …
-- **otherConstructiveNotice** (ES 205.006): Is the last sentence of § 205.006(b) ('has constructive notice ... if' the chain of title identifies the heir) the only way a purchaser has constructive notice of an undisclosed heir, or may constructive notice arise from other sources too?
+- **otherConstructiveNotice** (ES 205.006): Is the last sentence of § 205.006(b) ('has constructive notice ... if' the chain of title identifies the heir as the decedent's heir) the only way a purchaser has constructive notice of an undisclosed heir, or may constructive notice arise from other sources too?
   - Assumed: Other sources count too: 'if' is not 'only if' (`constructiveNotice`, `Purchase.otherConstructiveNotice`).
   - Search: The packet reports no Texas opinion in the slice that cites § 205.006. A grep of the opinions directory found no opinion construing the constructive-notice sentence of § 205.006(b) or its predecessor.
 - **whoMakesPropertyEligible** (ES 205.009, ES 353.051): Under § 205.009, is a homestead (or other exempt property) 'eligible to be set aside under Section 353.051' when the decedent leaves none of the persons § 353.051(a) names: for the homestead, no surviving spouse or minor child?
@@ -1541,11 +1730,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>FA.ParentagePresumptionAndLimits</b> (4) — <code>TxLaw/Rules/FA/ParentagePresumptionAndLimits.lean</code></summary>
+<details><summary><b>FA.ParentagePresumptionAndLimits</b> (6) — <code>TxLaw/Rules/FA/ParentagePresumptionAndLimits.lean</code></summary>
 
 - **a2NeedsMarriageBeforeBirth** (FA 160.204): Does § 160.204(a)(2) presume a man who married the mother only after the child's birth, and whose marriage then ended within 300 days of the birth, although (a)(4) presumes such a man only if he asserted paternity?
   - Assumed: No: (a)(2) requires the marriage to have begun on or before the birth (`a2`), leaving later marriages to (a)(4).
   - Search: No candidate decides whether § 160.204(a)(2) reaches a marriage that began after the birth. Quiroz, J.H. and Estate of Wallace only paraphrase (a)(2) on facts where the marriage came before the birth. J.P.M. (2917112) and Hart v. Webster treat post-birth marriages under (a)(4) without discussing …
+- **anniversaryOnAWeekend** (FA 160.607, FA 160.609, GV 311.014): §§ 160.607(a) and 160.609(b) require a proceeding "not later than the fourth anniversary". When that day is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) allow it to be commenced on the next day that is none of these?
+  - Assumed: Yes (`verdictOn`); `verdict` judges by the anniversary itself.
+  - Search: no Texas opinion in the slice cites these sections
+- **collateralAttackByNonSignatory** (FA 160.308, FA 160.609): Is a proceeding to adjudicate parentage by an individual who signed neither the acknowledgment nor the denial, brought within § 160.609(b)'s four years, a "collateral attack" on the acknowledgment that § 160.308(c) forbids after the issuance of an order affecting the child? And is a proceeding by the child or an agency, whom § 160.609(b) does not reach, such an attack?
+  - Assumed: No to both: § 160.609(b) governs the individual's suit, and `verdict` applies § 160.308(c) to none of the three; the other reading is `verdictIfCollateral`.
+  - Search: no Texas opinion in the slice cites these sections
 - **overlappingLimitsAllApply** (FA 160.607, FA 160.609, FA 160.302): When more than one of § 160.607 and § 160.609(a)-(b) reaches the same proceeding (for example a presumed father who has also signed an acknowledgment under § 160.302(c), or a signatory of a denial), must the proceeding meet each limit, and does such a man remain a presumed father for § 160.607?
   - Assumed: He remains a presumed father, and the proceeding must meet every limit that reaches it (`verdict`).
   - Search: No opinion decides whether a proceeding reached by both § 160.607 and § 160.609 must meet each limit. Closest is In re J.P.M. (2917112, Tyler 2006), an unreported memorandum opinion. It held that a man who was presumed father first and later adjudicated father in the divorce kept presumed-father …
@@ -1558,7 +1753,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>FA.ProtectiveOrderDuration</b> (6) — <code>TxLaw/Rules/FA/ProtectiveOrderDuration.lean</code></summary>
+<details><summary><b>FA.ProtectiveOrderDuration</b> (7) — <code>TxLaw/Rules/FA/ProtectiveOrderDuration.lean</code></summary>
 
 - **doesAYield** (FA 85.025): Given 'Except as otherwise provided by this section' in § 85.025(a), does a date under (a-1)–(a-4) displace (a)'s date even when (a)'s is later (for example an (a-3) date fixed by a SAPCR final order rendered years before the protective order), or does (a)'s date remain a floor?
   - Assumed: It displaces (a) entirely (`expiryA`), not a floor (`expiryAFloor`).
@@ -1575,6 +1770,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **cSecondTriggerReach** (FA 85.025): § 85.025(c) reaches 'a person who is the subject of a protective order' whose order 'would expire not later than the first anniversary of the date the person is released'. Must the order still be in effect at release, or does it reach an order that ended before (or during) confinement?
   - Assumed: It must still be in effect at release (`cLate`); expiries during confinement fall to the first trigger (`confinedOn`), and an order that ended before confinement is not extended (not `cLateLiteral`).
   - Search: Every opinion citing § 85.025(c) mentions it only in passing, and none construes its second trigger ('would expire not later than the first anniversary of the date the person is released'). Cooke v. Cooke, 65 S.W.3d 785 (Tex. App.-Dallas 2002) and Pena v. Garza (San Antonio 2001) paraphrase …
+- **b1IssuedUnder** (FA 85.025): In § 85.025(b-1), is a protective order 'issued under Subsection (a-1), (a-2), (a-3), or (a-4)' when it contains an (a-1) finding but states no period over two years, or when the (a-2) dissolution suit ended without a decree, if (c) then extends it past two years?
+  - Assumed: No: one of (a-1)–(a-4) must have supplied the order's period (`b1`, `exceptions`).
+  - Search: no Texas opinion in the slice cites these sections
 - **b1PeriodMeasure** (FA 85.025): In § 85.025(b-1), is an order 'effective for a period that exceeds two years' measured from rendition or from issuance, and does an extension under (c) count?
   - Assumed: From rendition to the expiry date supplied (`b1`); whether (c) counts is left to the caller.
   - Search: Only J.A.T. v. C.S.T. (14th Dist. 2022, op. 6317918), Pratt v. State (13th Dist. 2023, memo, op. 9391083) and Henry v. Whitlock-Henry (14th Dist. 2023, memo, op. 9384254) mention (b-1). They quote it or note that a second motion may be filed. None decides whether 'effective for a period that …
@@ -1586,8 +1784,8 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **countingYears** (FA 8.051, FA 8.054): How are the years of §§ 8.051(2)(B) and 8.054(a)(1) counted, and does 'not more than n years' include a span ending on the nth anniversary?
   - Assumed: By anniversaries (whole years plus days past the last one), and 'not more than n years' includes the nth anniversary itself but no day after it (`Span.notMoreThan`).
   - Search: No opinion on file decides how the years in §§ 8.051(2)(B) and 8.054(a)(1) are counted, or whether 'not more than n years' includes the nth anniversary. Keating (Fort Worth 2022, memorandum opinion) counted the seven-year order limit under Gov't Code § 311.014. That concerns the order's term, and …
-- **subsectionBOuterBound** (FA 8.054, FA 8.051): For a spouse to whom § 8.051(2)(A) or (C) applies, does § 8.054(b) ('for as long as the spouse continues to satisfy the eligibility criteria') displace the ceilings of (a)(1) entirely, so that it is the only outer bound, including for a marriage under ten years where (a)(1) states no ceiling?
-  - Assumed: Yes: `limit` gives `.whileEligible` for every such spouse and ignores (a)(1).
+- **subsectionBOuterBound** (FA 8.054, FA 8.051): For a spouse to whom § 8.051(2)(A) or (C) applies, does § 8.054(b) ('for as long as the spouse continues to satisfy the eligibility criteria') displace the ceilings of (a)(1) entirely, so that it is the only outer bound, including for a marriage under ten years where (a)(1) states no ceiling? And does it displace the shortest-reasonable-period duty of (a)(2), even where the court sets a fixed term?
+  - Assumed: Yes to both: `limit` gives `.whileEligible` for every such spouse and ignores (a)(1), and `shortestPeriodDuty` is false for every such spouse.
   - Search: Several cases ask whether an order was made under § 8.054(a) or (b), and so whether it can be continued: Hackenjos, 204 S.W.3d 906; O'Carolan v. Hopper, 414 S.W.3d 288; Novick v. Shervin, 412 S.W.3d 825. Most construe the former three-year (a). None decides whether current (b) is the only outer …
 - **marriageMeasuredWhen** (FA 8.051, FA 8.054): Is the length of the marriage in § 8.051(2)(B) ('has been married ... for 10 years or longer') and § 8.054(a)(1) ('were married to each other for ...') measured at the date of the order, at filing, or at some other date?
   - Assumed: At the date of the order (`Facts.married`), since § 8.054(a)(1) counts from 'the date of the order' and § 8.051(1)(A) names the filing date where it means it.
@@ -1604,7 +1802,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>FA.StandardPossessionSchedule</b> (8) — <code>TxLaw/Rules/FA/StandardPossessionSchedule.lean</code></summary>
+<details><summary><b>FA.StandardPossessionSchedule</b> (9) — <code>TxLaw/Rules/FA/StandardPossessionSchedule.lean</code></summary>
 
 - **s313_1_noticeCountedTo** (FA 153.313): Under § 153.313(1), to what day are the "14 days' written or telephonic notice preceding a designated weekend" counted?
   - Assumed: To the day school recesses for that weekend, when the alternative weekend begins (`s313_1_notice`).
@@ -1618,8 +1816,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **interfereMeansOverlap** (FA 153.312, FA 153.313, FA 153.314): In §§ 153.312(b)(4) and 153.313(5), when does the managing conservator's time "interfere with" the possessory conservator's extended summer possession or Father's Day?
   - Assumed: Only when the two overlap in time (`noInterference`); adjacency is not interference.
   - Search: No opinion construes 'interfere with' in § 153.312(b)(4) or § 153.313(5). A corpus search for 'interfere with' near summer, Father's Day or extended possession found only decree text inside a filed brief (11137980). The published candidates (Dennis v. Smith, Jacobs v. Dobrei, M.K.S.-V., I.I.G.T., …
+- **aprilDeadlineOnAWeekend** (FA 153.312, FA 153.313, GV 311.014): When April 1 or April 15 is a Saturday, Sunday or legal holiday, is a written notice due "by" that day under §§ 153.312(b) or 153.313 timely on the next business day under Gov't Code § 311.014(b)?
+  - Assumed: No: the named date is not a "period", so it is not extended (`byApril1`, `byApril15`). The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
 - **within90DaysAfter** (FA 153.313): Under § 153.313(1), does an election "within 90 days after the parties begin to reside more than 100 miles apart" include one given before that day, and is day 90 itself in time?
-  - Assumed: Only on or after the day the parties begin to reside apart, up to and including the 90th day after it (`s313_1_election`).
+  - Assumed: Only one received on or after the day the parties begin to reside apart, and received or postmarked no later than the 90th day after it (`s313_1_election`).
   - Search: No opinion decides whether an election made before the move, or on day 90, is timely under § 153.313(1). The only hit for 'within ninety days after the parties begin to reside more than 100 miles apart' is 11137980, which is a filed brief with decree text, not an opinion. The candidates (Romero, …
 - **separatePeriods** (FA 153.312, FA 153.313): In §§ 153.312(b)(2)(A), 153.313(3)(A) and (5), are two periods that meet at the same 6 p.m. (one ending as the other begins) "separate periods"?
   - Assumed: No: the second must begin after the first ends (`separate`).
@@ -1665,7 +1866,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 <details><summary><b>FI.DigitalAssetServiceProviders</b> (4) — <code>TxLaw/Rules/FI/DigitalAssetServiceProviders.lean</code></summary>
 
 - **TxLaw.Rules.FI.DigitalAssetServiceProviders.qApplicant** (FI 160.003, FI 160.005): Must an applicant file the § 160.004(d) report when § 160.003 applies the chapter only to license holders of a certain size? Do the size thresholds limit § 160.005(a), whose first sentence makes compliance a condition of obtaining any money transmission license?
-  - Assumed: Every provider applying for a new license files it, whatever its size (`applicantMustReport`).
+  - Assumed: Every provider applying for a new license files it, whatever its size, unless § 160.003(b) excludes it (`applicantMustReport`).
   - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.FI.DigitalAssetServiceProviders.qCarry** (FI 160.003, FI 160.005, GV 311.027): Do §§ 160.003 and 160.005, which speak of a license under chapter 151, apply to a license under chapter 152, which replaced it?
   - Assumed: Yes (`applies`), by Gov't Code § 311.027 and the Department's practice.
@@ -1679,8 +1880,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>FI.JudgmentInterest</b> (4) — <code>TxLaw/Rules/FI/JudgmentInterest.lean</code></summary>
+<details><summary><b>FI.JudgmentInterest</b> (5) — <code>TxLaw/Rules/FI/JudgmentInterest.lean</code></summary>
 
+- **dayOfRendition** (FI 304.005, FI 304.104, GV 311.014): Section 304.005(a) has postjudgment interest accrue during the period 'beginning on the date the judgment is rendered'. Does interest accrue for the day of rendition itself, or does Government Code § 311.014(a) exclude it as the first day of a period of days?
+  - Assumed: It accrues: both the day of rendition and the day of satisfaction count (`s005_a`, `accrualDays`), so the period starts where § 304.104 prejudgment interest ends.
+  - Search: no Texas opinion in the slice cites these sections
 - **periodOfExtension** (FI 304.005): Section 304.005(b) says interest does not accrue 'for the period of extension' but does not mark its ends, nor say how overlapping extensions combine. Which days does it remove?
   - Assumed: The days after the brief's old due date through the new due date; a day covered by more than one claimant extension is removed once (`s005_b`, `accrualDays`).
   - Search: No opinion marks the ends of 'the period of extension' or says how overlapping extensions combine. Waste Management v. Texas Disposal (Tex. 2014, op. 2831368) and Phillips v. Bramlett (Tex. 2013, op. 5113852) only mention that § 304.005(b) excludes claimant extensions. The Austin court's 2014 …
@@ -1713,7 +1917,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>FI.MoneyServices</b> (8) — <code>TxLaw/Rules/FI/MoneyServices.lean</code></summary>
+<details><summary><b>FI.MoneyServices</b> (10) — <code>TxLaw/Rules/FI/MoneyServices.lean</code></summary>
 
 - **TxLaw.Rules.FI.MoneyServices.qCount** (FI 152.407): Are a day's transactions and the day itself separate violations, so that the counts add?
   - Assumed: Yes: transactions plus continuing days (`maxAdminPenalty`).
@@ -1733,11 +1937,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **TxLaw.Rules.FI.MoneyServices.qCapBase** (FI 152.356): Are the percentage limits of § 152.356(b) taken of everything listed as permissible, or only of what counts after the limits?
   - Assumed: Of everything permissible before the percentage limits (`Portfolio.base`).
   - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.MoneyServices.qForwardingWeekend** (FI 152.302, GV 311.014, FI 1.002): If the 10th day after money is received is a Saturday, Sunday or legal holiday, does forwarding or committing it on the next business day still excuse a refund under § 152.302(b)(1)-(2)?
+  - Assumed: Yes: the ten days are a period under Gov't Code § 311.014(b) (`refundOwed`).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.FI.MoneyServices.qPostal** (FI 152.004): § 152.004(5) exempts only money transmission services by the Postal Service or its agent. Is the Postal Service also an instrumentality of the United States under (4), so that it is exempt for a currency exchange too?
+  - Assumed: No: (5) governs the Postal Service (`excusedExchange`).
+  - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.FI.MoneyServices.qStoredValue** (FI 152.003): Is a redeemable stablecoin "stored value" (§ 152.003(34): a claim against the issuer evidenced by an electronic record), so that selling it, even for bitcoin, is money transmission under § 152.003(22)(A)(ii)?
   - Assumed: Left to the facts: `sellsStoredValue` is the caller's to set, and the cases here treat a stablecoin as money (§ 152.003(19)), not as stored value.
   - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.FI.MoneyServices.qRefund** (FI 152.302): § 152.302(b)(3) excuses a refund when an agreement sets forwarding after the 10th day, and (c) says money "not yet been forwarded in accordance with the terms of an agreement" under (b)(3) is refunded under the other provisions. Is the refund owed before the agreed day?
-  - Assumed: Yes, while the money has not been forwarded (`refundOwed`). `refundOwedIfCMeansDefault` computes the other reading, that (c) reaches only a licensee that has missed the agreed day.
+  - Assumed: Yes, if the money had not been forwarded when the request arrived; forwarding it afterwards does not take the refund away (`refundOwed`). `refundOwedIfCMeansDefault` computes the other reading, that (c) reaches only a licensee that has missed the agreed day.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -1747,8 +1957,8 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **bracketsGraduated** (FI 371.159): Does § 371.159(c) apply one rate to the whole amount financed (so the ceiling falls as the amount crosses each bracket), or 20%, 15%, 2-1/2% and 1% to the successive parts of it?
   - Assumed: One rate to the whole amount, as 'of the total amount financed' says (`ceiling1000`), not the graduated `graduated1000`.
   - Search: The packet lists no Texas opinion in the corpus that cites FI § 371.159. A grep of all 3,103 opinions found no case that construes the § 371.159(c) rate brackets. The only Pawnshop Act cases on disk (9857637, and the Igal opinions 2337589/2834302/894927/9755828) deal with § 371.167 replacement of …
-- **weekendExtendsWindow** (FI 371.169, FI 371.157, FI 1.002, GV 311.014): Does GV § 311.014(b), applied by FI § 1.002, carry the § 371.169(b)-(c) '30th day after the original maturity date' to the next business day, or does the § 371.157(10)(B) ticket statement 'on the 31st day' expressly provide otherwise?
-  - Assumed: § 311.014(b) applies (`windowEnd`); the ticket's day is then early when the 30th day is a Saturday, Sunday or legal holiday.
+- **weekendExtendsWindow** (FI 371.169, FI 371.157, FI 1.002, GV 311.014): Does GV § 311.014(b), applied by FI § 1.002, carry the § 371.169(b)-(c) '30th day after the original maturity date', and the holding period of (a) ('at least 30 days'), to the next business day, or does the § 371.157(10)(B) ticket statement 'on the 31st day' expressly provide otherwise?
+  - Assumed: § 311.014(b) applies to all three (`windowEnd`); the ticket's day is then early when the 30th day is a Saturday, Sunday or legal holiday.
   - Search: The candidates (Ex parte Reynoso 1587799, Nesbit v. State, Garza v. TABC, Edwards Aquifer Auth. v. Chemical Lime, Dorchester v. Hunt, Ex parte Vieira, Carpinteyro v. Gomez) apply GV § 311.014 to other statutes: habeas filing deadlines, probation terms, and EAA filing dates. None addresses FI § …
 - **financePeriod** (FI 371.159, FI 371.161, GV 311.026): Is the 'finance period' of § 371.159(d) the contracted term, or also the shorter time actually elapsed when the pledgor redeems early under § 371.161?
   - Assumed: The contracted term (`chargeOK`), so an early redemption is governed by § 371.161 alone (`due30`), as GV § 311.026(a) harmonization and § 311.021(2) suggest.
@@ -1864,8 +2074,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>GV.PersonalInformationExceptions</b> (5) — <code>TxLaw/Rules/GV/PersonalInformationExceptions.lean</code></summary>
+<details><summary><b>GV.PersonalInformationExceptions</b> (6) — <code>TxLaw/Rules/GV/PersonalInformationExceptions.lean</code></summary>
 
+- **survivingSpouseOfMarshal** (TX 25.025): Tax Code § 25.025(a)(9) covers a family member, which includes a surviving spouse ((a-1)(1)), of 'a marshal of the United States Marshals Service', without the words 'current or former'. Is the surviving spouse of a marshal who has died covered, and must the marshal have held office at death?
+  - Assumed: Covered, however the marshal left office.
+  - Search: no Texas opinion in the slice cites these sections
 - **whoIsTheJudiciary** (GV 552.003, GV 552.117, GV 552.024): Which court, clerk's-office and judicial-agency employees are in 'the judiciary' that § 552.003(1)(B)(i) leaves out of 'governmental body', so that § 552.117(a)(1) and § 552.024 do not reach them?
   - Assumed: Judges and judges' staff only.
   - Search: no Texas opinion in the slice cites these sections
@@ -1884,7 +2097,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>GV.PromptPaymentAct</b> (7) — <code>TxLaw/Rules/GV/PromptPaymentAct.lean</code></summary>
+<details><summary><b>GV.PrevailingWage</b> (1) — <code>TxLaw/Rules/GV/PrevailingWage.lean</code></summary>
+
+- **directEmployeesCovered** (GV 2258.021): Does § 2258.021(a) reach a worker whom the state or a political subdivision employs directly, or only the contractors' and subcontractors' employees that (c) names?
+  - Assumed: Direct employees are covered: (a) says "by or on behalf of", and (c) says "if", not "only if". Clark v. Rodriguez, No. 25-0182 (Tex. Dec. 4, 2026), describes the protection by (c), but no direct employee was before it.
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>GV.PromptPaymentAct</b> (8) — <code>TxLaw/Rules/GV/PromptPaymentAct.lean</code></summary>
 
 - **accrualDayCount** (GV 2251.025, GV 311.014): Under § 2251.025(a) interest 'begins to accrue ... on the date the payment becomes overdue'. Does a payment mailed on the overdue day itself owe a day's interest, i.e. is the overdue day counted?
   - Assumed: No: days are counted as under § 311.014(a), first day excluded (`S025.days` = stop day minus overdue day), so a payment sent on the overdue day accrues nothing.
@@ -1892,7 +2113,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **subcontractorStop** (GV 2251.025, GV 2251.028): § 2251.025(c)-(e) name when interest stops for a governmental entity, a vendor, and a state agency, but not a subcontractor. When does interest a subcontractor owes under § 2251.028 stop accruing: when it mails or electronically transmits the payment, or when the payee receives it?
   - Assumed: When the subcontractor mails or electronically transmits the payment, as for a vendor under § 2251.025(c) (`S025.stopChosen`).
   - Search: No opinion decides when interest owed by a subcontractor under § 2251.028 stops accruing. The candidates concern immunity, bona fide disputes, or the existence of a payment obligation.
-- **b1OrC** (GV 2251.021, GV 311.025, GV 311.026): When a state agency owes on a contract for legal services described by § 402.0212 executed between July 1, 1986 and September 1, 1987, is the payment overdue on the 46th day after the invoice is received (§ 2251.021(b-1)) or on the 46th day after the later of the events in (a)(1)-(3) (§ 2251.021(c))?
+- **b1OrC** (GV 2251.021, GV 311.025, GV 311.026): When a state agency owes on a contract for legal services described by § 402.0212 executed between July 1, 1986 and September 1, 1987, and receives the invoice on or after September 1, 2019, is the payment overdue on the 46th day after the invoice is received (§ 2251.021(b-1)) or on the 46th day after the later of the events in (a)(1)-(3) (§ 2251.021(c))?
   - Assumed: (b-1) governs (`S021.overdue`), as the later enactment (§ 311.025(a)) and the special provision (§ 311.026).
   - Search: No opinion addresses how § 2251.021(b-1), added in 2019, overlaps with (c). The candidates are general statutory-construction cases on §§ 311.025/311.026 and do not involve the Prompt Payment Act.
 - **renewalReach** (GV 2251.021): Under § 2251.021(d), does the renewal, amendment, or extension of a contract executed on or before September 1, 1993 change the overdue rule only for payments under the renewed contract, or also for payments whose obligation arose under the original contract before the renewal?
@@ -1904,6 +2125,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **eleventhDayExtended** (GV 2251.022, GV 2251.023, GV 311.014, GV 311.026): When the 10th day to pay under § 2251.022(a) or § 2251.023(a) falls on a Saturday, Sunday, or legal holiday and § 311.014(b) extends it, is a share paid on the extended day overdue under § 2251.022(b) or § 2251.023(b) because it is on or after the 11th day?
   - Assumed: Yes: the 11th day is not extended (`S022.b`, `S023.b`); the harmonized reading `bHarmonized` is not used.
   - Search: No opinion applies § 311.014(b) to the 10th and 11th day of §§ 2251.022–.023. Billy Smith v. Hutchison cites § 2251.022 only for the 'appropriate share' obligation. The other candidates are general computation-of-time cases.
+- **b1EffectiveDate** (GV 2251.021, GV 311.022, GV 311.031): § 2251.021(b-1) took effect September 1, 2019. Does it govern every payment for which the state agency receives the invoice on or after that day, including one under a legal services contract executed earlier, or only payments under contracts executed on or after that day?
+  - Assumed: Every invoice received on or after September 1, 2019, whenever the contract was executed; no invoice received before it (`S021.b1InForce`).
+  - Search: no Texas opinion in the slice cites these sections
 - **interestMethod** (GV 2251.025): § 2251.025(b) states a rate but not its period or method. Is it a simple annual rate, on a 365-day year, and how are fractions of a cent rounded?
   - Assumed: A simple annual rate on a 365-day year, rounded down to the cent (`S025.interest`), not a 360-day year (`S025.interest360`).
   - Search: No opinion decides whether the § 2251.025(b) rate is simple or annual, which day count it uses, or how to round. Mid-South Pavers only notes rates the parties did not dispute. Pepper Lawson (Tex. 2023) mentions the rate formula only on immunity waiver.
@@ -1995,13 +2219,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>HR.TanfTimeLimits</b> (5) — <code>TxLaw/Rules/HR/TanfTimeLimits.lean</code></summary>
+<details><summary><b>HR.TanfTimeLimits</b> (6) — <code>TxLaw/Rules/HR/TanfTimeLimits.lean</code></summary>
 
 - **whichStart** (HR 31.0065): For a tier-3 recipient who cooperates with the (c) assessment, does the count begin on notification under (d), or on the first anniversary of the assessment under (c); and before the assessment is completed, has it begun?
   - Assumed: (c) governs as the specific provision; before completion the period has not begun (`start` is `none`).
   - Search: no Texas opinion in the slice cites these sections
 - **threeYears** (HR 31.0065): Does 'completed three years of high school' in § 31.0065(b)(2)(A) mean three years or more, or exactly three?
   - Assumed: Three or more (`b2A`).
+  - Search: no Texas opinion in the slice cites these sections
+- **cLevel** (HR 31.0065): Does 'has completed less than three years of high school' in § 31.0065(c) look to the years completed, or to the functional educational level that (f)(1) makes the basis of the time limits, so that the functional level also decides who is assessed and whose (b)(3) period starts later?
+  - Assumed: The years completed, as the recipient reports them (`c`).
   - Search: no Texas opinion in the slice cites these sections
 - **f1Scope** (HR 31.0065): When § 31.0065(f)(1) bases the limits on the 'functional educational level', does that level replace a diploma or certificate the client holds, or only the years of schooling?
   - Assumed: It replaces the whole level, credential included (`f1`).
@@ -2015,10 +2242,13 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>HS.Abortion</b> (3) — <code>TxLaw/Rules/HS/Abortion.lean</code></summary>
+<details><summary><b>HS.Abortion</b> (4) — <code>TxLaw/Rules/HS/Abortion.lean</code></summary>
 
 - **TxLaw.Rules.HS.Abortion.q171_2011Prohibited** (HS 171.2011, HS 170A.002, CV 4512.1): In s. 171.2011(a), is an abortion 'otherwise prohibited by law' one prohibited by chapter 170A only, or also one reached by another law such as art. 4512.1?
   - Assumed: Chapter 170A is the test (`violatesSubchapterHOn`).
+  - Search: no Texas opinion in the slice cites these sections
+- **TxLaw.Rules.HS.Abortion.q4512WomanBefore2025** (CV 4512.1, CV 4512.2, CV 4512.3): For conduct before 20 June 2025, when S.B. 31 (2025) s. 20 took effect, is the pregnant female also not guilty under arts. 4512.1-4512.3 for her own abortion? (s. 20 construes an amended chapter as consistent with decisions from Watson v. State (1880) to Robinson v. State (1991).)
+  - Assumed: Yes, on every day (`OldAct.byThePregnantWoman`, `Furnisher.byThePregnantWoman`).
   - Search: no Texas opinion in the slice cites these sections
 - **TxLaw.Rules.HS.Abortion.q4512InForce** (CV 4512.1, CV 4512.6, HS 170A.002, HS 171.206): Are arts. 4512.1-4512.6 in force after Dobbs, or were they repealed by implication by the later laws regulating abortion? (McCorvey v. Hill, 385 F.3d 846 (5th Cir. 2004), a federal court, said the articles at issue in Roe 'have, at least, been repealed by implication'; S.B. 8 (2021) s. 2 and H.B. 1280 (2021) s. 4 find they were never repealed; S.B. 31 (2025) s. 16 says its amendment of art. 4512.6 takes no side.)
   - Assumed: In force: nothing but a court holding bars them (`punishable4512_1On`).
@@ -2060,7 +2290,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **bondAboveThePenalty** (HS 243.016, HS 244.016, HS 254.206): Does a supersedeas bond for more than the penalty satisfy § 243.016(b)(1)(B)(i), "is for the amount of the penalty"?
   - Assumed: Yes: any bond at least the penalty qualifies (`X016.b1Bi`).
   - Search: No relevant opinion: no Texas opinion on disk cites HS 243.016, 244.016 or 254.206.
-- **escrowIsPayment** (HS 243.016, HS 244.016, HS 254.206): Is paying the penalty to the court for escrow (§ 243.016(b)(1)(A)) "pay[ing] the penalty" under (d), so that it bars collection even where (b) does not apply (an order on default), and under (g), so that it entitles the person to remittance with interest?
+- **escrowIsPayment** (HS 243.016, HS 244.016, HS 254.206): Is paying the penalty to the court for escrow (§ 243.016(b)(1)(A)) "pay[ing] the penalty" under (d), so that it bars collection even where (b) gives no stay (an order on default, or a deposit made late or without a petition), and under (g), so that it entitles the person to remittance with interest?
   - Assumed: Yes, under both (d) and (g) (`X016.paidBy`, `X016.paidPenalty`).
   - Search: No relevant opinion: no Texas opinion on disk cites HS 243.016, 244.016 or 254.206.
 - **appropriateAmount** (HS 243.016, HS 244.016, HS 254.206): What is "the appropriate amount" to be remitted under § 243.016(g) when the penalty is reduced or not upheld?
@@ -2100,15 +2330,18 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>HS.GenomicAct</b> (10) — <code>TxLaw/Rules/HS/GenomicAct.lean</code></summary>
+<details><summary><b>HS.GenomicAct</b> (12) — <code>TxLaw/Rules/HS/GenomicAct.lean</code></summary>
 
 - **ownedOrControlledModifiesAffiliate** (HS 174.005, HS 174.006): In "an owned or controlled subsidiary or affiliate of", must an affiliate be owned or controlled by the listed-country organization, or is any affiliate enough?
   - Assumed: It must be owned or controlled (`listed4`).
   - Search: no Texas opinion in the slice cites these sections
+- **certificationOnAWeekend** (HS 174.008, HS 1.002, GV 311.014): § 174.008(a) asks for a certification 'Not later than December 31 of each year'. If that day is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) let one made on the next business day count for that year, and does the same certification, made in the new year, also count for the new one?
+  - Assumed: Yes to both (`certificationDeadline`, `a008a`).
+  - Search: no Texas opinion in the slice cites these sections
 - **reasonableSecurity** (HS 174.007): What are "reasonable encryption methods" and "other cybersecurity best practices", and is "ensure ... inaccessible" met by reasonable blocking or only by actual inaccessibility?
   - Assumed: Encryption, an access restriction and some other practice, if present, are not counted as broken; access is judged by what a person abroad can in fact do (`a007b`, `a007c`).
   - Search: no Texas opinion in the slice cites these sections
-- **purposeIsNotADuty** (HS 174.004, HS 174.010): Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company), given the purpose stated in § 174.004(a)?
+- **purposeIsNotADuty** (HS 174.004, HS 174.010): Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company that leaves the data closed to everyone in an adversary country), given the purpose stated in § 174.004(a)?
   - Assumed: No: only §§ 174.005–174.008 can be violated (`violations`).
   - Search: no Texas opinion in the slice cites these sections
 - **maduroRegimeNotACountry** (HS 174.002, HS 174.005, HS 174.006, HS 174.007): 15 C.F.R. § 791.4(a)(6) lists a person, the Maduro Regime, not a country. Is Venezuela "a country that is a foreign adversary" for domicile, storage and access?
@@ -2123,6 +2356,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **studyExceptionLiftsAccessDuty** (HS 174.007): § 174.007(d) says "this section does not apply to the storage of" study data under 28 C.F.R. Part 202. Does that lift the access duty of (c), or only the storage rules of (a) and (b)?
   - Assumed: All of the section, (c) included (`breaches007`).
   - Search: no Texas opinion in the slice cites these sections
+- **accessDutyAfterSale** (HS 174.007, HS 174.006): Does the duty of § 174.007(c) to ensure that Texans' data 'is inaccessible to any person located within' an adversary country reach data the entity has sold or transferred outside bankruptcy, so that a sale giving a person there access breaks it?
+  - Assumed: Yes: the words name the data, not only what the entity still holds (`Conduct.holdings`, `breaches007`).
+  - Search: no Texas opinion in the slice cites these sections
 - **useThroughContractor** (HS 174.005): Does an entity "use" a genome sequencer or software when a contract laboratory or cloud service runs it on the entity's samples or data? (§ 174.007(b) names storage through a contractor; § 174.005 says nothing about one.)
   - Assumed: No: only the entity's own use (`Conduct.products`); a contractor that does the work in Texas is covered in its own right.
   - Search: no Texas opinion in the slice cites these sections
@@ -2131,6 +2367,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Search: no Texas opinion in the slice cites these sections
 - **domicileClauseA** (HS 174.002): "formed, incorporated, or registered and headquartered": must an organization be headquartered in the country where it is formed or incorporated, or does formation or incorporation alone give a domicile?
   - Assumed: Headquarters must be there too (`d002_2A`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>HS.HeartbeatActLimitations</b> (1) — <code>TxLaw/Rules/HS/HeartbeatActLimitations.lean</code></summary>
+
+- **anniversaryOnAWeekend** (HS 171.208, HS 1.002, GV 311.014): § 171.208(d) allows suit 'not later than the fourth anniversary' of accrual, 'Notwithstanding Chapter 16, Civil Practice and Remedies Code, or any other law'. If that day is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) carry it to the next day that is not, or do the opening words shut the extension out?
+  - Assumed: It is carried forward (`s208d`): HSC § 1.002 applies chapter 311 to each provision of the code except as the code expressly provides otherwise, and (d) does not name it.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -2160,7 +2404,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 <details><summary><b>HS.TobaccoAge21</b> (2) — <code>TxLaw/Rules/HS/TobaccoAge21.lean</code></summary>
 
 - **whatSatisfiesD** (HS 161.082, HS 161.083): Is the defense of § 161.082(d), 'apparently valid proof of identification', made out by any apparently valid identification, or only by one that, like those described in (e), purports to show the person is 21 or older?
-  - Assumed: Only by identification meeting (e) (`d`), not any apparently valid identification (`dLiteral`).
+  - Assumed: By identification meeting (e), or by other apparently valid identification with a consistent photograph and description that purports to show 21 or older, such as a convincing forgery (`d`); not by any apparently valid identification (`dLiteral`).
   - Search: No Texas court opinion on disk answers this question, so the stub stays. The two packet candidates don't qualify. Brownwood Regional Hospital v. Eleventh Court of Appeals, 927 S.W.2d 24 (Tex. 1996), names 'section 161.082' by mistake (the citation that follows it is § 161.032) and is about medical …
 - **cessationQualifier** (HS 161.081): In § 161.081(1-a)(B), does 'unrelated to the cessation of smoking' qualify 'prescription medical device' and 'prescription medication', or only 'other prescribed substance'?
   - Assumed: Only 'other prescribed substance' (`ecigB`): every prescription medical device and medication is excluded from 'e-cigarette'.
@@ -2200,15 +2444,21 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>IN.LifePolicyRequiredProvisions</b> (1) — <code>TxLaw/Rules/IN/LifePolicyRequiredProvisions.lean</code></summary>
+<details><summary><b>IN.LifePolicyRequiredProvisions</b> (3) — <code>TxLaw/Rules/IN/LifePolicyRequiredProvisions.lean</code></summary>
 
 - **monthInDays** (IN 1101.005, IN 1101.009, IN 1101.011, IN 1101.053, IN 1101.002, GV 311.014): When a policy states in days a period the Code states in months or years (§§ 1101.005(a)(1), 1101.009(d), 1101.011(a), 1101.053), is it measured against the calendar months from the actual date under § 311.014(c) (if that subsection, which speaks of 'counting the months from a particular day', governs a required minimum or maximum length at all), so that a 30-day grace period complies for a premium due April 15 but not one due January 15; or does § 1101.002(a) ('substantially the same') accept a provision a day or two short on some dates?
   - Assumed: Calendar months from the actual date, with no allowance under § 1101.002(a) (`monthsDays`, `atLeast`, `atMost`); a form passes only if it complies on every date (`complies`).
   - Search: No opinion on disk answers it. Not one of the 3,103 opinions cites Insurance Code §§ 1101.002, .005, .009, .011 or .053, and none deals with a life-policy grace period or other required provision stated in days. The packet's candidates all reach the question only through Gov't Code § 311.014. …
+- **limitationFromEarlierEvent** (IN 1101.053): Does § 1101.053 forbid a policy's limitations period counted from an event that can precede accrual, such as the insured's death, whatever its length, or only as applied where it leaves less than two years after accrual?
+  - Assumed: A form with one fails whatever its length (`complies`). The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
+- **settlementDueOnAWeekend** (IN 1101.011, IN 30.002, GV 311.014): When the last day of the two months of § 1101.011(a) is a weekend or legal holiday, does Gov't Code § 311.014(b) allow settlement on the next business day?
+  - Assumed: Yes for `a_lastDayOn`; `a_lastDay` gives the unextended day. The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
-<details><summary><b>IN.PreferredProviderPromptPay</b> (7) — <code>TxLaw/Rules/IN/PreferredProviderPromptPay.lean</code></summary>
+<details><summary><b>IN.PreferredProviderPromptPay</b> (8) — <code>TxLaw/Rules/IN/PreferredProviderPromptPay.lean</code></summary>
 
 - **interestStartDate** (IN 1301.137, IN 1301.1054): Under § 1301.137(c) and (f), is 'the date the insurer was required to pay the claim' the determination date, including one extended by § 1301.1054(b)?
   - Assumed: Yes: interest runs from `deadline` (`cInterest`, `fInterest`).
@@ -2216,14 +2466,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **negativeDifference** (IN 1301.137): Under § 1301.137(a)(1) and (b)(1), when the billed charges are less than the contracted rate, is 'the difference' between them zero or its absolute size?
   - Assumed: Zero: billed charges minus contracted rate, floored at zero (`diff`).
   - Search: no Texas opinion in the slice cites these sections
-- **lateAttachmentRequest** (IN 1301.1054, IN 1301.103): Does an attachment request made after the 30th day of § 1301.1054(a), or a request under (d) to someone other than the treating provider, extend the determination date under § 1301.1054(b)?
-  - Assumed: No: only a timely (a) request to the treating provider moves the deadline (`s1054a`, `deadline`).
+- **lateAttachmentRequest** (IN 1301.1054, IN 1301.103): Does an attachment request made after the 30th day of § 1301.1054(a), one that does not meet (a)'s terms of relevance, necessity and specificity, or a request under (d) to someone other than the treating provider, extend the determination date under § 1301.1054(b)?
+  - Assumed: No: only a timely request to the treating provider that meets (a)'s terms moves the deadline (`s1054a`, `deadline`).
   - Search: no Texas opinion in the slice cites these sections
 - **fInterestRecipient** (IN 1301.137): Under § 1301.137(l), is interest computed under Subsection (f) on a non-institutional provider's claim paid to the provider or to the risk pool?
   - Assumed: To the provider: (l) excepts only interest computed under Subsection (c).
   - Search: no Texas opinion in the slice cites these sections
 - **penaltiesReplace** (IN 1301.137): For a claim paid in the windows of § 1301.137(b)/(c) or (e)/(f), is that penalty owed in place of the (a) or (d) penalty, or in addition to it?
   - Assumed: In place of it (`tiered`).
+  - Search: no Texas opinion in the slice cites these sections
+- **determinationDateOnAWeekend** (IN 1301.103, IN 1301.1054, IN 1301.137, IN 30.002, GV 311.014): When the last day under § 1301.103 or § 1301.1054 is a weekend or legal holiday, is the day to which Gov't Code § 311.014(b) extends it 'the date the insurer is required to make a determination', from which § 1301.137's windows and interest are counted? And does § 311.014(b) likewise extend the '30th calendar day' for an attachment request under § 1301.1054(a)?
+  - Assumed: Yes to both (`deadline`, when `Claim.received` is given). The case law has not been searched for this.
   - Search: no Texas opinion in the slice cites these sections
 - **interestMethod** (IN 1301.137): Is the '18 percent annual interest' of § 1301.137(c) and (f) simple or compounded, and on what day count?
   - Assumed: Simple interest on a 365-day year, fractions of a cent dropped (`interest18`).
@@ -2260,12 +2513,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>IN.ResidentialPropertyClaimAttorneyFees</b> (6) — <code>TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean</code></summary>
+<details><summary><b>IN.ResidentialPropertyClaimAttorneyFees</b> (7) — <code>TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean</code></summary>
 
 - **bConditionsOnFees** (IN 542A.007): In § 542A.007(b), the subject of (2) 'not limited by this section or another law' and (3) 'otherwise recoverable under law' is grammatically 'the amount calculated under Subsection (a)(3)(A)', the ratio. Are (2) and (3) conditions on the attorney's fees instead?
   - Assumed: Yes: (b)(2) and (b)(3) are read as conditions on the fees (`S007.b2`, `S007.b`, and the `otherwiseRecoverable` field).
   - Search: No opinion on disk construes § 542A.007(b) or its subparts (2) and (3). Rodriguez, Kester (op. 9407774), Rosales and Menchaca (op. 11113598) apply only (a)(3) and (c) to a zero judgment amount. Kiss (op. 11419385) does not reach the 542A fee formula, because State Farm did not appeal. Stub left.
-- **latePleading** (IN 542A.007): What follows when a § 542A.007(d) pleading is filed after the 30th day after the defendant's original answer: is there no fee cut-off at all, or some other consequence?
+- **rollOnSixtyOneDays** (IN 542A.003, IN 542A.007, IN 30.002, GV 311.014): Does Government Code § 311.014(b) move the 61-day periods when they end on a Saturday, Sunday or legal holiday: the notice deadline of § 542A.003(a) and the 'at least 61 days before' of § 542A.007(d), both counted back from filing, and the dismissal window of § 542A.003(e)?
+  - Assumed: No: all three are counted in calendar days with no weekend or holiday extension (`S003.a`, `S003.e`, `S007.dNotGiven`).
+  - Search: no Texas opinion in the slice cites these sections
+- **latePleading** (IN 542A.007, IN 30.002, GV 311.014): What follows when a § 542A.007(d) pleading is filed after its last day (the 30th day after the defendant's original answer, extended by Government Code § 311.014(b) over a Saturday, Sunday or legal holiday): is there no fee cut-off at all, or some other consequence?
   - Assumed: A late pleading is not a pleading under (d), so no fees are cut off (`S007.d`).
   - Search: No opinion addresses a § 542A.007(d) pleading filed after the 30-day deadline. In re Southern Vanguard (op. 11203729, 13th Dist. 2025) quotes (d) but decides only that the defendant must prove the lack of notice, and that relators offered no proof. That is a different issue, not timeliness. Stub …
 - **bLimitedByThisSection** (IN 542A.007): In § 542A.007(b)(2), is the 'lesser of' in (a) itself a limit 'by this section', and is 'another law' the (a)(2) amount?
@@ -2307,7 +2563,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>LA.EmploymentDiscriminationRemedies</b> (4) — <code>TxLaw/Rules/LA/EmploymentDiscriminationRemedies.lean</code></summary>
+<details><summary><b>LA.EmploymentDiscriminationRemedies</b> (5) — <code>TxLaw/Rules/LA/EmploymentDiscriminationRemedies.lean</code></summary>
 
 - **feb29Anniversary** (LA 21.256, GV 311.014): When a complaint is filed on 29 February, what is 'the second anniversary of the date the complaint ... is filed' under § 21.256: 28 February or 1 March two years later?
   - Assumed: 28 February, by analogy with Gov't Code § 311.014(c) (`secondAnniversary`).
@@ -2321,6 +2577,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **headcountForCap** (LA 21.2585): Under § 21.2585(e), how is 'the requisite number of employees ... for each of 20 or more calendar weeks' applied to the bands of (d), which have upper limits, when the headcount varies, so that a respondent meets two bands' ranges for 20 weeks, or none?
   - Assumed: The headcount is the largest number employed in each of 20 or more weeks of one year (a floor), and the band is the band of that number (`employeesForCap`).
   - Search: No opinion decides how § 21.2585(e)'s 20-week requirement fits the (d) bands when the headcount varies. The cases that cite § 21.2585 (Zeltwanger, Safeshred, Wackenhut, Morrison, Nicholas, and others) apply the cap to undisputed employee counts. The Austin court's Morrison opinion (unpublished in …
+- **accommodationBackPay** (LA 21.128, LA 21.258, LA 21.125): When the respondent demonstrates the good faith accommodation efforts of § 21.128(c), so that 'damages may not be awarded under Subchapter F', may the court still award back pay?
+  - Assumed: Yes: back pay is equitable relief under § 21.258(b), not damages, and only damages are barred (`totalMoney`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -2344,11 +2603,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>LA.PaydayLawDeadlines</b> (8) — <code>TxLaw/Rules/LA/PaydayLawDeadlines.lean</code></summary>
+<details><summary><b>LA.PaydayLawDeadlines</b> (9) — <code>TxLaw/Rules/LA/PaydayLawDeadlines.lean</code></summary>
 
 - **weekendExtensionApplies** (LA 61.051, LA 61.054, LA 61.014, LA 1.002, GV 311.014): Does Gov't Code § 311.014(b), applied by Labor Code § 1.002 'except as otherwise expressly provided', extend the 180-day claim deadline of § 61.051(c) (called 'a matter of jurisdiction'), the 21-day hearing-request deadline of § 61.054(b) and the six-day final-pay deadline of § 61.014(a) when the last day is a Saturday, Sunday or legal holiday?
   - Assumed: Yes, for all three (`s051c`, `s054b`, `s014a`); the literal counts are kept as `s051cLiteral` and `s054bLiteral`.
   - Search: No candidate applies Gov't Code § 311.014(b) to a Labor Code ch. 61 deadline. Nesbit, Reynoso, Vieira, Garza, Edwards Aquifer, Dorchester, Carpinteyro and Suretec all apply § 311.014 to other statutes. Igal v. Brightstar, 250 S.W.3d 78 (Tex. 2008), held only that the 180-day period of § 61.051 is …
+- **unlawfulDesignation** (LA 61.012, LA 61.011): Has an employer whose designated paydays do not meet § 61.011 (for example one payday a month for a non-exempt employee) failed 'to designate paydays', so that § 61.012(b) makes its paydays the 1st and 15th?
+  - Assumed: No: the default applies only when no paydays were designated (`s012b`).
+  - Search: no Texas opinion in the slice cites these sections
 - **nearlyEqualPeriods** (LA 61.011): Under § 61.011(c), when are two semimonthly pay periods 'as nearly as possible' of an equal number of days?
   - Assumed: When they together cover the month and differ by at most one day (`s011c`).
   - Search: The candidates (Igal, Tryco, Abatement v. Williams) only describe § 61.011 in general terms. No opinion on disk construes 'as nearly as possible' an equal number of days under § 61.011(c).
@@ -2373,8 +2635,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>LA.UnemploymentBenefitAmount</b> (10) — <code>TxLaw/Rules/LA/UnemploymentBenefitAmount.lean</code></summary>
+<details><summary><b>LA.UnemploymentBenefitAmount</b> (11) — <code>TxLaw/Rules/LA/UnemploymentBenefitAmount.lean</code></summary>
 
+- **trainingWaitingWeek** (LA 207.021, LA 207.022, LA 207.023): Do §§ 207.022(b) and 207.023(b)(3) let a week spent in approved training count as a waiting period week although the individual was not available for work (§ 207.021(b)(5))?
+  - Assumed: Yes: (b)(5) is a provision relating to availability, so approved training lifts that part of it (`s021_b5`).
+  - Search: no Texas opinion in the slice cites these sections
 - **wagesAreWageCredits** (LA 207.002, LA 207.021, LA 207.004): Are the base-period 'wages' of § 207.002(a) and the 'benefit wage credits' of § 207.021(a)(6) the same quarterly figures, or can § 207.004(b) (no reuse of wages) make the credits smaller than the wages?
   - Assumed: The same figures (`BasePeriod`); § 207.004(b) is not modelled.
   - Search: No candidate opinion decides whether § 207.004(b) can make the § 207.021(a)(6) benefit wage credits smaller than the § 207.002(a) base-period wages. Harris County Appraisal District (519 S.W.3d 113) and TWC v. HCAD (488 S.W.3d 843) cite § 207.004 only for whether appraisal-board service is …
@@ -2408,7 +2673,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>LA.WorkersCompIncomeBenefits</b> (12) — <code>TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean</code></summary>
+<details><summary><b>LA.WorkersCompIncomeBenefits</b> (13) — <code>TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean</code></summary>
 
 - **disabilityDayCount** (LA 408.082, GV 311.014): In § 408.082(a)-(c), is the length of a disability ('at least one week', 'longer than one week', 'two weeks or longer') counted excluding the day it begins and including the last day?
   - Assumed: Yes, as Gov't Code § 311.014(a) counts a period of days (`Disability.days`).
@@ -2440,6 +2705,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **whatIsRounded** (LA 408.061, LA 408.062): In § 408.061(a)-(b) and § 408.062(a), is the state average weekly wage rounded to the nearest dollar before the percentage is taken, or is the percentage of it rounded?
   - Assumed: The product (the percentage of the wage) is rounded (`nearestDollar`).
   - Search: No opinion decides whether the state average weekly wage or the percentage of it is rounded. The candidates (TDI v. Jones, Van Sickle, Diehl, AG opinions) only paraphrase §§ 408.061-.062 or cite them for other points.
+- **benefitPeriodsNotExtended** (LA 408.121, LA 408.083, GV 311.014): When the last day of the § 408.121(a)(1) period or of the § 408.083 period of 401 weeks is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) extend entitlement to the next day that is not?
+  - Assumed: No: § 311.014(b) is applied to the carrier's time to begin payment (`s121bOn`), not to the periods that measure how long benefits run (`s121a1`, `s083`).
+  - Search: no Texas opinion in the slice cites these sections
 - **previousYearAsWeekly** (LA 408.103): Is the § 408.103(b) cap, 'the employee's actual earnings for the previous year', measured as a weekly figure against the weekly benefit?
   - Assumed: Yes: a weekly figure, as (b)(1) and (b)(2) divide by 52 and 13 (`Tib.prevYearWeekly`, `s103b`).
   - Search: The only relevant text is Tex. Workers' Comp. Comm'n v. Garcia, 893 S.W.2d 504, 531-32 (Tex. 1995). In its equal-protection analysis it says the (a)(2) benefit 'cannot exceed 1/52 of the actual earnings for the previous year' and the cap 'applies only if the weekly benefit exceeds the previous …
@@ -2457,7 +2725,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>LG.CivilServiceEntryEligibility</b> (3) — <code>TxLaw/Rules/LG/CivilServiceEntryEligibility.lean</code></summary>
+<details><summary><b>LG.CivilServiceEntryEligibility</b> (4) — <code>TxLaw/Rules/LG/CivilServiceEntryEligibility.lean</code></summary>
 
 - **englishAtCertification** (LG 143.023, LG 143.105, LG 143.1051): § 143.023(f) says each police officer and fire fighter 'must be able to read and write English'. Is that a bar to certifying an applicant as eligible for a beginning position in either department, as §§ 143.023(g), 143.105 and 143.1051 ('eligibility requirements prescribed by Section 143.023') suggest, or only a duty of serving officers?
   - Assumed: It is a certification requirement for both departments in every municipality (`baseCertifiable`, hence `certifiable`).
@@ -2465,16 +2733,22 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **academyCapReading** (LG 143.105): In § 143.105(2), does 'of which not more than 12 hours' credit may be earned for training at the police officer training academy' only stop academy hours beyond 12 from counting toward the 60, or does an applicant whose college credit includes more than 12 academy hours fail the route?
   - Assumed: Academy hours beyond 12 simply do not count; they do not disqualify: the route is met when other hours plus at most 12 academy hours reach 60 (`s105_2`, `countedHours`).
   - Search: No candidate decides § 143.105(2)'s academy-hour cap. Both City of Harlingen v. Alvarez texts (1397393, 204 S.W.3d 452, and the rehearing concurrence/dissent 2922902) cite '§ 143.105' only as de novo judicial review of a civil service commission decision. That points to a different provision, not …
+- **overlongExtension** (LG 143.027, LG 143.105): Below 1.9 million, if a commission rule extends probation by more than the six months § 143.027(a) allows, is the extension void, leaving one year, or good for six months, for the age at 'the end of the probationary period' under § 143.105?
+  - Assumed: Void: `lawful` counts an extension only if `extensionWithinLimits` holds, so one over six months adds nothing.
+  - Search: no Texas opinion in the slice cites these sections
 - **fiveYearsAcrossLicensors** (LG 143.105): Under § 143.105(3), may the five years of full-time employment as a licensed peace officer be made up of months licensed under (A) (TCOLE) and months licensed under (B) (an equivalent entity in another state), or must all five years be under one of them?
   - Assumed: Months under (A) and (B) add up, each month counted once (`s105_3`, with the invariant on `otherStateMonths`).
   - Search: No opinion construes § 143.105(3)(A)/(B) at all. Harlingen v. Alvarez (1397393, 2922902) cites § 143.105 only for de novo review, and the rest are Attorney General opinions. A corpus-wide grep for 143.105 and 143.1051 turned up no other relevant opinion.
 
 </details>
 
-<details><summary><b>LG.ConsolidatedCourtCosts</b> (5) — <code>TxLaw/Rules/LG/ConsolidatedCourtCosts.lean</code></summary>
+<details><summary><b>LG.ConsolidatedCourtCosts</b> (6) — <code>TxLaw/Rules/LG/ConsolidatedCourtCosts.lean</code></summary>
 
 - **localFeeOldOffense** (LG 134.101, LG 134.102, LG 134.103, GV 51.608): Does Government Code § 51.608 make a defendant convicted in a district or county court on or after January 1, 2020, of an offense committed before that date, pay the local consolidated fee of Chapter 134, a cost that did not exist when the offense was committed?
   - Assumed: Yes: Chapter 134 is law in effect on the date of conviction (`localFeeOn`). Bradshaw v. State (Tex. Crim. App. 2024) decides the point for the state fee of § 133.102 only, and reports an earlier court of appeals decision (Hayes v. State, Tyler 2021) applying the local fee only to offenses committed on or after January 1, 2020.
+  - Search: no Texas opinion in the slice cites these sections
+- **enhancedClassC** (LG 133.102, LG 134.103, PE 12.43, AL 106.041, AL 106.071): Is a conviction of an offense designated Class C that a repeat provision makes punishable by confinement in jail (Penal Code § 12.43(c), Alcoholic Beverage Code §§ 106.041(c), 106.071(c)) still a conviction of a "nonjailable misdemeanor offense" under § 133.102(a)(3) and § 134.103(a), and if not, which fee, if any, is owed?
+  - Assumed: It is not nonjailable, and not "a Class A or Class B misdemeanor" either, so `stateFee` and `localFee` return 0 (`Case.isNonjailable`).
   - Search: no Texas opinion in the slice cites these sections
 - **floorsAbsolute** (LG 133.102, LG 134.101, LG 134.102, LG 134.103): Are the minimum percentages of § 133.102(e) and §§ 134.101(b)–134.103(b) ("may not receive less than") absolute, or does "to the extent practicable" in the same sentence also qualify them, so that whole-cent rounding below a floor is allowed?
   - Assumed: Absolute, as read in `e_whole_cents_need_10000` and its relatives; the alternative reading is noted, and no definition assigns the rounding residue.
@@ -2540,7 +2814,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>NR.OilGasProceedsTiming</b> (9) — <code>TxLaw/Rules/NR/OilGasProceedsTiming.lean</code></summary>
+<details><summary><b>NR.OilGasProceedsTiming</b> (12) — <code>TxLaw/Rules/NR/OilGasProceedsTiming.lean</code></summary>
 
 - **titleDisputeScope** (NR 91.402): Does 'a dispute concerning the title' in § 91.402(b-1) cover only (b)(1)(A), or also a reasonable doubt as to clear title under (b)(1)(B)(ii) or a title-opinion requirement under (b)(1)(C)?
   - Assumed: Only (b)(1)(A) (`b_1` lifts the bar only when the ground relied on is `.A`).
@@ -2548,6 +2822,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **formDOrderUnderE** (NR 91.402): Does refusing to sign a division order in the form of § 91.402(d) count, under (e), as refusing one 'which includes only the provisions specified in Subsection (c)', although the (d) form contains terms (e.g. the $100 accrual clause) not listed in (c)(1)?
   - Assumed: Yes: (d) says it satisfies (c), so such a refusal is `.refusedOnlyC` and lets the payor withhold without interest (`e`).
   - Search: Coastal Oil & Gas v. Roberts (13th Dist. 2000, opinion 2919046, no reporter citation) holds that § 91.402(d) applies to oil payments only. Because its division order was for a gas well, the order had to meet (c)(1), and its extra indemnity term barred withholding under (e). It does not decide …
+- **noticeRateIncrease** (NR 91.407, NR 91.403): In § 91.407(d), is a rate 'two percent more than the rate provided by' § 91.403 that rate plus two percentage points, or that rate increased by two percent of itself?
+  - Assumed: Plus two percentage points (`rateBp` adds 200 basis points).
+  - Search: no Texas opinion in the slice cites these sections
 - **laterMonthDeadline** (NR 91.402): Under § 91.402(a), is production sold in a month after the month of first sale due on its own (a)(1)/(a)(2)/lease deadline, or not before the 120-day first-sale deadline (the later rules applying only 'After that time')?
   - Assumed: The later of the 120-day deadline and the month's own deadline (`deadline`), not the month's own deadline alone (`deadlineEachMonth`).
   - Search: No candidate opinion decides whether production sold in the months after the first sale is due on its own 60/90-day (or lease) deadline or not before the 120-day first-sale deadline. Leavitt v. Ballard (540 S.W.3d 164), Devon v. Apache (550 S.W.3d 259), Holland v. EOG and Harrison v. Bass only …
@@ -2555,7 +2832,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Interest runs from the day the ground ends, or from the (a) deadline if later (`interestStart`), not never (`interestStartLiteral`).
   - Search: No opinion decides whether, or from when, § 91.403(a) interest runs once a § 91.402(b)/(e) ground ends. Concord Oil (966 S.W.2d 451, 461-63, Tex. 1998), Leavitt, Prize Energy (345 S.W.3d 537) and Gore Oil v. Roosth (158 S.W.3d 596) hold only that no interest is owed while a title dispute exists, …
 - **proceedsDueOnAWeekend** (NR 91.402): § 91.402(a) says proceeds are paid 'on or before' a day counted from the month of sale. If that day is a weekend or holiday, does Gov't Code § 311.014(b) allow payment on the next business day without interest?
-  - Assumed: Yes for `deadlineOn`; the interest rules still count from the unextended day. The case law has not been searched for this.
+  - Assumed: Yes: the time limit is extended (`deadlineOn`), and § 91.403(a) interest begins only when the extended limit expires (`interestStart`). The case law has not been searched for this.
   - Search: no Texas opinion in the slice cites these sections
 - **b1WhichGround** (NR 91.402): When a payment could be withheld under § 91.402(b) on several grounds at once, does (b-1)'s exception 'for a dispute concerning the title' turn on the ground the payor relied on, or on whether a title dispute exists at all?
   - Assumed: On the ground the payor relied on (`b_1 g relied`).
@@ -2569,6 +2846,12 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **leaseFrequencyAsDays** (NR 91.402): Under § 91.402(a), second sentence, how is 'the frequency of payment specified in a lease or other written agreement' turned into a due date for a month's production?
   - Assumed: As a number of days after the end of the month of sale (`aSubsequent`, `Sale.leaseDays`).
   - Search: No opinion construes how 'the frequency of payment specified in a lease' becomes a due date. BBX Operating v. American Fluorite (9th Dist. 2021, no reporter) applied a Rule 11 agreement to pay 'by the 25th day of each month' and Samson v. T.S. Reed applied lease interest terms. Neither interprets …
+- **noticeRateOnAgreedRate** (NR 91.407, NR 91.403): When a written agreement specifies the interest rate under § 91.403(a), does § 91.407(d) add its two percent to the agreed rate, or does 'the rate provided by that section' mean only the rate the statute itself sets?
+  - Assumed: It adds to the agreed rate (`rateBp` adds 200 basis points to either).
+  - Search: no Texas opinion in the slice cites these sections
+- **noticeBeforeAddress** (NR 91.407): Is a new payor that has not received the payee's address from the operator or lessee already one 'that does not give the payee a notice required by this section' under § 91.407(d), given that (a) requires notice following a change in payor at the most recent known address and (b) starts 'Upon receipt of payee's address'?
+  - Assumed: No: no notice is required until the address is received (`s407d`, `PayorNotice.addressReceived`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -2595,7 +2878,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>NR.OpenBeaches</b> (4) — <code>TxLaw/Rules/NR/OpenBeaches.lean</code></summary>
+<details><summary><b>NR.OpenBeaches</b> (5) — <code>TxLaw/Rules/NR/OpenBeaches.lean</code></summary>
 
 - **rollingEasement** (NR 61.001, NR 61.011): Does a public beach easement proven over one strip move onto ground not previously burdened when the line of vegetation moves landward?
   - Assumed: Only with gradual erosion or accretion; not after an avulsive event, when a right over the new dry beach must be proven (`Carry.gradualOnly`).
@@ -2605,6 +2888,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Search: no Texas opinion in the slice cites these sections
 - **presumptionEffect** (NR 61.020): May the prima facie evidence of § 61.020(a) by itself support a public easement over privately owned dry beach where no prescription, dedication or custom is proven, and is the presumption constitutional? Severance says its constitutionality was not before it.
   - Assumed: No: a public beach needs a listed ground (`s61_001_8`); `s61_020a` is evidence only.
+  - Search: no Texas opinion in the slice cites these sections
+- **definitionAccess** (NR 61.001, NR 61.013, NR 61.021): Do §§ 61.001(8) and 61.013(c), in leaving out 'a beach that is not accessible by a public road or public ferry as provided in Section 61.021', leave out every such beach, or only those on islands or peninsulas, which are all § 61.021(a) names?
+  - Assumed: Every such beach, by the definitions' own words (`s61_001_8`, `s61_013c_qualified`); §§ 61.011(a) and 61.020(a) lose only the island and peninsula beaches of § 61.021(a).
   - Search: no Texas opinion in the slice cites these sections
 - **lineOrder** (NR 61.0171, NR 61.016): May an order under § 61.0171(a) put privately owned ground over which no right is proven in the public beach, given Severance?
   - Assumed: The text is read as written (`s61_0171a`); nothing here says it is enforceable.
@@ -2706,7 +2992,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>OC.LemonLawPresumption</b> (5) — <code>TxLaw/Rules/OC/LemonLawPresumption.lean</code></summary>
+<details><summary><b>OC.LemonLawPresumption</b> (6) — <code>TxLaw/Rules/OC/LemonLawPresumption.lean</code></summary>
 
 - **thirtyDaysExtendedByB** (OC 2301.605): Does § 2301.605(b), extending "a number of days ... described by Subsection (a)", raise the 30-day bar of (a)(3) by the days repair services were unavailable, or instead leave those days out of the count of days out of service?
   - Assumed: It raises the 30-day bar by the unavailable days (`a3` uses `bDays f 30`).
@@ -2714,11 +3000,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **warrantyDateExtended** (OC 2301.605): Does § 2301.605(b), which extends "a period or a number of days or miles", also move "the date the express warranty expires" in (a)(1)(A), (a)(2)(A) and (a)(3)(A)?
   - Assumed: No: the warranty date stays fixed (`aA`, `inWindow`); (b) moves only the 24 months, the 24,000 miles and the 30 days.
   - Search: The only candidate is Dutchmen Mfg. v. TxDOT, 383 S.W.3d 217 (Tex. App.-Austin 2012), opinions 2955150, 2955151 and 9812582. It cites § 2301.605 only as a general description of the presumption and in rejecting the manufacturer's warranty-notice argument under § 2301.606. It never takes up § …
+- **windowEndingOnAWeekend** (OC 2301.605, OC 1.002, GV 311.014): When the last day of the 24 months of § 2301.605(a)(1)(B)–(3)(B) is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) extend the time for repair attempts to the next day that is not one?
+  - Assumed: Yes (`factsOn`): the 24 months are a "period" within § 311.014(b). The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
 - **thirtyDaysWhichVisits** (OC 2301.605): Which days out of service count toward the "cumulative total of 30 or more days" of § 2301.605(a)(3): must they be for the same nonconformity, by a listed repairer, and are days of a visit begun in time but ending after the window counted?
   - Assumed: Every day of each visit that is an attempt to conform the vehicle to an applicable express warranty (the lead-in of (a)) and was begun within (A) and (B), whatever the nonconformity or repairer, less the loaner days of (c) (`daysCounted`).
   - Search: The only candidate is Dutchmen (383 S.W.3d 217, Tex. App.-Austin 2012). It does not discuss the 30-day cumulative total of § 2301.605(a)(3): whether the days must be for the same nonconformity, by which repairer, or what happens to a visit that runs past the window. No other opinion on disk …
 - **windowBoundaries** (OC 2301.605, GV 311.014): Under § 2301.605(a)(1)(B)–(3)(B), is an attempt made on the last day of the 24 months, or at exactly 24,000 miles, made "before" 24 months or 24,000 miles?
-  - Assumed: An attempt on the last day of the 24 months (day 730, or 731 across a February 29) is in time, because Gov't Code § 311.014(c) places that day inside the period; an attempt at exactly 24,000 miles is not (`aB`).
+  - Assumed: An attempt on the last day of the 24 months (day 730, or 731 across a February 29, or later under `factsOn`) is in time, because Gov't Code § 311.014(c) places that day inside the period; an attempt at exactly 24,000 miles is not (`aB`).
   - Search: No opinion construes "before" 24 months or 24,000 miles in § 2301.605(a). The candidates (Nesbit, Ex parte Vieira, Ex parte Reynoso, Edwards Aquifer v. Chemical Lime, Garza, Suretec, Reme) apply Gov't Code § 311.014 to probation terms, limitations periods, habeas deadlines and filing deadlines. …
 - **lateAttempts** (OC 2301.605): When § 2301.605(a) says "the attempts were made before" the earlier of (A) or (B), does an attempt made after that time defeat the presumption, or is it only left out of the count?
   - Assumed: It is only left out of the count (`attemptsCounted`, `daysCounted`); the other reading is `a1Every`.
@@ -2726,7 +3015,24 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>OC.MetalRecyclingOffenses</b> (6) — <code>TxLaw/Rules/OC/MetalRecyclingOffenses.lean</code></summary>
+<details><summary><b>OC.ManufacturerDealerControl</b> (4) — <code>TxLaw/Rules/OC/ManufacturerDealerControl.lean</code></summary>
+
+- **thirdFranchisedLicense** (OC 2301.476): Does a motor home holder with more than two franchised dealer's licenses lose subsection (h) for every dealership, or only for those beyond two?
+  - Assumed: For every dealership (`hException`).
+  - Search: no Texas opinion in the slice cites these sections
+- **extensionCapEach** (OC 2301.476): Does the 12-month cap of subsection (e) apply to each extension, or to all extensions together?
+  - Assumed: To each: later extensions are possible and there is no overall ceiling (`timeLimit`).
+  - Search: no Texas opinion in the slice cites these sections
+- **holdingPeriodEndingOnAWeekend** (OC 2301.476, GV 311.014): When the time limit of subsection (d), as extended under (e), ends on a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) let the manufacturer keep the interest or control through the next business day?
+  - Assumed: No: the time ends on the day counted (`lastDay`).
+  - Search: no Texas opinion in the slice cites these sections
+- **controlOfNonfranchisedDealership** (OC 2301.476, OC 2301.002): May a manufacturer control a nonfranchised dealer or dealership for the time subsection (d) allows?
+  - Assumed: No: a "dealership" is where a franchised dealer operates (`dException`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
+<details><summary><b>OC.MetalRecyclingOffenses</b> (7) — <code>TxLaw/Rules/OC/MetalRecyclingOffenses.lean</code></summary>
 
 - **whatIsAViolationOfThisSubchapter** (OC 1956.040): For the enhancement in § 1956.040(a), does a prior conviction under (a-1) for violating § 1956.021 or § 1956.023(d) (rules in Subchapter A-2) count as "a violation of this subchapter", or only priors for breaking a rule in Subchapter A-3?
   - Assumed: Only priors for breaking a rule in Subchapter A-3: every offense § 1956.040 defines, and (a-1) priors only for § 1956.036(a) or § 1956.039 (`inSubchapter`, `a`).
@@ -2743,9 +3049,12 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **a4Rounding** (OC 1956.040): When 10 percent of a fine collected under § 1956.040(a-4) is not a whole number of cents, how is the retained share rounded?
   - Assumed: Rounded down, with the remainder remitted to the comptroller (`a_4Retained`).
   - Search: The only candidate is State v. Empey, which cites § 1956.040 only for (e) in the majority and (b)–(b-1) in the dissent. No opinion on disk addresses the 10 percent share retained under (a-4) or how it is rounded.
-- **a2FineCap** (OC 1956.040, PE 12.21): Does § 1956.040(a-2)'s "except that any fine imposed may not exceed $10,000" raise the Class A fine cap above § 12.21's $4,000, or is it only a further cap?
-  - Assumed: It replaces the $4,000 cap with $10,000 for the Class A grade (`a_2FineCap`).
+- **a2FineCap** (OC 1956.040, PE 12.21, PE 12.51): Does § 1956.040(a-2)'s "except that any fine imposed may not exceed $10,000" raise the Class A fine cap above § 12.21's $4,000, or is it only a further cap?
+  - Assumed: It replaces the $4,000 cap with $10,000 for the Class A grade (`a_2FineCap`), and it also limits a business entity's Penal Code § 12.51 fine to $10,000 (`a_2EntityFineCap`).
   - Search: No opinion construes § 1956.040(a-2). The candidates are Court of Criminal Appeals cases matched only on Penal Code § 12.21: Batten, Ex parte George, Lyles, Butler, Ex parte Walker, Samudio, Price, Empy, Mizell and Ely, plus the Supreme Court of Texas case HEB Ministries. They deal with misdemeanor …
+- **a2CapOnRepeatOffense** (OC 1956.040, PE 12.35, PE 12.51): Does the limit in the first sentence of § 1956.040(a-2), "any fine imposed may not exceed $10,000", also bind the state jail felony of the second sentence, holding a business entity below the fines Penal Code § 12.51 allows for a felony?
+  - Assumed: No: the limit belongs to the Class A offense, so a business entity's repeat (a-1) offense has § 12.51's caps: $20,000, or $50,000 under (b)(4), or double the gain or loss under (c) (`a_2EntityFineCap`). An individual's cap is $10,000 either way (§ 12.35(b)).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -2757,10 +3066,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.AssaultGrading</b> (5) — <code>TxLaw/Rules/PE/AssaultGrading.lean</code></summary>
+<details><summary><b>PE.AssaultGrading</b> (7) — <code>TxLaw/Rules/PE/AssaultGrading.lean</code></summary>
 
 - **driveByNeedsAssault** (PE 22.02): Does § 22.02(b)(3) reach a shooting from a vehicle that damages property but assaults no one?
   - Assumed: No: (b) grades 'an offense under this section', so (a) must be met first.
+  - Search: no Texas opinion in the slice cites these sections
+- **threeYearsOlder** (PE 22.04): § 22.04(l)(3)(A) asks that the actor be 'not more than three years older than the victim'. Is that measured from birth day to birth day, or in completed years of age?
+  - Assumed: Birth day to birth day: a day over three years is more (`plusYears`).
+  - Search: no Texas opinion in the slice cites these sections
+- **familyViolenceDefenseUnderA1** (PE 22.04): § 22.04(l)(2) is for an omission causing 'a condition described by Subsection (a)(1), (2), or (3)' and does not name (a-1), whose (1)-(3) list the same conditions. Does the defense answer a facility owner, operator or employee charged under (a-1) for an omission toward a resident?
+  - Assumed: No: it answers an offense under (a) only, and one made out under (a-1) stands (`defendedUnderA`, `defended`).
   - Search: no Texas opinion in the slice cites these sections
 - **highestGradeGoverns** (PE 22.01): When facts meet more than one clause of § 22.01 (for example (b)(1) and (b-2)), which grade applies?
   - Assumed: The highest the facts support, which the State obtains by charging it.
@@ -2791,10 +3106,13 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.ChallengedOffenses</b> (4) — <code>TxLaw/Rules/PE/ChallengedOffenses.lean</code></summary>
+<details><summary><b>PE.ChallengedOffenses</b> (5) — <code>TxLaw/Rules/PE/ChallengedOffenses.lean</code></summary>
 
 - **resignationDemand** (PE 36.03): Is a threat meant to make a public servant resign an attempt to influence a specific performance of the public servant's official duty under § 36.03(a)(1)?
   - Assumed: Yes, as the indictment in Ex parte Perry alleged (`s3603a1` takes `resignation`).
+  - Search: no Texas opinion in the slice cites these sections
+- **threeYearsOlder** (PE 33.021): § 33.021(e)(2) asks that the actor be 'not more than three years older than the minor'. Is that measured from birth day to birth day, or in completed years of age? Where the person is a minor only because the actor believes so, whose age is compared?
+  - Assumed: Birth day to birth day: a day over three years is more (`plusYears`). The other person's true age is compared.
   - Search: no Texas opinion in the slice cites these sections
 - **promotionOfProtectedImage** (PE 21.15): Under the 2007 text, can a person be punished under (b)(3) for promoting an image whose taking (b)(1) could not constitutionally punish?
   - Assumed: Nothing recorded here bars it (`punishable2115On`).
@@ -2930,7 +3248,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.IdentityAndCardFraud</b> (2) — <code>TxLaw/Rules/PE/IdentityAndCardFraud.lean</code></summary>
+<details><summary><b>PE.IdentityAndCardFraud</b> (3) — <code>TxLaw/Rules/PE/IdentityAndCardFraud.lean</code></summary>
 
 - **deceasedChild** (PE 32.51): Does § 32.51(b)(3) (identifying information of a child younger than 18) reach information about a deceased child, or is such information governed only by (b)(2), which requires that it be used without legal authorization?
   - Assumed: Only by (b)(2): `b3` is limited to a living child.
@@ -2938,6 +3256,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **paymentBeforeNotice** (PE 32.41): Under § 32.41(b)(2), does a payment in full made before the issuer receives notice of the refusal count as paying the holder in full 'within 10 days after receiving notice'?
   - Assumed: Yes: `failedToPay` treats any payment on or before the tenth day after receipt as timely.
   - Search: No opinion on disk decides whether paying in full before the issuer receives notice of the refusal counts as paying 'within 10 days after receiving notice' under § 32.41(b)(2). The candidates are about other things. Christiansen and Cheney: § 32.41 vs. theft. Esquivel: what 'issuance' means. Gawlik …
+- **presumedReceiptOnAWeekend** (PE 32.41, PE 32.31, GV 311.014): If the fifth day after a notice is sent is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) move the latest presumed day of receipt under § 32.41(d) or § 32.31(c) to the next business day?
+  - Assumed: No: `checkD` and `cardC` give the fifth day itself; the presumption dates a receipt and sets no time to act. The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -3004,11 +3325,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.RepeatFelonyOffenders</b> (8) — <code>TxLaw/Rules/PE/RepeatFelonyOffenders.lean</code></summary>
+<details><summary><b>PE.RepeatFelonyOffenders</b> (10) — <code>TxLaw/Rules/PE/RepeatFelonyOffenders.lean</code></summary>
 
 - **overlappingEnhancements** (PE 12.42, PE 12.425): Where more than one of § 12.42(a), (b), (c), (d), (e) and § 12.425(a), (b), (c) applies to the same facts and the text has no ordering clause between them (e.g. (e) and (a), (d) and (b), (c)(4) and (a), § 12.425(b) and (a)), which punishment governs?
   - Assumed: The heavier one (`punishment`): (e) over (a), (b) and § 12.425(c); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a); § 12.425(b) over § 12.425(a).
   - Search: No opinion picks which punishment governs when two subsections with no ordering clause both apply: (e) and (a), (d) and (b), (c)(4) and (a), or § 12.425(b) and (a). Cases routinely apply (d) to a defendant with two sequential priors, but none decides the choice against (b) as a contested issue. In …
+- **juvenileStateJailUnderFormerE** (PE 12.42): Former § 12.42(f) made a juvenile adjudication with commitment a final felony conviction for (a), (b), (c) (from 2003 only (c)(1)) and (e), and former (e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Did the bar take in an adjudication for state jail felony conduct, which was never punished under § 12.35(a)?
+  - Assumed: No, by the words "punished under" (`Dated.priorForBC`): it counts under (b) and (c)(1).
+  - Search: no Texas opinion in the slice cites these sections
+- **juvenileConductUnder425** (FA 51.13, PE 12.425): S.B. 511 (83R) added "or Section 12.425" to Family Code § 51.13(d) and, by its § 12, applies "only to conduct that occurs on or after" 1 December 2013. Is that the juvenile's delinquent conduct, so that an adjudication for earlier conduct never counts under § 12.425, or the conduct on trial? § 51.13(d) as it now reads puts the December 2013 date only beside commitments under § 54.04011.
+  - Assumed: The juvenile's conduct, whichever the commitment (`S425.counts`): an adjudication for earlier conduct does not count under § 12.425, however late the offense on trial.
+  - Search: no Texas opinion in the slice cites these sections
 - **dYieldsToC2** (PE 12.42): Does § 12.42(d)'s "Except as provided by Subsection (c)(2), (c)(4), or (e)" exclude (d) whenever the conditions of (c)(2) are met, even where (c)(3) or (e) displaces (c)(2)'s punishment; and does it exclude (d) where (c)(4)'s conditions are met but (c)(3) displaces (c)(4)?
   - Assumed: (d) gives way whenever (c)(2)'s conditions are met, but to (c)(4) only where (c)(4) itself governs (`S42.d`).
   - Search: No candidate construes § 12.42(d)'s 'Except as provided by Subsection (c)(2), (c)(4), or (e)' clause or how it works with (c)(3). Childress, Mancuso, Oliva, Ex parte Rich, Ex parte Pue, Griffith and Brooks quote (d) only in passing or deal with other issues: enhancing non-Penal-Code offenses, state …
@@ -3064,7 +3391,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.SelfDefense</b> (5) — <code>TxLaw/Rules/PE/SelfDefense.lean</code></summary>
+<details><summary><b>PE.SelfDefense</b> (6) — <code>TxLaw/Rules/PE/SelfDefense.lean</code></summary>
 
 - **nighttimeInFleeingClause** (PE 9.42): In § 9.42(2)(B), does 'during the nighttime' limit only theft, or also burglary, robbery and aggravated robbery?
   - Assumed: Only theft (`s9_42_2B` with its default).
@@ -3073,7 +3400,10 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: No: only a mistake that negates intent or knowledge counts under § 8.02 (`negatesCulpability`); other mistakes count only inside §§ 9.31–9.32, in what the actor reasonably believed.
   - Search: no Texas opinion in the slice cites these sections
 - **whoseJustification** (PE 9.33): When only the third person (or only the actor) provoked or was committing a crime, does § 9.33(1) ask whether the actor would be justified, as it says, or whether the third person would be, as the Court of Criminal Appeals states it (Morales v. State, 357 S.W.3d 1)?
-  - Assumed: The third person, as Morales states it (`s9_33`); the actor's own provocation or crime is not counted. The words' reading is kept as `s9_33Words`.
+  - Assumed: The third person, as Morales states it (`s9_33`); the actor's own provocation or crime is not counted. Before 1 September 2007 the retreat finding is likewise the third person's (`s9_33On`). The words' reading is kept as `s9_33Words` and `s9_33WordsOn`.
+  - Search: no Texas opinion in the slice cites these sections
+- **threatAsUseOfForce** (PE 9.31, PE 9.32): Is a threat, such as a robbery by threat with no force used or attempted, itself a 'use or attempted use of unlawful force' under § 9.31(a), so that § 9.32(a)(1) is met?
+  - Assumed: No, not the threat by itself: `believedForceNecessary` is true only where the actor believed force was needed against force being used or attempted.
   - Search: no Texas opinion in the slice cites these sections
 - **mistakenPremises** (PE 9.32, PE 9.31, PE 8.02): Can a reasonable but mistaken belief that another's home is one's own give the actor 'reason to believe' that the resident had unlawfully and with force entered 'the actor's occupied habitation'?
   - Assumed: The words ask what the actor knew or had reason to believe, so it can; whether the actor had that reason is a finding of fact (`knewForcibleEntry`).
@@ -3084,19 +3414,28 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.SexualOffenses</b> (5) — <code>TxLaw/Rules/PE/SexualOffenses.lean</code></summary>
+<details><summary><b>PE.SexualOffenses</b> (8) — <code>TxLaw/Rules/PE/SexualOffenses.lean</code></summary>
 
+- **stateJailBothSubsections** (PE 22.011): § 22.011(f)(2) makes an offense a state jail felony if it "is committed under Subsection (a)(1)" and express consent under (b)(12) is missing. Is it still a state jail felony when the same act is also an offense under (a)(2)?
+  - Assumed: No: it is a felony of the second degree.
+  - Search: no Texas opinion in the slice cites these sections
 - **consentListExclusive** (PE 22.011, PE 22.021, PE 1.07): Is a sexual assault of an adult "without consent" only under a circumstance listed in § 22.011(b), or also whenever there was no assent in fact (§§ 22.011(c)(1-a), 1.07)?
   - Assumed: Only under a circumstance of § 22.011(b).
   - Search: no Texas opinion in the slice cites these sections
 - **stateJailReach** (PE 22.011): § 22.011(f)(2) makes an (a)(1) offense a state jail felony if "the actor has not received express consent as described by Subsection (b)(12)". Which (a)(1) offenses is that?
   - Assumed: Only one that is without consent by (b)(12) and no other circumstance.
   - Search: no Texas opinion in the slice cites these sections
+- **causedContactText1999** (PE 21.11): Acts 1999, 76th Leg., ch. 1415, § 23 amended § 21.11. From 1 September 1999 to 31 August 2001, did Subsection (a)(1) still read "engages in sexual contact with the child", with no words reaching an actor who caused a child to touch the child's own body?
+  - Assumed: Yes, as Pizzo v. State quotes it: there is no offense by contact.
+  - Search: no Texas opinion in the slice cites these sections
 - **registrationClauses** (PE 22.011, PE 21.11): § 22.011(e)(2)(A) and § 21.11(b)(3) join "was not required ... to register for life" and "was not a person who ... had a reportable conviction" with "or". Must the actor satisfy only one?
   - Assumed: Yes, as written: the defense is lost only by an actor who is both.
   - Search: no Texas opinion in the slice cites these sections
 - **childTouchesActorBefore2001** (PE 21.01, PE 21.11): Before 1 September 2001, did an actor "engage in sexual contact with the child" when the child's body touched the actor's genitals and the child's own anus, breast or genitals were not touched?
   - Assumed: The dated rules do not decide it (`none`).
+  - Search: no Texas opinion in the slice cites these sections
+- **firstDegreeOrStateJail** (PE 22.011): § 22.011(f)(1) makes an offense a first degree felony if the victim was within § 25.01 or § 25.02, and (f)(2) makes it a state jail felony if express consent under (b)(12) is missing. Which governs when both do?
+  - Assumed: (f)(1): it is a felony of the first degree.
   - Search: no Texas opinion in the slice cites these sections
 - **throughClothingBefore2001** (PE 21.01, PE 21.11): Did "any touching" in former § 21.01(2) include touching through clothing?
   - Assumed: Yes.
@@ -3146,7 +3485,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PE.UnlawfulCarryingWeapons</b> (5) — <code>TxLaw/Rules/PE/UnlawfulCarryingWeapons.lean</code></summary>
+<details><summary><b>PE.UnlawfulCarryingWeapons</b> (6) — <code>TxLaw/Rules/PE/UnlawfulCarryingWeapons.lean</code></summary>
 
 - **leapDayAnniversary** (PE 46.04, PE 46.02, PE 1.05, GV 311.014): When the release date in § 46.04(a)(1) or (b), or the prior offense date in § 46.02(a)(2)(B), is February 29, is the fifth anniversary in a non-leap year February 28 (as Gov't Code § 311.014(c), applied by § 1.05(b), would give for a month-counted period) or does it fall after February 28?
   - Assumed: After February 28 and before March 1 (`fifth`: the date number plus 5_00_00), so February 28 is still before the anniversary.
@@ -3157,6 +3496,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **holsterReading** (PE 46.02): In § 46.02(a-1)(1), does 'and the handgun is carried in a holster' qualify both '21 years of age or older' and 'licensed', or only 'licensed'?
   - Assumed: Both (`a11`), not only the licence (`a11Other`).
   - Search: The holster clause of § 46.02(a-1)(1) dates from the 2021 act. Chiarini v. State (2014), the only candidate that mentions a holster, predates it and only mentions a holster in its recital of the facts. In the 2026 First District opinions (11312742/11312743), a holster appears only in a deputy's …
+- **felonyBefore2009** (PE 46.04, PE 1.07): For a firearm possessed before September 1, 2009, before § 46.04(f) and (g), which prior offenses made a person 'convicted of a felony': is it judged when the prior was committed or when the firearm was possessed, and does an out-of-state offense count for having the elements of a Texas felony?
+  - Assumed: Judged when committed, by § 1.07(a)(23): designated a felony, or punishable in a penitentiary; matching elements alone do not count (`isFelonyBefore2009`).
+  - Search: no Texas opinion in the slice cites these sections
 - **lookbackBoundary** (PE 46.02): Under § 46.02(a)(2)(B), does 'the five-year period preceding the date the instant offense was committed' include the calendar date exactly five years before?
   - Assumed: Yes (`inLookback`: prior < t and t ≤ fifth anniversary of prior). Gov't Code § 311.014(a) and (c), applied by § 1.05(b), point this way by analogy but address days and months, not a period of years.
   - Search: § 46.02(a)(2)(B)'s five-year look-back on prior offenses under §§ 22.01(a)(1), 22.05, 22.07 and 42.01(a)(7)-(8) was added by the 2021 act. The packet's candidates (Johnson 1978, Arnold 1993, Salas 1987 and others) all construe the older unlawful-carrying text and never reach this boundary-day …
@@ -3211,8 +3553,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PR.HomesteadSize</b> (5) — <code>TxLaw/Rules/PR/HomesteadSize.lean</code></summary>
+<details><summary><b>PR.HomesteadSize</b> (9) — <code>TxLaw/Rules/PR/HomesteadSize.lean</code></summary>
 
+- **proceedsPeriodWeekend** (PR 41.001, PR 1.002, GV 311.014): When the last of the six months of § 41.001(c) is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) extend the protection of sale proceeds to the next day that is not?
+  - Assumed: Yes: (b) speaks of 'any period' (`s41001cOn`; `s41001c` is the period before it).
+  - Search: no Texas opinion in the slice cites these sections
+- **manufacturedHomeConversion** (PR 41.001, CN 16.50): May a lien for the conversion and refinance of a manufactured home under art. XVI, § 50(a)(8) be enforced against a homestead although Property Code § 41.001(b) does not list it?
+  - Assumed: Yes: § 50(a)(8) excepts it from the protection from forced sale (`properlyFixed`).
+  - Search: no Texas opinion in the slice cites these sections
+- **repairLaterSignature** (PR 53.254): Under § 53.254(b)-(c), is a married owner's improvement or repair contract 'executed before the material is furnished or the labor is performed' when one spouse signs before that day and the other after it?
+  - Assumed: No: it is executed when the last required signature is on it (`s41001b`; for `.improvements`, the caller gives that day).
+  - Search: no Texas opinion in the slice cites these sections
 - **municipalProvisionScope** (PR 41.002): In § 41.002(c)(2), does 'provided by a municipality or under contract to a municipality' qualify only the services listed in (A)-(E), or also police and fire protection?
   - Assumed: Only (A)-(E); police and fire protection may come from any provider (`s41002c2`).
   - Search: No opinion decides whether 'provided by a municipality or under contract to a municipality' in § 41.002(c)(2) also covers police and fire protection. Smith v. Hennington (Tex. App.-Eastland 2008) paraphrases (c) and holds only that the evidence supported an implied finding that the property was …
@@ -3222,6 +3573,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **notOtherwiseEntitledScope** (PR 41.002, PR 41.005): In § 41.002(a), does 'not otherwise entitled to a homestead' qualify only 'a single, adult person', or also 'a family'?
   - Assumed: Only a single adult, as (b)(2) and § 41.005(b), (c)(2) place it (`s41002a` gives a family 10 acres regardless).
   - Search: No opinion on disk decides whether 'not otherwise entitled to a homestead' in § 41.002(a) also qualifies 'a family'. Riley v. Riley, 972 S.W.2d 149 (Tex. App.-Texarkana 1998), applies the phrase only to a single adult under (b)(2). It does not address (a) or families. Norris v. Thomas (Tex. 2007), …
+- **repairWithoutApplication** (CN 16.50): Under art. XVI, § 50(a)(5)(B), may a contract to repair or renovate a homestead be executed at once when the owner makes no written application for an extension of credit?
+  - Assumed: Yes: with no application there is no fifth day to wait for (`s50a5B`).
+  - Search: no Texas opinion in the slice cites these sections
 - **proceedsPeriodBounds** (PR 41.001, GV 311.014): Does § 41.001(c)'s protection 'for six months after the date of sale' cover the date of sale itself and the last day of the six-month period computed under § 311.014(c)?
   - Assumed: Both, inclusive: protected from the date of sale through the period's last day (`s41001c`).
   - Search: No opinion decides whether § 41.001(c)'s six months include the date of sale and the last day of the period. Taylor v. Mosty Bros. (Tex. App.-San Antonio 1989), Fairfield v. Synnott (Tex. App.-Austin 2009), London v. London (Tex. App.-Houston [14th] 2011) and Michelena (Tex. App.-Corpus Christi …
@@ -3231,7 +3585,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PR.LandlordLockoutRemedies</b> (3) — <code>TxLaw/Rules/PR/LandlordLockoutRemedies.lean</code></summary>
+<details><summary><b>PR.LandlordLockoutRemedies</b> (4) — <code>TxLaw/Rules/PR/LandlordLockoutRemedies.lean</code></summary>
 
 - **statedDateBinds** (PR 92.0081): Must a lock change under § 92.0081(b)(3) come on or after the earliest date the (d)(3)(A) notice states, or may it come earlier once the (d)(3) lead time has run?
   - Assumed: It must: a change before the stated date means the notice did not state the earliest proposed date, so (d)(3) is unmet (`d3A`, `lawful`), not as in `lawfulLoose`.
@@ -3242,6 +3596,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **offsetReachesI** (PR 92.0081): Does the § 92.0081(h)(2) deduction of 'any delinquent rent or other sums for which the tenant is liable' also reduce the additional civil penalty of (i)?
   - Assumed: No: the deduction reduces only the (h)(2) amounts (`recovery`), not as in `recoveryOffsetAll`.
   - Search: Several opinions quote the (h)(2) clause 'less any delinquent rent or other sums' (Aaron Rents, Mojtahedi, Vaughn v. Li). Charette mentions a trial-court offset of statutory penalties, but the court of appeals decided only the (b) violation and attorney's fees. No opinion decides whether that …
+- **uncollectedKeyViolatesF** (PR 92.0081): A landlord arrives in time with the new key, finds the tenant absent and leaves the § 92.0081(g) notice, and the tenant never collects the key. Has the landlord failed to provide it under (f), earning the additional penalty of (i)?
+  - Assumed: No: unless the tenant goes to the stated address, or calls the (c)(1) number again, and is not given the key, the landlord has done what (f) requires (`gKept`, `f`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -3315,7 +3672,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PR.RepairAndDeductRemedies</b> (7) — <code>TxLaw/Rules/PR/RepairAndDeductRemedies.lean</code></summary>
+<details><summary><b>PR.RepairAndDeductRemedies</b> (9) — <code>TxLaw/Rules/PR/RepairAndDeductRemedies.lean</code></summary>
 
 - **subsectionGExcusesIndependence** (PR 92.0561): Under § 92.0561(f), does an agreement under (g) that lets the tenant's side make the repair also excuse the first sentence's requirement that repairs be made by "an independent company, contractor, or repairman"?
   - Assumed: No: every sentence of (f) is a separate restriction, and (g) lifts only the third (`S0561.f`, used by `S0561.a`), not the first as well (`S0561.fByAgreement`).
@@ -3323,12 +3680,18 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **subsequentNoticeApplicable** (PR 92.056): Under § 92.056(b)(4), is the tenant's subsequent notice "applicable" (so the landlord gets a reasonable time after it) when the first notice was sent by tracked mail under (b)(3) and a subsequent notice was sent anyway?
   - Assumed: Only when (b)(3) required it, that is, when the first notice was not tracked (`S056.b4`), not whenever one was given (`S056.b4AllNotices`).
   - Search: No opinion decides whether a subsequent notice sent after a tracked first notice is 'applicable' under § 92.056(b)(4). Bradford Place (Dallas 2024, 10552397) and Bharadwaja v. Hays (El Paso 2025, 11083772) quote (b)(1)-(5) and (d), but they decide sufficiency of evidence and diligence on other …
+- **closedUnitNeedsLiability** (PR 92.055, PR 92.056): A landlord gives the § 92.055(a) closing notice after the tenant's repair notice but before a reasonable time to repair has run. Does § 92.055(c)(2) give the tenant the § 92.0563(a)(3)-(5) remedies without that time running, or only limit the remedies to those once § 92.056(b) is met?
+  - Assumed: It only limits: the kept remedies still need liability under § 92.056(b), a reasonable time to repair included (`S055.available`).
+  - Search: no Texas opinion in the slice cites these sections
 - **waterParagraphReference** (PR 92.0561, PR 92.0562): § 92.0561(e)(2) speaks of "a cessation of potable water as referred to in Paragraph (A)" of (d)(3), but potable water is Paragraph (B). Is the reference read as Paragraph (B), so a tenant may repair a total water cutoff after three days?
   - Assumed: Yes: (e)(2) is read as referring to Paragraph (B) (`S0561.e2`, used by `S0561.mayRepair`).
   - Search: No opinion in the corpus construes § 92.0561(e)(2) or its reference to 'Paragraph (A)' (a grep for 'potable water' together with § 92.05x found nothing). The candidates (Berry, Goss, Farahmand, Kumar, Topletz, Holloway) cite § 92.0561 only in general terms, in lease text, or in class-certification …
 - **contractingAuthorityLimit** (PR 92.0561): Under § 92.0561(i), is "what the tenant may deduct under this section" the full (b) per-deduction limit, or the (c) monthly cap less what the tenant has already repaired and deducted that month?
   - Assumed: The (c) monthly cap less what was already deducted this month (`S0561.i`).
   - Search: No opinion construes § 92.0561(i) or the (b)/(c) deduction limits. The candidates are the same general § 92.0561 citations (Berry, Goss, Farahmand, Topletz, Holloway, Kumar, Berry court of appeals), and none addresses contracting authority or deduction caps.
+- **sameDayClosingNotice** (PR 92.055): When the landlord gives the closing notice on the same day the tenant gives the repair notice, and the order within the day is not counted, is it given 'before' the repair notice under § 92.055(c)(1), so that no remedy of the subchapter applies?
+  - Assumed: No: it is not before, and (c)(2)-(3) limit the remedies without removing them (`S055.c1`).
+  - Search: no Texas opinion in the slice cites these sections
 - **insuranceDelayReach** (PR 92.054, PR 92.056): For an insured casualty loss, § 92.054(a) says "the period for repair does not begin until the landlord receives the insurance proceeds". Does that postpone every period § 92.056(b) measures (the reasonable time before a subsequent notice under (b)(3) as well as the reasonable time to repair under (b)(4)), or only the time to repair?
   - Assumed: Every period § 92.056 measures starts no earlier than receipt of the proceeds (`S056.start`).
   - Search: No opinion decides how far § 92.054(a)'s insurance delay reaches. Churchill Forge v. Brown, 61 S.W.3d 368 (Tex. 2001) (1588959, 9656746) mentions § 92.054 only to show that a fire is a condition covered by subchapter B, in a case about § 92.006. Bradford Place (10552397) only quotes § 92.056(a). …
@@ -3350,7 +3713,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Less the deductions he claims, lawful or not; a forbidden deduction is reached through § 92.109(a) instead (`s104cBalance`, `s103aLate`).
   - Search: No opinion decides whether the balance owed is figured after the deductions the landlord claims or only after lawful ones. Schneider v. Whatley (El Paso 2017) and Reed v. Ford (Dallas 1988) found no presumption where the landlord gave a timely list claiming the whole deposit. But their stated …
 - **listDeadline** (PR 92.104, PR 92.103, PR 92.109): § 92.104(c) names no day for the written description and itemized list, which goes 'together with' the balance. By what day is it owed?
-  - Assumed: The § 92.103(a) refund deadline (day 30 when the address was given by then), the day § 92.109(d) names (`s104cLate`).
+  - Assumed: The § 92.103(a) refund deadline (day 30, extended past a weekend or holiday, when the address was given by then), the day § 92.109(d) names (`s104cLate`).
   - Search: Courts repeat that the list is due 'within thirty days' of surrender (Pulley, Leskinen, Hardy). In each case the deposit was also not refunded in time, so the list's own deadline did not decide anything. No opinion decides when the list is due if the forwarding address comes after day 30, or apart …
 - **forfeitureMakesAllWrongful** (PR 92.109, PR 92.104): After a § 92.109(b)(1) forfeiture of 'the right to withhold any portion of the security deposit', is every deduction the landlord keeps, including lawful ones under § 92.104(a), part of 'the portion of the deposit wrongfully withheld' trebled under (a)?
   - Assumed: Yes: with `forfeited` every deduction kept counts (`wrongfullyWithheld`).
@@ -3415,10 +3778,13 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PW.HunterEducation</b> (5) — <code>TxLaw/Rules/PW/HunterEducation.lean</code></summary>
+<details><summary><b>PW.HunterEducation</b> (6) — <code>TxLaw/Rules/PW/HunterEducation.lean</code></summary>
 
 - **ninetyDaysStart** (PW 62.014): Under § 62.014(l), do the 90 days to present evidence of completion run from the request or from the court's deferral of proceedings?
   - Assumed: From the deferral (`lDismiss`), not the request (`lDismissFromRequest`).
+  - Search: no Texas opinion in the slice cites these sections
+- **accompaniedNeedsNoCertificate** (PW 62.014, PW 1.002, GV 311.021): § 62.014(d) says persons who cannot participate in the program (minimum age or other requirements) 'can only hunt ... if they are accompanied' by a licensed person 17 or older. Must such a person who is so accompanied still possess a certificate under (d)?
+  - Assumed: No: for a person 17 or older who cannot take the course, requiring its certificate as well would leave that sentence permitting nothing, short of a comparable course the commission accepts (`dMustCarry`).
   - Search: no Texas opinion in the slice cites these sections
 - **requestAfterCharge** (PW 62.014): § 62.014(k) lets a person present a request 'if the person is charged'. Does a request presented before the charge (for example at the stop, before a citation is filed) count?
   - Assumed: No: `k` counts only a request presented on or after the day of the charge.
@@ -3458,8 +3824,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PW.OysterLocationLeases</b> (5) — <code>TxLaw/Rules/PW/OysterLocationLeases.lean</code></summary>
+<details><summary><b>PW.OysterLocationLeases</b> (7) — <code>TxLaw/Rules/PW/OysterLocationLeases.lean</code></summary>
 
+- **restorationAcreage** (PW 76.007, PW 76.022): Does acreage a person holds under a restoration certificate of location (§ 76.022) count toward the 300 acres of § 76.007(b) when he applies for, or holds, other certificates, or toward the aggregate of the persons for whom an agent acts?
+  - Assumed: No: § 76.022(b) takes that program outside § 76.007 (`Holder.ownAcres` and `Holder.principalsAcres` leave the acreage out).
+  - Search: no Texas opinion in the slice cites these sections
 - **lateFeeRounding** (PW 76.017): When 10 percent of an amount due under § 76.017(c) is not a whole number of cents (for a commission-set amount, or $6 an acre on a location of fractional acreage), how is the penalty rounded?
   - Assumed: Down to the cent (`c17_lateFee`).
   - Search: The only candidate is a Texas Attorney General opinion (4129444), and those never count. No court opinion on disk addresses rounding of the 10 percent late penalty under § 76.017(c).
@@ -3470,17 +3839,20 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: No: the due date is March 1 itself (`b17_late`), and the 90 days run from it; only the last day of the 90-day period is extended (`d17_lastDay`).
   - Search: No court opinion on disk applies Gov't Code § 311.014(b) to the March 1 rent due date of Parks & Wildlife Code § 76.017. The candidates (Nesbit, Ex parte Reynoso, Edwards Aquifer Auth. v. Chemical Lime, Garza v. TABC, Carpinteyro v. Gomez, Dorchester Master v. Hunt, Ex parte Vieira) deal with other …
 - **provisoAcreage** (PW 76.007): The proviso of § 76.007(b) admits an agent who does not hold 'more than 300 acres of land', without the first sentence's 'covered by water under certificates of location'. Is it the same measure as the first sentence's?
-  - Assumed: Yes: own acreage under certificates of location (`b7_mayActAsAgent` is `b7_withinCap`).
+  - Assumed: Yes: own acreage under certificates of location (`b7_mayActAsAgent` uses `b7_withinCap`).
   - Search: In re Sustainable Texas Oyster Resource Management, 575 S.W.3d 339 (Tex. 2019) (opinion 4396121) mentions § 76.007 only in passing: it says the section limits each person to 300 acres. It does not construe the agent proviso or its '300 acres of land' wording. The other candidate is an Attorney …
 - **lowerCommissionFigure** (PW 76.017): § 76.017(a) lets the commission set the payment 'in a greater amount' in lieu of $6 per acre. If a figure the commission sets is not greater than $6 per acre for some location, does it govern that location?
   - Assumed: No: the $6 rate stands for that location (`a17_rent` takes the greater of the two).
   - Search: The only candidate is a Texas Attorney General opinion (4129444), and those never count. No court opinion on disk construes the 'greater amount' clause of § 76.017(a).
+- **overCapAgent** (PW 76.007): § 76.007(b) says a person not over 300 acres 'may act as an agent' for persons who in the aggregate hold more than 300. May a person who holds more than 300 acres act as agent for those persons, or for persons who in the aggregate hold 300 acres or less?
+  - Assumed: Not for principals over 300 (by implication from the proviso's condition); yes, so far as this section goes, for principals at 300 or less (`b7_mayActAsAgent`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
 <details><summary><b>SD.CompetitiveBiddingThresholdTemplate</b> (5) — <code>TxLaw/Rules/SD/CompetitiveBiddingThresholdTemplate.lean</code></summary>
 
-- **waiverRelievesOwnForce** (LG 375.221, WA 49.002, SD 3819.007, SD 3842.007): If WA ch. 49 applies to the district on its own force, does a waiver under LG § 375.221(b), where § 375.221 applies (above the floor), relieve the contract from own-force § 49.273 as well?
+- **waiverRelievesOwnForce** (LG 375.221, WA 49.002, SD 3878.214, SD 3878.101): If WA ch. 49 applies to the district on its own force (where LG § 375.223 does not reach, as assumed for chapter 3878), does a waiver under LG § 375.221(b), where § 375.221 applies (above the floor), relieve the contract from own-force § 49.273 as well?
   - Assumed: No, on the `alsoOwnForce` reading (`ownForce` ignores `b375`); `ownForceWaivable` records the other view. The main computation `viaFloor` does not take the own-force route at all.
   - Search: No relevant opinion. No opinion on disk addresses a waiver under LG § 375.221(b), or whether it relieves a contract from Water Code § 49.273 that applies on its own force. The § 49.002 cases concern unrelated conflicts (BexarMet service area; quo warranto under § 49.066).
 - **ownForceSubjectMatter** (WA 49.273, LG 375.221): On the own-force route, does § 49.273(a) ("construction and repair and renovation of district facilities and ... equipment, materials, machinery, and all things that constitute ... the plant, works, facilities, or improvements") cover the same contracts as LG § 375.221(a) ("construction work, equipment, materials, or machinery")?
@@ -3492,22 +3864,28 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **valueIsContractAmount** (SD 3819.105, SD 3842.159, SD 3878.214, WA 49.273): Is a contract's "value" under the SD floor sections (e.g. § 3819.105, "a contract that has a value greater than $25,000") the same figure as the contract amount by which WA § 49.273(d)-(f) sort "contracts over" a sum?
   - Assumed: Yes: one figure, `Contract.value`, is tested by both `floorMet` and `band`.
   - Search: No relevant opinion. The candidates are Clear Lake City Water Auth. v. Friendswood Dev. (256 S.W.3d 735, 2347931/2934400) and Boyer v. Trinity River Auth. (279 S.W.3d 354, 2341880/2854770/2854771). Both are court of appeals cases on immunity from suit. Neither interprets 'value' in an SD floor …
-- **subchIReachOnlyThroughFloor** (SD 3842.159, SD 3842.002, LG 375.221, WA 49.001, WA 49.002, WA 49.273): Does WA ch. 49, subch. I reach a management district only through LG § 375.221 as limited by the district's floor section, or also on its own force under WA §§ 49.001(a)(1) and 49.002(a), so that a contract at or below the floor (e.g. $40,000 under § 3842.159) is still subject to § 49.273(e)?
-  - Assumed: Only through LG § 375.221 as limited by the floor (`viaFloor`): the floor section is a special Act that controls in a direct conflict under § 49.002(a), as § 49.273(m) presupposes. If both routes apply, both bind and the stricter procedure governs (`required`).
+- **subchIReachOnlyThroughFloor** (SD 3842.159, SD 3842.002, SD 3842.007, SD 3878.002, SD 3878.101, SD 3878.214, LG 375.221, LG 375.223, WA 49.001, WA 49.002, WA 49.273): Does WA ch. 49, subch. I reach a management district only through LG § 375.221 as limited by the district's floor section, or also on its own force under WA §§ 49.001(a)(1) and 49.002(a), so that a contract at or below the floor (e.g. $40,000 under § 3878.214) is still subject to § 49.273(e)? And does LG § 375.223 reach a district, like chapter 3878's, that does not apply LG ch. 375 generally?
+  - Assumed: Only through LG § 375.221 as limited by the floor (`viaFloor`). In chapters 3819, 3820 and 3842, which apply ch. 375, § 375.223 supersedes other law on contract award (`requiredIn`). In chapter 3878 § 375.223 is not taken to apply (`lg375_223`), but the floor section is a special Act that controls in a direct conflict under § 49.002(a), as § 49.273(m) presupposes. If both routes apply, both bind …
   - Search: No relevant opinion. No opinion on disk deals with management districts, LG § 375.221 or the SD floor sections. The § 49.002(a) 'direct conflict' cases (the BexarMet line: 1654685, 2357451, 2873037, 3896675) and Friendswood/Jonah Water are about other subjects: service outside a district's …
 
 </details>
 
-<details><summary><b>SD.DirectorCompensationTemplate</b> (1) — <code>TxLaw/Rules/SD/DirectorCompensationTemplate.lean</code></summary>
+<details><summary><b>SD.DirectorCompensationTemplate</b> (2) — <code>TxLaw/Rules/SD/DirectorCompensationTemplate.lean</code></summary>
 
+- **twelveMonthsFromADay** (GV 311.005, GV 311.014, SD 3793.0207): How are the '12 consecutive months' of GV § 311.005(12) counted from a given day, in particular from 29 February?
+  - Assumed: Up to, not including, the same date a year on, or the last day of that month if it has no such date (`plusMonths`).
+  - Search: no Texas opinion in the slice cites these sections
 - **reimbursementCumulative** (SD 3793.0207, SD 3862.058, LG 375.070, GV 311.026): In chapters 3793 and 3862, where no subsection like § 4013.0202(c) excludes LG § 375.070, does § 3793.0207(b) / § 3862.058(b) (reimbursement for 'necessary and reasonable expenses' of the board's duties) displace LG § 375.070 (reimbursement for 'necessary expenses' of a director's duties), or do both entitlements apply together?
   - Assumed: Both apply together (`reimbursed`): an expense is reimbursed if either (b) or, where (c) does not exclude it, LG § 375.070 grants it; the (b)-only reading is `reimbursedBOnly`.
   - Search: No opinion on disk addresses the question. All 15 packet candidates are there only because they cite Gov't Code § 311.026, the general rule for conflicts between a general and a specific provision, and they apply it to unrelated statutes: Tax Code jurisdiction in Allcat, workers' comp subrogation …
 
 </details>
 
-<details><summary><b>SD.DirectorElectionNoticeTemplate</b> (2) — <code>TxLaw/Rules/SD/DirectorElectionNoticeTemplate.lean</code></summary>
+<details><summary><b>SD.DirectorElectionNoticeTemplate</b> (3) — <code>TxLaw/Rules/SD/DirectorElectionNoticeTemplate.lean</code></summary>
 
+- **electionWeekend** (SD 1004.152, SD 1005.053, SD 1008.052, SD 1015.302, EL 1.002, EL 1.006): When the last day for the (first) publication under § 1004.152(b), § 1005.053, § 1008.052 or § 1015.302(b) is a Saturday, Sunday or legal state or national holiday, does Election Code § 1.006(a) make publication on the next regular business day timely?
+  - Assumed: Yes (`timelyEL`, `compliesEL`); `timely` and `complies` are the sections read alone.
+  - Search: no Texas opinion in the slice cites these sections
 - **atLeastCounting** (SD 1005.053, SD 1008.052, SD 1015.302, GV 311.014): Does 'at least 35 days before the date' of the election (§§ 1005.053, 1015.302(b); 30 days in § 1008.052) count days under GV § 311.014(a), so that publication on the 35th day before is enough, or does it require 35 clear days, making the last day the 36th day before?
   - Assumed: Days are counted under GV § 311.014(a): publication on the 35th (or 30th) day before the election is timely (`atLeastDaysBefore`, not `atLeastDaysBeforeClear`).
   - Search: No candidate opinion construes SD §§ 1005.053, 1008.052 or 1015.302. All 15 candidates cite only GV § 311.014, and on other questions: Nesbit, Pino and Vieira deal with monthly or yearly computation under § 311.014(c) for community supervision and limitations; Reynoso and Dorchester deal with …
@@ -3624,7 +4002,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **shallImposeMeansPositiveRate** (SD 1007.251, SD 1014.251): Does 'the board shall impose a tax' in §§ 1007.251(a) and 1014.251(a) require a positive rate every year, or may the board set a rate of zero (for example when other income suffices, § 1014.252(b))?
   - Assumed: A positive total rate is required (`a1007_251`, `a1014_251`).
   - Search: The packet has no Texas opinion citing §§ 1007.251 or 1014.251. The only source that deals with a zero hospital-district rate is AG Op. KP-0515 (Hood County, chapter 1042), and AG opinions do not count.
-- **revenueBondTax1014** (SD 1014.251, SD 1014.205): May a chapter 1014 district impose its tax to pay revenue bonds, given § 1014.251(b)(1) ('indebtedness issued') and § 1014.205(b) and (h)?
+- **revenueBondTax1014** (SD 1014.251, SD 1014.205): May a chapter 1014 district impose its tax to pay revenue bonds, given § 1014.251(b)(1) ('indebtedness issued') and § 1014.205(h)?
   - Assumed: Yes, on the literal words of § 1014.251(b)(1) (`b1014_251`). This is the weaker reading: § 1014.205, the specific provision, points the other way (`b1014_251_specific`).
   - Search: The packet has no Texas opinion citing §§ 1014.251 or 1014.205, and a grep of the corpus for these sections and for Collingsworth hospital district found nothing.
 - **voterLimitCoversBondTax** (SD 1013.252, SD 1013.202, CN 9.11): Does the voter-approved limit of § 1013.252(a) cap the general obligation bond tax of § 1013.202(a) as well as the operating tax?
@@ -3699,7 +4077,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>SD.MudTaxesAndBonds</b> (9) — <code>TxLaw/Rules/SD/MudTaxesAndBonds.lean</code></summary>
+<details><summary><b>SD.MudTaxesAndBonds</b> (10) — <code>TxLaw/Rules/SD/MudTaxesAndBonds.lean</code></summary>
 
 - **aOrBGoverns** (SD 7887.0401, SD 7887.0501, WA 54.505): When a bond is secured by both ad valorem taxes and other revenue, so that § 7887.0401(a) permits it without an election and § 7887.0401(b) requires one, which governs?
   - Assumed: (b) governs: it is mandatory, (a) permissive, and Water Code § 54.505 confines the no-election route to bonds payable solely from revenues (`mayIssue`).
@@ -3713,6 +4091,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **refundingTaxBonds** (SD 7887.0401, WA 54.505, WA 54.514, GV 1207.003, GV 311.026): Do refunding bonds payable from ad valorem taxes need an election under § 7887.0401(b), which states no exception, given Water Code §§ 54.505 and 54.514(g) and Gov't Code § 1207.003(a)?
   - Assumed: No: harmonized under Gov't Code § 311.026(a), refunding tax bonds are excepted from (b)'s bond limb (`bBondsHarmonized`).
   - Search: The candidates (State v. Mancuso, Dillehey, Quick v. City of Austin, Horizon/CMS v. Auld, Lomax, Allcat, and others) cite Gov't Code § 311.026 only as a general rule for reading statutes, in unrelated contexts. None of them addresses refunding bonds, Water Code §§ 54.505/54.514 or Gov't Code § …
+- **refundedDebtInCap** (SD 7887.0503, WA 54.514, GV 1207.033): When road bonds payable from ad valorem taxes are refunded, does the "total principal amount" of § 7887.0503 at the time of issuance count the principal being refunded as well as the refunding principal?
+  - Assumed: No: principal the refunding issue discharges by payment, exchange or a deposit under Water Code § 54.514(e) or Gov't Code ch. 1207 is not counted (`RoadDebt.discharging`).
+  - Search: no Texas opinion in the slice cites these sections
 - **whichDebtsTotalled** (SD 7887.0503): Does "the total principal amount of bonds or other obligations issued or incurred" in § 7887.0503 count road debt already paid off, or only debt still outstanding plus this issue?
   - Assumed: Outstanding road debt plus this issue (`RoadDebt.outstandingWith`), not everything ever issued (`RoadDebt.everIssuedWith`).
   - Search: No Texas opinion in the slice cites § 7887.0503, and I found no opinion that construes "total principal amount ... issued or incurred" for the road-debt cap.
@@ -3731,7 +4112,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TN.AutomatedMotorVehicles</b> (8) — <code>TxLaw/Rules/TN/AutomatedMotorVehicles.lean</code></summary>
+<details><summary><b>TN.AutomatedMotorVehicles</b> (9) — <code>TxLaw/Rules/TN/AutomatedMotorVehicles.lean</code></summary>
 
 - **monitorIsHumanDriver** (TN 545.451, TN 545.455): Under § 545.451(7), is a natural person in the vehicle who only monitors the vehicle and roadway, without steering, braking or accelerating, one who "controls all or part of the dynamic driving task", so that the operation is not "without a human driver" under § 545.455(c)?
   - Assumed: Yes: monitoring is part of the task by § 545.451(6)(A)(i), so such a person is a human driver (`humanDriver`).
@@ -3754,20 +4135,29 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **sanctionScope** (TN 545.459, TN 545.456): A § 545.459 sanction suspends, revokes or cancels "the authorization issued under this subchapter for the vehicle". § 545.456(c) issues one authorization to an applicant for its automated motor vehicles. Does a § 545.459 sanction stop only the vehicle found not in safe condition, or the holder's whole authorization?
   - Assumed: Only the vehicle named (`reaches459`).
   - Search: no Texas opinion in the slice cites these sections
+- **finalityAfterExtension** (TN 545.459, GV 311.014): § 545.459(h) gives 10 days to ask for review and makes an unreviewed decision a "final determination on the 11th day". When the 10th day is a Saturday, Sunday or legal holiday, Gov't Code § 311.014(b) carries the time to ask past the 11th day. Is an unreviewed decision then final on the 11th day, or on the day after the extended time ends?
+  - Assumed: On the 11th day: it is a day the text names, not the last day of a period (`finalOn`).
+  - Search: no Texas opinion in the slice cites these sections
 - **whoOperates** (TN 545.455, TN 545.454, TN 541.001): § 545.454(a) makes the automated driving system, when engaged, "the operator of the vehicle, including for purposes of assessing compliance with applicable traffic or motor vehicle laws". Does a person "operate" an automated motor vehicle under § 545.455(c)-(d) when it runs without a human driver, and if so who: the authorization holder, the owner, or the person conducting the commercial enterprise?
   - Assumed: Yes: (d) reaches the person who conducts the commercial operation, the one (c)(1) requires to hold the authorization; § 545.454(a) governs traffic-law compliance, not (c) and (d) (`commits`).
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
-<details><summary><b>TN.DrivingWhileLicenseInvalid</b> (6) — <code>TxLaw/Rules/TN/DrivingWhileLicenseInvalid.lean</code></summary>
+<details><summary><b>TN.DrivingWhileLicenseInvalid</b> (8) — <code>TxLaw/Rules/TN/DrivingWhileLicenseInvalid.lean</code></summary>
 
+- **occupationalDrivingIsNoOffense** (TN 521.457, TN 521.249): Is driving within an occupational-license order (on the license, or on a copy of the order as a restricted license until the 45th day) outside § 521.457, which states no exception, and does a 45th day on a weekend or holiday carry to the next business day?
+  - Assumed: Yes to both (`restricted`, `a249a`); driving outside the restrictions remains an offense under § 521.457, and for one who holds the license also under § 521.253.
+  - Search: no Texas opinion in the slice cites these sections
 - **dExclusionReading** (TN 521.457, TN 521.341): In § 521.457(d), does 'other than an offense under Section 521.341' name the offense prosecuted (so it never applies, § 521.341 defining no offense) or the offense behind the order, so that no order resulting from a conviction for a § 521.341 offense, including a revocation, supports the notice defense?
   - Assumed: The offense prosecuted; only (c)'s carve-out for suspensions applies (`d`).
   - Search: No opinion construes the (d) exclusion 'other than an offense under Section 521.341'. The opinions that quote (c) and (d) are all unpublished: Medrano (1st Dist. 2009 memorandum opinion, 2842869), Mondy (6th Dist. 2017, Do Not Publish, 4120694) and Arthur (5th Dist. 2019, Do Not Publish, 4423719). …
 - **cdlScope** (TN 521.457): Does § 521.457(i)(1), '(h) does not apply to a commercial driver's license issued under Chapter 522', take only the CDL out of (h), or every license of a person who holds a CDL?
   - Assumed: Only the CDL: (h) is lost when the license to be suspended or extended is a Chapter 522 CDL (`i`).
   - Search: No opinion on disk cites § 521.457(h) or (i). Both were added in 2023 by H.B. 2190 and H.B. 842, effective September 1, 2023. Every candidate predates them, and none discusses a commercial driver's license under (i)(1).
+- **occupationalDefenseScope** (TN 521.249, GV 311.014): Is the affirmative defense of § 521.249(a-1) available for driving that does not keep to the court order's restrictions, that comes before the person applied, or that follows a revocation or the end of the suspension, and does its 10th day run past a weekend or holiday?
+  - Assumed: Yes to all (`a249a1`): the text states no such condition, and Gov't Code § 311.014(b) extends the period; driving before the order was issued is not reached.
+  - Search: no Texas opinion in the slice cites these sections
 - **fOrF2Governs** (TN 521.457): An uninsured driver who causes a collision resulting in serious bodily injury or death meets both § 521.457(f)(2) (Class B) and (f-2) (Class A). Which grade applies?
   - Assumed: (f-2), the specific provision: Class A (`grade`).
   - Search: No opinion decides whether (f)(2) Class B or (f-2) Class A governs when both are met. (f-2) shows up in only one opinion on disk: Oliva v. State, 548 S.W.3d 518 (Tex. Crim. App. 2018) (4278815). There it sits in a footnote string-cite of statutes that use 'if it is shown on the trial' grading …
@@ -3783,7 +4173,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TN.FinancialResponsibilityMinimums</b> (4) — <code>TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean</code></summary>
+<details><summary><b>TN.FinancialResponsibilityMinimums</b> (5) — <code>TxLaw/Rules/TN/FinancialResponsibilityMinimums.lean</code></summary>
 
 - **reducedFineFloor** (TN 601.191): Under § 601.191(d), may the court 'reduce the fine to less than $175' all the way to $0, or is there a floor (some fine must still be imposed)?
   - Assumed: No floor: any amount under $175, $0 included, is allowed (`d191`).
@@ -3794,6 +4184,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **subdivisionOneAmount** (TN 601.072): In § 601.072(a-1)(2) and (b)(2), does 'subject to the amount provided by Subdivision (1)' mean the statutory $30,000 and $250, or the per-person limit and exclusion the policy actually carries?
   - Assumed: The policy's own per-person limit and per-person exclusion (`paysBodily` passes `p.perPerson` and `p.exclPerson`); for a policy at the minimums the two agree.
   - Search: No opinion on disk construes 'subject to the amount provided by Subdivision (1)' in § 601.072(a-1)(2)/(b)(2). Critchfield and Jankowiak (courts of appeals) only paraphrase the statute ('subject to the $20,000.00 minimum') in a footnote while describing UM/UIM limits. That is a restatement, not a …
+- **governmentVehicleOffDuty** (TN 601.007): Does § 601.007(a), 'This chapter does not apply to a government vehicle', excuse anyone who operates such a vehicle, or only, as (b) suggests for officers, agents and employees, operation in the course of government employment?
+  - Assumed: Anyone who operates it (`s007a`), so (b) adds nothing.
+  - Search: no Texas opinion in the slice cites these sections
 - **exclusionOffLiabilityOrLimit** (TN 601.072): When a policy excludes 'the first $250 of liability' under § 601.072(b)(1) or (b)(3) (or the first $500 under (b)(2)), is that amount taken off the insured's liability before the (a-1) limit applies, or off the limit itself (so a minimum policy pays at most $29,750 for one person)?
   - Assumed: Off the liability; the limit then applies to what remains, so the full $30,000 / $60,000 / $25,000 can still be paid (`bodilyPaid`, `paysBodily`, `paysProperty`), not `paysOnePersonOffLimit`.
   - Search: No opinion on disk decides whether the 'first $250 of liability' exclusion in § 601.072(b) comes off the liability or off the limit. Each candidate cites § 601.072 only in passing, for the minimum coverage amounts ($20,000/$40,000 or $30,000), in UM/UIM, family-member-exclusion, PIP-offset or …
@@ -3808,7 +4201,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TN.MotorVehicleRecords</b> (3) — <code>TxLaw/Rules/TN/MotorVehicleRecords.lean</code></summary>
+<details><summary><b>TN.MotorVehicleRecords</b> (5) — <code>TxLaw/Rules/TN/MotorVehicleRecords.lean</code></summary>
 
 - **fraudPreventionScope** (TN 730.007): Does 'any requested personal information' in § 730.007(e) override the three-item limit of § 730.007(b)?
   - Assumed: Yes.
@@ -3819,10 +4212,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **redisclosureByTheSubject** (TN 730.003, TN 730.013): Is a person who receives their own information an 'authorized recipient' bound by § 730.013(b)'s limit on redisclosure?
   - Assumed: Yes, on the words of § 730.003(1-a).
   - Search: no Texas opinion in the slice cites these sections
+- **secondHandRedisclosure** (TN 730.003, TN 730.013): Is a person who receives personal information from an authorized recipient under § 730.013(b), not from an agency, bound by the limits of § 730.013(a) and (b) on format and use, or only by the limit of (c-1) on who may receive it?
+  - Assumed: By all three.
+  - Search: no Texas opinion in the slice cites these sections
+- **photoExceptionReach** (TN 730.004, TN 730.007): § 730.007(c) says § 730.007 does not prohibit disclosing a photograph to a law enforcement agency and others, but § 730.004 forbids any disclosure except as §§ 730.005-730.007 provide, and § 730.007(b) lists no photograph. May the agency disclose a photograph to a recipient (c) names?
+  - Assumed: Yes: (c) excepts that disclosure from the prohibition, without the conditions of § 730.007(a) and (b).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
-<details><summary><b>TN.OccupantRestraints</b> (7) — <code>TxLaw/Rules/TN/OccupantRestraints.lean</code></summary>
+<details><summary><b>TN.OccupantRestraints</b> (8) — <code>TxLaw/Rules/TN/OccupantRestraints.lean</code></summary>
 
 - **operatorIsRiding** (TN 545.413): Is the operator of a passenger vehicle 'riding in a passenger vehicle while the vehicle is being operated' under § 545.413(a)(1)(B)?
   - Assumed: Yes: `a1B` and `a1` reach the operator as well as passengers.
@@ -3842,6 +4241,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **notRequiredUnder412a** (TN 545.413, TN 545.412): Is a child 'not required to be secured in a child passenger safety seat system under Section 545.412(a)' (§ 545.413(b)(2), (b-1)) when § 545.412(e) makes the section inapplicable (a for-hire vehicle, all positions occupied), or only when the child falls outside (a)'s age and height description?
   - Assumed: Only (a)'s description of the child counts (`notRequired`); the reading that applies the (e) exemptions is kept as `requiredInFact` and `bInFact`.
   - Search: No opinion decides whether the exemptions in § 545.412(e) make a child 'not required ... under Section 545.412(a)' for § 545.413(b)(2) or (b-1). Lerma v. State (Tex. Crim. App. 2018; 6108281) cites § 545.412(a) only as a further traffic offense. State v. Johnson (Tex. Crim. App. 2007; 1423539, …
+- **statementDueOnAWeekend** (TN 545.413, GV 311.014): When the 10th day after the offense under § 545.413(e)(2) is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) let the physician's statement be presented to the court on the next day that is none of these?
+  - Assumed: Yes: `e2On` carries the 10th day past weekends and holidays; `e2` is the count to the day the statute names. The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
 - **childNotOperator** (TN 545.413): Can the 'child who is younger than 17' of § 545.413(b)(2) and (b-1) be the operator, so that a 15- or 16-year-old driver who is unbelted also 'allows' a child to ride unbelted?
   - Assumed: No: the child is someone other than the operator (`!r.isOperator` in `b2With` and `b_1`).
   - Search: No candidate opinion addresses whether the 'child' of § 545.413(b)(2) or (b-1) can be the operator. The candidates are about seat-belt evidence in civil trials (Vasquez, Nabors, Agbor, Loera, Bay, Cooper Tire) or traffic stops (West, Morrison, Berrett). None of them construes (b) or (b-1) on this …
@@ -3885,6 +4287,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>TN.RecklessDriving</b> (1) — <code>TxLaw/Rules/TN/RecklessDriving.lean</code></summary>
+
+- **noNoticeIssued** (TN 542.404, TN 545.401): Under § 542.404(a) ('and any written notice to appear issued for the offense states on its face that workers were present'), does the fine for an offense under § 545.401 double when no written notice to appear was issued, or only when a notice was issued and says so?
+  - Assumed: It doubles with no notice: the words condition any notice that is issued and do not require one (`a404`).
+  - Search: no Texas opinion in the slice cites these sections
+
+</details>
+
 <details><summary><b>TN.RefusalLicenseSuspension</b> (6) — <code>TxLaw/Rules/TN/RefusalLicenseSuspension.lean</code></summary>
 
 - **tenYearsInclusive** (TN 724.035): Subsection (b) counts contacts 'during the 10 years preceding the date of the person's arrest'. Is a contact on the tenth anniversary of the arrest date inside the ten years?
@@ -3908,7 +4318,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TN.SchoolBusAndMoveOver</b> (5) — <code>TxLaw/Rules/TN/SchoolBusAndMoveOver.lean</code></summary>
+<details><summary><b>TN.SchoolBusAndMoveOver</b> (6) — <code>TxLaw/Rules/TN/SchoolBusAndMoveOver.lean</code></summary>
 
 - **holidayExtension** (TN 545.066, TN 545.157, GV 311.014): Does Gov't Code § 311.014(b) ('If the last day of any period is a Saturday, Sunday, or legal holiday, the period is extended') lengthen the five-year lookback of § 545.066(c)(1) and § 545.157(c)(1) when its last day falls on such a day?
   - Assumed: No: the period ends on the day § 311.014(c) gives, with no extension (`within5`, not `within5b`).
@@ -3919,6 +4329,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **whichSubdivisionGoverns** (TN 545.066, TN 545.157): When more than one of (c)(1)-(3) of § 545.066 or § 545.157 fits one offense (for example a repeat within five years that also causes injury), which punishment applies?
   - Assumed: The most serious: (c)(3), then (c)(2), then (c)(1) (`punish066`, `punish157`).
   - Search: No candidate opinion decides which of (c)(1)-(3) of § 545.066 or § 545.157 applies when more than one fits. The opinions on disk that cite these sections do other things. Grisham and Ryder are tort-claims cases. Boggs, Heard, Castaneda, Zavala, Rascoe and Larry are reasonable-suspicion stops. …
+- **noNoticeIssued** (TN 542.404, TN 545.066, TN 545.157): Under § 542.404(a) ('and any written notice to appear issued for the offense states on its face that workers were present'), does the fine double when no written notice to appear was issued for the offense, or only when a notice was issued and says so?
+  - Assumed: It doubles with no notice: the words condition any notice that is issued and do not require one (`a404`).
+  - Search: no Texas opinion in the slice cites these sections
 - **previouslyConvictedWhen** (TN 545.066, TN 545.157): Under § 545.066(c)(3) ('has been previously convicted under Subdivision (2)') and § 545.157(d-1) ('shown on the trial ... has previously been convicted'), must the earlier conviction come before the present offense was committed, or only before its trial?
   - Assumed: Before the trial of the present offense (`Prior.convicted`, `c066_3`, `d1_157`).
   - Search: No opinion decides whether the prior conviction in § 545.066(c)(3) or § 545.157(d-1) must come before the present offense or only before trial. Oliva (CCA, PD-0398-17) lists § 545.066(c)(3) in a footnote among statutes using 'if it is shown on the trial of' while deciding a DWI …
@@ -3928,7 +4341,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TN.TextingWhileDriving</b> (5) — <code>TxLaw/Rules/TN/TextingWhileDriving.lean</code></summary>
+<details><summary><b>TN.TextingWhileDriving</b> (6) — <code>TxLaw/Rules/TN/TextingWhileDriving.lean</code></summary>
 
 - **d2Scope** (TN 545.4251): Does § 545.4251(d)(2) exempt an FCC licensee's use of a portable wireless communication device while the licensee is also operating another radio frequency device, or only the use of that other device?
   - Assumed: The literal reading: the operator is exempt while so operating (`d2`).
@@ -3945,6 +4358,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **class1241** (TN 545.4251, PE 12.41): For Penal Code Chapter 12, Subchapter D, is a conviction under § 545.4251(e) Class C (fine only as applied) or Class B (jail is affixed to the offense by § 545.4251(f))?
   - Assumed: Per range applied: Class C under (e) (`classify1241`).
   - Search: No opinion decides whether an (e) fine-only conviction is classified by the range applied or by the offense as a whole, given that (f) attaches jail when death or serious bodily injury is shown. Phifer v. State, 787 S.W.2d 395 (Tex. Crim. App. 1990), and Jones v. State, 796 S.W.2d 183 (Tex. Crim. …
+- **noNoticeIssued** (TN 542.404, TN 545.4251): Under § 542.404(a) ('and any written notice to appear issued for the offense states on its face that workers were present'), does the fine for an offense under § 545.4251 double when no written notice to appear was issued, or only when a notice was issued and says so?
+  - Assumed: It doubles with no notice: the words condition any notice that is issued and do not require one (`workZone`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -3965,6 +4381,17 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **whichJuly1** (TX 33.01): In the second sentence of § 33.01(a), does "a tax delinquent on July 1" mean delinquent on any July 1, or only on July 1 of the year in which it becomes delinquent (the words of the first sentence), for a tax whose delinquency date falls after July 1?
   - Assumed: Any July 1 (`s3301_a`), not only that year's (`s3301_a_sameYear`).
   - Search: No candidate opinion decides the issue. The candidates (Richardson ISD v. GE Capital, 58 S.W.3d 290; City of Houston v. First City, 827 S.W.2d 462; Spring Branch ISD v. Siebert, 100 S.W.3d 520; City of Bellaire v. Sewell, 426 S.W.3d 116; and others) only quote or paraphrase § 33.01(a). In none of …
+
+</details>
+
+<details><summary><b>TX.FederalExemption</b> (2) — <code>TxLaw/Rules/TX/FederalExemption.lean</code></summary>
+
+- **revocationInSeptember** (TX 23.12): When a notice revoking a § 23.12(f) application is filed during September, is "the next September following the date" the rest of that month or September of the next year?
+  - Assumed: September of the next year (`revokedFrom`).
+  - Search: no Texas opinion in the slice cites these sections
+- **changeOfOwnership** (TX 23.12): From which tax year does a change of ownership end a § 23.12(f) application, and does a change between 1 September and 1 January end it for the year about to begin?
+  - Assumed: It ends for every tax year that begins after the change, including the year about to begin (`electionApplies`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
@@ -4009,11 +4436,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: If and only if (`f2`), since the opening words of (f), 'except as provided by Subdivision (2)', make (f)(2) the way back into 'new improvement'.
   - Search: No Texas court opinion on disk construes § 23.23(f) or its 'only if' language. Of the full-text opinions, only Attorney General opinions (3899019, 4128136 and others) discuss subsection (f), and they never count. Bader, Cunningham, Martinez, Gladden and Covert cite § 23.23 for other points.
   - Attorney General (agrees): Tex. Att'y Gen. Op. No. GA-0805 (2010): Yes, 'only if' works as 'if' too: in the Attorney General's third Hurricane Ike scenario (a homestead rendered uninhabitable and rebuilt with more square footage or a better exterior), (f)(2) 'requires that the replacement structure be treated as a new improvement', so its market value is added …
-- **gWholeStructure** (TX 23.23): When a replacement structure remains a new improvement under § 23.23(f)(2) and (g), does (a)(2)(C) count the market value of the whole structure, or only the value of what the disaster recovery program did not make necessary ('only to the extent necessary')?
+- **gWholeStructure** (TX 23.23): When a replacement structure remains a new improvement under § 23.23(f)(2) and (g), including one built beyond what the program required, does (a)(2)(C) count the market value of the whole structure, or only the value of what the disaster recovery program did not make necessary ('only to the extent necessary')?
   - Assumed: The whole structure (`a2C`), because (f)(2) says 'the replacement structure is considered to be a new improvement'; the apportioned reading is `a2CApportioned`.
   - Search: No opinion on disk decides whether (a)(2)(C) counts the whole replacement structure or only the part the disaster recovery program did not make necessary under § 23.23(f)(2) and (g). Martinez v. Dallas CAD (339 S.W.3d 184) and Bader (139 S.W.3d 778) treat the residence homestead as a single unit …
 - **gExcusesOwnFeature** (TX 23.23): Under § 23.23(g), when the disaster recovery program made one feature necessary (larger footage, (g)(1), or better exterior, (g)(2)) and the structure also has the other feature of (f)(2) that the program did not require, is the structure still a new improvement?
-  - Assumed: Yes: read with 'only to the extent necessary', a necessity excuses only its own feature, (f)(2)(A) by (g)(1) and (f)(2)(B) by (g)(2) (`f2`).
+  - Assumed: Yes: read with 'only to the extent necessary', a necessity excuses only its own feature, (f)(2)(A) by (g)(1) and (f)(2)(B) by (g)(2), and only as far as the program required it, so more of a required feature than that also keeps the structure new (`f2`).
   - Search: No opinion on disk construes § 23.23(g), the disaster recovery program provision. The candidates cite § 23.23 for unrelated points (land and improvement as one unit, market versus appraised value, proportional ownership, first year of the cap), or are Attorney General opinions or unpublished.
 
 </details>
@@ -4110,11 +4537,14 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TX.SalesTaxRates</b> (4) — <code>TxLaw/Rules/TX/SalesTaxRates.lean</code></summary>
+<details><summary><b>TX.SalesTaxRates</b> (5) — <code>TxLaw/Rules/TX/SalesTaxRates.lean</code></summary>
 
 - **asAResultOf** (TX 321.101, TX 321.103): Is § 321.101(f)'s 'if as a result of the adoption or increase of the tax the combined rate ... would exceed two percent' tested on the rates as they would stand after the change, whatever they were before, and does (f) reach only adoptions and increases, leaving a reduction to § 321.103(a)-(b)?
   - Assumed: Yes to both: `f` tests `withinCap` on the new rates whenever either § 321.101 tax rises, and allows any change that raises neither.
   - Search: No court opinion addresses when § 321.101(f)'s two percent cap is tested, or whether it reaches reductions. The candidates are Combs v. City of Webster (a sale-location and jurisdiction dispute that cites § 321.101 only in passing), Fifteenth Court of Appeals briefs (not opinions), and AG opinions, …
+- **wholeDollarPrice** (TX 151.053, TX 151.051, TX 321.201, TX 323.201): § 151.053(a) states its half-cent rounding rule 'If the sales price involves a fraction of a dollar'. Where no local sales tax applies, how is a fraction of a cent of state tax on a whole-dollar price treated (for example $1.00 at 6-1/4 percent, which is 6.25 cents)?
+  - Assumed: The same way: less than one-half cent is not collected, and one-half cent or more is collected as one cent (`taxOn`).
+  - Search: no Texas opinion in the slice cites these sections
 - **whatGExcludes** (TX 321.101): Does § 321.101(g) only take open-water areas out of what counts as another subdivision's 'territory' in the municipality (so the subdivision's tax is left out of the (f) sum), or does it also take those areas out of the 'locations in the municipality' at which (f) tests the combined rate?
   - Assumed: Only the first: a subdivision in the municipality only over qualifying open water is not counted (`counted`), and the set of locations is unchanged (`withinCap`).
   - Search: No court opinion decides it. Three kinds of candidates came up. The City of Coppell and City of Aledo documents (11157697, 11157698, 11211593, 11211595, 11239644) are party briefs filed in the Fifteenth Court of Appeals, not opinions. The Texas Attorney General opinions (3898356, 4129964, 3897364, …
@@ -4127,10 +4557,13 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>Theft</b> (2) — <code>TxLaw/Rules/Theft.lean</code></summary>
+<details><summary><b>Theft</b> (3) — <code>TxLaw/Rules/Theft.lean</code></summary>
 
 - **replicaManufacturedBefore1899** (PE 46.01, PE 31.03): In § 46.01(3)(B), 'a replica of an antique or curio firearm manufactured before 1899', does 'manufactured before 1899' describe the firearm that is copied, or the replica?
   - Assumed: The firearm that is copied (`Device.replicaOfOneMade`, `Device.isFirearm`): a modern replica of a pre-1899 firearm is not a firearm unless it uses rim fire or center fire ammunition.
+  - Search: no Texas opinion in the slice cites these sections
+- **whenPenaltyHApplies** (PE 31.03, PE 12.50): In § 31.03(f-3), does 'the penalty described by Subsection (e)(4)(H) applies' reach every theft whose facts meet (e)(4)(H), or only one punished as a state jail felony on those facts? What if another state jail subdivision is also met, another is charged, or (f) raises the grade above state jail?
+  - Assumed: Only where the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met (`f3Bars1250`). A volunteer's theft graded higher under (e), or charged lower by value, can still be raised under § 12.50; one that (f) raises above state jail cannot.
   - Search: no Texas opinion in the slice cites these sections
 - **doIncreasesStack** (PE 31.03): When more than one of § 31.03(f), (f-1) and (f-2) is shown, is the offense increased once, or once for each?
   - Assumed: Once (`punishedAs`), not once for each (`punishedAsStacked`).
@@ -4138,10 +4571,13 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>UT.GasPipelineSafetyPenalties</b> (3) — <code>TxLaw/Rules/UT/GasPipelineSafetyPenalties.lean</code></summary>
+<details><summary><b>UT.GasPipelineSafetyPenalties</b> (4) — <code>TxLaw/Rules/UT/GasPipelineSafetyPenalties.lean</code></summary>
 
 - **guidelinesBinding** (UT 121.206): § 121.206(e) requires the guidelines to allow a penalty over $5,000 for an (a)(3) violation only on justified enhancement, but (c) says only that the commission 'shall consider' the guidelines. Is the $5,000 limit binding on an assessment?
   - Assumed: Yes: an (a)(3) penalty over $5,000 per violation requires justified enhancement (`e`).
+  - Search: no Texas opinion in the slice cites these sections
+- **jailForWhichOffense** (UT 121.310): In § 121.310(b), does 'the offense may be punishable by confinement in jail' reach every offense under the section, or only one related to pipeline safety, named in the sentence just before?
+  - Assumed: Every offense under the section (`bJail`), not `bJailSafetyOnly`.
   - Search: no Texas opinion in the slice cites these sections
 - **singleOffenseMaximum** (UT 121.310): In § 121.310(c), is 'the maximum amount imposed on conviction of a single offense under this section' the statutory maximum ($2 million under (b)) or the largest fine actually imposed on one of the offenses?
   - Assumed: The statutory maximum, $2 million (`singleOffenseMax`, `c`), not `cOther`.
@@ -4152,10 +4588,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>UT.GasUtilityTaxPenalties</b> (7) — <code>TxLaw/Rules/UT/GasUtilityTaxPenalties.lean</code></summary>
+<details><summary><b>UT.GasUtilityTaxPenalties</b> (9) — <code>TxLaw/Rules/UT/GasUtilityTaxPenalties.lean</code></summary>
 
 - **dueAndUnpaidWhen** (UT 122.202, UT 122.205): Is 'the amount of the tax due and unpaid' (§ 122.202) and the amount drawing § 122.205 interest measured at the due date, or as later part payments reduce it?
   - Assumed: Measured at the due date: the tax less what was paid by then (`unpaid`).
+  - Search: no Texas opinion in the slice cites these sections
+- **rateReliefAndGasUtilityTax** (UT 104.375, UT 122.051): Is the Chapter 122 gas utility tax one of the 'utility gross receipts taxes and assessments' from which § 104.375(b) exempts a gas utility's receipt of customer rate relief charges?
+  - Assumed: Yes: the charges are left out of gross receipts (`s104_375b`).
+  - Search: no Texas opinion in the slice cites these sections
+- **dueOnAWeekend** (UT 122.103, UT 122.201, UT 122.202, GV 311.014): When the 20th, or the 30th day after the date required, is a weekend or holiday, does Gov't Code § 311.014(b) extend it, and do the §§ 122.201(2) and 122.202(2) days run from the extended due date or from the 20th?
+  - Assumed: Both are extended, and the 30 days run from the extended due date (`daysAfterDueOn`). The case law has not been searched for this.
   - Search: no Texas opinion in the slice cites these sections
 - **costsAboveReceipts** (UT 122.052, UT 122.001): When a gas utility's § 122.052 costs exceed its gross receipts for a quarter, is its gross income zero, or may the excess be carried to another quarter?
   - Assumed: Gross income is zero and nothing carries over (`s122_052`).
@@ -4178,16 +4620,19 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>UT.GrossReceiptsAssessment</b> (5) — <code>TxLaw/Rules/UT/GrossReceiptsAssessment.lean</code></summary>
+<details><summary><b>UT.GrossReceiptsAssessment</b> (6) — <code>TxLaw/Rules/UT/GrossReceiptsAssessment.lean</code></summary>
 
+- **dueDateOnAWeekend** (UT 16.002, UT 1.002, GV 311.014): § 16.002 says the assessment is due on a named date. If that date is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) make payment on the next business day timely, with no fee under § 16.003?
+  - Assumed: Yes: lateness is counted from the next business day (`dueOn`, `daysLateOn`).
+  - Search: no Texas opinion in the slice cites these sections
 - **rounding** (UT 16.001, UT 16.003): § 16.001(b) sets the assessment at one-sixth of one percent of gross receipts, and § 16.003 sets a fee of 10 percent and interest at 12 percent a year. How are fractions of a cent rounded?
   - Assumed: Each is rounded down to a whole cent (`s001b`, `s003a`, `interestOn`).
   - Search: None of the three candidates deals with rounding fractions of a cent. Opinions 2873315 and 2873316 (Evercom, Austin Court of Appeals, 2007) decide only whether a non-dominant interexchange carrier is subject to the gross receipts assessment. Oncor v. Giovanni Homes (3092268) mentions chapter 16 …
 - **whoMayPayQuarterly** (UT 16.002, UT 16.001, UT 11.004, UT 31.002, UT 51.002): § 16.002(b) lets 'a public utility' pay quarterly. May a retail electric provider or electric cooperative, both assessed under § 16.001(a) but excluded from 'electric utility' by § 31.002(6)(G)-(H), also pay quarterly? May an interexchange carrier that is not a certificated local exchange company, assessed under § 16.001(a) but not a 'dominant carrier' (§ 51.002(2)(B)) and so not a 'public utility' (§ 51.002(8))?
   - Assumed: No for all three: only a public utility as § 11.004 defines it (`s002b`); an entity with kind := .other and interexchangeCarrier := true is assessed but `planAllowed` refuses it the quarterly plan.
   - Search: No opinion decides who may pay quarterly under section 16.002(b). Evercom (2873315/2873316, Austin Court of Appeals, 2007) holds that section 16.001(a) assesses non-dominant interexchange carriers even though they are not public utilities under section 51.002. That is the coverage question, which …
-- **interestStart** (UT 16.003): Under § 16.003(b), once an assessment is delinquent for more than 30 days, does interest run from the due date or only from the 31st day?
-  - Assumed: Only from the 31st day, for daysLate - 30 days (`s003b`), not from the due date (`s003bFromDue`).
+- **interestStart** (UT 16.003, UT 1.002, GV 311.014): Under § 16.003(b), once an assessment is delinquent for more than 30 days, does interest run from the due date or only from the 31st day? If the 30th day is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) carry it to the next business day?
+  - Assumed: Only from the 31st day, for daysLate - 30 days (`s003b`), not from the due date (`s003bFromDue`); the 30th day is not carried forward.
   - Search: No Texas opinion in the CourtListener slice cites section 16.003. A grep of the opinions directory found nothing on when section 16.003(b) interest starts to run.
 - **quarterlyAmounts** (UT 16.002, UT 16.003): § 16.002(b) allows 'quarterly payments' but does not say how much each must be, nor whether § 16.003 reckons the fee and interest on each late installment separately.
   - Assumed: One fourth each, rounded down, with the remainder in the May payment (`installment`); the fee and interest run on each late installment (`owedOnPlan`).
@@ -4198,7 +4643,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>UT.UtilityPenaltyCaps</b> (9) — <code>TxLaw/Rules/UT/UtilityPenaltyCaps.lean</code></summary>
+<details><summary><b>UT.UtilityPenaltyCaps</b> (11) — <code>TxLaw/Rules/UT/UtilityPenaltyCaps.lean</code></summary>
 
 - **dLimitScope** (UT 15.023): Does the $5,000 limit for violations outside the highest class in § 15.023(d) also bind the $1,000,000 caps of (b-1) and (b-2), which are 'notwithstanding Subsection (b)' only, and is the $5,000 measured per violation (each day where the text makes each day a separate violation)?
   - Assumed: Yes to both: (d) applies to (b), (b-1) and (b-2), per violation (`d`, `perViolationMax`).
@@ -4215,9 +4660,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **payPhoneOwnGround** (UT 55.178, UT 15.028): Is § 55.178(c) ('A provider that violates this section ... is subject to a civil penalty as provided by Section 15.028 unless' it cures within 14 days) its own ground of civil liability without the knowledge element of § 15.028(a), or does it only add a cure to § 15.028(a)?
   - Assumed: Its own ground, with no knowledge element (`PayPhoneReading.ownGround`, used by `combinedMax`).
   - Search: The packet lists no candidate opinions, and no opinion on disk cites Util. Code § 55.178.
+- **noNoticeNoPenalty** (UT 55.178, UT 15.028): Under § 55.178(c) a provider may avoid the civil penalty by correcting not later than the 14th day after it receives written notice of the violation. Is a provider that has received no written notice, and has not yet corrected, subject to a penalty?
+  - Assumed: No: the time to cure has not begun (`cureOpen`). The other reading is that it is subject at once, defeasibly, until it corrects in time.
+  - Search: no Texas opinion in the slice cites these sections
 - **disgorgementWithoutPenalty** (UT 15.023, UT 15.024): Section 15.023(e) requires disgorgement for a § 39.157 violation 'in addition to the assessment of a penalty'. Must the commission order disgorgement when it finds a § 39.157 violation but assesses no penalty?
   - Assumed: Yes: the duty attaches whenever a § 39.157 violation is found (`e`, `minDisgorgement`), since § 15.024(f) speaks of 'a penalty or disgorgement order'.
   - Search: In re Oncor (Tex. 2021, opinion 4698905, n.48) only lists disgorgement under § 15.023(e) among the Commission's powers, in a footnote. No court decides whether disgorgement is required when no penalty is assessed.
+- **reviewDueOnAWeekend** (UT 15.023, UT 1.002, GV 311.014): Section 15.023(f) requires a voluntary mitigation plan to be reviewed 'at least once every two years' and by the 90th day after a design change. If the last day is a weekend or holiday, does Gov't Code § 311.014(b) allow the review on the next business day?
+  - Assumed: Yes for both limits (`fReviewDue`).
+  - Search: no Texas opinion in the slice cites these sections
 - **knowinglyScope** (UT 15.028): In § 15.028(a), does 'knowingly' modify only 'violates this title', or also 'fails to perform a duty imposed on it' and 'fails or refuses to obey an order ...'?
   - Assumed: Only 'violates this title' (`KnowinglyReading.firstVerbOnly`, used by `combinedMax`).
   - Search: The packet lists no candidate opinions. A grep of all 3,103 opinions finds § 15.028 cited only in TXU Generation (3d COA 2005), as a remedy citation that does not construe 'knowingly'.
@@ -4263,21 +4714,24 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>WA.GroundwaterPermitFinality</b> (1) — <code>TxLaw/Rules/WA/GroundwaterPermitFinality.lean</code></summary>
+<details><summary><b>WA.GroundwaterPermitFinality</b> (2) — <code>TxLaw/Rules/WA/GroundwaterPermitFinality.lean</code></summary>
 
 - **secondRequestForRehearing** (WA 36.412, WA 36.413): Is a written decision rendered after rehearing final when rendered, under § 36.413(a)(2)(B), or must a party file a further request for rehearing before suing?
   - Assumed: Final when rendered (`finalOn` takes `renderedAfterRehearing`).
   - Search: no Texas opinion in the slice cites these sections
+- **boardTimeExtended** (WA 36.412, GV 311.014): When the board's time to grant or deny a request for rehearing ('before the 91st day' after submission) ends on a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) give the board through the next business day, so that the denial by operation of law, and finality, come later?
+  - Assumed: Yes: § 311.014(b) speaks of 'the last day of any period' (`actionInTime`, `denialByLawDay`).
+  - Search: no Texas opinion in the slice cites these sections
 
 </details>
 
-<details><summary><b>WA.IrrigationAssessmentCollectionTemplate</b> (7) — <code>TxLaw/Rules/WA/IrrigationAssessmentCollectionTemplate.lean</code></summary>
+<details><summary><b>WA.IrrigationAssessmentCollectionTemplate</b> (8) — <code>TxLaw/Rules/WA/IrrigationAssessmentCollectionTemplate.lean</code></summary>
 
 - **notPaidByFirstDay** (WA 51.313, WA 51.310, WA 55.363, WA 58.313): Under § 51.313(a), is an assessment paid on the first day of the month following the due date paid "by" that day, or is it already delinquent on that day?
   - Assumed: Delinquent on the first day itself, agreeing with § 51.310 (`S313.aDelinquent`; the other reading is `S313.aDelinquentInclusive`).
   - Search: The only candidate is Herrera v. Mata (Tex. App.—Corpus Christi 2023, opinion 9388941). It is a published court of appeals opinion, but it decides only whether ultra vires claims about notice under § 58.306 survive a plea to the jurisdiction. It quotes § 58.313(a) but never says whether a payment …
 - **paidOnRemovalDay** (WA 51.307, WA 55.356, WA 58.307): Under § 51.307(b), is payment made on the same day the crop is removed from the county made "before the crop is removed"?
-  - Assumed: Yes: a payment on the day of removal counts as before it (`S307.bTimely`).
+  - Assumed: Yes: a payment on the day of removal counts as before it (`S307.bTimely`, `S307.bTimelyOn`).
   - Search: The packet finds no Texas opinion in the corpus that cites §§ 51.307, 55.356 or 58.307. A grep of the opinions directory found none either.
 - **feeBaseDay** (WA 51.313, WA 55.363, WA 58.313): The § 51.313(b) fee is 15 percent "on the unpaid assessment, penalty, and interest", and interest keeps running: is that base measured on the day suit is filed (or the attorney takes the claim), or on the day of payment or judgment?
   - Assumed: On the same day as the amount owed is measured (`owed`); the suit-day reading is `owedFeeFixedAtSuit`.
@@ -4291,13 +4745,16 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **interestMethod** (WA 51.313, WA 55.363, WA 58.313): § 51.313(a)'s interest "at the rate of 15 percent a year": simple or compound, on what base (the assessment alone, or also the penalty), on what day-count, and how rounded?
   - Assumed: Simple interest on the unpaid assessment only, whole days over a 365-day year, rounded down to the cent (`S313.aInterest`).
   - Search: Herrera (9388941) is the only candidate. It quotes the 15 percent a year interest clause of § 58.313(a) as background. It says nothing about simple versus compound interest, the base, the day-count or rounding.
+- **lienForServiceCharges** (WA 51.309, WA 51.302, WA 55.359, WA 55.358, WA 58.309, WA 58.302): § 51.309(a)'s crop lien secures an assessment "under Section 51.305(a)", but § 51.302(d) speaks of that lien "for the service furnished to the person". Does the lien also secure a water-use charge not imposed under § 51.305(a)?
+  - Assumed: No: § 51.309(a) names only § 51.305(a) assessments, and § 51.302(d) only says a contract does not waive the lien (`lienPenaltyOut`, `lienPenaltyIn`).
+  - Search: no Texas opinion in the slice cites these sections
 - **penaltyAboveCap** (WA 51.313, WA 55.363, WA 58.313): If a district sets the § 51.313(a) penalty above the "up to 15 percent" the text allows, is the penalty void, or collectible up to 15 percent?
   - Assumed: Collectible up to 15 percent: the rate is read down to the cap (`S313.aPenalty`).
   - Search: Herrera (9388941) is the only candidate. It does not discuss the penalty of up to 15 percent, or a penalty set above it. No other opinion on disk addresses this.
 
 </details>
 
-<details><summary><b>WA.WaterRightNonuseCancellation</b> (8) — <code>TxLaw/Rules/WA/WaterRightNonuseCancellation.lean</code></summary>
+<details><summary><b>WA.WaterRightNonuseCancellation</b> (9) — <code>TxLaw/Rules/WA/WaterRightNonuseCancellation.lean</code></summary>
 
 - **diligenceStandards** (WA 11.146): Do § 11.146(b) "work diligently" and § 11.146(f) "prosecuted ... with all reasonable diligence" set the same standard of diligence?
   - Assumed: Yes: one fact, `Permit.diligent`, serves both (`S146.b`, `S146.f`).
@@ -4308,9 +4765,12 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **nonuseMeasure** (WA 11.173): Under § 11.173(a), is the part of the water "not ... put to beneficial use at any time during the 10-year period" the authorized amount less the most used in any one year of the period?
   - Assumed: Yes: `S173.nonuse` is the authorized amount less the peak yearly use in the window.
   - Search: No opinion says how to measure the nonuse under § 11.173(a). LCRA (1982) paraphrases the statute: if some water was used, the right 'is subject to cancellation to the extent of his non-use.' That is a description, not a holding on peak-year use. The Brazos River Auth. passage (op. 4701229) is from …
-- **exemptionsReach177** (WA 11.173, WA 11.177): Do the § 11.173(b) exemptions limit the commission's duty under § 11.177(a) to "cancel ... to the extent that it finds" nonuse without diligence or justification?
+- **exemptionsReach177** (WA 11.173, WA 11.177): Do the § 11.173(b) exemptions limit the commission's duty under § 11.177(a) to "cancel ... to the extent that it finds" the matters listed in § 11.177(a)(1) and (2)?
   - Assumed: Yes: `s177a` cancels only `S173.cancellable`, which applies § 11.173(b).
   - Search: No opinion decides whether the § 11.173(b) exemptions limit § 11.177(a). The only hit is the Brazos River Auth. dissent (op. 4701229), which mentions § 11.177(a) in passing, says the City 'may be correct,' and does not decide anything. The Ware hits are statute printouts in a party brief.
+- **justificationWithoutDiligence** (WA 11.177): Under § 11.177(a)(2), must the commission cancel for nonuse when the holder "has not used reasonable diligence" but the nonuse is justified, given the words "or is otherwise unjustified in the nonuse"?
+  - Assumed: Yes: either part meets the finding (`s177a2`), so only a holder who was both diligent and justified is safe.
+  - Search: no Texas opinion in the slice cites these sections
 - **startOnDeadlineDay** (WA 11.146, WA 11.145): Under § 11.146(a), is construction begun on the last day of the time specified in § 11.145 begun "within the time"?
   - Assumed: Yes: only a start after the last day is late (`S146.a`, `S146.f`).
   - Search: No opinion decides whether a start on the last day counts as 'within the time.' Brazos River Auth. v. City of Houston (op. 4701230, Tex. App.—Austin 2021) only describes § 11.145/§ 11.146 in general terms ('authorizes cancellation of a permit if the permittee fails to begin construction on time') …
@@ -4330,37 +4790,37 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-974 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+1,113 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
+| `TxLaw/Rules/BC/DtpaDamagesAndNotice.lean` | 22 |
 | `TxLaw/Rules/AL/AlcoholHoursOfSale.lean` | 17 |
-| `TxLaw/Rules/BC/DtpaDamagesAndNotice.lean` | 16 |
+| `TxLaw/Rules/ES/SmallEstateAffidavit.lean` | 16 |
+| `TxLaw/Rules/FA/ProtectiveOrderDuration.lean` | 14 |
+| `TxLaw/Rules/IN/PreferredProviderPromptPay.lean` | 14 |
 | `TxLaw/Rules/BC/SalesDepositAndLimitations.lean` | 13 |
-| `TxLaw/Rules/CN/LegislativeVoteThresholds.lean` | 12 |
+| `TxLaw/Rules/CN/LegislativeVoteThresholds.lean` | 13 |
+| `TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean` | 13 |
+| `TxLaw/Rules/NR/OilGasProceedsTiming.lean` | 13 |
+| `TxLaw/Rules/ED/ClassSizeAndOperatingMinutes.lean` | 12 |
 | `TxLaw/Rules/ES/IntestateShares.lean` | 12 |
-| `TxLaw/Rules/ES/SmallEstateAffidavit.lean` | 12 |
-| `TxLaw/Rules/FA/ProtectiveOrderDuration.lean` | 12 |
-| `TxLaw/Rules/LA/WorkersCompIncomeBenefits.lean` | 12 |
+| `TxLaw/Rules/FA/StandardPossessionSchedule.lean` | 12 |
 | `TxLaw/Rules/PR/PersonalPropertyExemption.lean` | 12 |
 | `TxLaw/Rules/HS/AdministrativePenaltyResponseTemplate.lean` | 11 |
-| `TxLaw/Rules/IN/PreferredProviderPromptPay.lean` | 11 |
-| `TxLaw/Rules/ED/ClassSizeAndOperatingMinutes.lean` | 10 |
+| `TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean` | 11 |
+| `TxLaw/Rules/LA/PaydayLawDeadlines.lean` | 11 |
+| `TxLaw/Rules/PR/HomesteadSize.lean` | 11 |
+| `TxLaw/Rules/UT/GasUtilityTaxPenalties.lean` | 11 |
+| `TxLaw/Rules/CN/BillOfRightsAndProperty.lean` | 10 |
 | `TxLaw/Rules/FI/ConsumerLoanRateBrackets.lean` | 10 |
-| `TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean` | 10 |
-| `TxLaw/Rules/LA/PaydayLawDeadlines.lean` | 10 |
-| `TxLaw/Rules/NR/OilGasProceedsTiming.lean` | 10 |
+| `TxLaw/Rules/GV/PromptPaymentAct.lean` | 10 |
+| `TxLaw/Rules/LA/UnemploymentBenefitAmount.lean` | 10 |
+| `TxLaw/Rules/PR/RepairAndDeductRemedies.lean` | 10 |
 | `TxLaw/Rules/SD/HospitalDistrictTaxRateTemplate.lean` | 10 |
 | `TxLaw/Rules/TN/PrimaFacieSpeedLimits.lean` | 10 |
-| `TxLaw/Rules/GV/PromptPaymentAct.lean` | 9 |
-| `TxLaw/Rules/GV/StateLongevityPay.lean` | 9 |
-| `TxLaw/Rules/LA/UnemploymentBenefitAmount.lean` | 9 |
-| `TxLaw/Rules/LG/MunicipalPlatShotClock.lean` | 9 |
-| `TxLaw/Rules/OC/BingoOccasionsAndPrizes.lean` | 9 |
-| `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
-| `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
 
-(192 blocks in all.)
+(201 blocks in all.)
 
 ### 1.7 Defects in the statutes themselves
 
@@ -4381,7 +4841,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 397 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 540 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 
@@ -4389,7 +4849,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 
 ### 3.1 Dated rules
 
-1410 of 3638 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
+1415 of 3638 case claims are stale: the case is governed by an older text and the block models only today's. A dated version of the block (written from the enrolled bill that changed it, as `TxLaw/Rules/Theft.lean` § 4 does) turns them into tests. Blocks by the number of cases waiting:
 
 | Block | Cases |
 |---|---|
@@ -4414,13 +4874,13 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 | PE.AssaultGrading | 6 |
 | CR.JurySizeAndPeremptoryChallenges | 6 |
 | PE.EvadingArrest | 6 |
+| BC.DtpaDamagesAndNotice | 5 |
 | LA.EmploymentDiscriminationRemedies | 4 |
 | AL.FurnishingAlcoholAndDramShop | 4 |
 | CP.TcpaMotionTimeline | 4 |
 | PE.CriminalMischief | 4 |
 | PE.RobberyAndBurglary | 4 |
 | CR.CommunitySupervisionPeriods | 4 |
-| BC.DtpaDamagesAndNotice | 3 |
 | IN.InsurancePromptPayment | 3 |
 | PE.SelfDefense | 3 |
 | CR.ReleaseBecauseOfDelay | 3 |
@@ -4485,15 +4945,15 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 
 | Code | Sections | Covered | Lines covered |
 |---|---|---|---|
-| SD | 31,729 | 195 | 0.72% |
-| GV | 14,748 | 209 | 2.28% |
-| HS | 8,549 | 154 | 2.98% |
-| IN | 7,832 | 73 | 1.37% |
+| SD | 31,729 | 197 | 0.72% |
+| GV | 14,748 | 212 | 2.31% |
+| HS | 8,549 | 162 | 3.05% |
+| IN | 7,832 | 74 | 1.38% |
 | OC | 7,010 | 69 | 2.92% |
 | ED | 5,065 | 38 | 1.54% |
-| WA | 4,139 | 95 | 3.97% |
+| WA | 4,139 | 100 | 4.06% |
 | HR | 1,623 | 20 | 3.2% |
-| AG | 2,158 | 35 | 2.87% |
+| AG | 2,158 | 40 | 3.13% |
 | CV | 267 | 7 | 0.45% |
 | I1 | 53 | 0 | 0.0% |
 | WL | 69 | 0 | 0.0% |

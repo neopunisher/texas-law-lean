@@ -37,7 +37,9 @@ The rules blocks read the statutes as they stand today. A claim that does not us
           separateResidence := __src.separateResidence, homeless := __src.homeless,
           exchangeStudent := __src.exchangeStudent, residentialFacility := __src.residentialFacility,
           emancipated := __src.emancipated, grandparentCare := __src.grandparentCare,
-          seeksDiploma := __src.seeksDiploma, homesteadStraddles := __src.homesteadStraddles }) ==
+          seeksDiploma := __src.seeksDiploma, homesteadStraddles := __src.homesteadStraddles,
+          removedOrExpelledPastYear := __src.removedOrExpelledPastYear,
+          delinquentOnProbation := __src.delinquentOnProbation, convictedOnProbation := __src.convictedOnProbation }) ==
       some true) =
   true`
   — dated rule: checked against the text in force on 1977-09-01; the 34 later amendments to its sections are accounted for
@@ -76,7 +78,10 @@ Facts as formalized:
   emancipated := false,
   grandparentCare := false,
   seeksDiploma := false,
-  homesteadStraddles := false }
+  homesteadStraddles := false,
+  removedOrExpelledPastYear := false,
+  delinquentOnProbation := false,
+  convictedOnProbation := false }
 ```
 ```lean
 -- school1977 : Day
@@ -101,7 +106,8 @@ date 1977 9 1
 | `PublicSchoolAdmission.textFundedOn` | `some false` | Funding under former (a), by its words. |
 | `PublicSchoolAdmission.fundedOn` | `some true` | Funding under former (a), as it could be applied after Plyler. |
 | `PublicSchoolAdmission.s25_001b_residence` | `true` | § 25.001(b)(1)–(10): the ten residence bases. |
-| `PublicSchoolAdmission.s25_001b_shall` | `true` | § 25.001(b): the board "shall admit ... free of tuition a person who is over five and younger than 21", on one of those bases. "Over five" is read as having reached the fifth birthday. |
+| `PublicSchoolAdmission.s25_001d_excepted` | `false` | § 25.001(d): for "a person under the age of 18 years" establishing a separate residence, "The board of trustees is not required to admit a person under this subsection if the person" comes within (1), (2) or (3). |
+| `PublicSchoolAdmission.s25_001b_shall` | `true` | § 25.001(b): the board "shall admit ... free of tuition a person who is over five and younger than 21", on one of those bases. "Over five" is read as having reached the fifth birthday. A person excepted by (d) cannot compel admission on basis (4); the exception speaks of admission "under this subsection", so the other nine bases still bind the board. It leaves the board free to admit. |
 | `PublicSchoolAdmission.s25_001b_may` | `false` | § 25.001(b): the board "may admit a person who is at least 21 years of age and under 26 ... for the purpose of completing the requirements for a high school diploma", if one of (1)–(10) is met. |
 
 **Amended since 1977-09-01** (the district's tuition policy and the suit (September 1977)); rows that take no date read today's text: 1995-05-30 (act): ED 25.001, ED 25.002, ED 25.085; 1997-09-01 (act): ED 25.001, ED 25.002, ED 25.085; 1999-06-18 (act): ED 25.085; 1999-09-01 (act): ED 25.001, ED 25.085; 2001-09-01 (act): ED 25.002; 2003-06-20 (act): ED 25.001, ED 25.085; 2003-09-01 (act): ED 25.002; 2005-05-27 H.B. 25: ED 25.001, ED 25.002; 2005-06-18 H.B. 283: ED 25.001; 2007-05-10 H.B. 566: ED 25.085; 2007-06-15 H.B. 1137: ED 25.001, ED 25.085; 2013-09-01 H.B. 2619: ED 25.001; and 14 more

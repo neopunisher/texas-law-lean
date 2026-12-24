@@ -47,7 +47,8 @@ Results checked:
   juror here is given one disqualifying stance (`alwaysDeath`) only to carry
   that assumption.
 - Preservation: every step the block asks about is stated (strikes exhausted,
-  more asked for and refused, Meredith seated).
+  more asked for and refused, Meredith seated), with two extra strikes granted
+  (`extraStrikesGranted`) and the one assumed error (`erroneousDenials`).
 - Solomon: no `Stance` says "would require more than proof beyond a reasonable
   doubt". `wouldNotRequireReasonableDoubt` is the opposite fault,
   `neverConvictOnKindOfEvidence` is about kinds of evidence and
@@ -68,3 +69,11 @@ show at least n + 1 erroneous denials (*Mason v. State*, 905 S.W.2d 570;
 *Newbury v. State*, 135 S.W.3d 22). The formalization has nowhere to put the
 fact and the block gives reversal where the court gave none: a gap in the block.
 Left failing. The opinion is unpublished.
+
+## Block change since the analysis above (December 2026)
+
+`Preservation` now has `extraStrikesGranted` and `erroneousDenials`, and
+`denialReverses` asks for more wrong denials than extra strikes. The case sets
+them, and claim 3 holds. `Stance.requiresMoreThanReasonableDoubt` also now
+states the fault alleged of Solomon; the case still records only her
+vacillation, so claim 2 still rests on deference.

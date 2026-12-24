@@ -13,32 +13,32 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Garza was an accomplice as a matter of law  
   `StatementsAndSuppression.accompliceStatus garza = StatementsAndSuppression.AccompliceStatus.asMatterOfLaw`
   — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 - ◌ stale, holds under today's text: The accomplice-witness instruction had to be given  
   `StatementsAndSuppression.accompliceCharge garza = StatementsAndSuppression.AccompliceCharge.instructAccomplice`
   — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 - ◌ stale, holds under today's text: Her testimony needed corroboration  
   `StatementsAndSuppression.corroborationRequired garza = true`
   — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 - ◌ stale, holds under today's text: The non-accomplice evidence tends to connect him with the offense  
   `StatementsAndSuppression.maySustainConviction garza otherEvidence = true`
   — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 - ◌ stale, holds under today's text: Court of appeals: the evidence failed to tend to connect him  
   `StatementsAndSuppression.maySustainConviction garza otherEvidence = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 2007-01-03 and not accounted for: 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2025-01-01 H.B. 4504: CR 38.22
-  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 45A.105
+  — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 45A.105
 - ◌ stale, holds under today's text: No objection: some harm is not enough to reverse  
   `JuryChargeAndPunishment.s3619 false JuryChargeAndPunishment.Degree.some = false`
   — amended since 2007-01-03 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 45 more
 - ◌ stale, holds under today's text: No objection: egregious harm would reverse  
   `JuryChargeAndPunishment.s3619 false JuryChargeAndPunishment.Degree.egregious = true`
   — amended since 2007-01-03 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 44 more
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 45 more
 - ◌ stale, holds under today's text: Possession of less than one gram of cocaine is a state jail felony  
   `HS.ControlledSubstancePossession.grade HS.ControlledSubstancePossession.Group.pg1 500 = Grade.stateJail`
   — amended since 2007-01-03 and not accounted for: 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.115, HS 481.116, HS 481.117
@@ -75,12 +75,14 @@ Facts as formalized:
 | `StatementsAndSuppression.maySustainConviction` | `true` | The same for an offense under the present Penal Code. |
 | `StatementsAndSuppression.accompliceCharge` | `CR.StatementsAndSuppression.AccompliceCharge.instructAccomplice` | The same for an offense under the present Penal Code. |
 
-**Amended since 2007-01-03** (the offense was committed); rows that take no date read today's text: 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
+**Amended since 2007-01-03** (the offense was committed); rows that take no date read today's text: 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  

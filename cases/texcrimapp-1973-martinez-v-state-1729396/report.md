@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The wrong range of punishment is reversible error  
   `review context complaint pleaDay decided = Review.reversible`
-  — dated rule: checked against the text in force on 1972-09-15; the 50 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+  — dated rule: checked against the text in force on 1972-09-15; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 1974-01-01 (act): CR 28.01; 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; and 19 more
 - ✓ proved: With no inquiry on fear or persuasion the plea could not be received  
   `mayAcceptPlea state pleaDay = false`
-  — dated rule: checked against the text in force on 1972-09-15; the 50 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+  — dated rule: checked against the text in force on 1972-09-15; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 1974-01-01 (act): CR 28.01; 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; and 19 more
 - ✓ rejected by the court; the rules agree: The conviction stands  
   `(review context complaint pleaDay decided).upheld = some true`
   — the rules give `some false`; the rejected result was `some true`
-  — dated rule: checked against the text in force on 1972-09-15; the 50 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+  — dated rule: checked against the text in force on 1972-09-15; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 1974-01-01 (act): CR 28.01; 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; and 19 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -67,7 +67,7 @@ date 1972 9 15
 | `PleasAndWaivers.substantial` | `false` | Has the court "addressed the admonishment in some form" closely enough? A misstated range counts only if the sentence lies within both ranges. |
 | `PleasAndWaivers.harm` | `CR.PleasAndWaivers.Review.weighed` | Harm from a failure to comply, on an appeal decided from June 18, 1997 (Cain v. State, 947 S.W.2d 262: no error is categorically exempt from harm analysis; Tex. R. App. P. 44.2(b)). Deportation: a citizen is unharmed (Cain); from 2013 one already removable is unharmed (State v. Guerrero (2013), which concerned an undocumented immigrant, as read in Loch v. State (2021)); a noncitizen who did not know is harmed if he was not otherwise removable, or (in Carranza v. State, 980 S.W.2d 653 (1998)) removable only for want of lawful status, because removal as a criminal deportee is worse. Art. 26.13(c) itself draws no line at removability. Other items: Burnett v. State, 88 S.W.3d 633 (2002). |
 
-**Amended since 1972-09-15** (the plea was taken); rows that take no date read today's text: 1973-06-14 (act): CR 1.14, CR 1.15; 1974-01-01 (act): CR 26.13; 1975-06-19 (act): CR 26.13; 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; and 30 more
+**Amended since 1972-09-15** (the plea was taken); rows that take no date read today's text: 1973-06-14 (act): CR 1.14, CR 1.15; 1974-01-01 (act): CR 26.13, CR 28.01; 1975-06-19 (act): CR 26.13; 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; and 33 more
 
 Open questions these results assume an answer to:
 
@@ -75,6 +75,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -102,7 +106,7 @@ date 1972 9 15
 | `PleasAndWaivers.capitalNeedsGuiltyPlea` | `false` | Art. 1.14 as first enacted in the 1965 Code: "the defendant may enter a plea of guilty before the court and waive trial by jury". Not guilty and nolo contendere were added effective August 28, 1967. |
 | `PleasAndWaivers.mayAcceptPlea` | `false` | (b): "unless it appears that the defendant is mentally competent and the plea is free and voluntary". Before June 19, 1975: "unless it plainly appears that he is sane, and is uninfluenced by any consideration of fear, or by any persuasion, or delusive hope of pardon". The words do not say who must ask. A record with nothing on fear or persuasion failed (Heathcock v. State (1973); Wade v. State (1974)); counsel's questions helped supply it in Clayton v. State (1973). |
 
-**Amended since 1972-09-15** (the plea was taken); rows that take no date read today's text: 1973-06-14 (act): CR 1.14, CR 1.15; 1974-01-01 (act): CR 26.13; 1975-06-19 (act): CR 26.13; 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; and 30 more
+**Amended since 1972-09-15** (the plea was taken); rows that take no date read today's text: 1973-06-14 (act): CR 1.14, CR 1.15; 1974-01-01 (act): CR 26.13, CR 28.01; 1975-06-19 (act): CR 26.13; 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; and 33 more
 
 Open questions these results assume an answer to:
 
@@ -110,4 +114,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

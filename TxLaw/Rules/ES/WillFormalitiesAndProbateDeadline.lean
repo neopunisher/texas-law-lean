@@ -494,12 +494,28 @@ example : fourthAnniversary (date 2021 5 3) = date 2025 5 3 ∧ date 2021 5 3 < 
 
 /-- **The text leaves the anniversary of a leap day open.** A death on
 February 29, 2096 has no February 29 four years on (2100 is not a leap year).
-Under § 311.014(c) the deadline is February 28, 2100; read as "the day after
-February 28" it is March 1. A filing on March 1, 2100 is timely on one reading only. -/
+Under § 311.014(c) the anniversary is February 28, 2100; read as "the day after
+February 28" it is March 1. For filing under (a) and (b) the difference vanishes
+here: February 28, 2100 is a Sunday, so § 311.014(b) carries the first reading to
+Monday, March 1 too, and an application filed that day is timely on both. The
+readings still differ where the unextended anniversary is used (a § 256.003(c)
+purchase on March 1, 2100 is "after" the first and not after the second), and
+for filing after a February 29, 2196 death: February 28, 2200 is a Friday, while
+the rollover reading runs to Monday, March 3. -/
 theorem leap_day_readings_differ :
     fourthAnniversary (date 2096 2 29) = date 2100 2 28 ∧
     fourthAnniversaryRollover (date 2096 2 29) = date 2100 3 1 ∧
-    ¬ (date 2100 3 1 ≤ fourthAnniversary (date 2096 2 29)) := by decide
+    ¬ (date 2100 3 1 ≤ fourthAnniversary (date 2096 2 29)) ∧
+    -- (a), (b): both readings give the same filing deadline for this death
+    (fourthAnniversary (date 2096 2 29)).rollPast isWeekend = date 2100 3 1 ∧
+    (fourthAnniversaryRollover (date 2096 2 29)).rollPast isWeekend = date 2100 3 1 ∧
+    s003b { death := date 2096 2 29, filed := date 2100 3 1, admitted := date 2100 4 1 } = true ∧
+    -- (c): a purchase on March 1 is after one anniversary and not the other
+    s003c { death := date 2096 2 29, purchased := date 2100 3 1, willOffered := date 2100 4 1 } = true ∧
+    ¬ (fourthAnniversaryRollover (date 2096 2 29) < date 2100 3 1) ∧
+    -- filing deadlines that do differ
+    (fourthAnniversary (date 2196 2 29)).rollPast isWeekend = date 2200 2 28 ∧
+    (fourthAnniversaryRollover (date 2196 2 29)).rollPast isWeekend = date 2200 3 3 := by decide
 
 /-- **The leap-day question is rare.** The two readings differ only for a death
 on February 29 whose fourth year after is a century year not divisible by 400

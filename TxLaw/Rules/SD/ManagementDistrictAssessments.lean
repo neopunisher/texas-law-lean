@@ -50,7 +50,9 @@ and the like are taken as given, one flag per parcel); co-owned parcels; notice,
 hearing, apportionment and levy of assessments (LG §§ 375.113–375.123); the
 written consent of LG § 375.071(b); when a conflicted director may vote rather
 than abstain (LG §§ 375.072(b), 171.004(c): when a majority of the board shares
-the interest) — `abstaining` counts only those who in fact abstain; enforcement of the lien as for ad valorem taxes (§ 3791.0402(c),
+the interest; § 375.072(b) also when all other similar business entities in the
+district will receive a similar benefit) — `abstaining` counts only those who in
+fact abstain; enforcement of the lien as for ad valorem taxes (§ 3791.0402(c),
 second sentence); the exceptions to tax-lien priority in Tax Code § 32.05(c);
 the order among the three excepted tax liens; how the O&M election is held
 (§ 3791.0501, Water Code § 49.107(c)–(d)) and the 10-cent recreational cap of
@@ -387,9 +389,11 @@ theorem carries_is_consistent (bd : Board) (yes no : Nat) (h : yes + no ≤ bd.p
 
 /-- § 3791.0205 alone: when every voting seat is vacant or held by an
 abstaining director, nobody is counted, however many nonvoting directors there
-are, and the quorum number is zero. Since LG §§ 375.072(b) and 171.004(c) let
-conflicted directors vote when a majority of the board shares the interest, an
-all-conflicted board reaches this point only if its directors abstain anyway. -/
+are, and the quorum number is zero. LG §§ 375.072(b) and 171.004(c) let a
+conflicted director vote when a majority of the board shares the interest, and
+§ 375.072(b) also when all other similar business entities in the district will
+receive a similar benefit; a director either one frees is not abstaining unless
+he chooses to. -/
 theorem all_abstain_counts_zero (bd : Board) (h : bd.vacant + bd.abstaining = bd.seats) :
     counted bd = 0 ∧ quorumLG (counted bd) = 0 := by
   simp only [counted, quorumLG, q1, q2, q3]

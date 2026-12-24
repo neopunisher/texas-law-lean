@@ -13,7 +13,8 @@ What is modelled:
 * (b) and (b-1): when an offense of this or another jurisdiction counts as a
   felony or a Class A misdemeanor, tested at two different times;
 * (c): two alcohol- or drug-element convictions within 10 years mean chemical dependence;
-* (d) and (f): incapacity of sound judgment, and the psychiatrist's certificate;
+* (d) and (f): incapacity of sound judgment, and the psychiatrist's certificate, which
+  lifts it only for the disorder it covers;
 * (e) as evidence only (it says what "constitutes evidence", not what is decisive);
 * (g) and (i): the two routes for applicants aged 18 to 20.
 
@@ -85,7 +86,13 @@ structure Charge where
   informationOrIndictment : Bool := false
   deriving DecidableEq, Repr
 
-/-- What (d), (e) and (f) ask about the applicant's mental health. -/
+/-- What (d), (e) and (f) ask about the applicant's mental health. Where there
+is a certificate, `d1Diagnosed`, `d2ARemission`, `d2BTreatment`, `e5Listed` and
+`fOtherPriorDiagnosis` describe the disorder or condition it covers; any other
+(d)(1)–(2) disorder goes in `dNotCovered`. An (e)(5) diagnosis of a disorder the
+certificate does not cover is left out of `e5Listed`, so that it does not satisfy
+(f)'s "previously been diagnosed" for the covered one; `e` then does not see it,
+which changes no result, since (e) is evidence only. -/
 structure Psych where
   /-- Diagnosed by a licensed physician with a disorder that causes or is likely
   to cause substantial impairment. (d)(1) -/
@@ -117,6 +124,10 @@ structure Psych where
   (d) or listed in Subsection (e)" other than by `d1Diagnosed` or `e5Listed`
   (for instance a diagnosis of a (d)(2) disorder, or of dependence under (e)(4)). (f) -/
   fOtherPriorDiagnosis : Bool := false
+  /-- A (d)(1) or (d)(2) disorder or condition that (f) does not reach: one the
+  certificate does not cover, or one never previously diagnosed, alongside one it
+  does. (f) says "not because of that disorder or condition". -/
+  dNotCovered : Bool := false
   deriving DecidableEq, Repr
 
 /-- The applicant. Defaults describe a 21-year-old with nothing against them. -/
@@ -287,7 +298,8 @@ def fDiagnosed (s : Psych) : Bool := s.d1Diagnosed || s.e5Listed || s.fOtherPrio
 
 /-- (f): "Notwithstanding Subsection (d)", such a person with a psychiatrist's
 certificate is "not because of that disorder or condition" incapable. It lifts
-the disorder grounds (d)(1)–(2) (see `d`). It does not reach (d)(4): a plea of
+the disorder grounds (d)(1)–(2) for that disorder only, not for another one
+(`dNotCovered`; see `d`). It does not reach (d)(4): a plea of
 not guilty by reason of insanity is not a "disorder or condition" and cannot be
 "in remission". **A choice:** nor does it reach (d)(3), a diagnosis,
 determination or declaration of incompetence to manage one's own affairs, read
@@ -296,7 +308,8 @@ diagnosed by a licensed physician", so the other reading is open. -/
 def f (s : Psych) : Bool := fDiagnosed s && s.fCertificate
 
 /-- (d): "incapable of exercising sound judgment", as limited by (f). -/
-def d (s : Psych) : Bool := (dDisorder s && !f s) || s.d3Incompetent || s.d4InsanityPlea
+def d (s : Psych) : Bool :=
+  (dDisorder s && !f s) || s.dNotCovered || s.d3Incompetent || s.d4InsanityPlea
 
 /-- (e): what "constitutes evidence" of a (d)(1) disorder. Evidence only: it
 feeds nothing below, since the section makes no item of (e) decisive. -/
@@ -622,6 +635,16 @@ theorem f_needs_prior_diagnosis :
     a7 { psych := { d2BTreatment := true, fCertificate := true } } = false ∧
     a7 { psych := { d2BTreatment := true, fCertificate := true,
                     fOtherPriorDiagnosis := true } } = true := by decide
+
+/-- (f) excuses incapacity only "because of that disorder or condition": a
+certificate for a diagnosed (e)(5) disorder does not clear a second disorder that
+requires continuous treatment and that no certificate covers. -/
+theorem f_only_that_disorder :
+    a7 { psych := { d1Diagnosed := true, e5Listed := true } } = false ∧
+    a7 { psych := { d1Diagnosed := true, e5Listed := true, fCertificate := true } } = true ∧
+    a7 { psych := { d1Diagnosed := true, e5Listed := true, fCertificate := true,
+                    dNotCovered := true } } = false := by
+  decide
 
 /-- **(a)(4) has two readings.** A pending Class B charge filed by complaint,
 without an information: disqualifying if "under an information or indictment"

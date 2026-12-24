@@ -79,8 +79,9 @@ inductive Exemption where
   the Scouts, such an organization's camp, or house parents (a finding). -/
   | religiousOrNonprofit
   /-- § 62.153(1)–(3): "a bona fide executive, administrative, or professional
-  capacity", "an outside salesperson or collector ... paid a commission", or an
-  elected official of a political subdivision (a finding). -/
+  capacity", "an outside salesperson or collector ... paid a commission", or one
+  "who performs services for a political subdivision as an elected official or
+  as a member of a legislative body" (a finding). -/
   | professionalSalesOrOfficial
   /-- § 62.154(1)–(2): "domestic services in or about a private home", or living
   there and furnishing "personal care for a resident of the home" (a finding). -/
@@ -391,6 +392,13 @@ example :
     s201 10_00 { hoursWorked := 40, cashWage := 0, exemption := some (.youthOrStudent { age := 17 }) } = 0 ∧
     s201 10_00 { hoursWorked := 40, cashWage := 0, exemption := some (.youthOrStudent { age := 18 }) }
       = 800_00 := by decide
+
+/-- § 62.153(3): an appointed member of a political subdivision's legislative
+body is within the exemption though not elected; 40 unpaid hours give no
+liability under the chapter. -/
+example :
+    s201 10_00 { hoursWorked := 40, cashWage := 0, exemption := some .professionalSalesOrOfficial }
+      = 0 := by decide
 
 /-- § 62.052(b): "more than $20". Exactly $20 a month does not make a tipped
 employee; one cent more does. -/

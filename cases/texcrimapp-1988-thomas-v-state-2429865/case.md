@@ -44,3 +44,9 @@ Results checked:
 
 All claims hold. The harness marks them stale because art. 12.01 has been
 amended many times since 1984; the block has no dated rule.
+
+## Block change since the analysis above (December 2026)
+
+`periodOn (date 1984 12 15)` now reads the text then in force and gives five
+years for this theft, the same answer. The claims still use `periodOf`, so the
+stale marks remain.

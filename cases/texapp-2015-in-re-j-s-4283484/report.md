@@ -49,6 +49,7 @@ Facts as formalized:
            TxLaw.Rules.CP.CommonClaims.Act.unsafeHome,
            TxLaw.Rules.CP.CommonClaims.Act.otherEndangering],
   monthsUnsupported := 0,
+  nonsupportEnded := none,
   monthsFromNonsupportToPetition := 0,
   abandonedUnidentified := false,
   identityDiscoverable := false,
@@ -58,7 +59,9 @@ Facts as formalized:
   signedRelinquishment := false,
   affidavitRevoked := false,
   childHarmOffense := none,
+  offenseCommitted := none,
   priorTerminationOnDE := false,
+  earlierConservatorshipGranted := none,
   monthsSinceEarlierConservatorship := 0,
   monthsInConservatorship := 0,
   departmentMadeReasonableEfforts := false,
@@ -77,6 +80,8 @@ Facts as formalized:
   monthsConfinedFromPetition := 0,
   usedDuringPregnancy := false,
   newbornShowedEffects := false,
+  causedBornAddicted := false,
+  holidays := [],
   leftAtEmergencyInfantProvider := false,
   convictedAgainstOtherParent := none,
   supervisedForAssaultOnOtherParent := false,
@@ -191,4 +196,10 @@ Open questions these results assume an answer to:
   *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
   *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
+- An employee is sued first for conduct outside the scope of employment and the unit is added later: does (a) bar recovery from the employee without any motion?  
+  *Assumed:* No: the employee leaves on the unit's motion under (e). Stinson v. Fontenot (Tex. 2014, No. 11-1015) rejected the (a) route for conduct in scope only.
+- Does 'Except as to motor vehicles' leave a school or junior college district exposed to anything but a claim for the operation or use of a motor vehicle under § 101.021(1), such as a claim under (2) for a vehicle's condition?  
+  *Assumed:* No: only the § 101.021(1) route, with a motor vehicle.
+- Do (c)(7)–(9) apply in a termination suit not filed by the department? The acts that added them say their changes 'apply only to a suit filed by the Department of Family and Protective Services' on or after the effective date.  
+  *Assumed:* No: in a private suit those three matters may count.
 

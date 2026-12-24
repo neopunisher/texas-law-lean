@@ -12,9 +12,11 @@ services); it names no defendant. Whether a particular defendant's conduct is
 connected with that transaction is a separate question the courts ask
 (`TxLaw/Precedent/UpstreamDtpa.lean`).
 
-Not modelled: the § 17.45(1)–(2) definitions of goods and services, the
-exemptions of § 17.45 and § 17.565, and damages
-(`TxLaw/Rules/BC/DtpaDamagesAndNotice.lean`).
+Not modelled: the § 17.45(1)–(2) definitions of goods and services; the
+exemptions of § 17.49 (among them professional services, certain large
+transactions, bodily injury and licensed brokers), so `mayMaintain` can answer
+`true` for a claim § 17.49 takes out of the subchapter; the two-year limitations
+period of § 17.565; and damages (`TxLaw/Rules/BC/DtpaDamagesAndNotice.lean`).
 -/
 
 namespace TxLaw.Rules.BC.DtpaConsumerStatus
@@ -80,7 +82,8 @@ def wrongCounts : Wrong → Bool
   | .deceptiveAct e r => e && r
   | _ => true
 
-/-- § 17.50(a): whether the action lies. -/
+/-- § 17.50(a): whether the action lies under that subsection. The § 17.49
+exemptions and the § 17.565 limitations period are not applied. -/
 def mayMaintain (c : Claimant) (w : Wrong) (producingCause damages : Bool) : Bool :=
   consumer c && wrongCounts w && producingCause && damages
 

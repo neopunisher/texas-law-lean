@@ -44,12 +44,19 @@ Results checked:
 
 ## Analysis
 
-Both results fail against today's text, and both are stale. Section 46.04(f)-(g)
-was added by H.B. 2730 (2009, § 11.24). Under (g) an offense is not a felony if,
-when the firearm is possessed, it is neither designated a felony nor contains
-all the elements of one. Burglary of a vehicle was neither in 1996. In 1996 (g)
-did not exist, and the court applied § 46.04(a) to "all felons". So the failure
-is the later amendment, not a block error or a wrong holding. It does show that
-the same indictment, for a possession on or after 1 September 2009, would not
-state an offense. A dated rule for § 46.04 that omits (f)-(g) before
-1 September 2009 would let this case be checked.
+Both results hold, and `check` marks both stale: §§ 46.02 and 46.04 were amended
+after 1996, and neither claim names a day. The point that decides this case is
+dated by the scene's own `date`. Section 46.04(f)-(g) was added by H.B. 2730
+(2009, § 11.24) for offenses committed on or after 1 September 2009, so for this
+possession `offenses04` takes "felony" from § 1.07(a) instead
+(`isFelonyBefore2009`): designated a felony, or punishable in a penitentiary,
+judged when the prior offense was committed. That is a choice in the block
+(`CaseLaw.felonyBefore2009`), and both results rest on it. It agrees with the
+court's application of § 46.04(a) to "all felons".
+
+Today's (f)-(g) would give the other answer. Under (g) an offense is not a felony
+if, when the firearm is possessed, it is neither designated a felony nor contains
+all the elements of one, and burglary of a vehicle was neither in 1996. So the
+same indictment, for a possession on or after 1 September 2009, would not state
+an offense. This is why the report's `convictedFelon` row is `false`: it takes no
+date and reads (f)-(g).

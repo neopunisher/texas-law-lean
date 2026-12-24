@@ -10,14 +10,18 @@ Legislature, 2025, so after S.B. 2807, eff. Sept. 1, 2025). Modelled:
 without a human driver, the offense and its unit), § 545.456 (authorization:
 application, approval, updates, immediate suspension), § 545.457 (collision
 duties), § 545.458 (commercial motor vehicle law), and § 545.459 (enforcement
-for safety: notice, cure, decision, review, hearing). Also read: § 541.001(1-a)
-and (4) ("operator", "person"), § 521.021 (license), § 1.002 and Gov't Code
-§ 311.014(a) (counting days), Penal Code §§ 12.22 and 12.51 (punishment of an
+for safety: notice, cure, decision, review, later cure, hearing). Also read:
+§ 541.001(1-a) and (4) ("operator", "person"), § 521.021 (license), § 1.002 and
+Gov't Code § 311.014(a), (b) (counting days), Penal Code §§ 12.22 and 12.51 (punishment of an
 individual and of a business entity).
 
 Days are numbers. "Not later than the 10th day after" day `d` is day `d + 10`
 or before: the first day is excluded and the last included (Gov't Code
-§ 311.014(a), made applicable by § 1.002).
+§ 311.014(a), made applicable by § 1.002). A last day that is a Saturday, Sunday
+or legal holiday carries the period to the next day that is not (§ 311.014(b)).
+Each deadline takes `closed`, saying which day numbers are such days; left out,
+none is, which gives the day the statute names. To use the calendar, number days
+by `Day.n` and pass `calendar holiday`.
 
 What the text leaves open is stated rather than settled quietly:
 * § 545.454(a) makes the automated driving system "the operator of the
@@ -41,7 +45,9 @@ What the text leaves open is stated rather than settled quietly:
 * whether a holder who did not ask for review under § 545.459(h) may still ask
   for a hearing under (k) (`hearing_readings_differ`);
 * whether a § 545.459 sanction "for the vehicle" stops one vehicle or the
-  holder's authorization (`sanction_reach_differs`).
+  holder's authorization (`sanction_reach_differs`);
+* when an unreviewed decision is final if the 10th day to ask for review is a
+  weekend or holiday (`finality_before_extended_request`).
 
 Recorded choices, each settled by the text:
 * an authorization is granted on the applicant's written acknowledgment
@@ -58,8 +64,8 @@ corpus); § 545.453 and the board's rules under § 545.456(a), taken as a fact
 for, which is whatever the operator "considers necessary"; whether a system
 meets SAE J3016 Level 3, 4 or 5 (a fact); whether a commercial vehicle law "by
 its nature reasonably applies only to a human driver" (a fact); the duties of
-Chapter 550 themselves; how long a "reasonable period" in a notice is; the
-weekend and holiday extension of Gov't Code § 311.014(b); what happens if the
+Chapter 550 themselves; how long a "reasonable period" in a notice is; which
+days are legal holidays (a fact supplied to `calendar`); what happens if the
 department misses its own 10-day review deadline in § 545.459(h) (the text
 says nothing, unlike (k)); offenses under other laws for a failure of
 § 545.455(b) (for example Chapter 601 for no insurance); and the text before
@@ -171,6 +177,26 @@ structure Operation where
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
+
+/-! ### Gov't Code § 311.014(b): the last day of a period -/
+
+/-- No day is a Saturday, Sunday or holiday: the day the statute names. -/
+def noneClosed : Nat → Bool := fun _ => false
+
+/-- The closed days of the calendar, a day number being `Day.n`. `holiday` marks
+the legal holidays. -/
+def calendar (holiday : Holidays) : Nat → Bool :=
+  fun n => isWeekend ⟨n⟩ || holiday ⟨n⟩
+
+/-- § 311.014(b): "If the last day of any period is a Saturday, Sunday, or legal
+holiday, the period is extended to include the next day that is not". -/
+def lastDay (closed : Nat → Bool) (d : Nat) : Nat :=
+  ((⟨d⟩ : Day).rollPast fun x => closed x.n).n
+
+theorem lastDay_noneClosed (d : Nat) : lastDay noneClosed d = d := rfl
+
+theorem le_lastDay (closed : Nat → Bool) (d : Nat) : d ≤ lastDay closed d :=
+  LawCore.Day.le_rollPast _ _ _
 
 /-! ### § 545.451: definitions -/
 
@@ -373,7 +399,8 @@ def approves (a : Application) : Bool := a.boardRulesMet && b456 a
 
 /-- (e): an update "not later than the 30th day after the date material
 information in the document changes". -/
-def updateTimely (changedOn updatedOn : Nat) : Bool := updatedOn ≤ changedOn + 30
+def updateTimely (changedOn updatedOn : Nat) (closed : Nat → Bool := noneClosed) : Bool :=
+  updatedOn ≤ lastDay closed (changedOn + 30)
 
 /-- (f): the department "may immediately suspend, revoke, or cancel the
 authorization" if the holder fails to comply with (e) or with "department
@@ -436,11 +463,13 @@ def provisionApplies458 (humanOnly engaged : Bool) : Bool := !(humanOnly && enga
 
 /-! ### § 545.459: enforcement for safety -/
 
-/-- (a)–(b): the department acts if the vehicle "is not in safe operational
-condition" and its operation "endangers the public", which is when it "has
-resulted in or is likely to result in serious bodily injury". -/
-def triggers459 (notSafe resultedInSBI likelySBI : Bool) : Bool :=
-  notSafe && (resultedInSBI || likelySBI)
+/-- (a)–(b): the department acts if "an automated motor vehicle operating under
+an authorization issued by the department under Section 545.456" "is not in safe
+operational condition" and its operation "on a highway or street in this state
+endangers the public", which is when it "has resulted in or is likely to result
+in serious bodily injury". -/
+def triggers459 (v : Vehicle) (onHighwayOrStreet notSafe resultedInSBI likelySBI : Bool) : Bool :=
+  amv v && v.underAuthorization && onHighwayOrStreet && notSafe && (resultedInSBI || likelySBI)
 
 /-- A notice of intent. (c), (e) -/
 structure Notice where
@@ -451,21 +480,42 @@ structure Notice where
   extension : Nat := 0
   deriving DecidableEq, Repr
 
-/-- The last day of the period, extensions included. -/
+/-- The last day of the period the notice names, extensions included. -/
 def periodEnds (n : Notice) : Nat := n.issuedOn + n.period + n.extension
+
+/-- What the holder did about a notice. (d), (f) -/
+structure Response where
+  /-- The day "the issues identified by the department in the notice" were
+  "corrected", if they were. (d)(1) -/
+  correctedOn : Option Nat := none
+  /-- The day the certification was provided to the department, "in the form and
+  manner prescribed", if it was. (d)(2) -/
+  certifiedOn : Option Nat := none
+  /-- The certification includes "an explanation of how the issues ... have been
+  corrected". (f) -/
+  explained : Bool := true
+  deriving DecidableEq, Repr
+
+/-- "the actions required by Subsections (d)(1) and (2)", whenever taken: the
+issues corrected, and a certification that they "have been corrected", with the
+explanation (f) requires. A certification given before the correction does not
+say what (d)(2) asks. -/
+def actionsTaken (r : Response) : Bool :=
+  match r.correctedOn, r.certifiedOn with
+  | some c, some d => c ≤ d && r.explained
+  | _, _ => false
 
 /-- (d): "Before the expiration of the period", the holder corrected the issues
 and certified it. The period expires at the end of its last day. -/
-def cured (n : Notice) (certifiedOn : Option Nat) : Bool :=
-  match certifiedOn with
-  | some d => d ≤ periodEnds n
-  | none => false
+def cured (n : Notice) (r : Response) (closed : Nat → Bool := noneClosed) : Bool :=
+  actionsTaken r && r.certifiedOn.any (fun d => d ≤ lastDay closed (periodEnds n))
 
 /-- (g): "If the authorization holder fails to comply with Subsection (d), the
 department shall issue a decision". It can be issued only once the period has
 run without a cure. -/
-def decisionValid (n : Notice) (certifiedOn : Option Nat) (decidedOn : Nat) : Bool :=
-  !cured n certifiedOn && periodEnds n < decidedOn
+def decisionValid (n : Notice) (r : Response) (decidedOn : Nat)
+    (closed : Nat → Bool := noneClosed) : Bool :=
+  !cured n r closed && lastDay closed (periodEnds n) < decidedOn
 
 /-- A decision and what follows it. (h) -/
 structure Review where
@@ -474,43 +524,68 @@ structure Review where
   requestedOn : Option Nat := none
   /-- Days the department took to decide the review; (h) allows 10. -/
   reviewDays : Nat := 10
+  /-- The department's review came out "rescinding the decision" rather than
+  "upholding" it. -/
+  rescinded : Bool := false
   deriving DecidableEq, Repr
 
 /-- (h): a request "not later than the 10th day after the date the department
-issued the decision" is reviewed and decided "not later than the 10th day after
-the date the department receives" it; without a timely request, "the decision
-becomes a final determination on the 11th day after the date the department
-issued the decision". The department is taken to meet its deadline. -/
-def finalOn (r : Review) : Nat :=
+issued the decision". -/
+def reviewRequestTimely (r : Review) (closed : Nat → Bool := noneClosed) : Bool :=
+  r.requestedOn.any fun q => r.decidedOn ≤ q && q ≤ lastDay closed (r.decidedOn + 10)
+
+/-- (h): a timely request is reviewed and decided "not later than the 10th day
+after the date the department receives" it; without one, "the decision becomes a
+final determination on the 11th day after the date the department issued the
+decision". The department is taken to meet its deadline. **A choice:** the 11th
+day is a day the text names, not the last day of a period, so § 311.014(b) does
+not move it, even when the time to ask for review runs past it. See
+`finality_before_extended_request`. -/
+def finalOn (r : Review) (closed : Nat → Bool := noneClosed) : Nat :=
   match r.requestedOn with
-  | some q => if r.decidedOn ≤ q ∧ q ≤ r.decidedOn + 10 then q + min r.reviewDays 10
+  | some q => if reviewRequestTimely r closed then q + min r.reviewDays (lastDay closed (q + 10) - q)
               else r.decidedOn + 11
   | none => r.decidedOn + 11
 
-/-- (i): a sanction "takes effect on the date of the final determination". -/
-def effectiveOn (r : Review) : Nat := finalOn r
+/-- (i): a sanction "takes effect on the date of the final determination". `none`:
+the review rescinded the decision, so no sanction takes effect. -/
+def effectiveOn (r : Review) (closed : Nat → Bool := noneClosed) : Option Nat :=
+  if reviewRequestTimely r closed && r.rescinded then none else some (finalOn r closed)
+
+/-- (j): "The department shall promptly rescind a suspension, revocation, or
+cancellation under this section or remove a restriction under this section at any
+time if the authorization holder subsequently takes the actions required by
+Subsections (d)(1) and (2)." No period limits it. -/
+def mustLift459 (r : Response) : Bool := actionsTaken r
 
 /-- (k): a hearing request "not later than the 10th day after the date of the
 department's final determination". -/
-def hearingRequestTimely (finalDay requestedOn : Nat) : Bool :=
-  finalDay ≤ requestedOn && requestedOn ≤ finalDay + 10
+def hearingRequestTimely (finalDay requestedOn : Nat) (closed : Nat → Bool := noneClosed) : Bool :=
+  finalDay ≤ requestedOn && requestedOn ≤ lastDay closed (finalDay + 10)
 
 /-- (k): the department files with the State Office of Administrative Hearings
 "not later than the 10th day after the date the authorization holder requests
 the hearing". -/
-def soahFilingDeadline (requestedOn : Nat) : Nat := requestedOn + 10
+def soahFilingDeadline (requestedOn : Nat) (closed : Nat → Bool := noneClosed) : Nat :=
+  lastDay closed (requestedOn + 10)
 
 /-- (k): the hearing is held "not later than the 60th day after the date of the
 department's final determination". -/
-def hearingDeadline (finalDay : Nat) : Nat := finalDay + 60
+def hearingDeadline (finalDay : Nat) (closed : Nat → Bool := noneClosed) : Nat :=
+  lastDay closed (finalDay + 60)
 
-/-- (k): "If a hearing is not held during the period required by this
-subsection, the authorization ... shall be automatically reinstated or the
-restriction imposed automatically removed". -/
-def reinstated (finalDay : Nat) (heldOn : Option Nat) : Bool :=
-  match heldOn with
-  | some h => hearingDeadline finalDay < h
-  | none => true
+/-- (k): "The State Office of Administrative Hearings shall hold a hearing
+requested under this subsection" within that time, and "If a hearing is not held
+during the period required by this subsection, the authorization ... shall be
+automatically reinstated or the restriction imposed automatically removed". No
+hearing is required, so nothing is reinstated, unless the holder asked for one in
+time. -/
+def reinstated (finalDay : Nat) (requestedOn heldOn : Option Nat)
+    (closed : Nat → Bool := noneClosed) : Bool :=
+  requestedOn.any (fun q => hearingRequestTimely finalDay q closed) &&
+    match heldOn with
+    | some h => hearingDeadline finalDay closed < h
+    | none => true
 
 /-- (k): who may ask for a hearing: "An authorization holder aggrieved by an
 action of the department under Subsection (h)". **A choice:** a holder who did
@@ -684,26 +759,43 @@ theorem missing_ack_refused :
 theorem paperwork_sanction_cured (s : Bool) : active456 s true = true := by
   cases s <;> rfl
 
-/-- **The review windows meet.** For every day on or after a decision, either a
-request for review is still timely or the decision has become final, never both
-and never neither. -/
+/-- **The review windows meet** when the 10th day is not a weekend or holiday.
+For every day on or after a decision, either a request for review is still timely
+or the decision has become final, never both and never neither. See
+`finality_before_extended_request` for the other case. -/
 theorem review_windows_meet (d t : Nat) :
     (t ≤ d + 10 ∨ d + 11 ≤ t) ∧ ¬ (t ≤ d + 10 ∧ d + 11 ≤ t) := by
   omega
 
 /-- A final determination never comes before the decision. -/
-theorem decided_le_final (r : Review) : r.decidedOn ≤ finalOn r := by
+theorem decided_le_final (r : Review) (closed : Nat → Bool := noneClosed) :
+    r.decidedOn ≤ finalOn r closed := by
   unfold finalOn
   split
-  · split <;> omega
+  · rename_i q hq
+    split
+    · rename_i ht
+      simp only [reviewRequestTimely, hq, Option.any_some, Bool.and_eq_true,
+        decide_eq_true_eq] at ht
+      omega
+    · omega
   · omega
 
-/-- A final determination comes at most 20 days after the decision. -/
+/-- With no day closed, a final determination comes at most 20 days after the
+decision. Weekends and holidays can carry it later (§ 311.014(b)). -/
 theorem final_within_20 (r : Review) : finalOn r ≤ r.decidedOn + 20 := by
-  have := Nat.min_le_right r.reviewDays 10
   unfold finalOn
   split
-  · split <;> omega
+  · rename_i q hq
+    have := Nat.min_le_right r.reviewDays (q + 10 - q)
+    split
+    · rename_i ht
+      unfold reviewRequestTimely at ht
+      rw [hq, Option.any_some, lastDay_noneClosed, Bool.and_eq_true, decide_eq_true_eq,
+        decide_eq_true_eq] at ht
+      simp only [lastDay_noneClosed]
+      omega
+    · omega
   · omega
 
 /-- **Asking for review can make the sanction take effect sooner.** Without a
@@ -711,41 +803,106 @@ request it takes effect on day 11; a request on the decision day, decided that
 day, makes it final on day 0; a request on day 10, decided on the last day,
 puts it off to day 20. -/
 theorem review_can_hasten_or_delay :
-    effectiveOn { decidedOn := 0 } = 11 ∧
-      effectiveOn { decidedOn := 0, requestedOn := some 0, reviewDays := 0 } = 0 ∧
-      effectiveOn { decidedOn := 0, requestedOn := some 10, reviewDays := 10 } = 20 := by
+    effectiveOn { decidedOn := 0 } = some 11 ∧
+      effectiveOn { decidedOn := 0, requestedOn := some 0, reviewDays := 0 } = some 0 ∧
+      effectiveOn { decidedOn := 0, requestedOn := some 10, reviewDays := 10 } = some 20 := by
   decide
 
 /-- **No safety sanction is immediate.** Unlike § 545.456(f), a § 545.459
 sanction takes effect only after the whole notice period has run uncured. -/
-theorem safety_sanction_waits (n : Notice) (cert : Option Nat) (r : Review)
-    (hv : decisionValid n cert r.decidedOn = true) :
-    periodEnds n < effectiveOn r := by
+theorem safety_sanction_waits (n : Notice) (resp : Response) (r : Review)
+    (closed : Nat → Bool) (d : Nat) (hv : decisionValid n resp r.decidedOn closed = true)
+    (hd : effectiveOn r closed = some d) : periodEnds n < d := by
   simp only [decisionValid, Bool.and_eq_true, decide_eq_true_eq] at hv
-  have := decided_le_final r
-  unfold effectiveOn
-  omega
+  have := decided_le_final r closed
+  have := le_lastDay closed (periodEnds n)
+  unfold effectiveOn at hd
+  split at hd
+  · cases hd
+  · simp only [Option.some.injEq] at hd
+    omega
+
+/-- A decision the review rescinds never takes effect; a request made too late
+for review rescinds nothing. -/
+theorem rescinded_never_takes_effect :
+    effectiveOn { decidedOn := 0, requestedOn := some 5, reviewDays := 3, rescinded := true }
+        = none ∧
+      effectiveOn { decidedOn := 0, requestedOn := some 11, rescinded := true } = some 11 := by
+  decide
 
 /-- A certification on the last day of the period, extensions included, cures;
 one the day after does not, and a decision may follow. -/
 theorem cure_on_last_day :
-    cured { issuedOn := 0, period := 30, extension := 15 } (some 45) = true ∧
-      cured { issuedOn := 0, period := 30, extension := 15 } (some 46) = false ∧
-      decisionValid { issuedOn := 0, period := 30, extension := 15 } (some 46) 46 = true := by
+    cured { issuedOn := 0, period := 30, extension := 15 }
+        { correctedOn := some 45, certifiedOn := some 45 } = true ∧
+      cured { issuedOn := 0, period := 30, extension := 15 }
+        { correctedOn := some 45, certifiedOn := some 46 } = false ∧
+      decisionValid { issuedOn := 0, period := 30, extension := 15 }
+        { correctedOn := some 45, certifiedOn := some 46 } 46 = true := by
   decide
 
-/-- **The hearing windows fit.** A timely hearing request leaves the department
-a filing deadline at least 40 days before the hearing deadline. -/
+/-- **A certification alone is no cure.** With the problem uncorrected, or the
+certification given before the correction or without the explanation of (f), the
+holder has not complied with (d), and the decision of (g) is valid. -/
+theorem certification_alone_no_cure :
+    cured { issuedOn := 0, period := 30 } { certifiedOn := some 20 } = false ∧
+      decisionValid { issuedOn := 0, period := 30 } { certifiedOn := some 20 } 31 = true ∧
+      cured { issuedOn := 0, period := 30 }
+        { correctedOn := some 25, certifiedOn := some 20 } = false ∧
+      cured { issuedOn := 0, period := 30 }
+        { correctedOn := some 20, certifiedOn := some 20, explained := false } = false := by
+  decide
+
+/-- **A late cure lifts the sanction.** Corrected and certified on day 100, long
+after the period ended on day 30: no cure under (d), but (j) requires the
+department to rescind. -/
+theorem late_cure_lifts :
+    cured { issuedOn := 0, period := 30 }
+        { correctedOn := some 100, certifiedOn := some 100 } = false ∧
+      mustLift459 { correctedOn := some 100, certifiedOn := some 100 } = true ∧
+      mustLift459 { certifiedOn := some 100 } = false := by
+  decide
+
+/-- **The hearing windows fit.** With no day closed, a timely hearing request
+leaves the department a filing deadline at least 40 days before the hearing
+deadline. Weekends and holidays can narrow the margin. -/
 theorem filing_before_hearing (f q : Nat) (h : hearingRequestTimely f q = true) :
     soahFilingDeadline q + 40 ≤ hearingDeadline f := by
-  simp only [hearingRequestTimely, Bool.and_eq_true, decide_eq_true_eq] at h
-  simp only [soahFilingDeadline, hearingDeadline]
+  unfold hearingRequestTimely at h
+  rw [lastDay_noneClosed, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq] at h
+  simp only [soahFilingDeadline, hearingDeadline, lastDay_noneClosed]
   omega
 
-/-- A hearing held on day 60 after the final determination keeps the sanction;
-one held on day 61, or none, reinstates. -/
+/-- A requested hearing held on day 60 after the final determination keeps the
+sanction; one held on day 61, or never, reinstates. -/
 theorem reinstatement_at_61 :
-    reinstated 0 (some 60) = false ∧ reinstated 0 (some 61) = true ∧ reinstated 0 none = true := by
+    reinstated 0 (some 5) (some 60) = false ∧ reinstated 0 (some 5) (some 61) = true ∧
+      reinstated 0 (some 5) none = true := by
+  decide
+
+/-- **No request, no reinstatement.** A holder who asks for no hearing, or asks
+after the 10th day, stays sanctioned however long none is held. -/
+theorem unrequested_not_reinstated :
+    reinstated 0 none none = false ∧ reinstated 0 (some 11) none = false := by
+  decide
+
+/-- **A weekend carries the deadline.** The final determination is Tuesday 10
+March 2026, so day 60 is Saturday 9 May: a hearing on Monday the 11th is in
+time. -/
+theorem hearing_on_the_monday :
+    let f := (date 2026 3 10).n
+    let held := some (date 2026 5 11).n
+    reinstated f (some f) held = true ∧
+      reinstated f (some f) held (calendar noHolidays) = false := by
+  decide
+
+/-- **The 11th day comes before the time to ask has run.** The decision is issued
+on day 0 and days 10 and 11 are closed: a request on day 12 is timely, yet a
+decision nobody asks about is final on day 11. -/
+theorem finality_before_extended_request :
+    let closed : Nat → Bool := fun n => n == 10 || n == 11
+    reviewRequestTimely { decidedOn := 0, requestedOn := some 12 } closed = true ∧
+      finalOn { decidedOn := 0 } closed = 11 := by
   decide
 
 /-- **(k) gives two answers** for a holder who let the decision become final
@@ -811,7 +968,22 @@ example : updateTimely 10 40 = true ∧ updateTimely 10 41 = false := by decide
 -- An automated truck under hours-of-service rules for drivers, ADS engaged: not applied.
 example : provisionApplies458 true true = false ∧ provisionApplies458 false true = true := by decide
 -- A near miss with no injury, but serious bodily injury likely: § 545.459 is triggered.
-example : triggers459 true false true = true ∧ triggers459 false true true = false := by decide
+example : triggers459 { underAuthorization := true } true true false true = true ∧
+    triggers459 { underAuthorization := true } true false true true = false := by decide
+-- The same vehicle under no authorization, or an authorized one off the public
+-- highways: (a) does not apply.
+example : triggers459 {} true true false true = false ∧
+    triggers459 { underAuthorization := true } false true false true = false := by decide
+-- Notice on Friday 13 March 2026 with a 15-day period: it ends Saturday the 28th,
+-- so correction and certification on Monday the 30th are in time.
+example :
+    let n : Notice := { issuedOn := (date 2026 3 13).n, period := 15 }
+    let resp : Response :=
+      { correctedOn := some (date 2026 3 30).n, certifiedOn := some (date 2026 3 30).n }
+    cured n resp = false ∧ cured n resp (calendar noHolidays) = true := by decide
+-- An update due on Saturday 14 March 2026 may be made on Monday the 16th.
+example : updateTimely (date 2026 2 12).n (date 2026 3 16).n = false ∧
+    updateTimely (date 2026 2 12).n (date 2026 3 16).n (calendar noHolidays) = true := by decide
 
 /-! ### Questions for case law
 
@@ -888,6 +1060,16 @@ def hearingWithoutReview : OpenQuestion where
     (h)\"?"
   assumed := "Yes (`hearingAvailable`)."
 
+/-- The 11th day when the time to ask for review runs past it (`finalOn`,
+`finality_before_extended_request`). -/
+def finalityAfterExtension : OpenQuestion where
+  sections := [(.TN, "545.459"), (.GV, "311.014")]
+  question := "§ 545.459(h) gives 10 days to ask for review and makes an unreviewed decision a \
+    \"final determination on the 11th day\". When the 10th day is a Saturday, Sunday or legal \
+    holiday, Gov't Code § 311.014(b) carries the time to ask past the 11th day. Is an unreviewed \
+    decision then final on the 11th day, or on the day after the extended time ends?"
+  assumed := "On the 11th day: it is a day the text names, not the last day of a period (`finalOn`)."
+
 /-- What a § 545.459 sanction stops (`reaches459`, `sanction_reach_differs`). -/
 def sanctionScope : OpenQuestion where
   sections := [(.TN, "545.459"), (.TN, "545.456")]
@@ -905,6 +1087,7 @@ theorem level3Citation_settled : Settled level3Citation := sorry
 theorem localCmvRules_settled : Settled localCmvRules := sorry
 theorem hearingWithoutReview_settled : Settled hearingWithoutReview := sorry
 theorem sanctionScope_settled : Settled sanctionScope := sorry
+theorem finalityAfterExtension_settled : Settled finalityAfterExtension := sorry
 
 end CaseLaw
 

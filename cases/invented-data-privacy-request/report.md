@@ -111,4 +111,6 @@ Open questions these results assume an answer to:
   *Assumed:* No: (c) states its own 45th day with no extension.
 - Must the written statement of § 541.154(2) reach the attorney general within the 30-day cure period, or only before the action is filed?  
   *Assumed:* Not dated: the statement only has to exist; only the cure itself is tested against the 30 days.
+- When the 30th day after the notice is a Saturday, Sunday or legal holiday, and Gov't Code § 311.014(b) extends the cure period, may the attorney general file on or after that 30th day but before the extended period ends?  
+  *Assumed:* No: filing opens on the last day of the cure period (`mayFile`).
 

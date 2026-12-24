@@ -46,8 +46,9 @@ Results checked:
   default `hearsayOrReports` (media coverage).
 - Guidry: `stances := [.neverDeath]`, capital trial in which the State sought
   death.
-- Gil is not claimed: the block has no stance for a venireperson who would
-  require the State to prove something that is not an element (motive). The
-  court upheld that challenge under art. 35.16(b)(3).
+- Gil is not claimed. He would require the State to prove something that is
+  not an element (motive), and the court upheld that challenge under art.
+  35.16(b)(3). The block now has `Stance.requiresProofOfNonElement` for this;
+  no claim has been added.
 - The holding that the sua sponte excusals were harmless, and that error was
   not preserved, is not modelled.

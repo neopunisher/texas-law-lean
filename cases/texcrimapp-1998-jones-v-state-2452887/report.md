@@ -84,7 +84,10 @@ Facts as formalized:
 | `AppealsArrestAndStrikes.challengeable .state` | `false` | May this side challenge the juror for cause? Art. 35.16 is "a complete list of challenges for cause" (*Butler v. State*, 830 S.W.2d 125). |
 | `AppealsArrestAndStrikes.challengeable .defense` | `false` | May this side challenge the juror for cause? Art. 35.16 is "a complete list of challenges for cause" (*Butler v. State*, 830 S.W.2d 125). |
 | `AppealsArrestAndStrikes.absolutelyDisqualified` | `false` | May the juror not sit even if both sides consent? Also the only case in which the court should excuse a juror nobody challenged (*Esquivel v. State*, 595 S.W.2d 516). |
-| `AppealsArrestAndStrikes.defersToTrialCourt` | `false` | The answers leave the matter in doubt, so the reviewing court defers. |
+| `AppealsArrestAndStrikes.defersToTrialCourt` | `false` | The answers leave the matter in doubt. Whether the reviewing court then defers on a challenge is `deferenceOwed`. |
+| `AppealsArrestAndStrikes.affirmsInfluence` | `false` | (a)(10): "If the juror answers in the affirmative, the juror shall be discharged without further interrogation by either party or the court." |
+| `AppealsArrestAndStrikes.deferenceOwed .state` | `false` | Is deference owed on this side's challenge? When the juror "vacillates or equivocates on his ability to follow the law", the appellate court defers (*Granados v. State*, 85 S.W.3d 217), but not where the record as a whole is clear (`clearOnWholeRecord`). A choice: nor where the juror meets a ground open to that side that does not turn on those answers, such as kinship, service on the grand jury or a felony conviction (`CaseLaw.deferenceReach`). So deference never saves seating an absolutely disqualified juror. Nor is any owed where (a)(10) requires discharge on the juror's own affirmative answer (`affirmsInfluence`). |
+| `AppealsArrestAndStrikes.deferenceOwed .defense` | `false` | Is deference owed on this side's challenge? When the juror "vacillates or equivocates on his ability to follow the law", the appellate court defers (*Granados v. State*, 85 S.W.3d 217), but not where the record as a whole is clear (`clearOnWholeRecord`). A choice: nor where the juror meets a ground open to that side that does not turn on those answers, such as kinship, service on the grand jury or a felony conviction (`CaseLaw.deferenceReach`). So deference never saves seating an absolutely disqualified juror. Nor is any owed where (a)(10) requires discharge on the juror's own affirmative answer (`affirmsInfluence`). |
 
 **Amended since 1995-03-01** (the challenge was ruled on (trial in March 1995)); rows that take no date read today's text: 1995-09-01 (act): CR 35.16; 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2003-06-20 (act): CR 44.01; 2003-09-01 (act): CR 44.01; 2005-09-01 H.B. 2120: CR 15.17; 2005-09-01 S.B. 451: CR 35.16; 2005-09-01 H.B. 867: CR 44.01; 2007-09-01 H.B. 2391: CR 15.17; 2007-09-01 H.B. 1801: CR 44.01; 2009-09-01 S.B. 415: CR 15.17; 2015-09-01 S.B. 1517: CR 15.17; and 8 more
 
@@ -96,8 +99,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: a bare mistrial is not on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
-- When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
+- When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
+- Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
+  *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -123,12 +128,14 @@ Facts as formalized:
 | `StatementsAndSuppression.corroborationRequired` | `false` | The same for an offense under the present Penal Code. |
 | `StatementsAndSuppression.accompliceCharge` | `CR.StatementsAndSuppression.AccompliceCharge.none` | The same for an offense under the present Penal Code. |
 
-**Amended since 1993-04-13** (the offense was committed (13 April 1993)); rows that take no date read today's text: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16, CR 38.22; 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
+**Amended since 1993-04-13** (the offense was committed (13 April 1993)); rows that take no date read today's text: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16, CR 38.22; 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  

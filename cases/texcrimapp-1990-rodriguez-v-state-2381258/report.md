@@ -15,19 +15,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     (let __src := information;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
       showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
-      trialDay := __src.trialDay }) =
+      trialDay := __src.trialDay, pretrial := __src.pretrial }) =
   true`
-  — dated rule: checked against the text in force on 1986-01-28; the 34 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1986-01-28; the 39 later amendments to its sections are accounted for
   — other cited sections amended since: 1987-09-01 (act): CR 1.051; 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; and 11 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the defect can be raised on appeal; dismiss the information  
   `mayRaiseOnAppeal
     (let __src := information;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
       showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
-      trialDay := __src.trialDay }) =
+      trialDay := __src.trialDay, pretrial := __src.pretrial }) =
   true`
   — the rules give `false`; the rejected result was `true`
-  — dated rule: checked against the text in force on 1986-01-28; the 34 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1986-01-28; the 39 later amendments to its sections are accounted for
   — other cited sections amended since: 1987-09-01 (act): CR 1.051; 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; and 11 more
 - ✓ proved: The three allegations do not make out every element of evading arrest  
   `EvadingArrest.aOn committed alleged = some false`
@@ -46,17 +46,18 @@ Facts as formalized:
   showsCourtJurisdiction := true,
   defect := TxLaw.Rules.CR.PleasAndWaivers.ChargeDefect.missingElement,
   objected := none,
-  trialDay := date 1986 6 1 }
+  trialDay := date 1986 6 1,
+  pretrial := none }
 ```
 
 | rule | result | what it is |
 |---|---|---|
 | `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does all three is an indictment despite a missing element, and vests jurisdiction. Art. 4.05 gives a district court felonies, misdemeanors involving official misconduct and transferred misdemeanors, so a face showing only some other misdemeanor does not vest it. |
-| `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). |
+| `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). The court may require it "at an earlier time in compliance with Article 28.01" (`barredByPretrial`). |
 | `PleasAndWaivers.forfeited` | `true` | Has the right to complain been forfeited? (b) took effect December 1, 1985. Before then a defect of substance could be raised for the first time at any stage; one of form had to be raised before trial. |
 | `PleasAndWaivers.mayRaiseOnAppeal` | `false` |  |
 
-**Amended since 1986-01-28** (the offense was committed); rows that take no date read today's text: 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; and 16 more
+**Amended since 1986-01-28** (the offense was committed); rows that take no date read today's text: 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13, CR 27.18; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 867: CR 26.13; 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; and 19 more
 
 Open questions these results assume an answer to:
 
@@ -64,6 +65,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 
 ## TxLaw.Rules.PE.EvadingArrest
 

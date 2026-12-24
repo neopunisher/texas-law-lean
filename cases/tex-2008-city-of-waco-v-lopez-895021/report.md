@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: The time to file a chapter 21 complaint had passed by the decision  
   `s202b lateComplaint = lateComplaint.allegations`
-  — amended since 2001-10-05 and not accounted for: 2021-09-01 H.B. 21: LA 21.202
+  — amended since 2001-10-05 and not accounted for: 2009-09-01 H.B. 978: LA 21.128; 2021-09-01 H.B. 21: LA 21.202
   — other cited sections amended since: 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201; and 1 more
 
 ## TxLaw.Rules.LA.EmploymentDiscriminationRemedies
@@ -29,10 +29,10 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `EmploymentDiscriminationRemedies.s202b` | `[{ kind := LA.EmploymentDiscriminationRemedies.Kind.otherPractice, occurred := date 2001 10 5 }]` | § 21.202(b): "The commission shall dismiss an untimely complaint." **A choice:** the allegations to dismiss are those late on their own clock, so a complaint alleging sexual harassment does not lend its 300 days to another practice. (a-1) measures from "the date the alleged sexual harassment occurred", which says nothing about the other practice's date. The other reading is `s202bWhole`; see `dismissal_readings_differ`. |
-| `EmploymentDiscriminationRemedies.allegesSexualHarassment` | `false` | Does the complaint allege sexual harassment? (a-1) |
-| `EmploymentDiscriminationRemedies.s202bWhole` | `true` | The other reading of (a), (a-1) and (b): the unit is the complaint. A complaint alleging sexual harassment is "except[ed]" from (a) and is timely if filed within 300 days of the harassment it alleges; any other complaint must meet (a). `true` means the whole complaint is dismissed. |
+| `EmploymentDiscriminationRemedies.allegesSexualHarassment` | `false` | Does the complaint allege sexual harassment that (a-1) governs, that is, on or after 1 September 2021 (`a1Governs`)? |
+| `EmploymentDiscriminationRemedies.s202bWhole` | `true` | The other reading of (a), (a-1) and (b): the unit is the complaint. A complaint alleging sexual harassment that (a-1) governs is "except[ed]" from (a) and is timely if each harassment it alleges is timely under `s202a1`; any other complaint must meet (a). `true` means the whole complaint is dismissed. |
 
-**Amended since 2001-10-05** (the termination); rows that take no date read today's text: 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201, LA 21.202; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 2001-10-05** (the termination); rows that take no date read today's text: 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002, LA 21.128; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201, LA 21.202; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 
@@ -44,4 +44,6 @@ Open questions these results assume an answer to:
   *Assumed:* The headcount is the largest number employed in each of 20 or more weeks of one year (a floor), and the band is the band of that number (`employeesForCap`).
 - Under § 21.2585(e), must the 20 or more calendar weeks all fall in the current calendar year or all in the preceding one, or may weeks of the two years be added together?  
   *Assumed:* All in one year (`employeesForCap`), not pooled (`employeesPooled`).
+- When the respondent demonstrates the good faith accommodation efforts of § 21.128(c), so that 'damages may not be awarded under Subchapter F', may the court still award back pay?  
+  *Assumed:* Yes: back pay is equitable relief under § 21.258(b), not damages, and only damages are barred (`totalMoney`).
 

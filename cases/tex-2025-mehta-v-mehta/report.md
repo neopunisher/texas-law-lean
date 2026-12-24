@@ -65,8 +65,8 @@ Open questions these results assume an answer to:
   *Assumed:* At the date of the order (`Facts.married`), since § 8.054(a)(1) counts from 'the date of the order' and § 8.051(1)(A) names the filing date where it means it.
 - A marriage of exactly 20 years is 'not more than 20 years' under § 8.054(a)(1)(A)(ii) and 'at least 20 years' under (a)(1)(B); exactly 30 years falls in both (B) and (C). Which ceiling governs: five or seven years, seven or ten?  
   *Assumed:* The shorter (`a1Ceiling`), since each band is a prohibition and an order must offend none; the longer reading is `a1CeilingLonger`.
-- For a spouse to whom § 8.051(2)(A) or (C) applies, does § 8.054(b) ('for as long as the spouse continues to satisfy the eligibility criteria') displace the ceilings of (a)(1) entirely, so that it is the only outer bound, including for a marriage under ten years where (a)(1) states no ceiling?  
-  *Assumed:* Yes: `limit` gives `.whileEligible` for every such spouse and ignores (a)(1).
+- For a spouse to whom § 8.051(2)(A) or (C) applies, does § 8.054(b) ('for as long as the spouse continues to satisfy the eligibility criteria') displace the ceilings of (a)(1) entirely, so that it is the only outer bound, including for a marriage under ten years where (a)(1) states no ceiling? And does it displace the shortest-reasonable-period duty of (a)(2), even where the court sets a fixed term?  
+  *Assumed:* Yes to both: `limit` gives `.whileEligible` for every such spouse and ignores (a)(1), and `shortestPeriodDuty` is false for every such spouse.
 - In § 8.055(a)(2), '20 percent of the spouse's average monthly gross income': is 'the spouse' the obligor or the spouse receiving maintenance?  
   *Assumed:* The obligor (`cap`), the only antecedent in the sentence ('an obligor'), consistent with § 8.001(1) ('from the future income of one spouse').
 - Where an item is named in an exclusion of § 8.055(a-1)(2) (e.g. (G) 'social security benefits') and also fits a word of the (a-1)(1)(E) inclusion (e.g. 'retirement benefits'), is it gross income?  

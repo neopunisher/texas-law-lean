@@ -12,8 +12,9 @@ H.B. 2007 (2023) from the enrolled bills.
 
 **What is computed.** Whether a certificate is required ((a), (h), (i));
 whether the affiant is qualified ((a)(1)–(3) and the last sentence of (b));
-whether the affidavit came in time ((a), (c)); and what a motion to dismiss
-must do ((e)).
+whether the affidavit came in time ((a), (c), with Gov't Code § 311.014(b) for a
+last day on a weekend or legal holiday); and what a motion to dismiss must do
+((e)).
 
 **Readings taken** (no case answers them in this file).
 * The "area of practice of the defendant" is the practice that goes with the
@@ -24,6 +25,14 @@ must do ((e)).
   (`CaseLaw.landscapeArchitect`).
 * § 150.001 defines the practice of architecture and of engineering
   (by Occupations Code §§ 1051.001 and 1001.003) but not of surveying.
+* (a)'s "third-party" is not defined; whether the affiant is one is a finding
+  (`Affiant.thirdParty`).
+* (c)'s "will expire" looks forward from the filing: limitations that had
+  already run do not come within it.
+* (c)'s 30 days are a period under Gov't Code § 311.014(b) (CPRC § 1.002).
+  So, by choice, is the time as the court extends it
+  (`CaseLaw.extendedDayOnAWeekend`). Also by choice, the 10-day window is not
+  carried past a weekend or holiday (`CaseLaw.tenthDayOnAWeekend`).
 
 **Not modelled.** Actions commenced before June 10, 2019, under the earlier
 words of (a); arbitration procedure; whether (b)'s statement of each theory is
@@ -125,6 +134,10 @@ structure Affiant where
   license : License
   /-- (b): "licensed or registered in this state". -/
   licensedInTexas : Bool
+  /-- (a): "an affidavit of a third-party licensed architect, licensed
+  professional engineer, registered landscape architect, or registered
+  professional land surveyor". "Third-party" is not defined. -/
+  thirdParty : Bool := true
   /-- (a)(1). -/
   competent : Bool
   /-- The practices the affiant is actively engaged in. -/
@@ -157,12 +170,15 @@ inductive FiledHow where
 structure Filing where
   complaintFiled : Day
   how : FiledHow
-  /-- The day limitations would expire. -/
+  /-- The day limitations would expire: the last day to file suit, after any
+  extension of it (§ 16.072). -/
   limitationsExpires : Option Day := none
   /-- The claimant alleged that, for want of time, no affidavit could be prepared. -/
   allegedNoTime : Bool := false
   /-- The court, for good cause, extended the time through this day. -/
   extendedThrough : Option Day := none
+  /-- Legal holidays (Gov't Code § 311.014(b)). -/
+  holidays : List Day := []
   deriving DecidableEq, Repr
 
 /-! ## The text, clause by clause -/
@@ -189,16 +205,29 @@ of architecture, engineering or surveying. -/
 def activeSentence (a : Affiant) : Bool :=
   a.licensedInTexas && a.activelyEngaged.any Practice.namedInB
 
-/-- (a)(1)–(3) and (b): is the affiant qualified against this defendant? -/
+/-- (a)(1)–(3) and (b): is the affiant a third party, and qualified against
+this defendant? -/
 def qualified (c : Claim) (a : Affiant) : Bool :=
-  a.competent && sameLicense c a && practicesInArea c a && activeSentence a
+  a.thirdParty && a.competent && sameLicense c a && practicesInArea c a && activeSentence a
 
-/-- (c): the exception for limitations about to run. -/
+/-- (c): "the period of limitation will expire within 10 days of the date of
+filing", and the claimant has alleged that for that reason no affidavit could be
+prepared. Limitations that ran before the filing are not about to expire. **A
+choice:** the 10th day is not moved off a weekend or holiday; see
+`CaseLaw.tenthDayOnAWeekend`. -/
 def exceptionApplies (f : Filing) : Bool :=
-  f.allegedNoTime && f.limitationsExpires.any fun l => decide (l.n ≤ f.complaintFiled.n + 10)
+  f.allegedNoTime && f.limitationsExpires.any fun l =>
+    decide (f.complaintFiled.n ≤ l.n) && decide (l.n ≤ f.complaintFiled.n + 10)
+
+/-- Gov't Code § 311.014(b): a period whose last day is a Saturday, Sunday or
+legal holiday runs through the next day that is none of these. -/
+def lastDay (f : Filing) (d : Day) : Day :=
+  d.rollPast fun x => isWeekend x || f.holidays.contains x
 
 /-- (a), (c): was the affidavit filed in time? `none`: undecided (an affidavit
-merely already on file). -/
+merely already on file). **A choice:** the day a court extends the time through
+moves off a weekend or holiday as the 30th day does; see
+`CaseLaw.extendedDayOnAWeekend`. -/
 def timely (f : Filing) : Option Bool :=
   match f.how with
   | .withComplaint => some true
@@ -206,7 +235,8 @@ def timely (f : Filing) : Option Bool :=
   | .onFileFromEarlier => none
   | .afterward d =>
       some (exceptionApplies f &&
-        (decide (d.n ≤ f.complaintFiled.n + 30) || f.extendedThrough.any fun e => decide (d ≤ e)))
+        (decide (d ≤ lastDay f (f.complaintFiled.plus 30)) ||
+          f.extendedThrough.any fun e => decide (d ≤ lastDay f e)))
 
 /-- What a motion to dismiss under (e) must do. -/
 inductive Result where
@@ -243,7 +273,8 @@ def motion (c : Claim) (offered : List (Affidavit × Filing)) : Result :=
 /-! ## Statements -/
 
 def cites : List (Code × String) :=
-  [(.CP, "150.001"), (.CP, "150.002"), (.OC, "1001.003"), (.OC, "1051.001"), (.IN, "2210.254")]
+  [(.CP, "150.001"), (.CP, "150.002"), (.CP, "1.002"), (.CP, "16.072"), (.GV, "311.014"),
+   (.OC, "1001.003"), (.OC, "1051.001"), (.IN, "2210.254")]
 
 #guard citesExist cites
 
@@ -291,6 +322,60 @@ theorem landscape_gap (c : Claim) (a : Affiant)
   have : activeSentence a = false := by simp [activeSentence, h, Practice.namedInB]
   simp [qualified, this]
 
+/-- An affiant who is not a third party does not qualify, whatever else is true. -/
+theorem third_party_needed (c : Claim) (a : Affiant) (h : a.thirdParty = false) :
+    qualified c a = false := by
+  simp [qualified, h]
+
+/-- Limitations that ran before the filing do not bring (c) into play. -/
+theorem expired_no_exception (f : Filing) (l : Day) (hl : f.limitationsExpires = some l)
+    (h : l.n < f.complaintFiled.n) : exceptionApplies f = false := by
+  have : ¬ f.complaintFiled.n ≤ l.n := by omega
+  simp [exceptionApplies, hl, this]
+
+/-! ## Worked examples -/
+
+/-- A suit against an engineer. -/
+def engineerSued : Claim := { commenced := date 2025 5 1, defendant := .professionalEngineer }
+
+/-- An outside engineer's affidavit that states each theory. -/
+def outsideEngineer : Affidavit :=
+  { affiant := { license := .professionalEngineer, licensedInTexas := true, competent := true,
+                 activelyEngaged := [.engineering] },
+    statesEachTheory := true }
+
+#guard test engineerSued outsideEngineer
+  { complaintFiled := date 2025 5 1, how := .withComplaint } == .survives
+
+-- The same affidavit fails if the affiant is found not to be a third party.
+#guard test engineerSued
+  { outsideEngineer with affiant := { outsideEngineer.affiant with thirdParty := false } }
+  { complaintFiled := date 2025 5 1, how := .withComplaint } == .mustDismiss
+
+/-- Filed Thursday 1 May 2025 with limitations running on the 8th; day 30 is
+Saturday 31 May. -/
+def supplemented (on : Day) : Filing :=
+  { complaintFiled := date 2025 5 1, how := .afterward on,
+    limitationsExpires := some (date 2025 5 8), allegedNoTime := true }
+
+-- Monday 2 June is in time, Tuesday the 3rd is not, unless the 2nd is a holiday.
+#guard test engineerSued outsideEngineer (supplemented (date 2025 6 2)) == .survives
+#guard test engineerSued outsideEngineer (supplemented (date 2025 6 3)) == .mustDismiss
+#guard test engineerSued outsideEngineer
+  { supplemented (date 2025 6 3) with holidays := [date 2025 6 2] } == .survives
+
+-- An extension through Saturday 14 June reaches Monday the 16th.
+#guard timely { supplemented (date 2025 6 16) with extendedThrough := some (date 2025 6 14) }
+  == some true
+
+-- Limitations that expire on the day of filing, or 10 days on, come within (c);
+-- the 11th day, or a day already past, does not.
+#guard exceptionApplies { supplemented (date 2025 5 20) with limitationsExpires := some (date 2025 5 1) }
+#guard exceptionApplies { supplemented (date 2025 5 20) with limitationsExpires := some (date 2025 5 11) }
+#guard !exceptionApplies { supplemented (date 2025 5 20) with limitationsExpires := some (date 2025 5 12) }
+#guard test engineerSued outsideEngineer
+  { supplemented (date 2025 5 20) with limitationsExpires := some (date 2025 3 1) } == .mustDismiss
+
 /-! ## Questions for case law -/
 
 namespace CaseLaw
@@ -303,6 +388,25 @@ def landscapeArchitect : OpenQuestion where
   assumed := "No: the sentence is read as written."
 
 theorem landscapeArchitect_settled : Settled landscapeArchitect := sorry
+
+/-- `exceptionApplies`. -/
+def tenthDayOnAWeekend : OpenQuestion where
+  sections := [(.CP, "150.002"), (.GV, "311.014")]
+  question := "§ 150.002(c) reaches a case where limitations will expire within 10 days of \
+    filing. If the 10th day is a weekend or legal holiday and limitations expires on the next \
+    business day, does Gov't Code § 311.014(b) bring the case within the exception?"
+  assumed := "No: the 10 days are counted as they fall."
+
+theorem tenthDayOnAWeekend_settled : Settled tenthDayOnAWeekend := sorry
+
+/-- `timely`. -/
+def extendedDayOnAWeekend : OpenQuestion where
+  sections := [(.CP, "150.002"), (.GV, "311.014")]
+  question := "If the day through which a court extends the time under § 150.002(c) is a \
+    weekend or legal holiday, is an affidavit filed on the next business day in time?"
+  assumed := "Yes: the time as extended is a period under Gov't Code § 311.014(b)."
+
+theorem extendedDayOnAWeekend_settled : Settled extendedDayOnAWeekend := sorry
 
 end CaseLaw
 

@@ -43,11 +43,10 @@ Results checked:
 - Meadows: `stances := [.fixedOnWitnessCredibility]`, from her final answers.
   The court measured it against the bias ground of art. 35.16 ((a)(9) "bias or
   prejudice in favor of or against the defendant"), following *Hernandez*.
-- Bowser is not claimed: the block has no stance for a venireperson who would
-  hold the State to a higher burden than proof beyond a reasonable doubt. The
-  court held this a bias against a phase of the law on which the State may rely
-  (art. 35.16(b)(3)). This is a gap in the block: none of
-  `Stance.againstStateLaw` covers it, so `challengeable` would answer false for
-  such a juror.
+- Bowser is not claimed. She would hold the State to a higher burden than
+  proof beyond a reasonable doubt, which the court held a bias against a phase
+  of the law on which the State may rely (art. 35.16(b)(3)). The block now has
+  `Stance.requiresMoreThanReasonableDoubt`, in `Stance.againstStateLaw`, for
+  this; no claim has been added.
 - Preservation of the complaint about Plummer is a question of the objection
   made and is not modelled.

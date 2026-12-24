@@ -14,7 +14,8 @@ and cross-points, the written signed order, no appeal from what is in substance
 an acquittal, the certification for a suppression appeal, who may make the
 appeal and by when; release while it is pending. Dated: no State appeal before
 3 November 1987; 15 days before 1 September 2007, 20 after; (k), (l) and (a)(7)
-from their own dates.
+from their own dates. A last day on a weekend or on a legal holiday the caller
+names is carried forward.
 
 **Art. 14.01 (§ 2).** Who may arrest without a warrant for what. Text in force
 since 28 August 1967; earlier words are not modelled. An arrest this article
@@ -24,7 +25,9 @@ authority is not modelled.
 
 **Art. 15.17 (§ 3).** Which county's magistrate, the 48 hours, the warnings, and
 what courts do about a breach (nothing without a causal connection or harm).
-"Without unnecessary delay" sets no number and is not computed. Not modelled:
+"Without unnecessary delay" sets no number and is not computed. Dated: the
+county rule by the day of the offense (1 September 2005); the 48 hours and the
+procedures warning by the day of arrest (`shownInForceFrom`). Not modelled:
 bail, emergency protection, mental health, records, fine-only release (b),
 (d), (h), appointment of counsel.
 
@@ -222,15 +225,18 @@ def s4401l (n : Notice) (o : Order) : Bool :=
 def daysToAppeal (entered : Day) : Nat := if date 2007 9 1 ≤ entered then 20 else 15
 
 /-- The last day to file. "entered by the court" means the day the judge signed
-(*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday or Sunday
-moves to Monday (`CaseLaw.weekendExtends`); holidays are not modelled. -/
-def lastDayToAppeal (entered : Day) : Day :=
-  (entered.plus (daysToAppeal entered)).rollPast isWeekend
+(*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday, Sunday or
+legal holiday moves to the next day that is none of those
+(`CaseLaw.weekendExtends`). `holiday` says which days are legal holidays; with
+none given, only weekends are carried. -/
+def lastDayToAppeal (entered : Day) (holiday : Holidays := noHolidays) : Day :=
+  (entered.plus (daysToAppeal entered)).rollPast fun d => isWeekend d || holiday d
 
 /-- (d) "may not make an appeal ... later than the 20th day". A limit on the
 State's authority, not only a filing deadline: it cannot be cured afterwards
 (*State v. Muller*; *State v. Riewe*, 13 S.W.3d 408). -/
-def timely (entered : Day) (n : Notice) : Bool := decide (n.filed ≤ lastDayToAppeal entered)
+def timely (entered : Day) (n : Notice) (holiday : Holidays := noHolidays) : Bool :=
+  decide (n.filed ≤ lastDayToAppeal entered holiday)
 
 /-- (i) and *State v. Muller*: was the appeal made by the prosecuting attorney? -/
 def madeByProsecutor (n : Notice) : Bool :=
@@ -239,19 +245,20 @@ def madeByProsecutor (n : Notice) : Bool :=
   | .assistantOnOwn | .otherLawyer => false
 
 /-- (a)(5): the certification, made within the time to appeal (*State v. Riewe*). -/
-def certifiedInTime (entered : Day) (n : Notice) : Bool :=
-  n.certified.any fun c => decide (c ≤ lastDayToAppeal entered)
+def certifiedInTime (entered : Day) (n : Notice) (holiday : Holidays := noHolidays) : Bool :=
+  n.certified.any fun c => decide (c ≤ lastDayToAppeal entered holiday)
 
 /-- Is the order, entered on `entered`, one the statute lets the State appeal? -/
-def appealableOrder (entered : Day) (o : Order) (n : Notice) : Bool :=
+def appealableOrder (entered : Day) (o : Order) (n : Notice) (holiday : Holidays := noHolidays) :
+    Bool :=
   decide (stateAppealsFrom ≤ entered) && o.signedInWriting && !o.findsEvidenceInsufficient &&
-    (s4401a1 o || s4401a2 o || s4401a3 o || s4401a4 o || (s4401a5 o && certifiedInTime entered n) ||
+    (s4401a1 o || s4401a2 o || s4401a3 o || s4401a4 o || (s4401a5 o && certifiedInTime entered n holiday) ||
       s4401a6 o || s4401a7 o || s4401k entered o || s4401l n o)
 
 /-- May the State appeal the order: listed, made by the prosecuting attorney, in
 time? The time limit is applied to (k) and (l) too (Tex. R. App. P. 26.2(b)). -/
-def mayAppeal (entered : Day) (o : Order) (n : Notice) : Bool :=
-  appealableOrder entered o n && madeByProsecutor n && timely entered n
+def mayAppeal (entered : Day) (o : Order) (n : Notice) (holiday : Holidays := noHolidays) : Bool :=
+  appealableOrder entered o n holiday && madeByProsecutor n && timely entered n holiday
 
 /-- What the State complains of under (b). -/
 inductive SentenceComplaint where
@@ -267,9 +274,10 @@ inductive SentenceComplaint where
 
 /-- (b) "appeal a sentence in a case on the ground that the sentence is illegal",
 "sentence" as in art. 42.02. -/
-def mayAppealSentence (entered : Day) (n : Notice) (c : SentenceComplaint) : Bool :=
+def mayAppealSentence (entered : Day) (n : Notice) (c : SentenceComplaint)
+    (holiday : Holidays := noHolidays) : Bool :=
   decide (stateAppealsFrom ≤ entered) && c == .punishmentNotAllowedByLaw &&
-    madeByProsecutor n && timely entered n
+    madeByProsecutor n && timely entered n holiday
 
 /-- (c) "appeal a ruling on a question of law if the defendant is convicted in the
 case and appeals the judgment". No notice of its own is needed (*Pfeiffer v.
@@ -362,12 +370,17 @@ structure Magistration where
   takenBeforeMagistrate : Bool := true
   /-- Whole hours from arrest to the magistrate. -/
   hours : Nat := 0
+  /-- Minutes beyond those whole hours. -/
+  minutes : Nat := 0
   county : MagistrateCounty := .countyOfArrest
   /-- Taken out of county "to provide more expeditiously ... the warnings". -/
   toExpedite : Bool := true
   /-- The warnings actually given, in these words or words of the same meaning
   (*Darden v. State*, 629 S.W.2d 46). -/
   warnings : List Warning := []
+  /-- The day the offense was committed, the day of its first element if they
+  fall on different days (H.B. 2120 (2005) § 51). `none`: the day of arrest. -/
+  offenseCommitted : Option Day := none
   deriving DecidableEq, Repr
 
 /-- The warnings in the text quoted in *Darden* (offense of February 1977), in
@@ -389,43 +402,55 @@ def warnings1965 : List Warning :=
   [.accusationAndAffidavit, .rightToCounsel, .appointedCounselIfIndigent, .examiningTrial,
    .statementNotRequiredAndUsable]
 
-/-- (a): the warnings required on the day of arrest. "the procedures for
-requesting appointment of counsel" is in the text H.B. 2120 (2005) amended and
-is not in the older text quoted in *Darden*; before 1 September 2005 it is not
-asked for, its starting day not being established here. Arrests before 1 January
-1966, under the former Code, are not modelled. -/
+/-- The 48 hours and "the procedures for requesting appointment of counsel" are
+not in the older text quoted in *Darden*. H.B. 2120 (2005) § 3 prints both as
+existing law, and the section's history shows no amendment of subsection (a)
+between 2001 and that act, so they were law from 1 January 2002, the later
+effective date of the 2001 amendments. Those amendments were not read: for an
+earlier arrest neither is asked, which does not say that neither was yet law. -/
+def shownInForceFrom : Day := date 2002 1 1
+
+/-- (a): the warnings required on the day of arrest; the procedures sentence from
+`shownInForceFrom`. Arrests before 1 January 1966, under the former Code, are
+not modelled. -/
 def requiredWarnings (arrested : Day) : List Warning :=
   if arrested < date 1967 8 28 then warnings1965
-  else if date 2005 9 1 ≤ arrested then coreWarnings ++ [.howToRequestCounsel] else coreWarnings
+  else if shownInForceFrom ≤ arrested then coreWarnings ++ [.howToRequestCounsel] else coreWarnings
 
 /-- (a): the required warnings not given. -/
 def missingWarnings (arrested : Day) (m : Magistration) : List Warning :=
   (requiredWarnings arrested).filter fun w => !m.warnings.contains w
 
-/-- (a): was the magistrate in a county the text allowed? From 1 September 2005
-(H.B. 2120 § 3) any county of this state, to expedite; before, the struck words
-allowed "a county bordering the county in which the arrest was made", a clause
-whose starting day is not established here (`none`); the older text quoted in
-*Darden* names only the county of arrest, and so does the 1965 text quoted in
-*Charles* (`some false` before 28 August 1967). -/
+/-- The day whose law governs the county. H.B. 2120 (2005) § 51: the change to
+art. 15.17 applies "only to an offense committed on or after" 1 September 2005,
+and an earlier offense stays under "the law in effect when the offense was
+committed". -/
+def offenseDay (arrested : Day) (m : Magistration) : Day := m.offenseCommitted.getD arrested
+
+/-- (a): was the magistrate in a county the text allowed? For an offense from
+1 September 2005 (H.B. 2120 § 3) any county of this state, to expedite; for an
+earlier one, whenever the arrest, the struck words allowed "a county bordering
+the county in which the arrest was made", a clause whose starting day is not
+established here (`none`); the older text quoted in *Darden* names only the
+county of arrest, and so does the 1965 text quoted in *Charles* (`some false`
+for an arrest before 28 August 1967). -/
 def countyAllowed (arrested : Day) (m : Magistration) : Option Bool :=
   match m.county with
   | .countyOfArrest => some true
   | .outsideTexas => some false
   | .borderingCounty =>
-    if date 2005 9 1 ≤ arrested then some m.toExpedite
+    if date 2005 9 1 ≤ offenseDay arrested m then some m.toExpedite
     else if arrested < date 1967 8 28 then some false else none
-  | .otherTexasCounty => some (decide (date 2005 9 1 ≤ arrested) && m.toExpedite)
+  | .otherTexasCounty => some (decide (date 2005 9 1 ≤ offenseDay arrested m) && m.toExpedite)
 
-/-- (a) "not later than 48 hours after the person is arrested". -/
-def s1517a_over48Hours (m : Magistration) : Bool := 48 < m.hours
+/-- (a) "not later than 48 hours after the person is arrested", to the minute. -/
+def s1517a_over48Hours (m : Magistration) : Bool := 48 * 60 < m.hours * 60 + m.minutes
 
 /-- Any departure from (a) that is modelled: not taken, over 48 hours, a county
-not allowed, or a warning left out. The 48 hours are counted only for arrests
-from 1 September 2005: the limit is in the text H.B. 2120 amended, but its
-starting day is not established here. -/
+not allowed, or a warning left out. The 48 hours are counted for arrests from
+`shownInForceFrom`. -/
 def breached (arrested : Day) (m : Magistration) : Bool :=
-  !m.takenBeforeMagistrate || (decide (date 2005 9 1 ≤ arrested) && s1517a_over48Hours m) ||
+  !m.takenBeforeMagistrate || (decide (shownInForceFrom ≤ arrested) && s1517a_over48Hours m) ||
     countyAllowed arrested m == some false || !(missingWarnings arrested m).isEmpty
 
 /-- Is a confession suppressed for the breach? Only on a causal connection:
@@ -733,16 +758,37 @@ later amendments are a conforming change in a 1995 codification act (ch. 76,
 def challengeableOn (ruled : Day) (t : Trial) (j : Juror) (s : Side) : Option Bool :=
   if date 1991 8 26 ≤ ruled then some (challengeable t j s || otherUnfitnessIsCause ruled j) else none
 
-/-- The answers leave the matter in doubt, so the reviewing court defers. -/
+/-- The answers leave the matter in doubt. Whether the reviewing court then
+defers on a challenge is `deferenceOwed`. -/
 def defersToTrialCourt (j : Juror) : Bool := j.vacillates && !j.clearOnWholeRecord
 
-/-- Is the trial court's ruling on a challenge upheld? When the juror "vacillates
-or equivocates on his ability to follow the law", the appellate court defers
+/-- The grounds that turn on what the juror says about being impartial or
+following the law: bias about the defendant (a9), a conclusion on guilt (a10),
+scruples (b1) and bias against the law (b3, c2). -/
+def Ground.turnsOnAnswers : Ground → Bool
+  | .a9 | .a10 | .b1 | .b3 | .c2 => true
+  | _ => false
+
+/-- (a)(10): "If the juror answers in the affirmative, the juror shall be
+discharged without further interrogation by either party or the court." -/
+def affirmsInfluence (j : Juror) : Bool := j.conclusion.any (·.saysWillInfluence)
+
+/-- Is deference owed on this side's challenge? When the juror "vacillates or
+equivocates on his ability to follow the law", the appellate court defers
 (*Granados v. State*, 85 S.W.3d 217), but not where the record as a whole is
-clear (`clearOnWholeRecord`); otherwise the ruling must match the ground.
-Deference never saves seating an absolutely disqualified juror. -/
+clear (`clearOnWholeRecord`). A choice: nor where the juror meets a ground open
+to that side that does not turn on those answers, such as kinship, service on
+the grand jury or a felony conviction (`CaseLaw.deferenceReach`). So deference
+never saves seating an absolutely disqualified juror. Nor is any owed where (a)(10)
+requires discharge on the juror's own affirmative answer (`affirmsInfluence`). -/
+def deferenceOwed (t : Trial) (j : Juror) (s : Side) : Bool :=
+  defersToTrialCourt j && !affirmsInfluence j &&
+    !(allGrounds.any fun g => g.openTo s && !g.turnsOnAnswers && groundApplies t j g)
+
+/-- Is the trial court's ruling on a challenge upheld? It is where deference is
+owed; otherwise the ruling must match the ground. -/
 def rulingUpheld (t : Trial) (j : Juror) (s : Side) (granted : Bool) : Bool :=
-  if defersToTrialCourt j && !absolutelyDisqualified t j then true else granted == challengeable t j s
+  if deferenceOwed t j s then true else granted == challengeable t j s
 
 /-- What the complaining side did after its challenge was denied. -/
 structure Preservation where
@@ -787,7 +833,7 @@ def harmShown (p : Preservation) : Bool :=
 /-- Does denying the challenge reverse the case? The juror was challengeable, no
 deference is owed, and the error was preserved and harmful. -/
 def denialReverses (t : Trial) (j : Juror) (p : Preservation) (s : Side) : Bool :=
-  challengeable t j s && !defersToTrialCourt j && preserved p && harmShown p
+  challengeable t j s && !deferenceOwed t j s && preserved p && harmShown p
 
 /-! ## Dated rules -/
 
@@ -817,16 +863,25 @@ example : mayAppeal (date 2006 3 1) { kind := .dismissesCharge } { filed := date
 example : mayAppeal (date 1990 1 8) { kind := .dismissesCharge }
     { filed := date 1990 1 10, signer := .assistantOnOwn } = false := by decide
 
+/-- Day 20 after 5 December 2024 is Christmas, so the 26th is in time. -/
+example : mayAppeal (date 2024 12 5) { kind := .dismissesCharge } { filed := date 2024 12 26 }
+      (· == date 2024 12 25) = true ∧
+    lastDayToAppeal (date 2024 12 5) (· == date 2024 12 25) = date 2024 12 26 ∧
+    mayAppeal (date 2024 12 5) { kind := .dismissesCharge } { filed := date 2024 12 26 } = false := by
+  decide
+
 /-- *Cuarenta*: deferred disposition is not a sentence. -/
 example : mayAppealSentence (date 2023 1 9) { filed := date 2023 1 11 } .deferredOrder = false := by decide
 
 /-- Before 3 November 1987 the State could appeal no order. -/
-theorem no_state_appeal_before_1987 (d : Day) (o : Order) (n : Notice) (h : ¬ stateAppealsFrom ≤ d) :
-    mayAppeal d o n = false := by simp [mayAppeal, appealableOrder, h]
+theorem no_state_appeal_before_1987 (d : Day) (o : Order) (n : Notice) (hol : Holidays)
+    (h : ¬ stateAppealsFrom ≤ d) : mayAppeal d o n hol = false := by
+  simp [mayAppeal, appealableOrder, h]
 
 /-- What is in substance an acquittal is never appealable, whatever it is called. -/
-theorem acquittal_not_appealable (d : Day) (o : Order) (n : Notice) (h : o.findsEvidenceInsufficient = true) :
-    mayAppeal d o n = false := by simp [mayAppeal, appealableOrder, h]
+theorem acquittal_not_appealable (d : Day) (o : Order) (n : Notice) (hol : Holidays)
+    (h : o.findsEvidenceInsufficient = true) : mayAppeal d o n hol = false := by
+  simp [mayAppeal, appealableOrder, h]
 
 /-- A citizen may arrest for drunken driving that endangers others (*Miles*). -/
 example : authorized1401
@@ -846,6 +901,25 @@ theorem officer_may_if_citizen_may (a : Arrest) (h : s1401a a = true) :
 
 /-- *Darden*: the warnings of the older text, given in full. -/
 example : breached (date 1977 2 15) { warnings := coreWarnings } = false := by decide
+
+/-- H.B. 2120 § 51: arrested in March 2006 for an offense of August 2005, so the
+former law applies and a county that does not border is not allowed. -/
+example : countyAllowed (date 2006 3 1)
+      { county := .otherTexasCounty, offenseCommitted := some (date 2005 8 1) } = some false ∧
+    breached (date 2006 3 1)
+      { county := .otherTexasCounty, offenseCommitted := some (date 2005 8 1),
+        warnings := coreWarnings ++ [.howToRequestCounsel] } = true ∧
+    countyAllowed (date 2006 3 1) { county := .otherTexasCounty } = some true := by decide
+
+/-- In June 2005 the 48 hours and the procedures for requesting counsel were
+already law. -/
+example : breached (date 2005 6 1)
+      { hours := 96, warnings := coreWarnings ++ [.howToRequestCounsel] } = true ∧
+    missingWarnings (date 2005 6 1) { warnings := coreWarnings } = [.howToRequestCounsel] := by decide
+
+/-- 48 hours and 45 minutes is later than 48 hours; 48 hours exactly is not. -/
+example : s1517a_over48Hours { hours := 48, minutes := 45 } = true ∧
+    s1517a_over48Hours { hours := 48 } = false := by decide
 
 /-- A breach alone suppresses nothing. -/
 theorem breach_without_causation_suppresses_nothing (b : Bool) : confessionSuppressed b false = false := by
@@ -901,6 +975,36 @@ example : challengeable { capital := true, stateSeeksDeath := true } { stances :
 theorem absolute_open_to_both (g : Ground) (s : Side) (h : g.absolute = true) : g.openTo s = true := by
   cases g <;> simp [Ground.absolute] at h <;> rfl
 
+/-- For an absolutely disqualified juror the ruling is never saved by deference. -/
+theorem no_deference_if_absolutely_disqualified (t : Trial) (j : Juror) (s : Side)
+    (h : absolutelyDisqualified t j = true) : deferenceOwed t j s = false := by
+  obtain ⟨g, hg, hga⟩ := List.any_eq_true.mp h
+  rw [Bool.and_eq_true] at hga
+  have ho := absolute_open_to_both g s hga.1
+  have ht : g.turnsOnAnswers = false := by
+    have ha := hga.1
+    cases g <;> simp [Ground.absolute] at ha <;> rfl
+  have hany : (allGrounds.any fun g => g.openTo s && !g.turnsOnAnswers && groundApplies t j g) = true :=
+    List.any_eq_true.mpr ⟨g, hg, by simp [ho, ht, hga.2]⟩
+  simp [deferenceOwed, hany]
+
+/-- A juror related to the defendant: equivocation about the law does not save
+the denial of the State's challenge. -/
+example : rulingUpheld {} { kinToDefendant := some 1, vacillates := true } .state false = false ∧
+    denialReverses {} { kinToDefendant := some 1, vacillates := true }
+      { usedAllPeremptories := true, askedForMore := true, refusedMore := true,
+        objectionableJurorSat := true } .state = true := by decide
+
+/-- Nor the denial of a challenge to a convicted felon. -/
+example : denialReverses {} { matters := [⟨.felony, .convicted⟩], vacillates := true }
+    { usedAllPeremptories := true, askedForMore := true, refusedMore := true,
+      objectionableJurorSat := true } .defense = true := by decide
+
+/-- (a)(10): a juror who says the conclusion will influence the verdict is
+discharged; equivocation elsewhere does not save the denial. -/
+example : rulingUpheld {} { conclusion := some { saysWillInfluence := true }, vacillates := true }
+    .defense false = false := by decide
+
 /-! ## Questions for case law -/
 
 /-- *Miles* (2007) said treating all drunkenness and drunken driving as offenses
@@ -927,8 +1031,13 @@ def unlistedUnfitness : OpenQuestion where
 
 def weekendExtends : OpenQuestion where
   sections := [(.CR, "44.01")]
-  question := "When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?"
+  question := "When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?"
   assumed := "Yes, by Tex. R. App. P. 4.1(a)."
+
+def deferenceReach : OpenQuestion where
+  sections := [(.CR, "35.16")]
+  question := "Which grounds for challenge does the deference owed for a vacillating juror's answers reach?"
+  assumed := "Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship."
 
 namespace CaseLaw
 
@@ -936,6 +1045,7 @@ theorem quietIntoxication_settled : Settled quietIntoxication := sorry
 theorem mistrialAsNewTrial_settled : Settled mistrialAsNewTrial := sorry
 theorem weekendExtends_settled : Settled weekendExtends := sorry
 theorem unlistedUnfitness_settled : Settled unlistedUnfitness := sorry
+theorem deferenceReach_settled : Settled deferenceReach := sorry
 
 end CaseLaw
 

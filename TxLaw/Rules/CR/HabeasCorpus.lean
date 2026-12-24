@@ -12,7 +12,8 @@ enrolled bills and from opinions that quote them.
   `vehicleOn` for a filing day), and which court may grant relief.
 * What becomes of one ground in an application (`screen1107`, `screen11071`):
   wrong article, no final conviction, no confinement, barred as subsequent,
-  not cognizable, or open to a decision on the merits. Run it once per ground:
+  waived as late (art. 11.071, when the appointment dates are given), not
+  cognizable, or open to a decision on the merits. Run it once per ground:
   the Court of Criminal Appeals dismisses some grounds and decides others.
 * The § 4 and § 5 bars on subsequent applications and their exceptions.
 * The filing date in a death case, the one 90-day extension, lateness and
@@ -30,8 +31,11 @@ Torres*, 943 S.W.2d 469 (which earlier applications count); *Ex parte Brooks*,
 A death sentence goes to art. 11.071 only from 1 September 1995; before that it
 is an art. 11.07 case (`vehicleOn`). The § 4 and § 5 bars reach applications filed on or after 1 September 1995.
 The State's time to answer under art. 11.07 is modelled from 1 September 1999,
-and art. 11.071's time limits from 1 September 1999; before that they are
-`none`. The case law on cognizability is applied as it now stands, whatever
+and art. 11.071's filing date for counsel appointed from 1 September 1999; before
+that they are `none` (the filing date unless a § 4A date is given). The other
+art. 11.071 periods (answer, issues order, findings, hearing) are today's whatever
+the day: §§ 7(a), 8 and 9 were amended in 1997 and 1999, and the older periods are
+not modelled. The case law on cognizability is applied as it now stands, whatever
 the date.
 
 **Judgments the courts must make** are entered as facts about what was pleaded
@@ -48,7 +52,8 @@ been presented before: enter that day as `factAscertainable`.
 is equitable discretion; deference to findings; art. 11.072, Chapter 64 and
 art. 11.073(b)'s test for granting relief; the form of the application (Tex. R. App. P. 73); exhaustion of
 time-credit claims (Gov't Code § 501.0081); §§ 6 and 7 of art. 11.07 (notice);
-weekends and holidays at the end of a period. This is a reading aid, not legal
+weekends and holidays at the end of a period, except the art. 11.071 filing date
+(`lastFilingDay`, Gov't Code § 311.014(b)). This is a reading aid, not legal
 advice.
 
 **Case-law limits and exceptions not modelled**, on which the articles have no
@@ -64,7 +69,8 @@ cognizable on habeas (*Staley v. State*, 2013).
 
 namespace TxLaw.Rules.CR.HabeasCorpus
 
-def cites : List (Code × String) := [(.CR, "11.07"), (.CR, "11.071"), (.CR, "11.073")]
+def cites : List (Code × String) :=
+  [(.CR, "11.07"), (.CR, "11.071"), (.CR, "11.073"), (.GV, "311.002"), (.GV, "311.014")]
 
 #guard citesExist cites
 
@@ -338,6 +344,8 @@ inductive Screen where
   | wrongArticle | noFinalConviction | noConfinement
   /-- Dismissed as subsequent (abuse of the writ). -/
   | barred
+  /-- Art. 11.071 only: filed late, and the ground was available in time (§ 4(e)). -/
+  | waived
   | notCognizable
   /-- The court may consider the merits. -/
   | merits
@@ -348,7 +356,7 @@ names no order for a ground that is not cognizable; `false` there follows
 *Ex parte Carter* (2017), which denied. Courts have also dismissed such claims
 (*Ex parte Truong*, 1989; *Staley*, 2013). -/
 def Screen.dismisses : Screen → Bool
-  | .wrongArticle | .noFinalConviction | .noConfinement | .barred => true
+  | .wrongArticle | .noFinalConviction | .noConfinement | .barred | .waived => true
   | .notCognizable | .merits => false
 
 def screen1107 (a : Application) : Screen :=
@@ -356,14 +364,6 @@ def screen1107 (a : Application) : Screen :=
   else if a.judgment.appealOpen then .noFinalConviction
   else if !confined a.filed a.inCustody a.collateralConsequence then .noConfinement
   else if barred1107 a then .barred
-  else if !cognizable a.filed a.claim then .notCognizable
-  else .merits
-
-/-- Art. 11.071 needs no final conviction: the application may be due while the
-direct appeal is pending. -/
-def screen11071 (a : Application) : Screen :=
-  if vehicleOn a.filed a.judgment != .art11071 then .wrongArticle
-  else if barred11071 a then .barred
   else if !cognizable a.filed a.claim then .notCognizable
   else .merits
 
@@ -388,9 +388,16 @@ def deemedNoFactIssues (answerDue today : Day) (courtActed : Bool) : Bool :=
 
 /-- § 3(d), since 1 September 2007: the State pays for additional forensic
 testing, "except that the applicant shall pay ... if the applicant retains
-counsel". -/
-def applicantPaysTesting (filed : Day) (retainedCounsel : Bool) : Bool :=
-  retainedCounsel && decide (date 2007 9 1 ≤ filed)
+counsel". § 3(e), added with it: that testing "does not include forensic DNA
+testing as provided for in Chapter 64" (`chapter64Dna`). So `false` for such
+testing means only that § 3(d) does not charge the applicant, not that the
+applicant pays nothing: Chapter 64 has its own cost rules (art. 64.03), which
+this block does not compute. -/
+def applicantPaysTesting (filed : Day) (retainedCounsel : Bool) (chapter64Dna : Bool := false) : Bool :=
+  retainedCounsel && !chapter64Dna && decide (date 2007 9 1 ≤ filed)
+
+example : applicantPaysTesting (date 2010 1 1) true = true ∧
+    applicantPaysTesting (date 2010 1 1) true true = false := by decide
 
 /-! ## 6. Art. 11.071: counsel and expenses -/
 
@@ -403,8 +410,20 @@ def representationProper (competentCounsel electedProSe electionFoundVoluntary :
 def appointmentTimely (findings appointed : Day) : Bool := decide (appointed ≤ findings.plus 30)
 
 /-- § 2(e): after relief is denied, counsel moves for federal habeas counsel
-"not later than the 15th day". -/
-def federalMotionTimely (denied moved : Day) : Bool := decide (moved ≤ denied.plus 15)
+"not later than the 15th day after the date the court of criminal appeals denies
+relief or, if the case is filed and set for submission, the 15th day after the
+date the court of criminal appeals issues a mandate". `mandate`: `none` while no
+mandate has issued, when a filed and set case's 15 days have not begun. -/
+def federalMotionTimely (denied moved : Day) (filedAndSet : Bool := false)
+    (mandate : Option Day := none) : Bool :=
+  if filedAndSet then mandate.all fun m => decide (moved ≤ m.plus 15)
+  else decide (moved ≤ denied.plus 15)
+
+/-- Denied 1 March, mandate 26 March: 5 April is in time only if the case was
+filed and set. -/
+example : federalMotionTimely (date 2024 3 1) (date 2024 4 5) true (some (date 2024 3 26)) = true ∧
+    federalMotionTimely (date 2024 3 1) (date 2024 4 11) true (some (date 2024 3 26)) = false ∧
+    federalMotionTimely (date 2024 3 1) (date 2024 4 5) = false := by decide
 
 /-- § 2A(a): the state reimburses the county no more than $25,000; the rest is
 "the obligation of the county". -/
@@ -464,15 +483,26 @@ def filingDate (f : CapitalFiling) : Option Day :=
     (originalDate f).map fun d =>
       if f.extensionOrdered.any (fun o => decide (o < d)) then d.plus 90 else d
 
+/-- The last day to file. Gov't Code § 311.014(b): a period whose last day "is a
+Saturday, Sunday, or legal holiday" runs to the next day that is none of those
+(§ 311.002(2): the chapter reaches later amendments of a code). A choice: the
+90-day extension is counted from the day § 4(a) names, only its end being
+carried, so the extension must still be ordered before that day (`filingDate`);
+a § 4A date is carried the same way (`CaseLaw.filingDateOnAWeekend`). `holiday` says which days are legal holidays;
+with none given, only weekends are carried. -/
+def lastFilingDay (f : CapitalFiling) (holiday : Holidays := noHolidays) : Option Day :=
+  (filingDate f).map fun d => d.rollPast fun x => isWeekend x || holiday x
+
 /-- § 4(c): "An application filed after the filing date ... is untimely." -/
-def untimely (f : CapitalFiling) (filed : Day) : Option Bool :=
-  (filingDate f).map fun d => decide (d < filed)
+def untimely (f : CapitalFiling) (filed : Day) (holiday : Holidays := noHolidays) : Option Bool :=
+  (lastFilingDay f holiday).map fun d => decide (d < filed)
 
 /-- § 4(e): failure to file in time waives "all grounds for relief that were
 available to the applicant before the last date on which an application could be
 timely filed, except as provided by Section 4A". -/
-def waived (f : CapitalFiling) (filed available : Day) : Option Bool :=
-  (filingDate f).map fun d => decide (d < filed) && decide (available < d)
+def waived (f : CapitalFiling) (filed available : Day) (holiday : Holidays := noHolidays) :
+    Option Bool :=
+  (lastFilingDay f holiday).map fun d => decide (d < filed) && decide (available < d)
 
 /-- What the Court of Criminal Appeals may do with late counsel, § 4A(b) and (f). -/
 inductive LateRemedy where
@@ -491,7 +521,36 @@ def latestNewDate : LateRemedy → Day → Day
 
 /-- § 5(f): an amended or supplemental application not filed in time is treated
 as a subsequent application. -/
-def amendmentIsSubsequent (f : CapitalFiling) (filed : Day) : Option Bool := untimely f filed
+def amendmentIsSubsequent (f : CapitalFiling) (filed : Day) (holiday : Holidays := noHolidays) :
+    Option Bool := untimely f filed holiday
+
+/-- § 4(e) for one claim: was its ground available before the day `last`? A
+choice: it was unless its factual or legal basis was still unavailable, as
+§ 5(d)–(e) measure that, on the day before (`CaseLaw.availableUnder4e`). -/
+def availableBefore (c : Claim) (last : Day) : Bool :=
+  !(factUnavailable c (last.minus 1) || legalUnavailable c (last.minus 1))
+
+/-- One ground in a death case. Art. 11.071 needs no final conviction: the
+application may be due while the direct appeal is pending. `filing`: the dates
+§§ 4 and 4A run from. Without them, or where `filingDate` gives no date
+(counsel appointed before 1 September 1999 and no § 4A date), lateness is not
+checked. A subsequent application is judged by § 5.
+
+A choice: a late first application is still open to a decision on a ground that
+was not yet available (`availableBefore`), for § 4(e) waives only the grounds
+that were. But § 4(c) calls the whole application untimely, § 4A(b)(1) lets the
+court dismiss it if good cause is not shown, and § 6(a) issues the writ on "a
+timely application" (`CaseLaw.lateUnavailableGround`). No § 4A dismissal is
+applied. -/
+def screen11071 (a : Application) (filing : Option CapitalFiling := none)
+    (holiday : Holidays := noHolidays) : Screen :=
+  if vehicleOn a.filed a.judgment != .art11071 then .wrongArticle
+  else if barred11071 a then .barred
+  else if !subsequent11071 a && filing.any (fun f =>
+      (lastFilingDay f holiday).any fun d => decide (d < a.filed) && availableBefore a.claim d) then
+    .waived
+  else if !cognizable a.filed a.claim then .notCognizable
+  else .merits
 
 /-! ## 8. Art. 11.071 §§ 7–9: answer, findings, hearing -/
 
@@ -649,6 +708,24 @@ example : filingDate { appointed := date 2010 3 1, extensionOrdered := some (dat
 -- An extension ordered after the date has passed does nothing.
 example : untimely { appointed := date 2010 3 1, extensionOrdered := some (date 2010 9 1) }
     (date 2010 10 1) = some true := by decide
+-- 28 August 2010 is a Saturday, so Monday the 30th is in time; with the 30th a
+-- holiday (supposed), the 31st is.
+example : untimely { appointed := date 2010 3 1 } (date 2010 8 30) = some false ∧
+    waived { appointed := date 2010 3 1 } (date 2010 8 30) (date 2009 1 1) = some false ∧
+    untimely { appointed := date 2010 3 1 } (date 2010 8 31) = some true ∧
+    untimely { appointed := date 2010 3 1 } (date 2010 8 31) (· == date 2010 8 30) = some false := by
+  decide
+-- A first capital application filed in 2012 for counsel appointed in March 2010:
+-- a ground available at trial is waived; one whose facts could first have been
+-- found in June 2011 is not. On time, neither is.
+example : screen11071 { judgment := { disposition := .death }, filed := date 2012 3 1 }
+    (some { appointed := date 2010 3 1 }) = .waived := by decide
+example : screen11071
+    { judgment := { disposition := .death }, filed := date 2012 3 1,
+      claim := { factAscertainable := some (date 2011 6 1) } }
+    (some { appointed := date 2010 3 1 }) = .merits := by decide
+example : screen11071 { judgment := { disposition := .death }, filed := date 2010 8 30 }
+    (some { appointed := date 2010 3 1 }) = .merits := by decide
 -- A State's answer: 15 days for a 2020 filing, 30 for a 2022 filing.
 example : stateAnswerDue (date 2020 1 1) (date 2020 1 1) = some (date 2020 1 16) ∧
     stateAnswerDue (date 2022 1 1) (date 2022 1 1) = some (date 2022 1 31) := by decide
@@ -689,6 +766,24 @@ def representedOnNewBasis : OpenQuestion where
   question := "May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?"
   assumed := "No: a claim that has been presented is not one that \"ha[s] not been\" presented."
 
+/-- The case law has not been searched for this. -/
+def filingDateOnAWeekend : OpenQuestion where
+  sections := [(.CR, "11.071"), (.GV, "311.014")]
+  question := "When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?"
+  assumed := "Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way."
+
+/-- The case law has not been searched for this. -/
+def availableUnder4e : OpenQuestion where
+  sections := [(.CR, "11.071")]
+  question := "When is a ground \"available to the applicant\" within art. 11.071 § 4(e), so that a late application waives it?"
+  assumed := "Unless its factual or legal basis was still unavailable, as § 5(d)–(e) measure that, on the day before the last filing day."
+
+/-- The case law has not been searched for this. -/
+def lateUnavailableGround : OpenQuestion where
+  sections := [(.CR, "11.071")]
+  question := "May a ground that art. 11.071 § 4(e) does not waive, because it was not yet available, be decided on a late first application, which §§ 4(c), 4A and 6(a) treat as untimely?"
+  assumed := "Yes: only the grounds § 4(e) waives are lost, and no § 4A dismissal is applied (`screen11071`)."
+
 namespace CaseLaw
 
 theorem legalBasisOr_settled : Settled legalBasisOr := sorry
@@ -696,6 +791,9 @@ theorem dismissedPrior_settled : Settled dismissedPrior := sorry
 theorem laterAdministrationClaim_settled : Settled laterAdministrationClaim := sorry
 theorem innocenceOfDegree_settled : Settled innocenceOfDegree := sorry
 theorem representedOnNewBasis_settled : Settled representedOnNewBasis := sorry
+theorem filingDateOnAWeekend_settled : Settled filingDateOnAWeekend := sorry
+theorem availableUnder4e_settled : Settled availableUnder4e := sorry
+theorem lateUnavailableGround_settled : Settled lateUnavailableGround := sorry
 
 end CaseLaw
 

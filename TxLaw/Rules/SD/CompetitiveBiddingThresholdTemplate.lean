@@ -14,8 +14,8 @@ $X is $25,000 in § 3819.105 (Baybrook Management District), $50,000 in
 § 3842.159 (NASA Area Management District) and § 3878.214 (Harris County
 Improvement District No. 11), and $15,000 in § 3820.105. (§ 3814.105 says
 "more than" instead of "greater than"; the meaning is taken to be the same.)
-Chapters 3819 and 3842 apply LG ch. 375 generally (§§ 3819.007, 3842.007);
-chapter 3878 has no such section, and § 375.221's "district" is a ch. 375
+Chapters 3819, 3820 and 3842 apply LG ch. 375 generally (§§ 3819.007, 3820.007,
+3842.007); chapter 3878 has no such section, and § 375.221's "district" is a ch. 375
 district (LG § 375.003(5)), so in chapter 3878 it is § 3878.214 itself that
 makes § 375.221 apply.
 
@@ -36,22 +36,30 @@ subdivision rule of (g). Money is in cents.
 
 Stated rather than settled:
 
-* Water Code ch. 49 may reach these districts on its own force, not only
-  through LG § 375.221: each is "a special district created under Section 59,
-  Article XVI" (§§ 3819.002, 3842.002, 3878.002), which is a "district" under
+* Water Code ch. 49 might reach a district on its own force, not only through
+  LG § 375.221: each is "a special district created under Section 59, Article
+  XVI" (§§ 3819.002, 3842.002, 3878.002), which is a "district" under
   WA § 49.001(a)(1), and § 49.002(a) applies ch. 49 to "all general and special
-  law districts" unless in direct conflict. If, on that reading, no LG
-  § 375.221(b) waiver relieves a contract from ch. 49 (**a choice**, see
-  `required`), the floor never changes the answer
-  (`own_force_reading_idles_floor`). If instead a § 375.221(b) waiver controls
-  over own-force ch. 49 above the floor — § 49.002(a) lets "any Act creating or
-  affecting a special law district" control in a direct conflict, and
-  §§ 3819.007, 3842.007 apply LG ch. 375 to these districts — the floor does
-  work again (`waiver_reading_floor_matters`). This file's main computation,
-  `viaFloor`, takes the floor-only reading; that is **a choice**, supported by
-  § 49.002(a)'s rule that the special Act controls in a conflict and by
-  § 49.273(m), which presupposes that a special-law provision can displace
-  § 49.273 (`two_readings_differ`).
+  law districts" unless in direct conflict. In chapters 3819, 3820 and 3842 the
+  text answers this: they apply LG ch. 375 "Except as otherwise provided by this
+  chapter", and LG § 375.223 says "This chapter states the required procedures
+  necessary for the district to award contracts and supersedes any law or other
+  requirement with respect to award of contracts." None of them turns § 375.223
+  off (compare § 3829.105(b): "Sections 375.221 and 375.223 ... do not apply"),
+  and in a direct conflict WA § 49.002(a) lets the special Act control. So there
+  only the route through § 375.221 is left (`requiredIn`,
+  `lg375_223_floor_only`). Chapter 3878 has no section applying ch. 375
+  generally (§ 3878.101(1) gives the district the powers of a ch. 375 district).
+  **A choice:** § 375.223 is not taken to reach it (`lg375_223`). There, if no
+  LG § 375.221(b) waiver relieves a contract from own-force ch. 49 (**a
+  choice**, see `required`), the floor never changes the answer
+  (`own_force_reading_idles_floor`); if instead a § 375.221(b) waiver controls
+  over own-force ch. 49 above the floor, the floor does work again
+  (`waiver_reading_floor_matters`). This file's main computation, `viaFloor`,
+  takes the floor-only reading in chapter 3878 too; that is **a choice**,
+  supported by § 49.002(a)'s rule that the special Act controls in a conflict
+  and by § 49.273(m), which presupposes that a special-law provision can
+  displace § 49.273 (`two_readings_differ`).
 * "The aggregate of the change orders that increase the original contract price
   by more than 25 percent" can mean the sum of the increasing change orders or
   the net of all of them (`aggregate_two_readings`).
@@ -157,6 +165,18 @@ inductive Reach where
   | alsoOwnForceWaivable
   deriving DecidableEq, Repr
 
+/-- The four chapters whose floor figure is modelled. -/
+inductive Chapter where
+  /-- Baybrook Management District. -/
+  | ch3819
+  /-- The chapter of § 3820.105. -/
+  | ch3820
+  /-- NASA Area Management District. -/
+  | ch3842
+  /-- Harris County Improvement District No. 11. -/
+  | ch3878
+  deriving DecidableEq, Repr
+
 /-! ## 2. The text, clause by clause -/
 
 /-- § 3819.105: "only for a contract that has a value greater than $25,000". -/
@@ -167,6 +187,21 @@ def floor3842 : Nat := 50_000_00
 def floor3878 : Nat := 50_000_00
 /-- § 3820.105: "greater than $15,000". -/
 def floor3820 : Nat := 15_000_00
+
+/-- The floor of each chapter's "COMPETITIVE BIDDING" section. -/
+def floorOf : Chapter → Nat
+  | .ch3819 => floor3819
+  | .ch3820 => floor3820
+  | .ch3842 => floor3842
+  | .ch3878 => floor3878
+
+/-- Whether LG § 375.223 ("supersedes any law or other requirement with respect
+to award of contracts") reaches the district: chapter 375 "applies to the
+district" by §§ 3819.007, 3820.007 and 3842.007. **A choice:** chapter 3878,
+which has no such section, is not reached. -/
+def lg375_223 : Chapter → Bool
+  | .ch3878 => false
+  | _ => true
 
 /-- The template section, with floor `F`: LG § 375.221 applies "only for a
 contract that has a value greater than" `F`. -/
@@ -221,12 +256,13 @@ def ownForce (c : Contract) : Procedure :=
 /-- The own-force route, but honouring a § 375.221(b) waiver wherever § 375.221
 applies, i.e. above the floor. **A choice** (the other view): § 49.002(a) lets
 "any Act creating or affecting a special law district" control in a direct
-conflict, and §§ 3819.007, 3842.007 apply LG ch. 375, including § 375.221(b),
-to these districts. -/
+conflict, and the floor section (e.g. § 3878.214) applies § 375.221, its (b)
+included, above the floor. -/
 def ownForceWaivable (F : Nat) (c : Contract) : Procedure :=
   if floorMet F c && b375 c then .none else ownForce c
 
-/-- The procedure under each reading. **A choice:** where ch. 49 also applies on
+/-- The procedure under each reading, leaving LG § 375.223 aside; for a district,
+use `requiredIn`. **A choice:** where ch. 49 also applies on
 its own force, both routes are taken to bind and the stricter governs; whether
 a § 375.221(b) waiver relieves the own-force route is the difference between
 `alsoOwnForce` (no) and `alsoOwnForceWaivable` (yes, above the floor). -/
@@ -234,6 +270,13 @@ def required : Reach → Nat → Contract → Procedure
   | .throughFloorOnly, F, c => viaFloor F c
   | .alsoOwnForce, F, c => (viaFloor F c).max (ownForce c)
   | .alsoOwnForceWaivable, F, c => (viaFloor F c).max (ownForceWaivable F c)
+
+/-- What the district of a chapter must do. Where LG § 375.223 reaches, ch. 375
+"states the required procedures" and supersedes other law on contract award, so
+WA § 49.273 binds only as far as § 375.221 and the floor section carry it,
+whatever `Reach` says; elsewhere the reading of `r` decides. -/
+def requiredIn (ch : Chapter) (r : Reach) (c : Contract) : Procedure :=
+  if lg375_223 ch then viaFloor (floorOf ch) c else required r (floorOf ch) c
 
 /-- WA § 49.273(i), last sentence: "A change order is not subject to the
 requirements of Subsection (d) or (e)." -/
@@ -281,7 +324,8 @@ def cites : List (Code × String) :=
   [(.SD, "3819.105"), (.SD, "3842.159"), (.SD, "3878.214"), (.SD, "3820.105"),
    (.SD, "3814.105"), (.SD, "3819.001"), (.SD, "3819.002"), (.SD, "3819.007"),
    (.SD, "3842.001"), (.SD, "3842.002"), (.SD, "3842.007"), (.SD, "3878.001"),
-   (.SD, "3878.002"), (.SD, "3878.101"), (.LG, "375.003"), (.LG, "375.221"),
+   (.SD, "3878.002"), (.SD, "3878.101"), (.SD, "3820.007"), (.SD, "3829.105"),
+   (.LG, "375.003"), (.LG, "375.221"), (.LG, "375.223"),
    (.WA, "49.001"), (.WA, "49.002"), (.WA, "49.271"), (.WA, "49.273"), (.WA, "49.278")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
@@ -408,9 +452,10 @@ theorem Procedure.max_of_le (p q : Procedure) (h : p.rank ≤ q.rank) : p.max q 
 
 /-- On the own-force reading, under the choice that no § 375.221(b) waiver
 relieves a contract from own-force ch. 49 (`alsoOwnForce`), the route through
-LG § 375.221 is never stricter, so the floor never changes the answer: the
-template section would do no work under that choice. (If the waiver is
-honoured, it does; see `waiver_reading_floor_matters`.) -/
+LG § 375.221 is never stricter, so the floor never changes the answer: where
+§ 375.223 does not reach, the template section would do no work under that
+choice. (If the waiver is honoured, it does; see
+`waiver_reading_floor_matters`.) -/
 theorem own_force_reading_idles_floor (F : Nat) (c : Contract) :
     required .alsoOwnForce F c = ownForce c := by
   apply Procedure.max_of_le
@@ -418,31 +463,37 @@ theorem own_force_reading_idles_floor (F : Nat) (c : Contract) :
   cases floorMet F c <;> cases a375 c <;> cases b375 c <;> cases a49_278 c <;> cases jl c <;>
     simp [Procedure.rank]
 
-/-- **Two readings, two answers.** A $40,000 construction contract in a
-$50,000-floor district needs nothing if subch. I reaches the district only
-through LG § 375.221, and three written bids if WA §§ 49.001(a)(1), 49.002(a)
-also apply it on its own force with no waiver. § 49.002(a) says that in a
-"direct conflict" the special Act controls; whether a floor on § 375.221 is
+/-- **Where LG § 375.223 reaches, the readings collapse.** In chapters 3819, 3820
+and 3842 every `Reach` gives the result through § 375.221 and the floor. -/
+theorem lg375_223_floor_only (ch : Chapter) (h : lg375_223 ch = true) (r : Reach)
+    (c : Contract) : requiredIn ch r c = viaFloor (floorOf ch) c := by
+  simp [requiredIn, h]
+
+/-- **Two readings, two answers, in chapter 3878.** A $40,000 construction
+contract under its $50,000 floor needs nothing if subch. I reaches the district
+only through LG § 375.221, and three written bids if WA §§ 49.001(a)(1),
+49.002(a) also apply it on its own force with no waiver. § 49.002(a) says that in
+a "direct conflict" the special Act controls; whether a floor on § 375.221 is
 such a conflict the text does not say. § 49.273(m), which lets the board of a
 special-law district elect to follow § 49.273 "notwithstanding a conflicting
 provision in the district's special law", presupposes that a special-law
 provision can displace § 49.273 by default, which supports the floor reading. -/
 theorem two_readings_differ :
-    required .throughFloorOnly floor3842 { value := 40_000_00 } = .none ∧
-    required .alsoOwnForce floor3842 { value := 40_000_00 } = .threeBids := by decide
+    requiredIn .ch3878 .throughFloorOnly { value := 40_000_00 } = .none ∧
+    requiredIn .ch3878 .alsoOwnForce { value := 40_000_00 } = .threeBids := by decide
 
-/-- **If the waiver controls, the floor does work on the own-force reading too.**
-A $40,000 emergency contract, with board waiver rules: in a $25,000-floor
-district § 375.221 applies and its (b)(1) waiver relieves the contract, so
-nothing is needed; in a $50,000-floor district § 375.221 does not apply, no
-waiver is available, and own-force § 49.273(e) asks for three bids. Under
-`alsoOwnForce` both districts need three bids. -/
+/-- **If the waiver controls, the floor figure matters on the own-force reading
+too**, where § 375.223 does not reach. A $40,000 emergency contract, with board
+waiver rules: under chapter 3878's $50,000 floor § 375.221 does not apply, no
+waiver is available, and own-force § 49.273(e) asks for three bids; were the
+floor $25,000 (`floor3819`'s figure), the (b)(1) waiver would relieve the
+contract. Under `alsoOwnForce` both figures give three bids. -/
 theorem waiver_reading_floor_matters :
     let c : Contract := { value := 40_000_00, emergency := true, waiverRules := true }
     required .alsoOwnForceWaivable floor3819 c = .none ∧
-    required .alsoOwnForceWaivable floor3842 c = .threeBids ∧
+    required .alsoOwnForceWaivable floor3878 c = .threeBids ∧
     required .alsoOwnForce floor3819 c = .threeBids ∧
-    required .alsoOwnForce floor3842 c = .threeBids := by decide
+    required .alsoOwnForce floor3878 c = .threeBids := by decide
 
 /-- LG § 375.221(b)(2) adds nothing once WA § 49.278(a)(4) is read in, given the
 bridging assumption `hb` that needed materials available from only one source
@@ -532,6 +583,12 @@ example : viaFloor floor3842 { value := 50_000_00 } = .none := by decide
 example : viaFloor floor3842 { value := 50_000_01 } = .threeBids := by decide
 -- $150,000 is (e); $150,000.01 is (d).
 example : band 150_000_00 = .threeBids ∧ band 150_000_01 = .advertised := by decide
+-- $40,000 in NASA Area: § 375.223 leaves no own-force § 49.273(e), on any
+-- `Reach`, with or without an emergency waiver.
+example : ∀ r ∈ [Reach.throughFloorOnly, .alsoOwnForce, .alsoOwnForceWaivable],
+    requiredIn .ch3842 r { value := 40_000_00 } = .none ∧
+    requiredIn .ch3842 r { value := 40_000_00, emergency := true, waiverRules := true } = .none := by
+  decide
 -- A $500,000 services contract: not one § 375.221(a) names.
 example : viaFloor floor3878 { value := 500_000_00, kind := .other } = .none := by decide
 -- A $300,000 repair whose scope cannot be readily ascertained: (j).
@@ -550,18 +607,21 @@ def valueIsContractAmount : OpenQuestion where
     amount by which WA § 49.273(d)-(f) sort \"contracts over\" a sum?"
   assumed := "Yes: one figure, `Contract.value`, is tested by both `floorMet` and `band`."
 
-/-- `viaFloor` and `required .throughFloorOnly`; contrast `two_readings_differ`. -/
+/-- `viaFloor`, `lg375_223` and `requiredIn`; contrast `two_readings_differ`. -/
 def subchIReachOnlyThroughFloor : OpenQuestion where
-  sections := [(.SD, "3842.159"), (.SD, "3842.002"), (.LG, "375.221"), (.WA, "49.001"),
-    (.WA, "49.002"), (.WA, "49.273")]
+  sections := [(.SD, "3842.159"), (.SD, "3842.002"), (.SD, "3842.007"), (.SD, "3878.002"),
+    (.SD, "3878.101"), (.SD, "3878.214"), (.LG, "375.221"), (.LG, "375.223"), (.WA, "49.001"), (.WA, "49.002"), (.WA, "49.273")]
   question := "Does WA ch. 49, subch. I reach a management district only through LG \
     § 375.221 as limited by the district's floor section, or also on its own force under \
     WA §§ 49.001(a)(1) and 49.002(a), so that a contract at or below the floor (e.g. \
-    $40,000 under § 3842.159) is still subject to § 49.273(e)?"
-  assumed := "Only through LG § 375.221 as limited by the floor (`viaFloor`): the floor \
-    section is a special Act that controls in a direct conflict under § 49.002(a), as \
-    § 49.273(m) presupposes. If both routes apply, both bind and the stricter procedure \
-    governs (`required`)."
+    $40,000 under § 3878.214) is still subject to § 49.273(e)? And does LG § 375.223 \
+    reach a district, like chapter 3878's, that does not apply LG ch. 375 generally?"
+  assumed := "Only through LG § 375.221 as limited by the floor (`viaFloor`). In chapters \
+    3819, 3820 and 3842, which apply ch. 375, § 375.223 supersedes other law on contract \
+    award (`requiredIn`). In chapter 3878 § 375.223 is not taken to apply (`lg375_223`), \
+    but the floor section is a special Act that controls in a direct conflict under \
+    § 49.002(a), as § 49.273(m) presupposes. If both routes apply, both bind and the \
+    stricter procedure governs (`required`)."
 
 /-- `ownForce`, and through it `required .alsoOwnForce` and `.alsoOwnForceWaivable`. -/
 def ownForceSubjectMatter : OpenQuestion where
@@ -576,8 +636,9 @@ def ownForceSubjectMatter : OpenQuestion where
 /-- `required .alsoOwnForce` vs `.alsoOwnForceWaivable`; `own_force_reading_idles_floor`,
 `waiver_reading_floor_matters`. -/
 def waiverRelievesOwnForce : OpenQuestion where
-  sections := [(.LG, "375.221"), (.WA, "49.002"), (.SD, "3819.007"), (.SD, "3842.007")]
-  question := "If WA ch. 49 applies to the district on its own force, does a waiver under \
+  sections := [(.LG, "375.221"), (.WA, "49.002"), (.SD, "3878.214"), (.SD, "3878.101")]
+  question := "If WA ch. 49 applies to the district on its own force (where LG § 375.223 \
+    does not reach, as assumed for chapter 3878), does a waiver under \
     LG § 375.221(b), where § 375.221 applies (above the floor), relieve the contract from \
     own-force § 49.273 as well?"
   assumed := "No, on the `alsoOwnForce` reading (`ownForce` ignores `b375`); \

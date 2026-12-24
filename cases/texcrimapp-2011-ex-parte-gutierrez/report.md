@@ -77,4 +77,6 @@ Open questions these results assume an answer to:
   *Assumed:* The longer, as (c-1) says for sexual assault kits (`mustRetain`).
 - May evidence be destroyed on notice under art. 38.43(d) before the retention period of (c) has ended, if nobody objects?  
   *Assumed:* No: (d) adds a condition and lifts none (`mayDestroy`).
+- When the 90th day after the later date of art. 38.43(d) is a weekend or legal holiday, does Gov't Code § 311.014(b) let an objection received on the next business day stop the destruction?  
+  *Assumed:* Yes: the time to object is a period of days (`lastDayToObject`). The case law has not been searched for this.
 

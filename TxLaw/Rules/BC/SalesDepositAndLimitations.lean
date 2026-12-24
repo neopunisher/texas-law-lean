@@ -9,8 +9,9 @@ downloaded (current through 2025), read with § 2.706 (seller's resale), which
 
 1. **Types** – the payments, the contract terms, the claim and any earlier action.
 2. **The text, clause by clause** – § 2.718(a)–(d); § 2.725(a)–(c).
-3. **Statements and proofs** – the default retention never exceeds $500, and it
-   is 20% of the price up to a $2,500 price and $500 from there on; restitution
+3. **Statements and proofs** – the default retention, before any (c) offset,
+   never exceeds $500, and it is 20% of the price up to a $2,500 price and $500
+   from there on; restitution
    never exceeds what was paid; the limitation period always lies between one
    and four years; the savings window of (c) only ever adds months after the (a)
    deadline, opens only when the first action ends, and the last month to sue
@@ -311,10 +312,25 @@ def cites : List (Code × String) :=
 
 /-! ### § 2.718 -/
 
-/-- Without a valid liquidated-damages term, the seller never keeps more than
-$500, however large the contract. (b)(2) -/
+/-- The (b)(2) figure is at most $500, however large the contract. It is what the
+seller keeps without a valid liquidated-damages term only before any offset: (c)
+can let the seller keep more (`default_kept_le_500_without_offsets`). (b)(2) -/
 theorem default_retention_le_500 (f : Deposit) : b2 f ≤ 500_00 :=
   Nat.min_le_right _ _
+
+/-- Without a valid liquidated-damages term **and with nothing to offset under
+(c)**, the seller keeps no more than $500 of what was paid. (b)(2), (c) -/
+theorem default_kept_le_500_without_offsets (m : DMeasure) (f : Deposit) (r : Nat)
+    (hb : b1 f = none) (h1 : f.sellerOtherDamages = 0) (h2 : f.buyerBenefits = 0)
+    (h : restitutionBy m f = some r) : paymentsBy m f - r ≤ 500_00 := by
+  have hr : retention f ≤ 500_00 := by
+    simp only [retention, hb]
+    exact default_retention_le_500 f
+  unfold restitutionBy at h
+  split at h
+  · simp only [Option.some.injEq, bBy, c, c1, c2, h1, h2] at h
+    omega
+  · simp at h
 
 /-- The crossover in (b)(2): up to a $2,500 price, 20% is the smaller figure;
 from $2,500 on, $500 is. At exactly $2,500 both figures are $500, so the tie in
@@ -510,6 +526,11 @@ example : restitution { totalPerformance := 10_000_00, cashPayments := 3_000_00 
 -- The same, less $1,000 of proven resale damages under § 2.706 and $200 of benefits.
 example : restitution { totalPerformance := 10_000_00, cashPayments := 3_000_00,
                         sellerOtherDamages := 1_000_00, buyerBenefits := 200_00 } = some 1_300_00 := by
+  simp [restitution, restitutionBy, bBy, paymentsBy, retention, b1, b2, c, c1, c2]
+-- There the seller keeps $1,700 of the $3,000: offsets under (c) go past the $500 of (b)(2).
+example : (restitution { totalPerformance := 10_000_00, cashPayments := 3_000_00,
+                         sellerOtherDamages := 1_000_00, buyerBenefits := 200_00 }).map
+    (3_000_00 - ·) = some 1_700_00 := by
   simp [restitution, restitutionBy, bBy, paymentsBy, retention, b1, b2, c, c1, c2]
 -- An unreasonable $9,000 term is void; (b)(2) applies and the seller keeps $500.
 example : restitution { totalPerformance := 10_000_00, cashPayments := 3_000_00,

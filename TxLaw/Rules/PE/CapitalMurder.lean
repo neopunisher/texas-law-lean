@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Penal Code §§ 19.02, 19.03, 12.31 and 8.07(c): murder, capital murder and the penalty
+# Penal Code §§ 19.02, 19.03, 19.06, 12.31 and 8.07(c): murder, capital murder and the penalty
 
 From the official text, with the earlier texts of § 19.03 read from the enrolled
 bills in `data/raw/session-laws` (and HB 11 of 2003 from the Legislature's FTP
@@ -23,7 +23,14 @@ the offense (`versionOn`). Modelled from 1 September 1994:
 1 September 2005 (SB 60) and is life without parole after, except for those under
 18 (SB 2 of 2013, and SB 839 of 2009 for transferred juveniles).
 
-**Modelled.** § 19.02(b)(1)–(3), (d); § 19.03(a) and (d); § 12.31(a); § 8.07(c);
+**The unborn child** (Acts 2003, ch. 822, from 1 September 2003). "Individual"
+includes "an unborn child at every stage of gestation" (§ 1.07(a)(26)), so an
+unborn child's death can be murder; before, an individual was "a human being who has been born and is alive" (as *Gribble v.
+State*, 808 S.W.2d 65 (1990), quotes § 1.07; the 2003 act itself is not among the
+downloaded bills). § 19.06 takes the chapter away from four kinds of conduct.
+
+**Modelled.** § 19.02(b)(1)–(3), (d); § 19.03(a) and (d); § 19.06; "individual"
+as to the unborn (§ 1.07(a)(26)); § 12.31(a); § 8.07(c);
 Code of Criminal Procedure art. 37.071 § 1(b) (no death on § 19.03(a)(9) alone).
 **Not modelled.** § 19.02(b)(4) and (e) (fentanyl); causation (§ 6.04); parties
 (ch. 7); § 19.03(c) beyond `grade` falling back to murder; the elements of the
@@ -50,6 +57,22 @@ inductive Felony where
   | obstructionOrRetaliation
   /-- "terroristic threat under Section 22.07(a)(n)". -/
   | terroristicThreat (subdivision : Nat)
+  deriving DecidableEq, Repr
+
+/-- The conduct § 19.06(1)–(4) names. -/
+inductive ExceptedConduct where
+  /-- (1) "conduct committed by the mother of the unborn child". -/
+  | mother
+  /-- (2) "a lawful medical procedure performed by a physician or other licensed
+  health care provider with the requisite consent, if the death of the unborn
+  child was the intended result of the procedure". -/
+  | procedureIntendingDeath
+  /-- (3) such a procedure "as part of an assisted reproduction as defined by
+  Section 160.102, Family Code". -/
+  | assistedReproduction
+  /-- (4) "the dispensation of a drug in accordance with law or administration of
+  a drug prescribed in accordance with law". -/
+  | lawfulDrug
   deriving DecidableEq, Repr
 
 /-- One person whose death the actor caused, and what the actor was doing and
@@ -84,6 +107,11 @@ structure Death where
   institutionEmployee : Bool := false
   /-- Killed "in retaliation for or on account of the service or status of" a judge. -/
   judgeRetaliation : Bool := false
+  /-- The one killed was an unborn child (`age` is then 0). § 1.07(a)(26) -/
+  unbornChild : Bool := false
+  /-- The § 19.06 kind of the conduct charged, if it is one. Read only for an
+  unborn child. -/
+  excepted : Option ExceptedConduct := none
   deriving DecidableEq, Repr
 
 /-- The deaths one charge alleges, and the facts about the actor. -/
@@ -131,12 +159,26 @@ def Version.atLeast (v w : Version) : Bool := w.rank ≤ v.rank
 
 /-! ## 3. The text, clause by clause -/
 
-/-- § 19.02(b)(1): "intentionally or knowingly causes the death of an
-individual". Only this kind of murder can be capital (§ 19.03(a)). -/
-def b1 (d : Death) : Bool := d.intentionally || d.knowingly
+/-- § 19.06: "This chapter does not apply to the death of an unborn child if the
+conduct charged is" one of (1)–(4). -/
+def s19_06 (d : Death) : Bool := d.unbornChild && d.excepted.isSome
 
-/-- § 19.02(b)(1)–(3): murder. -/
-def murder (d : Death) : Bool := b1 d || d.intendedSeriousInjury || d.dangerousActInFelony
+/-- Is the one killed an "individual" in version `v`? An unborn child is one from
+1 September 2003 (§ 1.07(a)(26)), the day `v2003` begins. -/
+def individual (v : Version) (d : Death) : Bool := !d.unbornChild || v.atLeast .v2003
+
+/-- The charge without the deaths that were not of an "individual" in version `v`. -/
+def Charge.ofIndividuals (v : Version) (c : Charge) : Charge :=
+  { c with deaths := c.deaths.filter (individual v) }
+
+/-- § 19.02(b)(1): "intentionally or knowingly causes the death of an
+individual", unless § 19.06 takes the chapter away. Only this kind of murder can
+be capital (§ 19.03(a)). -/
+def b1 (d : Death) : Bool := !s19_06 d && (d.intentionally || d.knowingly)
+
+/-- § 19.02(b)(1)–(3): murder, unless § 19.06 takes the chapter away. -/
+def murder (d : Death) : Bool :=
+  !s19_06 d && (b1 d || d.intendedSeriousInjury || d.dangerousActInFelony)
 
 /-- "who the person knows is a peace officer or fireman", with the presumption of
 (d) from 2023: a distinctive uniform or badge counts where nothing else was
@@ -201,7 +243,8 @@ def groundBesidesNine (v : Version) (c : Charge) (d : Death) : Bool :=
 
 /-- § 19.03(a) under version `v`: a § 19.02(b)(1) murder with one of the listed
 circumstances. -/
-def capitalIn (c : Charge) (v : Version) : Bool :=
+def capitalIn (charge : Charge) (v : Version) : Bool :=
+  let c := charge.ofIndividuals v
   (c.deaths.any fun d => b1 d && (groundBesidesNine v c d || a9 v d)) || a7 c
 
 /-- The grade under version `v`: capital, else murder in the first degree, or in
@@ -209,7 +252,8 @@ the second if the defendant proves sudden passion at punishment (§ 19.02(d));
 `none` if no death charged is murder. -/
 def gradeIn (c : Charge) (v : Version) (suddenPassion : Bool := false) : Option Grade :=
   if capitalIn c v then some .capital
-  else if c.deaths.any murder then some (if suddenPassion then .second else .first)
+  else if (c.ofIndividuals v).deaths.any murder then
+    some (if suddenPassion then .second else .first)
   else none
 
 /-- Capital murder as the text stood on the day of the offense. -/
@@ -247,9 +291,10 @@ def alternativeOn (committed : Day) (c : Charge) : CapitalSentence :=
 based solely on (a)(9) (CCP art. 37.071 § 1(b)). -/
 def deathAvailableOn (committed : Day) (c : Charge) : Option Bool :=
   (versionOn committed).map fun v =>
+    let k := c.ofIndividuals v
     capitalIn c v
       && (if committed < date 2005 9 1 then 17 else 18) ≤ c.actorAge
-      && ((c.deaths.any fun d => b1 d && groundBesidesNine v c d) || a7 c)
+      && ((k.deaths.any fun d => b1 d && groundBesidesNine v k d) || a7 k)
 
 /-- The other way to read art. 37.071 § 1(b): its first clause ("A defendant who
 is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced
@@ -317,21 +362,51 @@ theorem a7_readings_differ :
         sameTransaction := true, actorAge := 30 }
     a7 c = false ∧ a7AnyMurder c = true := by decide
 
+/-- **§ 19.06.** An intentional killing of an unborn child is capital under
+(a)(8), but no offense under this chapter if it is the mother's conduct or any
+other of the four kinds. -/
+theorem unborn_child_exception :
+    let d : Death := { age := 0, intentionally := true, unbornChild := true }
+    let c (e : Option ExceptedConduct) : Charge :=
+      { deaths := [{ d with excepted := e }], actorAge := 30 }
+    gradeOn (date 2025 1 1) (c none) = some .capital ∧
+    ([.mother, .procedureIntendingDeath, .assistedReproduction, .lawfulDrug].all fun e =>
+      gradeOn (date 2025 1 1) (c (some e)) == none &&
+      deathAvailableOn (date 2025 1 1) (c (some e)) == some false) = true := by decide
+
+/-- An excepted death does not count toward "more than one person" (a)(7): the
+woman and her unborn child, the drug being given lawfully as to the child. -/
+example : grade { deaths := [{ age := 30, intentionally := true },
+                             { age := 0, intentionally := true, unbornChild := true,
+                               excepted := some .lawfulDrug }],
+                  sameTransaction := true, actorAge := 30 } = some .first := by decide
+
+/-- **The unborn child, dated.** Not an "individual" before 1 September 2003. -/
+theorem unborn_child_dated :
+    let c : Charge := { deaths := [{ age := 0, intentionally := true, unbornChild := true }],
+                        actorAge := 30 }
+    gradeOn (date 2003 8 31) c = none ∧ gradeOn (date 2003 9 1) c = some .capital ∧
+    deathAvailableOn (date 2003 8 31) c = some false := by decide
+
 /-- Before 1 September 1994 no version is modelled. -/
 example : gradeOn (date 1992 9 1) { deaths := [{ age := 3, intentionally := true }], actorAge := 30 }
     = none := by decide
 
 def cites : List (Code × String) :=
-  [(.PE, "19.02"), (.PE, "19.03"), (.PE, "12.31"), (.PE, "8.07"), (.CR, "37.071")]
+  [(.PE, "19.02"), (.PE, "19.03"), (.PE, "19.06"), (.PE, "1.07"), (.PE, "12.31"), (.PE, "8.07"),
+   (.CR, "37.071")]
 
 #guard citesExist cites
 
 /-- The sections whose amendments since 1 September 1994 the dated rules
 (`gradeOn`, `capitalOn`, `alternativeOn`, `deathAvailableOn`) account for. The
 one act amending § 19.02 since then (2023) added (b)(4) and (e), which are not
-modelled; (b)(1)–(3) read as they did. Of art. 37.071 only § 1(b) (added 2019
+modelled; (b)(1)–(3) read as they did. § 19.06 has not been amended since it was
+added in 2003. Of § 1.07 only (a)(26) as to the unborn child (2003) is accounted
+for, so it is not listed. Of art. 37.071 only § 1(b) (added 2019
 with (a)(9)) is read here; its sentencing issues are in `CR.CapitalSentencing`. -/
-def versioned : List (Code × String) := cites
+def versioned : List (Code × String) :=
+  [(.PE, "19.02"), (.PE, "19.03"), (.PE, "19.06"), (.PE, "12.31"), (.PE, "8.07"), (.CR, "37.071")]
 
 /-! ### Questions for case law -/
 

@@ -1,7 +1,8 @@
 import TxLaw.Rules.Core
+import TxLaw.Rules.PE.PunishmentIncreases
 
 /-!
-# Penal Code § 31.03(e)–(f-2): how theft is graded
+# Penal Code § 31.03(e)–(f-3): how theft is graded
 
 A first *rules* block: what one section says, not just that it exists. Written
 from the official text as downloaded (current through the 89th Legislature,
@@ -26,17 +27,19 @@ the facts meet, and the one charged and proved governs (`gradeAsCharged`).
 `grade` is the highest of these, what the State obtains by charging the highest.
 The second is still open.
 
-Not modelled: whether a theft happened at all (§ 31.03(a)–(d)); § 31.03(f-3)
-and § 12.50; § 12.35(c); aggregation under § 31.09 beyond adding the amounts;
+Not modelled: whether a theft happened at all (§ 31.03(a)–(d)); § 12.35(c);
+aggregation under § 31.09 beyond adding the amounts;
 who is a public servant (§ 1.07(a)(41)), what is a controlled substance, an
 automated teller machine or exotic livestock, and which kinds of facility
 § 31.01(15) lists (each is given as a finding).
 This is a reading aid, not legal advice.
 
-**Increases not computed here.** § 12.48 (nursing home funds), § 12.49 (a
+**Increases from outside § 31.03.** § 12.48 (nursing home funds), § 12.49 (a
 controlled substance) and § 12.50 (disaster or evacuation area) can raise
-these grades. For an offense on or after February 6, 2024, apply
-`TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
+these grades. For an offense on or after February 6, 2024, use
+`increasedElsewhere`, which applies
+`TxLaw.Rules.PE.PunishmentIncreases.punishment` with § 31.03(f-3) taken into
+account. Applying `punishment` to a theft grade directly misses (f-3).
 -/
 
 namespace TxLaw.Rules.Theft
@@ -476,6 +479,16 @@ its equipment or wires. -/
 def f2Shown (f : Facts) (s : Shown) : Bool :=
   (f.metal == some .copper || f.metal == some .brass) && s.takenFromFacility.any (·.isCritical)
 
+/-- (f-3): "The increase in the punishment provided by Section 12.50 for an
+offense under this section does not apply if the penalty described by Subsection
+(e)(4)(H) applies." `underE` is the grade under (e), before any increase.
+**A choice:** that penalty, a state jail felony, applies when the facts meet
+(e)(4)(H) and the grade under (e) is state jail, whichever state jail
+subdivision is also met. A higher grade under (e), or a lower one charged by
+value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar
+(`CaseLaw.whenPenaltyHApplies`). -/
+def f3Bars1250 (f : Facts) (underE : Grade) : Bool := e4H f && underE == .stateJail
+
 /-- "Subsections (e)(1)-(6)": every grade but first degree. -/
 def inE1to6 (g : Grade) : Bool := g.rank < Grade.first.rank
 
@@ -525,7 +538,8 @@ def aggregate (amounts : List Nat) : Nat := amounts.foldl (· + ·) 0
 def cites : List (Code × String) :=
   [(.PE, "31.03"), (.PE, "31.08"), (.PE, "31.09"), (.PE, "12.21"), (.PE, "12.22"),
    (.PE, "12.23"), (.PE, "12.32"), (.PE, "12.33"), (.PE, "12.34"), (.PE, "12.35"),
-   (.PE, "31.01"), (.PE, "46.01"), (.PE, "22.04"), (.PE, "32.61"), (.PE, "6.02")]
+   (.PE, "31.01"), (.PE, "46.01"), (.PE, "22.04"), (.PE, "32.61"), (.PE, "6.02"),
+   (.PE, "12.50")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -710,33 +724,35 @@ example : punishedAs { value := 900_00, metal := some .copper }
 example : punishedAs { value := 400_00 } { owner := .organization true } = .classA := by decide
 
 
-/-! ## 4. Earlier texts of (e)–(f-2)
+/-! ## 4. Earlier texts of (e)–(f-3)
 
-The law changes. Each act that amended § 31.03(e)–(f-2) since 1 September 2011
-applies "only to an offense committed on or after" its effective date; an
-earlier offense "is governed by the law in effect on the date the offense was
-committed", and an offense is committed before that date "if any element of the
-offense occurred before" it (HB 1396 (2015) § 30(a); HB 20 (2025, 2nd C.S.)
-§ 3.04 in the same words). So a theft is graded under the version in force on
-the day of the offense (`versionOn`).
+The law changes. Each act that amended § 31.03(e)–(f-3) since 1 September 2011
+applies "only to an offense committed on or after" a date its transition section
+names; an earlier offense "is governed by the law in effect on the date the
+offense was committed", and an offense is committed before that date "if any
+element of the offense occurred before" it (HB 1396 (2015) § 30(a); HB 20
+(2025, 2nd C.S.) § 3.04 in the same words). The date named is the act's effective
+date, except for SB 1646: it took effect 30 May 2025, but its § 3.03 reaches
+Penal Code offenses "committed on or after September 1, 2025". So a theft is
+graded under the version that governs the day of the offense (`versionOn`).
 
 Read from the enrolled bills (`data/raw/session-laws`), which mark each change:
 
-| Version | In force from | Act | What changed in (e)–(f-2) |
+| Version | Offenses from | Act | What changed in (e)–(f-3) |
 |---|---|---|---|
 | `v2011`  | 2011-09-01 | 82nd Leg.: SB 887, HB 2482, SB 694 | thresholds $50/$500/$1,500/$20k/$100k/$200k; the check tiers |
 | `v2015`  | 2015-09-01 | HB 1396 § 10 | thresholds $100/$750/$2,500/$30k/$150k/$300k; check tiers gone |
 | `v2017`  | 2017-09-01 | HB 1178 § 4 | adds (e)(5)(C), controlled substances |
 | `v2023`  | 2023-05-29 | SB 224 § 2.02 | adds (e)(4)(G), catalytic converters, and (f-1) |
-| `v2025a` | 2025-05-30 | SB 1646 § 1.04 | adds (f-2), copper or brass from critical infrastructure |
-| `v2025b` | 2025-12-04 | HB 20 § 3.01 | adds (e)(4)(H), disaster volunteers (and (f-3), not modelled) |
+| `v2025a` | 2025-09-01 | SB 1646 § 1.04 | adds (f-2), copper or brass from critical infrastructure |
+| `v2025b` | 2025-12-04 | HB 20 § 3.01 | adds (e)(4)(H), disaster volunteers, and (f-3), no § 12.50 increase with it |
 
 `v2011` is the text HB 1396 struck. Before 1 September 2011 no version is
 modelled: `versionOn` gives `none`. The current text is `v2025b`, and
 `appliesIn_current` proves it is what §§ 1–3 of this file read.
 -/
 
-/-- The versions of § 31.03(e)–(f-2), oldest first. -/
+/-- The versions of § 31.03(e)–(f-3), oldest first. -/
 inductive Version where
   | v2011 | v2015 | v2017 | v2023 | v2025a | v2025b
   deriving DecidableEq, Repr
@@ -744,20 +760,23 @@ inductive Version where
 def Version.rank : Version → Nat
   | .v2011 => 0 | .v2015 => 1 | .v2017 => 2 | .v2023 => 3 | .v2025a => 4 | .v2025b => 5
 
-/-- The day each version took effect. -/
+/-- The first day of offense each version governs, as its act's transition section
+names it. For `v2025a` that is SB 1646 § 3.03's 1 September 2025, not the act's
+effective date of 30 May 2025. -/
 def Version.since : Version → Day
   | .v2011 => date 2011 9 1 | .v2015 => date 2015 9 1 | .v2017 => date 2017 9 1
-  | .v2023 => date 2023 5 29 | .v2025a => date 2025 5 30 | .v2025b => date 2025 12 4
+  | .v2023 => date 2023 5 29 | .v2025a => date 2025 9 1 | .v2025b => date 2025 12 4
 
 def Version.all : List Version := [.v2011, .v2015, .v2017, .v2023, .v2025a, .v2025b]
 
-/-- The version in force on day `d`: the latest that took effect on or before it. -/
+/-- The version that governs an offense committed on day `d`: the latest whose
+first day is on or before it. -/
 def versionOn (d : Day) : Option Version := inForceOn Version.since Version.all d
 
-/-- **Boundaries.** Each version is the one in force on the day it took effect, and
-not on the day before; before the first, no version is modelled. Checked against
-real cases in `cases/` (each dated case names its version; *Diamond v. State* falls
-on 1 September 2011, the day `v2011` took effect). -/
+/-- **Boundaries.** Each version is the one that governs its first day, and
+not the day before; before the first, no version is modelled. Checked against
+real cases in `cases/` that claim their version: *Bullock v. State* (September
+2013) is under `v2011`, and *Thomason v. State* (1990) is before the first. -/
 theorem versionOn_boundaries :
     Version.all.all (fun v =>
         versionOn v.since == some v && versionOn ⟨v.since.n - 1⟩ != some v) = true ∧
@@ -828,7 +847,7 @@ def punishedAsStackedIn (v : Version) (f : Facts) (s : Shown) : Grade :=
   increaseEach (gradeIn v f) (fShown s) (v.atLeast .v2023 && f1Shown f s)
     (v.atLeast .v2025a && f2Shown f s)
 
-/-- The version in force on the day of the offense, if one is modelled. -/
+/-- The version that governs the day of the offense, if one is modelled. -/
 def versionOfOffense (committed : Day) : Option Version := versionOn committed
 
 /-- The grade under (e) as the text stood on the day of the offense. `none`
@@ -843,6 +862,55 @@ def punishedAsOn (committed : Day) (f : Facts) (s : Shown) : Option Grade :=
 /-- The stacked reading, as the text stood on the day of the offense. -/
 def punishedAsStackedOn (committed : Day) (f : Facts) (s : Shown) : Option Grade :=
   (versionOn committed).map (punishedAsStackedIn · f s)
+
+/-- §§ 12.47–12.501 on top of a theft grade, with § 31.03(f-3). `underE` is the
+grade under (e), `graded` the grade after (f), (f-1) and (f-2), and `x` what
+those sections ask about. (f-3) came with (e)(4)(H), so it reaches only an
+offense `v2025b` governs; where it applies, § 12.50 is given no declaration and
+no evacuation order. -/
+def increasedElsewhere (f : Facts) (underE graded : Grade)
+    (x : PE.PunishmentIncreases.Findings) : PE.PunishmentIncreases.Punishment :=
+  let x := if decide (Version.v2025b.since ≤ x.on) && f3Bars1250 f underE then
+    { x with disasterDeclaredBy := none, evacuationOrder := false } else x
+  PE.PunishmentIncreases.punishment ⟨"31", "03", graded⟩ x
+
+/-- A disaster volunteer's $400 theft in a declared area stays a state jail
+felony: § 12.50 does not raise the (e)(4)(H) penalty. -/
+example :
+    let f : Facts := { value := 400_00, stolenIn := { governorDeclaration := true },
+                       custodyAsDisasterVolunteer := true }
+    increasedElsewhere f (grade f) (punishedAs f {}) { disasterDeclaredBy := some .governor }
+      = { grade := .stateJail } := by decide
+
+/-- (f) still raises an (e)(4)(H) theft from an elderly owner; (f-3) bars only the
+§ 12.50 step. -/
+example :
+    let f : Facts := { value := 400_00, stolenIn := { evacuationOrder := true },
+                       custodyAsDisasterVolunteer := true }
+    increasedElsewhere f (grade f) (punishedAs f { owner := .individual 70 })
+      { evacuationOrder := true } = { grade := .third } := by decide
+
+/-- Without the volunteer's custody § 12.50 applies; so it does to a volunteer's
+controlled substance theft, graded above the (e)(4)(H) penalty. -/
+example :
+    let f : Facts := { value := 3_000_00, stolenIn := { governorDeclaration := true } }
+    let drugs : Facts := { f with custodyAsDisasterVolunteer := true,
+                                  controlledSubstanceFrom := some .storageBuilding }
+    increasedElsewhere f (grade f) (grade f) { disasterDeclaredBy := some .governor }
+      = { grade := .third } ∧
+    increasedElsewhere drugs (grade drugs) (grade drugs) { disasterDeclaredBy := some .governor }
+      = { grade := .second } := by decide
+
+/-- Before HB 20 there was no (f-3): the same volunteer's $3,000 theft on 3
+December 2025 is raised by § 12.50, and on 4 December it is not. -/
+example :
+    let f : Facts := { value := 3_000_00, stolenIn := { governorDeclaration := true },
+                       custodyAsDisasterVolunteer := true }
+    increasedElsewhere f .stateJail .stateJail
+      { on := date 2025 12 3, disasterDeclaredBy := some .governor } = { grade := .third } ∧
+    increasedElsewhere f .stateJail .stateJail
+      { on := date 2025 12 4, disasterDeclaredBy := some .governor } = { grade := .stateJail } := by
+  decide
 
 /-- The latest version is the text §§ 2–3 read: nothing above changes when the
 history is added. -/
@@ -870,19 +938,33 @@ theorem sb224_catalytic_converter :
     gradeOn (date 2023 5 29) { value := 300_00, replacementCost := 1_800_00, catalyticConverter := true }
       = some .stateJail := by decide
 
+/-- **SB 1646 § 3.03.** $900 of copper wire taken from a substation on 15 June
+2025, after the act took effect, is still a state jail felony; (f-2) reaches an
+offense from 1 September 2025. -/
+theorem sb1646_copper_from_september :
+    punishedAsOn (date 2025 6 15) { value := 900_00, metal := some .copper }
+      { takenFromFacility := some { list := .a } } = some .stateJail ∧
+    punishedAsStackedOn (date 2025 8 31) { value := 900_00, metal := some .copper }
+      { takenFromFacility := some { list := .a } } = some .stateJail ∧
+    punishedAsOn (date 2025 9 1) { value := 900_00, metal := some .copper }
+      { takenFromFacility := some { list := .a } } = some .third := by decide
+
 /-- The cited sections whose amendments since 1 September 2011 the dated
 rules (`gradeOn`, `punishedAsOn`, `punishedAsStackedOn`) account for, so that a
 case checked with them is not stale because one of these changed:
 
-* § 31.03: every change to (e)–(f-2) is a `Version`; changes elsewhere in the
-  section touch no subsection modelled here.
+* § 31.03: every change to (e)–(f-2) is a `Version`, and (f-3) is dated with
+  (e)(4)(H) in `increasedElsewhere`; changes elsewhere in the section touch no
+  subsection modelled here.
 * § 31.08: HB 1396 (2015) moved the deemed value of (c) with the bands (Class A
   in both texts), and SB 1300 (2025) added (a-1), only for § 31.16. Value is a
   fact a case enters, so neither changes what the dated rules compute.
-* § 31.09 and ch. 12: the dated rules give grades, not punishments.
+* § 31.09 and §§ 12.21–12.35: the dated rules give grades, not punishments.
+
+§ 12.50 is left out: `increasedElsewhere` reads only its current text.
 
 The undated rules (`grade`, `punishedAs`, ...) read only the current text. -/
-def versioned : List (Code × String) := cites
+def versioned : List (Code × String) := cites.filter (· != (.PE, "12.50"))
 
 /-- Before 1 September 2011 no version is modelled. -/
 example : gradeOn (date 2010 6 1) { value := 600_00 } = none := by decide
@@ -923,6 +1005,18 @@ def replicaManufacturedBefore1899 : OpenQuestion where
     modern replica of a pre-1899 firearm is not a firearm unless it uses rim fire or center \
     fire ammunition."
 
+/-- (f-3) does not say when "the penalty described by" (e)(4)(H) "applies". -/
+def whenPenaltyHApplies : OpenQuestion where
+  sections := [(.PE, "31.03"), (.PE, "12.50")]
+  question := "In § 31.03(f-3), does 'the penalty described by Subsection (e)(4)(H) applies' \
+    reach every theft whose facts meet (e)(4)(H), or only one punished as a state jail felony \
+    on those facts? What if another state jail subdivision is also met, another is charged, \
+    or (f) raises the grade above state jail?"
+  assumed := "Only where the facts meet (e)(4)(H) and the grade under (e) is state jail, \
+    whichever state jail subdivision is also met (`f3Bars1250`). A volunteer's theft graded \
+    higher under (e), or charged lower by value, can still be raised under § 12.50; one that \
+    (f) raises above state jail cannot."
+
 def whichGradeGoverns_ruling : Ruling whichGradeGoverns where
   citation := "Earls v. State, 707 S.W.2d 82, 86-87 (Tex. Crim. App. 1986)"
   opinion := 2458326
@@ -946,6 +1040,7 @@ def whichGradeGoverns_ruling : Ruling whichGradeGoverns where
     from-a-person provision Earls applied survives as (e)(4)(B) 'regardless of value', and \
     no amendment says which subdivision governs or limits the State's choice among them."
 theorem doIncreasesStack_settled : Settled doIncreasesStack := sorry
+theorem whenPenaltyHApplies_settled : Settled whenPenaltyHApplies := sorry
 theorem replicaManufacturedBefore1899_settled : Settled replicaManufacturedBefore1899 := sorry
 
 end CaseLaw

@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Recorded statement admissible without an express waiver  
   `admissibleOn made interview = true`
-  — dated rule: checked against the text in force on 2004-12-06; the 8 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2004-12-06; the 9 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 45A.105
 
 ## LawCore.Day
@@ -56,7 +56,12 @@ date 2004 12 6
                  unidentifiedVoiceMaterial := false,
                  copyDaysBefore := some 20,
                  toldBeingRecorded := true,
-                 witnesses := 2 },
+                 witnesses := 2,
+                 authentic := true,
+                 audiovisual := true,
+                 audiovisualUnavailable := false,
+                 beganByEntryOrWarning := true,
+                 ranToEnd := true },
   writing := { ownHandwriting := false,
                signed := true,
                languageUnderstood := true,
@@ -79,6 +84,7 @@ date 2004 12 6
   freshWarningsAfterBreak := false,
   assertsFactAboutOffense := false,
   factFoundTrue := false,
+  factTendsToShowGuilt := true,
   factAlreadyKnown := false,
   deafAccused := false,
   qualifiedInterpreter := false,

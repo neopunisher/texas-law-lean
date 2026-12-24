@@ -12,11 +12,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The oral statement was admissible  
   `admissibleOn made statement = true`
-  — dated rule: checked against the text in force on 1975-11-28; the 17 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1975-11-28; the 18 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ proved: The statement did not violate Miranda  
   `mirandaViolated made statement = false`
-  — dated rule: checked against the text in force on 1975-11-28; the 17 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1975-11-28; the 18 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
 ## LawCore.Day
@@ -74,6 +74,7 @@ date 1975 11 28
   freshWarningsAfterBreak := false,
   assertsFactAboutOffense := true,
   factFoundTrue := true,
+  factTendsToShowGuilt := true,
   factAlreadyKnown := false,
   deafAccused := false,
   qualifiedInterpreter := false,

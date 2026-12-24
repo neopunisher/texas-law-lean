@@ -46,8 +46,7 @@ not researched and nothing in it is treated as a holding.
 
 **Texts.** Current text from the corpus. The 2023 text from the enrolled H.B.
 1181 (88th Leg.) and the changes from the enrolled H.B. 581 (89th Leg.), both
-under `data/raw/session-laws`. The corpus drops the helpline notice quoted in
-§ 129B.004(2); it is in `data/raw/html/CP/cp.129b.htm` and H.B. 1181.
+under `data/raw/session-laws`.
 
 **Findings.** Whether material appeals to the prurient interest, is patently
 offensive with respect to minors and lacks serious value for minors are

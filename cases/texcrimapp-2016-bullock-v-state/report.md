@@ -12,16 +12,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Theft of the truck, a third-degree felony (§ 31.03(e)(5), as in 2013)  
   `Theft.gradeOn committed theft = some Grade.third`
-  — dated rule: checked against the text in force on 2013-09-01; the 27 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2013-09-01; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; 2024-02-06 S.B. 4: PE 12.50; and 1 more
 - ✓ proved: Punished as a third-degree felony before the § 12.42 enhancement  
   `Theft.punishedAsOn committed theft shown = some Grade.third`
-  — dated rule: checked against the text in force on 2013-09-01; the 27 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2013-09-01; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; 2024-02-06 S.B. 4: PE 12.50; and 1 more
 - ✓ proved: Governed by § 31.03(e)–(f-2) as in force from 1 September 2011 (version v2011)  
   `Theft.versionOn committed = some Theft.Version.v2011`
-  — dated rule: checked against the text in force on 2013-09-01; the 27 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2013-09-01; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; 2024-02-06 S.B. 4: PE 12.50; and 1 more
 - ✓ proved: The same $20,000 theft: third degree on 31 August 2015, state jail felony from 1 September 2015 (H.B. 1396)  
   `Theft.gradeOn (date 2015 8 31) theft = some Grade.third ∧ Theft.gradeOn (date 2015 9 1) theft = some Grade.stateJail`
-  — dated rule: checked against the text in force on 2013-09-01; the 27 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2013-09-01; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; 2024-02-06 S.B. 4: PE 12.50; and 1 more
 
 ## TxLaw.Rules.Theft
 
@@ -110,6 +114,14 @@ date 2013 9 1
 | `fShown` | `false` | (f): any one of (f)(1)–(5) is shown. |
 | `f1Shown` | `false` | (f-1): a catalytic converter, and the actor possessed a firearm. |
 | `f2Shown` | `false` | (f-2): copper or brass, taken from a critical infrastructure facility or its equipment or wires. |
+| `f3Bars1250 .classC` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .classB` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .classA` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .stateJail` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .third` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .second` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .first` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .capital` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 | `punishedAs` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | Grade for punishment, reading (f), (f-1) and (f-2) as **one** increase however many of them are shown. **A choice**; see `increases_can_differ`. This is for the highest grade the State can charge (`grade`); for the grade actually charged, see `punishedAsCharged`. |
 | `punishedAsCharged .classC` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
 | `punishedAsCharged .classB` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
@@ -120,13 +132,13 @@ date 2013 9 1
 | `punishedAsCharged .first` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
 | `punishedAsCharged .capital` | `none` | `punishedAs` for the grade the State charges (`gradeAsCharged`): `none` if the facts meet no subdivision for that grade. |
 | `punishedAsStacked` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | The other reading: each of (f), (f-1), (f-2) that is shown raises the grade once. |
-| `versionOn` | `some (Theft.Version.v2011)` | The version in force on day `d`: the latest that took effect on or before it. |
-| `versionOfOffense` | `some (Theft.Version.v2011)` | The version in force on the day of the offense, if one is modelled. |
+| `versionOn` | `some (Theft.Version.v2011)` | The version that governs an offense committed on day `d`: the latest whose first day is on or before it. |
+| `versionOfOffense` | `some (Theft.Version.v2011)` | The version that governs the day of the offense, if one is modelled. |
 | `gradeOn` | `some (Grade.third)` | The grade under (e) as the text stood on the day of the offense. `none` before 1 September 2011, which is not modelled. |
 | `punishedAsOn` | `some (Grade.third)` | The grade for punishment as the text stood on the day of the offense. |
 | `punishedAsStackedOn` | `some (Grade.third)` | The stacked reading, as the text stood on the day of the offense. |
 
-**Amended since 2013-09-01** (the offense was committed (September 2013; first of the month used)); rows that take no date read today's text: 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 31.03; 2017-09-01 H.B. 1935: PE 46.01; 2017-09-01 H.B. 435: PE 46.01; 2017-09-01 H.B. 913: PE 46.01; 2017-09-01 S.B. 1488: PE 46.01; 2019-04-01 S.B. 1969: PE 46.01; 2019-09-01 H.B. 4170: PE 46.01; 2019-09-01 H.B. 446: PE 46.01; and 11 more
+**Amended since 2013-09-01** (the offense was committed (September 2013; first of the month used)); rows that take no date read today's text: 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 31.03; 2017-09-01 H.B. 1935: PE 46.01; 2017-09-01 H.B. 435: PE 46.01; 2017-09-01 H.B. 913: PE 46.01; 2017-09-01 S.B. 1488: PE 46.01; 2019-04-01 S.B. 1969: PE 46.01; 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; and 16 more
 
 Open questions these results assume an answer to:
 
@@ -136,4 +148,6 @@ Open questions these results assume an answer to:
   *Assumed:* Once (`punishedAs`), not once for each (`punishedAsStacked`).
 - In § 46.01(3)(B), 'a replica of an antique or curio firearm manufactured before 1899', does 'manufactured before 1899' describe the firearm that is copied, or the replica?  
   *Assumed:* The firearm that is copied (`Device.replicaOfOneMade`, `Device.isFirearm`): a modern replica of a pre-1899 firearm is not a firearm unless it uses rim fire or center fire ammunition.
+- In § 31.03(f-3), does 'the penalty described by Subsection (e)(4)(H) applies' reach every theft whose facts meet (e)(4)(H), or only one punished as a state jail felony on those facts? What if another state jail subdivision is also met, another is charged, or (f) raises the grade above state jail?  
+  *Assumed:* Only where the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met (`f3Bars1250`). A volunteer's theft graded higher under (e), or charged lower by value, can still be raised under § 12.50; one that (f) raises above state jail cannot.
 

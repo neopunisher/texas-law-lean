@@ -57,3 +57,9 @@ held, and *State v. Bennett* (2013) called the Salas statement dicta on an
 unsettled point. The block has no dated version of art. 12.01 to test that.
 The result does not depend on it: cause 4606 (three years) is enough. Not legal
 advice.
+
+## Block change since the analysis above (December 2026)
+
+`periodOn` now reads the 1975 text of art. 12.01 from 1 September 1975 and gives
+a third-degree aggravated assault the two years of its primary crime then. It
+answers `none` for 3 November 1974, and the claims still use `periodOf`.

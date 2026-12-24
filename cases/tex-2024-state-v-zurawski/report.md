@@ -140,4 +140,6 @@ Open questions these results assume an answer to:
   *Assumed:* Chapter 170A is the test (`violatesSubchapterHOn`).
 - Does s. 245.002(1)(A), an act done with intent to save the life or preserve the health of 'an unborn child', cover an act meant to end the life of one unborn child in order to save another, as with twins?  
   *Assumed:* Yes: the words are not limited to the child whose death is intended (`Purpose.helpUnbornChild`).
+- For conduct before 20 June 2025, when S.B. 31 (2025) s. 20 took effect, is the pregnant female also not guilty under arts. 4512.1-4512.3 for her own abortion? (s. 20 construes an amended chapter as consistent with decisions from Watson v. State (1880) to Robinson v. State (1991).)  
+  *Assumed:* Yes, on every day (`OldAct.byThePregnantWoman`, `Furnisher.byThePregnantWoman`).
 

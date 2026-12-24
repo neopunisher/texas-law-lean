@@ -29,7 +29,7 @@ Results checked:
 1. Aggravated perjury takes the two-year period.
 2. Without tolling, an indictment presented after June 1983 is too late.
 3. With her actual absence from Texas, the 1991 indictment was still barred.
-   **Fails under the block.**
+   Failed under the block as first run; see the block change below.
 
 ## Formalization notes
 
@@ -41,8 +41,9 @@ Results checked:
   claim uses 15 June 1983. The block's last day is 13 June 1983; the court's
   sentence is consistent with that but does not say 14 June was too late.
 - `dates.absentDays` is her physical absence, the whole time between the
-  testimony and the indictment. Entering zero would put the court's holding
-  (she was not yet "the accused") into a fact field, so it is not done.
+  testimony and the indictment. `dates.absentUnaccused` is the same number: no
+  complaint, arrest or other accusation preceded the indictment, so all of the
+  absence came before she was "the accused".
 - Not legal advice.
 
 ## Finding
@@ -71,3 +72,10 @@ absence after that day) with a `Ruling` citing this case. The block was not
 edited. Before relying on the finding, check whether a later decision or act
 displaced Matthews; the text of 12.05(a) in the project's corpus shows no
 amendment since 1973.
+
+## Block change since the analysis above (December 2026)
+
+`CR.CriminalLimitations` now has `Dates.absentUnaccused` (days of absence before
+the person had become "the accused"), which `excluded` subtracts, and records
+Matthews in `CaseLaw.absenceBeforeAccusation_ruling`. The case sets it, and all
+three claims hold under today's text. The gap described above is closed.

@@ -45,3 +45,12 @@ crime of aggravated assault to be a Class A misdemeanor, not felony assault;
 that has no effect now that (4)(I) names the offense, but a dated version of
 the rule would have to follow this case (or *Fantich v. State*). Not legal
 advice.
+
+## Block change since the analysis above (December 2026)
+
+The block now has dated texts and a field for the grade of the primary assault
+(`assaultGrade`). `periodOn (date 2015 11 12)` with `assaultGrade := .third`
+gives three years for the aggravated assault, as the court held; left at its
+default the primary is still a Class A misdemeanor (two years). The claims here
+use `periodOf` and were not changed, so claim 2 still shows as stale and
+failing.

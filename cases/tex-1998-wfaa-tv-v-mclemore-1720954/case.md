@@ -47,3 +47,9 @@ judgment" by a member of the media on free speech grounds, citing
 § 22.225(d). The section's source note lists Acts 1993, ch. 855 (effective 1
 September 1993); the 2003 act (ch. 204, § 1.02) added (a)(3) alongside (6).
 The fix would date the (6) route from 1 September 1993 and keep 2003 for (3).
+
+## Block change since the analysis above (December 2026)
+
+`d_petitionAllowed` now allows a petition from an (a)(6) order signed from
+1 September 1993, and from an (a)(3) order from 2003. All three claims are
+proved; the suspected error described above is fixed.

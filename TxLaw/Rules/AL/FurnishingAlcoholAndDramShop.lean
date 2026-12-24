@@ -24,13 +24,17 @@ file shows each difference with a witness:
   party liability under Penal Code § 7.02 is not modelled and can reach such a
   person;
 * a provider can be liable under § 2.02(c) without the "obviously intoxicated"
-  showing § 2.02(b) requires (`c_reaches_provider_b_does_not`).
+  showing § 2.02(b) requires (`c_reaches_provider_b_does_not`);
+* a sale is "sold, served, or provided" under § 2.02 but, on the choice made
+  here, is not "gives" under § 106.06(a); sale to a minor is § 106.03's
+  separate offense (`sale_is_not_106_06`).
 
 "Adult" in § 106.06(b)(1) is undefined in the Alcoholic Beverage Code and is
 read by the general age of majority, Civil Practice and Remedies Code
 § 129.001 (18).
 
-Choices, each marked "**A choice:**" and recorded under `CaseLaw`: whether
+Choices, each marked "**A choice:**" and recorded under `CaseLaw`: whether a
+sale is "gives" in § 106.06(a); whether
 § 106.06(b)(2) turns on the minor actually only tasting; whether purchasing a
 beverage for a minor is "served or provided" in § 2.02(c)(2)(A); whom
 "another person" in § 106.06(c-1) covers; whether "himself and others" in
@@ -38,6 +42,9 @@ beverage for a minor is "served or provided" in § 2.02(c)(2)(A); whom
 
 Not modelled: the culpable mental state for § 106.06(a) (the section names
 none; Penal Code § 6.02 not read); party liability under Penal Code § 7.02;
+§ 106.03, sale to a minor (criminal negligence, and the apparently valid proof
+of identification of § 106.03(b), (d)), so `offense` and `c06` do not say
+whether a seller committed it;
 what "alcoholic beverage", "serious bodily injury" or "proximate cause" mean;
 revocation under § 6.01(b); § 106.06(d) beyond the hour range in (d)(1)(A) —
 its trigger (community supervision for an offense committed "at a gathering
@@ -138,11 +145,18 @@ structure Facts where
   /-- The actor "purchases an alcoholic beverage for" the recipient, whoever
   hands it over. § 106.06(a) -/
   purchasedFor : Bool := false
-  /-- The actor himself handed the beverage over: "gives" in § 106.06(a);
-  "sold, served, or provided" in § 2.02(b) and "served or provided" in
-  § 2.02(c)(2)(A). **A choice:** purchasing alone (`purchasedFor`) is not read
-  as "served or provided"; see `purchase_only_offense_not_c2A`. -/
+  /-- The actor himself handed the beverage over, by sale or otherwise: "gives"
+  in § 106.06(a) unless `sold`; "sold, served, or provided" in § 2.02(b) and
+  "served or provided" in § 2.02(c)(2)(A). **A choice:** purchasing alone
+  (`purchasedFor`) is not read as "served or provided"; see
+  `purchase_only_offense_not_c2A`. -/
   gave : Bool := true
+  /-- That hand-over (`gave`) was a sale to the recipient. **A choice:** a sale
+  is not "gives" in § 106.06(a): § 106.03(a) makes "sells ... to a minor" its
+  own offense, naming a culpable mental state (criminal negligence) and an
+  identification defense (§ 106.03(b)), neither of which § 106.06 names. See
+  `sale_is_not_106_06`. -/
+  sold : Bool := false
   /-- § 106.06(b)(1), § 2.02(c)(1) -/
   relation : Relation := .stranger
   /-- The actor "is visibly present when the minor possesses or consumes the
@@ -212,8 +226,9 @@ def b1to4_16 (age : Nat) (t : Tasting) : Bool :=
 def b16 (age : Nat) (t : Tasting) : Bool := b1to4_16 age t && t.onlyTasted
 
 /-- § 106.06(a): "purchases an alcoholic beverage for or gives an alcoholic
-beverage to a minor". -/
-def a06 (f : Facts) : Bool := (f.purchasedFor || f.gave) && minor f.recipientAge
+beverage to a minor". A sale is not giving (`Facts.sold`). -/
+def a06 (f : Facts) : Bool :=
+  (f.purchasedFor || (f.gave && !f.sold)) && minor f.recipientAge
 
 /-- § 106.06(b)(1): the minor's "adult parent, guardian, or spouse, or an adult
 in whose custody the minor has been committed by a court, and is visibly
@@ -252,8 +267,9 @@ def c06 (f : Facts) : Option Grade :=
 def d1A (hours : Nat) : Bool := 20 ≤ hours && hours ≤ 40
 
 /-- § 2.01(1): a "provider" sells or serves "under authority of a license or
-permit", or "otherwise sells an alcoholic beverage to an individual". -/
-def provider (f : Facts) : Bool := f.trade != .neither
+permit", or "otherwise sells an alcoholic beverage to an individual". A sale to
+the recipient (`Facts.sold`) is such a sale, whatever `trade` says. -/
+def provider (f : Facts) : Bool := f.trade != .neither || (f.gave && f.sold)
 
 /-- § 2.02(b)(1), the danger clause, read literally: "a clear danger to himself
 and others". **A choice:** both. See `danger_clause_readings_differ`. -/
@@ -304,7 +320,7 @@ def c03 (f : Facts) : Bool := 18 ≤ f.recipientAge
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.AL, "106.06"), (.AL, "106.16"), (.AL, "2.01"), (.AL, "2.02"), (.AL, "2.03"),
-   (.AL, "106.01"), (.AL, "1.04"), (.CP, "129.001"), (.PE, "7.02")]
+   (.AL, "106.01"), (.AL, "106.03"), (.AL, "1.04"), (.CP, "129.001"), (.PE, "7.02")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -331,6 +347,34 @@ theorem furnisher_aged_20 :
     c02 { actorAge := 20, recipientAge := 16 } = false ∧
     c06 { actorAge := 21, recipientAge := 16 } = some .classA ∧
     c02 { actorAge := 21, recipientAge := 16 } = true := by decide
+
+/-! ### A sale is not a gift -/
+
+/-- **On the reading chosen for `sold`, a sale is outside § 106.06(a).** A
+seller who did not also purchase the beverage for the minor commits no offense
+under this section. This says nothing about § 106.03, which is not modelled. -/
+theorem sale_is_not_106_06 (f : Facts) (hs : f.sold = true) (hp : f.purchasedFor = false) :
+    offense f = false ∧ c06 f = none := by
+  have h : offense f = false := by simp [offense, offenseWith, a06, hs, hp]
+  exact ⟨h, by simp [c06, h]⟩
+
+-- A clerk sells beer to a 20-year-old: no § 106.06 offense. The same beer as a gift is one.
+#guard c06 { actorAge := 30, recipientAge := 20, trade := .otherSeller, sold := true } == none
+#guard c06 { actorAge := 30, recipientAge := 20, trade := .otherSeller } == some .classA
+
+/-- The sale still counts in chapter 2: "sold" is in § 2.02(b) by name, and a
+sale to a 17-year-old is "served or provided" under § 2.02(c)(2)(A). -/
+example :
+    let f : Facts :=
+      { actorAge := 25, recipientAge := 17, trade := .licensee, sold := true,
+        apparentlyObviouslyIntoxicated := true, dangerToSelf := true, dangerToOthers := true }
+    a06 f = false ∧ b02 f = true ∧ c02 f = true := by decide
+
+/-- "Purchases ... for" is its own limb: one who buys beer for a minor and is
+paid back by the minor commits the offense. -/
+example :
+    c06 { actorAge := 30, recipientAge := 20, purchasedFor := true, sold := true }
+      = some .classA := by decide
 
 /-! ### The 18 line -/
 
@@ -522,6 +566,10 @@ example :
     b02 { f with trade := .licensee } = true ∧ b02 { f with trade := .otherSeller } = true ∧
     b02 f = false := by decide
 
+-- One who sells to an individual is a provider (§ 2.01(1)) with no license and no other trade.
+#guard b02 { actorAge := 25, recipientAge := 30, sold := true,
+             apparentlyObviouslyIntoxicated := true, dangerToSelf := true, dangerToOthers := true }
+
 /-- **"Himself and others" changes the answer.** A licensed server serves an
 obviously intoxicated 30-year-old who is a danger to others but not to
 himself: no (b) claim on the literal "and", a claim on an "or" reading. -/
@@ -537,6 +585,15 @@ Each answer above that needed a choice, written as a question the courts
 settle. Proved by `sorry` on purpose: see `OpenQuestion` in `TxLaw.Rules.Core`. -/
 
 namespace CaseLaw
+
+/-- `Facts.sold`, `a06`, `offense`, `c06` depend on this (`sale_is_not_106_06`). -/
+def saleIsGiving : OpenQuestion where
+  sections := [(.AL, "106.06"), (.AL, "106.03")]
+  question := "Does a person who sells an alcoholic beverage to a minor also 'give' it to the \
+    minor under § 106.06(a), or is a sale punishable only under § 106.03, with its criminal \
+    negligence requirement and identification defense?"
+  assumed := "A sale is not giving: `a06` does not reach a sale (`Facts.sold`), unless the \
+    actor also purchased the beverage for the minor (`Facts.purchasedFor`)."
 
 /-- `b2`, `offense`, `c06` depend on this (`tasting_readings_differ`). -/
 def tastingJudgedByOutcome : OpenQuestion where
@@ -572,6 +629,7 @@ def dangerConjunctive : OpenQuestion where
     both to the intoxicated individual and to others, or is a danger to either enough?"
   assumed := "Both, as the words read (`dangerAnd`, `b02`)."
 
+theorem saleIsGiving_settled : Settled saleIsGiving := sorry
 theorem tastingJudgedByOutcome_settled : Settled tastingJudgedByOutcome := sorry
 theorem purchaseIsProviding_settled : Settled purchaseIsProviding := sorry
 theorem anotherPerson_settled : Settled anotherPerson := sorry

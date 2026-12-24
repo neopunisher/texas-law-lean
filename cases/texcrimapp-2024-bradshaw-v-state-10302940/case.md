@@ -30,10 +30,10 @@ Results checked:
 
 ## Formalization notes
 
-- The block applies the current amounts whatever the offense date (its header
-  says so). So the claim tests the felony amount only, not the question the
-  court decided, which date picks the amount. The rejection of $133 holds only
-  because the block has no earlier amount.
+- The claims use `stateFee`, which gives today's amounts whatever the offense
+  date. So they test the felony amount only, not the question the court
+  decided, which date picks the amount. The rejection of $133 holds because
+  `stateFee` takes no date; the dated `stateFeeOn` is not used here.
 - Governing date: the conviction, 20 October 2022, which the court held selects
   the amount; `committed` (the offense date) only selects the allocation rule.
 - Local consolidated fee (§ 134.101) was not at issue and is not claimed.
@@ -49,6 +49,14 @@ offense date would still control; there the block's current amounts would be too
 high for an offense before 2020 (it gives $62 for a nonjailable misdemeanor; the
 concurrence's footnote says the amount was $40 before). Not an error in reading
 today's § 133.102, but a gap a dated rule would need to close.
+
+## Block change since the finding above (December 2026)
+
+`stateFeeOn` now takes the court and the day of conviction and picks the law by
+them, going by the offense date in justice and municipal courts. For this
+district-court conviction it gives $185; for a district-court conviction of the
+same offense before 1 January 2020 it gives $133. The gap described above is
+closed.
 
 ## Check
 

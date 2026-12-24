@@ -8,25 +8,31 @@ clause: the weapons the requirement reaches (§ 62.014(a), (d)); who must carry
 a certificate when the commission has made the course mandatory (§ 62.014(d));
 the age exemption for persons 17 or older on September 1, 1988, or on the
 implementation date if later (§ 62.014(d)); the companion rules for young
-hunters (§ 62.014(d)); the $15 fee cap (§ 62.014(e)); the offense
-(§ 62.014(j), graded by § 62.013(a) and punished under § 12.406); the 10-day
+hunters and for persons who cannot participate (§ 62.014(d)); the $15 fee cap
+(§ 62.014(e)); the offense (§ 62.014(j), graded by § 62.013(a) and punished
+under § 12.406); the 10-day
 request and 90-day deferral (§ 62.014(k)–(l)); the certificate defense
 (§ 62.014(m)); and the service exemptions (§ 62.014(n), reaching Code of
-Criminal Procedure art. 2A.001(1)–(4)).
+Criminal Procedure art. 2A.001(1)–(4)). The 10 days of (k) and the 90 days of
+(l) are carried past a weekend or legal holiday (Gov't Code § 311.014(b),
+applied by PW § 1.002); a case supplies the holidays, and weekends alone are
+used if it does not.
 
 Theorems: the 1988 cutoff as a birth date (born on or before September 1,
 1971); "whichever is later" as "17 on either date"; a later implementation date
 only widens the exemption; the (n) exemptions reach persons too young for the
 1988 exemption; (n)(3) stops at art. 2A.001(4) (a DPS trooper is exempt, a game
 warden under art. 2A.001(10) is not); if a request can only be made once
-charged, a charge filed more than 10 days after the offense leaves no timely
-request; the start of the 90 days matters; the (m) defense needs no (k) request.
+charged, a charge filed after the last day of the 10-day period leaves no
+timely request; the start of the 90 days matters; the (m) defense needs no (k)
+request.
 
 Recorded choices, marked **A choice:** below and listed in `CaseLaw`: how age
 is reckoned; a (k) request is one presented once charged; (l)'s reference to
 "Subsection (d)" read as (k); the 90 days run from the deferral; "hunting with"
-and "accompanied by" in (d) read as one fact. That (n) also lifts (d)'s duty to
-carry a certificate is not a choice: (d) imposes that duty only "If the
+and "accompanied by" in (d) read as one fact; a person who cannot participate and
+is accompanied as (d) requires need not carry a certificate. That (n) also lifts
+(d)'s duty to carry a certificate is not a choice: (d) imposes that duty only "If the
 certificate is so required".
 
 Dates are `Day`s (`date 2025 11 8`). Ages, and "whichever is later", are read
@@ -201,6 +207,11 @@ def dCannotParticipate (prog : Program) (p : Person) (h : Hunt) : Bool :=
    | some m => !reached m p.born h.on
    | none => false) || !p.meetsOtherRequirements
 
+/-- (d): a person who cannot participate and is "accompanied by a person who is
+17 years of age or older and licensed to hunt in Texas". -/
+def dCannotButAccompanied (prog : Program) (p : Person) (h : Hunt) : Bool :=
+  dCannotParticipate prog p h && h.companion.any fun c => 17 ≤ c.age && c.licensed
+
 /-- (d): such persons "can only hunt ... if they are accompanied by a person who
 is 17 years of age or older and licensed to hunt in Texas". True when the rule is broken.
 The minimum age is "for participation in the program", which in (d) is the
@@ -233,10 +244,18 @@ The duty to carry arises only where completion is "so required", so whatever
 lifts the requirement to complete lifts the duty to carry too: the 1988 age
 exemption, the companion exemption for youths, and (n), which exempts "from any
 requirement to complete a hunter education course". The text settles this; it
-is not a choice. -/
+is not a choice.
+
+**A choice:** a person who cannot participate in the program and is accompanied
+as (d) requires (`dCannotButAccompanied`) need not carry a certificate either.
+(d) says such persons "can only hunt ... if they are accompanied"; they cannot
+take the course, so for one 17 or older (whom the last sentence of (d) does not
+excuse) requiring its certificate as well would leave that sentence permitting
+nothing, short of a comparable course the commission accepts
+(`CaseLaw.accompaniedNeedsNoCertificate`). -/
 def dMustCarry (prog : Program) (p : Person) (h : Hunt) : Bool :=
   prog.mandatory && dWeapon h.weapon && !dExempt1988 prog p && !nExempt p &&
-    !dUnder17WithAdult p h
+    !dUnder17WithAdult p h && !dCannotButAccompanied prog p h
 
 /-- (d): the duty is met by the certificate, or by a comparable course where the
 commission has so provided. -/
@@ -255,17 +274,24 @@ def e (fee : Cents) : Bool := fee ≤ 15_00
 Code misdemeanor; § 12.406: "a fine of not less than $25 nor more than $500". -/
 def fineInRange (fine : Cents) : Bool := 25_00 ≤ fine && fine ≤ 500_00
 
+/-- Gov't Code § 311.014(b), applied by PW § 1.002: "If the last day of any
+period is a Saturday, Sunday, or legal holiday, the period is extended to
+include the next day that is not" one. -/
+def extended (holiday : Holidays) (d : Day) : Day := d.rollPast fun x => isWeekend x || holiday x
+
 /-- (k): "If the commission requires a person to possess a certificate ... and if
 the person is charged with a Class C ... misdemeanor for failing to possess the
 required certificate, the person may present to the court not later than the
 10th day after the date of the alleged offense an oral request or written motion".
 
+The 10th day is carried past a weekend or holiday (`extended`).
+
 **A choice:** the permission arises "if the person is charged", so a request
 counts only if presented on or after the day of the charge (`c.charged ≤ r`). -/
-def k (prog : Program) (c : Case) : Bool :=
+def k (prog : Program) (c : Case) (holiday : Holidays := noHolidays) : Bool :=
   prog.mandatory && c.classCFailureToPossess &&
     match c.request with
-    | some r => c.charged ≤ r && r ≤ c.offense.plus 10
+    | some r => c.charged ≤ r && r ≤ extended holiday (c.offense.plus 10)
     | none => false
 
 /-- (l): "If a person requests a hunter safety training course as provided by
@@ -274,7 +300,8 @@ Subsection (d) ..., the court shall defer proceedings".
 **A choice:** (d) provides for no request by a charged person to a court (its
 only "request" is residents requesting a class in a county); the court request
 is in (k), so (l) is read as referring to (k). -/
-def lDefer (prog : Program) (c : Case) : Bool := k prog c
+def lDefer (prog : Program) (c : Case) (holiday : Holidays := noHolidays) : Bool :=
+  k prog c holiday
 
 /-- (l): "after being charged with failure to possess the certificate, the
 person has successfully completed" the course: completed on a day after the
@@ -283,26 +310,30 @@ def completedAfterCharge (c : Case) : Bool := c.completed.any (c.charged < ·)
 
 /-- (l): the court shall "allow the person 90 days to present written evidence"
 of an approved course completed after the charge, and "shall dismiss the
-charge" if it accepts the evidence.
+charge" if it accepts the evidence. A 90th day on a weekend or holiday is
+carried forward (`extended`).
 
 **A choice:** the 90 days run from the day the court defers, not from the request. -/
-def lDismiss (prog : Program) (c : Case) : Bool :=
-  lDefer prog c && completedAfterCharge c && c.courseApproved && c.evidenceAccepted &&
+def lDismiss (prog : Program) (c : Case) (holiday : Holidays := noHolidays) : Bool :=
+  lDefer prog c holiday && completedAfterCharge c && c.courseApproved && c.evidenceAccepted &&
     match c.evidence, c.deferred with
-    | some d, some f => d ≤ f.plus 90
+    | some d, some f => d ≤ extended holiday (f.plus 90)
     | _, _ => false
 
 /-- The other reading of (l): the 90 days run from the request. -/
-def lDismissFromRequest (prog : Program) (c : Case) : Bool :=
-  lDefer prog c && completedAfterCharge c && c.courseApproved && c.evidenceAccepted &&
+def lDismissFromRequest (prog : Program) (c : Case) (holiday : Holidays := noHolidays) : Bool :=
+  lDefer prog c holiday && completedAfterCharge c && c.courseApproved && c.evidenceAccepted &&
     match c.evidence, c.request with
-    | some d, some r => d ≤ r.plus 90
+    | some d, some r => d ≤ extended holiday (r.plus 90)
     | _, _ => false
 
-/-- (m): a defense if "the person charged produces in court a certificate issued
-to that person that was valid on the date of the alleged offense". -/
+/-- (m): "a defense to prosecution under this section for failure to possess a
+certificate that the person charged produces in court a certificate issued to
+that person that was valid on the date of the alleged offense". It is no defense
+to a prosecution for anything else under the section. -/
 def m (c : Case) : Bool :=
-  c.producedCertificate.any fun x => x.issuedToPerson && x.validOnOffenseDate
+  c.classCFailureToPossess &&
+    c.producedCertificate.any fun x => x.issuedToPerson && x.validOnOffenseDate
 
 /-! ## 3. Statements and proofs -/
 
@@ -384,24 +415,31 @@ example :
     dMustCarry prog p ⟨date 2025 10 14, .firearm, c⟩ = false ∧
     dMustCarry prog p ⟨date 2025 10 15, .firearm, c⟩ = true := by decide
 
-/-- Under the choice `withMeansAccompanied`, a youth under 17 who keeps the
-minimum-age companion rule needs no certificate. -/
+/-- Under the choice in `dMustCarry`, a person of any age who cannot participate
+and keeps the companion rule needs no certificate. -/
 theorem companion_rule_kept_no_certificate (prog : Program) (p : Person) (h : Hunt)
-    (hy : reached 17 p.born h.on = false) (hc : dCannotParticipate prog p h = true)
+    (hc : dCannotParticipate prog p h = true)
     (hw : dWeapon h.weapon = true) (hk : dCompanionRuleBroken prog p h = false) :
     dMustCarry prog p h = false := by
   cases hm : prog.mandatory
   · simp [dMustCarry, hm]
-  simp only [dCompanionRuleBroken, hm, hw, hc, Bool.true_and, Bool.and_true] at hk
-  simp only [dMustCarry, dUnder17WithAdult, hy]
   cases hx : dExempt1988 prog p
-  · simp only [hx, Bool.not_false, Bool.true_and] at hk
+  · simp only [dCompanionRuleBroken, hm, hw, hc, hx, Bool.not_false, Bool.true_and,
+      Bool.and_true] at hk
     cases hco : h.companion with
     | none => simp [hco] at hk
     | some c =>
       simp only [hco, Bool.not_eq_false'] at hk
-      simp [hk]
-  · simp
+      simp only [dMustCarry, dCannotButAccompanied, hc, hco, Option.any_some, hk,
+        Bool.and_true, Bool.not_true, Bool.and_false]
+  · simp [dMustCarry, hx]
+
+-- A person born in 2000 who does not meet the commission's "other requirements": no
+-- certificate and no offense with a licensed adult; an offense alone.
+example : j {} { born := date 2000 1 1, meetsOtherRequirements := false }
+      ⟨date 2025 11 8, .firearm, some ⟨40, true⟩⟩ = false ∧
+    j {} { born := date 2000 1 1, meetsOtherRequirements := false }
+      ⟨date 2025 11 8, .firearm, none⟩ = true := by decide
 
 /-- Without a mandatory program there is no minimum-age companion rule to break:
 a child hunting alone with a rifle commits no offense under (j). -/
@@ -415,17 +453,27 @@ theorem weapons_reached : a2 .crossbow = false ∧ dWeapon .crossbow = true ∧ 
 
 /-- **The 10 days run from the offense, not the charge.** Under the choice in
 `k` that a request is presented only once the person is charged, a person
-charged more than 10 days after the alleged offense cannot make a timely (k)
-request. -/
-theorem late_charge_forecloses_request (prog : Program) (c : Case)
-    (hlate : c.offense.plus 10 < c.charged) : k prog c = false := by
+charged after the last day of the 10-day period (the 10th day after the alleged
+offense, or the next day that is not a weekend or holiday) cannot make a timely
+(k) request. -/
+theorem late_charge_forecloses_request (prog : Program) (c : Case) (holiday : Holidays)
+    (hlate : extended holiday (c.offense.plus 10) < c.charged) : k prog c holiday = false := by
   unfold k
   cases hr : c.request with
   | none => simp
   | some r =>
-    simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not, Day.le_def, Day.lt_def, Day.plus,
+    simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not, Day.le_def, Day.lt_def,
       Nat.not_le] at *
     omega
+
+-- The 10th day after November 5, 2025 is Saturday the 15th: a request on Monday the
+-- 17th is timely, one on the 18th is not, unless the 17th is a holiday.
+example :
+    let c : Case := { offense := date 2025 11 5, charged := date 2025 11 17,
+                      request := some (date 2025 11 17) }
+    k {} c = true ∧
+    k {} { c with request := some (date 2025 11 18) } = false ∧
+    k {} { c with request := some (date 2025 11 18) } (· == date 2025 11 17) = true := by decide
 
 /-- **When the 90 days of (l) start matters.** Charged on the day of the offense,
 November 8, 2025 (day 0); request on day 5, deferral on day 30, course
@@ -439,8 +487,9 @@ theorem ninety_day_start_matters :
      evidenceAccepted := true }, by decide⟩
 
 /-- (l) asks for a course completed "after being charged": one finished the day
-before the charge does not count, however timely the evidence; and evidence on
-the 90th day after the deferral is in time, on the 91st it is not. -/
+before the charge does not count, however timely the evidence; and the 90th day
+after the deferral here is Sunday March 8, 2026, so evidence on Monday the 9th
+(day 91) is in time and on Tuesday the 10th it is not. -/
 example :
     let d := date 2025 11 8
     let c : Case := { offense := d, charged := d.plus 2, request := some (d.plus 5),
@@ -448,13 +497,56 @@ example :
                       evidence := some (d.plus 120), evidenceAccepted := true }
     lDismiss {} c = true ∧
     lDismiss {} { c with completed := some (d.plus 1) } = false ∧
-    lDismiss {} { c with evidence := some (d.plus 121) } = false := by decide
+    lDismiss {} { c with evidence := some (d.plus 121) } = true ∧
+    lDismiss {} { c with evidence := some (d.plus 122) } = false := by decide
+
+/-- A later day never ends its extended period earlier. -/
+theorem extended_mono (holiday : Holidays) {a b : Day} (h : a ≤ b) :
+    extended holiday a ≤ extended holiday b := by
+  have open_bound : ∀ (closed : Day → Bool) (n : Nat) (a b : Day), a ≤ b → closed b = false →
+      a.rollPast closed n ≤ b := by
+    intro closed n
+    induction n with
+    | zero => intro a b h _; exact h
+    | succ n ih =>
+      intro a b h hb
+      simp only [LawCore.Day.rollPast]
+      split
+      · rename_i ha
+        rcases Nat.eq_or_lt_of_le h with he | hl
+        · rw [show a = b from congrArg LawCore.Day.mk he, hb] at ha
+          exact absurd ha Bool.false_ne_true
+        · exact ih (a.plus 1) b hl hb
+      · exact h
+  have mono : ∀ (closed : Day → Bool) (n : Nat) (a b : Day), a ≤ b →
+      a.rollPast closed n ≤ b.rollPast closed n := by
+    intro closed n
+    induction n with
+    | zero => intro a b h; exact h
+    | succ n ih =>
+      intro a b h
+      cases hb : closed b with
+      | false =>
+        have : b.rollPast closed (n + 1) = b := by simp [LawCore.Day.rollPast, hb]
+        rw [this]
+        exact open_bound closed (n + 1) a b h hb
+      | true =>
+        cases ha : closed a with
+        | false =>
+          have : a.rollPast closed (n + 1) = a := by simp [LawCore.Day.rollPast, ha]
+          rw [this]
+          exact Nat.le_trans h (LawCore.Day.le_rollPast _ _ _)
+        | true =>
+          simp only [LawCore.Day.rollPast, ha, hb, ite_true]
+          exact ih (a.plus 1) (b.plus 1) (Nat.succ_le_succ h)
+  exact mono _ _ _ _ h
 
 /-- Counting from the request is never more generous when the court defers on or
 after the request. -/
-theorem from_request_is_stricter (prog : Program) (c : Case) (r f : Day)
+theorem from_request_is_stricter (prog : Program) (c : Case) (r f : Day) (holiday : Holidays)
     (hr : c.request = some r) (hf : c.deferred = some f)
-    (hord : r ≤ f) (h : lDismissFromRequest prog c = true) : lDismiss prog c = true := by
+    (hord : r ≤ f) (h : lDismissFromRequest prog c holiday = true) :
+    lDismiss prog c holiday = true := by
   unfold lDismissFromRequest at h
   unfold lDismiss
   rw [hr] at h
@@ -462,8 +554,9 @@ theorem from_request_is_stricter (prog : Program) (c : Case) (r f : Day)
   cases he : c.evidence with
   | none => simp [he] at h
   | some d =>
-    simp only [he, Bool.and_eq_true, decide_eq_true_eq, Day.le_def, Day.plus] at h hord ⊢
-    exact ⟨h.1, by omega⟩
+    simp only [he, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+    have h90 : r.plus 90 ≤ f.plus 90 := Nat.add_le_add_right hord 90
+    exact ⟨h.1, Nat.le_trans h.2 (extended_mono holiday h90)⟩
 
 /-- The fee cap is exact to the cent. -/
 example : e 15_00 = true ∧ e 15_01 = false := by decide
@@ -492,6 +585,10 @@ example :
     m { offense := date 2025 11 8, charged := date 2025 11 8,
         producedCertificate := some { validOnOffenseDate := false } } = false := by decide
 
+-- A good certificate is no (m) defense to a prosecution that is not for failure to possess one.
+example : m { offense := date 2025 11 8, charged := date 2025 11 8,
+              classCFailureToPossess := false, producedCertificate := some {} } = false := by decide
+
 -- A deer hunter born 1980 with a rifle and no certificate, under a program implemented in 1988: an offense.
 example : j {} { born := date 1980 5 1 } ⟨date 2025 11 8, .firearm, none⟩ = true := by decide
 -- The same hunter, if an honorably discharged veteran: no offense.
@@ -513,7 +610,8 @@ example : k { mandatory := false } { offense := date 2025 11 8, charged := date 
   decide
 
 def cites : List (Code × String) :=
-  [(.PW, "62.014"), (.PW, "62.013"), (.PW, "12.406"), (.PW, "61.902"), (.CR, "2A.001")]
+  [(.PW, "62.014"), (.PW, "62.013"), (.PW, "12.406"), (.PW, "61.902"), (.CR, "2A.001"),
+   (.PW, "1.002"), (.GV, "311.014"), (.GV, "311.021")]
 
 #guard citesExist cites
 
@@ -552,13 +650,24 @@ def ninetyDaysStart : OpenQuestion where
     request or from the court's deferral of proceedings?"
   assumed := "From the deferral (`lDismiss`), not the request (`lDismissFromRequest`)."
 
-/-- `dUnder17WithAdult`, `dCompanionRuleBroken`, `companion_rule_kept_no_certificate`. -/
+/-- `dUnder17WithAdult`, `dCompanionRuleBroken`, `dCannotButAccompanied`. -/
 def withMeansAccompanied : OpenQuestion where
   sections := [(.PW, "62.014")]
   question := "In § 62.014(d), is 'hunting with' a licensed person 17 or older (the certification \
     exemption) the same as being 'accompanied by' one (the minimum-age rule)?"
   assumed := "Yes: both read the single fact `Hunt.companion`."
 
+/-- `dMustCarry`, `j`, `companion_rule_kept_no_certificate`. -/
+def accompaniedNeedsNoCertificate : OpenQuestion where
+  sections := [(.PW, "62.014"), (.PW, "1.002"), (.GV, "311.021")]
+  question := "§ 62.014(d) says persons who cannot participate in the program (minimum age or \
+    other requirements) 'can only hunt ... if they are accompanied' by a licensed person 17 or \
+    older. Must such a person who is so accompanied still possess a certificate under (d)?"
+  assumed := "No: for a person 17 or older who cannot take the course, requiring its \
+    certificate as well would leave that sentence permitting nothing, short of a comparable \
+    course the commission accepts (`dMustCarry`)."
+
+theorem accompaniedNeedsNoCertificate_settled : Settled accompaniedNeedsNoCertificate := sorry
 theorem howAgeIsReckoned_settled : Settled howAgeIsReckoned := sorry
 theorem requestAfterCharge_settled : Settled requestAfterCharge := sorry
 theorem lRefersToK_settled : Settled lRefersToK := sorry

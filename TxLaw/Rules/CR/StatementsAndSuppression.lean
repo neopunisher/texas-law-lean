@@ -68,8 +68,8 @@ beyond the listed items; former art. 727 before 1966. This is a reading aid, not
 namespace TxLaw.Rules.CR.StatementsAndSuppression
 
 def cites : List (Code × String) :=
-  [(.CR, "38.21"), (.CR, "38.22"), (.CR, "38.23"), (.CR, "38.14"), (.CR, "2B.0202"),
-   (.CR, "15.03"), (.CR, "45A.105"), (.CR, "18.16"), (.PE, "7.02")]
+  [(.CR, "38.21"), (.CR, "38.22"), (.CR, "38.23"), (.CR, "38.14"), (.CR, "2B.0201"),
+   (.CR, "2B.0202"), (.CR, "15.03"), (.CR, "45A.105"), (.CR, "18.16"), (.PE, "7.02")]
 
 #guard citesExist cites
 
@@ -168,7 +168,7 @@ def Warnings.full : Warnings :=
   { silent := true, usedAtTrial := true, usedInCourt := true, lawyerPresent := true,
     appointedLawyer := true, terminate := true }
 
-/-- An electronic recording of the statement. § 3(a) -/
+/-- An electronic recording of the statement. § 3(a), § 9 -/
 structure Recording where
   /-- The warnings were given "prior to the statement but during the recording". § 3(a)(2) -/
   warningsOnRecording : Bool := true
@@ -187,6 +187,21 @@ structure Recording where
   toldBeingRecorded : Bool := true
   /-- Persons witnessing the statement. 1977–1981 only. -/
   witnesses : Nat := 2
+  /-- "authentic". Art. 2B.0201(1), for § 9. -/
+  authentic : Bool := true
+  /-- "an audiovisual electronic recording". Art. 2B.0201(1), for § 9. -/
+  audiovisual : Bool := true
+  /-- "an audiovisual electronic recording is unavailable", so that an audio
+  recording serves. Art. 2B.0201(1), for § 9. -/
+  audiovisualUnavailable : Bool := false
+  /-- It began "at or before the time the individual being interrogated enters
+  the area of the place of detention in which the custodial interrogation will
+  take place or receives a warning ..., whichever is earlier".
+  Art. 2B.0202(b)(1), for § 9. -/
+  beganByEntryOrWarning : Bool := true
+  /-- It "continues until the time the interrogation ends".
+  Art. 2B.0202(b)(2), for § 9. -/
+  ranToEnd : Bool := true
   deriving DecidableEq, Repr
 
 /-- How the statement was made. -/
@@ -310,6 +325,9 @@ structure Statement where
   assertsFactAboutOffense : Bool := false
   /-- That fact was later "found to be true". § 3(c) -/
   factFoundTrue : Bool := false
+  /-- The fact is one of those "which conduce to establish the guilt of the
+  accused", not one that is neutral or points away from him. § 3(c) -/
+  factTendsToShowGuilt : Bool := true
   /-- The police already knew it when he said it. -/
   factAlreadyKnown : Bool := false
   deafAccused : Bool := false
@@ -410,7 +428,8 @@ circumstances that are found to be true and which conduce to establish the
 guilt of the accused". Courts require that the fact was not already known to the
 police (*Romero v. State*, 800 S.W.2d 539, 544–45). -/
 def s3822_3c (x : Statement) : Bool :=
-  x.assertsFactAboutOffense && x.factFoundTrue && !x.factAlreadyKnown
+  x.assertsFactAboutOffense && x.factFoundTrue && x.factTendsToShowGuilt &&
+  !x.factAlreadyKnown
 
 /-- § 3(d), from 15 May 1979: a deaf accused's warning must be interpreted by a
 qualified, sworn interpreter. -/
@@ -441,14 +460,29 @@ def listedOffenses : List String :=
   ["19.02", "19.03", "20.03", "20.04", "20A.02", "20A.03", "21.02", "21.11", "21.12",
    "22.011", "22.021", "43.25"]
 
+/-- Art. 2B.0202(b): "an electronic recording of a custodial interrogation is
+complete only if the recording" began in time and "continues until the time the
+interrogation ends". -/
+def s2B_0202b (r : Recording) : Bool := r.beganByEntryOrWarning && r.ranToEnd
+
+/-- § 9(1): "an electronic recording was made of the statement, as required by
+Article 2B.0202(a)". That article requires a "complete and contemporaneous
+electronic recording", and an "electronic recording" is "an audiovisual
+electronic recording, or an audio recording if an audiovisual electronic
+recording is unavailable, that is authentic, accurate, and unaltered"
+(art. 2B.0201(1)). -/
+def s3822_9_1 (r : Recording) : Bool :=
+  (r.audiovisual || r.audiovisualUnavailable) &&
+  r.authentic && r.accurate && r.unaltered && s2B_0202b r
+
 /-- § 9 bars the statement: accused of a listed offense, custodial
-interrogation in a place of detention on or after 1 March 2018, no electronic
-recording and no good cause. "Notwithstanding any other provision of this
-article", so for written statements too. -/
+interrogation in a place of detention on or after 1 March 2018, no recording
+that meets § 9(1) and no good cause (§ 9(2)). "Notwithstanding any other
+provision of this article", so for written statements too. -/
 def s3822_9bars (made : Day) (x : Statement) : Bool :=
   decide (date 2018 3 1 ≤ made) && listedOffenses.contains x.offenseSection &&
   custodialInterrogation x && x.inPlaceOfDetention && x.takenBy == .texas &&
-  x.recording.isNone && x.goodCause.isNone
+  !x.recording.any s3822_9_1 && x.goodCause.isNone
 
 /-! ## 3. Voluntariness, *Miranda* and invocation -/
 
@@ -541,7 +575,14 @@ def s3822_formerWarnings (made : Day) (w : Warnings) : Bool :=
 
 /-- The bars art. 38.22 itself raises, on the day the statement was made. Before
 29 August 1977 the trigger is custody, asked or not, and the bar holds against
-impeachment too. -/
+impeachment too. From 1977 to 1981 an oral statement offered to impeach comes
+in under § 3(a), so § 3(d) reaches it from 15 May 1979. **A choice:** § 5 says
+"Nothing in this article precludes the admission of ... a voluntary statement
+... that has a bearing upon the credibility of the accused as a witness" (the
+current words), which could let a deaf accused's voluntary statement in to
+impeach him with no interpreter. § 3(d) names a statement "under Section 2 or
+Section 3(a)" and is applied here as a condition on that use, as § 3(a)'s own
+conditions are (`CaseLaw.deafImpeachmentBefore1981`). -/
 def statutoryBars (made : Day) (x : Statement) : List Bar :=
   if made < date 1977 8 29 then
     if !inCustody x.custody || x.inCourtOrGrandJury || x.spontaneousAtOffenseOrArrest then []
@@ -560,7 +601,8 @@ def statutoryBars (made : Day) (x : Statement) : List Bar :=
     else if made < date 1981 9 1 then
       (if x.offeredFor == .caseInChief then [.impeachmentOnly]
        else if s3822_3a_1977 x then [] else
-         [if x.recording.isNone then .notRecorded else .recordingRequirements])
+         [if x.recording.isNone then .notRecorded else .recordingRequirements]) ++
+      (if s3822_3d made x then [] else [.noInterpreter])
     else if x.offeredFor == .impeachment then []
     else
       (if x.recording.isNone then [.notRecorded]
@@ -1014,10 +1056,11 @@ def accompliceCharge (w : Witness) : AccompliceCharge := accompliceChargeOn (dat
 /-- Art. 38.22: §§ 1–3, 8 and 9 are dated as the module doc says. Art. 38.23:
 (b) from 1987, the exclusion from 1925. Art. 38.14 is unchanged since 1965;
 who is an accomplice is dated by offense. Art. 38.21: voluntariness is
-applied alike at all dates, as due process and case law require. Art.
-2B.0202(a) restates former art. 2.32(b) without substantive change (H.B. 4504). -/
+applied alike at all dates, as due process and case law require. Arts. 2B.0201
+and 2B.0202 restate former art. 2.32 without substantive change (H.B. 4504). -/
 def versioned : List (Code × String) :=
-  [(.CR, "38.21"), (.CR, "38.22"), (.CR, "38.23"), (.CR, "38.14"), (.CR, "2B.0202")]
+  [(.CR, "38.21"), (.CR, "38.22"), (.CR, "38.23"), (.CR, "38.14"), (.CR, "2B.0201"),
+   (.CR, "2B.0202")]
 
 /-! ## 9. What follows -/
 
@@ -1096,10 +1139,56 @@ def ledToWeapon : Statement :=
 example : admissibleOn (date 2015 1 1) ledToWeapon = true := by decide
 example : barsOn (date 2019 1 1) ledToWeapon = [.listedOffenseUnrecorded] := by decide
 
+/-- § 3(c) takes a true fact that tends to show his guilt. A cap found where he
+says another man dropped it does not lift § 3(a). -/
+def ledToOthersCap : Statement :=
+  { ledToWeapon with offenseSection := "29.03", factTendsToShowGuilt := false }
+
+example : bars ledToOthersCap = [.notRecorded] := by decide
+example : admissible { ledToOthersCap with factTendsToShowGuilt := true } = true := by decide
+
+/-- § 9(1): an altered recording, or one begun late or stopped early, is not the
+recording art. 2B.0202(a) requires, for a written statement too. -/
+example : bars { recordedConfession with
+    medium := .written, recording := some { accurate := false, unaltered := false } } =
+    [.listedOffenseUnrecorded] := by decide
+example : bars { recordedConfession with
+    recording := some { unaltered := false },
+    assertsFactAboutOffense := true, factFoundTrue := true } =
+    [.listedOffenseUnrecorded] := by decide
+example : bars { recordedConfession with recording := some { authentic := false } } =
+    [.listedOffenseUnrecorded] := by decide
+example : bars { recordedConfession with recording := some { beganByEntryOrWarning := false } } =
+    [.listedOffenseUnrecorded] := by decide
+example : bars { recordedConfession with medium := .written, recording := some { ranToEnd := false } } =
+    [.listedOffenseUnrecorded] := by decide
+/-- Art. 2B.0201(1): audio alone serves only where video is unavailable. -/
+example : bars { recordedConfession with recording := some { audiovisual := false } } =
+    [.listedOffenseUnrecorded] := by decide
+example : admissible { recordedConfession with
+    recording := some { audiovisual := false, audiovisualUnavailable := true } } = true := by decide
+/-- § 9(2): good cause excuses it, as where the equipment stopped unnoticed. -/
+example : admissible { recordedConfession with
+    medium := .written, recording := some { ranToEnd := false },
+    goodCause := some .equipmentFailure } = true := by decide
+
 /-- In 1979 even a perfect recording came in only to impeach. -/
 example : barsOn (date 1979 6 1) recordedConfession = [.impeachmentOnly] := by decide
 example : admissibleOn (date 1979 6 1)
     { recordedConfession with offeredFor := .impeachment } = true := by decide
+
+/-- § 3(d) reaches that impeachment use from 15 May 1979. -/
+example : barsOn (date 1980 6 1)
+    { recordedConfession with offeredFor := .impeachment, deafAccused := true } =
+    [.noInterpreter] := by decide
+example : barsOn (date 1980 6 1) { recordedConfession with deafAccused := true } =
+    [.impeachmentOnly, .noInterpreter] := by decide
+example : admissibleOn (date 1980 6 1)
+    { recordedConfession with
+      offeredFor := .impeachment, deafAccused := true, qualifiedInterpreter := true } = true := by
+  decide
+example : admissibleOn (date 1979 5 14)
+    { recordedConfession with offeredFor := .impeachment, deafAccused := true } = true := by decide
 
 /-- A signed statement in a language the accused cannot read: within § 1 until
 2013, outside it since. -/
@@ -1166,6 +1255,18 @@ def usedAgainstEquivalent : OpenQuestion where
   assumed := "Yes: either one serves for both (`s3822_2a`)."
 
 theorem usedAgainstEquivalent_settled : Settled usedAgainstEquivalent := sorry
+
+/-- `statutoryBars`. -/
+def deafImpeachmentBefore1981 : OpenQuestion where
+  sections := [(.CR, "38.22")]
+  question := "From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded \
+    oral statement, warned without a qualified interpreter, when offered only to impeach him, \
+    although § 5 says nothing in the article precludes a voluntary statement bearing on his \
+    credibility?"
+  assumed := "Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement \
+    \"under ... Section 3(a)\" (`statutoryBars`)."
+
+theorem deafImpeachmentBefore1981_settled : Settled deafImpeachmentBefore1981 := sorry
 
 /-- `s3822_9bars`, `statutoryBars`. -/
 def section9Impeachment : OpenQuestion where

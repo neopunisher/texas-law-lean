@@ -13,33 +13,33 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Supreme Court: lack of immunity alone is no disability, even where injury is found likely  
   `eligibleOn electionDay runoff (withHealth immunityOnly voter) = some false`
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
+  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; and 6 more
 - ◌ stale, holds under today's text: Trial court: any voter without established immunity meets the definition of disability  
   `eligibleOn electionDay runoff (withHealth immunityOnly voter) = some true`
   — the rules give `some false`; the rejected result was `some true`
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
+  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; and 6 more
 - ◌ stale, holds under today's text: Boyd and Bland, JJ., concurring: on their reading of 'physical condition' that voter would have one; on the majority's he has none  
   `preventingConditionBroad immunityOnly = true ∧ preventingConditionOf immunityOnly = false`
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
+  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; and 6 more
 - ◌ stale, holds under today's text: All opinions: without a likelihood of injury or of needing help, lack of immunity does not qualify  
   `preventingConditionBroad noImmunity = false ∧ preventingConditionOf noImmunity = false`
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3920: EL 82.002; 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
+  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; and 6 more
 - ◌ stale, holds under today's text: Parties agreed, Court accepted: fear of the disease is not a physical condition  
   `eligibleOn electionDay runoff (withHealth afraid voter) = some false`
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
+  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; and 6 more
 - ◌ stale, holds under today's text: Supreme Court: health history that is a physical condition, with a probability of injury, can qualify  
   `eligibleOn electionDay runoff (withHealth atRisk voter) = some true`
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
+  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; and 6 more
 - ◌ stale, holds under today's text: Text, not a holding: in 2020 no statement had to be affirmed; since 1 September 2021 the same voter must  
   `eligibleOn electionDay runoff (withHealth atRisk voter) = some true ∧
   eligibleOn (date 2022 11 8) runoff (withHealth atRisk voter) = some false`
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
-  — other cited sections amended since: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; and 4 more
+  — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; and 6 more
 
 ## TxLaw.Rules.EL.MailBallotEligibility
 
@@ -66,6 +66,10 @@ Facts as formalized:
   likelyConfinedElectionDay := false }
 ```
 
+**The text gives more than one answer:**
+
+- `EL.MailBallotEligibility.s82_004b` holds for `.false`, `.true`
+
 | rule | result | what it is |
 |---|---|---|
 | `MailBallotEligibility.remainingFrom` | `date 2020 6 30` | The first day of early voting "remaining after" an application received on `v.submittedOn`. **Simplification:** whole days after the day of receipt; any regular hours left on the day of receipt itself are not tested. |
@@ -80,14 +84,18 @@ Facts as formalized:
 | `MailBallotEligibility.s82_003` | `false` | § 82.003: "65 years of age or older on election day". |
 | `MailBallotEligibility.s82_003_sameDay` | `false` | The reading GV § 311.014(c) rejects, for contrast only: the same month and day 65 years on, so that a February 29 birthday, having no date in a common year, reaches 65 only after February 28 (in effect March 1). So this one compares year, month and day, not `plusYears`. See `leap_day_construction_matters`. |
 | `MailBallotEligibility.s82_004a` | `false` | § 82.004(a): "at the time the voter's early voting ballot application is submitted, the voter is confined in jail" in one of (a)(1)–(4). |
+| `MailBallotEligibility.s82_004b .false` | `true` | § 82.004(b): "A voter confined in jail who is eligible for early voting is not entitled to vote by personal appearance unless the authority in charge of the jail, in the authority's discretion, permits the voter to do so." `true` means (b) does not bar voting by personal appearance. |
+| `MailBallotEligibility.s82_004b .true` | `true` | § 82.004(b): "A voter confined in jail who is eligible for early voting is not entitled to vote by personal appearance unless the authority in charge of the jail, in the authority's discretion, permits the voter to do so." `true` means (b) does not bar voting by personal appearance. |
 | `MailBallotEligibility.eligible` | `false` | Eligible for early voting by mail on one of the grounds of §§ 82.001–82.004. |
 
-**Amended since 2020-07-14** (the July 2020 primary runoff election); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; 2023-06-18 S.B. 477: EL 84.0121, EL 84.013; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 2020-07-14** (the July 2020 primary runoff election); rows that take no date read today's text: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 1.005, EL 276.016, EL 84.002, EL 84.0111; 2023-06-18 S.B. 477: EL 84.0121, EL 84.013; 2025-09-01 S.B. 1540: EL 1.005; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 
 - Under § 82.002(a)(1) and (b)(1), does a voter whose only likelihood of needing 'personal assistance' to appear at the polling place comes from lacking transportation (needing a ride) have a qualifying physical condition, or is that a 'lack of transportation' that is not sufficient cause? More generally, can (b)(1) or (b)(3) defeat a voter who otherwise has an (a)(1) condition?  
   *Assumed:* The (a)(1) fact (`preventingCondition`) is found without counting lack of transportation or a work requirement as the reason; given such a condition, (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them).
+- Does § 82.004(b) bar every qualified voter confined in jail from voting by personal appearance without the jail authority's permission, or only a voter who is eligible to vote by mail under § 82.004(a)?  
+  *Assumed:* Every qualified voter confined in jail: all are eligible for early voting (§ 82.005), and (b) is not limited to Subsection (a) (`s82_004b`).
 - Is a 'business day' in § 84.007(b-1), and a 'regular business day' in § 84.007(c), every day that is not a Saturday, Sunday, or legal state or national holiday, or only a day on which the early voting clerk's office actually conducts regular business (the meaning § 31.122(b) gives 'regular business day' for that section only)?  
   *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`closed`: Core's `isBusinessDay`, used by `s84_007b1` and `s84_007c_lastDay`).
 - When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?  
@@ -120,6 +128,10 @@ Facts as formalized:
   likelyConfinedElectionDay := false }
 ```
 
+**The text gives more than one answer:**
+
+- `EL.MailBallotEligibility.s82_004b` holds for `.false`, `.true`
+
 | rule | result | what it is |
 |---|---|---|
 | `MailBallotEligibility.remainingFrom` | `date 2020 6 30` | The first day of early voting "remaining after" an application received on `v.submittedOn`. **Simplification:** whole days after the day of receipt; any regular hours left on the day of receipt itself are not tested. |
@@ -134,14 +146,18 @@ Facts as formalized:
 | `MailBallotEligibility.s82_003` | `false` | § 82.003: "65 years of age or older on election day". |
 | `MailBallotEligibility.s82_003_sameDay` | `false` | The reading GV § 311.014(c) rejects, for contrast only: the same month and day 65 years on, so that a February 29 birthday, having no date in a common year, reaches 65 only after February 28 (in effect March 1). So this one compares year, month and day, not `plusYears`. See `leap_day_construction_matters`. |
 | `MailBallotEligibility.s82_004a` | `false` | § 82.004(a): "at the time the voter's early voting ballot application is submitted, the voter is confined in jail" in one of (a)(1)–(4). |
+| `MailBallotEligibility.s82_004b .false` | `true` | § 82.004(b): "A voter confined in jail who is eligible for early voting is not entitled to vote by personal appearance unless the authority in charge of the jail, in the authority's discretion, permits the voter to do so." `true` means (b) does not bar voting by personal appearance. |
+| `MailBallotEligibility.s82_004b .true` | `true` | § 82.004(b): "A voter confined in jail who is eligible for early voting is not entitled to vote by personal appearance unless the authority in charge of the jail, in the authority's discretion, permits the voter to do so." `true` means (b) does not bar voting by personal appearance. |
 | `MailBallotEligibility.eligible` | `false` | Eligible for early voting by mail on one of the grounds of §§ 82.001–82.004. |
 
-**Amended since 2020-07-14** (the July 2020 primary runoff election); rows that take no date read today's text: 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 276.016, EL 84.002, EL 84.0111; 2023-06-18 S.B. 477: EL 84.0121, EL 84.013; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 2020-07-14** (the July 2020 primary runoff election); rows that take no date read today's text: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3920: EL 82.002, EL 84.002; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.007, EL 84.008, EL 86.0015; 2021-12-02 S.B. 1: EL 1.003, EL 1.005, EL 276.016, EL 84.002, EL 84.0111; 2023-06-18 S.B. 477: EL 84.0121, EL 84.013; 2025-09-01 S.B. 1540: EL 1.005; 2025-09-01 H.B. 640: EL 31.122; 2025-09-01 S.B. 2753: EL 85.001; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 
 - Under § 82.002(a)(1) and (b)(1), does a voter whose only likelihood of needing 'personal assistance' to appear at the polling place comes from lacking transportation (needing a ride) have a qualifying physical condition, or is that a 'lack of transportation' that is not sufficient cause? More generally, can (b)(1) or (b)(3) defeat a voter who otherwise has an (a)(1) condition?  
   *Assumed:* The (a)(1) fact (`preventingCondition`) is found without counting lack of transportation or a work requirement as the reason; given such a condition, (b)(1) and (b)(3) never defeat it (`s82_002a1` does not read them).
+- Does § 82.004(b) bar every qualified voter confined in jail from voting by personal appearance without the jail authority's permission, or only a voter who is eligible to vote by mail under § 82.004(a)?  
+  *Assumed:* Every qualified voter confined in jail: all are eligible for early voting (§ 82.005), and (b) is not limited to Subsection (a) (`s82_004b`).
 - Is a 'business day' in § 84.007(b-1), and a 'regular business day' in § 84.007(c), every day that is not a Saturday, Sunday, or legal state or national holiday, or only a day on which the early voting clerk's office actually conducts regular business (the meaning § 31.122(b) gives 'regular business day' for that section only)?  
   *Assumed:* Every day that is not a Saturday, Sunday, or legal state or national holiday (`closed`: Core's `isBusinessDay`, used by `s84_007b1` and `s84_007c_lastDay`).
 - When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?  

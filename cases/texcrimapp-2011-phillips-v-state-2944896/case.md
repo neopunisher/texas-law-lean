@@ -48,7 +48,7 @@ Results checked:
   each indecency count alleged is not stated; 1 November 1983, the latest of
   any count, is used (if it is barred, earlier ones are).
 - The court's later five- and ten-year extensions are not entered as periods:
-  the block holds only today's article.
+  the claims read today's article through `periodOf`.
 
 ## Analysis
 
@@ -58,3 +58,12 @@ that to 1983 conduct. It has no dated version of art. 12.01 and does not model
 the savings clauses (an amendment does not revive a barred prosecution) on
 which the case turns. A block gap, not a disagreement about the 1983 text. Not
 legal advice.
+
+## Block change since the analysis above (December 2026)
+
+`CR.CriminalLimitations` now states the 1975 and 1983 texts of art. 12.01
+(`periodOn`) and the savings clauses (`barredBefore`, `extended`). On the day of
+each count `periodOn` gives three years for the former offense and for
+indecency and five for count 12 (through its primary crime), and `timely` with
+those periods is false on the dates entered, as the court held. The claims here
+still use `periodOf`, so claims 3 and 4 still show as stale and failing.

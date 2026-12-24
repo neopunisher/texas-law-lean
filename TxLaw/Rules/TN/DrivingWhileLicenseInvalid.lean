@@ -7,6 +7,11 @@ Written from the official text as downloaded (current through the 89th
 Legislature, 2025). Modelled:
 * the offense, (a)(1)–(4) and (b);
 * the notice rules, (c) and the first sentence of (d);
+* occupational licenses, as far as they answer this offense: the affirmative
+  defense of § 521.249(a-1), driving on a copy of the court's order (§ 521.249(a))
+  and driving on the occupational license itself (§§ 521.248, 521.249(b)), for as
+  long as the order remains valid (§ 521.248(c)), with Gov't Code § 311.014(b) for
+  the two day counts;
 * the grade, (e), (f), (f-1) and (f-2), with the punishments of Penal Code
   §§ 12.21–12.23 from `TxLaw.Rules.Core`;
 * (g), which deems some probated convictions final;
@@ -34,7 +39,11 @@ What the text leaves open is stated, not settled quietly:
   "prohibition order" (`orderFor`, a choice), a charge under (a)(4) alone has no
   notice defense (`only_a4_lacks_notice_defense`);
 * (i)(1) is read as taking a commercial driver's license out of (h), not every
-  license of a person who holds one (`i`, a choice).
+  license of a person who holds one (`i`, a choice);
+* § 521.249(a-1) states no condition that the driving keep to the order's
+  restrictions or follow the application (`a249a1`, a choice);
+* § 521.457 makes no express exception for an occupational license; driving
+  within its order is read as no offense (`restricted`, a choice).
 
 Not modelled: what "operates", "highway" and "motor vehicle" mean; the second
 sentence of (d) (actual notice "is presumed" if sent in accordance with law) —
@@ -46,7 +55,10 @@ which prior convictions count for (f)(1) — whether a probated or otherwise
 non-final prior counts, and how (g) bears on that: `priorDWLI` is the number of
 priors the court counts, and (g) is modelled on its own; whether a conviction
 under this section meets § 521.292(a)(1) or § 521.343(c) (e.g. under (b) or
-(a)(3)) — those are inputs to `Late`.
+(a)(3)) — those are inputs to `Late`; who may get an occupational license and on
+what petition (§§ 521.242–521.246); what a given order's restrictions are (a
+yes/no fact); the offense of violating them or not carrying the order
+(§§ 521.250, 521.253).
 This is a reading aid, not legal advice.
 -/
 
@@ -161,6 +173,31 @@ structure Conviction where
   convictedOn : Day
   deriving DecidableEq, Repr
 
+/-- What §§ 521.248–521.249 ask about a court order granting an occupational
+driver's license, and the driving charged. -/
+structure Occupational where
+  /-- "The issuance of the court order". § 521.249(a-1) -/
+  issued : Day
+  /-- "The date on which the order takes effect". § 521.249(a) -/
+  effective : Day := issued
+  /-- When the person had both "applied for and complied with the department's
+  requirements for the issuance of an occupational driver's license", if ever. (a-1) -/
+  complied : Option Day := none
+  /-- The department had issued the occupational license when the person drove.
+  (a-1), (b) -/
+  licenseIssued : Bool := false
+  /-- When the person drove. -/
+  drove : Day
+  /-- The driving kept to the restrictions of the order: hours, reasons, routes, no
+  commercial motor vehicle, ignition interlock. § 521.248(a), (b), (d) -/
+  withinRestrictions : Bool := true
+  /-- The court had revoked the license or order. §§ 521.252, 521.253(c) -/
+  revokedByCourt : Bool := false
+  /-- The last day of "the period of suspension, revocation, or cancellation of the
+  person's regular driver's license", if it has one. § 521.248(c) -/
+  periodEnds : Option Day := none
+  deriving DecidableEq, Repr
+
 /-! ## 2. The text, clause by clause -/
 
 /-- (a)(1): after cancellation "if the person does not have a license that was
@@ -184,6 +221,60 @@ def b (c : Conduct) : Bool := c.operatedOnHighway && c.prohibitionOrder
 
 /-- An offense under this section: (a) or (b). -/
 def offense (c : Conduct) : Bool := a1 c || a2 c || a3 c || a4 c || b c
+
+/-! ### Occupational licenses: §§ 521.248–521.249 -/
+
+/-- The last day of a period of days, carried past a weekend or holiday: Gov't Code
+§ 311.014(b), which applies to this code (§ 1.002). -/
+def extended (holiday : Holidays) (t : Day) : Day := t.rollPast fun x => isWeekend x || holiday x
+
+/-- § 521.249(a-1): "It is an affirmative defense to prosecution under Sections
+521.025 and 521.457 that the person has applied for and complied with the
+department's requirements for the issuance of an occupational driver's license on
+or before the 10th day after the issuance of the court order but has not been
+issued the license." **A choice:** as written, it asks neither that the driving
+keep to the order's restrictions nor that it come after the application; it does
+not reach driving before the order was issued, when there was no order. Nor does
+it name a revocation or the end of the order's validity (`a248c`), so neither is
+tested. See `CaseLaw.occupationalDefenseScope`. -/
+def a249a1 (holiday : Holidays) (o : Occupational) : Bool :=
+  (match o.complied with
+   | some t => t ≤ extended holiday (o.issued.plus 10)
+   | none => false)
+  && !o.licenseIssued && o.issued ≤ o.drove
+
+/-- § 521.249(a): "The person may use a copy of the order as a restricted license
+until the 45th day after the date on which the order takes effect." **A choice:**
+the 45th day is included (Gov't Code § 311.014(a)) and, on a weekend or holiday,
+the period runs on (§ 311.014(b)). -/
+def a249a (holiday : Holidays) (o : Occupational) : Bool :=
+  o.effective ≤ o.drove && o.drove ≤ extended holiday (o.effective.plus 45)
+
+/-- § 521.248(c): "An order granting an occupational driver's license remains
+valid until the end of the period of suspension, revocation, or cancellation of
+the person's regular driver's license." True if the driving was within that
+period. -/
+def a248c (o : Occupational) : Bool :=
+  match o.periodEnds with
+  | some t => o.drove ≤ t
+  | none => true
+
+/-- Driving under an occupational license: on the license the department issued
+(§ 521.249(b)) from the order's effective date, or on the copy of the order
+(`a249a`), while the order is valid (`a248c`), within the restrictions and not
+revoked. **A choice:** such driving is
+no offense under § 521.457, though the section states no exception: the regular
+license is still suspended, but the order is "a restricted license". See
+`CaseLaw.occupationalDrivingIsNoOffense`. -/
+def restricted (holiday : Holidays) (o : Occupational) : Bool :=
+  (o.licenseIssued && o.effective ≤ o.drove || a249a holiday o)
+    && a248c o && o.withinRestrictions && !o.revokedByCourt
+
+/-- The offense for a driver who has an occupational-license order: `offense`,
+unless the driving was under the restricted license. The affirmative defenses
+(`d`, `a249a1`) are separate. -/
+def offenseUnderOrder (holiday : Holidays) (c : Conduct) (o : Occupational) : Bool :=
+  offense c && !restricted holiday o
 
 /-- The orders whose notice a charge under each ground turns on.
 **A choice:** two mappings are not dictated by the words.
@@ -315,7 +406,9 @@ def reinstatementFee : Cents := 100_00
 def cites : List (Code × String) :=
   [(.TN, "521.457"), (.TN, "521.292"), (.TN, "521.313"), (.TN, "521.341"),
    (.TN, "521.343"), (.TN, "601.191"), (.TN, "601.051"), (.TN, "601.371"),
-   (.TN, "522.003"), (.PE, "1.03"), (.PE, "2.04"), (.PE, "2.05")]
+   (.TN, "522.003"), (.PE, "1.03"), (.PE, "2.04"), (.PE, "2.05"),
+   (.TN, "521.025"), (.TN, "521.242"), (.TN, "521.248"), (.TN, "521.249"),
+   (.TN, "521.250"), (.TN, "521.252"), (.TN, "521.253"), (.TN, "1.002"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -368,6 +461,57 @@ theorem readings_agree_on_suspensions (n : Notice) (h : n.order = .suspension) :
     d n = dExcludingAll521341 n := by
   cases n with
   | mk o fr an => subst h; cases fr <;> cases an <;> rfl
+
+/-! ### Occupational licenses -/
+
+-- Order of Monday 2 March 2026, requirements met on the 6th, no license issued,
+-- driving on 30 April: the offense is made out and (a-1) is a defense, even for
+-- driving outside the order's restrictions.
+example : offense { operatedOnHighway := true, suspendedOrRevoked := true } = true ∧
+    a249a1 noHolidays
+      { issued := date 2026 3 2, complied := some (date 2026 3 6), drove := date 2026 4 30,
+        withinRestrictions := false } = true := by decide
+
+-- The 10th day after Wednesday 2 December 2026 is a Saturday: complying on Monday
+-- the 14th is in time, on Tuesday the 15th is not.
+example : a249a1 noHolidays
+      { issued := date 2026 12 2, complied := some (date 2026 12 14), drove := date 2026 12 20 }
+      = true ∧
+    a249a1 noHolidays
+      { issued := date 2026 12 2, complied := some (date 2026 12 15), drove := date 2026 12 20 }
+      = false := by decide
+
+-- On the copy of an order effective 2 March 2026: the 45th day is 16 April. Driving
+-- that day within the restrictions is no offense; the next day, or outside them, it is.
+example : offenseUnderOrder noHolidays { operatedOnHighway := true, suspendedOrRevoked := true }
+      { issued := date 2026 3 2, drove := date 2026 4 16 } = false ∧
+    offenseUnderOrder noHolidays { operatedOnHighway := true, suspendedOrRevoked := true }
+      { issued := date 2026 3 2, drove := date 2026 4 17 } = true ∧
+    offenseUnderOrder noHolidays { operatedOnHighway := true, suspendedOrRevoked := true }
+      { issued := date 2026 3 2, drove := date 2026 4 16, withinRestrictions := false } = true := by
+  decide
+
+/-- An issued occupational license keeps working after the 45 days. -/
+example : restricted noHolidays
+    { issued := date 2026 3 2, licenseIssued := true, drove := date 2026 9 1 } = true := by decide
+
+-- The order's validity ends with the suspension (30 June 2026 here). A license
+-- that expired during the suspension is still (a)(3) the next day, occupational
+-- license or not.
+example : offenseUnderOrder noHolidays
+      { operatedOnHighway := true, expired := true, expiredDuringSuspension := true }
+      { issued := date 2026 3 2, licenseIssued := true, periodEnds := some (date 2026 6 30),
+        drove := date 2026 6 30 } = false ∧
+    offenseUnderOrder noHolidays
+      { operatedOnHighway := true, expired := true, expiredDuringSuspension := true }
+      { issued := date 2026 3 2, licenseIssued := true, periodEnds := some (date 2026 6 30),
+        drove := date 2026 7 1 } = true := by decide
+
+/-- (a-1) is for a person who "has not been issued the license": once it is
+issued, this defense is gone. -/
+theorem issued_license_no_a1_defense (holiday : Holidays) (o : Occupational)
+    (h : o.licenseIssued = true) : a249a1 holiday o = false := by
+  simp [a249a1, h]
 
 /-! ### The grade -/
 
@@ -585,12 +729,33 @@ def cdlScope : OpenQuestion where
   assumed := "Only the CDL: (h) is lost when the license to be suspended or extended is a \
     Chapter 522 CDL (`i`)."
 
+/-- `a249a1`. -/
+def occupationalDefenseScope : OpenQuestion where
+  sections := [(.TN, "521.249"), (.GV, "311.014")]
+  question := "Is the affirmative defense of § 521.249(a-1) available for driving that does not \
+    keep to the court order's restrictions, that comes before the person applied, or that \
+    follows a revocation or the end of the suspension, and does its 10th day run past a \
+    weekend or holiday?"
+  assumed := "Yes to all (`a249a1`): the text states no such condition, and Gov't Code \
+    § 311.014(b) extends the period; driving before the order was issued is not reached."
+
+/-- `restricted`, `a249a` and `offenseUnderOrder`. -/
+def occupationalDrivingIsNoOffense : OpenQuestion where
+  sections := [(.TN, "521.457"), (.TN, "521.249")]
+  question := "Is driving within an occupational-license order (on the license, or on a copy of \
+    the order as a restricted license until the 45th day) outside § 521.457, which states no \
+    exception, and does a 45th day on a weekend or holiday carry to the next business day?"
+  assumed := "Yes to both (`restricted`, `a249a`); driving outside the restrictions remains an \
+    offense under § 521.457, and for one who holds the license also under § 521.253."
+
 theorem fOrF2Governs_settled : Settled fOrF2Governs := sorry
 theorem dExclusionReading_settled : Settled dExclusionReading := sorry
 theorem gDate_settled : Settled gDate := sorry
 theorem renewalDenialIsProhibition_settled : Settled renewalDenialIsProhibition := sorry
 theorem a3NoticeOfSuspension_settled : Settled a3NoticeOfSuspension := sorry
 theorem cdlScope_settled : Settled cdlScope := sorry
+theorem occupationalDefenseScope_settled : Settled occupationalDefenseScope := sorry
+theorem occupationalDrivingIsNoOffense_settled : Settled occupationalDrivingIsNoOffense := sorry
 
 end CaseLaw
 

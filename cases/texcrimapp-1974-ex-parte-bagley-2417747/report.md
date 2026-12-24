@@ -13,14 +13,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The unobjected, unappealed Miranda claim is not cognizable: writ denied  
   `HabeasCorpus.screen1107 (application filed) = HabeasCorpus.Screen.notCognizable`
-  — dated rule: checked against the text in force on 1974-01-01; the 25 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1974-01-01; the 27 later amendments to its sections are accounted for
 - ◌ stale, holds under today's text: A complaint about evidence is waived by failing to object (art. 1.14)  
   `PleasAndWaivers.lostBySilence PleasAndWaivers.Right.objectionToEvidence = true`
   — amended since 1974-01-01 and not accounted for: 1975-06-19 (act): CR 26.13; 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; and 15 more
-  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; and 23 more
 - ✓ proved: The warnings given met Miranda  
   `StatementsAndSuppression.mirandaViolated taken confession = false`
-  — dated rule: checked against the text in force on 1967-01-17; the 20 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1967-01-17; the 21 later amendments to its sections are accounted for
   — other cited sections amended since: 1974-01-01 (act): CR 18.16, PE 7.02; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 
 ## TxLaw.Rules.CR.HabeasCorpus
@@ -39,9 +39,9 @@ Facts as formalized:
 | `HabeasCorpus.subsequent11071` | `false` |  |
 | `HabeasCorpus.barred11071` | `false` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
 | `HabeasCorpus.screen1107` | `CR.HabeasCorpus.Screen.notCognizable` |  |
-| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. |
+| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | One ground in a death case. Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. `filing`: the dates §§ 4 and 4A run from. Without them, or where `filingDate` gives no date (counsel appointed before 1 September 1999 and no § 4A date), lateness is not checked. A subsequent application is judged by § 5. |
 
-**Amended since 1974-01-01** (the application was filed (stand-in day)); rows that take no date read today's text: 1977-08-29 (act): CR 11.07; 1979-09-01 (act): CR 11.07; 1995-09-01 (act): CR 11.07, CR 11.071; 1997-09-01 (act): CR 11.071; 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; 2007-09-01 H.B. 681: CR 11.07; 2007-09-01 H.B. 8: CR 11.071; 2009-09-01 S.B. 1091: CR 11.071; 2010-01-01 (act): CR 11.071; and 10 more
+**Amended since 1974-01-01** (the application was filed (stand-in day)); rows that take no date read today's text: 1977-08-29 (act): CR 11.07; 1979-09-01 (act): CR 11.07; 1985-09-01 (act): GV 311.002, GV 311.014; 1995-09-01 (act): CR 11.07, CR 11.071; 1997-09-01 (act): CR 11.071; 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; 2007-09-01 H.B. 681: CR 11.07; 2007-09-01 H.B. 8: CR 11.071; 2009-09-01 S.B. 1091: CR 11.071; and 11 more
 
 Open questions these results assume an answer to:
 
@@ -55,6 +55,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
   *Assumed:* No: a claim that has been presented is not one that "ha[s] not been" presented.
+- When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?  
+  *Assumed:* Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way.
+- When is a ground "available to the applicant" within art. 11.071 § 4(e), so that a late application waives it?  
+  *Assumed:* Unless its factual or legal basis was still unavailable, as § 5(d)–(e) measure that, on the day before the last filing day.
+- May a ground that art. 11.071 § 4(e) does not waive, because it was not yet available, be decided on a late first application, which §§ 4(c), 4A and 6(a) treat as untimely?  
+  *Assumed:* Yes: only the grounds § 4(e) waives are lost, and no § 4A dismissal is applied (`screen11071`).
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -107,6 +113,7 @@ Facts as formalized:
   freshWarningsAfterBreak := false,
   assertsFactAboutOffense := false,
   factFoundTrue := false,
+  factTendsToShowGuilt := true,
   factAlreadyKnown := false,
   deafAccused := false,
   qualifiedInterpreter := false,
@@ -132,7 +139,7 @@ date 1967 1 17
 | `StatementsAndSuppression.s3822_3d` | `true` | § 3(d), from 15 May 1979: a deaf accused's warning must be interpreted by a qualified, sworn interpreter. |
 | `StatementsAndSuppression.s3822_5` | `false` | § 5, the statements the article does not preclude, apart from credibility: in open court, before a grand jury or at an examining trial; res gestae of the arrest or offense; or not stemming from custodial interrogation. |
 | `StatementsAndSuppression.s3822_8` | `false` | § 8 (from 1 September 2001): admissible notwithstanding the article if obtained in another state in compliance with its law or this state's, or by a federal officer in compliance with federal law. What that compliance asks is left to the voluntariness and *Miranda* bars. |
-| `StatementsAndSuppression.s3822_9bars` | `false` | § 9 bars the statement: accused of a listed offense, custodial interrogation in a place of detention on or after 1 March 2018, no electronic recording and no good cause. "Notwithstanding any other provision of this article", so for written statements too. |
+| `StatementsAndSuppression.s3822_9bars` | `false` | § 9 bars the statement: accused of a listed offense, custodial interrogation in a place of detention on or after 1 March 2018, no recording that meets § 9(1) and no good cause (§ 9(2)). "Notwithstanding any other provision of this article", so for written statements too. |
 | `StatementsAndSuppression.inducingPromise` | `false` | A promise that makes a confession involuntary: "positive", "made or sanctioned by a person in authority" and of a character likely to influence the speaker to speak untruthfully (*Fisher v. State*, restated in *Creager v. State*, 952 S.W.2d 852). |
 | `StatementsAndSuppression.coerced` | `false` | Police overreaching: what due process (and art. 38.23) reaches. |
 | `StatementsAndSuppression.involuntary` | `false` | Art. 38.21: not "freely and voluntarily made without compulsion or persuasion". State law also reaches a mind that could not choose, with no police fault (*Oursbourn v. State*, 259 S.W.3d 159). Misstating the evidence alone does not. |
@@ -140,7 +147,7 @@ date 1967 1 17
 | `StatementsAndSuppression.mirandaViolated` | `false` | *Miranda*: custodial interrogation without the four warnings, or without a waiver. It does not ask for the right to terminate. |
 | `StatementsAndSuppression.invocationViolatedOn` | `false` | Further interrogation in custody after an invocation. A volunteered remark is not barred (*Miranda*, 384 U.S. at 478; art. 38.22 § 5). After a request for counsel only the accused may reopen (*Edwards v. Arizona*, 18 May 1981); before that day a later express, understanding waiver was accepted (*Elliott v. State*, 444 S.W.2d 914). After silence, a break and fresh warnings suffice (*Michigan v. Mosley*). An equivocal request for counsel invokes nothing from *Davis v. United States* (24 June 1994); before it "indicates in any manner" was read literally (*Ochoa v. State*, 573 S.W.2d 796). The day is that of the statement. |
 | `StatementsAndSuppression.invocationViolated` | `false` | The same under the current rule. |
-| `StatementsAndSuppression.statutoryBars` | `[CR.StatementsAndSuppression.Bar.custodialConfession1965]` | The bars art. 38.22 itself raises, on the day the statement was made. Before 29 August 1977 the trigger is custody, asked or not, and the bar holds against impeachment too. |
+| `StatementsAndSuppression.statutoryBars` | `[CR.StatementsAndSuppression.Bar.custodialConfession1965]` | The bars art. 38.22 itself raises, on the day the statement was made. Before 29 August 1977 the trigger is custody, asked or not, and the bar holds against impeachment too. From 1977 to 1981 an oral statement offered to impeach comes in under § 3(a), so § 3(d) reaches it from 15 May 1979. **A choice:** § 5 says "Nothing in this article precludes the admission of ... a voluntary statement ... that has a bearing upon the credibility of the accused as a witness" (the current words), which could let a deaf accused's voluntary statement in to impeach him with no interpreter. § 3(d) names a statement "under Section 2 or Section 3(a)" and is applied here as a condition on that use, as § 3(a)'s own conditions are (`CaseLaw.deafImpeachmentBefore1981`). |
 | `StatementsAndSuppression.barsOn` | `[CR.StatementsAndSuppression.Bar.custodialConfession1965]` | Every reason the statement is kept out. Impeachment survives a *Miranda* or invocation violation (*Harris v. New York*, *Oregon v. Hass*; art. 38.22 § 5), never involuntariness. |
 | `StatementsAndSuppression.admissibleOn` | `false` | Is the statement admissible against the accused, on the text in force when it was made? |
 | `StatementsAndSuppression.admissible` | `false` | The same under the current text. |
@@ -152,6 +159,8 @@ Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  

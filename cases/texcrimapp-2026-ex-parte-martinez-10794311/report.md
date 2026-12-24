@@ -12,11 +12,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The sentence is life (with parole)  
   `PE.CapitalMurder.alternativeOn committed charge = PE.CapitalMurder.CapitalSentence.life`
-  — dated rule: checked against the text in force on 2009-10-01; the 9 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2009-10-01; the 14 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-09-01 H.B. 3423: PE 1.07; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1258: PE 1.07; 2023-09-01 H.B. 165: PE 1.07; and 1 more
 - ✓ rejected by the court; the rules agree: Life without parole (the sentence imposed)  
   `PE.CapitalMurder.alternativeOn committed charge = PE.CapitalMurder.CapitalSentence.lifeWithoutParole`
   — the rules give `PE.CapitalMurder.CapitalSentence.life`; the rejected result was `PE.CapitalMurder.CapitalSentence.lifeWithoutParole`
-  — dated rule: checked against the text in force on 2009-10-01; the 9 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2009-10-01; the 14 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-09-01 H.B. 3423: PE 1.07; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1258: PE 1.07; 2023-09-01 H.B. 165: PE 1.07; and 1 more
 
 ## TxLaw.Rules.PE.CapitalMurder
 
@@ -67,7 +69,7 @@ date 2009 10 1
 | `CapitalMurder.deathAvailableOn` | `some false` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some false` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
-**Amended since 2009-10-01** (the offense was committed); rows that take no date read today's text: 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; 2019-09-01 S.B. 719: CR 37.071, PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2023-09-01 H.B. 1819: PE 8.07
+**Amended since 2009-10-01** (the offense was committed); rows that take no date read today's text: 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 719: CR 37.071, PE 19.03; 2019-09-01 S.B. 1258: PE 1.07; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2023-09-01 H.B. 1819: PE 8.07; 2025-01-01 H.B. 4504: PE 1.07
 
 Open questions these results assume an answer to:
 

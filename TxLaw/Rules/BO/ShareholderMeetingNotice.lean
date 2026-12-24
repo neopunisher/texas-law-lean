@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Business Organizations Code §§ 21.351–21.353, 21.357, 6.101: shareholder meetings, notice and record dates
+# Business Organizations Code §§ 21.351–21.353, 21.357, 21.906(a), 6.051(a)(2), 6.101: shareholder meetings, notice and record dates
 
 Written from the official text as downloaded (current through 2025).
 
@@ -18,6 +18,12 @@ Written from the official text as downloaded (current through 2025).
   60th day before the date of the meeting", except as § 21.456 provides
   (fundamental business transactions: "not later than the 21st day"); (b) the
   purpose of a special meeting; (c) list-access information for a remote meeting.
+* § 6.051(a)(2), which § 21.353(a) brings in: the notice states "the date and
+  time of the meeting" and its location, the form of the remote communications
+  system with the means of accessing it, or both.
+* § 21.906(a): when ratification of a defective corporate act goes to the
+  shareholders under § 21.905, notice "of the time, place, if any, and purpose of
+  the meeting" at least 20 days before it.
 * § 21.357 with § 6.101(b): a record date the directors set must be "at least
   10 days before" the meeting and not earlier than the 60th day before the date
   the meeting "is originally to be taken". § 6.101(c) with § 21.355: closing the
@@ -25,7 +31,7 @@ Written from the official text as downloaded (current through 2025).
   § 6.101(d)(1): the default record date is the day notice is given.
   § 6.101(e): the record date carries over to an adjournment.
 
-Also read: § 21.3531 and § 6.051 (when notice is "given"), § 21.456, § 21.655,
+Also read: § 21.3531 and § 6.051(b) (when notice is "given"), § 21.456, § 21.655,
 § 6.102 (consent record dates, outside this block), § 3.005(b) (certificate
 provisions "not inconsistent with law"), § 1.051 and Gov't Code § 311.014(a)
 (the Code Construction Act counts days: first day excluded, last included) and
@@ -46,10 +52,19 @@ Readings recorded rather than taken silently:
 * Resolved by the text, not left open: for a fundamental business transaction
   § 21.456(c)(1) displaces only § 21.353(a)'s 10-day bound, so the 60-day bound
   still applies (`timely`).
+* § 21.906(a) sets only a 20-day minimum and displaces nothing in § 21.353(a), so
+  both apply and the 60-day bound stands (`timely`; Gov't Code § 311.026(a)).
+* A meeting held partly by remote communication: § 6.051(a)(2)(A) and (B) are
+  joined by "or", though both conditions are met. Read as requiring the location,
+  the form of the system and the means of access (`a2_6051`); `a2_6051Either` is
+  the other reading.
 
 Not modelled: who is entitled to notice (§ 21.353(a) names each shareholder
 entitled to vote; § 21.456(a) reaches every shareholder); § 21.456(b) and (c)(2)
-contents; the manner of notice under § 6.051(a) and consent under § 21.3531; staggered notices
+contents; § 21.906(a)'s recipients (holders of valid and putative shares, voting
+or not) and § 21.906(b) contents; any change the governing documents make to
+§ 6.051(a) ("Subject to this code and the governing documents"); the manner of
+notice under § 6.051(a)(1) and consent under § 21.3531; staggered notices
 given on different days; § 311.014(b) weekend extension when counting
 backwards; a certificate that measures its percentage against a base other than
 the shares entitled to vote at the proposed meeting (one base is used for the
@@ -97,8 +112,15 @@ structure Meeting where
   special : Bool := false
   /-- A fundamental business transaction is submitted at it. § 21.456 -/
   fundamental : Bool := false
-  /-- Held by means of remote communication. § 21.353(c) -/
+  /-- Held by means of remote communication, wholly or in part. § 21.353(c),
+  § 6.051(a)(2)(B) -/
   remote : Bool := false
+  /-- Held "solely by using a conference telephone or other communications
+  system". § 6.051(a)(2)(A). Read only with `remote`. -/
+  solelyRemote : Bool := false
+  /-- The ratification of a defective corporate act is required to be submitted
+  to the shareholders at it under § 21.905. § 21.906(a) -/
+  ratification : Bool := false
   deriving DecidableEq, Repr
 
 /-- A notice of the meeting. -/
@@ -110,6 +132,16 @@ structure Notice where
   purposes : List Nat := []
   /-- Says how to access the list of shareholders entitled to vote. § 21.353(c) -/
   listAccessInfo : Bool := false
+  /-- States the date of the meeting. § 6.051(a)(2) -/
+  statesDate : Bool := false
+  /-- States the time of the meeting. § 6.051(a)(2) -/
+  statesTime : Bool := false
+  /-- States the location of the meeting. § 6.051(a)(2)(A) -/
+  statesLocation : Bool := false
+  /-- States the form of communications system to be used. § 6.051(a)(2)(B) -/
+  statesSystemForm : Bool := false
+  /-- States the means of accessing the communications system. § 6.051(a)(2)(B) -/
+  statesSystemAccess : Bool := false
   deriving DecidableEq, Repr
 
 /-- An item of business brought up at a special meeting. § 21.352(c) -/
@@ -212,14 +244,20 @@ def a353 (m : Meeting) (n : Notice) : Bool := n.day + 10 ≤ m.day && m.day ≤ 
 /-- § 21.456(c)(1): "not later than the 21st day before the date of the meeting". -/
 def c1_21456 (m : Meeting) (n : Notice) : Bool := n.day + 21 ≤ m.day
 
+/-- § 21.906(a): notice of a ratification meeting "shall be given at least 20 days
+before the date of the meeting", counted as in `s21357`. -/
+def a21906 (m : Meeting) (n : Notice) : Bool := n.day + 20 ≤ m.day
+
 /-- When notice is timely. A reading the text resolves: § 21.353(a) yields only
 "as provided by Section 21.456", and § 21.456(c)(1) provides only a
 "not later than the 21st day" bound, so for a fundamental business transaction
 that bound replaces the 10-day bound and the "not earlier than the 60th day"
 bound stands. Gov't Code § 311.026(a) (applied by § 1.051) points the same way:
-construe the two "so that effect is given to both". -/
+construe the two "so that effect is given to both". For the same reason a
+ratification meeting must also meet § 21.906(a)'s 20-day minimum. -/
 def timely (m : Meeting) (n : Notice) : Bool :=
-  if m.fundamental then c1_21456 m n && m.day ≤ n.day + 60 else a353 m n
+  (if m.fundamental then c1_21456 m n && m.day ≤ n.day + 60 else a353 m n)
+    && (!m.ratification || a21906 m n)
 
 /-- § 21.353(b): "The notice of a special meeting must contain a statement
 regarding the purpose or purposes of the meeting." -/
@@ -229,8 +267,36 @@ def b353 (m : Meeting) (n : Notice) : Bool := !m.special || !n.purposes.isEmpty
 access the list of shareholders entitled to vote". -/
 def c353 (m : Meeting) (n : Notice) : Bool := !m.remote || n.listAccessInfo
 
-/-- § 21.353: notice meets the section's timing and content rules. -/
-def noticeOk (m : Meeting) (n : Notice) : Bool := timely m n && b353 m n && c353 m n
+/-- § 6.051(a)(2): notice must "state the date and time of the meeting and" (A)
+"if the meeting is not held solely by using" a communications system, "the
+location of the meeting; or" (B) if held "solely or in part" by one, "the form of
+communications system to be used for the meeting and the means of accessing the
+communications system". **A choice:** a meeting held partly by remote means meets
+both conditions, and the notice must state what each asks; the "or" is not read
+to let either do (`a2_6051Either`, `hybrid_readings_differ`, `CaseLaw`). -/
+def a2_6051 (m : Meeting) (n : Notice) : Bool :=
+  n.statesDate && n.statesTime
+    && ((m.remote && m.solelyRemote) || n.statesLocation)
+    && (!m.remote || (n.statesSystemForm && n.statesSystemAccess))
+
+/-- The other reading for a meeting held partly by remote means: the location
+"or" the system and its access will do. -/
+def a2_6051Either (m : Meeting) (n : Notice) : Bool :=
+  if m.remote && !m.solelyRemote then
+    n.statesDate && n.statesTime
+      && (n.statesLocation || (n.statesSystemForm && n.statesSystemAccess))
+  else a2_6051 m n
+
+/-- § 21.906(a): notice of the "purpose of the meeting", for a ratification
+meeting whether or not it is a special one. Its "time" and "place, if any" are
+among what `a2_6051` asks. -/
+def a21906Purpose (m : Meeting) (n : Notice) : Bool := !m.ratification || !n.purposes.isEmpty
+
+/-- The timing and content rules modelled for a notice: § 21.353, with the
+§ 6.051(a)(2) contents it brings in, and § 21.906(a) for a ratification
+meeting. -/
+def noticeOk (m : Meeting) (n : Notice) : Bool :=
+  timely m n && b353 m n && c353 m n && a2_6051 m n && a21906Purpose m n
 
 /-- § 21.357: a record date set by the directors "must be at least 10 days
 before the date of the shareholders' meeting". Counted under § 311.014(a) as a
@@ -299,7 +365,8 @@ def b351 (f : AnnualFacts) : Bool :=
 def cites : List (Code × String) :=
   [(.BO, "21.351"), (.BO, "21.352"), (.BO, "21.353"), (.BO, "21.357"), (.BO, "6.101"),
    (.BO, "6.102"), (.BO, "6.051"), (.BO, "21.3531"), (.BO, "21.355"), (.BO, "21.456"),
-   (.BO, "21.655"), (.BO, "3.005"), (.BO, "1.051"), (.GV, "311.014"), (.GV, "311.026")]
+   (.BO, "21.655"), (.BO, "3.005"), (.BO, "1.051"), (.BO, "21.905"), (.BO, "21.906"),
+   (.GV, "311.014"), (.GV, "311.026")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -365,16 +432,19 @@ theorem no_purpose_only_procedure (m : Meeting) (i : Item) (hs : m.special = tru
 
 /-! ### The notice window -/
 
-/-- Any meeting at least 10 days out has a valid notice day: the window is never empty. -/
-theorem notice_window_nonempty (m : Meeting) (hf : m.fundamental = false) (h : 10 ≤ m.day) :
+/-- Any ordinary meeting (no fundamental business transaction, no ratification)
+at least 10 days out has a valid notice day: the window is never empty. -/
+theorem notice_window_nonempty (m : Meeting) (hf : m.fundamental = false)
+    (hr : m.ratification = false) (h : 10 ≤ m.day) :
     ∃ n : Notice, timely m n = true :=
-  ⟨{ day := m.day - 10 }, by simp [timely, hf, a353]; omega⟩
+  ⟨{ day := m.day - 10 }, by simp [timely, hf, hr, a353]; omega⟩
 
 /-- For a fundamental business transaction the window opens 21 days out. -/
 theorem fbt_window_nonempty (m : Meeting) (h : 21 ≤ m.day) :
     ∃ n : Notice, timely m n = true :=
   ⟨{ day := m.day - 21 }, by
-    cases hf : m.fundamental <;> simp [timely, hf, a353, c1_21456] <;> omega⟩
+    cases hf : m.fundamental <;> cases hr : m.ratification <;>
+      simp [timely, hf, hr, a353, c1_21456, a21906] <;> omega⟩
 
 /-- The window has 51 days: for a meeting on day 100, notice on days 40 through 90. -/
 theorem notice_window_has_51_days :
@@ -386,6 +456,17 @@ ordinary one, and is strictly narrower: notice 15 days before a merger vote is l
 theorem fbt_window_inside (m : Meeting) (n : Notice) (h : timely { m with fundamental := true } n = true) :
     a353 m n = true := by
   simp [timely, c1_21456, a353] at *; omega
+
+/-- § 21.906(a): a timely notice of a ratification meeting is at least 20 days
+ahead and still not earlier than the 60th day. -/
+theorem ratification_window (m : Meeting) (n : Notice) (hr : m.ratification = true)
+    (h : timely m n = true) : n.day + 20 ≤ m.day ∧ m.day ≤ n.day + 60 := by
+  cases hf : m.fundamental <;> simp [timely, hf, hr, a353, c1_21456, a21906] at h <;> omega
+
+-- Notice 15 days before a ratification vote is late; 20 days is in time; 70 is early.
+#guard !timely { day := 100, ratification := true } { day := 85 }
+#guard timely { day := 100, ratification := true } { day := 80 }
+#guard !timely { day := 100, ratification := true } { day := 30 }
 
 example : timely { day := 100 } { day := 85 } = true ∧
     timely { day := 100, fundamental := true } { day := 85 } = false := by decide
@@ -406,7 +487,8 @@ timely notice gives a record date the directors could have set themselves. -/
 theorem default_record_date_ok (m : Meeting) (n : Notice) (h : timely m n = true) :
     recordDateOk (d1_6101 none n) m = true := by
   have h' : n.day + 10 ≤ m.day ∧ m.day ≤ n.day + 60 := by
-    cases hf : m.fundamental <;> simp [timely, hf, a353, c1_21456] at h <;> omega
+    cases hf : m.fundamental <;> cases hr : m.ratification <;>
+      simp [timely, hf, hr, a353, c1_21456, a21906] at h <;> omega
   simp [d1_6101, recordDateOk, s21357, b6101, h'.1, h'.2]
 
 /-- §§ 21.353, 21.357 and 6.101(b) do not in terms order the record date before
@@ -418,7 +500,8 @@ set is not modelled. -/
 theorem record_date_may_follow_notice :
     ∃ (m : Meeting) (n : Notice) (r : Nat),
       noticeOk m n = true ∧ recordDateOk r m = true ∧ n.day < r :=
-  ⟨{ day := 100 }, { day := 70 }, 85, by decide⟩
+  ⟨{ day := 100 }, { day := 70, statesDate := true, statesTime := true, statesLocation := true },
+    85, by decide⟩
 
 /-- A closing of the transfer records that meets both § 6.101(c) and § 21.355
 begins inside the same 10-to-60-day window. -/
@@ -444,12 +527,29 @@ example : e6101 true false = true ∧ e6101 true true = false := by decide
 
 /-! ### Worked cases -/
 
--- A remote special meeting on day 100, noticed on day 60 with a purpose and list access.
-example : noticeOk { day := 100, special := true, remote := true }
-    { day := 60, purposes := [1], listAccessInfo := true } = true := by decide
+-- A wholly remote special meeting on day 100, noticed on day 60 with a purpose,
+-- list access, the date and time, and the system and how to get in.
+example : noticeOk { day := 100, special := true, remote := true, solelyRemote := true }
+    { day := 60, purposes := [1], listAccessInfo := true, statesDate := true, statesTime := true,
+      statesSystemForm := true, statesSystemAccess := true } = true := by decide
 -- The same notice without list-access information fails § 21.353(c).
-example : noticeOk { day := 100, special := true, remote := true }
-    { day := 60, purposes := [1] } = false := by decide
+example : noticeOk { day := 100, special := true, remote := true, solelyRemote := true }
+    { day := 60, purposes := [1], statesDate := true, statesTime := true,
+      statesSystemForm := true, statesSystemAccess := true } = false := by decide
+-- § 6.051(a)(2): a timely notice that states no date, time or place is deficient.
+#guard !noticeOk { day := 100 } { day := 60 }
+#guard noticeOk { day := 100 }
+  { day := 60, statesDate := true, statesTime := true, statesLocation := true }
+-- § 21.906(a): a ratification notice states the purpose, though the meeting is not special.
+#guard !noticeOk { day := 100, ratification := true }
+  { day := 60, statesDate := true, statesTime := true, statesLocation := true }
+
+/-- A meeting held partly by remote means, noticed with its location and no means
+of access: deficient on the reading taken, enough if the "or" lets either do. -/
+theorem hybrid_readings_differ :
+    ∃ (m : Meeting) (n : Notice), a2_6051 m n = false ∧ a2_6051Either m n = true :=
+  ⟨{ day := 100, remote := true },
+    { day := 60, statesDate := true, statesTime := true, statesLocation := true }, by decide⟩
 -- Notice on the 10th day before is timely; on the 9th, late; on the 61st, early.
 example : timely { day := 100 } { day := 90 } = true ∧ timely { day := 100 } { day := 91 } = false
     ∧ timely { day := 100 } { day := 39 } = false := by decide
@@ -500,6 +600,17 @@ def annualNotHeldOr : OpenQuestion where
     (`noAnnualAction`), not the literal 'or' (`noAnnualActionLiteral`)."
 
 theorem annualNotHeldOr_settled : Settled annualNotHeldOr := sorry
+
+/-- `a2_6051`, `noticeOk` and `hybrid_readings_differ` depend on this. -/
+def hybridNoticeContents : OpenQuestion where
+  sections := [(.BO, "6.051"), (.BO, "21.353")]
+  question := "For a meeting held partly by remote communication, must the notice under \
+    § 6.051(a)(2) state both the location (A) and the form of the communications system and \
+    means of access (B), or, the two being joined by 'or', is either enough?"
+  assumed := "Both, since the meeting meets the condition of each (`a2_6051`), not either \
+    (`a2_6051Either`)."
+
+theorem hybridNoticeContents_settled : Settled hybridNoticeContents := sorry
 
 end CaseLaw
 

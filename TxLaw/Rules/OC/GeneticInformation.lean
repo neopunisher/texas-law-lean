@@ -258,10 +258,21 @@ theorem family_history_refusal_not_protected (who : Actor) (a : Act) :
     unlawfulEmploymentPractice who a .refusedFamilyHistory = false := by
   simp [unlawfulEmploymentPractice, namedBasis]
 
-/-- A private employer below the 15-employee line is not reached. -/
-theorem small_employer_not_reached (a : Act) (b : Basis) :
-    unlawfulEmploymentPractice (.employer { weeksWith15 := 0 }) a b = false := by
-  cases a <;> cases b <;> rfl
+/-- A person who did not have 15 or more employees in 20 or more weeks, and is
+not an agent, an elected official or a public body, is not reached as an
+"employer". The theorem says nothing of the same person as a labor organization
+or employment agency, for which § 21.002(9)–(10) set no headcount. -/
+theorem small_employer_not_reached (e : EmployerFacts) (a : Act) (b : Basis)
+    (weeks : e.weeksWith15 < 20) (agent : e.agentOfEmployer = false)
+    (official : e.electedOfficial = false) (body : e.publicBody = false) :
+    unlawfulEmploymentPractice (.employer e) a b = false := by
+  have : employer e = false := by
+    simp [employer, agent, official, body, Nat.not_le.mpr weeks]
+  simp [unlawfulEmploymentPractice, actNamed, this]
+
+example (a : Act) (b : Basis) :
+    unlawfulEmploymentPractice (.employer { weeksWith15 := 19 }) a b = false :=
+  small_employer_not_reached _ a b (by decide) rfl rfl rfl
 
 /-! ## 4. Confidentiality and disclosure -/
 
@@ -362,10 +373,23 @@ def mayDisclose (r : Regime) (d : Disclosure) : Bool :=
 def oralConsent : Authorization :=
   { describesInformation := true, namesRecipient := true, statesPurpose := true }
 
-/-- Consent by word of mouth authorizes nothing, under any of the three. -/
-theorem oral_consent_authorizes_nothing (r : Regime) :
-    mayDisclose r { authorization := some oralConsent } = false := by
-  cases r <;> rfl
+/-- Consent that is not written authorizes nothing, under any of the three,
+whatever else it contains. -/
+theorem oral_consent_authorizes_nothing (r : Regime) (a : Authorization)
+    (unwritten : a.written = false) :
+    mayDisclose r { authorization := some a } = false := by
+  cases r <;> simp [mayDisclose, authorizationValid, researchException, unwritten]
+
+/-- Everything IN § 546.104 asks, in writing. -/
+def fullAuthorization : Authorization :=
+  { oralConsent with
+    written := true, plainLanguage := true, dated := true, namesDiscloser := true,
+    signed := true, advisesOfCopy := true }
+
+#guard mayDisclose .healthPlan { authorization := some fullAuthorization }
+example : mayDisclose .healthPlan
+    { authorization := some { fullAuthorization with written := false } } = false :=
+  oral_consent_authorizes_nothing _ _ rfl
 
 /-- § 546.103(b): a health plan issuer's own routes to redisclose. -/
 inductive IssuerPurpose where

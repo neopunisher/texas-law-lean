@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The testimony about the whisky found by the search was inadmissible  
   `excludedOn obtained carSearch = true`
-  — dated rule: checked against the text in force on 1931-06-17; the 26 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1931-06-17; the 27 later amendments to its sections are accounted for
   — other cited sections amended since: 1965 (act): CR 15.03, CR 18.16; 1974-01-01 (act): CR 18.16, PE 7.02; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; and 3 more
 - ✓ rejected by the court; the rules agree: Admissible (trial court)  
   `excludedOn obtained carSearch = false`
   — the rules give `true`; the rejected result was `false`
-  — dated rule: checked against the text in force on 1931-06-17; the 26 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1931-06-17; the 27 later amendments to its sections are accounted for
   — other cited sections amended since: 1965 (act): CR 15.03, CR 18.16; 1974-01-01 (act): CR 18.16, PE 7.02; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; and 3 more
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
@@ -84,6 +84,8 @@ Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  

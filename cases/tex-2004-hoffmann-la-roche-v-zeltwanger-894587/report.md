@@ -12,11 +12,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: The cap for an employer of Roche's size is $300,000  
   `cap (employeesForCap roche.workforce) = 30000000`
-  — amended since 1994-12-31 and not accounted for: 1995-09-01 (act): LA 21.256, LA 21.2585; 1999-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
+  — amended since 1994-12-31 and not accounted for: 1995-09-01 (act): LA 21.125, LA 21.128, LA 21.256, LA 21.2585; 1997-09-01 (act): LA 21.125; 1999-09-01 (act): LA 21.2585; 2009-09-01 H.B. 978: LA 21.128; 2021-09-01 H.B. 21: LA 21.202
   — other cited sections amended since: 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; and 4 more
 - ◌ stale, holds under today's text: Statutory recovery of mental anguish and punitive damages is capped at $300,000  
   `recovery roche jury award = 30000000`
-  — amended since 1994-12-31 and not accounted for: 1995-09-01 (act): LA 21.256, LA 21.2585; 1999-09-01 (act): LA 21.2585; 2021-09-01 H.B. 21: LA 21.202
+  — amended since 1994-12-31 and not accounted for: 1995-09-01 (act): LA 21.125, LA 21.128, LA 21.256, LA 21.2585; 1997-09-01 (act): LA 21.125; 1999-09-01 (act): LA 21.2585; 2009-09-01 H.B. 978: LA 21.128; 2021-09-01 H.B. 21: LA 21.202
   — other cited sections amended since: 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; and 4 more
 
 ## TxLaw.Rules.LA.EmploymentDiscriminationRemedies
@@ -37,7 +37,11 @@ Facts as formalized:
 ```
 ```lean
 -- jury : Finding
-{ intentional := true, maliceOrRecklessIndifference := true }
+{ intentional := true,
+  maliceOrRecklessIndifference := true,
+  sameActionAnyway := false,
+  involvesAccommodation := false,
+  goodFaithAccommodationEfforts := false }
 ```
 ```lean
 -- award : Award
@@ -52,13 +56,15 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `EmploymentDiscriminationRemedies.s2585a` | `true` | § 21.2585(a): compensatory and punitive damages only "on finding that a respondent engaged in an unlawful intentional employment practice". |
+| `EmploymentDiscriminationRemedies.s125b` | `false` | § 21.125(b): where the respondent would have taken the same action anyway, the court "may not award damages or issue an order requiring an admission, reinstatement, hiring, promotion, or back pay". `true` means the bar applies. |
+| `EmploymentDiscriminationRemedies.s128c` | `false` | § 21.128(c): in an accommodation complaint, "damages may not be awarded under Subchapter F if the respondent demonstrates good faith efforts". § 21.2585 is in Subchapter F. `true` means the bar applies. |
 | `EmploymentDiscriminationRemedies.s2585b` | `true` | § 21.2585(b): punitive damages "against a respondent, other than a respondent that is a governmental entity", on malice or reckless indifference. |
 | `EmploymentDiscriminationRemedies.s2585c` | `50000000` | § 21.2585(c): compensatory damages "may not include" back pay, interest on it, or other § 21.258(b) relief: they are the three loss fields, never back pay. |
 | `EmploymentDiscriminationRemedies.s2585dSum` | `850000000` | § 21.2585(d), opening words: the sum of compensatory damages "for future pecuniary losses, emotional pain, ... and other nonpecuniary losses and the amount of punitive damages". Past pecuniary losses are not in the list. |
-| `EmploymentDiscriminationRemedies.recovery` | `30000000` | What § 21.2585 lets the complainant recover: past pecuniary losses in full, plus the (d) sum cut to the cap; nothing without an intentional practice. |
-| `EmploymentDiscriminationRemedies.totalMoney` | `113596300` | All money: back pay and its interest (§ 21.258, outside § 21.2585 by (c)) plus `recovery`. |
+| `EmploymentDiscriminationRemedies.recovery` | `30000000` | What § 21.2585 lets the complainant recover: past pecuniary losses in full, plus the (d) sum cut to the cap; nothing without an intentional practice, or where § 21.125(b) or § 21.128(c) bars damages. |
+| `EmploymentDiscriminationRemedies.totalMoney` | `113596300` | Back pay and damages, not attorney's fees or costs: back pay and its interest (§ 21.258, outside § 21.2585 by (c)), unless § 21.125(b) bars back pay, plus `recovery`. **A choice:** § 21.128(c) bars only "damages", so back pay, which § 21.258(b)(1) gives as "equitable relief" and § 21.125(b) names apart from damages, is kept. |
 
-**Amended since 1994-12-31** (the termination that ended the harassment claim); rows that take no date read today's text: 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.256, LA 21.2585, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002, LA 21.2585; 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201, LA 21.202; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 1994-12-31** (the termination that ended the harassment claim); rows that take no date read today's text: 1995-09-01 (act): LA 21.002, LA 21.125, LA 21.128, LA 21.201, LA 21.256, LA 21.2585, LA 21.259; 1997-09-01 (act): LA 21.002, LA 21.125; 1999-09-01 (act): LA 21.002, LA 21.2585; 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002, LA 21.128; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201, LA 21.202; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 
@@ -70,4 +76,6 @@ Open questions these results assume an answer to:
   *Assumed:* The headcount is the largest number employed in each of 20 or more weeks of one year (a floor), and the band is the band of that number (`employeesForCap`).
 - Under § 21.2585(e), must the 20 or more calendar weeks all fall in the current calendar year or all in the preceding one, or may weeks of the two years be added together?  
   *Assumed:* All in one year (`employeesForCap`), not pooled (`employeesPooled`).
+- When the respondent demonstrates the good faith accommodation efforts of § 21.128(c), so that 'damages may not be awarded under Subchapter F', may the court still award back pay?  
+  *Assumed:* Yes: back pay is equitable relief under § 21.258(b), not damages, and only damages are barred (`totalMoney`).
 

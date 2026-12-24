@@ -215,12 +215,15 @@ the district identifies 15 or more children who are eligible under Subsection
 only by (e-1) or (f) do not. The words do not settle it: (e-1) and (f) speak
 of a child eligible "under Subsection (b)" who "remains eligible", which can be
 read as remaining eligible under (b). See `a_1ShallBroad`,
-`continued_children_can_decide_the_duty`, `CaseLaw.continuedChildrenCount`. -/
-def a_1Shall (r : Roster) : Bool := 15 ≤ countFourUnderB r
+`continued_children_can_decide_the_duty`, `CaseLaw.continuedChildrenCount`.
+`exemptFromA1`: the district holds an exemption under (d), still running, "from
+the application of all or any part of this section" that covers this duty. -/
+def a_1Shall (r : Roster) (exemptFromA1 : Bool := false) : Bool :=
+  !exemptFromA1 && 15 ≤ countFourUnderB r
 
 /-- The other reading of (a-1)'s first sentence: (e-1) and (f) children count. -/
-def a_1ShallBroad (r : Roster) : Bool :=
-  15 ≤ r.countP fun p => 4 ≤ p.1.age && eligible p.1 p.2
+def a_1ShallBroad (r : Roster) (exemptFromA1 : Bool := false) : Bool :=
+  !exemptFromA1 && 15 ≤ r.countP fun p => 4 ≤ p.1.age && eligible p.1 p.2
 
 /-- (a-1), second sentence: a district "may offer" classes if it "identifies 15
 or more eligible children who are at least three". **A choice:** "eligible" is
@@ -334,7 +337,7 @@ example : b { age := 3, everOutOfStateFosterCare := true, residesInTexas := fals
 /-- A duty to offer is always a permission: every child counted under the
 first sentence of (a-1) is counted under the second. -/
 theorem shall_implies_may (r : Roster) (h : a_1Shall r = true) : a_1May r = true := by
-  simp only [a_1Shall, a_1May, decide_eq_true_eq] at *
+  simp only [a_1Shall, a_1May, Bool.not_false, Bool.true_and, decide_eq_true_eq] at *
   have : countFourUnderB r ≤ countThreeEligible r := by
     apply List.countP_mono_left
     intro x _ hx
@@ -345,7 +348,7 @@ theorem shall_implies_may (r : Roster) (h : a_1Shall r = true) : a_1May r = true
 /-- Identifying another child never removes the duty. -/
 theorem shall_monotone (r : Roster) (x : Child × History) (h : a_1Shall r = true) :
     a_1Shall (r ++ [x]) = true := by
-  simp only [a_1Shall, decide_eq_true_eq] at *
+  simp only [a_1Shall, Bool.not_false, Bool.true_and, decide_eq_true_eq] at *
   have : countFourUnderB r ≤ countFourUnderB (r ++ [x]) := by
     simp [countFourUnderB, List.countP_append]
   omega
@@ -357,6 +360,16 @@ def disadvantagedFour : Child × History := ({ age := 4, educationallyDisadvanta
 theorem fifteen_is_the_line :
     a_1Shall (List.replicate 14 disadvantagedFour) = false ∧
     a_1Shall (List.replicate 15 disadvantagedFour) = true := by decide
+
+/-- (d): a district exempt from (a-1) has no duty, however many children it
+identifies. -/
+theorem exempt_district_no_duty (r : Roster) :
+    a_1Shall r true = false ∧ a_1ShallBroad r true = false := ⟨rfl, rfl⟩
+
+-- Fifteen eligible four-year-olds, and a district holding an exemption from (a-1): no duty.
+#guard d { wouldConstruct := true, solicitedPartnerships := true,
+           consideredAtPublicMeeting := true } [3] &&
+  !a_1Shall (List.replicate 15 disadvantagedFour) (exemptFromA1 := true)
 
 /-- Permission without duty: 14 eligible four-year-olds and one eligible
 three-year-old let a district offer classes but do not require it. -/

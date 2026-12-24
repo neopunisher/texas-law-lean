@@ -1,10 +1,10 @@
 import TxLaw.Rules.Core
 
 /-!
-# Labor Code §§ 408.061, 408.062, 408.082, 408.103, 408.121, 408.126:
+# Labor Code §§ 408.061, 408.062, 408.082, 408.083, 408.103, 408.121, 408.126:
 # workers' compensation temporary and impairment income benefits
 
-What six sections of the Workers' Compensation Act say about the weekly amount
+What seven sections of the Workers' Compensation Act say about the weekly amount
 of temporary income benefits (TIBs) and impairment income benefits (IIBs), the
 waiting period before income benefits accrue, and how long IIBs run. Written
 from the official text as downloaded (current through 2025):
@@ -35,7 +35,10 @@ Things the text leaves open are stated as theorems rather than settled quietly:
   to the *injury* date for its accrual day, so a later onset means a shorter
   wait, down to none on the eighth day (`pays_every_day_iff`).
 * § 408.121(a) lists two endings for IIBs; § 408.083 adds a third
-  (`a1_can_outlast_401_weeks`).
+  (`a1_can_outlast_401_weeks`), which `iibEnds` and `iibDays` apply.
+
+Gov't Code § 311.014(b), which carries the last day of a period past a weekend or
+holiday, is applied by `s121bOn` (the carrier's time to begin payment) only.
 
 Not modelled: entitlement itself (§§ 408.101, 408.122: disability, maximum
 medical improvement, objective findings); how the average weekly wage is found
@@ -45,8 +48,9 @@ Commission; § 301.001(c) reads that as the Texas Workforce Commission); what
 makes an offer "bona fide" in (e);
 § 408.061(c)–(e) (supplemental, death and lifetime benefits) and the October 1
 computation in § 408.061(f), § 408.062(b); reductions, commutation and
-acceleration of IIBs (§§ 408.127–408.129); contribution (§ 408.084); occupational
-disease (§ 408.083(b)); interest and monthly payment (§§ 408.064, 408.081).
+acceleration of IIBs (§§ 408.127–408.129); contribution (§ 408.084); whether an
+injury is an occupational disease (§ 408.083(b) takes it as given); interest and
+monthly payment (§§ 408.064, 408.081).
 This is a reading aid, not legal advice.
 -/
 
@@ -101,6 +105,9 @@ structure Iib where
   /-- "the carrier's reasonable assessment of the correct rating", if the
   carrier disputes the rating. § 408.121(c) -/
   carrierRating : Option Nat := none
+  /-- If the employee "incurs an occupational disease", "the date on which
+  benefits began to accrue"; `none` for any other injury. § 408.083(b) -/
+  diseaseAccrual : Option Nat := none
   deriving DecidableEq, Repr
 
 /-! ## 2. The text, clause by clause -/
@@ -240,22 +247,42 @@ def s121aEnds (f : Iib) : Nat :=
   | some d => min (s121a1 f) d
   | none => s121a1 f
 
-/-- Days of entitlement to impairment income benefits under § 408.121(a). -/
-def iibDays (f : Iib) : Nat := s121aEnds f + 1 - s121aBegins f
+/-- § 408.083(a): eligibility for temporary, impairment and supplemental income
+benefits "terminates on the expiration of 401 weeks after the date of injury". -/
+def s083a : Nat := 7 * 401
+
+/-- § 408.083: the last day of eligibility, numbered from the date of the injury.
+(a), or for an occupational disease (b): 401 weeks "after the date on which
+benefits began to accrue".
+**A choice:** the last of the 401 weeks is not carried past a weekend or holiday
+by Gov't Code § 311.014(b). -/
+def s083 (f : Iib) : Nat := f.diseaseAccrual.getD 0 + s083a
+
+/-- The last day of impairment income benefits: the § 408.121(a) end, or the
+§ 408.083 termination of eligibility if that comes first. -/
+def iibEnds (f : Iib) : Nat := min (s121aEnds f) (s083 f)
+
+/-- Days of entitlement to impairment income benefits: from the day § 408.121(a)
+begins them through `iibEnds`. -/
+def iibDays (f : Iib) : Nat := iibEnds f + 1 - s121aBegins f
 
 /-- § 408.121(b): the carrier "shall begin to pay ... not later than the fifth
 day after the date on which the insurance carrier receives the doctor's report
-certifying maximum medical improvement". -/
+certifying maximum medical improvement". This is the fifth day itself; `s121bOn`
+is the last day to begin when that day is a weekend or holiday. -/
 def s121b (reportReceived : Nat) : Nat := reportReceived + 5
+
+/-- § 408.121(b) with Gov't Code § 311.014(b) (Labor Code § 1.002): if the fifth
+day is a Saturday, Sunday or legal holiday, the period "is extended to include the
+next day that is not". A calendar day, not a day numbered from the injury, because
+the weekday matters; `holiday` marks the legal holidays. -/
+def s121bOn (holiday : Holidays) (reportReceived : Day) : Day :=
+  (reportReceived.plus 5).rollPast fun d => isWeekend d || holiday d
 
 /-- § 408.121(b)–(c): the weeks the carrier must pay for meanwhile, "a period
 based on the impairment rating, unless that rating is disputed", and then on
 "the carrier's reasonable assessment of the correct rating". -/
 def s121c (f : Iib) : Nat := 3 * f.carrierRating.getD f.rating
-
-/-- § 408.083(a): eligibility for temporary, impairment and supplemental income
-benefits "terminates on the expiration of 401 weeks after the date of injury". -/
-def s083a : Nat := 7 * 401
 
 /-! ## 3. Statements and proofs -/
 
@@ -265,7 +292,7 @@ def cites : List (Code × String) :=
    (.LA, "408.121"), (.LA, "408.126"), (.LA, "408.047"), (.LA, "408.041"),
    (.LA, "408.081"), (.LA, "408.083"), (.LA, "408.101"), (.LA, "408.102"),
    (.LA, "408.104"), (.LA, "408.122"), (.LA, "408.127"), (.LA, "408.003"),
-   (.LA, "401.011"), (.LA, "301.001"), (.LA, "207.002"),
+   (.LA, "401.011"), (.LA, "301.001"), (.LA, "207.002"), (.LA, "1.002"),
    (.GV, "311.002"), (.GV, "311.005"), (.GV, "311.014")]
 
 #guard citesExist cites
@@ -460,32 +487,35 @@ theorem pays_every_day_iff (d : Disability) :
 
 /-! ### § 408.121: how long impairment income benefits run -/
 
-/-- Counting from the day after maximum medical improvement to the (a)(1) date
-gives exactly three weeks of days for each percentage point. -/
+/-- Counting from the day after maximum medical improvement gives exactly three
+weeks of days for each percentage point, unless § 408.083 ends eligibility first. -/
 theorem three_weeks_per_point (f : Iib) (h : f.death = none) :
-    iibDays f = 7 * (3 * f.rating) := by
-  simp only [iibDays, s121aEnds, h, s121a1, s121aBegins]
+    iibDays f = min (7 * (3 * f.rating)) (s083 f - f.mmi) := by
+  simp only [iibDays, iibEnds, s121aEnds, h, s121a1, s121aBegins]
   omega_cents
 
 /-- Death can only shorten the period: (a)(2) never adds a day. -/
 theorem death_only_shortens (f : Iib) : iibDays f ≤ 7 * (3 * f.rating) := by
-  simp only [iibDays, s121aEnds, s121a1, s121aBegins]
+  simp only [iibDays, iibEnds, s121aEnds, s121a1, s121aBegins]
   split <;> omega_cents
 
 /-- A zero rating gives no impairment income benefits: the period expires on
 the date of maximum medical improvement, the day before entitlement would begin. -/
 theorem zero_rating_no_benefits (f : Iib) (h : f.rating = 0) : iibDays f = 0 := by
-  simp only [iibDays, s121aEnds, s121a1, s121aBegins, h]
+  simp only [iibDays, iibEnds, s121aEnds, s121a1, s121aBegins, h]
   split <;> omega_cents
 
 /-- **§ 408.121(a) names two endings; § 408.083(a) adds a third.** A 100 percent
 rating runs 300 weeks. With maximum medical improvement at the statutory limit
 (104 weeks after an eighth-day accrual, § 401.011(30)(B)), the (a)(1) date falls
-after the 401st week from the injury. Read together the sections stop benefits
-at 401 weeks; § 408.121(a)'s "earlier of" does not mention it. -/
+after the 401st week from the injury. § 408.121(a)'s "earlier of" does not
+mention the stop at 401 weeks; `iibEnds` applies it. -/
 theorem a1_can_outlast_401_weeks :
     ∃ f : Iib, f.rating ≤ 100 ∧ f.mmi ≤ 8 + 7 * 104 ∧ f.death = none ∧ s083a < s121aEnds f :=
   ⟨{ rating := 100, mmi := 736 }, by decide⟩
+
+/-- No impairment income benefit day falls after § 408.083 ends eligibility. -/
+theorem iib_ends_by_083 (f : Iib) : iibEnds f ≤ s083 f := Nat.min_le_right _ _
 
 /-- With maximum medical improvement no later than that limit, only ratings of
 99 and 100 can run into the 401-week bar. -/
@@ -514,7 +544,16 @@ example : weeklyTib 1_107_00 { aww := 2_000_00, hourly := 50_00, prevYearWeekly 
 -- A 10 percent rating, MMI on day 200: days 201 through 410; death on day 300: 100 days.
 example : s121aEnds { rating := 10, mmi := 200 } = 410 ∧
     iibDays { rating := 10, mmi := 200, death := some 300 } = 100 := by decide
--- Report certifying MMI received on day 203: payment must begin by day 208. If
+-- A 100 percent rating, MMI on day 736: (a)(1) runs to day 2836, but eligibility ends on
+-- day 2807 (401 weeks), leaving days 737 through 2807. For an occupational disease whose
+-- benefits began to accrue on day 100, the 401 weeks run from there and all 2100 days are paid.
+example : iibDays { rating := 100, mmi := 736 } = 2071 ∧
+    iibDays { rating := 100, mmi := 736, diseaseAccrual := some 100 } = 2100 := by decide
+-- Report received on Monday, 27 July 2026: the fifth day is Saturday, 1 August, so payment
+-- may begin on Monday the 3rd, or the 4th if the 3rd were a legal holiday.
+example : s121bOn noHolidays (date 2026 7 27) = date 2026 8 3 ∧
+    s121bOn (· == date 2026 8 3) (date 2026 7 27) = date 2026 8 4 := by decide
+-- Report certifying MMI received on day 203: the fifth day is day 208. If
 -- the carrier disputes the 10 and reasonably assesses 6, it pays 18 weeks meanwhile.
 example : s121b 203 = 208 ∧
     s121c { rating := 10, mmi := 200, carrierRating := some 6 } = 18 := by decide
@@ -607,6 +646,15 @@ def dayOfDeathCounted : OpenQuestion where
     ('ends on ... the date of the employee's death') and § 408.081(d) ('terminates on the death')?"
   assumed := "Yes: the day of death is the last day of entitlement (`s121aEnds`)."
 
+/-- `s121a1`, `s083`, hence `iibEnds` and `iibDays`. -/
+def benefitPeriodsNotExtended : OpenQuestion where
+  sections := [(.LA, "408.121"), (.LA, "408.083"), (.GV, "311.014")]
+  question := "When the last day of the § 408.121(a)(1) period or of the § 408.083 period of \
+    401 weeks is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) extend \
+    entitlement to the next day that is not?"
+  assumed := "No: § 311.014(b) is applied to the carrier's time to begin payment (`s121bOn`), \
+    not to the periods that measure how long benefits run (`s121a1`, `s083`)."
+
 theorem fiftyCentTie_settled : Settled fiftyCentTie := sorry
 theorem whatIsRounded_settled : Settled whatIsRounded := sorry
 theorem minimumLiftsAnyAmount_settled : Settled minimumLiftsAnyAmount := sorry
@@ -619,6 +667,7 @@ theorem disabilityDayCount_settled : Settled disabilityDayCount := sorry
 theorem eighthDayOnset_settled : Settled eighthDayOnset := sorry
 theorem iibPeriodStart_settled : Settled iibPeriodStart := sorry
 theorem dayOfDeathCounted_settled : Settled dayOfDeathCounted := sorry
+theorem benefitPeriodsNotExtended_settled : Settled benefitPeriodsNotExtended := sorry
 
 end CaseLaw
 

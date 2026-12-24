@@ -9,8 +9,9 @@ confidential, and when a court may order it disclosed. Written from the official
 text, current through 2025.
 
 **Modelled.** (a)(1)–(3): the three kinds of confidential information. (b): the
-purposes for which the department itself may disclose it. (c)(1)–(3): the
-motion, hearing, notice, in camera review and finding a court order needs.
+condition on any disclosure of it; the subsection names no one who is or is not
+bound. (c)(1)–(3): the motion, hearing, notice, in camera review and finding a
+court order needs.
 
 Not modelled: (d), (d-1) and (e) (release by department rule to the subject, to
 a court with a matter pending, to representatives), (e-1), (f)–(g-1)
