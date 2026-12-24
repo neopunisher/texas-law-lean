@@ -193,10 +193,10 @@ TxLaw/Rules/Houston/Ch28CreditAccess.lean,Houston,Ch28CreditAccess,156,5,2,17,,0
 TxLaw/Rules/Houston/Ch28DonationBoxes.lean,Houston,Ch28DonationBoxes,175,6,2,18,,1,BC:17.922 HS:342.006 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28HazardousEnterprises.lean,Houston,Ch28HazardousEnterprises,295,8,7,40,,1,GV:418.178 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28Hotels.lean,Houston,Ch28Hotels,298,6,7,36,,0,LG:54.001 LG:51.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch28JuvenileCurfew.lean,Houston,Ch28JuvenileCurfew,207,6,3,17,,1,LG:370.008 FA:31.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28JuvenileCurfew.lean,Houston,Ch28JuvenileCurfew,225,6,4,18,,1,LG:370.008 FA:31.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28LodgingFacilities.lean,Houston,Ch28LodgingFacilities,135,2,5,16,,0,HS:242.003 HS:247.004 TX:156.001 TX:11.18 HR:42.002 HR:51.002,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28MassageEstablishments.lean,Houston,Ch28MassageEstablishments,138,3,2,11,,0,OC:455.001 OC:455.155 OC:455.104 OC:455.353,1,,1,1,,1
-TxLaw/Rules/Houston/Ch28MiscOffenses.lean,Houston,Ch28MiscOffenses,769,22,11,89,,3,LG:54.001 PE:43.24 PE:1.07 LG:43.052 PE:43.02,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28MiscOffenses.lean,Houston,Ch28MiscOffenses,886,22,19,93,,3,LG:54.001 PE:43.24 PE:1.07 LG:43.052 PE:43.02,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28ResidentialParking.lean,Houston,Ch28ResidentialParking,198,5,4,24,,0,TN:683.001 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28SecurityCameras.lean,Houston,Ch28SecurityCameras,107,3,2,10,,1,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,Houston,Ch28SexuallyOriented,409,11,6,51,,2,LG:243.010 LG:243.002 PE:22.021 PE:22.011,1,,1,1,,1
@@ -253,7 +253,7 @@ TxLaw/Rules/Houston/Ch47Wastes.lean,Houston,Ch47Wastes,421,15,10,47,,3,PE:12.23 
 TxLaw/Rules/Houston/Ch47WaterCharges.lean,Houston,Ch47WaterCharges,699,21,19,73,,3,PE:37.02 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch47WaterShortage.lean,Houston,Ch47WaterShortage,508,9,16,38,,1,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Common.lean,Houston,Common,443,11,15,44,,0,LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Noise.lean,Houston,Noise,364,19,8,20,,3,HS:437.029,1,,1,1,,1
+TxLaw/Rules/Houston/Noise.lean,Houston,Noise,408,19,12,22,,3,HS:437.029,1,,1,1,,1
 TxLaw/Rules/IN/HealthInformationDisclosure.lean,IN,HealthInformationDisclosure,122,3,0,8,,0,IN:602.001 IN:602.002 IN:602.051 IN:602.053,1,,1,1,,1
 TxLaw/Rules/IN/InsurancePromptPayment.lean,IN,InsurancePromptPayment,806,29,14,50,,9,IN:542.051 IN:542.053 IN:542.054 IN:542.055 IN:542.056 IN:542.057 IN:542.058 IN:542.059 IN:542.060 IN:542A.001 IN:542A.002 IN:30.002 FI:304.003 GV:311.014 GV:311.026 GV:662.003 GV:662.021,1,,1,1,,1
 TxLaw/Rules/IN/LifePolicyRequiredProvisions.lean,IN,LifePolicyRequiredProvisions,723,23,16,36,,3,IN:1101.001 IN:1101.002 IN:1101.005 IN:1101.006 IN:1101.008 IN:1101.009 IN:1101.011 IN:1101.051 IN:1101.052 IN:1101.053 IN:884.402 IN:884.403 IN:1152.110 IN:30.002 GV:311.005 GV:311.014,1,,1,1,,1
