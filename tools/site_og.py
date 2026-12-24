@@ -155,7 +155,7 @@ for xx in range(ox-14, ox+14): px(xx, oy+62, gold2); px(xx, oy+63, dark)
 
 # --- right: numbers and the address ---
 rx = 800
-stats = [("123,382", "SECTIONS"), ("125,739", "REFS CHECKED"), ("346", "RULES BLOCKS")]
+stats = [("123,382", "SECTIONS"), ("125,739", "REFS CHECKED"), ("378", "RULES BLOCKS")]
 y = 232
 for big, small in stats:
     text(d, rx, y, big, 5, (245,248,255)); text(gd, rx, y, big, 5, (30,70,100))
