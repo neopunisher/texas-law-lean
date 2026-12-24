@@ -131,14 +131,14 @@ TxLaw/Rules/HS/MarihuanaGrading.lean,HS,MarihuanaGrading,519,20,7,40,,1,HS:481.1
 TxLaw/Rules/HS/PrivacyDisclosure.lean,HS,PrivacyDisclosure,215,6,1,9,,0,HS:181.001 HS:181.051 HS:181.052 HS:181.054 HS:181.055 HS:181.057 HS:181.058 HS:181.059 HS:181.060 HS:181.154 IN:602.001 IN:602.053,1,,1,1,,1
 TxLaw/Rules/HS/TobaccoAge21.lean,HS,TobaccoAge21,650,18,15,35,,2,HS:161.081 HS:161.0815 HS:161.082 HS:161.0825 HS:161.083 HS:161.088 HS:161.251 HS:161.252 HS:161.253 HS:161.255 HS:161.257 PE:12.23 TX:155.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch01GeneralProvisions.lean,Houston,Ch01GeneralProvisions,786,40,24,49,,9,OC:53.021 CP:132.001 GV:411.122 GV:411.087 LG:54.001 GV:406.101,1,,1,1,,1
-TxLaw/Rules/Houston/Ch02Administration.lean,Houston,Ch02Administration,1487,37,49,118,,5,CP:101.023 CP:101.101 BC:3.506 LG:203.044 LG:203.025 LG:202.001 LG:252.021 LG:54.001 PE:30.05 PE:46.03 GV:618.001 EL:41.001 EL:143.005 EL:143.007 EL:143.008 EL:1.006,1,,1,1,,1
+TxLaw/Rules/Houston/Ch02Administration.lean,Houston,Ch02Administration,1494,37,50,118,,5,CP:101.023 CP:101.101 BC:3.506 LG:203.044 LG:203.025 LG:202.001 LG:252.021 LG:54.001 PE:30.05 PE:46.03 GV:618.001 EL:41.001 EL:143.005 EL:143.007 EL:143.008 EL:1.006,1,,1,1,,1
 TxLaw/Rules/Houston/Ch02CouncilRules.lean,Houston,Ch02CouncilRules,809,21,24,64,,3,PE:42.01 PE:42.05,1,,1,1,,1
-TxLaw/Rules/Houston/Ch03AlcoholicBeverages.lean,Houston,Ch03AlcoholicBeverages,793,18,30,46,,6,AL:109.33 AL:109.59 AL:11.38 AL:61.36 ED:38.007 HR:42.002,1,,1,1,,1
-TxLaw/Rules/Houston/Ch04Ambulances.lean,Houston,Ch04Ambulances,588,16,21,35,,3,HS:773.003 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch03AlcoholicBeverages.lean,Houston,Ch03AlcoholicBeverages,797,18,30,46,,6,AL:109.33 AL:109.59 AL:11.38 AL:61.36 ED:38.007 HR:42.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch04Ambulances.lean,Houston,Ch04Ambulances,604,17,22,36,,4,HS:773.003 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch05Amusements.lean,Houston,Ch05Amusements,1532,47,47,120,,11,OC:1702.002 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch06Animals.lean,Houston,Ch06Animals,1908,43,55,186,,13,HS:826.021 HS:822.001 HS:822.003 HS:822.041 HS:822.042 HS:822.0421 HS:822.0424 HS:822.045 HS:823.001 HS:823.005 HS:829.001 AG:142.001 BC:71.002 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch07SecondhandDealers.lean,Houston,Ch07SecondhandDealers,1304,39,29,121,,8,OC:1956.001 OC:1956.037 OC:1956.038 OC:1956.051 OC:1956.055 OC:1956.056 OC:1956.057 OC:1956.058 OC:1956.059 OC:1956.060 OC:1956.063 OC:1956.123 CP:132.001 PE:37.09 PE:37.10 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch08AutoDealersWreckers.lean,Houston,Ch08AutoDealersWreckers,1310,32,45,145,,11,OC:2303.155 OC:2303.1552 OC:2303.160 OC:2302.251 OC:2308.001 OC:2308.201 OC:2308.451 OC:53.021 OC:2301.002 TN:501.091 TN:547.001 TN:683.001 CP:132.001 FI:371.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch07SecondhandDealers.lean,Houston,Ch07SecondhandDealers,1328,40,30,122,,9,OC:1956.001 OC:1956.037 OC:1956.038 OC:1956.051 OC:1956.055 OC:1956.056 OC:1956.057 OC:1956.058 OC:1956.059 OC:1956.060 OC:1956.063 OC:1956.123 CP:132.001 PE:37.09 PE:37.10 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch08AutoDealersWreckers.lean,Houston,Ch08AutoDealersWreckers,1353,34,46,147,,13,OC:2303.155 OC:2303.1552 OC:2303.160 OC:2302.251 OC:2308.001 OC:2308.201 OC:2308.451 OC:53.021 OC:2301.002 TN:501.091 TN:547.001 TN:683.001 CP:132.001 FI:371.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch09AirportOperations.lean,Houston,Ch09AirportOperations,695,10,26,55,,2,PE:49.01 PE:30.05 PE:2.03 TN:521.001 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch09GroundTransportation.lean,Houston,Ch09GroundTransportation,576,12,20,45,,2,TN:451.001 OC:2402.001 IN:1954.001 TN:643.102,1,,1,1,,1
 TxLaw/Rules/Houston/Ch09HazardAreas.lean,Houston,Ch09HazardAreas,421,13,10,35,,2,LG:241.001 LG:241.011 LG:241.032 GV:791.001,1,,1,1,,1
@@ -146,28 +146,28 @@ TxLaw/Rules/Houston/Ch09Heliports.lean,Houston,Ch09Heliports,521,12,18,50,,5,HS:
 TxLaw/Rules/Houston/Ch09LandUse.lean,Houston,Ch09LandUse,565,17,13,42,,6,LG:241.001 LG:241.003 GV:791.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch09Petroleum.lean,Houston,Ch09Petroleum,249,7,8,16,,2,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch10BuildingStandards.lean,Houston,Ch10BuildingStandards,719,17,15,70,,5,LG:214.001 LG:214.0011 LG:214.002 LG:214.0015 LG:54.033 LG:54.034 LG:54.035 PR:92.331,1,,1,1,,1
-TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,Houston,Ch10DeedAdjudication,598,15,20,56,,2,LG:54.001 LG:54.017 LG:54.032 LG:214.001 LG:212.152 LG:212.153 LG:212.155,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10DeedAdjudication.lean,Houston,Ch10DeedAdjudication,601,15,20,56,,2,LG:54.001 LG:54.017 LG:54.032 LG:214.001 LG:212.152 LG:212.153 LG:212.155,1,,1,1,,1
 TxLaw/Rules/Houston/Ch10FireHazards.lean,Houston,Ch10FireHazards,382,10,6,26,,2,LG:54.001 LG:214.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch10General.lean,Houston,Ch10General,442,14,10,26,,2,LG:54.001 LG:51.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch10Habitability.lean,Houston,Ch10Habitability,588,21,21,52,,5,LG:214.219 LG:250.003 LG:250.004 PR:92.153 PR:92.162 ED:61.003,1,,1,1,,1
-TxLaw/Rules/Houston/Ch10HouseMoving.lean,Houston,Ch10HouseMoving,647,18,15,65,,2,LG:54.001 TN:621.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10Habitability.lean,Houston,Ch10Habitability,610,22,22,53,,6,LG:214.219 LG:250.003 LG:250.004 PR:92.153 PR:92.162 ED:61.003,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10HouseMoving.lean,Houston,Ch10HouseMoving,663,19,16,66,,3,LG:54.001 TN:621.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch10Nuisances.lean,Houston,Ch10Nuisances,735,17,18,82,,4,LG:54.001 HS:342.006 HS:342.007 HS:342.008 TN:683.071 TN:683.072 TN:683.073 TN:683.074 TN:683.077,1,,1,1,,1
-TxLaw/Rules/Houston/Ch10NumberingModular.lean,Houston,Ch10NumberingModular,415,9,7,44,,1,OC:1202.002 OC:1201.003 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch10NumberingModular.lean,Houston,Ch10NumberingModular,430,10,8,45,,2,OC:1202.002 OC:1201.003 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch11Alarms.lean,Houston,Ch11Alarms,791,19,32,72,,5,OC:1702.286 PE:42.06 LG:214.201 LG:214.207,1,,1,1,,1
 TxLaw/Rules/Houston/Ch12ConventionFacilities.lean,Houston,Ch12ConventionFacilities,231,12,5,16,,2,LG:54.001 GV:791.011,1,,1,1,,1
 TxLaw/Rules/Houston/Ch13EmergencyManagement.lean,Houston,Ch13EmergencyManagement,274,9,7,15,,2,GV:418.108 GV:418.173 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,Houston,Ch14CivilServiceGeneral,798,21,29,61,,4,LG:143.006 LG:143.002 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch14ExamsAndAppointments.lean,Houston,Ch14ExamsAndAppointments,710,21,19,56,,5,LG:143.047 LG:143.027 LG:51.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch14CivilServiceGeneral.lean,Houston,Ch14CivilServiceGeneral,800,21,29,61,,4,LG:143.006 LG:143.002 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch14ExamsAndAppointments.lean,Houston,Ch14ExamsAndAppointments,746,22,20,59,,6,LG:143.047 LG:143.027 LG:51.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch14LayoffsAndResignations.lean,Houston,Ch14LayoffsAndResignations,504,11,17,39,,4,LG:146.001 LG:146.002 LG:51.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,Houston,Ch14LeaveAndDiscipline,620,15,22,47,,3,LG:143.046 LG:174.001 LG:143.052,1,,1,1,,1
+TxLaw/Rules/Houston/Ch14LeaveAndDiscipline.lean,Houston,Ch14LeaveAndDiscipline,627,15,23,47,,3,LG:143.046 LG:174.001 LG:143.052,1,,1,1,,1
 TxLaw/Rules/Houston/Ch14SickAndMilitaryLeave.lean,Houston,Ch14SickAndMilitaryLeave,527,17,19,40,,4,GV:437.202 LG:143.045 GV:311.026,1,,1,1,,1
 TxLaw/Rules/Houston/Ch15BusinessPrograms.lean,Houston,Ch15BusinessPrograms,749,20,22,65,,6,LG:271.9051 LG:271.905 LG:252.021 LG:252.0215 GV:2254.004,1,,1,1,,1
 TxLaw/Rules/Houston/Ch15Contracts.lean,Houston,Ch15Contracts,905,20,23,82,,5,LG:252.021 LG:252.043 GV:2253.021 LA:61.019 LA:61.001 PE:31.04 GV:2254.002 GV:573.002 LG:252.062,1,,1,1,,1
 TxLaw/Rules/Houston/Ch16MunicipalCourts.lean,Houston,Ch16MunicipalCourts,694,19,19,52,,2,LG:106.002 LG:106.003 LG:134.103 LG:134.154 TN:682.009 TN:682.010 TN:682.011 GV:311.014 CR:45A.261,1,,1,1,,1
-TxLaw/Rules/Houston/Ch17FairHousing.lean,Houston,Ch17FairHousing,749,25,19,53,,4,PR:301.021 PR:301.041 PR:301.043 PR:301.090 PR:301.112 PR:301.153 PR:301.154,1,,1,1,,1
-TxLaw/Rules/Houston/Ch18Ethics.lean,Houston,Ch18Ethics,1083,19,44,96,,5,PE:36.10 EL:251.001 EL:254.031 GV:553.002 LG:145.003 LG:145.004 LG:145.009 LG:145.010 LG:171.004 BC:3.104 GV:551.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch17FairHousing.lean,Houston,Ch17FairHousing,775,26,21,54,,5,PR:301.021 PR:301.041 PR:301.043 PR:301.090 PR:301.112 PR:301.153 PR:301.154,1,,1,1,,1
+TxLaw/Rules/Houston/Ch18Ethics.lean,Houston,Ch18Ethics,1100,20,44,97,,6,PE:36.10 EL:251.001 EL:254.031 GV:553.002 LG:145.003 LG:145.004 LG:145.009 LG:145.010 LG:171.004 BC:3.104 GV:551.002,1,,1,1,,1
 TxLaw/Rules/Houston/Ch19Floodplain.lean,Houston,Ch19Floodplain,1003,29,34,72,,5,WA:16.315 LG:54.001 LG:54.004,1,,1,1,,1
-TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,Houston,Ch20FoodAndDrugs,699,10,38,69,,2,HS:438.046 HS:438.018 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch20FoodAndDrugs.lean,Houston,Ch20FoodAndDrugs,711,10,40,69,,2,HS:438.046 HS:438.018 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch21Health.lean,Houston,Ch21Health,1185,25,54,77,,5,HS:121.033 HS:382.002 LG:217.042 HS:191.0045 HS:191.022,1,,1,1,,1
 TxLaw/Rules/Houston/Ch22StreetVendors.lean,Houston,Ch22StreetVendors,396,10,13,25,,2,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch23LakeHouston.lean,Houston,Ch23LakeHouston,1367,30,40,117,,5,LG:54.001 PE:9.21 PE:30.05 PW:31.071 PW:31.092 PW:31.104 PW:31.105,1,,1,1,,1
@@ -175,12 +175,12 @@ TxLaw/Rules/Houston/Ch24Libraries.lean,Houston,Ch24Libraries,471,15,22,40,,1,PE:
 TxLaw/Rules/Houston/Ch25ParadesMusicEvents.lean,Houston,Ch25ParadesMusicEvents,974,22,35,74,,6,TX:11.20 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch25SpecialEvents.lean,Houston,Ch25SpecialEvents,949,31,27,69,,4,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch26Delinquent.lean,Houston,Ch26Delinquent,461,8,23,30,,1,TN:683.001 OC:2308.452 OC:2308.456,1,,1,1,,1
-TxLaw/Rules/Houston/Ch26Facilities.lean,Houston,Ch26Facilities,443,8,21,40,,1,OC:2308.004 OC:2308.301 OC:2308.302 OC:2308.257,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26Facilities.lean,Houston,Ch26Facilities,500,9,23,41,,2,OC:2308.004 OC:2308.301 OC:2308.302 OC:2308.257,1,,1,1,,1
 TxLaw/Rules/Houston/Ch26General.lean,Houston,Ch26General,723,18,28,52,,4,TN:681.008 TN:681.006 TN:681.011 OC:2308.354 TN:664.001 TN:551.351,1,,1,1,,1
-TxLaw/Rules/Houston/Ch26Meters.lean,Houston,Ch26Meters,509,12,24,34,,3,LG:54.001 TN:681.006 TN:681.008,1,,1,1,,1
-TxLaw/Rules/Houston/Ch26OffStreet.lean,Houston,Ch26OffStreet,805,17,24,76,,5,TN:551.201 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch26PermitAreas.lean,Houston,Ch26PermitAreas,710,15,25,61,,4,OC:2308.354 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch26Valet.lean,Houston,Ch26Valet,465,9,17,42,,3,LG:54.001 LG:51.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26Meters.lean,Houston,Ch26Meters,530,13,24,35,,4,LG:54.001 TN:681.006 TN:681.008,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26OffStreet.lean,Houston,Ch26OffStreet,812,17,24,76,,5,TN:551.201 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26PermitAreas.lean,Houston,Ch26PermitAreas,739,16,27,62,,5,OC:2308.354 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch26Valet.lean,Houston,Ch26Valet,484,9,18,42,,3,LG:54.001 LG:51.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch27MiniWarehouses.lean,Houston,Ch27MiniWarehouses,429,14,17,26,,3,PE:37.09 PE:37.10 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28AdultArcades.lean,Houston,Ch28AdultArcades,478,11,17,41,,3,LG:243.010 LG:243.002,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28AdultEstablishmentFee.lean,Houston,Ch28AdultEstablishmentFee,120,4,2,13,,0,BC:102.052 LG:54.001,1,,1,1,,1
@@ -188,10 +188,10 @@ TxLaw/Rules/Houston/Ch28ApartmentCrime.lean,Houston,Ch28ApartmentCrime,259,7,8,2
 TxLaw/Rules/Houston/Ch28BoardingHomes.lean,Houston,Ch28BoardingHomes,335,4,8,31,,1,HS:247.002 HS:242.003 TX:156.001 TX:11.18 HR:42.002 HR:51.002 HR:48.052,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28Byob.lean,Houston,Ch28Byob,266,6,8,24,,1,AL:105.06 AL:1.04 OC:2001.002,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28ConvenienceStores.lean,Houston,Ch28ConvenienceStores,242,4,5,13,,2,LG:250.003 LG:250.004,1,,1,1,,1
-TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,Houston,Ch28CorrectionalFacilities,326,8,8,32,,2,LG:54.001 LG:51.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28CorrectionalFacilities.lean,Houston,Ch28CorrectionalFacilities,342,9,8,33,,3,LG:54.001 LG:51.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28CreditAccess.lean,Houston,Ch28CreditAccess,191,6,3,19,,1,FI:393.601 FI:393.001 FI:393.627,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28DonationBoxes.lean,Houston,Ch28DonationBoxes,229,7,5,20,,2,BC:17.922 HS:342.006 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch28HazardousEnterprises.lean,Houston,Ch28HazardousEnterprises,402,11,14,41,,2,GV:418.178 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch28HazardousEnterprises.lean,Houston,Ch28HazardousEnterprises,425,12,15,42,,3,GV:418.178 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28Hotels.lean,Houston,Ch28Hotels,446,8,14,43,,1,LG:54.001 LG:51.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28JuvenileCurfew.lean,Houston,Ch28JuvenileCurfew,225,6,4,18,,1,LG:370.008 FA:31.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28LodgingFacilities.lean,Houston,Ch28LodgingFacilities,183,4,6,17,,1,HS:242.003 HS:247.004 TX:156.001 TX:11.18 HR:42.002 HR:51.002,1,,1,1,,1
@@ -203,7 +203,7 @@ TxLaw/Rules/Houston/Ch28SexuallyOriented.lean,Houston,Ch28SexuallyOriented,599,1
 TxLaw/Rules/Houston/Ch28ShortTermRentals.lean,Houston,Ch28ShortTermRentals,283,6,4,23,,1,TX:156.001 PE:20A.02 PE:43.02 PE:43.021 PE:43.03 PE:43.04 PE:43.05 PE:22.02 PE:22.011 PE:22.021 PE:21.02 PE:43.25 PE:43.251 PE:42.01 PE:42.12,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28SyntheticDrugs.lean,Houston,Ch28SyntheticDrugs,146,4,2,9,,1,HS:481.002 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch28Towers.lean,Houston,Ch28Towers,404,9,11,41,,2,LG:54.001 GV:551.002,1,,1,1,,1
-TxLaw/Rules/Houston/Ch29ManufacturedHomes.lean,Houston,Ch29ManufacturedHomes,845,13,32,55,,2,LG:54.001 OC:1201.003,1,,1,1,,1
+TxLaw/Rules/Houston/Ch29ManufacturedHomes.lean,Houston,Ch29ManufacturedHomes,865,14,31,56,,3,LG:54.001 OC:1201.003,1,,1,1,,1
 TxLaw/Rules/Houston/Ch29ParksAndSalesLots.lean,Houston,Ch29ParksAndSalesLots,1037,22,28,93,,5,LG:54.001 OC:1201.003,1,,1,1,,1
 TxLaw/Rules/Houston/Ch30NoiseMore.lean,Houston,Ch30NoiseMore,348,8,10,26,,1,HS:437.029 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch31OilGas.lean,Houston,Ch31OilGas,854,19,31,81,,4,LG:54.001,1,,1,1,,1
@@ -211,15 +211,15 @@ TxLaw/Rules/Houston/Ch32Parks.lean,Houston,Ch32Parks,1346,25,53,100,,9,EL:43.031
 TxLaw/Rules/Houston/Ch33HistoricPreservation.lean,Houston,Ch33HistoricPreservation,821,20,25,73,,6,LG:315.006 LG:211.003 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch33PlanningCommission.lean,Houston,Ch33PlanningCommission,333,10,10,32,,4,LG:212.002 LG:211.007 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch33PlansAndDistricts.lean,Houston,Ch33PlansAndDistricts,538,14,9,53,,5,LG:211.003 LG:211.007 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch33Trees.lean,Houston,Ch33Trees,977,24,42,80,,6,PR:82.003 LG:54.001 LG:212.002,1,,1,1,,1
-TxLaw/Rules/Houston/Ch34PoliceFire.lean,Houston,Ch34PoliceFire,1058,29,42,99,,4,LG:341.012 GV:752.053 HS:361.001 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch33Trees.lean,Houston,Ch33Trees,1016,24,43,80,,6,PR:82.003 LG:54.001 LG:212.002,1,,1,1,,1
+TxLaw/Rules/Houston/Ch34PoliceFire.lean,Houston,Ch34PoliceFire,1073,30,42,100,,5,LG:341.012 GV:752.053 HS:361.001 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch35PrisonFarm.lean,Houston,Ch35PrisonFarm,311,13,11,17,,2,CR:45A.262 CR:45A.264 CR:43.09 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch36PublicCharities.lean,Houston,Ch36PublicCharities,736,13,26,59,,3,LG:104.001 TN:552.0071 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch37Utilities.lean,Houston,Ch37Utilities,538,11,20,46,,3,UT:31.002 UT:101.003 UT:51.002 WA:13.002 WA:13.187,1,,1,1,,1
-TxLaw/Rules/Houston/Ch38Railroads.lean,Houston,Ch38Railroads,696,18,23,61,,3,LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch38Railroads.lean,Houston,Ch38Railroads,712,19,24,62,,4,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch39SolidWaste.lean,Houston,Ch39SolidWaste,1329,38,61,115,,8,LG:376.001 HS:365.011 HS:361.003 PE:37.10 LG:54.001 PE:6.02 PE:12.23,1,,1,1,,1
 TxLaw/Rules/Houston/Ch40Excavation.lean,Houston,Ch40Excavation,517,8,22,50,,1,LG:283.057 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch40General.lean,Houston,Ch40General,782,15,27,67,,1,TN:552.0071 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch40General.lean,Houston,Ch40General,789,15,28,67,,1,TN:552.0071 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch40PipelinesPaving.lean,Houston,Ch40PipelinesPaving,552,9,15,51,,3,TX:182.025 LG:54.001 LG:54.012 LG:54.017,1,,1,1,,1
 TxLaw/Rules/Houston/Ch40RelocationVehiclesNewsracks.lean,Houston,Ch40RelocationVehiclesNewsracks,599,12,28,43,,4,TN:502.001 OC:2308.452,1,,1,1,,1
 TxLaw/Rules/Houston/Ch40RightOfWaySidewalks.lean,Houston,Ch40RightOfWaySidewalks,642,14,20,57,,3,LG:284.002 LG:284.157 LG:283.057 LG:212.904,1,,1,1,,1
@@ -227,8 +227,8 @@ TxLaw/Rules/Houston/Ch40StreetWork.lean,Houston,Ch40StreetWork,720,13,39,62,,3,L
 TxLaw/Rules/Houston/Ch40TelecomAlleysObstructions.lean,Houston,Ch40TelecomAlleysObstructions,638,14,32,56,,4,LG:283.057 LG:283.001 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch40VendingWellsRacing.lean,Houston,Ch40VendingWellsRacing,480,9,19,50,,2,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch41StreetNames.lean,Houston,Ch41StreetNames,679,24,20,37,,3,LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch42LotsReserves.lean,Houston,Ch42LotsReserves,954,27,42,76,,7,LG:212.002 LG:212.015,1,,1,1,,1
-TxLaw/Rules/Houston/Ch42ParksBufferPedestrian.lean,Houston,Ch42ParksBufferPedestrian,628,21,27,60,,5,LG:212.002 LG:212.015,1,,1,1,,1
+TxLaw/Rules/Houston/Ch42LotsReserves.lean,Houston,Ch42LotsReserves,970,28,42,77,,8,LG:212.002 LG:212.015,1,,1,1,,1
+TxLaw/Rules/Houston/Ch42ParksBufferPedestrian.lean,Houston,Ch42ParksBufferPedestrian,648,22,28,61,,6,LG:212.002 LG:212.015,1,,1,1,,1
 TxLaw/Rules/Houston/Ch42PlattingProcedures.lean,Houston,Ch42PlattingProcedures,1072,24,30,81,,3,LG:212.002 LG:212.009 LG:212.015 LG:212.016 LG:42.021,1,,1,1,,1
 TxLaw/Rules/Houston/Ch42StreetsBuildingLines.lean,Houston,Ch42StreetsBuildingLines,1141,33,35,81,,6,LG:212.002 TX:311.008,1,,1,1,,1
 TxLaw/Rules/Houston/Ch43PoolSpaSafety.lean,Houston,Ch43PoolSpaSafety,714,24,29,54,,4,PR:204.004 LG:214.101 HS:757.001 HS:342.001,1,,1,1,,1
@@ -239,18 +239,18 @@ TxLaw/Rules/Houston/Ch45TrafficGeneral.lean,Houston,Ch45TrafficGeneral,709,18,22
 TxLaw/Rules/Houston/Ch45WeightsBikesPrograms.lean,Houston,Ch45WeightsBikesPrograms,1041,19,35,79,,7,TN:541.201 TN:551.201 TN:551.301,1,,1,1,,1
 TxLaw/Rules/Houston/Ch46DispatchWheelchair.lean,Houston,Ch46DispatchWheelchair,342,10,7,38,,2,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch46General.lean,Houston,Ch46General,706,29,20,56,,5,GV:418.108 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch46Limousines.lean,Houston,Ch46Limousines,514,13,12,48,,2,TN:643.101 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch46Limousines.lean,Houston,Ch46Limousines,542,14,15,49,,3,TN:643.101 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch46Pedicabs.lean,Houston,Ch46Pedicabs,392,11,12,34,,1,TN:551.101 TN:551.103 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch46SchoolJitneyShuttle.lean,Houston,Ch46SchoolJitneyShuttle,555,12,17,70,,2,TN:643.101 TN:541.201 TN:551.201 TN:551.351,1,,1,1,,1
 TxLaw/Rules/Houston/Ch46Taxicabs.lean,Houston,Ch46Taxicabs,742,29,20,74,,5,LG:54.001 TN:601.051,1,,1,1,,1
 TxLaw/Rules/Houston/Ch47General.lean,Houston,Ch47General,999,23,40,80,,5,LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch47ImpactFees.lean,Houston,Ch47ImpactFees,634,18,22,59,,4,LG:395.025 LG:395.024 LG:395.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47ImpactFees.lean,Houston,Ch47ImpactFees,638,18,22,59,,4,LG:395.025 LG:395.024 LG:395.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch47IndustrialWastewater.lean,Houston,Ch47IndustrialWastewater,743,17,26,76,,5,WA:7.251 GV:552.305 LG:54.001 LG:54.017,1,,1,1,,1
 TxLaw/Rules/Houston/Ch47MsdDrainage.lean,Houston,Ch47MsdDrainage,443,12,16,40,,2,HS:361.803 HS:361.807 HS:361.808 LG:552.045 LG:552.049 TX:11.20 ED:61.003 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch47SewerCharges.lean,Houston,Ch47SewerCharges,675,12,28,62,,3,LG:252.021 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47SewerCharges.lean,Houston,Ch47SewerCharges,687,12,29,62,,3,LG:252.021 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch47StormWater.lean,Houston,Ch47StormWater,482,14,13,52,,2,LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch47Wastes.lean,Houston,Ch47Wastes,479,17,14,49,,4,PE:12.23 LG:54.001,1,,1,1,,1
-TxLaw/Rules/Houston/Ch47WaterCharges.lean,Houston,Ch47WaterCharges,899,24,30,78,,5,PE:37.02 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47Wastes.lean,Houston,Ch47Wastes,495,18,15,50,,5,PE:12.23 LG:54.001,1,,1,1,,1
+TxLaw/Rules/Houston/Ch47WaterCharges.lean,Houston,Ch47WaterCharges,915,25,31,79,,6,PE:37.02 LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Ch47WaterShortage.lean,Houston,Ch47WaterShortage,611,13,20,43,,4,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Common.lean,Houston,Common,443,11,15,44,,0,LG:54.001,1,,1,1,,1
 TxLaw/Rules/Houston/Noise.lean,Houston,Noise,408,19,12,22,,3,HS:437.029,1,,1,1,,1

@@ -1,4 +1,11 @@
-[{"sections": [["CN", "16.50"]],
+[{"sections": [["LG", "51.001"]],
+  "question":
+  "Houston Code § 14-73: how does leave that does not count move the end of 'each one year period of actual service', and when is a period complete for an employee hired on 29 February?",
+  "name": "TxLaw.Rules.Houston.Ch14ExamsAndAppointments.CaseLaw.longevityYears",
+  "module": "TxLaw.Rules.Houston.Ch14ExamsAndAppointments",
+  "assumed":
+  "Each uncounted day moves the hire date a day later (`serviceStart`); the anniversary of 29 February is 28 February (`yearsOfService`)."},
+ {"sections": [["CN", "16.50"]],
   "question":
   "From what dates did art. XVI § 50(a)(6) take its present words in (L), (M)(ii), (M)(iii)'s exceptions, (Q) and (Q)(xi)?",
   "name":
@@ -172,6 +179,13 @@
   "module": "TxLaw.Rules.FA.StandardPossessionSchedule",
   "assumed":
   "To the Friday that begins the designated weekend, as § 153.312(c) counts its notice (`s312_b4_notice`)."},
+ {"sections": [["HS", "773.003"]],
+  "question":
+  "Houston Code § 4-7: does 'thereafter annually' mean within a year of the last passed inspection, or once in each calendar or permit year?",
+  "name": "TxLaw.Rules.Houston.Ch04Ambulances.CaseLaw.annualInspection",
+  "module": "TxLaw.Rules.Houston.Ch04Ambulances",
+  "assumed":
+  "Within a calendar year of the last pass, through its anniversary (`inspectionCurrent`)."},
  {"sections": [["BC", "601.154"]],
   "question":
   "Does § 601.154(1), which runs from receipt of \"the notice of cancellation\", require a reply to a late or otherwise invalid notice, when (3) speaks of \"a valid notice\"?",
@@ -417,6 +431,13 @@
   "TxLaw.Rules.OC.ManufacturerDealerControl.CaseLaw.thirdFranchisedLicense",
   "module": "TxLaw.Rules.OC.ManufacturerDealerControl",
   "assumed": "For every dealership (`hException`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 38-6(e): is the first year's 'proportioned amount' figured by days or by months, and is the effective date itself counted?",
+  "name": "TxLaw.Rules.Houston.Ch38Railroads.CaseLaw.firstYearProportion",
+  "module": "TxLaw.Rules.Houston.Ch38Railroads",
+  "assumed":
+  "By days of that calendar year, the effective date counted (`firstYearPayment`)."},
  {"sections": [["LG", "51.001"]],
   "question":
   "Houston Code § 14-111(c)–(d): when both a reemployment list and a promotion list exist, which is certified first absent a commission finding?",
@@ -545,6 +566,13 @@
   "name": "TxLaw.Rules.Houston.Ch43PoolSpaSafety.CaseLaw.residentialSpa",
   "module": "TxLaw.Rules.Houston.Ch43PoolSpaSafety",
   "assumed": "No: § 43-5, the specific rule, controls (`permitRequired`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 26-225: is a permit 'valid for a period of one year from the date of issuance' still good on the anniversary, and when does one issued on 29 February end?",
+  "name": "TxLaw.Rules.Houston.Ch26Meters.CaseLaw.permitYear",
+  "module": "TxLaw.Rules.Houston.Ch26Meters",
+  "assumed":
+  "Not on the anniversary; 28 February is the first day a 29 February permit is no longer good (`expiry`)."},
  {"sections":
   [["SD", "1004.152"],
    ["SD", "1005.053"],
@@ -1146,7 +1174,8 @@
   "Houston Code § 26-415(3): does 'no more than two convictions for offenses that occurred within any 12-month period during the preceding three years' bar three convictions spread over three years?",
   "name": "TxLaw.Rules.Houston.Ch26Valet.CaseLaw.drivingRecord",
   "module": "TxLaw.Rules.Houston.Ch26Valet",
-  "assumed": "No: the count is per 12-month window (`recordOk`)."},
+  "assumed":
+  "No: the count is per window of twelve calendar months, among offenses whose third anniversary (28 February for a 29 February offense) has not arrived (`recordOk`)."},
  {"sections": [["TX", "152.0215"]],
   "question":
   "§ 152.0215(a) reaches an on-road diesel motor vehicle \"over 14,000 pounds\" without saying which weight (empty, gross, or rated). Which weight is meant?",
@@ -1190,6 +1219,12 @@
   "module": "TxLaw.Rules.ED.ClassSizeAndOperatingMinutes",
   "assumed":
   "It excuses the year whatever the minutes (`complies`), not only the Memorial Day minutes (`op_g2Narrow`)."},
+ {"sections": [["LG", "214.219"]],
+  "question":
+  "Houston Code § 10-171(d): is the same date six months after the notice of designation is issued still inside 'for six months from' that date?",
+  "name": "TxLaw.Rules.Houston.Ch10Habitability.CaseLaw.registrationLastDay",
+  "module": "TxLaw.Rules.Houston.Ch10Habitability",
+  "assumed": "No (`registeredUnder171`)."},
  {"sections": [["PE", "19.03"]],
   "question":
   "For § 19.03(a)(8) and (a)(9), is the age of the person murdered the age at the time of the actor's conduct or at the time of death?",
@@ -1517,6 +1552,14 @@
   "module": "TxLaw.Rules.NR.OilSpillPenalties",
   "assumed":
   "Either measure may be used at the assessor's option, so the greater ceiling governs (`cMax`, `dMax`), and (c)'s $250 floor applies only to the per-day measure (`cAllows`); consequently the floor never binds (`c_floor_never_binds`) and the allowed amounts can have a hole (`c_allowed_has_gap`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 29-18(a)(4): when do '30 months from the date that the disaster event commenced' end where the 30th month has no such day, and may an authorization run through that day?",
+  "name":
+  "TxLaw.Rules.Houston.Ch29ManufacturedHomes.CaseLaw.disasterThirtyMonths",
+  "module": "TxLaw.Rules.Houston.Ch29ManufacturedHomes",
+  "assumed":
+  "On the month's last day, and through it (`disasterPlacementOk`)."},
  {"sections": [["EL", "254.181"], ["EL", "254.183"], ["EL", "254.064"]],
   "question":
   "Is a runoff part of \"the election\" for the $500 maximum of §§ 254.181-254.183 and the declaration of § 254.182, or a separate election with its own maximum?",
@@ -1554,6 +1597,13 @@
   "module": "TxLaw.Rules.CN.MarriageAndSchoolFinance",
   "assumed":
   "Edgewood's direct and close correlation between tax effort and resources. It is not computed; only whether some district taxes more and spends less is."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 42-206: when does the 'period of one year from the date of the final action' end for an action taken on 29 February, and is the anniversary inside it?",
+  "name": "TxLaw.Rules.Houston.Ch42LotsReserves.CaseLaw.leapDayDenial",
+  "module": "TxLaw.Rules.Houston.Ch42LotsReserves",
+  "assumed":
+  "The lot is eligible from the anniversary, 28 February for a 29 February action (`mayBeIncluded`)."},
  {"sections": [["LG", "211.007"]],
   "question":
   "Houston Code § 33-605: from what day do the 211 and 241 calendar days run for a conservation district, whose application no provision deems complete?",
@@ -1591,6 +1641,13 @@
   "module": "TxLaw.Rules.HR.MedicaidFraudCivilRemedies",
   "assumed":
   "No: an investigation begun on the day of furnishing counts as already begun, so (c)(2) requires furnishedDay < investigationDay (`c2`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 34-37(f): when does the 'one year of storage' begin, and is the item a gift on its anniversary or only the day after?",
+  "name": "TxLaw.Rules.Houston.Ch34PoliceFire.CaseLaw.yearOfStorage",
+  "module": "TxLaw.Rules.Houston.Ch34PoliceFire",
+  "assumed":
+  "It begins on the last of the lender's thirty days; a gift from the anniversary of that day (`loanStatus`)."},
  {"sections":
   [["IN", "1101.005"],
    ["IN", "1101.009"],
@@ -1683,6 +1740,12 @@
   "assumed": "No: an inventory never justifies opening a closed container."},
  {"sections": [["LG", "54.001"]],
   "question":
+  "Houston Code § 47-73(d)(2): is a test on the same date a year before the request 'within the previous 12 months'?",
+  "name": "TxLaw.Rules.Houston.Ch47WaterCharges.CaseLaw.retestAnniversary",
+  "module": "TxLaw.Rules.Houston.Ch47WaterCharges",
+  "assumed": "Yes (`retestCharged`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
   "Houston Code § 47-61(f)(3): does 'all water supplied under an untreated water supply contract', in the subsection on contract treated water, mean treated water?",
   "name": "TxLaw.Rules.Houston.Ch47WaterCharges.CaseLaw.untreatedInTreated",
   "module": "TxLaw.Rules.Houston.Ch47WaterCharges",
@@ -1704,6 +1767,13 @@
   "module": "TxLaw.Rules.IN.InsurancePromptPayment",
   "assumed":
   "(c) replaces (a) for such claims and (b) is not applied to (c) (`s058`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 8-131(d)(5): when does an accident leave 'the preceding 36 months', and where does 'any 12 month period' begin and end?",
+  "name": "TxLaw.Rules.Houston.Ch08AutoDealersWreckers.CaseLaw.accidentMonths",
+  "module": "TxLaw.Rules.Houston.Ch08AutoDealersWreckers",
+  "assumed":
+  "It leaves on the day 36 months after it; a period starts on an accident and stops short of the day 12 months later (`accidentsOk`)."},
  {"sections": [["IN", "1301.137"], ["IN", "1301.1054"]],
   "question":
   "Under § 1301.137(c) and (f), is 'the date the insurer was required to pay the claim' the determination date, including one extended by § 1301.1054(b)?",
@@ -2527,6 +2597,14 @@
   "module": "TxLaw.Rules.PE.Stalking",
   "assumed":
   "Yes: (a)(1) is an independent element, so feelings alone without conduct of the (a)(1) kind do not complete the offense (`s42072_a1` and `s42072_a2` are both required)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 42-273(e)–(f): is an application filed on the first anniversary of a refusal still barred by 'for one year', and when does the year from a 29 February refusal end?",
+  "name":
+  "TxLaw.Rules.Houston.Ch42ParksBufferPedestrian.CaseLaw.reapplicationYear",
+  "module": "TxLaw.Rules.Houston.Ch42ParksBufferPedestrian",
+  "assumed":
+  "Accepted from the anniversary, 28 February for a 29 February refusal (`reapplicationAccepted`)."},
  {"sections": [["LG", "212.009"], ["LG", "212.0091"]],
   "question":
   "Is a timely disapproval whose statement fails § 212.0091 a failure to 'approve, approve with conditions, or disapprove a plat within the prescribed period' under § 212.009(d), so that the certificate of failure to act must issue on request?",
@@ -3864,6 +3942,12 @@
   "module": "TxLaw.Rules.PR.SecurityDeposit",
   "assumed":
   "Only then; before it nothing he holds is wrongfully withheld (`settled`, `wrongfullyWithheld`)."},
+ {"sections": [["PR", "301.112"]],
+  "question":
+  "Houston Code §§ 17-42(c)(2), 17-45: is a day exactly five (or seven) years earlier inside 'the five-year period ending on the date of the filing', 'the 7 year period' and 'the preceding five years'?",
+  "name": "TxLaw.Rules.Houston.Ch17FairHousing.CaseLaw.anniversaryInPeriod",
+  "module": "TxLaw.Rules.Houston.Ch17FairHousing",
+  "assumed": "Yes (`penaltyCaps`, `priorOrderReported`)."},
  {"sections": [["PE", "30.05"]],
   "question":
   "Houston Code § 24-7(a): is an item left in the return box after closing on a day the library was open deemed returned that day, or on the open day before it?",
@@ -3879,6 +3963,13 @@
   "module": "TxLaw.Rules.SD.HospitalDistrictTaxRateTemplate",
   "assumed":
   "Yes, on the literal words of § 1014.251(b)(1) (`b1014_251`). This is the weaker reading: § 1014.205, the specific provision, points the other way (`b1014_251_specific`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 10-250: is a sales-lot permit 'valid for one year from the date of issuance' still good on the anniversary, and when does one issued on 29 February end?",
+  "name": "TxLaw.Rules.Houston.Ch10NumberingModular.CaseLaw.salesLotPermitYear",
+  "module": "TxLaw.Rules.Houston.Ch10NumberingModular",
+  "assumed":
+  "Good through the anniversary; 28 February for a 29 February permit (`salesLotPermitValid`)."},
  {"sections": [["PE", "33.021"]],
   "question":
   "§ 33.021(e)(2) asks that the actor be 'not more than three years older than the minor'. Is that measured from birth day to birth day, or in completed years of age? Where the person is a minor only because the actor believes so, whose age is compared?",
@@ -5610,6 +5701,14 @@
   "module": "TxLaw.Rules.SD.DirectorElectionNoticeTemplate",
   "assumed":
   "Days are counted under GV § 311.014(a): publication on the 35th (or 30th) day before the election is timely (`atLeastDaysBefore`, not `atLeastDaysBeforeClear`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 8-131(d)(3): is a course completed on the same date a year before the application 'within the preceding 12 months'?",
+  "name":
+  "TxLaw.Rules.Houston.Ch08AutoDealersWreckers.CaseLaw.courseTwelveMonths",
+  "module": "TxLaw.Rules.Houston.Ch08AutoDealersWreckers",
+  "assumed":
+  "Yes (`driverQualified`), while an accident on the matching day is outside (d)(5)'s 36 months (`accidentsOk`)."},
  {"sections": [["LG", "212.002"]],
   "question":
   "Houston Code § 42-188.5: does (a)'s second alternative reach a property 33 feet or wider, though the section opens 'for existing lots narrower than 33 feet'?",
@@ -5719,6 +5818,13 @@
   "name": "TxLaw.Rules.NR.OilSpillPenalties.CaseLaw.fFloorAboveCap",
   "module": "TxLaw.Rules.NR.OilSpillPenalties",
   "assumed": "The maximum controls; the floor gives way to it (`fAllows`)."},
+ {"sections": [["BC", "3.104"]],
+  "question":
+  "Houston Code § 18-82(1): when has a lender that began business on 29 February conducted it 'continuously for more than one year'?",
+  "name": "TxLaw.Rules.Houston.Ch18Ethics.CaseLaw.lenderOneYear",
+  "module": "TxLaw.Rules.Houston.Ch18Ethics",
+  "assumed":
+  "From 1 March of the next year, past `plusYears`' 28 February anniversary (`restrictedGiftOffense`)."},
  {"sections": [["FA", "153.312"], ["FA", "153.316"], ["GV", "311.026"]],
   "question":
   "Does \"Notwithstanding Section 153.316\" in § 153.312(c) displace the timeliness rule of § 153.316(8) (notice timely if received or postmarked by the due day), or only the exchange-place terms of § 153.316 that conflict with (c)?",
@@ -6202,6 +6308,13 @@
   "module": "TxLaw.Rules.HR.MedicaidFraudCivilRemedies",
   "assumed":
   "Simple interest on a 365-day year, rounded down, days counted as recoveredDay − receivedDay (one endpoint excluded) (`a2`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 47-561(a): does 'not less than once a year' mean within a year of the last inspection, or once in each calendar year?",
+  "name": "TxLaw.Rules.Houston.Ch47Wastes.CaseLaw.onceAYear",
+  "module": "TxLaw.Rules.Houston.Ch47Wastes",
+  "assumed":
+  "Within a calendar year of the last, through its anniversary (`inspectionOverdue`)."},
  {"sections": [["TN", "643.101"]],
   "question":
   "Houston Code § 46-202(a): what does the incomplete clause 'operate in a manner under which persons picked up' authorize?",
@@ -6294,6 +6407,13 @@
   "module": "TxLaw.Rules.FI.MoneyServices",
   "assumed":
   "A reciprocal promise to make money or monetary value available at a later time or a different location (the Department, from former § 151.301(b)(4))."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 28-159(a)(4): is 'a one-year period' any year running from a notice, or a January-to-December calendar year?",
+  "name":
+  "TxLaw.Rules.Houston.Ch28CorrectionalFacilities.CaseLaw.oneYearPeriod",
+  "module": "TxLaw.Rules.Houston.Ch28CorrectionalFacilities",
+  "assumed": "Any year running from a notice (`moreThanFiveInYear`)."},
  {"sections": [["CP", "134.003"], ["CP", "134.005"]],
   "question":
   "When one defendant answers for one theft both as the thief under § 134.005(a)(1) and as a person with the duty of control under (a)(2), does the plaintiff recover under one paragraph or the sum of both?",
@@ -6433,6 +6553,13 @@
   "module": "TxLaw.Rules.Houston.Ch47ImpactFees",
   "assumed":
   "No: one extension (`letterAlive`); the other reading is `letterExpiryRenewable`."},
+ {"sections": [["TN", "643.101"]],
+  "question":
+  "Houston Code §§ 46-208(e), 46-218, 46-235(b): is an inspection made on the same date twelve (or six) months before still 'in the last twelve months' or 'within' the months 'preceding'?",
+  "name": "TxLaw.Rules.Houston.Ch46Limousines.CaseLaw.inspectionLookBack",
+  "module": "TxLaw.Rules.Houston.Ch46Limousines",
+  "assumed":
+  "Yes (`stateInspectionSuffices`, `sightseeingTempOk`, `limousineTempOk`)."},
  {"sections": [["PR", "91.001"]],
   "question":
   "§ 91.001(d) makes the tenant liable for rent 'only up to the date of termination'. Is rent owed for that day itself?",
@@ -6950,6 +7077,14 @@
   "name": "TxLaw.Rules.Houston.Ch02Administration.CaseLaw.departmentSeal",
   "module": "TxLaw.Rules.Houston.Ch02Administration",
   "assumed": "Both readings are modelled (`sealOffense` with `logoIsSeal`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 28-232(a)(2): is a revocation exactly two years before the application is filed 'during the two-year period preceding' the filing?",
+  "name":
+  "TxLaw.Rules.Houston.Ch28HazardousEnterprises.CaseLaw.revocationTwoYears",
+  "module": "TxLaw.Rules.Houston.Ch28HazardousEnterprises",
+  "assumed":
+  "Yes, through the second anniversary of the revocation (`mustApprove`)."},
  {"sections": [["PR", "92.0561"]],
   "question":
   "In § 92.0561(e)(4), is a condition \"covered by Paragraph (A), (B), or (C)\" of (d)(3) only when that paragraph's event has occurred, or whenever it is the kind of condition the paragraph addresses (sewage or flooding, water stopped, inadequate heat or cooling) even if the paragraph's other elements fail?",
@@ -9695,6 +9830,13 @@
   "TxLaw.Rules.Houston.Ch14LeaveAndDiscipline.CaseLaw.licenseExceptionWeapon",
   "module": "TxLaw.Rules.Houston.Ch14LeaveAndDiscipline",
   "assumed": "No, a handgun only (`weaponViolation`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 10-49(e)(4): is a repair-lot license that 'shall expire one year from the date of its issuance' still good on the anniversary, and when does one issued on 29 February expire?",
+  "name": "TxLaw.Rules.Houston.Ch10HouseMoving.CaseLaw.repairLotYear",
+  "module": "TxLaw.Rules.Houston.Ch10HouseMoving",
+  "assumed":
+  "Good through the anniversary; 28 February for a 29 February license (`repairLotLicenseValid`)."},
  {"sections": [["HS", "243.016"], ["HS", "244.016"], ["HS", "254.206"]],
   "question":
   "What is \"the appropriate amount\" to be remitted under § 243.016(g) when the penalty is reduced or not upheld?",
@@ -10514,6 +10656,12 @@
   "module": "TxLaw.Rules.TX.FranchiseTaxThresholds",
   "assumed":
   "The change is rounded, and on a tie its size is rounded up, so a tied decrease takes the total down (`s171006_b`, `roundChange true`)."},
+ {"sections": [["OC", "2308.257"]],
+  "question":
+  "Houston Code § 26-652(a)(2): is a permit revoked on the same date a year before still revoked 'during the preceding one year period'?",
+  "name": "TxLaw.Rules.Houston.Ch26Facilities.CaseLaw.revocationAnniversary",
+  "module": "TxLaw.Rules.Houston.Ch26Facilities",
+  "assumed": "No: a permit may issue on that date (`bootPermitIssues`)."},
  {"sections": [["ED", "25.085"]],
   "question":
   "Under § 25.085(e), may enrollment be revoked for \"more than five absences in a semester\" that occurred in an earlier semester of the same school year, or only in the current semester (or in any semester, including earlier years)?",
@@ -10726,6 +10874,13 @@
   "name": "TxLaw.Rules.Houston.Ch09Petroleum.CaseLaw.activitiesReached",
   "module": "TxLaw.Rules.Houston.Ch09Petroleum",
   "assumed": "Yes to both (`unlawful`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 7-55(a)(7)b.: is a conviction exactly ten years before the filing 'within ten years immediately preceding the filing of the application'?",
+  "name": "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.tenthAnniversary",
+  "module": "TxLaw.Rules.Houston.Ch07SecondhandDealers",
+  "assumed":
+  "Yes, through the tenth anniversary (`convictionListed`); `Ch01GeneralProvisions.within` assumes the opposite for § 1-10."},
  {"sections": [["LA", "62.052"], ["LA", "62.053"]],
   "question":
   "For a tipped employee, is the § 62.053 meal and lodging credit added to the amount § 62.052(a) takes from 29 U.S.C. § 203(m), or is it already part of that amount?",
@@ -10895,6 +11050,13 @@
   "module": "TxLaw.Rules.CP.TcpaMotionTimeline",
   "assumed":
   "Yes; a late ruling is not void and displaces the denial (`disposition`). A late grant is error, but harmless if made within 20 days after the deadline (`lateGrantHarmless`)."},
+ {"sections": [["LG", "54.001"]],
+  "question":
+  "Houston Code § 26-341(b): when does a permit 'valid for one year from its date of issuance' on 29 February end?",
+  "name": "TxLaw.Rules.Houston.Ch26PermitAreas.CaseLaw.leapDayPermit",
+  "module": "TxLaw.Rules.Houston.Ch26PermitAreas",
+  "assumed":
+  "On 28 February of the next year, as `plusYears` counts (`validHours`)."},
  {"sections":
   [["SD", "3842.159"],
    ["SD", "3842.002"],

@@ -1,6 +1,6 @@
 # Open work
 
-Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
+Generated 2026-12-24 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 29: 8 rewrote a block, 13 rest on a court of appeals |
 | Open questions (`Settled` stubs), state law | 1,182 |
-| Open questions, Houston ordinances | 441 |
+| Open questions, Houston ordinances | 464 |
 | Interpretive choices marked "A choice", state law | 1,113 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2179 / 36 / 1 / 1415 / 7 |
 | Sections a rules block cites | 2,746 of 123,382 (2.2%) |
@@ -4786,7 +4786,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-Houston ordinance blocks: 441 open questions in 121 blocks (`TxLaw/Rules/Houston/`); list them with `grep -rn "theorem .*: Settled" TxLaw/Rules/Houston`.
+Houston ordinance blocks: 464 open questions in 121 blocks (`TxLaw/Rules/Houston/`); list them with `grep -rn "theorem .*: Settled" TxLaw/Rules/Houston`.
 
 ### 1.6 Smaller interpretive choices
 

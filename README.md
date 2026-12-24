@@ -149,11 +149,11 @@ repaired, and overseer rounds rechecked every file and queued new blocks.
 | | |
 |---|---|
 | Blocks passing `tools/check_rules.py` | 378 of 378, in 30 codes and the Houston ordinances |
-| Theorems written | 6,986 |
-| Worked examples (`#guard` / `example`) | 4,958 |
+| Theorems written | 7,009 |
+| Worked examples (`#guard` / `example`) | 4,986 |
 | Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 2,740 |
-| Case-law questions | 29 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,623 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
-| Lines | 223,168 |
+| Case-law questions | 29 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,646 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
+| Lines | 223,799 |
 
 `tools/check_rules.py` compiles each file on its own. It fails a file with
 `sorry`, `axiom`, `native_decide`, `unsafe` or Mathlib outside the stub shape,
@@ -162,7 +162,7 @@ block), `results/rules.json`, and `TxLaw/Rules.lean`, which imports every
 passing block. `TxLaw.lean` imports that.
 
 **Axiom audit.** `tools/ci/Axioms.lean` checks every `TxLaw` constant with
-`collectAxioms` after the build: 144,436 on 2026-12-23. The 1,624 `_settled`
+`collectAxioms` after the build: 144,467 on 2026-12-24. The 1,647 `_settled`
 stubs are skipped, as they depend on `sorryAx` by design. The rest use at most
 `propext`, `Quot.sound` and `Classical.choice`.
 
@@ -197,7 +197,7 @@ stubs are skipped, as they depend on `sorryAx` by design. The rest use at most
 | TX | 9 | 204 | 93 | 49 |
 | UT | 4 | 125 | 42 | 30 |
 | WA | 6 | 120 | 42 | 25 |
-| Houston (`Rules/Houston/`) | 124 | 2,033 | 2,696 | 441 |
+| Houston (`Rules/Houston/`) | 124 | 2,056 | 2,724 | 464 |
 
 **Questions only case law can settle.** Where the text leaves a choice, a block
 picks one reading to compute with, and records the question in a
