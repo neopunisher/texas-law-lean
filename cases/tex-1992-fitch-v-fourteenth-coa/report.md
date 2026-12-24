@@ -13,19 +13,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The office falls within § 172.024(a)(10)  
   `(EL.PrimaryFilingFeeAndPetition.a10 office).isSome = true`
   — amended since 1992-01-02 and not accounted for: 2003-09-01 (act): EL 172.024; 2005-09-01 H.B. 1163: EL 172.024; 2005-09-01 H.B. 964: EL 172.024; 2009-05-19 H.B. 328: EL 172.024; 2009-09-01 S.B. 1016: EL 172.024; 2011-09-01 H.B. 2702: EL 172.024; and 1 more
-  — other cited sections amended since: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; and 15 more
+  — other cited sections amended since: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; and 17 more
 - ◌ stale, holds under today's text: 500 signatures would otherwise be required (§ 172.025)  
   `EL.PrimaryFilingFeeAndPetition.required office.office V = 500`
   — amended since 1992-01-02 and not accounted for: 2003-09-01 (act): EL 172.024; 2005-09-01 H.B. 1163: EL 172.024; 2005-09-01 H.B. 964: EL 172.024; 2009-05-19 H.B. 328: EL 172.024; 2009-09-01 S.B. 1016: EL 172.024; 2011-09-01 H.B. 2702: EL 172.024; and 1 more
-  — other cited sections amended since: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; and 15 more
+  — other cited sections amended since: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; and 17 more
 - ◌ stale, holds under today's text: The statutory minimum for the petition in lieu was 750 (500 + 250 under § 172.021(e))  
   `EL.PrimaryFilingFeeAndPetition.requiredInLieu office V = 750`
   — amended since 1992-01-02 and not accounted for: 2003-09-01 (act): EL 172.024; 2005-09-01 H.B. 1163: EL 172.024; 2005-09-01 H.B. 964: EL 172.024; 2009-05-19 H.B. 328: EL 172.024; 2009-09-01 S.B. 1016: EL 172.024; 2011-09-01 H.B. 2702: EL 172.024; and 1 more
-  — other cited sections amended since: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; and 15 more
+  — other cited sections amended since: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; and 17 more
 - ◌ stale, holds under today's text: Fitch's 2,058 signatures were well beyond the statutory minimum  
   `EL.PrimaryFilingFeeAndPetition.requiredInLieu office V ≤ 2058`
   — amended since 1992-01-02 and not accounted for: 2003-09-01 (act): EL 172.024; 2005-09-01 H.B. 1163: EL 172.024; 2005-09-01 H.B. 964: EL 172.024; 2009-05-19 H.B. 328: EL 172.024; 2009-09-01 S.B. 1016: EL 172.024; 2011-09-01 H.B. 2702: EL 172.024; and 1 more
-  — other cited sections amended since: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; and 15 more
+  — other cited sections amended since: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; and 17 more
 
 ## TxLaw.Rules.EL.PrimaryFilingFeeAndPetition
 
@@ -48,7 +48,7 @@ Facts as formalized:
 | `PrimaryFilingFeeAndPetition.Level.ofNat` | `EL.PrimaryFilingFeeAndPetition.Level.districtCountyPrecinct` |  |
 | `PrimaryFilingFeeAndPetition.Office.ofNat` | `EL.PrimaryFilingFeeAndPetition.Office.otherCountyOffice` |  |
 | `PrimaryFilingFeeAndPetition.a1` | `none` | (a)(1): "United States senator ... $5,000" |
-| `PrimaryFilingFeeAndPetition.a2` | `none` | (a)(2): "office elected statewide, except United States senator ... 3,750" |
+| `PrimaryFilingFeeAndPetition.a2` | `none` | (a)(2): "office elected statewide, except United States senator ... 3,750". **A choice:** a justice of the Fifteenth Court of Appeals is elected statewide and is also a "justice of a court of appeals" under (a)(7)–(8). (7)–(8), which name the office, are read as governing over the general words of (2) (Government Code § 311.026(b), applied by § 1.003(a)), so (2) takes only the other statewide offices. `a2Literal` is the other reading. |
 | `PrimaryFilingFeeAndPetition.a3` | `none` | (a)(3): "United States representative ... 3,125" |
 | `PrimaryFilingFeeAndPetition.a4` | `none` | (a)(4): "state senator ... 1,250" |
 | `PrimaryFilingFeeAndPetition.a5` | `none` | (a)(5): "state representative ... 750" |
@@ -71,6 +71,7 @@ Facts as formalized:
 | `PrimaryFilingFeeAndPetition.a17` | `none` | (a)(17): "office of the county government for which this schedule does not otherwise prescribe a fee ... 750". The proviso is not tested here: it is enforced by the caller choosing `otherCountyOffice` only for an office that (1)–(16) do not name. |
 | `PrimaryFilingFeeAndPetition.applicable` | `[250000]` | Every fee the schedule prescribes for these facts. |
 | `PrimaryFilingFeeAndPetition.fee` | `250000` | The filing fee. `fee_exactly_one` shows the schedule gives exactly one fee for every office, so taking the first is no choice. |
+| `PrimaryFilingFeeAndPetition.a2Literal` | `none` | The other reading of (a)(2), kept for comparison: "office elected statewide" takes in the Fifteenth Court of Appeals too. |
 | `PrimaryFilingFeeAndPetition.a9LastAntecedent` | `some 150000` | The other reading of (a)(9): "district judge" stands alone and only "judge specified by Section 52.092(d)" carries the "does not otherwise prescribe" proviso. |
 | `PrimaryFilingFeeAndPetition.a10Broad` | `some 250000` | A disfavoured reading of (a)(10), kept only for comparison: a family district judge is a "district judge". The separate naming of "criminal district judge" in (10) and § 52.092(d)(6)–(8) rule it out. |
 | `PrimaryFilingFeeAndPetition.s2B` | `1200000` | (2)(B): "two percent of the total vote" |
@@ -82,12 +83,14 @@ Facts as formalized:
 | `PrimaryFilingFeeAndPetition.requiredInLieu` | `750` | § 172.021(e): a candidate covered by (e) who files the petition in lieu of the fee needs "the minimum number of signatures ... increased by 250". |
 | `PrimaryFilingFeeAndPetition.requiredWithFee` | `250` | § 172.021(e): a covered candidate "who chooses to pay the filing fee must also" file a petition with at least 250 signatures. |
 
-**Amended since 1992-01-02** (the application for the March 1992 primary was filed (deadline 2 Jan 1992)); rows that take no date read today's text: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; 2003 (act): EL 52.092; 2003-06-20 (act): EL 172.021; 2003-09-01 (act): EL 172.021, EL 172.024, EL 52.092; 2005-09-01 H.B. 1163: EL 172.024; 2005-09-01 H.B. 964: EL 172.024; 2009-05-19 H.B. 328: EL 172.024, EL 52.092; 2009-09-01 S.B. 1016: EL 172.024, EL 52.092; 2011-09-01 H.B. 1135: EL 141.062; and 10 more
+**Amended since 1992-01-02** (the application for the March 1992 primary was filed (deadline 2 Jan 1992)); rows that take no date read today's text: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; 2003 (act): EL 52.092; 2003-06-20 (act): EL 172.021; 2003-09-01 (act): EL 172.021, EL 172.024, EL 52.092, GV 22.201; 2005-09-01 H.B. 1163: EL 172.024; 2005-09-01 H.B. 964: EL 172.024; 2005-09-01 H.B. 1077: GV 22.201; 2009-05-19 H.B. 328: EL 172.024, EL 52.092; 2009-09-01 S.B. 1016: EL 172.024, EL 52.092; and 12 more
 
 Open questions these results assume an answer to:
 
 - In § 172.024(a)(9), does "for which this schedule does not otherwise prescribe a fee" qualify "district judge" as well as "judge specified by Section 52.092(d)", so that a district judge covered by (a)(10) pays only the (a)(10) fee?  
   *Assumed:* Yes: the proviso qualifies both, so (a)(9) yields to (a)(10) (`a9`, `fee`); specific-over-general would give the same fee under the last-antecedent reading (`a9LastAntecedent`).
+- Is the filing fee for a justice of the Fifteenth Court of Appeals, who is elected statewide, the $3,750 of § 172.024(a)(2) for an office elected statewide or the court of appeals fee of § 172.024(a)(7)-(8)?  
+  *Assumed:* The court of appeals fee (`a8`, `fee`): the specific words govern the general ones (GV 311.026(b)); (a)(2) read literally is `a2Literal`.
 - In § 172.025(2)(B), what does "unless that number is under 50" refer to: two percent of the total gubernatorial vote, or the total vote itself?  
   *Assumed:* Two percent of the total vote (`under50`, `s2`); reading it as the total vote (`s2TotalVote`) would leave (i) "50" without effect.
 - When two percent or 20 percent of the vote under § 172.025(2)(B) is not a whole number, is the minimum number of signatures rounded (up, down or to nearest) before comparison?  

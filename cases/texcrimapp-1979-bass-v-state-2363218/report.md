@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: No art. 26.13(a)(2) right to withdraw: the court had not rejected the agreement  
   `mayWithdrawPlea bargain courtRejected pleaDay = false`
-  — dated rule: checked against the text in force on 1977-09-01; the 43 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
+  — dated rule: checked against the text in force on 1977-09-01; the 49 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
 - ✓ proved: A plea induced by a promise the State did not keep cannot stand  
   `mayAcceptPlea state pleaDay = false`
-  — dated rule: checked against the text in force on 1977-09-01; the 43 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
+  — dated rule: checked against the text in force on 1977-09-01; the 49 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -45,7 +45,7 @@ date 1977 9 1
 | `PleasAndWaivers.capitalNeedsGuiltyPlea` | `false` | Art. 1.14 as first enacted in the 1965 Code: "the defendant may enter a plea of guilty before the court and waive trial by jury". Not guilty and nolo contendere were added effective August 28, 1967. |
 | `PleasAndWaivers.mayAcceptPlea` | `false` | (b): "unless it appears that the defendant is mentally competent and the plea is free and voluntary". Before June 19, 1975: "unless it plainly appears that he is sane, and is uninfluenced by any consideration of fear, or by any persuasion, or delusive hope of pardon". The words do not say who must ask. A record with nothing on fear or persuasion failed (Heathcock v. State (1973); Wade v. State (1974)); counsel's questions helped supply it in Clayton v. State (1973). |
 
-**Amended since 1977-09-01** (the plea of guilty was taken); rows that take no date read today's text: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; and 24 more
+**Amended since 1977-09-01** (the plea of guilty was taken); rows that take no date read today's text: 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; and 27 more
 
 Open questions these results assume an answer to:
 
@@ -53,4 +53,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

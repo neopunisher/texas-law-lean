@@ -54,11 +54,13 @@ Facts as formalized:
   transportationComms := false,
   criticalInfraCopper := false,
   criticalInfraImpaired := false,
-  killedInDutyOrAgLabor := false }
+  killedInDutyOrAgLabor := false,
+  committed := date 2025 9 1 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
+| `CriminalMischief.acts2025Apply` | `true` | S.B. 1333 (89th Leg.), §§ 4–5, and S.B. 1646 (89th Leg.), § 3.03: their changes to § 28.03 apply "only to an offense committed on or after" 1 September 2025, and the former law governs an earlier one. S.B. 1646 took effect on 30 May 2025, but § 3.03 still starts its Penal Code changes on 1 September. |
 | `CriminalMischief.damagedOrDestroyed` | `true` | "Damage or destruction", as (b)(4)(B), (b)(6)(B), (f), (h), (i) and (l) use it. **A choice:** only `act = .damaged` counts. Markings under (a)(3) and tampering under (a)(2) are treated as never being "damage", though markings can harm property and § 28.06(b) measures a damaged item's loss as a repair cost. The text does not say whether markings that damage property count; on this encoding graffiti on a church is graded by (b), not (f) (`f_raises_but_not_for_graffiti`). |
 | `CriminalMischief.culpable` | `true` | (a), opening words: "without the effective consent of the owner", and "intentionally or knowingly" in each paragraph. |
 | `CriminalMischief.a1` | `true` | (a)(1): "damages or destroys the tangible property of the owner" |
@@ -72,8 +74,8 @@ Facts as formalized:
 | `CriminalMischief.b1B` | `false` | (b)(1)(B): "except as provided in Subdivision (3)(A) or (3)(B), it causes substantial inconvenience to others" |
 | `CriminalMischief.b2` | `false` | (b)(2): "$100 or more but less than $750" |
 | `CriminalMischief.b4A` | `false` | (b)(4)(A): "$2,500 or more but less than $30,000" |
-| `CriminalMischief.b6B` | `false` | (b)(6)(B): "$1,000 or more but less than $300,000, if (i) the property damaged or destroyed is a habitation; and (ii)" trespass is shown |
-| `CriminalMischief.b4B` | `false` | (b)(4)(B): "except as provided in Subdivision (6)(B), less than $2,500, if the property damaged or destroyed is a habitation and if the damage or destruction is caused by a firearm or explosive weapon" |
+| `CriminalMischief.b6B` | `false` | (b)(6)(B): "$1,000 or more but less than $300,000, if (i) the property damaged or destroyed is a habitation; and (ii)" trespass is shown. Added by S.B. 1333, so not for an offense before 1 September 2025. |
+| `CriminalMischief.b4B` | `false` | (b)(4)(B): "except as provided in Subdivision (6)(B), less than $2,500, if the property damaged or destroyed is a habitation and if the damage or destruction is caused by a firearm or explosive weapon". S.B. 1333 added the exception; before 1 September 2025 there was none, and `b6B` is false then. |
 | `CriminalMischief.b4C` | `false` | (b)(4)(C): "less than $2,500, if the property was a fence" for livestock or game animals |
 | `CriminalMischief.b4D` | `false` | (b)(4)(D): "less than $30,000 and the actor" impairs a public service or diverts public communications or gas. A public water supply is treated as outside "other public service" in (D)(i): (d) defines "public water supply" as a term apart from "other public service", and (b)(3)(B) deals with water on its own. So `waterImpairedOrDiverted` does not feed this clause. |
 | `CriminalMischief.b4E` | `false` | (b)(4)(E): "less than $30,000, if the property is a motor vehicle that is damaged, destroyed, or tampered with" in removing a catalytic converter. **A choice:** markings under (a)(3) are treated as neither damage nor tampering, so a vehicle only marked is outside (E); the text does not say whether markings that damage the vehicle count. |
@@ -96,7 +98,7 @@ Facts as formalized:
 | `CriminalMischief.hSub` | `false` | (h): the same, for "a public or private elementary school, secondary school, or institution of higher education" |
 | `CriminalMischief.i` | `false` | (i): "Notwithstanding Subsection (b) ... a felony of the first degree if the property is livestock and the damage is caused by introducing" a listed disease |
 | `CriminalMischief.j` | `false` | (j): "Notwithstanding Subsection (b) ... a felony of the third degree if" the property "damaged, destroyed, or tampered with" is transportation communications equipment or a device "and (2) the amount of the pecuniary loss ... is less than $150,000". **A choice:** as in `b4E`, markings under (a)(3) are treated as neither damage nor tampering, so a signal only marked is outside (j); the text does not say whether markings that damage it count. |
-| `CriminalMischief.l` | `false` | (l): "Notwithstanding Subsection (b) ... a felony of the third degree if" a copper or brass component of a critical infrastructure facility is damaged or destroyed and the facility is impaired. No condition on the amount of loss. |
+| `CriminalMischief.l` | `false` | (l): "Notwithstanding Subsection (b) ... a felony of the third degree if" a copper or brass component of a critical infrastructure facility is damaged or destroyed and the facility is impaired. No condition on the amount of loss. Added by S.B. 1646, so not for an offense before 1 September 2025. |
 | `CriminalMischief.gradeLiteral` | `Grade.classA (max Term.years 1, fine ≤ $4000)` | Reading 1, the words. (b) applies "Except as provided by Subsections (f) and (h)", and (i), (j), (l) apply "Notwithstanding Subsection (b)", so where one of them applies its grade is the grade, higher or lower than (b)'s. **A choice:** when several of (f), (h), (i), (j), (l) apply, the text does not rank them; this takes the highest among them. |
 | `CriminalMischief.appliesAny .classC` | `false` | Reading 2: every subsection that applies is a floor, and the highest grade any of them gives is the grade. This departs from the words "Except as provided by" in (b) and "Notwithstanding Subsection (b)" in (i), (j), (l), which make those subsections displace (b). It is offered only as the reading that avoids the anomalies in `f_can_lower_a_grade` and `l_has_no_ceiling`. |
 | `CriminalMischief.appliesAny .classB` | `false` | Reading 2: every subsection that applies is a floor, and the highest grade any of them gives is the grade. This departs from the words "Except as provided by" in (b) and "Notwithstanding Subsection (b)" in (i), (j), (l), which make those subsections displace (b). It is offered only as the reading that avoids the anomalies in `f_can_lower_a_grade` and `l_has_no_ceiling`. |
@@ -155,11 +157,13 @@ Facts as formalized:
   transportationComms := false,
   criticalInfraCopper := false,
   criticalInfraImpaired := false,
-  killedInDutyOrAgLabor := false }
+  killedInDutyOrAgLabor := false,
+  committed := date 2025 9 1 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
+| `CriminalMischief.acts2025Apply` | `true` | S.B. 1333 (89th Leg.), §§ 4–5, and S.B. 1646 (89th Leg.), § 3.03: their changes to § 28.03 apply "only to an offense committed on or after" 1 September 2025, and the former law governs an earlier one. S.B. 1646 took effect on 30 May 2025, but § 3.03 still starts its Penal Code changes on 1 September. |
 | `CriminalMischief.damagedOrDestroyed` | `true` | "Damage or destruction", as (b)(4)(B), (b)(6)(B), (f), (h), (i) and (l) use it. **A choice:** only `act = .damaged` counts. Markings under (a)(3) and tampering under (a)(2) are treated as never being "damage", though markings can harm property and § 28.06(b) measures a damaged item's loss as a repair cost. The text does not say whether markings that damage property count; on this encoding graffiti on a church is graded by (b), not (f) (`f_raises_but_not_for_graffiti`). |
 | `CriminalMischief.culpable` | `false` | (a), opening words: "without the effective consent of the owner", and "intentionally or knowingly" in each paragraph. |
 | `CriminalMischief.a1` | `false` | (a)(1): "damages or destroys the tangible property of the owner" |
@@ -173,8 +177,8 @@ Facts as formalized:
 | `CriminalMischief.b1B` | `false` | (b)(1)(B): "except as provided in Subdivision (3)(A) or (3)(B), it causes substantial inconvenience to others" |
 | `CriminalMischief.b2` | `false` | (b)(2): "$100 or more but less than $750" |
 | `CriminalMischief.b4A` | `false` | (b)(4)(A): "$2,500 or more but less than $30,000" |
-| `CriminalMischief.b6B` | `false` | (b)(6)(B): "$1,000 or more but less than $300,000, if (i) the property damaged or destroyed is a habitation; and (ii)" trespass is shown |
-| `CriminalMischief.b4B` | `false` | (b)(4)(B): "except as provided in Subdivision (6)(B), less than $2,500, if the property damaged or destroyed is a habitation and if the damage or destruction is caused by a firearm or explosive weapon" |
+| `CriminalMischief.b6B` | `false` | (b)(6)(B): "$1,000 or more but less than $300,000, if (i) the property damaged or destroyed is a habitation; and (ii)" trespass is shown. Added by S.B. 1333, so not for an offense before 1 September 2025. |
+| `CriminalMischief.b4B` | `false` | (b)(4)(B): "except as provided in Subdivision (6)(B), less than $2,500, if the property damaged or destroyed is a habitation and if the damage or destruction is caused by a firearm or explosive weapon". S.B. 1333 added the exception; before 1 September 2025 there was none, and `b6B` is false then. |
 | `CriminalMischief.b4C` | `false` | (b)(4)(C): "less than $2,500, if the property was a fence" for livestock or game animals |
 | `CriminalMischief.b4D` | `false` | (b)(4)(D): "less than $30,000 and the actor" impairs a public service or diverts public communications or gas. A public water supply is treated as outside "other public service" in (D)(i): (d) defines "public water supply" as a term apart from "other public service", and (b)(3)(B) deals with water on its own. So `waterImpairedOrDiverted` does not feed this clause. |
 | `CriminalMischief.b4E` | `false` | (b)(4)(E): "less than $30,000, if the property is a motor vehicle that is damaged, destroyed, or tampered with" in removing a catalytic converter. **A choice:** markings under (a)(3) are treated as neither damage nor tampering, so a vehicle only marked is outside (E); the text does not say whether markings that damage the vehicle count. |
@@ -197,7 +201,7 @@ Facts as formalized:
 | `CriminalMischief.hSub` | `false` | (h): the same, for "a public or private elementary school, secondary school, or institution of higher education" |
 | `CriminalMischief.i` | `false` | (i): "Notwithstanding Subsection (b) ... a felony of the first degree if the property is livestock and the damage is caused by introducing" a listed disease |
 | `CriminalMischief.j` | `false` | (j): "Notwithstanding Subsection (b) ... a felony of the third degree if" the property "damaged, destroyed, or tampered with" is transportation communications equipment or a device "and (2) the amount of the pecuniary loss ... is less than $150,000". **A choice:** as in `b4E`, markings under (a)(3) are treated as neither damage nor tampering, so a signal only marked is outside (j); the text does not say whether markings that damage it count. |
-| `CriminalMischief.l` | `false` | (l): "Notwithstanding Subsection (b) ... a felony of the third degree if" a copper or brass component of a critical infrastructure facility is damaged or destroyed and the facility is impaired. No condition on the amount of loss. |
+| `CriminalMischief.l` | `false` | (l): "Notwithstanding Subsection (b) ... a felony of the third degree if" a copper or brass component of a critical infrastructure facility is damaged or destroyed and the facility is impaired. No condition on the amount of loss. Added by S.B. 1646, so not for an offense before 1 September 2025. |
 | `CriminalMischief.gradeLiteral` | `Grade.classA (max Term.years 1, fine ≤ $4000)` | Reading 1, the words. (b) applies "Except as provided by Subsections (f) and (h)", and (i), (j), (l) apply "Notwithstanding Subsection (b)", so where one of them applies its grade is the grade, higher or lower than (b)'s. **A choice:** when several of (f), (h), (i), (j), (l) apply, the text does not rank them; this takes the highest among them. |
 | `CriminalMischief.appliesAny .classC` | `false` | Reading 2: every subsection that applies is a floor, and the highest grade any of them gives is the grade. This departs from the words "Except as provided by" in (b) and "Notwithstanding Subsection (b)" in (i), (j), (l), which make those subsections displace (b). It is offered only as the reading that avoids the anomalies in `f_can_lower_a_grade` and `l_has_no_ceiling`. |
 | `CriminalMischief.appliesAny .classB` | `false` | Reading 2: every subsection that applies is a floor, and the highest grade any of them gives is the grade. This departs from the words "Except as provided by" in (b) and "Notwithstanding Subsection (b)" in (i), (j), (l), which make those subsections displace (b). It is offered only as the reading that avoids the anomalies in `f_can_lower_a_grade` and `l_has_no_ceiling`. |

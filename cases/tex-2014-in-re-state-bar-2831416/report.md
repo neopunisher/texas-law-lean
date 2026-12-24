@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Art. 1.14(a): the acquitted defendant may waive his expunction rights  
   `mayWaive expunctionRight Charge.felony decided = true`
-  — dated rule: checked against the text in force on 2014-08-22; the 9 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2014-08-22; the 10 later amendments to its sections are accounted for
   — other cited sections amended since: 2015-09-01 S.B. 1517: CR 1.051; 2017-09-01 H.B. 351: CR 27.14; 2017-09-01 S.B. 1913: CR 27.14; 2019-09-01 H.B. 1528: CR 27.14; and 1 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
@@ -41,10 +41,10 @@ date 2014 8 22
 | `PleasAndWaivers.juryWaivable` | `true` | Is this a case in which a jury may be waived on day `d`? Art. 1.13(a): "other than a capital felony case in which the state notifies the court and the defendant that it will seek the death penalty". |
 | `PleasAndWaivers.mayWaive` | `true` | (a): "may waive any rights secured him by law except" the capital jury, which goes only "in the manner permitted by Article 1.13(b)". |
 | `PleasAndWaivers.lostBySilence` | `true` | Is the right lost by failing to ask for it? Marin v. State, 851 S.W.2d 275 (Tex. Crim. App. 1993): jury and counsel must be expressly waived; most other rights are forfeited by silence. Art. 1.14(a) speaks of waiver and says nothing of silence, so the classes are case law, decided right by right: not forfeited are a right not yet recognized at trial (Ex parte Chambers, 688 S.W.2d 483 (1984); later treatment not checked), the preparation time (Marin), personal presence (Tates v. State (2025)) and the admonishments (Davison v. State, 405 S.W.3d 682 (2013)). `.otherStatutory` is for a right with no class of its own here. |
-| `PleasAndWaivers.needsEvidence .false` | `true` | Does art. 1.15 require the State's evidence? Only for a felony without "the verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. |
-| `PleasAndWaivers.needsEvidence .true` | `false` | Does art. 1.15 require the State's evidence? Only for a felony without "the verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. |
+| `PleasAndWaivers.needsEvidence .false` | `true` | Does art. 1.15 require the State's evidence? Only for a felony without "the verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. No day: the older words "felony cases less than capital" say in which cases a jury may be waived, not which may rest on a plea without evidence; and a capital case in which the State waived death "was in effect reduced to a non-capital case" (Clardy v. State (1968), on a plea of May 1966). |
+| `PleasAndWaivers.needsEvidence .true` | `false` | Does art. 1.15 require the State's evidence? Only for a felony without "the verdict of a jury"; a plea of guilty tried to a jury is a jury verdict. No day: the older words "felony cases less than capital" say in which cases a jury may be waived, not which may rest on a plea without evidence; and a capital case in which the State waived death "was in effect reduced to a non-capital case" (Clardy v. State (1968), on a plea of May 1966). |
 
-**Amended since 2014-08-22** (the decision); rows that take no date read today's text: 2015-09-01 S.B. 1517: CR 1.051; 2017-09-01 H.B. 1507: CR 26.13; 2017-09-01 H.B. 351: CR 27.14; 2017-09-01 S.B. 1913: CR 27.14; 2019-09-01 H.B. 1996: CR 26.13; 2019-09-01 H.B. 1528: CR 27.14; 2021-01-01 H.B. 4173: CR 26.13; 2025-01-01 H.B. 4504: CR 27.14; 2025-09-01 S.B. 761: CR 26.13
+**Amended since 2014-08-22** (the decision); rows that take no date read today's text: 2015-09-01 S.B. 1517: CR 1.051; 2017-09-01 H.B. 1507: CR 26.13; 2017-09-01 H.B. 351: CR 27.14; 2017-09-01 S.B. 1913: CR 27.14; 2017-09-01 H.B. 3165: CR 27.18; 2019-09-01 H.B. 1996: CR 26.13; 2019-09-01 H.B. 1528: CR 27.14; 2021-01-01 H.B. 4173: CR 26.13; 2025-01-01 H.B. 4504: CR 27.14; 2025-09-01 S.B. 761: CR 26.13
 
 Open questions these results assume an answer to:
 
@@ -52,4 +52,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

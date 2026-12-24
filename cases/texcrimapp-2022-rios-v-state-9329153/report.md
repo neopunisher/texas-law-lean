@@ -42,7 +42,8 @@ Facts as formalized:
   stateFiledBeforePlea := true,
   stateConsentedInOpenCourt := true,
   hasAttorney := true,
-  under2719 := false }
+  under2719 := false,
+  video := none }
 ```
 ```lean
 -- tried : Day
@@ -54,7 +55,7 @@ date 2019 2 28
 | `PleasAndWaivers.capitalWaivable` | `true` | May a capital defendant waive a jury at all on day `d`? Art. 1.13(b) from September 1, 1991; from January 1, 1966 to June 14, 1973 art. 1.14 let him when the State gave up death (before August 28, 1967 only on a plea of guilty: `capitalNeedsGuiltyPlea`); otherwise never. |
 | `PleasAndWaivers.capitalNeedsGuiltyPlea` | `false` | Art. 1.14 as first enacted in the 1965 Code: "the defendant may enter a plea of guilty before the court and waive trial by jury". Not guilty and nolo contendere were added effective August 28, 1967. |
 | `PleasAndWaivers.s113Reaches` | `true` | Art. 1.13 reaches felonies before September 1, 1991 ("classified as a felony less than capital") and "any offense" after; a misdemeanor guilty plea is under art. 27.14(a), where "the defendant or his counsel may waive a jury". |
-| `PleasAndWaivers.defects` | `[CR.PleasAndWaivers.Defect.notInWriting, CR.PleasAndWaivers.Defect.notInOpenCourt]` | Every requirement of art. 1.13 the waiver misses on day `d`. |
+| `PleasAndWaivers.defects` | `[CR.PleasAndWaivers.Defect.notInWriting, CR.PleasAndWaivers.Defect.notInOpenCourt]` | Every requirement of art. 1.13 the waiver misses on day `d`. "In person" and "in open court" are excused under art. 27.19, and by a videoconference that meets art. 27.18(a) (`videoMayBeAccepted`). A choice: art. 27.18(a) names only provisions requiring "open court"; it is read to excuse "in person" too (`CaseLaw.videoInPerson`). |
 | `PleasAndWaivers.validWaiver` | `false` |  |
 | `PleasAndWaivers.mayTryWithoutJury` | `false` | May the judge try the case without a jury? Art. 1.13(a) gives the right "conditioned" on a waiver "made in person by the defendant in writing in open court with the consent and approval of the court, and the attorney representing the state", and art. 1.15 repeats it for felonies. So he may not without the State's consent or the court's, and a bench judgment so obtained is a nullity (In re State ex rel. Ogg, 618 S.W.3d 361 (Tex. Crim. App. 2021)), nor when another of those conditions is missing (Lira v. State (Tex. Crim. App. 2023)). Entry of the court's consent on the minutes records it and is not treated as a condition. Where art. 1.13 does not reach (`s113Reaches`), only the two consents are asked. |
 
@@ -66,4 +67,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

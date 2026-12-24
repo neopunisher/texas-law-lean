@@ -25,6 +25,7 @@ Facts as formalized:
 -- magistration : Magistration
 { takenBeforeMagistrate := true,
   hours := 2,
+  minutes := 0,
   county := TxLaw.Rules.CR.AppealsArrestAndStrikes.MagistrateCounty.countyOfArrest,
   toExpedite := true,
   warnings := [TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit,
@@ -34,7 +35,8 @@ Facts as formalized:
                TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.rightToSilence,
                TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable,
                TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.counselAtInterview,
-               TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.terminateInterview] }
+               TxLaw.Rules.CR.AppealsArrestAndStrikes.Warning.terminateInterview],
+  offenseCommitted := none }
 ```
 ```lean
 -- arrested : Day
@@ -48,12 +50,13 @@ date 1969 11 12
 | rule | result | what it is |
 |---|---|---|
 | `AppealsArrestAndStrikes.daysToAppeal` | `15` | (d): 20 days; 15 for an order entered before 1 September 2007 (H.B. 1801 (2007) §§ 2, 4). |
-| `AppealsArrestAndStrikes.lastDayToAppeal` | `date 1969 11 27` | The last day to file. "entered by the court" means the day the judge signed (*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday or Sunday moves to Monday (`CaseLaw.weekendExtends`); holidays are not modelled. |
-| `AppealsArrestAndStrikes.requiredWarnings` | `[CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit, CR.AppealsArrestAndStrikes.Warning.rightToCounsel, CR.AppealsArrestAndStrikes.Warning.rightToSilence, CR.AppealsArrestAndStrikes.Warning.counselAtInterview, CR.AppealsArrestAndStrikes.Warning.terminateInterview, CR.AppealsArrestAndStrikes.Warning.appointedCounselIfIndigent, CR.AppealsArrestAndStrikes.Warning.examiningTrial, CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable]` | (a): the warnings required on the day of arrest. "the procedures for requesting appointment of counsel" is in the text H.B. 2120 (2005) amended and is not in the older text quoted in *Darden*; before 1 September 2005 it is not asked for, its starting day not being established here. Arrests before 1 January 1966, under the former Code, are not modelled. |
+| `AppealsArrestAndStrikes.lastDayToAppeal` | `date 1969 11 27` | The last day to file. "entered by the court" means the day the judge signed (*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday, Sunday or legal holiday moves to the next day that is none of those (`CaseLaw.weekendExtends`). `holiday` says which days are legal holidays; with none given, only weekends are carried. |
+| `AppealsArrestAndStrikes.requiredWarnings` | `[CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit, CR.AppealsArrestAndStrikes.Warning.rightToCounsel, CR.AppealsArrestAndStrikes.Warning.rightToSilence, CR.AppealsArrestAndStrikes.Warning.counselAtInterview, CR.AppealsArrestAndStrikes.Warning.terminateInterview, CR.AppealsArrestAndStrikes.Warning.appointedCounselIfIndigent, CR.AppealsArrestAndStrikes.Warning.examiningTrial, CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable]` | (a): the warnings required on the day of arrest; the procedures sentence from `shownInForceFrom`. Arrests before 1 January 1966, under the former Code, are not modelled. |
 | `AppealsArrestAndStrikes.missingWarnings` | `[]` | (a): the required warnings not given. |
-| `AppealsArrestAndStrikes.countyAllowed` | `some true` | (a): was the magistrate in a county the text allowed? From 1 September 2005 (H.B. 2120 § 3) any county of this state, to expedite; before, the struck words allowed "a county bordering the county in which the arrest was made", a clause whose starting day is not established here (`none`); the older text quoted in *Darden* names only the county of arrest, and so does the 1965 text quoted in *Charles* (`some false` before 28 August 1967). |
-| `AppealsArrestAndStrikes.s1517a_over48Hours` | `false` | (a) "not later than 48 hours after the person is arrested". |
-| `AppealsArrestAndStrikes.breached` | `false` | Any departure from (a) that is modelled: not taken, over 48 hours, a county not allowed, or a warning left out. The 48 hours are counted only for arrests from 1 September 2005: the limit is in the text H.B. 2120 amended, but its starting day is not established here. |
+| `AppealsArrestAndStrikes.offenseDay` | `date 1969 11 12` | The day whose law governs the county. H.B. 2120 (2005) § 51: the change to art. 15.17 applies "only to an offense committed on or after" 1 September 2005, and an earlier offense stays under "the law in effect when the offense was committed". |
+| `AppealsArrestAndStrikes.countyAllowed` | `some true` | (a): was the magistrate in a county the text allowed? For an offense from 1 September 2005 (H.B. 2120 § 3) any county of this state, to expedite; for an earlier one, whenever the arrest, the struck words allowed "a county bordering the county in which the arrest was made", a clause whose starting day is not established here (`none`); the older text quoted in *Darden* names only the county of arrest, and so does the 1965 text quoted in *Charles* (`some false` for an arrest before 28 August 1967). |
+| `AppealsArrestAndStrikes.s1517a_over48Hours` | `false` | (a) "not later than 48 hours after the person is arrested", to the minute. |
+| `AppealsArrestAndStrikes.breached` | `false` | Any departure from (a) that is modelled: not taken, over 48 hours, a county not allowed, or a warning left out. The 48 hours are counted for arrests from `shownInForceFrom`. |
 | `AppealsArrestAndStrikes.sixthAmendmentAttaches` | `true` | "The Sixth Amendment right to trial counsel is triggered by judicial arraignment or Article 15.17 magistration" (*Pecina v. State* (Tex. Crim. App. 2012)), for the offense he is told he is accused of. |
 
 **Amended since 1969-11-12** (the arrest (day not given; the day of decision stands in)); rows that take no date read today's text: 1975-09-01 (act): CR 35.16; 1979-05-15 (act): CR 15.17; 1981-08-31 (act): CR 35.16; 1981-09-01 (act): CR 44.01; 1983-09-01 (act): CR 35.16; 1987 (act): CR 44.01; 1987-08-31 (act): CR 15.17; 1989-08-28 (act): CR 15.17; 1991-08-26 (act): CR 15.17, CR 35.16; 1995-09-01 (act): CR 35.16; 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; and 17 more
@@ -66,6 +69,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: a bare mistrial is not on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
-- When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
+- When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
+- Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
+  *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
 

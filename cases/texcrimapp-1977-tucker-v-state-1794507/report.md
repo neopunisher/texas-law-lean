@@ -13,20 +13,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Only the range and not-binding admonishments were required; the warning complained of was not  
   `requiredList plea pleaDay = [Admonition.range, Admonition.notBinding]`
-  — dated rule: checked against the text in force on 1976-10-25; the 46 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+  — dated rule: checked against the text in force on 1976-10-25; the 52 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
 - ✓ proved: No error in the admonishment on the range  
   `(review plea rangeGiven pleaDay (date 1977 10 19)).upheld = some true`
-  — dated rule: checked against the text in force on 1976-10-25; the 46 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+  — dated rule: checked against the text in force on 1976-10-25; the 52 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
 - ◌ stale, holds under today's text: Aggregated under § 31.09, the value passes the $200 felony line, though neither taking does  
   `20000 ≤ Theft.aggregate takings ∧ (takings.all fun x => decide (x < 20000)) = true`
   — amended since 1976-04-10 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 45 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 51 more
 - ◌ not covered: the dated rule has no version for this day: Third degree felony theft  
   `Theft.gradeOn committed theft = some Grade.third`
   — the rules give `none`, the claim says `some (Grade.third)`
-  — dated rule: checked against the text in force on 1976-04-10; the 101 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1976-04-10; the 107 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-09-01 S.B. 359: PE 12.50; 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; and 2 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -75,7 +76,7 @@ date 1976 10 25
 | `PleasAndWaivers.substantial` | `false` | Has the court "addressed the admonishment in some form" closely enough? A misstated range counts only if the sentence lies within both ranges. |
 | `PleasAndWaivers.harm` | `CR.PleasAndWaivers.Review.weighed` | Harm from a failure to comply, on an appeal decided from June 18, 1997 (Cain v. State, 947 S.W.2d 262: no error is categorically exempt from harm analysis; Tex. R. App. P. 44.2(b)). Deportation: a citizen is unharmed (Cain); from 2013 one already removable is unharmed (State v. Guerrero (2013), which concerned an undocumented immigrant, as read in Loch v. State (2021)); a noncitizen who did not know is harmed if he was not otherwise removable, or (in Carranza v. State, 980 S.W.2d 653 (1998)) removable only for want of lawful status, because removal as a criminal deportee is worse. Art. 26.13(c) itself draws no line at removability. Other items: Burnett v. State, 88 S.W.3d 633 (2002). |
 
-**Amended since 1976-10-25** (the plea of guilty was taken); rows that take no date read today's text: 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; and 27 more
+**Amended since 1976-10-25** (the plea of guilty was taken); rows that take no date read today's text: 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; and 30 more
 
 Open questions these results assume an answer to:
 
@@ -83,6 +84,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 
 ## TxLaw.Rules.Theft
 
@@ -156,11 +161,19 @@ date 1976 4 10
 | `gradeAsCharged .first` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `gradeAsCharged .capital` | `none` | The grade under (e) when the State charges grade `charged`: that grade if a subdivision for it is met, and `none` if not. **Settled by case law** (`CaseLaw.whichGradeGoverns_ruling`, Earls v. State): when the text gives more than one grade, the State may charge under any subdivision the facts meet, and the one charged and proved governs. |
 | `grade` | `Grade.classB (max Term.days 180, fine ≤ $2000)` | The highest grade the State can charge under (e): what it obtains by charging the highest subdivision the facts meet (`grade_is_highest`, `grade_is_chargeable`). The State may charge a lower one instead (`gradeAsCharged`, `state_may_charge_either`). |
-| `versionOn` | `none` | The version in force on day `d`: the latest that took effect on or before it. |
-| `versionOfOffense` | `none` | The version in force on the day of the offense, if one is modelled. |
+| `f3Bars1250 .classC` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .classB` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .classA` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .stateJail` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .third` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .second` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .first` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `f3Bars1250 .capital` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
+| `versionOn` | `none` | The version that governs an offense committed on day `d`: the latest whose first day is on or before it. |
+| `versionOfOffense` | `none` | The version that governs the day of the offense, if one is modelled. |
 | `gradeOn` | `none` | The grade under (e) as the text stood on the day of the offense. `none` before 1 September 2011, which is not modelled. |
 
-**Amended since 1976-04-10** (the first taking); rows that take no date read today's text: 1977-08-29 (act): PE 22.04, PE 31.03; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; and 51 more
+**Amended since 1976-04-10** (the first taking); rows that take no date read today's text: 1977-08-29 (act): PE 22.04, PE 31.03; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; and 57 more
 
 Open questions these results assume an answer to:
 
@@ -170,4 +183,6 @@ Open questions these results assume an answer to:
   *Assumed:* Once (`punishedAs`), not once for each (`punishedAsStacked`).
 - In § 46.01(3)(B), 'a replica of an antique or curio firearm manufactured before 1899', does 'manufactured before 1899' describe the firearm that is copied, or the replica?  
   *Assumed:* The firearm that is copied (`Device.replicaOfOneMade`, `Device.isFirearm`): a modern replica of a pre-1899 firearm is not a firearm unless it uses rim fire or center fire ammunition.
+- In § 31.03(f-3), does 'the penalty described by Subsection (e)(4)(H) applies' reach every theft whose facts meet (e)(4)(H), or only one punished as a state jail felony on those facts? What if another state jail subdivision is also met, another is charged, or (f) raises the grade above state jail?  
+  *Assumed:* Only where the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met (`f3Bars1250`). A volunteer's theft graded higher under (e), or charged lower by value, can still be raised under § 12.50; one that (f) raises above state jail cannot.
 

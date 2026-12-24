@@ -20,7 +20,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014; 2005-06-14 H.B. 2702: CP 101.022; 2005-06-18 H.B. 1294: CP 51.014; and 18 more
 - ✓ proved: The denial of the City's plea was appealable under § 51.014(a)(8)  
   `CP.AppellateJurisdiction.subdivisions (order filed) = [8]`
-  — dated rule: checked against the text in force on 2000-06-01; the 27 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2000-06-01; the 28 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 
 ## TxLaw.Rules.CP.CommonClaims
 
@@ -46,17 +47,22 @@ Facts as formalized:
   jointVenturerDefect := none,
   emergency := none,
   policeOrFireMethod := false,
-  intentionalTort := false }
+  intentionalTort := false,
+  schoolOrJuniorCollegeDistrict := false,
+  motorVehicle := true,
+  taxAssessmentOrCollection := false,
+  civilDisobedienceOrRiot := false,
+  attractiveNuisance := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
 | `CommonClaims.TortFacts.actorIsEmployee` | `true` |  |
 | `CommonClaims.TortFacts.officiallyImmune` | `false` |  |
-| `CommonClaims.excludedClaim` | `false` | §§ 101.055(2)–(3), 101.057(2): "This chapter does not apply". |
+| `CommonClaims.excludedClaim` | `false` | §§ 101.055, 101.057, 101.059: "This chapter does not apply". § 101.057(1) reaches a claim for "injury or death", not for property damage. |
 | `CommonClaims.vehicleRoute` | `false` | § 101.021(1): damage, injury or death proximately caused by an employee in scope, arising "from the operation or use of a motor-driven vehicle or motor-driven equipment", where "the employee would be personally liable to the claimant" (so the employee's official immunity is the unit's too, *DeWitt v. Harris County*, 1995). |
-| `CommonClaims.propertyRoute` | `false` | § 101.021(2): "personal injury and death so caused by a condition or use of tangible personal or real property if the governmental unit would, were it a private person, be liable to the claimant according to Texas law". Not property damage. * A claim for an employee's use of property is the employee's tort imputed to the unit, so the employee's official immunity defeats it (*DeWitt v. Harris County*, 904 S.W.2d 650, 654; *City of Mesquite v. Wagner* (Tex. 2025)). The words "personally liable" are only in (1)(B): this part rests on those cases' reading of liability "according to Texas law", not on words of (2). * A premises defect rests on the unit's own duty, not on any employee's act or immunity (*Able*), and a private joint venturer answers for the other venturer's negligence, so the unit does too (*Able*). |
-| `CommonClaims.immunityWaived` | `false` | Is the governmental unit's immunity waived by § 101.021? |
+| `CommonClaims.propertyRoute` | `false` | § 101.021(2): "personal injury and death so caused by a condition or use of tangible personal or real property if the governmental unit would, were it a private person, be liable to the claimant according to Texas law". Not property damage. * A claim for an employee's use of property is the employee's tort imputed to the unit, so the employee's official immunity defeats it (*DeWitt v. Harris County*, 904 S.W.2d 650, 654; *City of Mesquite v. Wagner* (Tex. 2025)). The words "personally liable" are only in (1)(B): this part rests on those cases' reading of liability "according to Texas law", not on words of (2). * A premises defect rests on the unit's own duty, not on any employee's act or immunity (*Able*), and a private joint venturer answers for the other venturer's negligence, so the unit does too (*Able*). * "so caused" is by the act or negligence "of an employee acting within his scope of employment", for a thing's defective condition as for its use (premises defects are treated as above). |
+| `CommonClaims.immunityWaived` | `false` | Is the governmental unit's immunity waived by § 101.021? § 101.051: "Except as to motor vehicles, this chapter does not apply to a school district or to a junior college district." A choice: what is left for such a district is the vehicle route with a motor vehicle (`CaseLaw.schoolDistrictMotorVehicle`). |
 
 **Amended since 2000-06-01** (the suit was filed (stand-in day)); rows that take no date read today's text: 2001-09-01 (act): CP 51.014, FA 161.001; 2003-09-01 (act): CP 101.106, CP 51.014, CP 74.001, CP 74.351; 2005-06-14 H.B. 2702: CP 101.022; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 H.B. 2018: CP 38.006; 2005-09-01 S.B. 15: CP 51.014; 2005-09-01 H.B. 2645: CP 74.351; 2005-09-01 H.B. 657: FA 161.001; 2007-09-01 H.B. 8: FA 161.001; 2009-09-01 S.B. 1838: FA 161.001; 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014; and 34 more
 
@@ -70,6 +76,12 @@ Open questions these results assume an answer to:
   *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
   *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
+- An employee is sued first for conduct outside the scope of employment and the unit is added later: does (a) bar recovery from the employee without any motion?  
+  *Assumed:* No: the employee leaves on the unit's motion under (e). Stinson v. Fontenot (Tex. 2014, No. 11-1015) rejected the (a) route for conduct in scope only.
+- Does 'Except as to motor vehicles' leave a school or junior college district exposed to anything but a claim for the operation or use of a motor vehicle under § 101.021(1), such as a claim under (2) for a vehicle's condition?  
+  *Assumed:* No: only the § 101.021(1) route, with a motor vehicle.
+- Do (c)(7)–(9) apply in a termination suit not filed by the department? The acts that added them say their changes 'apply only to a suit filed by the Department of Family and Protective Services' on or after the effective date.  
+  *Assumed:* No: in a private suit those three matters may count.
 
 ## TxLaw.Rules.CP.CommonClaims
 
@@ -95,17 +107,22 @@ Facts as formalized:
   jointVenturerDefect := none,
   emergency := none,
   policeOrFireMethod := false,
-  intentionalTort := false }
+  intentionalTort := false,
+  schoolOrJuniorCollegeDistrict := false,
+  motorVehicle := true,
+  taxAssessmentOrCollection := false,
+  civilDisobedienceOrRiot := false,
+  attractiveNuisance := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
 | `CommonClaims.TortFacts.actorIsEmployee` | `true` |  |
 | `CommonClaims.TortFacts.officiallyImmune` | `false` |  |
-| `CommonClaims.excludedClaim` | `false` | §§ 101.055(2)–(3), 101.057(2): "This chapter does not apply". |
+| `CommonClaims.excludedClaim` | `false` | §§ 101.055, 101.057, 101.059: "This chapter does not apply". § 101.057(1) reaches a claim for "injury or death", not for property damage. |
 | `CommonClaims.vehicleRoute` | `false` | § 101.021(1): damage, injury or death proximately caused by an employee in scope, arising "from the operation or use of a motor-driven vehicle or motor-driven equipment", where "the employee would be personally liable to the claimant" (so the employee's official immunity is the unit's too, *DeWitt v. Harris County*, 1995). |
-| `CommonClaims.propertyRoute` | `false` | § 101.021(2): "personal injury and death so caused by a condition or use of tangible personal or real property if the governmental unit would, were it a private person, be liable to the claimant according to Texas law". Not property damage. * A claim for an employee's use of property is the employee's tort imputed to the unit, so the employee's official immunity defeats it (*DeWitt v. Harris County*, 904 S.W.2d 650, 654; *City of Mesquite v. Wagner* (Tex. 2025)). The words "personally liable" are only in (1)(B): this part rests on those cases' reading of liability "according to Texas law", not on words of (2). * A premises defect rests on the unit's own duty, not on any employee's act or immunity (*Able*), and a private joint venturer answers for the other venturer's negligence, so the unit does too (*Able*). |
-| `CommonClaims.immunityWaived` | `false` | Is the governmental unit's immunity waived by § 101.021? |
+| `CommonClaims.propertyRoute` | `false` | § 101.021(2): "personal injury and death so caused by a condition or use of tangible personal or real property if the governmental unit would, were it a private person, be liable to the claimant according to Texas law". Not property damage. * A claim for an employee's use of property is the employee's tort imputed to the unit, so the employee's official immunity defeats it (*DeWitt v. Harris County*, 904 S.W.2d 650, 654; *City of Mesquite v. Wagner* (Tex. 2025)). The words "personally liable" are only in (1)(B): this part rests on those cases' reading of liability "according to Texas law", not on words of (2). * A premises defect rests on the unit's own duty, not on any employee's act or immunity (*Able*), and a private joint venturer answers for the other venturer's negligence, so the unit does too (*Able*). * "so caused" is by the act or negligence "of an employee acting within his scope of employment", for a thing's defective condition as for its use (premises defects are treated as above). |
+| `CommonClaims.immunityWaived` | `false` | Is the governmental unit's immunity waived by § 101.021? § 101.051: "Except as to motor vehicles, this chapter does not apply to a school district or to a junior college district." A choice: what is left for such a district is the vehicle route with a motor vehicle (`CaseLaw.schoolDistrictMotorVehicle`). |
 
 **Amended since 2000-06-01** (the suit was filed (stand-in day)); rows that take no date read today's text: 2001-09-01 (act): CP 51.014, FA 161.001; 2003-09-01 (act): CP 101.106, CP 51.014, CP 74.001, CP 74.351; 2005-06-14 H.B. 2702: CP 101.022; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 H.B. 2018: CP 38.006; 2005-09-01 S.B. 15: CP 51.014; 2005-09-01 H.B. 2645: CP 74.351; 2005-09-01 H.B. 657: FA 161.001; 2007-09-01 H.B. 8: FA 161.001; 2009-09-01 S.B. 1838: FA 161.001; 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014; and 34 more
 
@@ -119,6 +136,12 @@ Open questions these results assume an answer to:
   *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
   *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
+- An employee is sued first for conduct outside the scope of employment and the unit is added later: does (a) bar recovery from the employee without any motion?  
+  *Assumed:* No: the employee leaves on the unit's motion under (e). Stinson v. Fontenot (Tex. 2014, No. 11-1015) rejected the (a) route for conduct in scope only.
+- Does 'Except as to motor vehicles' leave a school or junior college district exposed to anything but a claim for the operation or use of a motor vehicle under § 101.021(1), such as a claim under (2) for a vehicle's condition?  
+  *Assumed:* No: only the § 101.021(1) route, with a motor vehicle.
+- Do (c)(7)–(9) apply in a termination suit not filed by the department? The acts that added them say their changes 'apply only to a suit filed by the Department of Family and Protective Services' on or after the effective date.  
+  *Assumed:* No: in a private suit those three matters may count.
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -128,6 +151,7 @@ Facts as formalized:
 -- (order filed) : CP.AppellateJurisdiction.Order
 { signed := date 2001 6 1,
   actionFiled := date 2000 6 1,
+  accrued := none,
   court := TxLaw.Rules.CP.AppellateJurisdiction.TrialCourt.district,
   familyCode := false,
   motion := TxLaw.Rules.CP.AppellateJurisdiction.Motion.pleaToJurisdiction,
@@ -150,6 +174,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `AppellateJurisdiction.Order.accrualDay` | `date 2000 6 1` |  |
+| `AppellateJurisdiction.Order.governmentalMovant` | `true` |  |
 | `AppellateJurisdiction.Order.ruled` | `true` |  |
 | `AppellateJurisdiction.Order.denies` | `true` |  |
 | `AppellateJurisdiction.Order.grants` | `false` |  |
@@ -179,7 +205,7 @@ Facts as formalized:
 | `AppellateJurisdiction.b_staysAll` | `false` | (b), second sentence: "An interlocutory appeal under Subsection (a)(3), (5), (8), or (12) also stays all other proceedings". |
 | `AppellateJurisdiction.b_appealsCourtMayLiftStay` | `false` | May the court of appeals lift the statutory stay so the trial court can act? No (*In re Geomet Recycling*, 578 S.W.3d 82 (Tex. 2019)). |
 
-**Amended since 2000-06-01** (the suit was filed (stand-in day)); rows that take no date read today's text: 2001-06-15 (act): GV 311.034; 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2005-09-01 H.B. 2988: GV 311.034; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
+**Amended since 2000-06-01** (the suit was filed (stand-in day)); rows that take no date read today's text: 2001-06-15 (act): GV 311.034; 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2005-09-01 H.B. 2988: GV 311.034; 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; and 11 more
 
 Open questions these results assume an answer to:
 
@@ -189,4 +215,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 

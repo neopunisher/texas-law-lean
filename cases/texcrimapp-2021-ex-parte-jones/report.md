@@ -131,6 +131,7 @@ date 2017 6 1
 | `ChallengedOffenses.jonesConstruction` | `true` | *Ex parte Jones*'s reading of the pre-2019 (b), **as charged there**: material the actor obtained, and identity revealed by information the actor gave. Unpublished, so it binds no later court; kept apart from the words. |
 | `ChallengedOffenses.jonesConstructionOn` | `some true` | The construction is of the text in force from 1 September 2015 to 31 August 2019; no other day has one. |
 | `ChallengedOffenses.punishable2116bOn` | `some true` | Whether § 21.16(b) can be punished on `d`. No `Invalidation` is recorded: the court of appeals' holding of facial invalidity was reversed, so the answer is the words'. |
+| `ChallengedOffenses.grade33021cOn` | `some (Grade.second)` | The same from 1 September 2007 (80R SB 6); the earlier grade is not modelled. |
 
 **Amended since 2017-06-01** (the offense was alleged to have been committed (date not in the opinions; before the writ application of 6 September 2017)); rows that take no date read today's text: 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2552: PE 21.16; 2019-09-01 S.B. 1802: CR 62.001; 2019-09-01 S.B. 20: CR 62.001; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 98: PE 21.16; 2021-09-01 H.B. 1540: CR 62.001, PE 33.021; 2021-09-01 H.B. 375: CR 62.001; 2021-09-01 H.B. 246: PE 21.01; 2021-09-01 S.B. 1831: PE 33.021; and 7 more
 
@@ -144,4 +145,6 @@ Open questions these results assume an answer to:
   *Assumed:* Nothing recorded here bars it (`punishable2115On`).
 - Does the pre-2019 § 21.16(b) require that the actor knew or recklessly disregarded the lack of consent, and knowingly or recklessly revealed the person's identity?  
   *Assumed:* Not as a matter of the words or of binding precedent: `text2116bOn` reads the words, and `jonesConstruction` records the unpublished reading.
+- § 33.021(e)(2) asks that the actor be 'not more than three years older than the minor'. Is that measured from birth day to birth day, or in completed years of age? Where the person is a minor only because the actor believes so, whose age is compared?  
+  *Assumed:* Birth day to birth day: a day over three years is more (`plusYears`). The other person's true age is compared.
 

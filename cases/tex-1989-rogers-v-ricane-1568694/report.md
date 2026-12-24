@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: More than three years had passed  
   `barredAfter 3 elapsed = true`
-  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
+  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.031, CP 16.032; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, CP 16.062, CP 16.063, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 - ◌ stale, holds under today's text: Without title or color of title the three-year statute is not met  
   `s024 ricane = false`
-  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
+  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.031, CP 16.032; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, CP 16.062, CP 16.063, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 - ◌ stale, holds under today's text: REVERSED: limitations bars the Rogers Group's suit on this record  
   `CP.AdversePossessionPeriods.barred ricane elapsed = true`
   — the rules give `false`; the rejected result was `true`
-  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
-  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
+  — amended since 1984-04-02 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.031, CP 16.032; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
+  — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, CP 16.062, CP 16.063, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 
 ## TxLaw.Rules.CP.AdversePossessionPeriods
 
@@ -39,6 +39,12 @@ Facts as formalized:
   claimedAcres := 0,
   occupiedAcres := 0,
   enclosedAcres := 0,
+  surroundsTract := false,
+  adjoiningFencedAcres := 0,
+  separation := TxLaw.Rules.CP.AdversePossessionPeriods.Separation.unfenced,
+  tractAcres := 0,
+  workedAcres := 0,
+  actualPossession := false,
   dedicatedToPublicUse := false,
   plaintiffIsStateOrSubdivision := false }
 ```
@@ -56,7 +62,10 @@ Facts as formalized:
 | `AdversePossessionPeriods.a3` | `false` | § 16.025(a)(3): "claims the property under a duly registered deed". |
 | `AdversePossessionPeriods.s025b` | `false` | § 16.025(b): "does not apply to a claim based on a quitclaim deed, a forged deed, or a deed executed under a forged power of attorney". |
 | `AdversePossessionPeriods.s025` | `false` | § 16.025: (a)(1)–(3) all met, and (b) does not exclude the claim; five years. |
-| `AdversePossessionPeriods.s026a` | `true` | § 16.026(a): possession by one "who cultivates, uses, or enjoys the property"; 10 years. |
+| `AdversePossessionPeriods.tenthWorked` | `false` | §§ 16.031(b)(2), 16.032(2): "at least one-tenth" of the tract is cultivated and used for agriculture, or used for manufacturing. |
+| `AdversePossessionPeriods.s031b` | `false` | § 16.031(b): possession of an interior tract by the surrounding owner or claimant "is not peaceable and adverse possession as described by Section 16.026 unless" (1) it is separated by a fence or (2) a tenth of it is worked. `true`: the exclusion applies. |
+| `AdversePossessionPeriods.s032` | `false` | § 16.032: possession "by a person owning or claiming 5,000 or more fenced acres that adjoin the land is not peaceable and adverse as described by Section 16.026 unless" (1) a substantial fence separates it, (2) a tenth of it is worked or (3) there is actual possession. `true`: the exclusion applies. |
+| `AdversePossessionPeriods.s026a` | `true` | § 16.026(a): possession by one "who cultivates, uses, or enjoys the property"; 10 years. §§ 16.031(b) and 16.032 take some possession out of it. **A choice:** they are applied here only, not to §§ 16.024 and 16.025; see `CaseLaw.exclusionReach`. |
 | `AdversePossessionPeriods.extent26` | `0` | How far § 16.026 possession extends, in acres. |
 | `AdversePossessionPeriods.extent26Occupied` | `0` | The other reading of (b), for comparison: possession without a title instrument is the land actually occupied, cut down to the cap. |
 | `AdversePossessionPeriods.shortest` | `some 10` | The shortest period whose facts are met, in years. |
@@ -67,7 +76,7 @@ Facts as formalized:
 | `AdversePossessionPeriods.s030b` | `false` | § 16.030(b): "may not acquire through adverse possession any right or title to real property dedicated to public use". |
 | `AdversePossessionPeriods.acquiresTitle` | `false` | Title by adverse possession. (b) is the specific provision and prevails over (a) as its exception (Gov't Code § 311.026(b), applied by CPRC § 1.002); a standard rule of construction, so recorded here rather than left open. |
 
-**Amended since 1984-04-02** (the suit was filed); rows that take no date read today's text: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.061, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1989-09-01 (act): CP 16.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; 2017-09-01 S.B. 1249: CP 16.0265; 2021-09-01 S.B. 885: CP 16.025; 2025-09-01 H.B. 229: GV 311.005
+**Amended since 1984-04-02** (the suit was filed); rows that take no date read today's text: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.031, CP 16.032, CP 16.061, CP 16.062, CP 16.063, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1989-09-01 (act): CP 16.026; 1993-08-30 (act): CP 16.061; 1997-09-01 (act): CP 16.061; 2001-09-01 (act): CP 16.061; 2017-09-01 S.B. 1249: CP 16.0265; 2021-09-01 S.B. 885: CP 16.025; 2025-09-01 H.B. 229: GV 311.005
 
 Open questions these results assume an answer to:
 
@@ -79,4 +88,6 @@ Open questions these results assume an answer to:
   *Assumed:* Both: `c26` requires the instrument to be registered and to fix boundaries.
 - Is an unregistered deed, or one that fixes no boundaries, a "title instrument" for § 16.026(b), so that the 160-acre cap does not apply to possession under it?  
   *Assumed:* Yes: `extent26` gives the land actually appropriated (§ 16.021(1)), uncapped, for any instrument outside § 16.026(c).
+- §§ 16.031(b) and 16.032 say that certain possession is not peaceable and adverse "as described by Section 16.026". Do they also defeat the 3- and 5-year statutes (§§ 16.024, 16.025)?  
+  *Assumed:* No: only `s026a` applies them.
 

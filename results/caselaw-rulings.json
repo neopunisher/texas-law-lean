@@ -1,12 +1,12 @@
 {
  "summary": {
-  "questions": 1325,
+  "questions": 1468,
   "rulings": 29,
   "rulings_failing": 0,
-  "stubs_left": 1295,
+  "stubs_left": 1438,
   "highest_court": 16,
   "definitions_changed": 8,
-  "ag_opinions": 4,
+  "ag_opinions": 5,
   "ag_opinions_failing": 0,
   "ag_disagree": 0
  },
@@ -393,7 +393,7 @@
    "name": "TxLaw.Rules.FA.SpousalMaintenance.CaseLaw.whoseIncome_ruling",
    "module": "TxLaw.Rules.FA.SpousalMaintenance",
    "holding": "The obligor. The 20 percent limit of \u00a7 8.055(a)(2) is computed on the average monthly gross income of the spouse ordered to pay: the court tested the award against 20 percent of the paying former husband's gross income and upheld it on that basis. The Dallas court computed the cap the same way in Tellez v. Tellez, 345 S.W.3d 689, 691\u201392 & n.2 (Tex. App.\u2014Dallas 2011) (opinion 2539030); no Texas opinion on file computes it on the recipient's income.",
-   "currency": "\u00a7 8.055 was last amended by H.B. 901 (eff. Sept. 1, 2011), and \u00a7 8.001 not since 1997; the 2024 opinion applies the current text, which it quotes, so the answer still applies.",
+   "currency": "\u00a7 8.055 was last amended by H.B. 901 (eff. Sept. 1, 2011), and \u00a7 8.001 by ch. 807 (eff. Sept. 1, 2001); the 2024 opinion applies the current text, which it quotes, so the answer still applies.",
    "court": "appeals",
    "citation": "Wallace v. Wallace, No. 04-22-00419-CV, slip op. at 4\u20136 (Tex. App.\u2014San Antonio Feb. 28, 2024)",
    "changed": false,

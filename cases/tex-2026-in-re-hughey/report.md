@@ -51,7 +51,7 @@ Facts as formalized:
 | `DepositionReporting.reported` | `false` | The deposition is "reported": someone made a shorthand transcription. |
 | `DepositionReporting.excepted` | `false` | The exceptions to subsection (f). |
 | `DepositionReporting.s101f_readAlone` | `false` | § 154.101(f) read in isolation: whether the deposition satisfies it. |
-| `DepositionReporting.s101f` | `true` | § 154.101(f) as construed: a deposition that is not reported is outside it. |
+| `DepositionReporting.s101f` | `true` | § 154.101(f) as construed: a deposition that is not reported, or not conducted in this state, is outside it. |
 
 **Amended since 2024-01-01** (the deposition of Ms. Redd); rows that take no date read today's text: 2025-09-01 H.B. 40: CP 20.001
 

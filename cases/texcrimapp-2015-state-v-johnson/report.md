@@ -78,6 +78,7 @@ date 2012 4 29
 | `ChallengedOffenses.recordingVersionOn` | `some (PE.ChallengedOffenses.RecordingVersion.v2007)` |  |
 | `ChallengedOffenses.grade2115On` | `some (Grade.stateJail)` |  |
 | `ChallengedOffenses.grade2116On` | `none` | § 21.16(g): a Class A misdemeanor as enacted; "state jail felony" from 1 September 2017 (HB 2552). |
+| `ChallengedOffenses.grade33021cOn` | `some (Grade.second)` | The same from 1 September 2007 (80R SB 6); the earlier grade is not modelled. |
 
 **Amended since 2012-04-29** (the offense was alleged to have been committed); rows that take no date read today's text: 2015-06-18 S.B. 1317: PE 21.15; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 S.B. 1135: PE 21.16; 2015-09-01 S.B. 344: PE 33.021; 2015-09-01 H.B. 1396: PE 39.02; 2017-09-01 H.B. 29: CR 62.001; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2552: PE 21.16; 2019-09-01 S.B. 1802: CR 62.001; 2019-09-01 S.B. 20: CR 62.001; and 13 more
 
@@ -91,4 +92,6 @@ Open questions these results assume an answer to:
   *Assumed:* Nothing recorded here bars it (`punishable2115On`).
 - Does the pre-2019 § 21.16(b) require that the actor knew or recklessly disregarded the lack of consent, and knowingly or recklessly revealed the person's identity?  
   *Assumed:* Not as a matter of the words or of binding precedent: `text2116bOn` reads the words, and `jonesConstruction` records the unpublished reading.
+- § 33.021(e)(2) asks that the actor be 'not more than three years older than the minor'. Is that measured from birth day to birth day, or in completed years of age? Where the person is a minor only because the actor believes so, whose age is compared?  
+  *Assumed:* Birth day to birth day: a day over three years is more (`plusYears`). The other person's true age is compared.
 

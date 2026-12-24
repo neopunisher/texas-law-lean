@@ -13,10 +13,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Causing the death of the 17-month-old was charged as capital murder (a child under six)  
   `CapitalMurder.gradeOn died charge = some Grade.capital`
-  — dated rule: checked against the text in force on 1998-05-01; the 24 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1998-05-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 5 more
 - ✓ proved: Not seeking death, the sentence on conviction was life  
   `CapitalMurder.alternativeOn died charge = CapitalMurder.CapitalSentence.life`
-  — dated rule: checked against the text in force on 1998-05-01; the 24 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1998-05-01; the 34 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 5 more
 - ✓ proved: The evidence was not available at trial because the expert's knowledge changed after it  
   `NewScienceAndCompetency.b1A NewScienceAndCompetency.Version.v2013 NewScienceAndCompetency.Reading.individual
     (application subsequentFiled) =
@@ -58,9 +60,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     { filed := __src.filed, inStatutoryManner := __src.inStatutoryManner,
       relevantScientificEvidence := __src.relevantScientificEvidence, notAvailableToOffer := __src.notAvailableToOffer,
       contradictsStateScience := __src.contradictsStateScience, currentlyAvailable := __src.currentlyAvailable,
-      changes := __src.changes, otherwiseNotAscertainable := __src.otherwiseNotAscertainable, trial := __src.trial,
+      changes := __src.changes, otherwiseNotAscertainable := __src.otherwiseNotAscertainable,
+      otherwiseAscertainableFrom := __src.otherwiseAscertainableFrom, trial := __src.trial,
       admissibleOnFilingDate := __src.admissibleOnFilingDate,
-      findsWouldNotHaveBeenConvicted := __src.findsWouldNotHaveBeenConvicted }) =
+      findsWouldNotHaveBeenConvicted := __src.findsWouldNotHaveBeenConvicted,
+      initialStillPending := __src.initialStillPending }) =
   false`
   — dated rule: checked against the text in force on 2013-09-03; the 4 later amendments to its sections are accounted for
 
@@ -81,7 +85,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false }],
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none }],
   sameTransaction := false,
   sameScheme := false,
   remuneration := false,
@@ -128,7 +134,7 @@ date 1998 5 1
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
-**Amended since 1998-05-01** (the death, and so the offense); rows that take no date read today's text: 1999-09-01 (act): CR 37.071; 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 19.03, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; and 5 more
+**Amended since 1998-05-01** (the death, and so the offense); rows that take no date read today's text: 1999-09-01 (act): CR 37.071; 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 1.07, PE 19.03, PE 19.06, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 1.07, PE 12.31; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; and 12 more
 
 Open questions these results assume an answer to:
 
@@ -153,10 +159,12 @@ Facts as formalized:
   currentlyAvailable := true,
   changes := [(TxLaw.Rules.CR.NewScienceAndCompetency.Change.expertsOwnKnowledge, date 2007 5 13)],
   otherwiseNotAscertainable := false,
+  otherwiseAscertainableFrom := none,
   trial := date 1999 2 22,
   admissibleOnFilingDate := true,
   findsWouldNotHaveBeenConvicted := true,
-  previousFiled := some date 2007 6 4 }
+  previousFiled := some date 2007 6 4,
+  initialStillPending := false }
 ```
 
 | rule | result | what it is |

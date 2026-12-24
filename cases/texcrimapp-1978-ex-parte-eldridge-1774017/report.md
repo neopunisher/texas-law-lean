@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The missing element could still be complained of on post-conviction habeas: not forfeited  
   `forfeited information = false`
   — amended since 1974-10-01 and not accounted for: 1975-06-19 (act): CR 26.13; 1977-08-29 (act): CR 26.13; 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; and 15 more
-  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
+  — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; and 23 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -27,17 +27,18 @@ Facts as formalized:
   showsCourtJurisdiction := true,
   defect := TxLaw.Rules.CR.PleasAndWaivers.ChargeDefect.missingElement,
   objected := none,
-  trialDay := date 1975 1 1 }
+  trialDay := date 1975 1 1,
+  pretrial := none }
 ```
 
 | rule | result | what it is |
 |---|---|---|
 | `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does all three is an indictment despite a missing element, and vests jurisdiction. Art. 4.05 gives a district court felonies, misdemeanors involving official misconduct and transferred misdemeanors, so a face showing only some other misdemeanor does not vest it. |
-| `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). |
+| `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). The court may require it "at an earlier time in compliance with Article 28.01" (`barredByPretrial`). |
 | `PleasAndWaivers.forfeited` | `false` | Has the right to complain been forfeited? (b) took effect December 1, 1985. Before then a defect of substance could be raised for the first time at any stage; one of form had to be raised before trial. |
 | `PleasAndWaivers.mayRaiseOnAppeal` | `true` |  |
 
-**Amended since 1974-10-01** (the information was presented (day not in the opinion; after 21 September 1974)); rows that take no date read today's text: 1975-06-19 (act): CR 26.13; 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; and 28 more
+**Amended since 1974-10-01** (the information was presented (day not in the opinion; after 21 September 1974)); rows that take no date read today's text: 1975-06-19 (act): CR 26.13; 1977-06-16 (act): CR 27.14; 1977-08-29 (act): CR 26.13; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; and 31 more
 
 Open questions these results assume an answer to:
 
@@ -45,4 +46,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

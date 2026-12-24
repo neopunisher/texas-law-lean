@@ -28,7 +28,15 @@ Facts as formalized:
 
 ```lean
 -- member : Worker
-{ employedByContractor := false, maintenance := false, paid := 0, prevailing := 0 }
+{ employedByContractor := false,
+  maintenance := false,
+  paid := 0,
+  prevailing := 0,
+  employedByOrForState := false,
+  utilityWorkUnderOrder := false,
+  holidayOrOvertimeWork := false,
+  holidayOvertimePaid := 0,
+  holidayOvertimePrevailing := 0 }
 ```
 ```lean
 -- determination : Determination
@@ -37,10 +45,20 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `PrevailingWage.s021_right` | `false` | § 2258.021(a)-(c): the worker holds the right. |
-| `PrevailingWage.s021_underpaid` | `false` | § 2258.021(a)(1): the right is violated. |
+| `PrevailingWage.s002b` | `false` | § 2258.002(b): "This chapter does not apply to work done directly by a public utility company under an order of a public authority." |
+| `PrevailingWage.s021c` | `false` | § 2258.021(c): "employed on a public work ... if the worker is employed by a contractor or subcontractor in the execution of a contract for the public work". |
+| `PrevailingWage.s021_employedOnPublicWork` | `false` | § 2258.021(a), (c): employed on a public work, whether "by or on behalf of" the state or a political subdivision or, by (c), by a contractor. |
+| `PrevailingWage.s021_right` | `false` | § 2258.021(a)-(c): the worker holds the right, unless the work is maintenance or outside the chapter. |
+| `PrevailingWage.s021a1_underpaid` | `false` | § 2258.021(a)(1): "not less than the general prevailing rate ... for work of a similar character" is violated. |
+| `PrevailingWage.s021a2_underpaid` | `false` | § 2258.021(a)(2): "not less than the general prevailing rate ... for legal holiday and overtime work" is violated. |
+| `PrevailingWage.s021_underpaid` | `false` | § 2258.021(a): the right is violated under (1) or (2). |
 | `PrevailingWage.s022a` | `false` | § 2258.022(a): a permitted method. |
 | `PrevailingWage.s022d` | `true` | § 2258.022(d). |
+
+Open questions these results assume an answer to:
+
+- Does § 2258.021(a) reach a worker whom the state or a political subdivision employs directly, or only the contractors' and subcontractors' employees that (c) names?  
+  *Assumed:* Direct employees are covered: (a) says "by or on behalf of", and (c) says "if", not "only if". Clark v. Rodriguez, No. 25-0182 (Tex. Dec. 4, 2026), describes the protection by (c), but no direct employee was before it.
 
 ## TxLaw.Precedent.Standing
 

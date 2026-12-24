@@ -66,5 +66,7 @@ Open questions these results assume an answer to:
 - Under art. IV § 14, can an adjournment on the tenth counted day after presentation "prevent its return", so that the Governor gets twenty days after adjournment to file his objections?  
   *Assumed:* No: an adjournment prevents a return only if it falls on or after presentation and before the tenth counted day (`adjournsWithinTenDays`), matching the items clause's "ten days (Sundays excepted) prior to adjournment".
 - Under art. IV § 14, what is the effect of a veto in the wrong form: a return to the originating house when adjournment has prevented return, or a filing with the Secretary of State when a return was possible?  
-  *Assumed:* Neither is a veto: where return is prevented a return counts as no action, and where return is possible a filing is not a return, so the bill becomes law (`art4_14_law`).
+  *Assumed:* Neither is a veto: where return is prevented a return made after the adjournment counts as no action, and where return is possible a filing is not a return, so the bill becomes law (`art4_14_law`).
+- Under art. IV § 14, is a veto returned to the originating house on the day the Legislature adjourns within the ten days a completed return, or did the adjournment "prevent its return"?  
+  *Assumed:* A completed return: a return dated on or before the day of adjournment counts, so the bill is not law without an override (`art4_14_law`).
 

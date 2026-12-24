@@ -13,18 +13,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: No order, no interlocutory appeal  
   `appealableByRight
     (let __src := plea;
-    { signed := signed, actionFiled := __src.actionFiled, court := __src.court, familyCode := __src.familyCode,
-      motion := __src.motion, movant := __src.movant, grounds := __src.grounds, outcome := __src.outcome,
-      reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
+    { signed := signed, actionFiled := __src.actionFiled, accrued := __src.accrued, court := __src.court,
+      familyCode := __src.familyCode, motion := __src.motion, movant := __src.movant, grounds := __src.grounds,
+      outcome := __src.outcome, reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
       ordersDemandedRelief := __src.ordersDemandedRelief, operatesPendingSuit := __src.operatesPendingSuit }) =
   false`
   — dated rule: checked against the text in force on 2024-06-01; the 2 later amendments to its sections are accounted for
 - ✓ rejected by the court; the rules agree: City and ATP: the 'issuer' point is a merits argument, so even a denial would not be appealable  
   `appealableByRight
     (let __src := pleaDenied;
-    { signed := signed, actionFiled := __src.actionFiled, court := __src.court, familyCode := __src.familyCode,
-      motion := __src.motion, movant := __src.movant, grounds := __src.grounds, outcome := __src.outcome,
-      reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
+    { signed := signed, actionFiled := __src.actionFiled, accrued := __src.accrued, court := __src.court,
+      familyCode := __src.familyCode, motion := __src.motion, movant := __src.movant, grounds := __src.grounds,
+      outcome := __src.outcome, reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
       ordersDemandedRelief := __src.ordersDemandedRelief, operatesPendingSuit := __src.operatesPendingSuit }) =
   false`
   — the rules give `true`; the rejected result was `false`
@@ -38,6 +38,7 @@ Facts as formalized:
 -- plea : Order
 { signed := date 2024 6 1,
   actionFiled := date 2023 6 1,
+  accrued := none,
   court := TxLaw.Rules.CP.AppellateJurisdiction.TrialCourt.district,
   familyCode := false,
   motion := TxLaw.Rules.CP.AppellateJurisdiction.Motion.pleaToJurisdiction,
@@ -60,6 +61,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `AppellateJurisdiction.Order.accrualDay` | `date 2023 6 1` |  |
+| `AppellateJurisdiction.Order.governmentalMovant` | `true` |  |
 | `AppellateJurisdiction.Order.ruled` | `false` |  |
 | `AppellateJurisdiction.Order.denies` | `false` |  |
 | `AppellateJurisdiction.Order.grants` | `false` |  |
@@ -99,4 +102,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 

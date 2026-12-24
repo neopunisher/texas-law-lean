@@ -41,7 +41,7 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `CivilLimitations.Facts.accrual` | `date 2010 6 30` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some date 2012 6 30` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.lastDay` | `some date 2012 6 30` | The last day of the limitations period, where this file gives a period, before § 16.072 extends it (`lastDayOn` applies that). "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2010-06-30** (the claims accrued (latest, June 2010)); rows that take no date read today's text: 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; 2025-09-01 H.B. 229: GV 311.005; and 3 more
 
@@ -68,7 +68,7 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `CivilLimitations.Facts.accrual` | `date 2010 6 30` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some date 2014 6 30` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.lastDay` | `some date 2014 6 30` | The last day of the limitations period, where this file gives a period, before § 16.072 extends it (`lastDayOn` applies that). "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2010-06-30** (the claims accrued (latest, June 2010)); rows that take no date read today's text: 2011-09-01 S.B. 24: CP 16.0045; 2015-09-01 H.B. 189: CP 16.0045; 2017-09-01 H.B. 1808: PE 22.011; 2017-09-01 H.B. 29: PE 22.011; 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; 2025-09-01 H.B. 229: GV 311.005; and 3 more
 

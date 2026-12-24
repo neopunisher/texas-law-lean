@@ -19,28 +19,28 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     (let __src := indictment;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
       showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
-      trialDay := __src.trialDay }) =
+      trialDay := __src.trialDay, pretrial := __src.pretrial }) =
   true`
-  — dated rule: checked against the text in force on 1993-01-11; the 28 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1993-01-11; the 33 later amendments to its sections are accounted for
   — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
 - ✓ proved: The objection on the day of trial was too late: forfeited  
   `forfeited
     (let __src := indictment;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
       showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
-      trialDay := __src.trialDay }) =
+      trialDay := __src.trialDay, pretrial := __src.pretrial }) =
   true`
-  — dated rule: checked against the text in force on 1993-01-11; the 28 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1993-01-11; the 33 later amendments to its sections are accounted for
   — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
 - ✓ rejected by the court; the rules agree: Court of Appeals: limitations is a defense, not forfeited on the day of trial  
   `forfeited
     (let __src := indictment;
     { presented := presented, accusesPerson := __src.accusesPerson, offenseIdentifiable := __src.offenseIdentifiable,
       showsCourtJurisdiction := __src.showsCourtJurisdiction, defect := __src.defect, objected := __src.objected,
-      trialDay := __src.trialDay }) =
+      trialDay := __src.trialDay, pretrial := __src.pretrial }) =
   false`
   — the rules give `true`; the rejected result was `false`
-  — dated rule: checked against the text in force on 1993-01-11; the 28 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1993-01-11; the 33 later amendments to its sections are accounted for
   — other cited sections amended since: 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2007-09-01 H.B. 1178: CR 1.051; and 10 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
@@ -55,17 +55,18 @@ Facts as formalized:
   showsCourtJurisdiction := true,
   defect := TxLaw.Rules.CR.PleasAndWaivers.ChargeDefect.barredByLimitationsOnItsFace,
   objected := some date 1993 3 8,
-  trialDay := date 1993 3 8 }
+  trialDay := date 1993 3 8,
+  pretrial := none }
 ```
 
 | rule | result | what it is |
 |---|---|---|
 | `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does all three is an indictment despite a missing element, and vests jurisdiction. Art. 4.05 gives a district court felonies, misdemeanors involving official misconduct and transferred misdemeanors, so a face showing only some other misdemeanor does not vest it. |
-| `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). |
+| `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). The court may require it "at an earlier time in compliance with Article 28.01" (`barredByPretrial`). |
 | `PleasAndWaivers.forfeited` | `true` | Has the right to complain been forfeited? (b) took effect December 1, 1985. Before then a defect of substance could be raised for the first time at any stage; one of form had to be raised before trial. |
 | `PleasAndWaivers.mayRaiseOnAppeal` | `false` |  |
 
-**Amended since 1993-01-11** (the indictment was presented); rows that take no date read today's text: 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 13 more
+**Amended since 1993-01-11** (the indictment was presented); rows that take no date read today's text: 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13, CR 27.18; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13, CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 867: CR 26.13; 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; and 16 more
 
 Open questions these results assume an answer to:
 
@@ -73,6 +74,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -205,7 +210,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 | `CriminalLimitations.Period.start` | `some date 1987 8 29` | Where a period starts. |
 | `CriminalLimitations.Period.days` | `1825` | The length in days of a period counted from day `start`, in calendar years (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. |
 | `CriminalLimitations.timely` | `false` | "May be presented within" the period, "and not afterward". |
-| `CriminalLimitations.lastDay` | `some date 1992 8 30` | The last day on which presentment is in time, if there is one. |
+| `CriminalLimitations.lastDay` | `some date 1992 8 30` | The last day on which presentment is in time under arts. 12.01–12.05, if there is one. `lastDayOn` adds the weekend and holiday rule. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
 **Amended since 1993-01-11** (the indictment was presented); rows that take no date read today's text: 1993-09-01 (act): PE 15.03, PE 19.03, PE 34.02, PE 71.02; 1994-09-01 (act): PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 22.04, PE 22.041, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05, PE 43.25, PE 43.26, PE 71.02; 1995-04-20 (act): FA 261.109; 1995-09-01 (act): CR 12.01, PE 20.04, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 30.02, PE 35.02, PE 43.26, PE 71.02, TN 550.021; 1997-05-05 (act): FA 71.003, FA 71.005; 1997-05-21 (act): PE 32.21, PE 71.02; 1997-09-01 (act): CR 12.01, CR 12.03, PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): CR 12.01, PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2000-09-01 (act): CR 12.01; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): CR 12.01, FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; and 157 more
@@ -232,4 +237,6 @@ Open questions these results assume an answer to:
   *Assumed:* No: absence before the person is effectively accused is still computed (`Dates.absentUnaccused`, `excluded`).
 - Art. 12.04 excludes "the day on which the offense was committed". For a period running from the victim's 18th birthday (12.01(5)-(7)) or from discovery (12.01(8)-(10), 12.02(c)), is that first day also excluded?  
   *Assumed:* Yes: every period excludes its first day as 12.04 excludes the day of commission (`counted`).
+- When the last day to present an indictment, information or complaint is a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) let it be presented on the next day that is none of these?  
+  *Assumed:* Yes: `lastDayOn` and `timelyOn` carry the last day forward; `lastDay` and `timely` give the day arts. 12.01-12.05 reach without it.
 

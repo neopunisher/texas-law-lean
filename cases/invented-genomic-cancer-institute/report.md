@@ -129,7 +129,8 @@ Facts as formalized:
                  part202 := false }],
   transfers := [],
   deadlinesPassed := [2025],
-  certifications := [{ submitted := date 2025 12 15, byAttorney := true, statesCompliance := true }] }
+  certifications := [{ submitted := date 2025 12 15, byAttorney := true, statesCompliance := true }],
+  legalHolidays := [] }
 ```
 
 | rule | result | what it is |
@@ -149,7 +150,7 @@ Open questions these results assume an answer to:
   *Assumed:* It must be owned or controlled (`listed4`).
 - Does "in this state" ask that the research or testing be done in Texas, or does an out-of-state laboratory that sells tests to Texans and sequences their samples elsewhere conduct testing "in this state"?  
   *Assumed:* The work must be done in Texas (`Entity.genomeWorkInTexas`).
-- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company), given the purpose stated in § 174.004(a)?  
+- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company that leaves the data closed to everyone in an adversary country), given the purpose stated in § 174.004(a)?  
   *Assumed:* No: only §§ 174.005–174.008 can be violated (`violations`).
 - § 174.007(d) says "this section does not apply to the storage of" study data under 28 C.F.R. Part 202. Does that lift the access duty of (c), or only the storage rules of (a) and (b)?  
   *Assumed:* All of the section, (c) included (`breaches007`).
@@ -161,6 +162,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: only the entity's own use (`Conduct.products`); a contractor that does the work in Texas is covered in its own right.
 - Is a person harmed by a sale of her data in bankruptcy harmed by its "storage or use", so that she may sue under § 174.011?  
   *Assumed:* Yes (`storageOrUse`).
+- § 174.008(a) asks for a certification 'Not later than December 31 of each year'. If that day is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) let one made on the next business day count for that year, and does the same certification, made in the new year, also count for the new one?  
+  *Assumed:* Yes to both (`certificationDeadline`, `a008a`).
+- Does the duty of § 174.007(c) to ensure that Texans' data 'is inaccessible to any person located within' an adversary country reach data the entity has sold or transferred outside bankruptcy, so that a sale giving a person there access breaks it?  
+  *Assumed:* Yes: the words name the data, not only what the entity still holds (`Conduct.holdings`, `breaches007`).
 
 ## TxLaw.Rules.HS.GenomicAct
 
@@ -236,7 +241,8 @@ Facts as formalized:
                               part202 := false }],
                transfers := [],
                deadlinesPassed := [],
-               certifications := [] },
+               certifications := [],
+               legalHolidays := [] },
   accrued := date 2026 6 1,
   actualDamages := 100000,
   statutoryFound := 0,
@@ -261,7 +267,7 @@ Open questions these results assume an answer to:
   *Assumed:* It must be owned or controlled (`listed4`).
 - Does "in this state" ask that the research or testing be done in Texas, or does an out-of-state laboratory that sells tests to Texans and sequences their samples elsewhere conduct testing "in this state"?  
   *Assumed:* The work must be done in Texas (`Entity.genomeWorkInTexas`).
-- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company), given the purpose stated in § 174.004(a)?  
+- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company that leaves the data closed to everyone in an adversary country), given the purpose stated in § 174.004(a)?  
   *Assumed:* No: only §§ 174.005–174.008 can be violated (`violations`).
 - § 174.007(d) says "this section does not apply to the storage of" study data under 28 C.F.R. Part 202. Does that lift the access duty of (c), or only the storage rules of (a) and (b)?  
   *Assumed:* All of the section, (c) included (`breaches007`).
@@ -273,6 +279,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: only the entity's own use (`Conduct.products`); a contractor that does the work in Texas is covered in its own right.
 - Is a person harmed by a sale of her data in bankruptcy harmed by its "storage or use", so that she may sue under § 174.011?  
   *Assumed:* Yes (`storageOrUse`).
+- § 174.008(a) asks for a certification 'Not later than December 31 of each year'. If that day is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) let one made on the next business day count for that year, and does the same certification, made in the new year, also count for the new one?  
+  *Assumed:* Yes to both (`certificationDeadline`, `a008a`).
+- Does the duty of § 174.007(c) to ensure that Texans' data 'is inaccessible to any person located within' an adversary country reach data the entity has sold or transferred outside bankruptcy, so that a sale giving a person there access breaks it?  
+  *Assumed:* Yes: the words name the data, not only what the entity still holds (`Conduct.holdings`, `breaches007`).
 
 ## TxLaw.Rules.HS.GenomicAct
 
@@ -315,7 +325,7 @@ Open questions these results assume an answer to:
   *Assumed:* It must be owned or controlled (`listed4`).
 - Does "in this state" ask that the research or testing be done in Texas, or does an out-of-state laboratory that sells tests to Texans and sequences their samples elsewhere conduct testing "in this state"?  
   *Assumed:* The work must be done in Texas (`Entity.genomeWorkInTexas`).
-- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company), given the purpose stated in § 174.004(a)?  
+- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company that leaves the data closed to everyone in an adversary country), given the purpose stated in § 174.004(a)?  
   *Assumed:* No: only §§ 174.005–174.008 can be violated (`violations`).
 - § 174.007(d) says "this section does not apply to the storage of" study data under 28 C.F.R. Part 202. Does that lift the access duty of (c), or only the storage rules of (a) and (b)?  
   *Assumed:* All of the section, (c) included (`breaches007`).
@@ -327,6 +337,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: only the entity's own use (`Conduct.products`); a contractor that does the work in Texas is covered in its own right.
 - Is a person harmed by a sale of her data in bankruptcy harmed by its "storage or use", so that she may sue under § 174.011?  
   *Assumed:* Yes (`storageOrUse`).
+- § 174.008(a) asks for a certification 'Not later than December 31 of each year'. If that day is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) let one made on the next business day count for that year, and does the same certification, made in the new year, also count for the new one?  
+  *Assumed:* Yes to both (`certificationDeadline`, `a008a`).
+- Does the duty of § 174.007(c) to ensure that Texans' data 'is inaccessible to any person located within' an adversary country reach data the entity has sold or transferred outside bankruptcy, so that a sale giving a person there access breaks it?  
+  *Assumed:* Yes: the words name the data, not only what the entity still holds (`Conduct.holdings`, `breaches007`).
 
 ## TxLaw.Rules.HS.GenomicAct
 
@@ -368,7 +382,7 @@ Open questions these results assume an answer to:
   *Assumed:* It must be owned or controlled (`listed4`).
 - Does "in this state" ask that the research or testing be done in Texas, or does an out-of-state laboratory that sells tests to Texans and sequences their samples elsewhere conduct testing "in this state"?  
   *Assumed:* The work must be done in Texas (`Entity.genomeWorkInTexas`).
-- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company), given the purpose stated in § 174.004(a)?  
+- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company that leaves the data closed to everyone in an adversary country), given the purpose stated in § 174.004(a)?  
   *Assumed:* No: only §§ 174.005–174.008 can be violated (`violations`).
 - § 174.007(d) says "this section does not apply to the storage of" study data under 28 C.F.R. Part 202. Does that lift the access duty of (c), or only the storage rules of (a) and (b)?  
   *Assumed:* All of the section, (c) included (`breaches007`).
@@ -380,6 +394,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: only the entity's own use (`Conduct.products`); a contractor that does the work in Texas is covered in its own right.
 - Is a person harmed by a sale of her data in bankruptcy harmed by its "storage or use", so that she may sue under § 174.011?  
   *Assumed:* Yes (`storageOrUse`).
+- § 174.008(a) asks for a certification 'Not later than December 31 of each year'. If that day is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) let one made on the next business day count for that year, and does the same certification, made in the new year, also count for the new one?  
+  *Assumed:* Yes to both (`certificationDeadline`, `a008a`).
+- Does the duty of § 174.007(c) to ensure that Texans' data 'is inaccessible to any person located within' an adversary country reach data the entity has sold or transferred outside bankruptcy, so that a sale giving a person there access breaks it?  
+  *Assumed:* Yes: the words name the data, not only what the entity still holds (`Conduct.holdings`, `breaches007`).
 
 ## TxLaw.Rules.HS.GenomicAct
 
@@ -404,7 +422,7 @@ Open questions these results assume an answer to:
   *Assumed:* It must be owned or controlled (`listed4`).
 - Does "in this state" ask that the research or testing be done in Texas, or does an out-of-state laboratory that sells tests to Texans and sequences their samples elsewhere conduct testing "in this state"?  
   *Assumed:* The work must be done in Texas (`Entity.genomeWorkInTexas`).
-- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company), given the purpose stated in § 174.004(a)?  
+- Is it a violation of the chapter to give a foreign adversary access to Texans' genetic information in a way no operative section names (such as a sale outside bankruptcy to a listed company that leaves the data closed to everyone in an adversary country), given the purpose stated in § 174.004(a)?  
   *Assumed:* No: only §§ 174.005–174.008 can be violated (`violations`).
 - § 174.007(d) says "this section does not apply to the storage of" study data under 28 C.F.R. Part 202. Does that lift the access duty of (c), or only the storage rules of (a) and (b)?  
   *Assumed:* All of the section, (c) included (`breaches007`).
@@ -416,4 +434,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: only the entity's own use (`Conduct.products`); a contractor that does the work in Texas is covered in its own right.
 - Is a person harmed by a sale of her data in bankruptcy harmed by its "storage or use", so that she may sue under § 174.011?  
   *Assumed:* Yes (`storageOrUse`).
+- § 174.008(a) asks for a certification 'Not later than December 31 of each year'. If that day is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) let one made on the next business day count for that year, and does the same certification, made in the new year, also count for the new one?  
+  *Assumed:* Yes to both (`certificationDeadline`, `a008a`).
+- Does the duty of § 174.007(c) to ensure that Texans' data 'is inaccessible to any person located within' an adversary country reach data the entity has sold or transferred outside bankruptcy, so that a sale giving a person there access breaks it?  
+  *Assumed:* Yes: the words name the data, not only what the entity still holds (`Conduct.holdings`, `breaches007`).
 

@@ -13,11 +13,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Louisiana offenses not shown to be final convictions: not admissible at punishment  
   `extraneousAdmissible committed false true = false`
   — amended since 1973-02-17 and not accounted for: 1974-01-01 (act): CR 37.09
-  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 73 more
+  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 74 more
 - ◌ stale, holds under today's text: A final prior conviction, though not alleged for enhancement, is admissible  
   `extraneousAdmissible committed true false = true`
   — amended since 1973-02-17 and not accounted for: 1974-01-01 (act): CR 37.09
-  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 73 more
+  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 74 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -34,18 +34,24 @@ date 1973 2 17
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3614_chargeRequired` | `true` | art. 36.14: "in each felony case and in each misdemeanor case tried in a court of record, the judge shall ... deliver to the jury, except in pleas of guilty, where a jury has been waived, a written charge". |
+| `JuryChargeAndPunishment.s3614_chargeRequired` | `true` | art. 36.14: "in each felony case and in each misdemeanor case tried in a court of record, the judge shall ... deliver to the jury, except in pleas of guilty, where a jury has been waived, a written charge". The charge is delivered "to the jury", so none is required once a jury is waived, on either plea; a plea of guilty before a jury still calls for one. |
 | `JuryChargeAndPunishment.preAlmanza` | `true` | Decided before *Almanza*'s year. |
 | `JuryChargeAndPunishment.stateNeedsSecondStep` | `none` | Must the State also meet the second step, when the appeal is decided on `decided`? Yes under *Arevalo* (19 March 1997), no under *Grey* (2009). `none` before *Arevalo*, when the courts of appeals split, and during 2009. |
 | `JuryChargeAndPunishment.s2614` | `none` | art. 26.14: where a felony defendant persists in a plea of guilty or nolo contendere, "if the punishment is not absolutely fixed by law, a jury shall be impaneled to assess the punishment ... unless the defendant ... shall have waived his right to trial by jury". `some true`: the jury assesses. `none`: not a felony plea of guilty, so art. 26.14 does not speak. |
 | `JuryChargeAndPunishment.hungOnPunishment` | `CR.JuryChargeAndPunishment.Mistrial.wholeCase` | H.B. 3265 (2005) applies to trials in which the guilty verdict is rendered on or after 1 September 2005. Before, "a mistrial shall be declared, the jury shall be discharged". |
 
-**Amended since 1973-02-17** (the offense was committed); rows that take no date read today's text: 1973-06-14 (act): CR 37.07, CR 37.071; 1974-01-01 (act): CR 37.07, CR 37.08, CR 37.09, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; and 74 more
+**Amended since 1973-02-17** (the offense was committed); rows that take no date read today's text: 1973-06-14 (act): CR 37.07, CR 37.071; 1974-01-01 (act): CR 37.07, CR 37.08, CR 37.09, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; and 75 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

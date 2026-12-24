@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Refusing the requested alibi instruction was not error  
   `isError alibi = false`
   — amended since 1990-07-12 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 60 more
+  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 61 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -31,12 +31,18 @@ Facts as formalized:
 |---|---|---|
 | `JuryChargeAndPunishment.isError` | `false` | The first step under art. 36.19: was art. 36.14 "disregarded"? Leaving out a negating theory is not error even on request. |
 
-**Amended since 1990-07-12** (the offense was committed); rows that take no date read today's text: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; and 57 more
+**Amended since 1990-07-12** (the offense was committed); rows that take no date read today's text: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; and 58 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

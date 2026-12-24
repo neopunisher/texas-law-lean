@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Direct appeal jurisdiction under § 22.001(c)  
   `c_directAppeal judgment = true`
   — amended since 2002-07-01 and not accounted for: 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; and 13 more
-  — other cited sections amended since: 2005-09-01 H.B. 2988: GV 311.034
+  — other cited sections amended since: 2005-09-01 H.B. 2988: GV 311.034; 2011-06-17 S.B. 1560: CP 101.001
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -28,7 +28,7 @@ Facts as formalized:
 |---|---|---|
 | `AppellateJurisdiction.c_directAppeal` | `true` | § 22.001(c): "An appeal may be taken directly to the supreme court from an order of a trial court granting or denying an interlocutory or permanent injunction on the ground of the constitutionality of a statute of this state." Otherwise "only if the appeal was first brought to the court of appeals". |
 
-**Amended since 2002-07-01** (the judgment enjoining the party was signed); rows that take no date read today's text: 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2005-09-01 H.B. 2988: GV 311.034; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; and 8 more
+**Amended since 2002-07-01** (the judgment enjoining the party was signed); rows that take no date read today's text: 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2005-09-01 H.B. 2988: GV 311.034; 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; and 9 more
 
 Open questions these results assume an answer to:
 
@@ -38,4 +38,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 

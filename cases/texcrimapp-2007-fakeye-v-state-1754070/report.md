@@ -12,11 +12,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Omitting the deportation admonishment was harmful: reversal affirmed  
   `review plea noWarning pleaDay decided = Review.reversible`
-  — dated rule: checked against the text in force on 2004-06-01; the 20 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2004-06-01; the 24 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
 - ✓ proved: The conviction is not upheld  
   `(review plea noWarning pleaDay decided).upheld = some false`
-  — dated rule: checked against the text in force on 2004-06-01; the 20 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2004-06-01; the 24 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
@@ -71,7 +71,7 @@ date 2007 6 27
 | `PleasAndWaivers.harm` | `CR.PleasAndWaivers.Review.reversible` | Harm from a failure to comply, on an appeal decided from June 18, 1997 (Cain v. State, 947 S.W.2d 262: no error is categorically exempt from harm analysis; Tex. R. App. P. 44.2(b)). Deportation: a citizen is unharmed (Cain); from 2013 one already removable is unharmed (State v. Guerrero (2013), which concerned an undocumented immigrant, as read in Loch v. State (2021)); a noncitizen who did not know is harmed if he was not otherwise removable, or (in Carranza v. State, 980 S.W.2d 653 (1998)) removable only for want of lawful status, because removal as a criminal deportee is worse. Art. 26.13(c) itself draws no line at removability. Other items: Burnett v. State, 88 S.W.3d 633 (2002). |
 | `PleasAndWaivers.review` | `CR.PleasAndWaivers.Review.reversible` | The outcome of a complaint about a plea accepted on `plea`, decided on `decided`. * Before June 19, 1975 the admonishment was mandatory: any failure reversed. * (c), from then: substantial compliance suffices unless the defendant affirmatively shows he was unaware and misled or harmed. * No admonishment at all is never substantial compliance (Cain). Before Cain it reversed (Morales v. State (1994)), except where the courts divided on an immaterial omission (`weighed`). |
 
-**Amended since 2004-06-01** (the plea was taken (date assumed; not in the opinion)); rows that take no date read today's text: 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19; 2011-09-01 H.B. 2847: CR 1.13; 2011-09-01 S.B. 1010: CR 26.13; 2011-09-01 S.B. 1522: CR 27.19; 2015-09-01 S.B. 1517: CR 1.051; 2017-09-01 H.B. 1507: CR 26.13; and 7 more
+**Amended since 2004-06-01** (the plea was taken (date assumed; not in the opinion)); rows that take no date read today's text: 2005-09-01 H.B. 867: CR 26.13; 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19; 2011-06-17 S.B. 1233: CR 27.18; 2011-09-01 H.B. 2847: CR 1.13, CR 27.18; 2011-09-01 S.B. 1010: CR 26.13; 2011-09-01 S.B. 1522: CR 27.19; and 10 more
 
 Open questions these results assume an answer to:
 
@@ -79,4 +79,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

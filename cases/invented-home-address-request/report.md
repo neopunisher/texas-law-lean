@@ -36,7 +36,10 @@ Facts as formalized:
              relation := TxLaw.Rules.GV.PersonalInformationExceptions.Relation.self }],
   killedInLineOfDuty := false,
   deceased := false,
-  choice024 := some { triggered := date 2024 6 3, stated := some (date 2024 6 13, true), changes := [] },
+  choice024 := some { triggered := date 2024 6 3,
+                 stated := some (date 2024 6 13, true),
+                 changes := [],
+                 legalHolidays := [] },
   chooses1175 := false,
   form1175 := false,
   evidence1175 := false,
@@ -80,6 +83,8 @@ Open questions these results assume an answer to:
   *Assumed:* Judges and judges' staff only.
 - In § 552.117(a)(15), do the words 'current or former' reach a marshal or a United States attorney, or only the judges they stand next to?  
   *Assumed:* They reach them: the position is read at any time.
+- Tax Code § 25.025(a)(9) covers a family member, which includes a surviving spouse ((a-1)(1)), of 'a marshal of the United States Marshals Service', without the words 'current or former'. Is the surviving spouse of a marshal who has died covered, and must the marshal have held office at death?  
+  *Assumed:* Covered, however the marshal left office.
 - Which day's election governs a pending request: the day the request is received, the day of the response, or some other?  
   *Assumed:* The caller passes the day; the cases use the day of the request.
 - In § 552.137(c)(5), does 'or receiving orders or decisions from a governmental body' stand alone, or only in connection with a license application?  

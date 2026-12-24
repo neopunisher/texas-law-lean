@@ -13,7 +13,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Shooting two people to death in one criminal transaction is capital murder  
   `CapitalMurder.gradeOn committed charge = some Grade.capital`
-  — dated rule: checked against the text in force on 1995-07-30; the 26 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1995-07-30; the 36 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 5 more
 - ✓ proved: Those answers require a sentence of death  
   `CapitalSentencing.sentenceOn committed verdict = CapitalSentencing.Sentence.death`
   — dated rule: checked against the text in force on 1995-07-30; the 11 later amendments to its sections are accounted for
@@ -53,7 +54,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false },
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none },
              { age := 30,
                intentionally := true,
                knowingly := true,
@@ -65,7 +68,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false }],
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none }],
   sameTransaction := true,
   sameScheme := false,
   remuneration := false,
@@ -112,7 +117,7 @@ date 1995 7 30
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
-**Amended since 1995-07-30** (the offense); rows that take no date read today's text: 1996-01-01 (act): PE 8.07; 1997-09-01 (act): PE 8.07; 1999-09-01 (act): CR 37.071; 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 19.03, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; and 7 more
+**Amended since 1995-07-30** (the offense); rows that take no date read today's text: 1996-01-01 (act): PE 8.07; 1997-09-01 (act): PE 8.07; 1999-09-01 (act): CR 37.071; 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 1.07, PE 19.03, PE 19.06, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 1.07, PE 12.31; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; and 14 more
 
 Open questions these results assume an answer to:
 

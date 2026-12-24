@@ -82,6 +82,8 @@ Facts as formalized:
   victimIsResident := false,
   directCareAtCenter := false,
   actorAge := 30,
+  actorBorn := none,
+  victimBorn := none,
   medicalCare := false,
   religiousHealing := false,
   abusedAndUnableToPrevent := false,
@@ -128,7 +130,7 @@ date 1991 4 5
 | `AssaultGrading.s2201b8` | `false` | (b)(8): "a person the actor knows is pregnant at the time of the offense" (2019). |
 | `AssaultGrading.s2201b9` | `false` | (b)(9): "hospital personnel while the person is located on hospital property" (2023). |
 | `AssaultGrading.s2201b10` | `false` | (b)(10): a utility employee or agent the actor "knows or reasonably should know" is one, "while the person is performing a duty" (2025). |
-| `AssaultGrading.s2201b_1` | `false` | (b-1): an actor committed to a civil commitment facility, against an officer of the Texas Civil Commitment Office or a contractor there (2017; from 2023 any assault under (a), before that only (a)(1)). |
+| `AssaultGrading.s2201b_1` | `false` | (b-1): an actor committed to a civil commitment facility, against an officer of the Texas Civil Commitment Office or a contractor there (2017; from 2023 any assault under (a), before that only (a)(1)). From 1 September 2023 (S.B. 1179) each is "a person the actor knows is" one; (d-1)'s uniform presumption dates from 2025. Before 2023 only the contractor performing the service asked for knowledge ("if the actor knows the person or employee is authorized by the state to provide the service"): the officer, on duty or retaliated against, and the contractor retaliated against did not. |
 | `AssaultGrading.s2201b_2` | `false` | (b-2): "a person the actor knows is a peace officer or judge while the officer or judge is lawfully discharging an official duty or in retaliation ..." (2017). (d)'s presumption speaks only of subsection (b), so knowledge is asked. |
 | `AssaultGrading.s2201b_3` | `false` | (b-3): family member, a qualifying prior, and impeded breathing: all three (2009). |
 | `AssaultGrading.s2201b_4` | `false` | (b-4): "in the course of committing an offense under Section 20.05(a)(2)" (6 February 2024). |
@@ -158,8 +160,10 @@ date 1991 4 5
 | `AssaultGrading.s2204a_1974` | `true` | The 1974 § 22.04(a): conduct "that causes serious bodily injury, serious physical or mental deficiency or impairment, or deformity to a child who is 14 years of age or younger"; (b) second degree, whatever the mental state. |
 | `AssaultGrading.s2204a` | `true` | (a): "intentionally, knowingly, recklessly, or with criminal negligence, by act or intentionally, knowingly, or recklessly by omission, causes" the harm. Before 1 September 1989 the words were "by act or omission", so a negligent omission counted. Before 29 August 1977 this is the 1974 text for an act; `false` there for an omission means not written, not an acquittal. |
 | `AssaultGrading.s2204a_1` | `false` | (a-1): facility staff who, "intentionally, knowingly, recklessly, or with criminal negligence by omission", cause the harm to a resident (2005). |
-| `AssaultGrading.defended` | `false` | A defense of § 22.04(i), (k), (l) or (m) is made out. (l)(2), the victim of family violence, dates from 1 September 1994; (l)(3), not more than three years older than a child victim, from 2005; (m) from 2015. (m) is a defense "to prosecution under Subsections (a)(1), (2), and (3) for injury to a disabled individual", so it does not answer an offense made out under (a-1). |
-| `AssaultGrading.injuryBand` | `Grade.first (max Term.life, fine ≤ $10000)` | (e)–(g): the grade from the harm and the mental state, from 1 September 1991. Until 31 August 1994: reckless serious harm third degree; reckless bodily injury, and any criminal negligence, Class A misdemeanor. |
+| `AssaultGrading.notMoreThanThreeYearsOlder` | `false` | (l)(3)(A): "the actor was not more than three years older than the victim at the time of the offense". **A choice:** measured by birth days, not completed years. Without both birth days, the completed ages show it only when the actor's is at most two more than the victim's: at a difference of three the actor may be almost four years older, so it is not taken as shown (`CaseLaw.threeYearsOlder`). |
+| `AssaultGrading.defendedUnderA` | `false` | The defenses that do not reach (a-1). (l)(2), the victim of family violence (1 September 1994), is for an omission causing "a condition described by Subsection (a)(1), (2), or (3)"; (m) (2015) is a defense "to prosecution under Subsections (a)(1), (2), and (3) for injury to a disabled individual". |
+| `AssaultGrading.defended` | `false` | A defense of § 22.04(i), (k), (l) or (m) is made out. (l)(3), not more than three years older than a child victim, dates from 2005. (l)(2) and (m) (`defendedUnderA`) do not answer an offense made out under (a-1). (i), notice that care would end, is a defense "to prosecution under Subsection (b)(2)", care assumed; it makes no exception for people who work at a facility, and under (a-1) (d) has them "considered to have accepted responsibility". |
+| `AssaultGrading.injuryBand` | `Grade.first (max Term.life, fine ≤ $10000)` | (e)–(g): the grade from the harm and the mental state, from 1 September 1991. (f)'s second degree for direct care is for "an offense under Subsection (a)(3)", so not where (l)(2) or (m) leaves only (a-1). Until 31 August 1994: reckless serious harm third degree; reckless bodily injury, and any criminal negligence, Class A misdemeanor. |
 | `AssaultGrading.injuryGradeOn` | `PE.AssaultGrading.Outcome.notModelled` | Injury to a child, elderly or disabled individual on day `d`. |
 | `AssaultGrading.injuryGrade` | `PE.AssaultGrading.Outcome.offense (Grade.first)` | § 22.04 as it reads now. |
 
@@ -177,4 +181,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: (b) grades 'an offense under this section', so (a) must be met first.
 - § 22.02(a)(2) says 'uses or exhibits a deadly weapon'; (b)(1) raises the grade when 'the actor uses a deadly weapon'. Does a weapon that is exhibited and not otherwise used meet (b)(1)?  
   *Assumed:* Yes: exhibiting a deadly weapon during the assault is counted as using it (`weaponUsed` in `s2202b1A` and `s2202b1B`).
+- § 22.04(l)(3)(A) asks that the actor be 'not more than three years older than the victim'. Is that measured from birth day to birth day, or in completed years of age?  
+  *Assumed:* Birth day to birth day: a day over three years is more (`plusYears`).
+- § 22.04(l)(2) is for an omission causing 'a condition described by Subsection (a)(1), (2), or (3)' and does not name (a-1), whose (1)-(3) list the same conditions. Does the defense answer a facility owner, operator or employee charged under (a-1) for an omission toward a resident?  
+  *Assumed:* No: it answers an offense under (a) only, and one made out under (a-1) stands (`defendedUnderA`, `defended`).
 

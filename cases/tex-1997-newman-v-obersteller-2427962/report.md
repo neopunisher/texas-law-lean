@@ -16,7 +16,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 1995-08-28 (act): CP 101.001; 1995-09-01 (act): CP 101.055; 1997-06-20 (act): CP 51.014; 1997-09-01 (act): CP 101.001; and 22 more
 - ✓ proved: The Supreme Court has jurisdiction to resolve the conflict  
   `CP.AppellateJurisdiction.supremeCourtHasJurisdiction (review signed) = true`
-  — dated rule: checked against the text in force on 1994-01-01; the 28 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1994-01-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 1995-08-28 (act): CP 101.001; 1997-09-01 (act): CP 101.001; 2011-06-17 S.B. 1560: CP 101.001
 
 ## TxLaw.Rules.CP.CommonClaims
 
@@ -45,6 +46,12 @@ Open questions these results assume an answer to:
   *Assumed:* No; several courts of appeals so held. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm partnership without discussing the point.
 - Can a single act or omission be 'conduct' that endangers under (b)(1)(E)?  
   *Assumed:* No: a course of conduct, at least two acts, is required. The words 'engaged in conduct' state no number; this is a gloss. In re C.E. (Tex. 2024) upheld (E) on an inflicted skull fracture with surrounding evidence, including later rough handling, and did not say that one act is enough.
+- An employee is sued first for conduct outside the scope of employment and the unit is added later: does (a) bar recovery from the employee without any motion?  
+  *Assumed:* No: the employee leaves on the unit's motion under (e). Stinson v. Fontenot (Tex. 2014, No. 11-1015) rejected the (a) route for conduct in scope only.
+- Does 'Except as to motor vehicles' leave a school or junior college district exposed to anything but a claim for the operation or use of a motor vehicle under § 101.021(1), such as a claim under (2) for a vehicle's condition?  
+  *Assumed:* No: only the § 101.021(1) route, with a motor vehicle.
+- Do (c)(7)–(9) apply in a termination suit not filed by the department? The acts that added them say their changes 'apply only to a suit filed by the Department of Family and Protective Services' on or after the effective date.  
+  *Assumed:* No: in a private suit those three matters may count.
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -82,11 +89,11 @@ Facts as formalized:
 | `AppellateJurisdiction.b3_interlocutoryFinal` | `true` | Former § 22.225(b)(3): "an appeal from an interlocutory order" is "conclusive on the law and facts, and a petition for review is not allowed". |
 | `AppellateJurisdiction.b1_countyCourtFinal` | `false` | Former § 22.225(b)(1): county-court cases, unless a statute's construction or validity is involved. |
 | `AppellateJurisdiction.b_electionFinal` | `false` | Former § 22.225(b), contested elections (*Hill v. Miller*, 714 S.W.2d 313 (Tex. 1986)). |
-| `AppellateJurisdiction.finalInCourtOfAppeals` | `false` | Is the court of appeals' judgment final, so no petition for review lies? |
+| `AppellateJurisdiction.finalInCourtOfAppeals` | `false` | Is the court of appeals' judgment final, so no petition for review lies? Former § 22.225(b) opened "Except as provided by Subsection (c) or (d)", so a petition (d) allows is not barred by any of (b)(1)–(3). |
 | `AppellateJurisdiction.a_formerGrounds` | `true` | Former § 22.001(a)(1)–(6). |
 | `AppellateJurisdiction.supremeCourtHasJurisdiction` | `true` | § 22.001(a): appellate jurisdiction by petition for review, "except in criminal law matters", "of an appealable order or judgment of the trial courts" (before 2017, cases brought to the courts of appeals "from appealable judgment of the trial courts"). For orders signed from September 1, 2017, the one test is then an important question of law; before, the six grounds, subject to § 22.225. |
 
-**Amended since 1994-01-01** (the suit was filed (stand-in day)); rows that take no date read today's text: 1997-06-20 (act): CP 51.014; 2001-06-15 (act): GV 311.034; 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2005-09-01 H.B. 2988: GV 311.034; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; and 11 more
+**Amended since 1994-01-01** (the suit was filed (stand-in day)); rows that take no date read today's text: 1995-08-28 (act): CP 101.001; 1997-06-20 (act): CP 51.014; 1997-09-01 (act): CP 101.001; 2001-06-15 (act): GV 311.034; 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2005-09-01 H.B. 2988: GV 311.034; 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; and 14 more
 
 Open questions these results assume an answer to:
 
@@ -96,4 +103,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 

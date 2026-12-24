@@ -40,7 +40,7 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `CivilLimitations.Facts.accrual` | `date 1997 2 28` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some date 2001 2 28` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
+| `CivilLimitations.lastDay` | `some date 2001 2 28` | The last day of the limitations period, where this file gives a period, before § 16.072 extends it (`lastDayOn` applies that). "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 1997-02-28** (the contract was breached (February 1997)); rows that take no date read today's text: 1997-05-01 (act): CP 16.003, CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-08-30 (act): CP 16.004; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; 2003-06-18 (act): TX 33.94; 2003-09-01 (act): PE 22.011; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 15: CP 16.003, CP 16.0031; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: CP 16.0045; 2009-09-01 H.B. 549: PE 22.011; and 15 more
 

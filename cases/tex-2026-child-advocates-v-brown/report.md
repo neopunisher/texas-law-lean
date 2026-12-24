@@ -45,7 +45,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `ElectronicSignature.attributable` | `true` | § 322.009(a): the showing is made by any manner, a security procedure's efficacy among them. |
+| `ElectronicSignature.attributable` | `true` | § 322.009(a): the showing is made by "any manner, including a showing of the efficacy of any security procedure applied to determine the person". Only a procedure that verifies who the person is counts by its efficacy; anything else that shows the act is `otherwiseShown`. |
 
 ## TxLaw.Precedent.ElectronicSignature
 

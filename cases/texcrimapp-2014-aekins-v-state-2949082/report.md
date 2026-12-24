@@ -56,8 +56,14 @@ Open questions these results assume an answer to:
   *Assumed:* Only under a circumstance of § 22.011(b).
 - § 22.011(f)(2) makes an (a)(1) offense a state jail felony if "the actor has not received express consent as described by Subsection (b)(12)". Which (a)(1) offenses is that?  
   *Assumed:* Only one that is without consent by (b)(12) and no other circumstance.
+- § 22.011(f)(2) makes an offense a state jail felony if it "is committed under Subsection (a)(1)" and express consent under (b)(12) is missing. Is it still a state jail felony when the same act is also an offense under (a)(2)?  
+  *Assumed:* No: it is a felony of the second degree.
+- § 22.011(f)(1) makes an offense a first degree felony if the victim was within § 25.01 or § 25.02, and (f)(2) makes it a state jail felony if express consent under (b)(12) is missing. Which governs when both do?  
+  *Assumed:* (f)(1): it is a felony of the first degree.
 - Did "any touching" in former § 21.01(2) include touching through clothing?  
   *Assumed:* Yes.
 - Before 1 September 2001, did an actor "engage in sexual contact with the child" when the child's body touched the actor's genitals and the child's own anus, breast or genitals were not touched?  
   *Assumed:* The dated rules do not decide it (`none`).
+- Acts 1999, 76th Leg., ch. 1415, § 23 amended § 21.11. From 1 September 1999 to 31 August 2001, did Subsection (a)(1) still read "engages in sexual contact with the child", with no words reaching an actor who caused a child to touch the child's own body?  
+  *Assumed:* Yes, as Pizzo v. State quotes it: there is no offense by contact.
 

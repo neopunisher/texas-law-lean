@@ -47,8 +47,7 @@ date 2019 6 1
 | rule | result | what it is |
 |---|---|---|
 | `CivilLimitations.Facts.accrual` | `date 2019 4 1` | The day the cause of action accrues (`Facts.accrues`, else `start`). |
-| `CivilLimitations.lastDay` | `some date 2021 4 1` | The last day to bring suit, where this file gives a period. "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
-| `CivilLimitations.timely` | `some true` | Is a suit filed on `filed` in time? "Not later than" includes the last day. A suit with no limitations period (`s50c`) is in time whenever filed; `none` means this file has no answer. |
+| `CivilLimitations.lastDay` | `some date 2021 4 1` | The last day of the limitations period, where this file gives a period, before § 16.072 extends it (`lastDayOn` applies that). "Not later than" includes the day itself. § 16.001(b) is applied to every period here: its words are "a limitations period", without limit. It sits in Subchapter A and the residual period in Subchapter C, but "for the purposes of this subchapter" in (a) limits only the definition, which (b) uses within A. |
 
 **Amended since 2019-06-01** (the federal suit was filed (day not given; stand-in)); rows that take no date read today's text: 2019-09-01 H.B. 3809: CP 16.0045; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 375: CP 16.0045; 2021-09-01 H.B. 3607: PE 22.011; 2021-09-01 S.B. 1164: PE 22.011; 2023-09-01 S.B. 1527: CP 16.0045; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 3073: PE 22.011; 2025-09-01 S.B. 703: PE 22.011; 2025-09-01 S.B. 761: PE 22.011
 

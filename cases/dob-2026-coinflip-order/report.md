@@ -41,6 +41,7 @@ Facts as formalized:
   payeeAgency := none,
   intermediary := none,
   government := false,
+  postalService := false,
   insuredDepository := false,
   texasTrustCompany := false,
   realPropertyAttorneyOrTitle := false,
@@ -105,9 +106,9 @@ date 2024 2 13
 | `MoneyServices.compensated` | `true` | § 152.101(b), § 152.102(b): "receives compensation or expects to receive compensation, directly or indirectly". |
 | `MoneyServices.exemptions` | `[]` | The subdivisions of § 152.004 that take this business, for this dealing, out of the chapter. |
 | `MoneyServices.exempt` | `false` |  |
-| `MoneyServices.delegateOrExempt` | `false` | An authorized delegate within its contract, or an exempt person: excused from either license (§§ 152.101(c)(1)–(2), 152.102(c)(2)–(3)). |
+| `MoneyServices.delegateOrExempt` | `false` | An authorized delegate within its contract, or an exempt person dealing within its exemption (§ 152.101(c)(1)–(2)). |
 | `MoneyServices.excusedTransmission` | `false` | § 152.101(c): excused from the money transmission license. |
-| `MoneyServices.excusedExchange` | `false` | § 152.102(c)(2)–(4): excused from the currency exchange license (a money transmission licensee, (c)(1), is handled in `needsExchangeLicense`). |
+| `MoneyServices.excusedExchange` | `false` | § 152.102(c)(2)–(4): excused from the currency exchange license (a money transmission licensee, (c)(1), is handled in `needsExchangeLicense`). Four subdivisions of § 152.004 cannot cover an exchange: (5) and (15) reach only "money transmission services", (9) only a business that "receives and disburses domestic currency" or issues a check, and (10) only a funds transfer. |
 | `MoneyServices.needsTransmissionLicense` | `true` | § 152.101(a), (c): must this business hold a money transmission license for this dealing? Holding out is enough, with or without pay. |
 | `MoneyServices.isCurrencyExchange` | `false` | § 152.003(10): "currency exchange". Only coin and paper money, or a negotiable instrument, exchanged for another government's currency. |
 | `MoneyServices.needsExchangeLicense` | `false` | § 152.102(a)–(c): must it hold a currency exchange license? A money transmission licensee need not (c)(1). The section has no "in this state" test of its own. |
@@ -138,7 +139,11 @@ Open questions these results assume an answer to:
 - For an online request, what if the address given and the provider's records point to different states?  
   *Assumed:* Either one pointing to Texas puts the person in this state.
 - § 152.302(b)(3) excuses a refund when an agreement sets forwarding after the 10th day, and (c) says money "not yet been forwarded in accordance with the terms of an agreement" under (b)(3) is refunded under the other provisions. Is the refund owed before the agreed day?  
-  *Assumed:* Yes, while the money has not been forwarded (`refundOwed`). `refundOwedIfCMeansDefault` computes the other reading, that (c) reaches only a licensee that has missed the agreed day.
+  *Assumed:* Yes, if the money had not been forwarded when the request arrived; forwarding it afterwards does not take the refund away (`refundOwed`). `refundOwedIfCMeansDefault` computes the other reading, that (c) reaches only a licensee that has missed the agreed day.
+- If the 10th day after money is received is a Saturday, Sunday or legal holiday, does forwarding or committing it on the next business day still excuse a refund under § 152.302(b)(1)-(2)?  
+  *Assumed:* Yes: the ten days are a period under Gov't Code § 311.014(b) (`refundOwed`).
+- § 152.004(5) exempts only money transmission services by the Postal Service or its agent. Is the Postal Service also an instrumentality of the United States under (4), so that it is exempt for a currency exchange too?  
+  *Assumed:* No: (5) governs the Postal Service (`excusedExchange`).
 - Are the percentage limits of § 152.356(b) taken of everything listed as permissible, or only of what counts after the limits?  
   *Assumed:* Of everything permissible before the percentage limits (`Portfolio.base`).
 - Are a day's transactions and the day itself separate violations, so that the counts add?  

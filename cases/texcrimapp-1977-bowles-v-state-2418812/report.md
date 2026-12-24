@@ -17,12 +17,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: No testimony of recklessness: no instruction on indecent exposure was owed  
   `defenseEntitled true indecentExposure charged [complainantsAccount] = false`
   — amended since 1974-12-02 and not accounted for: 1975-09-01 (act): CR 36.14; 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; and 19 more
-  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 71 more
+  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 72 more
 - ◌ stale, holds under today's text: Testimony that he was only reckless about her presence would have raised it  
   `defenseEntitled true indecentExposure charged [{ mentalShown := some CR.JuryChargeAndPunishment.Mental.reckless }] =
   true`
   — amended since 1974-12-02 and not accounted for: 1975-09-01 (act): CR 36.14; 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; and 19 more
-  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 71 more
+  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 72 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -64,6 +64,7 @@ Facts as formalized:
   actorKnewDonorUnconsented := false,
   married := false,
   monthsActorOlder := 240,
+  bodilyInjuryOrThreat := false,
   actorBelievedVictimAdult := false,
   sameSex := false,
   usedDuressForceOrThreat := false,
@@ -136,7 +137,8 @@ date 1974 12 2
 | `SexualOffenses.sexualAssault` | `false` | **Sexual assault, current text.** The defenses reach only (a)(2). |
 | `SexualOffenses.s22011f1` | `false` | § 22.011(f)(1): first degree if the victim was within § 25.01 or § 25.02. |
 | `SexualOffenses.s22011f2` | `false` | (f)(2): state jail felony for (a)(1) conduct where express consent under (b)(12) is what is missing (`CaseLaw.stateJailReach`). |
-| `SexualOffenses.grade22011` | `none` | The grade under § 22.011(f); `none` if no offense. |
+| `SexualOffenses.s22011a2Stands` | `false` | An offense under (a)(2): the conduct, with no defense of (d) or (e) to it. |
+| `SexualOffenses.grade22011` | `none` | The grade under § 22.011(f); `none` if no offense. The state jail grade of (f)(2) is for an offense "committed under Subsection (a)(1)": it is lost where an offense under (a)(2) is also made out, not where (a)(2) conduct is answered by a defense. **A choice:** one act can be both an (a)(1) offense that lacks only the consent of (b)(12) and an (a)(2) offense with no defense to it. (f)(2) reaches the first and the general second degree grade the second; the text does not say which governs. This computes second degree (`CaseLaw.stateJailBothSubsections`). **A choice:** (f)(1) and (f)(2) both reach a (b)(12)-only offense against a patient within § 25.01 or § 25.02; this computes first degree (`CaseLaw.firstDegreeOrStateJail`). |
 | `SexualOffenses.s22021a1A` | `false` | § 22.021(a)(1)(A), the words of § 22.011(a)(1). |
 | `SexualOffenses.s22021a1B` | `false` | § 22.021(a)(1)(B), the words of § 22.011(a)(2), with the medical care defense of § 22.021(d). The defenses of § 22.011(e) are not carried over. |
 | `SexualOffenses.s22021a2Ai` | `false` | § 22.021(a)(2)(A)(i). |
@@ -170,8 +172,11 @@ date 1974 12 2
 | `SexualOffenses.medicalOn` | `false` | The medical care defense on day `d`; before 1 September 1994 it had no exception for genital contact. |
 | `SexualOffenses.promiscuityOn` | `false` | The promiscuity defense, repealed 1 September 1994: the child 14 or older. *Hernandez v. State*, 861 S.W.2d 908 (1993): consent need not be in issue. |
 | `SexualOffenses.ageDefense22011On` | `some false` | § 22.011(e)(2) on day `d`: two years and no age floor before 1 September 1994; then three years and a victim of 14; the § 25.01 exception from 2005 and the § 25.02 exception from 2019. |
-| `SexualOffenses.offense22011On` | `none` | **Sexual assault on day `d`.** Before 1 September 2009 a spouse was not a "child"; from then marriage is a defense: the result is the same. |
-| `SexualOffenses.grade22011On` | `none` | The grade on day `d`: first degree within § 25.01 from 2005, within § 25.02 from 2019; state jail for (b)(12) alone from 2019; otherwise second. |
+| `SexualOffenses.s22011a2StandsOn` | `some false` | An offense under (a)(2) on day `d`: the conduct, with no defense to it. |
+| `SexualOffenses.spouseBarOn` | `false` | Former § 22.011(g), struck from 1 September 1994 (73R S.B. 1067): "A prosecution against a spouse under this section requires a showing of bodily injury or the threat of bodily injury." Is such a showing missing? "This section" is § 22.011: `offense22021On` does not read it. |
+| `SexualOffenses.offense22011On` | `none` | **Sexual assault on day `d`.** Before 1 September 2009 a spouse was not a "child"; from then marriage is a defense: the result is the same. Before 1 September 1994 a spouse was prosecuted only on a showing of bodily injury or its threat (`spouseBarOn`). |
+| `SexualOffenses.s22011f2On` | `false` | (f)(2) on day `d`: an (a)(1) offense that is without consent by (b)(12) and no other circumstance in the list then in force (`CaseLaw.stateJailReach`). |
+| `SexualOffenses.grade22011On` | `none` | The grade on day `d`: first degree within § 25.01 from 2005, within § 25.02 from 2019; state jail for (b)(12) alone from 2019, unless an offense under (a)(2) is also made out (`CaseLaw.stateJailBothSubsections`); otherwise second. |
 | `SexualOffenses.substanceOn` | `some false` | (a)(2)(A)(vi) on day `d`: absent before 1995; rohypnol, GHB and ketamine by 2003; "any substance capable of impairing" from 1 September 2017. |
 | `SexualOffenses.vulnerableOn` | `some false` | (a)(2)(C) on day `d`: the elderly from 1995; the disabled added by 2003. Before 1 September 2015 the definition was § 22.04's, which began after age 14. |
 | `SexualOffenses.aggravatingMannerOn` | `some false` | § 22.021(a)(2)(A) on day `d`: (v) from 1994; the sex trafficking words of (ii) and (iii) from 2011. |
@@ -195,10 +200,16 @@ Open questions these results assume an answer to:
   *Assumed:* Only under a circumstance of § 22.011(b).
 - § 22.011(f)(2) makes an (a)(1) offense a state jail felony if "the actor has not received express consent as described by Subsection (b)(12)". Which (a)(1) offenses is that?  
   *Assumed:* Only one that is without consent by (b)(12) and no other circumstance.
+- § 22.011(f)(2) makes an offense a state jail felony if it "is committed under Subsection (a)(1)" and express consent under (b)(12) is missing. Is it still a state jail felony when the same act is also an offense under (a)(2)?  
+  *Assumed:* No: it is a felony of the second degree.
+- § 22.011(f)(1) makes an offense a first degree felony if the victim was within § 25.01 or § 25.02, and (f)(2) makes it a state jail felony if express consent under (b)(12) is missing. Which governs when both do?  
+  *Assumed:* (f)(1): it is a felony of the first degree.
 - Did "any touching" in former § 21.01(2) include touching through clothing?  
   *Assumed:* Yes.
 - Before 1 September 2001, did an actor "engage in sexual contact with the child" when the child's body touched the actor's genitals and the child's own anus, breast or genitals were not touched?  
   *Assumed:* The dated rules do not decide it (`none`).
+- Acts 1999, 76th Leg., ch. 1415, § 23 amended § 21.11. From 1 September 1999 to 31 August 2001, did Subsection (a)(1) still read "engages in sexual contact with the child", with no words reaching an actor who caused a child to touch the child's own body?  
+  *Assumed:* Yes, as Pizzo v. State quotes it: there is no offense by contact.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -207,12 +218,14 @@ Facts as formalized:
 ```lean
 -- charged : Offense
 { mental := TxLaw.Rules.CR.JuryChargeAndPunishment.Mental.knowing,
+  unintendedOnly := false,
   injury := 0,
   victim := "",
   elements := ["exposes genitals", "intent to arouse or gratify", "child under 17"],
   attempt := false,
   averred := [],
-  injuryAverred := 0 }
+  injuryAverred := 0,
+  completing := [] }
 ```
 ```lean
 -- complainantsAccount : Account
@@ -221,15 +234,23 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.leaves` | `true` | On this version the defendant is still guilty of `l`. |
+| `JuryChargeAndPunishment.required` | `["exposes genitals", "intent to arouse or gratify", "child under 17"]` | The facts that must be proved to convict of `o`. For an attempt: what was averred done, and the elements that do not wait on completion. |
+| `JuryChargeAndPunishment.needed` | `CR.JuryChargeAndPunishment.Mental.knowing` | The mental state a conviction of `o` takes. An attempt takes "specific intent to commit an offense" (Penal Code § 15.01(a)), however little the completed offense would need. |
+| `JuryChargeAndPunishment.canBeAttempted` | `true` | Penal Code § 15.01(a): "with specific intent to commit an offense". **A choice:** nobody can intend to cause a result recklessly, by criminal negligence or by accident, so there is no attempt at an offense that requires injury or risk (`injury` above 0) and cannot be committed intentionally or knowingly (`unintendedOnly`, or no mental state at all). One that may also be committed that way, such as assault, can be attempted, and so can one that requires no injury. |
 | `JuryChargeAndPunishment.defeats` | `false` | On this version the defendant is not guilty of `c`. |
 
-**Amended since 1974-12-02** (the offense was committed); rows that take no date read today's text: 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; and 72 more
+**Amended since 1974-12-02** (the offense was committed); rows that take no date read today's text: 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; and 73 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

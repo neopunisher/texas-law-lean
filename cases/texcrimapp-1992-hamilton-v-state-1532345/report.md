@@ -19,20 +19,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1986-05-05 and not accounted for: 1987 (act): CR 44.01; 1987-08-31 (act): CR 15.17; 1989-08-28 (act): CR 15.17; 1991-08-26 (act): CR 15.17, CR 35.16; 1995-09-01 (act): CR 35.16; 2001-09-01 (act): CR 15.17; and 18 more
 - ✓ proved: The amphetamine was not excluded  
   `excludedOn obtained search = false`
-  — dated rule: checked against the text in force on 1986-05-05; the 13 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1986-05-05; the 14 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ proved: Nor on the pretext theory  
   `excludedOn obtained searchOnPretextTheory = false`
-  — dated rule: checked against the text in force on 1986-05-05; the 13 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1986-05-05; the 14 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ proved: No art. 38.23 instruction on pretext arrest was due  
   `instruction3823On obtained search searchOnPretextTheory true = false`
-  — dated rule: checked against the text in force on 1986-05-05; the 13 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1986-05-05; the 14 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the pretext instruction was required  
   `instruction3823On obtained search searchOnPretextTheory true = true`
   — the rules give `false`; the rejected result was `true`
-  — dated rule: checked against the text in force on 1986-05-05; the 13 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1986-05-05; the 14 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
@@ -86,12 +86,14 @@ Facts as formalized:
 | `StatementsAndSuppression.taintBroken` | `false` | The taint is broken: an intervening event, or evidence grown out of an earlier lawful admission, and no flagrant misconduct (*State v. Mazuca*, 375 S.W.3d 294; *Dowthitt v. State*, 931 S.W.2d 244), or an independent lawful source (*Wehrenberg v. State*, 416 S.W.3d 458). Inevitable discovery is no answer (*State v. Daugherty*, 931 S.W.2d 268). |
 | `StatementsAndSuppression.excluded` | `false` | The same under the current text. |
 
-**Amended since 1986-05-05** (the arrest and search); rows that take no date read today's text: 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16, CR 38.22; 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
+**Amended since 1986-05-05** (the arrest and search); rows that take no date read today's text: 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16, CR 38.22; 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  
@@ -141,6 +143,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: a bare mistrial is not on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
-- When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
+- When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
+- Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
+  *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
 

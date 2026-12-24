@@ -19,7 +19,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `coaHasJurisdiction filed
     (let __src := dnaAppeal;
     { kind := CaseKind.civil, trialCourtsHaveJurisdiction := __src.trialCourtsHaveJurisdiction,
-      restrictedByLaw := __src.restrictedByLaw }) =
+      restrictedByLaw := __src.restrictedByLaw, conferredByStatute := __src.conferredByStatute }) =
   some false`
 - ◌ stale, holds under today's text: Art. 64.05: the appeal goes directly to the Court of Criminal Appeals  
   `CR.DnaTesting.appealGoesTo true true = CR.DnaTesting.AppellateCourt.courtOfCriminalAppeals`
@@ -45,7 +45,7 @@ date 2001 7 16
 
 | rule | result | what it is |
 |---|---|---|
-| `BillOfRightsAndProperty.coaHasJurisdiction` | `some false` | § 6(a). The Courts of Civil Appeals heard "all civil cases"; criminal jurisdiction came on 1 September 1981. `none` before the 1891 amendment, when the courts had a different shape. |
+| `BillOfRightsAndProperty.coaHasJurisdiction` | `some false` | § 6(a). The Courts of Civil Appeals heard "all civil cases"; criminal jurisdiction came on 1 September 1981. "Said courts shall have such other jurisdiction, original and appellate, as may be prescribed by law": a statute may give it though no district or county court has any. `none` before the 1891 amendment, when the courts had a different shape. |
 | `BillOfRightsAndProperty.excepted .purchaseMoney` | `true` |  |
 | `BillOfRightsAndProperty.excepted .taxes` | `true` |  |
 | `BillOfRightsAndProperty.excepted .owelty` | `true` |  |
@@ -63,4 +63,18 @@ Open questions these results assume an answer to:
 
 - After Lingle v. Chevron (2005) dropped the 'substantially advances' test from the Fifth Amendment, is a regulation that fails it still a taking under art. I § 17?  
   *Assumed:* Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`).
+- Once a minor whose claim the period would have cut off can sue, does art. I § 13 protect the claim only for a reasonable time?  
+  *Assumed:* Yes: suit after `disabilityEnded` must be within a reasonable time (`delayReasonable`), as after a late discovery.
+- Under art. I § 17(a)(1)(A), is a taking for transfer to a private entity without eminent domain power allowed where the public at large will use and enjoy the property?  
+  *Assumed:* Yes (`publicAtLargeUses`); otherwise a transfer needs a transferee with eminent domain power.
+- Before 1 September 1981, could a statute give a Court of Civil Appeals a criminal case as "other jurisdiction" under art. V § 6?  
+  *Assumed:* No: criminal appeals belonged to the court of criminal appeals, so `conferredByStatute` gives only civil cases before that day (`coaHasJurisdiction`).
+- After art. XVI § 50(d) (1997), may an owner's statement that property not in actual use is not the homestead still bind him where he designated no other property?  
+  *Assumed:* Yes: (d) adds a safe harbor and leaves the older rule (`disclaimerBinds`).
+- From what dates did art. XVI § 50(a)(6) take its present words in (L), (M)(ii), (M)(iii)'s exceptions, (Q) and (Q)(xi)?  
+  *Assumed:* (M)(iii)'s cure refinance and (Q)(xi) from 13 September 2003, the sworn emergency request from 6 November 2007; (L), (M)(ii) and the other (Q) conditions for every loan from 1998.
+- Does art. XVI § 50(a)(6)(Q)(xi) forfeit principal and interest on a loan closed before 13 September 2003 when the borrower gives notice after that day?  
+  *Assumed:* No: (xi) goes by the closing day. The same failure is one to correct under (Q)(x).
+- Where an owner or spouse who did not initially consent subsequently consents, is the lien valid under art. XVI § 50(a)(6)(A) and (c) without any other cure?  
+  *Assumed:* Yes: later consent removes the consent defect, as well as preventing forfeiture under (Q)(xi).
 

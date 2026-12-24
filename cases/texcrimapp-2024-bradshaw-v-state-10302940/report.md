@@ -13,12 +13,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The state consolidated court cost is $185  
   `stateFee bradshaw = 18500`
   — amended since 2022-10-20 and not accounted for: 2024-01-01 H.B. 3186: LG 133.102, LG 134.103; 2024-01-01 S.B. 1612: LG 134.101, LG 134.102; 2025-05-29 H.B. 1950: LG 134.103
-  — other cited sections amended since: 2024-01-01 H.B. 3186: LG 133.125, LG 134.156; 2024-01-01 S.B. 1612: LG 134.155; 2025-01-01 H.B. 4504: LG 134.156; 2025-09-01 H.B. 1620: LG 134.156
+  — other cited sections amended since: 2023-09-01 H.B. 1163: AL 106.041; 2023-09-01 H.B. 3065: PE 42.01; 2024-01-01 H.B. 3186: LG 133.125, LG 134.156; 2024-01-01 S.B. 1612: LG 134.155; and 2 more
 - ◌ stale, holds under today's text: Appellant: the state consolidated court cost is $133  
   `stateFee bradshaw = 13300`
   — the rules give `18500`; the rejected result was `13300`
   — amended since 2022-10-20 and not accounted for: 2024-01-01 H.B. 3186: LG 133.102, LG 134.103; 2024-01-01 S.B. 1612: LG 134.101, LG 134.102; 2025-05-29 H.B. 1950: LG 134.103
-  — other cited sections amended since: 2024-01-01 H.B. 3186: LG 133.125, LG 134.156; 2024-01-01 S.B. 1612: LG 134.155; 2025-01-01 H.B. 4504: LG 134.156; 2025-09-01 H.B. 1620: LG 134.156
+  — other cited sections amended since: 2023-09-01 H.B. 1163: AL 106.041; 2023-09-01 H.B. 3065: PE 42.01; 2024-01-01 H.B. 3186: LG 133.125, LG 134.156; 2024-01-01 S.B. 1612: LG 134.155; and 2 more
 
 ## TxLaw.Rules.LG.ConsolidatedCourtCosts
 
@@ -31,12 +31,14 @@ Facts as formalized:
   judgmentOrSentence := true,
   supervisionOrDeferral := false,
   dispositionDeferred := false,
-  committed := 20190708 }
+  committed := 20190708,
+  jailByEnhancement := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
 | `ConsolidatedCourtCosts.convicted` | `true` | §§ 133.101, 134.002(b): "a person is considered to have been convicted" if any of (1)–(3). The two sections use the same three subdivisions word for word. |
+| `ConsolidatedCourtCosts.Case.isNonjailable` | `false` | "Nonjailable misdemeanor offense", for this conviction. **A choice:** the words ask whether jail can be imposed, so a Class C offense that § 12.43(c) or the like makes punishable by jail on this conviction is not nonjailable. It is not designated Class A or B either, so no fee band reaches it. The other reading keeps it nonjailable because the offense is still designated Class C and the repeat provision raises only the punishment. See `CaseLaw.enhancedClassC`. |
 | `ConsolidatedCourtCosts.a1` | `true` | § 133.102(a)(1): "$185 on conviction of a felony" |
 | `ConsolidatedCourtCosts.a2` | `false` | § 133.102(a)(2): "$147 on conviction of a Class A or Class B misdemeanor" |
 | `ConsolidatedCourtCosts.a3` | `false` | § 133.102(a)(3): "$62 on conviction of a nonjailable misdemeanor offense ... other than a conviction of an offense relating to a pedestrian or the parking of a motor vehicle" |
@@ -50,7 +52,7 @@ Facts as formalized:
 | `ConsolidatedCourtCosts.localRegime` | `LG.ConsolidatedCourtCosts.Regime.historicalData` | § 134.052(a)–(b): offenses "on or after January 1, 2020" by the percentages; "before January 1, 2020" by historical data. |
 | `ConsolidatedCourtCosts.offenseDay` | `date 2019 7 8` | `Case.committed` as a `Day`. |
 
-**Amended since 2022-10-20** (judgment of conviction (Gov't Code § 51.608)); rows that take no date read today's text: 2024-01-01 H.B. 3186: LG 133.102, LG 133.125, LG 134.103, LG 134.156; 2024-01-01 S.B. 1612: LG 134.101, LG 134.102, LG 134.155; 2025-01-01 H.B. 4504: LG 134.156; 2025-05-29 H.B. 1950: LG 134.103; 2025-09-01 H.B. 1620: LG 134.156
+**Amended since 2022-10-20** (judgment of conviction (Gov't Code § 51.608)); rows that take no date read today's text: 2023-09-01 H.B. 1163: AL 106.041; 2023-09-01 H.B. 3065: PE 42.01; 2024-01-01 H.B. 3186: LG 133.102, LG 133.125, LG 134.103, LG 134.156; 2024-01-01 S.B. 1612: LG 134.101, LG 134.102, LG 134.155; 2025-01-01 H.B. 4504: LG 134.156; 2025-05-29 H.B. 1950: LG 134.103; 2025-09-01 H.B. 1620: LG 134.156
 
 Open questions these results assume an answer to:
 
@@ -58,6 +60,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: Chapter 134 is law in effect on the date of conviction (`localFeeOn`). Bradshaw v. State (Tex. Crim. App. 2024) decides the point for the state fee of § 133.102 only, and reports an earlier court of appeals decision (Hayes v. State, Tyler 2021) applying the local fee only to offenses committed on or after January 1, 2020.
 - Which offenses are a "nonjailable misdemeanor offense" under § 133.102(a)(3) and § 134.103(a): every Class C misdemeanor, every misdemeanor (classified or not) for which jail is not a possible punishment, and every criminal violation of a municipal ordinance?  
   *Assumed:* Yes: a Class C misdemeanor (fine only, Penal Code § 12.23) and an unclassified misdemeanor not punishable by jail are nonjailable, and ordinance violations are taken to be one of these (`Offense.isNonjailable`).
+- Is a conviction of an offense designated Class C that a repeat provision makes punishable by confinement in jail (Penal Code § 12.43(c), Alcoholic Beverage Code §§ 106.041(c), 106.071(c)) still a conviction of a "nonjailable misdemeanor offense" under § 133.102(a)(3) and § 134.103(a), and if not, which fee, if any, is owed?  
+  *Assumed:* It is not nonjailable, and not "a Class A or Class B misdemeanor" either, so `stateFee` and `localFee` return 0 (`Case.isNonjailable`).
 - Does a person convicted of a jailable misdemeanor that no statute designates Class A or B (e.g. Health and Safety Code § 751.011(b)) owe a consolidated fee under § 133.102(a) or §§ 134.101–134.103, for example by treating it as Class B under Penal Code § 12.41(2) despite that section's "for purposes of this subchapter" limit?  
   *Assumed:* No: no subdivision applies and `stateFee` and `localFee` return 0.
 - Where § 134.103(b)(1) and (3) name alternative funds "as appropriate", which fund receives the share: in a justice court the county funds; in a city that keeps a consolidated municipal court building security and technology fund, that fund for both items; otherwise the separate municipal funds?  

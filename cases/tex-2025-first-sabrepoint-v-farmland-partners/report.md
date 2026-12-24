@@ -47,7 +47,9 @@ Facts as formalized:
   noticeLead := 21,
   response := none,
   responseLead := 7,
-  ruling := some 738446 }
+  ruling := some 738446,
+  day0 := none,
+  holidays := [] }
 ```
 ```lean
 -- granted : CP.TcpaMotionTimeline.Showing
@@ -63,18 +65,18 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `TcpaMotionTimeline.s003bDeadline` | `60` | § 27.003(b): the last day to file, "not later than the 60th day after the date of service of the legal action", plus any extension. |
+| `TcpaMotionTimeline.s003bDeadline` | `60` | § 27.003(b): the last day to file, "not later than the 60th day after the date of service of the legal action", plus any extension, carried past a weekend or holiday (§ 311.014(b)). |
 | `TcpaMotionTimeline.s003b` | `true` | § 27.003(b): the motion is filed in time. |
-| `TcpaMotionTimeline.s003d` | `true` | § 27.003(d): notice of the hearing "not later than 21 days before the date of the hearing" (or the agreed or ordered lead). |
-| `TcpaMotionTimeline.s003e` | `true` | § 27.003(e): the response, "if any", "not later than seven days before the date of the hearing" (or the agreed or ordered lead). |
-| `TcpaMotionTimeline.s004a` | `false` | § 27.004(a): "must be set not later than the 60th day after the date of service of the motion unless" excused; (c) also lets the court "extend the hearing date" to allow discovery. "Set" limits the hearing date, not the day the setting is made: (a)'s own excuse speaks of docket conditions that "require a later hearing", and (b) applies when "the court cannot hold a hearing in the time required by Subsection (a)". Both treat the 60-day limit as a limit on when the hearing is held. |
-| `TcpaMotionTimeline.s004ab` | `false` | § 27.004(a), (b): "in no event shall the hearing occur more than 90 days after service of the motion ..., except as provided by Subsection (c)". **A choice:** the whole hearing must "occur" in time, so the limit is on the day it concludes (`start_reading_leaves_ruling_unbounded`). |
-| `TcpaMotionTimeline.s004c` | `false` | § 27.004(c): with discovery, "in no event shall the hearing occur more than 120 days after the service of the motion". Same reading of "occur". |
+| `TcpaMotionTimeline.s003d` | `true` | § 27.003(d): notice of the hearing "not later than 21 days before the date of the hearing" (or the agreed or ordered lead). **A choice:** § 311.014(b) is not applied to this day counted back from the hearing, so a last notice day on a weekend or holiday stays where it falls. |
+| `TcpaMotionTimeline.s003e` | `true` | § 27.003(e): the response, "if any", "not later than seven days before the date of the hearing" (or the agreed or ordered lead). The same choice on § 311.014(b) as `s003d`. |
+| `TcpaMotionTimeline.s004a` | `false` | § 27.004(a): "must be set not later than the 60th day after the date of service of the motion unless" excused; (c) also lets the court "extend the hearing date" to allow discovery. "Set" limits the hearing date, not the day the setting is made: (a)'s own excuse speaks of docket conditions that "require a later hearing", and (b) applies when "the court cannot hold a hearing in the time required by Subsection (a)". Both treat the 60-day limit as a limit on when the hearing is held. A 60th day on a weekend or holiday is carried forward (§ 311.014(b)). |
+| `TcpaMotionTimeline.s004ab` | `false` | § 27.004(a), (b): "in no event shall the hearing occur more than 90 days after service of the motion ..., except as provided by Subsection (c)". **A choice:** the whole hearing must "occur" in time, so the limit is on the day it concludes (`start_reading_leaves_ruling_unbounded`). **A choice:** § 311.014(b) reaches this limit too; "in no event" is not read as the code "expressly" providing otherwise (§ 1.002). |
+| `TcpaMotionTimeline.s004c` | `false` | § 27.004(c): with discovery, "in no event shall the hearing occur more than 120 days after the service of the motion". Same reading of "occur", and the same choice on § 311.014(b). |
 | `TcpaMotionTimeline.hearingTimely` | `false` | § 27.004 as a whole, for a hearing that concludes no earlier than it starts (the text assumes this; the structure does not enforce it). |
 | `TcpaMotionTimeline.hearingTimelyByStart` | `false` | The other reading of "occur": only the hearing's first day is limited. |
 | `TcpaMotionTimeline.noticeLastDay` | `738390` | § 27.003(d) restated as a day: the last day notice can be given, `noticeLead` days before the hearing. |
 | `TcpaMotionTimeline.responseLastDay` | `738404` | § 27.003(e) restated as a day: the last day a response can be filed. |
-| `TcpaMotionTimeline.s005aDeadline` | `738441` | § 27.005(a): rule "not later than the 30th day following the date the hearing on the motion concludes". |
+| `TcpaMotionTimeline.s005aDeadline` | `738441` | § 27.005(a): rule "not later than the 30th day following the date the hearing on the motion concludes". A 30th day on a weekend or holiday is carried to the next day that is neither (§ 311.014(b)). |
 | `TcpaMotionTimeline.s005a` | `false` | § 27.005(a): the court rules in time. |
 | `TcpaMotionTimeline.s005b` | `true` | § 27.005(b)(1)(A)–(C) and (b)(2): the movant's showing. |
 | `TcpaMotionTimeline.s003a` | `true` | § 27.003(a): "If a legal action is based on or is in response to" the party's free speech, petition or association, or "arises from any act of that party in furtherance of" § 27.010(b) conduct, "that party may file a motion to dismiss"; "A party under this section does not include a government entity, agency, or an official or employee acting in an official capacity." |
@@ -87,7 +89,7 @@ Facts as formalized:
 | `TcpaMotionTimeline.disposition` | `CP.TcpaMotionTimeline.Disposition.dismissed` | How the motion ends. Following *First Sabrepoint* (`CaseLaw.lateRuling_ruling`), a ruling made after the § 27.005(a) deadline is not void: the trial court keeps its power over the denial by operation of law and a later ruling displaces it. Only a court that never rules leaves the denial standing. (The model tracks no appeal or final judgment; the court spoke of a ruling made while "no final judgment was in place" and the movant "had not appealed".) |
 | `TcpaMotionTimeline.dispositionLateCounts` | `CP.TcpaMotionTimeline.Disposition.dismissed` | Kept under its earlier name, for callers: a late ruling takes effect. Now the same as `disposition` (`dispositionLateCounts_eq`). |
 | `TcpaMotionTimeline.dispositionLateVoid` | `CP.TcpaMotionTimeline.Disposition.deniedByOperationOfLaw` | For contrast only, the reading *First Sabrepoint* rejected: a ruling after the deadline is void and the motion stays denied by operation of law. |
-| `TcpaMotionTimeline.lateGrantHarmless` | `true` | *First Sabrepoint*: granting the motion after the § 27.005(a) deadline is error, but "harmless and does not warrant reversal if made within the twenty-day period in which the movant could have filed a notice of appeal from the motion's denial by operation of law" (Tex. R. App. P. 26.1(b)), provided the grant is right on the merits. The 20 days are counted here from the deadline day (a ruling 35 days after the hearing was "five days after the expiration"). Whether a late grant outside that window is reversible the court did not decide; this is `false` there, meaning only "not shown harmless". |
+| `TcpaMotionTimeline.lateGrantHarmless` | `true` | *First Sabrepoint*: granting the motion after the § 27.005(a) deadline is error, but "harmless and does not warrant reversal if made within the twenty-day period in which the movant could have filed a notice of appeal from the motion's denial by operation of law" (Tex. R. App. P. 26.1(b)), provided the grant is right on the merits. The 20 days are counted here from the deadline day (a ruling 35 days after the hearing was "five days after the expiration"), and a 20th day on a weekend or holiday is carried forward, since the movant could still have filed then (Tex. R. App. P. 4.1(a), which counts as § 311.014(b) does; the rule is not in the statute corpus). Whether a late grant outside that window is reversible the court did not decide; this is `false` there, meaning only "not shown harmless". |
 
 **Amended since 2021-11-12** (the hearing on the TCPA motion concluded); rows that take no date read today's text: 2023-09-01 H.B. 527: CP 27.010
 
@@ -101,4 +103,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes, on the day after the § 27.005(a) deadline (`s003c`).
 - Does 'Except as provided by Subsection (c)' in § 27.009(a) remove all of (a) (costs, fees and sanctions) when a compulsory counterclaim is dismissed, or only the fee award?  
   *Assumed:* All of (a) (`s009a1`, `s009a2`).
+- § 27.004 says 'in no event shall the hearing occur more than' 90 or 120 days after service of the motion. When that last day is a weekend or legal holiday, does Gov't Code § 311.014(b) still extend it to the next business day?  
+  *Assumed:* Yes; 'in no event' is not an express provision otherwise under § 1.002 (`s004ab`, `s004c`).
+- § 27.003(d) and (e) require notice 'not later than 21 days before' and a response 'not later than seven days before' the date of the hearing. When the last such day is a weekend or legal holiday, does Gov't Code § 311.014(b) move it, and which way?  
+  *Assumed:* It is not moved (`s003d`, `s003e`).
 

@@ -12,8 +12,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The reports to the SBA were an exercise of the right of free speech (§ 27.001(3))  
   `s001_3 report = true`
+  — other cited sections amended since: 2025-09-01 H.B. 229: GV 311.005
 - ✓ proved: They were also an exercise of the right to petition (§ 27.001(4)(C))  
   `s001_4 report = true`
+  — other cited sections amended since: 2025-09-01 H.B. 229: GV 311.005
 - ✓ proved: Andrew's suit is based on or in response to them  
   `basedOn suit = true`
 - ✓ proved: The TCPA applies on Andrew's pleadings alone, even if the movants' affidavits are incompetent  
@@ -32,17 +34,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
           petition := __src.petition, association := __src.association, act27010b := __src.act27010b,
           primaFacie := true, defenseAsMatterOfLaw := true }) =
       true`
-  — other cited sections amended since: 2021-09-01 H.B. 3607: CP 27.010; 2023-09-01 H.B. 527: CP 27.010
+  — other cited sections amended since: 2021-09-01 H.B. 3607: CP 27.010; 2023-09-01 H.B. 527: CP 27.010; 2025-09-01 H.B. 229: GV 311.005
 - ✓ rejected by the court; the rules agree: Court of appeals (reversed): neither Kelly nor Minns showed that the TCPA applies  
   `applicabilityShown (pleadingsShowCovered report suit) true false = false`
   — the rules give `true`; the rejected result was `false`
 - ✓ rejected by the court; the rules agree: Court of appeals: the statements were no matter of public concern  
   `s001_7 report = false`
   — the rules give `true`; the rejected result was `false`
+  — other cited sections amended since: 2025-09-01 H.B. 229: GV 311.005
 - ✓ rejected by the court; the rules agree: Andrew: a motive solely to harm takes the report outside the TCPA  
   `s001_3
     (let __src := report;
-    { statementOrDocument := __src.statementOrDocument, madePublicly := __src.madePublicly, meantOnlyToHarm := true,
+    { statementOrDocument := __src.statementOrDocument, otherCommunication := __src.otherCommunication,
+      byMovant := __src.byMovant, madePublicly := __src.madePublicly, meantOnlyToHarm := true,
       regardsPublicPerson := __src.regardsPublicPerson, regardsCommunityInterest := __src.regardsCommunityInterest,
       regardsPublicSubject := __src.regardsPublicSubject, inListedProceeding := __src.inListedProceeding,
       onIssueUnderReview := __src.onIssueUnderReview, likelyToEncourageReview := __src.likelyToEncourageReview,
@@ -51,6 +55,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       relatesToGovernmentalProceeding := __src.relatesToGovernmentalProceeding }) =
   false`
   — the rules give `true`; the rejected result was `false`
+  — other cited sections amended since: 2025-09-01 H.B. 229: GV 311.005
 
 ## TxLaw.Rules.CP.TcpaProtectedActivity
 
@@ -59,6 +64,8 @@ Facts as formalized:
 ```lean
 -- report : Communication
 { statementOrDocument := true,
+  otherCommunication := false,
+  byMovant := true,
   madePublicly := false,
   meantOnlyToHarm := true,
   regardsPublicPerson := false,
@@ -75,10 +82,13 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `TcpaProtectedActivity.s001_1` | `true` | § 27.001(1): "'Communication' includes the making or submitting of a statement or document". |
 | `TcpaProtectedActivity.s001_7` | `true` | § 27.001(7): matter of public concern. |
 | `TcpaProtectedActivity.s001_2` | `false` | § 27.001(2): exercise of the right of association. |
 | `TcpaProtectedActivity.s001_3` | `true` | § 27.001(3): "a communication made in connection with a matter of public concern". |
 | `TcpaProtectedActivity.s001_4` | `true` | § 27.001(4)(A)-(E): exercise of the right to petition. |
-| `TcpaProtectedActivity.showing .false` | `{ governmentMovant := false, exempt := false, freeSpeech := false, petition := false, association := false, act27010b := false, primaFacie := false, defenseAsMatterOfLaw := false }` | The movant's showing under § 27.005(b)(1) on one communication: the action is "based on or is in response to" it (`basedOnIt`), and it is protected. The nonmovant's prima facie case and any defense are left for the caller. |
-| `TcpaProtectedActivity.showing .true` | `{ governmentMovant := false, exempt := false, freeSpeech := true, petition := true, association := false, act27010b := false, primaFacie := false, defenseAsMatterOfLaw := false }` | The movant's showing under § 27.005(b)(1) on one communication: the action is "based on or is in response to" it (`basedOnIt`), and it is protected. The nonmovant's prima facie case and any defense are left for the caller. |
+| `TcpaProtectedActivity.showing .false` | `{ governmentMovant := false, exempt := false, freeSpeech := false, petition := false, association := false, act27010b := false, primaFacie := false, defenseAsMatterOfLaw := false }` | The movant's showing under § 27.005(b)(1) on one communication: the action is "based on or is in response to" it (`basedOnIt`), the exercise is "the party's" (`byMovant`), and it is protected. The nonmovant's prima facie case and any defense are left for the caller. |
+| `TcpaProtectedActivity.showing .true` | `{ governmentMovant := false, exempt := false, freeSpeech := true, petition := true, association := false, act27010b := false, primaFacie := false, defenseAsMatterOfLaw := false }` | The movant's showing under § 27.005(b)(1) on one communication: the action is "based on or is in response to" it (`basedOnIt`), the exercise is "the party's" (`byMovant`), and it is protected. The nonmovant's prima facie case and any defense are left for the caller. |
+
+**Amended since 2020-03-27** (the statements (undated; about COVID-19 SBA loans, so 2020 or later)); rows that take no date read today's text: 2025-09-01 H.B. 229: GV 311.005
 

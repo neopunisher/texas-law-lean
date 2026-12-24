@@ -49,4 +49,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes, on the day after the § 27.005(a) deadline (`s003c`).
 - Does 'Except as provided by Subsection (c)' in § 27.009(a) remove all of (a) (costs, fees and sanctions) when a compulsory counterclaim is dismissed, or only the fee award?  
   *Assumed:* All of (a) (`s009a1`, `s009a2`).
+- § 27.004 says 'in no event shall the hearing occur more than' 90 or 120 days after service of the motion. When that last day is a weekend or legal holiday, does Gov't Code § 311.014(b) still extend it to the next business day?  
+  *Assumed:* Yes; 'in no event' is not an express provision otherwise under § 1.002 (`s004ab`, `s004c`).
+- § 27.003(d) and (e) require notice 'not later than 21 days before' and a response 'not later than seven days before' the date of the hearing. When the last such day is a weekend or legal holiday, does Gov't Code § 311.014(b) move it, and which way?  
+  *Assumed:* It is not moved (`s003d`, `s003e`).
 

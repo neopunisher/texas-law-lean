@@ -37,7 +37,8 @@ Facts as formalized:
   otherLaw := 1000000,
   otherwiseRecoverable := true,
   answerDay := 0,
-  pleaDay := none }
+  pleaDay := none,
+  holidays := [] }
 ```
 
 | rule | result | what it is |
@@ -47,7 +48,8 @@ Facts as formalized:
 | `ResidentialPropertyClaimAttorneyFees.S003.d` | `false` | (d): "A presuit notice under Subsection (a) is not required" |
 | `ResidentialPropertyClaimAttorneyFees.demand` | `2950000` | The amount demanded in the notice, the divisor of § 542A.007(a)(3)(A); `0` when no notice stating an amount was given. **A choice:** any notice counts, timely or not. The text supports counting a late notice: § 542A.005(e)(1) runs abatement to "the 60th day after the date a notice complying with Section 542A.003 is given", which contemplates such a notice given while the action is pending. When no amount was stated at all, see `feeAward`. |
 | `ResidentialPropertyClaimAttorneyFees.S007.dNotGiven` | `false` | (d), timing: the defendant was not given notice stating the amount "at least 61 days before the date the action was filed", counted as the days between them. |
-| `ResidentialPropertyClaimAttorneyFees.S007.d` | `false` | (d): the defendant "was entitled to" notice (no § 542A.003(d) excuse), was not given it, and pleaded so "not later than the 30th day after" its original answer. **A choice:** the text does not say what follows from a late pleading; a pleading filed after the 30th day is treated as not a pleading under this subsection, so there is no cut-off. |
+| `ResidentialPropertyClaimAttorneyFees.S007.dLastDay` | `30` | (d), the last day for the pleading: "the 30th day after the date the defendant files an original answer", or, if that is "a Saturday, Sunday, or legal holiday", "the next day that is not" one (Government Code § 311.014(b), applied by Insurance Code § 30.002). |
+| `ResidentialPropertyClaimAttorneyFees.S007.d` | `false` | (d): the defendant "was entitled to" notice (no § 542A.003(d) excuse), was not given it, and pleaded so "not later than the 30th day after" its original answer (`dLastDay`). **A choice:** the text does not say what follows from a late pleading; a pleading filed after the last day is treated as not a pleading under this subsection, so there is no cut-off. |
 | `ResidentialPropertyClaimAttorneyFees.S007.fees` | `1000000` | The fees the court may consider. **A choice:** when (d) applies, the fees incurred after the pleading are removed before (a)–(c) are applied, so they drop out of (a)(1) and of (a)(3)(B) alike. The other reading, a cap applied after, is `awardCapped`. |
 | `ResidentialPropertyClaimAttorneyFees.award` | `0` | The maximum award under this file's readings (mandatory when (b) holds). |
 | `ResidentialPropertyClaimAttorneyFees.awardIfACounts` | `0` | The maximum award if (a)'s "lesser of" counts as a limit "by this section" in (b)(2). |
@@ -66,6 +68,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: any notice stating an amount supplies the divisor, timely or not (`demand`).
 - In § 542A.007(b), the subject of (2) 'not limited by this section or another law' and (3) 'otherwise recoverable under law' is grammatically 'the amount calculated under Subsection (a)(3)(A)', the ratio. Are (2) and (3) conditions on the attorney's fees instead?  
   *Assumed:* Yes: (b)(2) and (b)(3) are read as conditions on the fees (`S007.b2`, `S007.b`, and the `otherwiseRecoverable` field).
-- What follows when a § 542A.007(d) pleading is filed after the 30th day after the defendant's original answer: is there no fee cut-off at all, or some other consequence?  
+- What follows when a § 542A.007(d) pleading is filed after its last day (the 30th day after the defendant's original answer, extended by Government Code § 311.014(b) over a Saturday, Sunday or legal holiday): is there no fee cut-off at all, or some other consequence?  
   *Assumed:* A late pleading is not a pleading under (d), so no fees are cut off (`S007.d`).
+- Does Government Code § 311.014(b) move the 61-day periods when they end on a Saturday, Sunday or legal holiday: the notice deadline of § 542A.003(a) and the 'at least 61 days before' of § 542A.007(d), both counted back from filing, and the dismissal window of § 542A.003(e)?  
+  *Assumed:* No: all three are counted in calendar days with no weekend or holiday extension (`S003.a`, `S003.e`, `S007.dNotGiven`).
 

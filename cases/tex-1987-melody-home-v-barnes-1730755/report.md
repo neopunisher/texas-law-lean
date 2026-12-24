@@ -10,15 +10,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ≠ disputed: the text does not give what the court said: The $5,000 discretionary damages is within what the knowing finding allows  
+- ◌ stale, disputed under today's text: The $5,000 discretionary damages is within what the knowing finding allows  
   `500000 ≤ (BC.DtpaDamagesAndNotice.discretionaryOn accrued filed barnes).getD 0`
   — why: The 1979 § 17.50(b)(1) lets the trier of fact award 'not more than three times the amount of actual damages in excess of $1,000'. Counted as a total, as Jim Walter Homes v. Valencia, 690 S.W.2d 239, 241 (Tex. 1985), read it, that is $6,300 on the $2,100 excess: $4,200 beyond the actual damages, and $9,300 in all with the $2,000 doubling. Melody Home decided whether the breach was actionable and did not discuss the amount; only the additive reading (at most $11,400) gives the judgment (open question multipleIsTotalOrAdditional).
-  — dated rule: checked against the text in force on 1982-06-01; the 13 later amendments to its sections are accounted for
+  — amended since 1982-06-01 and not accounted for: 1995-09-01 (act): BC 17.5052
   — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.506; 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; and 2 more
-- ≠ disputed: the text does not give what the court said: The affirmed judgment's $10,100 ($3,100 actual + $2,000 doubling + $5,000 discretionary) is within § 17.50(b)(1)  
+- ◌ stale, disputed under today's text: The affirmed judgment's $10,100 ($3,100 actual + $2,000 doubling + $5,000 discretionary) is within § 17.50(b)(1)  
   `310000 + 200000 + 500000 ≤ (BC.DtpaDamagesAndNotice.maxAwardOn accrued filed barnes).getD 0`
   — why: The 1979 § 17.50(b)(1) lets the trier of fact award 'not more than three times the amount of actual damages in excess of $1,000'. Counted as a total, as Jim Walter Homes v. Valencia, 690 S.W.2d 239, 241 (Tex. 1985), read it, that is $6,300 on the $2,100 excess: $4,200 beyond the actual damages, and $9,300 in all with the $2,000 doubling. Melody Home decided whether the breach was actionable and did not discuss the amount; only the additive reading (at most $11,400) gives the judgment (open question multipleIsTotalOrAdditional).
-  — dated rule: checked against the text in force on 1982-06-01; the 13 later amendments to its sections are accounted for
+  — amended since 1982-06-01 and not accounted for: 1995-09-01 (act): BC 17.5052
   — other cited sections amended since: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.506; 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; and 2 more
 
 ## TxLaw.Rules.BC.DtpaDamagesAndNotice
@@ -53,7 +53,7 @@ date 1983 1 1
 | `DtpaDamagesAndNotice.noticeDaysOn` | `some 30` | § 17.505(a): how many days before filing notice must be given. 30 in the 1979 text, 60 from Acts 1989, ch. 380. **A choice:** the 1989 change is applied to suits filed on or after 1 September 1989. |
 | `DtpaDamagesAndNotice.statutoryAbatementOn` | `some false` | Whether the statute itself provides for abating the suit, § 17.505(c)–(e). `some false` says only that the text then in force had no such provision, not that a court could not abate (*Hines v. Hash* did without one). |
 
-**Amended since 1982-06-01** (the repairs (about 1982; day not stated)); rows that take no date read today's text: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.505, BC 17.506; 1989-09-01 (act): BC 17.50, BC 17.505; 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505, BC 17.506; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
+**Amended since 1982-06-01** (the repairs (about 1982; day not stated)); rows that take no date read today's text: 1983-08-29 (act): BC 17.45; 1987-09-01 (act): BC 17.505, BC 17.506; 1989-09-01 (act): BC 17.50, BC 17.505; 1995-09-01 (act): BC 17.45, BC 17.50, BC 17.505, BC 17.5052, BC 17.506; 2005-09-01 H.B. 2018: BC 17.50; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
 Open questions these results assume an answer to:
 
@@ -63,6 +63,12 @@ Open questions these results assume an answer to:
   *Assumed:* On top: the knowing maximum is 3 x economic + mental anguish (`maxAward`).
 - Under § 17.50(h), does the 'total of not more than three times actual damages, in accordance with that subsection' still require a knowing or intentional finding, and is the same 3x total available on a knowing finding as on an intentional one?  
   *Assumed:* Yes to both: no multiple without a knowing or intentional finding, and 3 x actual damages for either (`hMax`).
+- Do the limits of § 17.5052(g) and (h) require that the rejected offer have been filed with the rejection affidavit that (f) says 'may be filed'?  
+  *Assumed:* Yes: only a filed offer reaches the (g) finding, since (k) otherwise keeps an offer out of evidence (`offerF`).
+- In § 17.5052(g), are 'the damages found by the trier of fact' the economic and mental anguish damages alone, or do they include the additional damages the trier of fact awards under § 17.50(b)(1)?  
+  *Assumed:* Economic and recoverable mental anguish damages alone, as (j) names them (`offerG` compares the tender with `b1Actual`).
+- Does the fee limit of § 17.5052(h) require the (g) damages finding, and when (g) is found but the fee tender was short, may the consumer still recover fees incurred after the rejected offer?  
+  *Assumed:* The limit needs both findings; otherwise fees are as under § 17.50(d), including those incurred after the offer (`offerH`, `maxFeesAfterOffer`).
 - Does a consumer 'give written notice to the person' under § 17.505(a) by sending a proper notice that the person never receives, given that (c) and (d)(1) speak of receipt?  
   *Assumed:* Yes: giving and receiving are separate facts; (a) is met by giving (`aGiven`), and receipt (`Notice.received`) matters only to (c).
 - In § 17.505(d)'s first sentence, is 'notice was not provided as required by this section' about the consumer giving notice under (a), or about the person receiving it?  

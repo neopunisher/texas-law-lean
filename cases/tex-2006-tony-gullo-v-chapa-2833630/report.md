@@ -71,6 +71,12 @@ Open questions these results assume an answer to:
   *Assumed:* On top: the knowing maximum is 3 x economic + mental anguish (`maxAward`).
 - Under § 17.50(h), does the 'total of not more than three times actual damages, in accordance with that subsection' still require a knowing or intentional finding, and is the same 3x total available on a knowing finding as on an intentional one?  
   *Assumed:* Yes to both: no multiple without a knowing or intentional finding, and 3 x actual damages for either (`hMax`).
+- Do the limits of § 17.5052(g) and (h) require that the rejected offer have been filed with the rejection affidavit that (f) says 'may be filed'?  
+  *Assumed:* Yes: only a filed offer reaches the (g) finding, since (k) otherwise keeps an offer out of evidence (`offerF`).
+- In § 17.5052(g), are 'the damages found by the trier of fact' the economic and mental anguish damages alone, or do they include the additional damages the trier of fact awards under § 17.50(b)(1)?  
+  *Assumed:* Economic and recoverable mental anguish damages alone, as (j) names them (`offerG` compares the tender with `b1Actual`).
+- Does the fee limit of § 17.5052(h) require the (g) damages finding, and when (g) is found but the fee tender was short, may the consumer still recover fees incurred after the rejected offer?  
+  *Assumed:* The limit needs both findings; otherwise fees are as under § 17.50(d), including those incurred after the offer (`offerH`, `maxFeesAfterOffer`).
 - Does a consumer 'give written notice to the person' under § 17.505(a) by sending a proper notice that the person never receives, given that (c) and (d)(1) speak of receipt?  
   *Assumed:* Yes: giving and receiving are separate facts; (a) is met by giving (`aGiven`), and receipt (`Notice.received`) matters only to (c).
 - In § 17.505(d)'s first sentence, is 'notice was not provided as required by this section' about the consumer giving notice under (a), or about the person receiving it?  

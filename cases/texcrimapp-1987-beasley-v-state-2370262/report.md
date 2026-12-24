@@ -19,12 +19,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ proved: The confession should have been suppressed  
   `excludedOn obtained confession = true`
-  — dated rule: checked against the text in force on 1981-01-01; the 14 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1981-01-01; the 15 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 - ✓ rejected by the court; the rules agree: Trial court: the confession was admissible  
   `excludedOn obtained confession = false`
   — the rules give `true`; the rejected result was `false`
-  — dated rule: checked against the text in force on 1981-01-01; the 14 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1981-01-01; the 15 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
@@ -63,8 +63,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: a bare mistrial is not on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
-- When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
+- When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
+- Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
+  *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -124,12 +126,14 @@ date 1981 1 1
 | `StatementsAndSuppression.excludedOn` | `true` | Art. 38.23 keeps the evidence out, as the text stood when it was obtained. Its source, art. 727a, took effect 7 June 1925 and governed trials from then (*Odenthal v. State*, 106 Tex. Crim. 1); before, *Welchek v. State* let such evidence in. |
 | `StatementsAndSuppression.excluded` | `true` | The same under the current text. |
 
-**Amended since 1981-01-01** (the confession was obtained (stand-in date)); rows that take no date read today's text: 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16, CR 38.22; 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0202, CR 38.22, CR 45A.105
+**Amended since 1981-01-01** (the confession was obtained (stand-in date)); rows that take no date read today's text: 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16, CR 38.22; 2011-06-17 H.B. 976: CR 15.03; 2013-09-01 H.B. 2090: CR 38.22; 2017-09-01 H.B. 34: CR 38.22; 2017-09-01 S.B. 1253: CR 38.22; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 2B.0201, CR 2B.0202, CR 38.22, CR 45A.105
 
 Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  

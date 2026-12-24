@@ -12,15 +12,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The Chicago written statement did not conform to art. 38.22  
   `barsOn made chicago = [Bar.writtenRequirements]`
-  — dated rule: checked against the text in force on 1995-01-01; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1995-01-01; the 11 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 45A.105
 - ✓ proved: The Chicago statement met the criteria of Miranda  
   `mirandaViolated made chicago = false`
-  — dated rule: checked against the text in force on 1995-01-01; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1995-01-01; the 11 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 45A.105
 - ✓ proved: The Texas videotaped statement conformed to art. 38.22  
   `admissibleOn texasMade texasVideo = true`
-  — dated rule: checked against the text in force on 1995-01-01; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1995-01-01; the 11 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 45A.105
 
 ## LawCore.Day
@@ -78,6 +78,7 @@ date 1995 1 1
   freshWarningsAfterBreak := false,
   assertsFactAboutOffense := false,
   factFoundTrue := false,
+  factTendsToShowGuilt := true,
   factAlreadyKnown := false,
   deafAccused := false,
   qualifiedInterpreter := false,

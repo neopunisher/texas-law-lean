@@ -40,7 +40,9 @@ date 2026 3 2
   naturalPerson := false,
   regulatedBusiness := false,
   ineligible := false,
-  manufacturer := false }
+  manufacturer := false,
+  photoRecipient := TxLaw.Rules.TN.MotorVehicleRecords.PhotoRecipient.anyoneElse,
+  receivedUnderB := false }
 ```
 ```lean
 -- Use.marketing : Use

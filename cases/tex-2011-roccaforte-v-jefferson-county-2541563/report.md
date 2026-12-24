@@ -13,28 +13,32 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: The order granting the County's plea was appealable under § 51.014(a)(8)  
   `subdivisions
     (let __src := order;
-    { signed := signedOn, actionFiled := __src.actionFiled, court := __src.court, familyCode := __src.familyCode,
-      motion := __src.motion, movant := __src.movant, grounds := __src.grounds, outcome := __src.outcome,
-      reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
+    { signed := signedOn, actionFiled := __src.actionFiled, accrued := __src.accrued, court := __src.court,
+      familyCode := __src.familyCode, motion := __src.motion, movant := __src.movant, grounds := __src.grounds,
+      outcome := __src.outcome, reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
       ordersDemandedRelief := __src.ordersDemandedRelief, operatesPendingSuit := __src.operatesPendingSuit }) =
   [8]`
-  — dated rule: checked against the text in force on 2008-01-01; the 18 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2008-01-01; the 19 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 - ✓ proved: Roccaforte's interlocutory appeal stayed all other proceedings in the trial court  
   `b_staysAll
     (let __src := order;
-    { signed := signedOn, actionFiled := __src.actionFiled, court := __src.court, familyCode := __src.familyCode,
-      motion := __src.motion, movant := __src.movant, grounds := __src.grounds, outcome := __src.outcome,
-      reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
+    { signed := signedOn, actionFiled := __src.actionFiled, accrued := __src.accrued, court := __src.court,
+      familyCode := __src.familyCode, motion := __src.motion, movant := __src.movant, grounds := __src.grounds,
+      outcome := __src.outcome, reportServed := __src.reportServed, extensionGranted := __src.extensionGranted,
       ordersDemandedRelief := __src.ordersDemandedRelief, operatesPendingSuit := __src.operatesPendingSuit }) =
   true`
-  — dated rule: checked against the text in force on 2008-01-01; the 18 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2008-01-01; the 19 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 - ✓ proved: The post-suit notice requirement of § 89.0041 is not jurisdictional  
   `jurisdictional postSuitNotice true (date 2011 4 29) = false`
-  — dated rule: checked against the text in force on 2008-01-01; the 18 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2008-01-01; the 19 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 - ✓ rejected by the court; the rules agree: County: § 311.034 makes the § 89.0041 notice jurisdictional  
   `jurisdictional postSuitNotice true (date 2011 4 29) = true`
   — the rules give `false`; the rejected result was `true`
-  — dated rule: checked against the text in force on 2008-01-01; the 18 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2008-01-01; the 19 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -49,7 +53,7 @@ Facts as formalized:
 |---|---|---|
 | `AppellateJurisdiction.isStatutoryPrerequisite` | `false` | "Statutory prerequisites to a suit". |
 
-**Amended since 2008-01-01** (the trial court signed the order (stand-in)); rows that take no date read today's text: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; and 4 more
+**Amended since 2008-01-01** (the trial court signed the order (stand-in)); rows that take no date read today's text: 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; and 5 more
 
 Open questions these results assume an answer to:
 
@@ -59,6 +63,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -68,6 +76,7 @@ Facts as formalized:
 -- order : Order
 { signed := date 2008 1 1,
   actionFiled := date 2005 1 1,
+  accrued := none,
   court := TxLaw.Rules.CP.AppellateJurisdiction.TrialCourt.district,
   familyCode := false,
   motion := TxLaw.Rules.CP.AppellateJurisdiction.Motion.pleaToJurisdiction,
@@ -90,6 +99,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `AppellateJurisdiction.Order.accrualDay` | `date 2005 1 1` |  |
+| `AppellateJurisdiction.Order.governmentalMovant` | `true` |  |
 | `AppellateJurisdiction.Order.ruled` | `true` |  |
 | `AppellateJurisdiction.Order.denies` | `false` |  |
 | `AppellateJurisdiction.Order.grants` | `true` |  |
@@ -119,7 +130,7 @@ Facts as formalized:
 | `AppellateJurisdiction.b_staysAll` | `true` | (b), second sentence: "An interlocutory appeal under Subsection (a)(3), (5), (8), or (12) also stays all other proceedings". |
 | `AppellateJurisdiction.b_appealsCourtMayLiftStay` | `false` | May the court of appeals lift the statutory stay so the trial court can act? No (*In re Geomet Recycling*, 578 S.W.3d 82 (Tex. 2019)). |
 
-**Amended since 2008-01-01** (the trial court signed the order (stand-in)); rows that take no date read today's text: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; and 4 more
+**Amended since 2008-01-01** (the trial court signed the order (stand-in)); rows that take no date read today's text: 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; 2015-09-01 S.B. 1296: CP 51.014; 2017-09-01 H.B. 1761: GV 22.001, GV 22.225; 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; and 5 more
 
 Open questions these results assume an answer to:
 
@@ -129,4 +140,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 

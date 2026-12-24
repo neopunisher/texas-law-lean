@@ -13,12 +13,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Two firearms possessed together are one offense, a third degree felony  
   `UnlawfulCarryingWeapons.offenses04 woods twoFirearms = [Grade.third]`
   — amended since 2014-01-01 and not accounted for: 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; 2021-01-01 H.B. 4173: PE 46.04; 2021-09-01 H.B. 1927: PE 46.02, PE 46.04; 2021-09-01 H.B. 2112: PE 46.02; and 1 more
-  — other cited sections amended since: 2017-09-01 H.B. 2552: PE 22.01; 2017-09-01 H.B. 2908: PE 22.01, PE 22.07; 2017-09-01 S.B. 1576: PE 22.01; 2017-09-01 H.B. 1935: PE 46.01; and 19 more
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07, PE 22.01; 2017-09-01 H.B. 2552: PE 22.01; 2017-09-01 H.B. 2908: PE 22.01, PE 22.07; 2017-09-01 H.B. 1935: PE 46.01; and 22 more
 - ◌ stale, holds under today's text: A second conviction for the second firearm  
   `UnlawfulCarryingWeapons.offenses04 woods twoFirearms = [Grade.third, Grade.third]`
   — the rules give `[Grade.third]`; the rejected result was `[Grade.third, Grade.third]`
   — amended since 2014-01-01 and not accounted for: 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; 2021-01-01 H.B. 4173: PE 46.04; 2021-09-01 H.B. 1927: PE 46.02, PE 46.04; 2021-09-01 H.B. 2112: PE 46.02; and 1 more
-  — other cited sections amended since: 2017-09-01 H.B. 2552: PE 22.01; 2017-09-01 H.B. 2908: PE 22.01, PE 22.07; 2017-09-01 S.B. 1576: PE 22.01; 2017-09-01 H.B. 1935: PE 46.01; and 19 more
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07, PE 22.01; 2017-09-01 H.B. 2552: PE 22.01; 2017-09-01 H.B. 2908: PE 22.01, PE 22.07; 2017-09-01 H.B. 1935: PE 46.01; and 22 more
 - ✓ proved: With both enhancement paragraphs: 25 to 99 years or life  
   `RepeatFelonyOffenders.punishmentOn committed twoPriors = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
   — dated rule: checked against the text in force on 2014-01-01; the 87 later amendments to its sections are accounted for
@@ -78,15 +78,15 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `UnlawfulCarryingWeapons.convictedFelon` | `true` | "A person who has been convicted of a felony". § 46.04(a) |
+| `UnlawfulCarryingWeapons.convictedFelon` | `true` | "A person who has been convicted of a felony", by (f)–(g), whatever the date. `a1` and `a2` use `convictedFelonOn`, which differs before September 1, 2009. § 46.04(a) |
 | `UnlawfulCarryingWeapons.a1` | `true` | (a)(1): a felon possesses "after conviction and before the fifth anniversary" of the later release. |
 | `UnlawfulCarryingWeapons.a2` | `false` | (a)(2): "after the period described by Subdivision (1), at any location other than the premises at which the person lives". |
 | `UnlawfulCarryingWeapons.barredA` | `true` | Barred under § 46.04(a). |
 | `UnlawfulCarryingWeapons.barredB` | `false` | Barred under § 46.04(b): a family-violence Class A assault, "before the fifth anniversary of the later of" release from confinement or community supervision. |
 | `UnlawfulCarryingWeapons.barredC` | `false` | Barred under § 46.04(c): subject to an order, not an active peace officer, "after receiving notice of the order and before expiration of the order". |
 | `UnlawfulCarryingWeapons.possesses` | `true` | Possesses a firearm; a handgun is one (§ 46.01(5)). |
-| `UnlawfulCarryingWeapons.a1Gang` | `false` | § 46.04(a-1): a gang member carries a handgun in a motor vehicle or watercraft. |
-| `UnlawfulCarryingWeapons.offenses04` | `[Grade.third]` | § 46.04(e): "(a) is a felony of the third degree. ... (a-1), (b), or (c) is a Class A misdemeanor." Offenses committed, with their grades. |
+| `UnlawfulCarryingWeapons.a1Gang` | `false` | § 46.04(a-1): a gang member carries a handgun in a motor vehicle or watercraft. Added by H.B. 1927 § 24: false for an offense before `since02` (§ 28). |
+| `UnlawfulCarryingWeapons.offenses04` | `[Grade.third]` | § 46.04(e): "(a) is a felony of the third degree. ... (a-1), (b), or (c) is a Class A misdemeanor." Offenses committed, with their grades. (a-1) and the meaning of "felony" follow the date of the possession (`a1Gang`, `convictedFelonOn`); (a), (b) and (c) do not (see "Not modelled"). |
 | `UnlawfulCarryingWeapons.a2A` | `false` | (a)(2)(A): "younger than 21 years of age". |
 | `UnlawfulCarryingWeapons.a2B` | `false` | (a)(2)(B): convicted of a listed offense committed in that period. |
 | `UnlawfulCarryingWeapons.premisesOrVehicle` | `false` | (a)(3), (a-7)(2): "on the person's own premises" or "inside of or directly en route to" an owned or controlled vehicle or watercraft. |
@@ -104,9 +104,9 @@ Facts as formalized:
 | `UnlawfulCarryingWeapons.e2` | `false` | § 46.02(e)(2): "a felony of the third degree, if ... prohibited ... under Section 46.04(b) or (c)". |
 | `UnlawfulCarryingWeapons.a7Sentences` | `[{ grade := Grade.second, minYears := some 5 }]` | Every sentence (e) gives for an (a-7) offense, (e)(1)'s first. |
 | `UnlawfulCarryingWeapons.a7Sentence` | `{ grade := Grade.second, minYears := some 5 }` | The sentence for an (a-7) offense. **A choice:** when (e)(1) and (e)(2) both apply, (e)(1) governs (the higher). See `e_gives_two_grades`, `CaseLaw.a7TwoBars`. |
-| `UnlawfulCarryingWeapons.offenses02` | `[{ grade := Grade.second, minYears := some 5 }]` | § 46.02(b), (d): (a-4) is Class C; the rest but (a-7) are Class A. |
+| `UnlawfulCarryingWeapons.offenses02` | `none` | The § 46.02 offenses, with their sentences. § 46.02(b), (d): (a-4) is Class C; the rest but (a-7) are Class A. `none` for an offense before `since02`: "An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed" (H.B. 1927 § 28), and that law is not modelled. `some []` means no offense under § 46.02. |
 
-**Amended since 2014-01-01** (the firearms were possessed (stand-in)); rows that take no date read today's text: 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 2552: PE 22.01; 2017-09-01 H.B. 2908: PE 22.01, PE 22.07; 2017-09-01 S.B. 1576: PE 22.01; 2017-09-01 H.B. 1935: PE 46.01, PE 46.02; 2017-09-01 H.B. 435: PE 46.01; 2017-09-01 H.B. 913: PE 46.01; 2017-09-01 S.B. 1488: PE 46.01; 2019-04-01 S.B. 1969: PE 46.01; 2019-09-01 H.B. 4170: PE 22.01, PE 46.01; 2019-09-01 H.B. 902: PE 22.01; 2019-09-01 H.B. 446: PE 46.01, PE 46.02; and 16 more
+**Amended since 2014-01-01** (the firearms were possessed (stand-in)); rows that take no date read today's text: 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 S.B. 1576: PE 1.07, PE 22.01; 2017-09-01 H.B. 2552: PE 22.01; 2017-09-01 H.B. 2908: PE 22.01, PE 22.07; 2017-09-01 H.B. 1935: PE 46.01, PE 46.02; 2017-09-01 H.B. 435: PE 46.01; 2017-09-01 H.B. 913: PE 46.01; 2017-09-01 S.B. 1488: PE 46.01; 2019-04-01 S.B. 1969: PE 46.01; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 4170: PE 22.01, PE 46.01; 2019-09-01 H.B. 902: PE 22.01; and 19 more
 
 Open questions these results assume an answer to:
 
@@ -116,6 +116,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`inLookback`: prior < t and t ≤ fifth anniversary of prior). Gov't Code § 311.014(a) and (c), applied by § 1.05(b), point this way by analogy but address days and months, not a period of years.
 - When the release date in § 46.04(a)(1) or (b), or the prior offense date in § 46.02(a)(2)(B), is February 29, is the fifth anniversary in a non-leap year February 28 (as Gov't Code § 311.014(c), applied by § 1.05(b), would give for a month-counted period) or does it fall after February 28?  
   *Assumed:* After February 28 and before March 1 (`fifth`: the date number plus 5_00_00), so February 28 is still before the anniversary.
+- For a firearm possessed before September 1, 2009, before § 46.04(f) and (g), which prior offenses made a person 'convicted of a felony': is it judged when the prior was committed or when the firearm was possessed, and does an out-of-state offense count for having the elements of a Texas felony?  
+  *Assumed:* Judged when committed, by § 1.07(a)(23): designated a felony, or punishable in a penitentiary; matching elements alone do not count (`isFelonyBefore2009`).
 - In § 46.02(a-1)(1), does 'and the handgun is carried in a holster' qualify both '21 years of age or older' and 'licensed', or only 'licensed'?  
   *Assumed:* Both (`a11`), not only the licence (`a11Other`).
 - When an actor under § 46.02(a-7) is prohibited under § 46.04(a) and also under § 46.04(b) or (c), does (e)(1) (second degree, five-year minimum) or (e)(2) (third degree) govern?  
@@ -133,6 +135,7 @@ Facts as formalized:
                offenseDay := 730425,
                daysToFinal := 180,
                juvenile := false,
+               conductDay := date 2013 12 1,
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
@@ -142,6 +145,7 @@ Facts as formalized:
                offenseDay := 732252,
                daysToFinal := 180,
                juvenile := false,
+               conductDay := date 2013 12 1,
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
@@ -178,9 +182,9 @@ date 2014 1 1
 | `RepeatFelonyOffenders.S42.reach` | `true` | (d) and (e): "the trial of a felony offense other than a state jail felony punishable under Section 12.35(a)". The words take in a state jail felony within § 12.35(c), and a capital felony. |
 | `RepeatFelonyOffenders.S42.e` | `false` | § 12.42(e): "Notwithstanding Subsection (c) or (d)", civilly committed at the time of the offense: life, or 25 to 99 years. |
 | `RepeatFelonyOffenders.S42.d` | `true` | § 12.42(d): "Except as provided by Subsection (c)(2), (c)(4), or (e)", two previous felony convictions in sequence: life, or 25 to 99 years. A § 12.35(a) state jail felony "may not be used", and (f) does not extend to (d), so a juvenile adjudication is not used either. **A choice:** (d) gives way whenever the conditions of (c)(2) are met, even where (c)(3) or (e) then displaces (c)(2)'s own punishment (`c3_facts_are_c2_facts`); it gives way to (c)(4) only where (c)(4) itself governs, that is, where (c)(3) does not displace it. |
-| `RepeatFelonyOffenders.S425.a` | `false` | § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail felonies punishable under Section 12.35(a)": third degree. **A choice:** § 12.425 does not say whether a juvenile adjudication counts and § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it counts for "Section 12.425", and that is followed throughout this section. |
+| `RepeatFelonyOffenders.S425.a` | `false` | § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail felonies punishable under Section 12.35(a)": third degree. **A choice:** § 12.425 does not say whether a juvenile adjudication counts and § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it counts for "Section 12.425", and that is followed throughout this section, for conduct S.B. 511 reaches (`counts`). |
 | `RepeatFelonyOffenders.S425.b` | `false` | § 12.425(b): on trial of a § 12.35(a) state jail felony, "two felonies other than a state jail felony punishable under Section 12.35(a)" in sequence: second degree. |
-| `RepeatFelonyOffenders.S425.c` | `false` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. |
+| `RepeatFelonyOffenders.S425.c` | `false` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. An adjudication counts here as in (a) and (b) (`counts`), not through § 12.42(f) as `S42.priorFelony` does. |
 | `RepeatFelonyOffenders.base` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third)` | The punishment before §§ 12.42 and 12.425: § 12.35(c) for a state jail felony within it, otherwise the range of the offense's own grade (§§ 12.31–12.35(a)). |
 | `RepeatFelonyOffenders.enhancements` | `[PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25, PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)]` | Every enhanced punishment the words of §§ 12.42 and 12.425 call for on these facts, after giving effect to each "notwithstanding" clause: (c)(2), (3) and (4) displace (c)(1); (3) and (4) displace (2); (e) displaces all of (c). The "except as provided" clauses are already inside `S42.a`, `b`, `c4`, `d`. |
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
@@ -216,6 +220,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- S.B. 511 (83R) added "or Section 12.425" to Family Code § 51.13(d) and, by its § 12, applies "only to conduct that occurs on or after" 1 December 2013. Is that the juvenile's delinquent conduct, so that an adjudication for earlier conduct never counts under § 12.425, or the conduct on trial? § 51.13(d) as it now reads puts the December 2013 date only beside commitments under § 54.04011.  
+  *Assumed:* The juvenile's conduct, whichever the commitment (`S425.counts`): an adjudication for earlier conduct does not count under § 12.425, however late the offense on trial.
+- Former § 12.42(f) made a juvenile adjudication with commitment a final felony conviction for (a), (b), (c) (from 2003 only (c)(1)) and (e), and former (e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Did the bar take in an adjudication for state jail felony conduct, which was never punished under § 12.35(a)?  
+  *Assumed:* No, by the words "punished under" (`Dated.priorForBC`): it counts under (b) and (c)(1).
 - May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
   *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  

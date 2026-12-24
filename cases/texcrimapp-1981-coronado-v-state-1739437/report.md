@@ -12,10 +12,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: No final conviction while the direct appeal is pending: the art. 11.07 application is not properly before the court  
   `CR.HabeasCorpus.screen1107 (application filed) = CR.HabeasCorpus.Screen.noFinalConviction`
-  — dated rule: checked against the text in force on 1981-01-01; the 23 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1981-01-01; the 25 later amendments to its sections are accounted for
 - ✓ proved: The indictment's defect was not forfeited by silence: reversed and dismissed on appeal  
   `CR.PleasAndWaivers.forfeited (indictment presented) = false`
-  — dated rule: checked against the text in force on 1981-01-01; the 40 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1981-01-01; the 45 later amendments to its sections are accounted for
   — other cited sections amended since: 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-09-01 (act): CR 27.14; 1987-09-01 (act): CR 1.051; and 14 more
 
 ## TxLaw.Rules.CR.HabeasCorpus
@@ -34,9 +34,9 @@ Facts as formalized:
 | `HabeasCorpus.subsequent11071` | `false` |  |
 | `HabeasCorpus.barred11071` | `false` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
 | `HabeasCorpus.screen1107` | `CR.HabeasCorpus.Screen.noFinalConviction` |  |
-| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. |
+| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | One ground in a death case. Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. `filing`: the dates §§ 4 and 4A run from. Without them, or where `filingDate` gives no date (counsel appointed before 1 September 1999 and no § 4A date), lateness is not checked. A subsequent application is judged by § 5. |
 
-**Amended since 1981-01-01** (the habeas application was filed (stand-in day)); rows that take no date read today's text: 1995-09-01 (act): CR 11.07, CR 11.071; 1997-09-01 (act): CR 11.071; 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; 2007-09-01 H.B. 681: CR 11.07; 2007-09-01 H.B. 8: CR 11.071; 2009-09-01 S.B. 1091: CR 11.071; 2010-01-01 (act): CR 11.071; 2010-01-01 S.B. 1091: CR 11.071; 2011-09-01 H.B. 1646: CR 11.071; and 8 more
+**Amended since 1981-01-01** (the habeas application was filed (stand-in day)); rows that take no date read today's text: 1985-09-01 (act): GV 311.002, GV 311.014; 1995-09-01 (act): CR 11.07, CR 11.071; 1997-09-01 (act): CR 11.071; 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; 2007-09-01 H.B. 681: CR 11.07; 2007-09-01 H.B. 8: CR 11.071; 2009-09-01 S.B. 1091: CR 11.071; 2010-01-01 (act): CR 11.071; 2010-01-01 S.B. 1091: CR 11.071; and 9 more
 
 Open questions these results assume an answer to:
 
@@ -50,6 +50,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
   *Assumed:* No: a claim that has been presented is not one that "ha[s] not been" presented.
+- When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?  
+  *Assumed:* Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way.
+- When is a ground "available to the applicant" within art. 11.071 § 4(e), so that a late application waives it?  
+  *Assumed:* Unless its factual or legal basis was still unavailable, as § 5(d)–(e) measure that, on the day before the last filing day.
+- May a ground that art. 11.071 § 4(e) does not waive, because it was not yet available, be decided on a late first application, which §§ 4(c), 4A and 6(a) treat as untimely?  
+  *Assumed:* Yes: only the grounds § 4(e) waives are lost, and no § 4A dismissal is applied (`screen11071`).
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -63,17 +69,18 @@ Facts as formalized:
   showsCourtJurisdiction := true,
   defect := TxLaw.Rules.CR.PleasAndWaivers.ChargeDefect.missingElement,
   objected := none,
-  trialDay := date 1980 1 1 }
+  trialDay := date 1980 1 1,
+  pretrial := none }
 ```
 
 | rule | result | what it is |
 |---|---|---|
 | `PleasAndWaivers.isChargingInstrument` | `true` | Teal v. State, 230 S.W.3d 172 (Tex. Crim. App. 2007): a paper that does all three is an indictment despite a missing element, and vests jurisdiction. Art. 4.05 gives a district court felonies, misdemeanors involving official misconduct and transferred misdemeanors, so a face showing only some other misdemeanor does not vest it. |
-| `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). |
+| `PleasAndWaivers.objectedInTime` | `false` | (b): an objection "before the date on which the trial on the merits commences". The day of trial is too late (State v. Turner (Tex. Crim. App. 1995), a limitations bar on the face of the indictment). The court may require it "at an earlier time in compliance with Article 28.01" (`barredByPretrial`). |
 | `PleasAndWaivers.forfeited` | `false` | Has the right to complain been forfeited? (b) took effect December 1, 1985. Before then a defect of substance could be raised for the first time at any stage; one of form had to be raised before trial. |
 | `PleasAndWaivers.mayRaiseOnAppeal` | `true` |  |
 
-**Amended since 1981-01-01** (the habeas application was filed (stand-in day)); rows that take no date read today's text: 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; and 22 more
+**Amended since 1981-01-01** (the habeas application was filed (stand-in day)); rows that take no date read today's text: 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 1.13, CR 26.13, CR 27.18; 1999-08-30 (act): CR 26.13; and 25 more
 
 Open questions these results assume an answer to:
 
@@ -81,4 +88,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

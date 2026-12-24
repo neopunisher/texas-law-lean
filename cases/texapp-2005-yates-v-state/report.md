@@ -12,7 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: 880205: two children drowned in one transaction is capital murder (§ 19.03(a)(7)(A))  
   `CapitalMurder.gradeOn committed charge880205 = some Grade.capital`
-  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2001-06-20; the 33 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 5 more
 - ✓ proved: 880205 rests on the two deaths being in one transaction (§ 19.03(a)(7)(A)): without that, (a)(7) is not met  
   `Option.map
     (fun x =>
@@ -25,13 +26,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
             actorAge := __src.actorAge })))
     (CapitalMurder.versionOn committed) =
   some (true, false)`
-  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2001-06-20; the 33 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 5 more
 - ✓ proved: 883590: the drowning of a child under six is capital murder (§ 19.03(a)(8))  
   `CapitalMurder.gradeOn committed charge883590 = some Grade.capital`
-  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2001-06-20; the 33 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 5 more
 - ✓ proved: 883590 rests on (a)(8), as it read in 2001 ("under six years of age")  
   `Option.map (fun x => CapitalMurder.a8 x mary) (CapitalMurder.versionOn committed) = some true`
-  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2001-06-20; the 33 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 5 more
 - ✓ proved: Reading check, not a holding: the testimony that she did not know right from wrong or thought it right decides nothing by itself under § 8.01(a) as read in Ruffin; the answer turns on whether she knew it was against the law  
   `List.map (fun lawKnown => InsanityDefense.a (others lawKnown)) [true, false] = [false, true]`
 - ✓ proved: Reading check, not a holding: if "wrong" meant morally wrong, that testimony would make out the defense either way  
@@ -40,7 +44,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `InsanityDefense.a dietz = false ∧ InsanityDefense.insaneUnder dietz InsanityDefense.Wrong.moral = false`
 - ✓ proved: Noah, seven, was outside (a)(8) as it read in 2001 (today it would reach him)  
   `Option.map (fun x => CapitalMurder.a8 x noah) (CapitalMurder.versionOn committed) = some false`
-  — dated rule: checked against the text in force on 2001-06-20; the 23 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2001-06-20; the 33 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 5 more
 - ✓ proved: With ten or more jurors answering "no" on continuing threat, punishment is life in prison  
   `([10, 11, 12].all fun no => CapitalSentencing.sentenceOn committed (jury no) == CapitalSentencing.Sentence.life) = true`
   — dated rule: checked against the text in force on 2001-06-20; the 10 later amendments to its sections are accounted for
@@ -62,7 +67,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false },
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none },
              { age := 5,
                intentionally := true,
                knowingly := true,
@@ -74,7 +81,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false }],
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none }],
   sameTransaction := true,
   sameScheme := false,
   remuneration := false,
@@ -121,7 +130,7 @@ date 2001 6 20
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
-**Amended since 2001-06-20** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 19.03, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; and 4 more
+**Amended since 2001-06-20** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 1.07, PE 19.03, PE 19.06, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 1.07, PE 12.31; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 H.B. 3423: PE 1.07; and 11 more
 
 Open questions these results assume an answer to:
 
@@ -149,7 +158,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false }],
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none }],
   sameTransaction := false,
   sameScheme := false,
   remuneration := false,
@@ -196,7 +207,7 @@ date 2001 6 20
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
-**Amended since 2001-06-20** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 19.03, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 12.31; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 377: PE 19.03; 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; and 4 more
+**Amended since 2001-06-20** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.071, PE 8.07; 2003-09-01 (act): PE 1.07, PE 19.03, PE 19.06, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 12.31, PE 8.07; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 1575: PE 8.07; 2009-09-01 S.B. 1969: CR 37.071, PE 1.07, PE 12.31; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 H.B. 3423: PE 1.07; and 11 more
 
 Open questions these results assume an answer to:
 
@@ -216,6 +227,7 @@ Facts as formalized:
 { severeDiseaseOrDefect := true,
   manifestedOnlyByAntisocialConduct := false,
   asResultOfDisease := true,
+  causedByIntoxication := none,
   knewAgainstLaw := true,
   knewMorallyWrong := true }
 ```
@@ -225,8 +237,9 @@ Facts as formalized:
 | `InsanityDefense.b` | `true` | (b): "The term \"mental disease or defect\" does not include an abnormality manifested only by repeated criminal or otherwise antisocial conduct." |
 | `InsanityDefense.didNotKnowWrong .illegal` | `false` | "did not know that his conduct was wrong", under each reading. |
 | `InsanityDefense.didNotKnowWrong .moral` | `false` | "did not know that his conduct was wrong", under each reading. |
-| `InsanityDefense.insaneUnder .illegal` | `false` | (a) under a chosen reading of "wrong": "the actor, as a result of severe mental disease or defect, did not know that his conduct was wrong". |
-| `InsanityDefense.insaneUnder .moral` | `false` | (a) under a chosen reading of "wrong": "the actor, as a result of severe mental disease or defect, did not know that his conduct was wrong". |
+| `InsanityDefense.barredByIntoxication` | `false` | § 8.04(a): "Voluntary intoxication does not constitute a defense to the commission of crime." The condition relied on was caused by intoxication that this bars. Involuntary intoxication is not barred here: (a) speaks only of the voluntary kind (`VoluntaryIntoxication.CaseLaw.involuntaryIntoxication`). |
+| `InsanityDefense.insaneUnder .illegal` | `false` | (a) under a chosen reading of "wrong": "the actor, as a result of severe mental disease or defect, did not know that his conduct was wrong", unless § 8.04(a) bars the cause. |
+| `InsanityDefense.insaneUnder .moral` | `false` | (a) under a chosen reading of "wrong": "the actor, as a result of severe mental disease or defect, did not know that his conduct was wrong", unless § 8.04(a) bars the cause. |
 | `InsanityDefense.a` | `false` | (a), the affirmative defense as the Court of Criminal Appeals reads it. The defendant must prove it "by a preponderance of evidence" (§ 2.04(d)); the fields of `Facts` are what was found under that burden. |
 
 Open questions these results assume an answer to:
@@ -243,6 +256,7 @@ Facts as formalized:
 { severeDiseaseOrDefect := true,
   manifestedOnlyByAntisocialConduct := false,
   asResultOfDisease := true,
+  causedByIntoxication := none,
   knewAgainstLaw := true,
   knewMorallyWrong := false }
 ```
@@ -252,8 +266,9 @@ Facts as formalized:
 | `InsanityDefense.b` | `true` | (b): "The term \"mental disease or defect\" does not include an abnormality manifested only by repeated criminal or otherwise antisocial conduct." |
 | `InsanityDefense.didNotKnowWrong .illegal` | `false` | "did not know that his conduct was wrong", under each reading. |
 | `InsanityDefense.didNotKnowWrong .moral` | `true` | "did not know that his conduct was wrong", under each reading. |
-| `InsanityDefense.insaneUnder .illegal` | `false` | (a) under a chosen reading of "wrong": "the actor, as a result of severe mental disease or defect, did not know that his conduct was wrong". |
-| `InsanityDefense.insaneUnder .moral` | `true` | (a) under a chosen reading of "wrong": "the actor, as a result of severe mental disease or defect, did not know that his conduct was wrong". |
+| `InsanityDefense.barredByIntoxication` | `false` | § 8.04(a): "Voluntary intoxication does not constitute a defense to the commission of crime." The condition relied on was caused by intoxication that this bars. Involuntary intoxication is not barred here: (a) speaks only of the voluntary kind (`VoluntaryIntoxication.CaseLaw.involuntaryIntoxication`). |
+| `InsanityDefense.insaneUnder .illegal` | `false` | (a) under a chosen reading of "wrong": "the actor, as a result of severe mental disease or defect, did not know that his conduct was wrong", unless § 8.04(a) bars the cause. |
+| `InsanityDefense.insaneUnder .moral` | `true` | (a) under a chosen reading of "wrong": "the actor, as a result of severe mental disease or defect, did not know that his conduct was wrong", unless § 8.04(a) bars the cause. |
 | `InsanityDefense.a` | `false` | (a), the affirmative defense as the Court of Criminal Appeals reads it. The defendant must prove it "by a preponderance of evidence" (§ 2.04(d)); the fields of `Facts` are what was found under that burden. |
 
 Open questions these results assume an answer to:

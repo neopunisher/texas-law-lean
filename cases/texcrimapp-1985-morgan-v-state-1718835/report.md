@@ -13,11 +13,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The search claim raised by written pretrial motion may be prosecuted on appeal  
   `mayProsecuteAppeal appeal = true`
   — amended since 1977-09-01 and not accounted for: 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; and 13 more
-  — other cited sections amended since: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
+  — other cited sections amended since: 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 21 more
 - ◌ stale, holds under today's text: No permission of the trial court was needed for that claim  
   `needsPermission appeal = false`
   — amended since 1977-09-01 and not accounted for: 1979-09-01 (act): CR 26.13; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; and 13 more
-  — other cited sections amended since: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
+  — other cited sections amended since: 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 21 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -39,7 +39,7 @@ Facts as formalized:
 | `PleasAndWaivers.needsPermission` | `false` | The limit as art. 26.13(a)(3) and Rule 25.2(a)(2) word it. It has no exception for a complaint unrelated to the conviction (see the header). |
 | `PleasAndWaivers.mayProsecuteAppeal` | `true` |  |
 
-**Amended since 1977-09-01** (the plea of guilty was taken (day not stated; after August 29, 1977)); rows that take no date read today's text: 1979-08-27 (act): CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; and 24 more
+**Amended since 1977-09-01** (the plea of guilty was taken (day not stated; after August 29, 1977)); rows that take no date read today's text: 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 26.13, CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; 1985-06-14 (act): CR 26.13; 1985-08-26 (act): CR 26.13; 1985-09-01 (act): CR 27.14; 1985-12-01 (act): CR 1.14; 1987-08-01 (act): CR 26.13; 1987-09-01 (act): CR 1.051; 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1993-09-01 (act): CR 27.14; and 27 more
 
 Open questions these results assume an answer to:
 
@@ -47,4 +47,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 

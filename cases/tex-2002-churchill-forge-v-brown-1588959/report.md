@@ -45,20 +45,34 @@ Facts as formalized:
   causedByTenantSide := true,
   normalWearAndTear := false,
   insuredCasualty := false,
-  proceedsReceived := 0 }
+  proceedsReceived := 0,
+  closingGiven := none }
 ```
+
+**The text gives more than one answer:**
+
+- `PR.RepairAndDeductRemedies.S055.c` holds for `.terminate`, `.repairAndDeduct`, `.orderRepair`, `.rentReduction`, `.civilPenalty`, `.actualDamages`, `.costsAndFees`
 
 | rule | result | what it is |
 |---|---|---|
+| `RepairAndDeductRemedies.S055.c1` | `false` | (c)(1): the closing notice was given "before the tenant gives a repair notice to the landlord", so "the remedies of this subchapter do not apply". Also true when there is no (b)(1) notice, the only repair notice the facts record; without one § 92.056(b)(1) gives no liability either. |
+| `RepairAndDeductRemedies.S055.c23` | `false` | (c)(2)–(3): the closing notice was given after the repair notice. Before or after a reasonable time to repair, the two paragraphs name the same remedies. |
+| `RepairAndDeductRemedies.S055.c .terminate` | `true` | (c): the remedies of § 92.056(e) and § 92.0563(a) the closing leaves open. After a repair notice, "only" § 92.0563(a)(3), (4) and (5) (and (d)'s moving expenses and refund, not modelled). (f): "this section controls". |
+| `RepairAndDeductRemedies.S055.c .repairAndDeduct` | `true` | (c): the remedies of § 92.056(e) and § 92.0563(a) the closing leaves open. After a repair notice, "only" § 92.0563(a)(3), (4) and (5) (and (d)'s moving expenses and refund, not modelled). (f): "this section controls". |
+| `RepairAndDeductRemedies.S055.c .orderRepair` | `true` | (c): the remedies of § 92.056(e) and § 92.0563(a) the closing leaves open. After a repair notice, "only" § 92.0563(a)(3), (4) and (5) (and (d)'s moving expenses and refund, not modelled). (f): "this section controls". |
+| `RepairAndDeductRemedies.S055.c .rentReduction` | `true` | (c): the remedies of § 92.056(e) and § 92.0563(a) the closing leaves open. After a repair notice, "only" § 92.0563(a)(3), (4) and (5) (and (d)'s moving expenses and refund, not modelled). (f): "this section controls". |
+| `RepairAndDeductRemedies.S055.c .civilPenalty` | `true` | (c): the remedies of § 92.056(e) and § 92.0563(a) the closing leaves open. After a repair notice, "only" § 92.0563(a)(3), (4) and (5) (and (d)'s moving expenses and refund, not modelled). (f): "this section controls". |
+| `RepairAndDeductRemedies.S055.c .actualDamages` | `true` | (c): the remedies of § 92.056(e) and § 92.0563(a) the closing leaves open. After a repair notice, "only" § 92.0563(a)(3), (4) and (5) (and (d)'s moving expenses and refund, not modelled). (f): "this section controls". |
+| `RepairAndDeductRemedies.S055.c .costsAndFees` | `true` | (c): the remedies of § 92.056(e) and § 92.0563(a) the closing leaves open. After a repair notice, "only" § 92.0563(a)(3), (4) and (5) (and (d)'s moving expenses and refund, not modelled). (f): "this section controls". |
 | `RepairAndDeductRemedies.S056.a` | `false` | (a): liability "is subject to Section 92.052(b)": no duty for a condition the tenant's side caused, "unless the condition was caused by normal wear and tear". |
 | `RepairAndDeductRemedies.S056.b1` | `true` | (b)(1): notice "to the person to whom or to the place where the tenant's rent is normally paid" |
 | `RepairAndDeductRemedies.S056.b2` | `true` | (b)(2): "materially affects the physical health or safety of an ordinary tenant" |
-| `RepairAndDeductRemedies.S056.b3` | `true` | (b)(3): a subsequent written notice "after a reasonable time ... following the notice given under Subdivision (1)", or the first notice sent by tracked mail. |
-| `RepairAndDeductRemedies.S056.b4` | `true` | (b)(4): "a reasonable time to repair ... after the landlord received the tenant's notice under Subdivision (1) and, if applicable, the tenant's subsequent notice". **A choice:** the subsequent notice is "applicable" when (b)(3) needed it, that is, when the first notice was not tracked. The other reading is `b4AllNotices`; see `b4_applicable_two_readings`. |
+| `RepairAndDeductRemedies.S056.b3` | `true` | (b)(3): a subsequent written notice "after a reasonable time ... following the notice given under Subdivision (1)", or the first notice sent by tracked mail. "After" the period: its last day is part of it (Government Code § 311.014(a)). |
+| `RepairAndDeductRemedies.S056.b4` | `true` | (b)(4): "a reasonable time to repair ... after the landlord received the tenant's notice under Subdivision (1) and, if applicable, the tenant's subsequent notice". The landlord has "had" the time once its last day is over (Government Code § 311.014(a)). **A choice:** the subsequent notice is "applicable" when (b)(3) needed it, that is, when the first notice was not tracked. The other reading is `b4AllNotices`; see `b4_applicable_two_readings`. |
 | `RepairAndDeductRemedies.S056.b4AllNotices` | `true` | (b)(4), the other reading: a subsequent notice is "applicable" whenever one was given, so the landlord gets a reasonable time after it even if the first notice was tracked. |
 | `RepairAndDeductRemedies.S056.b5` | `true` | (b)(5): "the landlord has not made a diligent effort to repair" |
 | `RepairAndDeductRemedies.S056.b6` | `true` | (b)(6): "not delinquent in the payment of rent at the time any notice ... was given" |
-| `RepairAndDeductRemedies.S056.liable` | `false` | (b): "A landlord is liable to a tenant ... if" (b)(1)–(6), subject to (a). |
+| `RepairAndDeductRemedies.S056.liable` | `false` | (b): "A landlord is liable to a tenant ... if" (b)(1)–(6), subject to (a), and not where § 92.055(c)(1) takes away the subchapter's remedies. What a later closing notice leaves is `S055.available`. |
 
 **Amended since 1999-01-01** (the fire (date not stated in the opinion)); rows that take no date read today's text: 2006-01-01 S.B. 1186: PR 92.006; 2007-09-01 H.B. 177: PR 92.052; 2008-01-01 H.B. 3101: PR 92.056; 2010-01-01 S.B. 1448: PR 92.0563; 2011-09-01 H.B. 1168: PR 92.006; 2016-01-01 S.B. 1367: PR 92.006, PR 92.056; 2023-09-01 H.B. 3474: PR 92.0563; 2023-09-01 S.B. 1259: PR 92.0563; 2025-09-01 H.B. 2037: PR 92.0561
 
@@ -78,4 +92,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: every sentence of (f) is a separate restriction, and (g) lifts only the third (`S0561.f`, used by `S0561.a`), not the first as well (`S0561.fByAgreement`).
 - Under § 92.0561(i), is "what the tenant may deduct under this section" the full (b) per-deduction limit, or the (c) monthly cap less what the tenant has already repaired and deducted that month?  
   *Assumed:* The (c) monthly cap less what was already deducted this month (`S0561.i`).
+- A landlord gives the § 92.055(a) closing notice after the tenant's repair notice but before a reasonable time to repair has run. Does § 92.055(c)(2) give the tenant the § 92.0563(a)(3)-(5) remedies without that time running, or only limit the remedies to those once § 92.056(b) is met?  
+  *Assumed:* It only limits: the kept remedies still need liability under § 92.056(b), a reasonable time to repair included (`S055.available`).
+- When the landlord gives the closing notice on the same day the tenant gives the repair notice, and the order within the day is not counted, is it given 'before' the repair notice under § 92.055(c)(1), so that no remedy of the subchapter applies?  
+  *Assumed:* No: it is not before, and (c)(2)-(3) limit the remedies without removing them (`S055.c1`).
 

@@ -32,6 +32,7 @@ Facts as formalized:
 -- denial : Order
 { signed := date 2015 10 21,
   actionFiled := date 2014 6 1,
+  accrued := none,
   court := TxLaw.Rules.CP.AppellateJurisdiction.TrialCourt.district,
   familyCode := false,
   motion := TxLaw.Rules.CP.AppellateJurisdiction.Motion.summaryJudgment,
@@ -54,6 +55,8 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
+| `AppellateJurisdiction.Order.accrualDay` | `date 2014 6 1` |  |
+| `AppellateJurisdiction.Order.governmentalMovant` | `true` |  |
 | `AppellateJurisdiction.Order.ruled` | `true` |  |
 | `AppellateJurisdiction.Order.denies` | `true` |  |
 | `AppellateJurisdiction.Order.grants` | `false` |  |
@@ -93,6 +96,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -130,7 +137,7 @@ Facts as formalized:
 | `AppellateJurisdiction.b3_interlocutoryFinal` | `true` | Former § 22.225(b)(3): "an appeal from an interlocutory order" is "conclusive on the law and facts, and a petition for review is not allowed". |
 | `AppellateJurisdiction.b1_countyCourtFinal` | `false` | Former § 22.225(b)(1): county-court cases, unless a statute's construction or validity is involved. |
 | `AppellateJurisdiction.b_electionFinal` | `false` | Former § 22.225(b), contested elections (*Hill v. Miller*, 714 S.W.2d 313 (Tex. 1986)). |
-| `AppellateJurisdiction.finalInCourtOfAppeals` | `false` | Is the court of appeals' judgment final, so no petition for review lies? |
+| `AppellateJurisdiction.finalInCourtOfAppeals` | `false` | Is the court of appeals' judgment final, so no petition for review lies? Former § 22.225(b) opened "Except as provided by Subsection (c) or (d)", so a petition (d) allows is not barred by any of (b)(1)–(3). |
 | `AppellateJurisdiction.a_formerGrounds` | `true` | Former § 22.001(a)(1)–(6). |
 | `AppellateJurisdiction.supremeCourtHasJurisdiction` | `true` | § 22.001(a): appellate jurisdiction by petition for review, "except in criminal law matters", "of an appealable order or judgment of the trial courts" (before 2017, cases brought to the courts of appeals "from appealable judgment of the trial courts"). For orders signed from September 1, 2017, the one test is then an important question of law; before, the six grounds, subject to § 22.225. |
 
@@ -144,4 +151,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 

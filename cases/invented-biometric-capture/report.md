@@ -62,6 +62,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (f) speaks of an identifier "captured for the purpose of training" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`).
 - § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?  
   *Assumed:* No: (b) still asks that the capturer inform the person before capturing and receive consent.
+- § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI. May a person holding identifiers for that purpose sell or disclose them without an exception under (c)(1)?  
+  *Assumed:* No: a sale or disclosure is not training, processing or storage.
+- H.B. 3186 (2009) § 2(b) says an identifier held before 1 September 2009 that the Act requires to be destroyed is destroyed by 1 October 2009. Does that cut short the time of § 503.001(c)(3) where the first anniversary of the purpose's expiry is later?  
+  *Assumed:* No: it is not yet required to be destroyed, and the later day stands.
+- § 503.001(c)(3) and (c-1) require destruction "not later than the first anniversary". When that day is a weekend or holiday, does Gov't Code § 311.014(b) allow the next business day?  
+  *Assumed:* Yes (`destroyByOn`).
 
 ## TxLaw.Rules.BC.GeneticTesting
 
@@ -69,12 +75,19 @@ Facts as formalized:
 
 ```lean
 -- departed : Retention
-{ purposeExpires := some date 2024 6 30, employmentEnded := none, documentNoLongerRequired := none }
+{ purposeExpires := some date 2024 6 30,
+  employmentEnded := none,
+  documentNoLongerRequired := none,
+  use := { financialInstitutionVoiceprint := false,
+           aiTraining := false,
+           aiIdentifiesIndividual := false,
+           aiSecurityPurpose := false },
+  version := TxLaw.Rules.BC.GeneticTesting.Version.v2026 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `GeneticTesting.destroyBy` | `some date 2025 6 30` | The last day to destroy the identifier under (c)(3), (c-1) and (c-2); it must also go "within a reasonable time", which may be sooner. `none` while the purpose has not expired. (c-1) replaces the deadline only where the document must be kept for "a period longer than the period prescribed by Subsection (c)(3)", which ends on the first anniversary of the purpose's expiry. |
+| `GeneticTesting.destroyBy` | `some date 2025 6 30` | The last day the section names to destroy the identifier under (c)(3), (c-1) and (c-2), before any weekend or holiday (`destroyByOn`); it must also go "within a reasonable time", which may be sooner. `none` while the purpose has not expired, or where (e) takes the identifier out of the section. (c-1) replaces the deadline only where the document must be kept for "a period longer than the period prescribed by Subsection (c)(3)", which ends on the first anniversary of the purpose's expiry. A day before 1 October 2009 becomes that day, HB 3186 § 2(b): such a purpose expired before the Act took effect, and the identifier is taken to have been held then. **A choice:** a later day stands (`CaseLaw.heldIdentifierLaterAnniversary`). |
 
 **Amended since 2025-08-01** (the gym's prints were held and the faces captured); rows that take no date read today's text: 2026-01-01 H.B. 149: BC 503.001
 
@@ -88,6 +101,12 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (f) speaks of an identifier "captured for the purpose of training" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`).
 - § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?  
   *Assumed:* No: (b) still asks that the capturer inform the person before capturing and receive consent.
+- § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI. May a person holding identifiers for that purpose sell or disclose them without an exception under (c)(1)?  
+  *Assumed:* No: a sale or disclosure is not training, processing or storage.
+- H.B. 3186 (2009) § 2(b) says an identifier held before 1 September 2009 that the Act requires to be destroyed is destroyed by 1 October 2009. Does that cut short the time of § 503.001(c)(3) where the first anniversary of the purpose's expiry is later?  
+  *Assumed:* No: it is not yet required to be destroyed, and the later day stands.
+- § 503.001(c)(3) and (c-1) require destruction "not later than the first anniversary". When that day is a weekend or holiday, does Gov't Code § 311.014(b) allow the next business day?  
+  *Assumed:* Yes (`destroyByOn`).
 
 ## TxLaw.Rules.BC.GeneticTesting
 
@@ -101,12 +120,17 @@ Facts as formalized:
   completesTransaction := false,
   statuteRequiresOrPermits := false,
   lawEnforcement := false,
-  warrant := false }
+  warrant := false,
+  use := { financialInstitutionVoiceprint := false,
+           aiTraining := false,
+           aiIdentifiesIndividual := false,
+           aiSecurityPurpose := false },
+  version := TxLaw.Rules.BC.GeneticTesting.Version.v2026 }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `GeneticTesting.mayDisclose` | `false` | § 503.001(c)(1): may the possessor "sell, lease, or otherwise disclose"? |
+| `GeneticTesting.mayDisclose` | `false` | § 503.001(c)(1): may the possessor "sell, lease, or otherwise disclose"? (e) takes what it reaches out of the section, this ban included. **A choice:** (e)(2) names "training, processing, or storage", and a sale or disclosure is none of them, so holding an identifier to train AI does not lift the ban (`CaseLaw.disclosureDuringTraining`). |
 
 **Amended since 2025-08-01** (the gym's prints were held and the faces captured); rows that take no date read today's text: 2026-01-01 H.B. 149: BC 503.001
 
@@ -120,4 +144,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes: (f) speaks of an identifier "captured for the purpose of training" and brings it back only on later commercial use, and only for possession, destruction and penalties (`exempt`).
 - § 503.001(b-1) says public media is no notice or consent "unless" the individual made it public. Does a person who posts their own photograph thereby consent to capture of their face geometry?  
   *Assumed:* No: (b) still asks that the capturer inform the person before capturing and receive consent.
+- § 503.001(e)(2) exempts the "training, processing, or storage" of biometric identifiers involved in AI. May a person holding identifiers for that purpose sell or disclose them without an exception under (c)(1)?  
+  *Assumed:* No: a sale or disclosure is not training, processing or storage.
+- H.B. 3186 (2009) § 2(b) says an identifier held before 1 September 2009 that the Act requires to be destroyed is destroyed by 1 October 2009. Does that cut short the time of § 503.001(c)(3) where the first anniversary of the purpose's expiry is later?  
+  *Assumed:* No: it is not yet required to be destroyed, and the later day stands.
+- § 503.001(c)(3) and (c-1) require destruction "not later than the first anniversary". When that day is a weekend or holiday, does Gov't Code § 311.014(b) allow the next business day?  
+  *Assumed:* Yes (`destroyByOn`).
 

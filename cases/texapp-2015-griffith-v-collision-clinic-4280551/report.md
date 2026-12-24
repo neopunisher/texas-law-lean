@@ -31,6 +31,7 @@ Facts as formalized:
 ```lean
 -- wrecker : MuniPurchase
 { expenditure := 0,
+  made := date 2014 6 1,
   exemption := TxLaw.Rules.LG.PublicPurchasingThresholds.MuniExemption.none,
   method := TxLaw.Rules.LG.PublicPurchasingThresholds.Method.proposals,
   bestValueBeforeNotice := false,
@@ -43,11 +44,11 @@ Facts as formalized:
 |---|---|---|
 | `PublicPurchasingThresholds.chapterApplies` | `true` | §§ 252.021(d), 252.022: "This chapter does not apply". |
 | `PublicPurchasingThresholds.s252_021a` | `false` | § 252.021(a): before contracting, "the municipality must" use one of (a)(1)–(3). |
-| `PublicPurchasingThresholds.s252_021c` | `false` | § 252.021(c): a governing body "considering using a method other than competitive sealed bidding must determine before notice is given the method of purchase that provides the best value". **A choice:** (1) the test is the method actually used, not one "considered": what a body considered is not a recorded fact, so a body that considered proposals and then bid is not caught. (2) (c) is enforced only where (a) requires a method (more than $100,000; see `complies252_021`): (c) names no dollar figure, but "before notice is given" presupposes the notice of an (a) procedure, and with no floor every purchase made without sealed bidding would need a best-value finding. See `CaseLaw.bestValueScope`. |
+| `PublicPurchasingThresholds.s252_021c` | `false` | § 252.021(c): a governing body "considering using a method other than competitive sealed bidding must determine before notice is given the method of purchase that provides the best value". **A choice:** (1) the test is the method actually used, not one "considered": what a body considered is not a recorded fact, so a body that considered proposals and then bid is not caught. (2) (c) is enforced only where (a) requires a method (more than `line`; see `complies252_021`): (c) names no dollar figure, but "before notice is given" presupposes the notice of an (a) procedure, and with no floor every purchase made without sealed bidding would need a best-value finding. See `CaseLaw.bestValueScope`. |
 | `PublicPurchasingThresholds.s252_0215` | `false` | § 252.0215: the municipality "shall contact at least two historically underutilized businesses", unless the list "fails to identify a historically underutilized business in the county". § 252.022 takes the expenditure out of the chapter; § 252.021(d) does not, since a municipality using that process "shall also comply with the requirements of Section 252.0215". |
 | `PublicPurchasingThresholds.complies252_0215` | `true` | Does the purchase comply with § 252.0215? |
-| `PublicPurchasingThresholds.s252_021d_breached` | `false` | § 252.021(d), second sentence: "A municipality using a request-for-proposal process under this subsection shall also comply with the requirements of Section 252.0215." True when that command is broken. **A choice:** the command sits in § 252.021, so breaking it is read as violating § 252.021, which § 252.062(b) grades Class B; and § 252.062 is taken to reach the expenditure although (d) says "This chapter does not apply". The other readings are Class C under § 252.062(c) (a violation of § 252.0215) or no offense. See `CaseLaw.dHubFailure`. |
-| `PublicPurchasingThresholds.complies252_021` | `true` | Does the purchase comply with § 252.021: (a) and (c) above $100,000, and the second sentence of (d)? |
+| `PublicPurchasingThresholds.s252_021d_breached` | `false` | § 252.021(d), second sentence: "A municipality using a request-for-proposal process under this subsection shall also comply with the requirements of Section 252.0215." True when that command is broken. **A choice:** the command sits in § 252.021, so breaking it is read as violating § 252.021, which § 252.062(b) grades Class B; and § 252.062 is taken to reach that breach although (d) says "This chapter does not apply" (it reaches nothing else on a (d) expenditure: `s252_062a`, `s252_062c`). The other readings are Class C under § 252.062(c) (a violation of § 252.0215) or no offense. See `CaseLaw.dHubFailure`. |
+| `PublicPurchasingThresholds.complies252_021` | `true` | Does the purchase comply with § 252.021: (a) and (c) above `line`, and the second sentence of (d)? |
 
 **Amended since 2014-06-01** (the wrecker contracts were made); rows that take no date read today's text: 2025-09-01 S.B. 1173: LG 252.021, LG 252.0215, LG 262.003, LG 262.023; 2025-09-01 H.B. 223: LG 252.022
 

@@ -13,10 +13,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Evidence sufficient for capital murder (§ 19.03(a)(1)); conviction affirmed  
   `CapitalMurder.gradeOn committed charge = some Grade.capital`
-  — dated rule: checked against the text in force on 2019-09-27; the 3 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2019-09-27; the 5 later amendments to its sections are accounted for
+  — other cited sections amended since: 2023-09-01 H.B. 165: PE 1.07; 2025-01-01 H.B. 4504: PE 1.07
 - ✓ proved: Sentence of death affirmed: death was an available penalty  
   `CapitalMurder.deathAvailableOn committed charge = some true`
-  — dated rule: checked against the text in force on 2019-09-27; the 3 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2019-09-27; the 5 later amendments to its sections are accounted for
+  — other cited sections amended since: 2023-09-01 H.B. 165: PE 1.07; 2025-01-01 H.B. 4504: PE 1.07
 - ✓ proved: The defendant was allotted fifteen peremptory challenges (art. 35.15(a))  
   `(JurySizeAndPeremptoryChallenges.base trial).eachDefendant = 15`
   — other cited sections amended since: 2025-01-01 H.B. 4504: CR 45A.159; 2025-12-04 H.B. 16: GV 25.0007
@@ -41,7 +43,9 @@ Facts as formalized:
                actorKnewOfficer := some true,
                uniformOrBadge := true,
                institutionEmployee := false,
-               judgeRetaliation := false }],
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none }],
   sameTransaction := false,
   sameScheme := false,
   remuneration := false,
@@ -88,7 +92,7 @@ date 2019 9 27
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
-**Amended since 2019-09-27** (the offense was committed); rows that take no date read today's text: 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2023-09-01 H.B. 1819: PE 8.07
+**Amended since 2019-09-27** (the offense was committed); rows that take no date read today's text: 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2023-09-01 H.B. 1819: PE 8.07; 2025-01-01 H.B. 4504: PE 1.07
 
 Open questions these results assume an answer to:
 

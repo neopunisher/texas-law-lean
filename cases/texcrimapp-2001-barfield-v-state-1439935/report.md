@@ -13,11 +13,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: A bench trial on a plea of not guilty is not bifurcated under art. 37.07, § 2(a)  
   `CR.JuryChargeAndPunishment.bifurcated justiceOrMunicipal juryTrial pleaNotGuilty = false`
   — amended since 1998-01-01 and not accounted for: 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; and 4 more
-  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 52 more
+  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 53 more
 - ◌ stale, holds under today's text: The statute would have applied to the same plea before a jury  
   `CR.JuryChargeAndPunishment.bifurcated justiceOrMunicipal true pleaNotGuilty = true`
   — amended since 1998-01-01 and not accounted for: 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; and 4 more
-  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 52 more
+  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 53 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -28,19 +28,26 @@ Facts as formalized:
 { juryMayRecommendSupervision := false,
   swornMotionBeforeTrial := false,
   writtenElectionBeforeVoirDire := false,
-  changedWithStateConsent := false }
+  changedWithStateConsent := false,
+  justiceOrMunicipalMisdemeanor := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.juryAssesses` | `false` | § 2(b): does the jury (`true`) or the judge (`false`) assess punishment? Not for capital cases under art. 37.071 or 37.072, nor for a plea of guilty (`s2614`). |
+| `JuryChargeAndPunishment.juryAssesses` | `false` | § 2(b): does the jury (`true`) or the judge (`false`) assess punishment? Not for capital cases under art. 37.071 or 37.072, nor for a plea of guilty (`s2614`). In a justice or municipal court misdemeanor tried to a jury, the jury assesses without any election: § 1(b), "they shall assess the punishment in all cases where the same is not absolutely fixed by law", "except as provided in Section 2". **A choice:** § 2(b) is read with § 2(a), which leaves those cases out. |
 
-**Amended since 1998-01-01** (the trial (day not given; stand-in)); rows that take no date read today's text: 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; and 48 more
+**Amended since 1998-01-01** (the trial (day not given; stand-in)); rows that take no date read today's text: 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; and 49 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

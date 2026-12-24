@@ -33,7 +33,7 @@ Facts as formalized:
 | `HabeasCorpus.subsequent11071` | `false` |  |
 | `HabeasCorpus.barred11071` | `false` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
 | `HabeasCorpus.screen1107` | `CR.HabeasCorpus.Screen.merits` |  |
-| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. |
+| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | One ground in a death case. Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. `filing`: the dates §§ 4 and 4A run from. Without them, or where `filingDate` gives no date (counsel appointed before 1 September 1999 and no § 4A date), lateness is not checked. A subsequent application is judged by § 5. |
 
 **Amended since 1998-01-01** (the application was filed (stand-in)); rows that take no date read today's text: 1999-09-01 (act): CR 11.07, CR 11.071; 2003-09-01 (act): CR 11.071; 2005-09-01 H.B. 1701: CR 11.071; 2005-09-01 S.B. 60: CR 11.071; 2007-09-01 H.B. 681: CR 11.07; 2007-09-01 H.B. 8: CR 11.071; 2009-09-01 S.B. 1091: CR 11.071; 2010-01-01 (act): CR 11.071; 2010-01-01 S.B. 1091: CR 11.071; 2011-09-01 H.B. 1646: CR 11.071; 2013-05-18 S.B. 354: CR 11.07, CR 11.071; 2013-09-01 H.B. 833: CR 11.07; and 6 more
 
@@ -49,4 +49,10 @@ Open questions these results assume an answer to:
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
   *Assumed:* No: a claim that has been presented is not one that "ha[s] not been" presented.
+- When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?  
+  *Assumed:* Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way.
+- When is a ground "available to the applicant" within art. 11.071 § 4(e), so that a late application waives it?  
+  *Assumed:* Unless its factual or legal basis was still unavailable, as § 5(d)–(e) measure that, on the day before the last filing day.
+- May a ground that art. 11.071 § 4(e) does not waive, because it was not yet available, be decided on a late first application, which §§ 4(c), 4A and 6(a) treat as untimely?  
+  *Assumed:* Yes: only the grounds § 4(e) waives are lost, and no § 4A dismissal is applied (`screen11071`).
 

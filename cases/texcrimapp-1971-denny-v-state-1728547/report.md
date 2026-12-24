@@ -15,11 +15,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 1969-04-25; the 31 later amendments to its sections are accounted for
 - ✓ proved: The stop did not make the evidence excludable  
   `excludedOn searched stop = false`
-  — dated rule: checked against the text in force on 1969-04-25; the 19 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1969-04-25; the 20 later amendments to its sections are accounted for
   — other cited sections amended since: 1974-01-01 (act): CR 18.16, PE 7.02; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 - ✓ proved: The search on the smell of marihuana was supported; the evidence was admissible  
   `excludedOn searched carSearch = false`
-  — dated rule: checked against the text in force on 1969-04-25; the 19 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1969-04-25; the 20 later amendments to its sections are accounted for
   — other cited sections amended since: 1974-01-01 (act): CR 18.16, PE 7.02; 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; and 2 more
 
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
@@ -58,8 +58,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: a bare mistrial is not on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
-- When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
+- When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
+- Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
+  *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
@@ -125,6 +127,8 @@ Open questions these results assume an answer to:
 
 - When only one of the warnings of § 2(a)(1) ("used against him at his trial") and (a)(2) ("used as evidence against him in court") is given, is the other satisfied, for a written statement as for an oral one (§ 3(e)(2))?  
   *Assumed:* Yes: either one serves for both (`s3822_2a`).
+- From 15 May 1979 to 31 August 1981, did § 3(d) keep out a deaf accused's recorded oral statement, warned without a qualified interpreter, when offered only to impeach him, although § 5 says nothing in the article precludes a voluntary statement bearing on his credibility?  
+  *Assumed:* Yes: impeachment was then a use under § 3(a), and § 3(d) reaches a statement "under ... Section 3(a)" (`statutoryBars`).
 - Does § 9 keep an unrecorded but voluntary statement out even when offered only on the accused's credibility, which § 5 otherwise permits?  
   *Assumed:* Yes: § 9 applies "notwithstanding any other provision of this article".
 - Before Davis v. United States (1994), did an equivocal mention of counsel stop all questioning in Texas, or allow questions to clarify it?  

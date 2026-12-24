@@ -38,11 +38,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Instructing on the inapplicable presumption was error (assumed)  
   `s3614_forbidden { notRaisedByEvidence := !SelfDefense.presumed encounter } = true`
   — amended since 2017-07-01 and not accounted for: 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2017-09-01 H.B. 1178: PE 30.01; and 33 more
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2017-09-01 H.B. 1178: PE 30.01; and 34 more
 - ✓ proved: The objection preserved the complaint, so the some-harm standard applied  
   `preserved committed (some objection) = true`
-  — dated rule: checked against the text in force on 2017-07-01; the 30 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 S.B. 719: CR 37.071; 2019-09-01 H.B. 2758: CR 42A.054; and 17 more
+  — dated rule: checked against the text in force on 2017-07-01; the 32 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 S.B. 719: CR 37.071; 2019-09-01 H.B. 2758: CR 42A.054; and 18 more
 
 ## TxLaw.Rules.PE.SelfDefense
 
@@ -115,7 +115,9 @@ Open questions these results assume an answer to:
 - In § 9.42(2)(B), does 'during the nighttime' limit only theft, or also burglary, robbery and aggravated robbery?  
   *Assumed:* Only theft (`s9_42_2B` with its default).
 - When only the third person (or only the actor) provoked or was committing a crime, does § 9.33(1) ask whether the actor would be justified, as it says, or whether the third person would be, as the Court of Criminal Appeals states it (Morales v. State, 357 S.W.3d 1)?  
-  *Assumed:* The third person, as Morales states it (`s9_33`); the actor's own provocation or crime is not counted. The words' reading is kept as `s9_33Words`.
+  *Assumed:* The third person, as Morales states it (`s9_33`); the actor's own provocation or crime is not counted. Before 1 September 2007 the retreat finding is likewise the third person's (`s9_33On`). The words' reading is kept as `s9_33Words` and `s9_33WordsOn`.
+- Is a threat, such as a robbery by threat with no force used or attempted, itself a 'use or attempted use of unlawful force' under § 9.31(a), so that § 9.32(a)(1) is met?  
+  *Assumed:* No, not the threat by itself: `believedForceNecessary` is true only where the actor believed force was needed against force being used or attempted.
 - Can a reasonable but mistaken belief that another's home is one's own give the actor 'reason to believe' that the resident had unlawfully and with force entered 'the actor's occupied habitation'?  
   *Assumed:* The words ask what the actor knew or had reason to believe, so it can; whether the actor had that reason is a finding of fact (`knewForcibleEntry`).
 - Does § 8.02(a) reach a mistake that negates no culpable mental state of the offense but bears on a justification, such as a mistake about whose home it was?  
@@ -140,12 +142,18 @@ Facts as formalized:
 |---|---|---|
 | `JuryChargeAndPunishment.preserves` | `true` | arts. 36.14 and 36.15, current text: written or dictated, before the charge is read; an objection must specify its ground, and a requested instruction preserves what "the trial court refuses". |
 
-**Amended since 2017-07-01** (the offense was committed); rows that take no date read today's text: 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07; 2019-09-01 S.B. 719: CR 37.071; 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 H.B. 869: PE 71.02; 2021-09-01 S.B. 768: CR 42A.054, PE 71.023; 2021-09-01 H.B. 375: PE 21.02, PE 71.02; 2023-05-29 S.B. 224: PE 71.02; 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 1442: PE 71.02; and 11 more
+**Amended since 2017-07-01** (the offense was committed); rows that take no date read today's text: 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07; 2019-09-01 S.B. 719: CR 37.071; 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 H.B. 869: PE 71.02; 2021-09-01 S.B. 768: CR 42A.054, PE 71.023; 2021-09-01 H.B. 375: PE 21.02, PE 71.02; 2023-05-29 S.B. 224: PE 71.02; 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 4595: PE 12.35; and 12 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

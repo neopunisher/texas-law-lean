@@ -30,10 +30,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2013-07-22 (act): PE 12.31
 - ✓ proved: Capital murder of D.B. (child under ten)  
   `CapitalMurder.gradeOn committed countDB = some Grade.capital`
-  — dated rule: checked against the text in force on 2012-06-19; the 8 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2012-06-19; the 12 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1258: PE 1.07; 2023-09-01 H.B. 165: PE 1.07; 2025-01-01 H.B. 4504: PE 1.07
 - ✓ proved: Capital murder of J.T. (six years old)  
   `CapitalMurder.gradeOn committed countJT = some Grade.capital`
-  — dated rule: checked against the text in force on 2012-06-19; the 8 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2012-06-19; the 12 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1258: PE 1.07; 2023-09-01 H.B. 165: PE 1.07; 2025-01-01 H.B. 4504: PE 1.07
 
 ## TxLaw.Rules.CR.CapitalSentencing
 
@@ -84,7 +86,9 @@ Facts as formalized:
                actorKnewOfficer := none,
                uniformOrBadge := false,
                institutionEmployee := false,
-               judgeRetaliation := false }],
+               judgeRetaliation := false,
+               unbornChild := false,
+               excepted := none }],
   sameTransaction := false,
   sameScheme := false,
   remuneration := false,
@@ -131,7 +135,7 @@ date 2012 6 19
 | `CapitalMurder.deathAvailableOn` | `some true` | May death be imposed at all? The offense must be capital; the actor not "younger than 18 years" (§ 8.07(c); 17 before 1 September 2005); and the case not based solely on (a)(9) (CCP art. 37.071 § 1(b)). |
 | `CapitalMurder.deathAvailableIfNineAlwaysBars` | `some true` | The other way to read art. 37.071 § 1(b): its first clause ("A defendant who is found guilty of an offense under Section 19.03(a)(9) … may not be sentenced to death") bars death whenever (a)(9) is proved, whatever else is. |
 
-**Amended since 2012-06-19** (the offense was committed); rows that take no date read today's text: 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; 2019-09-01 S.B. 719: CR 37.071, PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2023-09-01 H.B. 1819: PE 8.07
+**Amended since 2012-06-19** (the offense was committed); rows that take no date read today's text: 2013-07-22 (act): CR 37.071, PE 12.31; 2013-09-01 S.B. 393: PE 8.07; 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 719: CR 37.071, PE 19.03; 2019-09-01 S.B. 1258: PE 1.07; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2023-09-01 H.B. 1819: PE 8.07; 2025-01-01 H.B. 4504: PE 1.07
 
 Open questions these results assume an answer to:
 

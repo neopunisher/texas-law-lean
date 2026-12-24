@@ -13,16 +13,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The evidence does not satisfy art. 1.15  
   `CR.PleasAndWaivers.evidenceSatisfied conviction pleaded = false`
-  — dated rule: checked against the text in force on 2006-06-01; the 19 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2006-06-01; the 22 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
 - ✓ proved: The element not shown is possession  
   `CR.PleasAndWaivers.unproved conviction.elements conviction.evidence conviction.consent pleaded = ["possession"]`
-  — dated rule: checked against the text in force on 2006-06-01; the 19 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2006-06-01; the 22 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the plea colloquy supplied the missing element  
   `CR.PleasAndWaivers.evidenceSatisfied conviction pleaded = true`
   — the rules give `false`; the rejected result was `true`
-  — dated rule: checked against the text in force on 2006-06-01; the 19 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2006-06-01; the 22 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 7 more
 - ✓ proved: Possession of 1 to 4 grams of cocaine with intent to deliver is a second degree felony  
   `HS.ControlledSubstanceDelivery.gradeOn committed HS.ControlledSubstanceDelivery.Group.pg1 offense.weight =
@@ -56,7 +56,8 @@ Facts as formalized:
               stateFiledBeforePlea := true,
               stateConsentedInOpenCourt := true,
               hasAttorney := true,
-              under2719 := false },
+              under2719 := false,
+              video := none },
   beforeJury := false,
   elements := ["possession", "intent to deliver", "cocaine", "one to four grams"],
   evidence := [{ form := TxLaw.Rules.CR.PleasAndWaivers.Proof.writtenStipulation,
@@ -83,7 +84,7 @@ date 2006 6 1
 | `PleasAndWaivers.evidenceSatisfied` | `false` | Art. 1.15's evidence requirement is met (or does not apply). |
 | `PleasAndWaivers.s115Satisfied` | `false` | All the words of art. 1.15: a jury verdict, or a waiver "in accordance with Articles 1.13 and 1.14" and sufficient evidence. What an appeal does with a defective waiver is `waiverReversed`. |
 
-**Amended since 2006-06-01** (the plea was taken (representative day)); rows that take no date read today's text: 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19; 2011-09-01 H.B. 2847: CR 1.13; 2011-09-01 S.B. 1010: CR 26.13; 2011-09-01 S.B. 1522: CR 27.19; 2015-09-01 S.B. 1517: CR 1.051; 2017-09-01 H.B. 1507: CR 26.13; 2017-09-01 H.B. 351: CR 27.14; and 6 more
+**Amended since 2006-06-01** (the plea was taken (representative day)); rows that take no date read today's text: 2007-09-01 H.B. 1178: CR 1.051; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13, CR 27.14; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; 2009-09-01 H.B. 107: CR 27.19; 2011-06-17 S.B. 1233: CR 27.18; 2011-09-01 H.B. 2847: CR 1.13, CR 27.18; 2011-09-01 S.B. 1010: CR 26.13; 2011-09-01 S.B. 1522: CR 27.19; 2015-09-01 S.B. 1517: CR 1.051; 2017-09-01 H.B. 1507: CR 26.13; and 8 more
 
 Open questions these results assume an answer to:
 
@@ -91,6 +92,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: it counts on its own (`counts` of `.swornConfession`), as in Menefee's 'alternatively'.
 - When the defendant's waiver is express but the court's consent is not on the minutes, or the State's signed consent was filed late, or (on the defendant's appeal decided from June 18, 1997) the State never consented, is the judgment reversed?  
   *Assumed:* No (`waiverReversed`).
+- Does a videoconference that meets art. 27.18(a) excuse art. 1.13(a)'s 'in person' as well as 'in open court', the only words art. 27.18(a) names?  
+  *Assumed:* Yes (`defects`): otherwise a defendant outside the courtroom could never waive a jury under it. Lira v. State (2023), where no consent was filed, spoke of art. 27.18 as a way to waive other than 'in person'.
+- Do the 'not less than 10 days' of art. 28.01 Sec. 2 run to the cut-off seven days before the hearing or to the hearing, and does mail deposited six days before it (Sec. 3(3)) suffice?  
+  *Assumed:* To the cut-off: notice 17 days or more before the hearing. Sec. 3(3)'s 'at least six days' for mail is read as not shortening the ten days of Sec. 2 (`barredByPretrial`).
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
 
@@ -138,6 +143,7 @@ Facts as formalized:
                offenseDay := 0,
                daysToFinal := 0,
                juvenile := false,
+               conductDay := date 2013 12 1,
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
@@ -174,9 +180,9 @@ date 2006 1 1
 | `RepeatFelonyOffenders.S42.reach` | `true` | (d) and (e): "the trial of a felony offense other than a state jail felony punishable under Section 12.35(a)". The words take in a state jail felony within § 12.35(c), and a capital felony. |
 | `RepeatFelonyOffenders.S42.e` | `false` | § 12.42(e): "Notwithstanding Subsection (c) or (d)", civilly committed at the time of the offense: life, or 25 to 99 years. |
 | `RepeatFelonyOffenders.S42.d` | `false` | § 12.42(d): "Except as provided by Subsection (c)(2), (c)(4), or (e)", two previous felony convictions in sequence: life, or 25 to 99 years. A § 12.35(a) state jail felony "may not be used", and (f) does not extend to (d), so a juvenile adjudication is not used either. **A choice:** (d) gives way whenever the conditions of (c)(2) are met, even where (c)(3) or (e) then displaces (c)(2)'s own punishment (`c3_facts_are_c2_facts`); it gives way to (c)(4) only where (c)(4) itself governs, that is, where (c)(3) does not displace it. |
-| `RepeatFelonyOffenders.S425.a` | `false` | § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail felonies punishable under Section 12.35(a)": third degree. **A choice:** § 12.425 does not say whether a juvenile adjudication counts and § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it counts for "Section 12.425", and that is followed throughout this section. |
+| `RepeatFelonyOffenders.S425.a` | `false` | § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail felonies punishable under Section 12.35(a)": third degree. **A choice:** § 12.425 does not say whether a juvenile adjudication counts and § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it counts for "Section 12.425", and that is followed throughout this section, for conduct S.B. 511 reaches (`counts`). |
 | `RepeatFelonyOffenders.S425.b` | `false` | § 12.425(b): on trial of a § 12.35(a) state jail felony, "two felonies other than a state jail felony punishable under Section 12.35(a)" in sequence: second degree. |
-| `RepeatFelonyOffenders.S425.c` | `false` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. |
+| `RepeatFelonyOffenders.S425.c` | `false` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. An adjudication counts here as in (a) and (b) (`counts`), not through § 12.42(f) as `S42.priorFelony` does. |
 | `RepeatFelonyOffenders.base` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)` | The punishment before §§ 12.42 and 12.425: § 12.35(c) for a state jail felony within it, otherwise the range of the offense's own grade (§§ 12.31–12.35(a)). |
 | `RepeatFelonyOffenders.enhancements` | `[PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15]` | Every enhanced punishment the words of §§ 12.42 and 12.425 call for on these facts, after giving effect to each "notwithstanding" clause: (c)(2), (3) and (4) displace (c)(1); (3) and (4) displace (2); (e) displaces all of (c). The "except as provided" clauses are already inside `S42.a`, `b`, `c4`, `d`. |
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
@@ -212,6 +218,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- S.B. 511 (83R) added "or Section 12.425" to Family Code § 51.13(d) and, by its § 12, applies "only to conduct that occurs on or after" 1 December 2013. Is that the juvenile's delinquent conduct, so that an adjudication for earlier conduct never counts under § 12.425, or the conduct on trial? § 51.13(d) as it now reads puts the December 2013 date only beside commitments under § 54.04011.  
+  *Assumed:* The juvenile's conduct, whichever the commitment (`S425.counts`): an adjudication for earlier conduct does not count under § 12.425, however late the offense on trial.
+- Former § 12.42(f) made a juvenile adjudication with commitment a final felony conviction for (a), (b), (c) (from 2003 only (c)(1)) and (e), and former (e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Did the bar take in an adjudication for state jail felony conduct, which was never punished under § 12.35(a)?  
+  *Assumed:* No, by the words "punished under" (`Dated.priorForBC`): it counts under (b) and (c)(1).
 - May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
   *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  

@@ -66,6 +66,7 @@ Facts as formalized:
   payeeAgency := none,
   intermediary := none,
   government := false,
+  postalService := false,
   insuredDepository := false,
   texasTrustCompany := false,
   realPropertyAttorneyOrTitle := false,
@@ -153,9 +154,9 @@ date 2026 12 11
 | `MoneyServices.compensated` | `true` | § 152.101(b), § 152.102(b): "receives compensation or expects to receive compensation, directly or indirectly". |
 | `MoneyServices.exemptions` | `[]` | The subdivisions of § 152.004 that take this business, for this dealing, out of the chapter. |
 | `MoneyServices.exempt` | `false` |  |
-| `MoneyServices.delegateOrExempt` | `false` | An authorized delegate within its contract, or an exempt person: excused from either license (§§ 152.101(c)(1)–(2), 152.102(c)(2)–(3)). |
+| `MoneyServices.delegateOrExempt` | `false` | An authorized delegate within its contract, or an exempt person dealing within its exemption (§ 152.101(c)(1)–(2)). |
 | `MoneyServices.excusedTransmission` | `false` | § 152.101(c): excused from the money transmission license. |
-| `MoneyServices.excusedExchange` | `false` | § 152.102(c)(2)–(4): excused from the currency exchange license (a money transmission licensee, (c)(1), is handled in `needsExchangeLicense`). |
+| `MoneyServices.excusedExchange` | `false` | § 152.102(c)(2)–(4): excused from the currency exchange license (a money transmission licensee, (c)(1), is handled in `needsExchangeLicense`). Four subdivisions of § 152.004 cannot cover an exchange: (5) and (15) reach only "money transmission services", (9) only a business that "receives and disburses domestic currency" or issues a check, and (10) only a funds transfer. |
 | `MoneyServices.needsTransmissionLicense` | `true` | § 152.101(a), (c): must this business hold a money transmission license for this dealing? Holding out is enough, with or without pay. |
 | `MoneyServices.isCurrencyExchange` | `false` | § 152.003(10): "currency exchange". Only coin and paper money, or a negotiable instrument, exchanged for another government's currency. |
 | `MoneyServices.needsExchangeLicense` | `false` | § 152.102(a)–(c): must it hold a currency exchange license? A money transmission licensee need not (c)(1). The section has no "in this state" test of its own. |
@@ -187,7 +188,11 @@ Open questions these results assume an answer to:
 - For an online request, what if the address given and the provider's records point to different states?  
   *Assumed:* Either one pointing to Texas puts the person in this state.
 - § 152.302(b)(3) excuses a refund when an agreement sets forwarding after the 10th day, and (c) says money "not yet been forwarded in accordance with the terms of an agreement" under (b)(3) is refunded under the other provisions. Is the refund owed before the agreed day?  
-  *Assumed:* Yes, while the money has not been forwarded (`refundOwed`). `refundOwedIfCMeansDefault` computes the other reading, that (c) reaches only a licensee that has missed the agreed day.
+  *Assumed:* Yes, if the money had not been forwarded when the request arrived; forwarding it afterwards does not take the refund away (`refundOwed`). `refundOwedIfCMeansDefault` computes the other reading, that (c) reaches only a licensee that has missed the agreed day.
+- If the 10th day after money is received is a Saturday, Sunday or legal holiday, does forwarding or committing it on the next business day still excuse a refund under § 152.302(b)(1)-(2)?  
+  *Assumed:* Yes: the ten days are a period under Gov't Code § 311.014(b) (`refundOwed`).
+- § 152.004(5) exempts only money transmission services by the Postal Service or its agent. Is the Postal Service also an instrumentality of the United States under (4), so that it is exempt for a currency exchange too?  
+  *Assumed:* No: (5) governs the Postal Service (`excusedExchange`).
 - Are the percentage limits of § 152.356(b) taken of everything listed as permissible, or only of what counts after the limits?  
   *Assumed:* Of everything permissible before the percentage limits (`Portfolio.base`).
 - Are a day's transactions and the day itself separate violations, so that the counts add?  
@@ -236,7 +241,7 @@ date 2026 12 11
 | `DigitalAssetServiceProviders.appliesByTheWordsOn` | `false` | § 160.003 by its words: the license must be one "under Subchapter D, Chapter 151", and from 1 September 2023 there is none (S.B. 895 § 3.01 repealed the chapter; § 4.01(a) turned its licenses into chapter 152 licenses). |
 | `DigitalAssetServiceProviders.custodyBreaches` | `["160.004(a)(1)"]` | The subdivisions of § 160.004(a)–(b) this custody breaks. (b) speaks of funds "not subject to the requirements of Chapter 151"; the model asks it of all of them. |
 | `DigitalAssetServiceProviders.violations` | `["160.004(a)(1)"]` | The breaches that count: only of a provider the chapter reaches. |
-| `DigitalAssetServiceProviders.applicantMustReport` | `false` | § 160.005(a), second sentence: an applicant for a new license files the § 160.004(d) report. It speaks to a provider with no license yet. |
+| `DigitalAssetServiceProviders.applicantMustReport` | `false` | § 160.005(a), second sentence: an applicant for a new license files the § 160.004(d) report. It speaks to a provider with no license yet. § 160.003(b) still applies: "This chapter does not apply to" a bank or an excluded entity. |
 | `DigitalAssetServiceProviders.maySuspendLicense` | `true` | § 160.005(b): may the license be suspended or revoked for these custody facts? § 160.004(h) lets the commissioner waive a requirement. |
 
 Open questions these results assume an answer to:
@@ -244,7 +249,7 @@ Open questions these results assume an answer to:
 - Do §§ 160.003 and 160.005, which speak of a license under chapter 151, apply to a license under chapter 152, which replaced it?  
   *Assumed:* Yes (`applies`), by Gov't Code § 311.027 and the Department's practice.
 - Must an applicant file the § 160.004(d) report when § 160.003 applies the chapter only to license holders of a certain size? Do the size thresholds limit § 160.005(a), whose first sentence makes compliance a condition of obtaining any money transmission license?  
-  *Assumed:* Every provider applying for a new license files it, whatever its size (`applicantMustReport`).
+  *Assumed:* Every provider applying for a new license files it, whatever its size, unless § 160.003(b) excludes it (`applicantMustReport`).
 - In § 160.004(g), is "that amount", which must exceed customer deposits before the provider may withdraw, its own contribution or the combined pot?  
   *Assumed:* Not decided by the file: `houseWithdrawableByWords` takes the words literally and `houseWithdrawableAsSurplus` the combined pot.
 - § 160.004(b) governs customer funds "not subject to the requirements of Chapter 151". Which funds does that leave out now?  

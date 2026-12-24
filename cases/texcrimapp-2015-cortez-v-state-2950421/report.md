@@ -64,4 +64,6 @@ Open questions these results assume an answer to:
   *Assumed:* Only by (b)(2): `b3` is limited to a living child.
 - Under § 32.41(b)(2), does a payment in full made before the issuer receives notice of the refusal count as paying the holder in full 'within 10 days after receiving notice'?  
   *Assumed:* Yes: `failedToPay` treats any payment on or before the tenth day after receipt as timely.
+- If the fifth day after a notice is sent is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) move the latest presumed day of receipt under § 32.41(d) or § 32.31(c) to the next business day?  
+  *Assumed:* No: `checkD` and `cardC` give the fifth day itself; the presumption dates a receipt and sets no time to act. The case law has not been searched for this.
 

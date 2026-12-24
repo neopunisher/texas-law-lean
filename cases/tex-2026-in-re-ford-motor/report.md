@@ -21,9 +21,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
     (let __src := fordControls;
     { act := ManufacturerDealerControl.Act.actAsDealer, dealer := __src.dealer,
       acquiredFromFranchisedDealer := __src.acquiredFromFranchisedDealer,
-      forSaleOnReasonableTerms := __src.forSaleOnReasonableTerms, monthsHeld := __src.monthsHeld,
-      extensionGranted := __src.extensionGranted, diversityInvestment := __src.diversityInvestment,
-      grandfathered := __src.grandfathered, rentalEntity := __src.rentalEntity }) =
+      forSaleOnReasonableTerms := __src.forSaleOnReasonableTerms, acquired := __src.acquired, asOf := __src.asOf,
+      extensions := __src.extensions, diversityInvestment := __src.diversityInvestment,
+      grandfather := __src.grandfather, vehicle := __src.vehicle, ownDealership := __src.ownDealership,
+      franchisedDealerLicenses := __src.franchisedDealerLicenses, rentalEntity := __src.rentalEntity }) =
   true`
 - ✓ proved: The advertisements are no offer by Ford  
   `ContractOffer.isOffer advertisement = false`
@@ -66,20 +67,37 @@ Facts as formalized:
   dealer := TxLaw.Rules.OC.ManufacturerDealerControl.Dealer.franchised true,
   acquiredFromFranchisedDealer := false,
   forSaleOnReasonableTerms := false,
-  monthsHeld := 0,
-  extensionGranted := false,
+  acquired := date 0 3 1,
+  asOf := date 0 3 1,
+  extensions := [],
   diversityInvestment := false,
-  grandfathered := false,
+  grandfather := none,
+  vehicle := TxLaw.Rules.OC.ManufacturerDealerControl.Vehicle.other,
+  ownDealership := false,
+  franchisedDealerLicenses := 0,
   rentalEntity := false }
 ```
 
 | rule | result | what it is |
 |---|---|---|
 | `ManufacturerDealerControl.prohibitedByC` | `true` | (c): the general prohibition, before exceptions. |
-| `ManufacturerDealerControl.dException` | `false` | (d), (e): 12 months, and 12 more on an extension, for a dealership acquired from a franchised dealer and held for sale. |
-| `ManufacturerDealerControl.gException` | `false` | (g). |
+| `ManufacturerDealerControl.lastDay` | `date 1 3 1` | (d): the last day of the period, counted "from the date the manufacturer or distributor acquires the dealership": the same day of the concluding month, or that month's last day (Gov't Code § 311.014(c)). |
+| `ManufacturerDealerControl.dException` | `false` | (d), (e): a manufacturer "may own an interest in a franchised dealer, or otherwise control a dealership" for the time limit, if it acquired the dealership from a franchised dealer and holds it for sale. |
+| `ManufacturerDealerControl.gException` | `false` | (g): "temporarily own an interest in a dealership", which a franchised dealer operates ((g)(3)). |
+| `ManufacturerDealerControl.hException` | `false` | (h), (h-1): the person may hold the licenses and operate as the dealer, "of motor homes but of no other type of vehicle" (h)(2), or as "franchised dealer of bus conversions" of 40,000 pounds or more "but of no other type of vehicle" (h-1)(2). Neither gives an interest in, or control of, anyone else's dealer. (h)(1)(C) allows "not more than two franchised dealer's licenses". |
 | `ManufacturerDealerControl.iException` | `false` | (i). |
 | `ManufacturerDealerControl.forbidden` | `true` | The section's verdict: forbidden unless an exception applies. |
+
+Open questions these results assume an answer to:
+
+- May a manufacturer control a nonfranchised dealer or dealership for the time subsection (d) allows?  
+  *Assumed:* No: a "dealership" is where a franchised dealer operates (`dException`).
+- Does the 12-month cap of subsection (e) apply to each extension, or to all extensions together?  
+  *Assumed:* To each: later extensions are possible and there is no overall ceiling (`timeLimit`).
+- Does a motor home holder with more than two franchised dealer's licenses lose subsection (h) for every dealership, or only for those beyond two?  
+  *Assumed:* For every dealership (`hException`).
+- When the time limit of subsection (d), as extended under (e), ends on a Saturday, Sunday or legal holiday, does Gov't Code § 311.014(b) let the manufacturer keep the interest or control through the next business day?  
+  *Assumed:* No: the time ends on the day counted (`lastDay`).
 
 ## TxLaw.Precedent.ContractOffer
 

@@ -48,13 +48,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `IllegalVoting.convictable committed
     (let __src := ifKnown;
     { voter := __src.voter, residentOfTerritory := __src.residentOfTerritory,
-      meetsOtherRequirements := __src.meetsOtherRequirements, castBallot := __src.castBallot,
-      provisional := __src.provisional, counted := __src.counted, triedToCast := __src.triedToCast,
-      knewFactsOfIneligibility := __src.knewFactsOfIneligibility, knewIneligible := __src.knewIneligible,
-      actedKnowingly := __src.actedKnowingly, ballotsCastBefore := __src.ballotsCastBefore,
-      ballotOfAnother := __src.ballotOfAnother, impersonated := __src.impersonated,
-      markedAnothersBallot := __src.markedAnothersBallot, hadConsent := __src.hadConsent,
-      hadDirection := __src.hadDirection, votedInOtherStateSameDayFederal := __src.votedInOtherStateSameDayFederal,
+      meetsOtherRequirements := __src.meetsOtherRequirements, eligibleByOtherLaw := __src.eligibleByOtherLaw,
+      castBallot := __src.castBallot, provisional := __src.provisional, counted := __src.counted,
+      triedToCast := __src.triedToCast, knewFactsOfIneligibility := __src.knewFactsOfIneligibility,
+      knewIneligible := __src.knewIneligible, actedKnowingly := __src.actedKnowingly,
+      ballotsCastBefore := __src.ballotsCastBefore, ballotOfAnother := __src.ballotOfAnother,
+      impersonated := __src.impersonated, markedAnothersBallot := __src.markedAnothersBallot,
+      hadConsent := __src.hadConsent, hadDirection := __src.hadDirection,
+      votedInOtherStateSameDayFederal := __src.votedInOtherStateSameDayFederal,
       signedProvisionalAffidavit := __src.signedProvisionalAffidavit }) =
   false`
   — dated rule: checked against the text in force on 2016-11-08; the 5 later amendments to its sections are accounted for
@@ -88,6 +89,7 @@ Facts as formalized:
              registeredVoter := false },
   residentOfTerritory := true,
   meetsOtherRequirements := true,
+  eligibleByOtherLaw := false,
   castBallot := true,
   provisional := true,
   counted := false,
@@ -113,7 +115,7 @@ date 2016 11 8
 | rule | result | what it is |
 |---|---|---|
 | `IllegalVoting.versionOn` | `some (EL.IllegalVoting.Version.v2012)` | The version in force on day `d`: the latest that took effect on or before it. |
-| `IllegalVoting.eligible` | `false` | § 11.001(a)(1)–(3): a qualified voter on the day, resident of the territory, meeting the other requirements. |
+| `IllegalVoting.eligible` | `false` | § 11.001(a): "Except as otherwise provided by law, to be eligible ... a person must" (1) be a qualified voter on the day, (2) be a resident of the territory and (3) satisfy all other requirements. |
 | `IllegalVoting.voted` | `true` | "votes": casts a ballot, counted or not (*Mason*: the statute requires no count, and provides no defense if the ineligibility is found before counting). |
 | `IllegalVoting.votedIfCounted` | `false` | The reading of the concurring and dissenting opinion in *Mason*: a provisional ballot that is never counted is not a vote. |
 | `IllegalVoting.attempted` | `false` | "or attempts to vote". |
@@ -155,6 +157,7 @@ Facts as formalized:
              registeredVoter := false },
   residentOfTerritory := true,
   meetsOtherRequirements := true,
+  eligibleByOtherLaw := false,
   castBallot := true,
   provisional := true,
   counted := false,
@@ -180,7 +183,7 @@ date 2016 11 8
 | rule | result | what it is |
 |---|---|---|
 | `IllegalVoting.versionOn` | `some (EL.IllegalVoting.Version.v2012)` | The version in force on day `d`: the latest that took effect on or before it. |
-| `IllegalVoting.eligible` | `false` | § 11.001(a)(1)–(3): a qualified voter on the day, resident of the territory, meeting the other requirements. |
+| `IllegalVoting.eligible` | `false` | § 11.001(a): "Except as otherwise provided by law, to be eligible ... a person must" (1) be a qualified voter on the day, (2) be a resident of the territory and (3) satisfy all other requirements. |
 | `IllegalVoting.voted` | `true` | "votes": casts a ballot, counted or not (*Mason*: the statute requires no count, and provides no defense if the ineligibility is found before counting). |
 | `IllegalVoting.votedIfCounted` | `false` | The reading of the concurring and dissenting opinion in *Mason*: a provisional ballot that is never counted is not a vote. |
 | `IllegalVoting.attempted` | `false` | "or attempts to vote". |

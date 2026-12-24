@@ -22,7 +22,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Affirmed: the unobjected omission was not fundamental error  
   `CR.JuryChargeAndPunishment.reversal chargeReview = some false`
   — amended since 1979-01-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
-  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 69 more
+  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 70 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -36,6 +36,7 @@ Facts as formalized:
                offenseDay := 720198,
                daysToFinal := 165,
                juvenile := false,
+               conductDay := date 2013 12 1,
                aggravated := false,
                aggravatedListedSince := date 0 3 1,
                enhanced := false,
@@ -68,9 +69,9 @@ Facts as formalized:
 | `RepeatFelonyOffenders.S42.reach` | `true` | (d) and (e): "the trial of a felony offense other than a state jail felony punishable under Section 12.35(a)". The words take in a state jail felony within § 12.35(c), and a capital felony. |
 | `RepeatFelonyOffenders.S42.e` | `false` | § 12.42(e): "Notwithstanding Subsection (c) or (d)", civilly committed at the time of the offense: life, or 25 to 99 years. |
 | `RepeatFelonyOffenders.S42.d` | `false` | § 12.42(d): "Except as provided by Subsection (c)(2), (c)(4), or (e)", two previous felony convictions in sequence: life, or 25 to 99 years. A § 12.35(a) state jail felony "may not be used", and (f) does not extend to (d), so a juvenile adjudication is not used either. **A choice:** (d) gives way whenever the conditions of (c)(2) are met, even where (c)(3) or (e) then displaces (c)(2)'s own punishment (`c3_facts_are_c2_facts`); it gives way to (c)(4) only where (c)(4) itself governs, that is, where (c)(3) does not displace it. |
-| `RepeatFelonyOffenders.S425.a` | `false` | § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail felonies punishable under Section 12.35(a)": third degree. **A choice:** § 12.425 does not say whether a juvenile adjudication counts and § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it counts for "Section 12.425", and that is followed throughout this section. |
+| `RepeatFelonyOffenders.S425.a` | `false` | § 12.425(a): on trial of a § 12.35(a) state jail felony, "two state jail felonies punishable under Section 12.35(a)": third degree. **A choice:** § 12.425 does not say whether a juvenile adjudication counts and § 12.42(f) names only its own subsections; Family Code § 51.13(d) says it counts for "Section 12.425", and that is followed throughout this section, for conduct S.B. 511 reaches (`counts`). |
 | `RepeatFelonyOffenders.S425.b` | `false` | § 12.425(b): on trial of a § 12.35(a) state jail felony, "two felonies other than a state jail felony punishable under Section 12.35(a)" in sequence: second degree. |
-| `RepeatFelonyOffenders.S425.c` | `false` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. |
+| `RepeatFelonyOffenders.S425.c` | `false` | § 12.425(c): on trial of "a state jail felony for which punishment may be enhanced under Section 12.35(c)", one previous felony other than a § 12.35(a) state jail felony: second degree. An adjudication counts here as in (a) and (b) (`counts`), not through § 12.42(f) as `S42.priorFelony` does. |
 | `RepeatFelonyOffenders.base` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)` | The punishment before §§ 12.42 and 12.425: § 12.35(c) for a state jail felony within it, otherwise the range of the offense's own grade (§§ 12.31–12.35(a)). |
 | `RepeatFelonyOffenders.enhancements` | `[PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)]` | Every enhanced punishment the words of §§ 12.42 and 12.425 call for on these facts, after giving effect to each "notwithstanding" clause: (c)(2), (3) and (4) displace (c)(1); (3) and (4) displace (2); (e) displaces all of (c). The "except as provided" clauses are already inside `S42.a`, `b`, `c4`, `d`. |
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
@@ -98,6 +99,10 @@ Open questions these results assume an answer to:
   *Assumed:* No: in (a), "felony" and "state jail felony" exclude each other, so a previous state jail felony counts only under (a)(1) (`Dated.formerFelony`).
 - Former § 12.42(e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Could a state jail felony whose punishment had been enhanced under former (a)(1) or (a)(2), and so was not punished under § 12.35(a), be used under (b), (c) or (d)?  
   *Assumed:* Yes, by the words "punished under" (`Dated.priorForBC`). *Campbell* and *Ex parte Dotson* say such a conviction stays a state jail felony, but they read (a), not (e).
+- S.B. 511 (83R) added "or Section 12.425" to Family Code § 51.13(d) and, by its § 12, applies "only to conduct that occurs on or after" 1 December 2013. Is that the juvenile's delinquent conduct, so that an adjudication for earlier conduct never counts under § 12.425, or the conduct on trial? § 51.13(d) as it now reads puts the December 2013 date only beside commitments under § 54.04011.  
+  *Assumed:* The juvenile's conduct, whichever the commitment (`S425.counts`): an adjudication for earlier conduct does not count under § 12.425, however late the offense on trial.
+- Former § 12.42(f) made a juvenile adjudication with commitment a final felony conviction for (a), (b), (c) (from 2003 only (c)(1)) and (e), and former (e) (1996–2011) barred from (b), (c) and (d) "a previous conviction for a state jail felony punished under Section 12.35(a)". Did the bar take in an adjudication for state jail felony conduct, which was never punished under § 12.35(a)?  
+  *Assumed:* No, by the words "punished under" (`Dated.priorForBC`): it counts under (b) and (c)(1).
 - May one previous conviction serve twice in the same prosecution: as an element of the offense, or to make a state jail felony third degree under § 12.35(c)(2), and again to enhance the punishment under § 12.42 or § 12.425?  
   *Assumed:* No: it is used once (`oneUse`). Where § 12.35(c)(2) could use any of several, the State's best choice is taken.
 - Where the offense's own section fixes a minimum term higher than the minimum of the enhanced range under § 12.42 or § 12.425, does that higher minimum still apply?  
@@ -129,12 +134,18 @@ Facts as formalized:
 | `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `some false` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
 
-**Amended since 1979-01-01** (the offense was committed (not stated; before the 1981 appeal)); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 70 more
+**Amended since 1979-01-01** (the offense was committed (not stated; before the 1981 appeal)); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 71 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

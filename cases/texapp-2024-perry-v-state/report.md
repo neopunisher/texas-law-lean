@@ -122,7 +122,9 @@ Open questions these results assume an answer to:
 - In § 9.42(2)(B), does 'during the nighttime' limit only theft, or also burglary, robbery and aggravated robbery?  
   *Assumed:* Only theft (`s9_42_2B` with its default).
 - When only the third person (or only the actor) provoked or was committing a crime, does § 9.33(1) ask whether the actor would be justified, as it says, or whether the third person would be, as the Court of Criminal Appeals states it (Morales v. State, 357 S.W.3d 1)?  
-  *Assumed:* The third person, as Morales states it (`s9_33`); the actor's own provocation or crime is not counted. The words' reading is kept as `s9_33Words`.
+  *Assumed:* The third person, as Morales states it (`s9_33`); the actor's own provocation or crime is not counted. Before 1 September 2007 the retreat finding is likewise the third person's (`s9_33On`). The words' reading is kept as `s9_33Words` and `s9_33WordsOn`.
+- Is a threat, such as a robbery by threat with no force used or attempted, itself a 'use or attempted use of unlawful force' under § 9.31(a), so that § 9.32(a)(1) is met?  
+  *Assumed:* No, not the threat by itself: `believedForceNecessary` is true only where the actor believed force was needed against force being used or attempted.
 - Can a reasonable but mistaken belief that another's home is one's own give the actor 'reason to believe' that the resident had unlawfully and with force entered 'the actor's occupied habitation'?  
   *Assumed:* The words ask what the actor knew or had reason to believe, so it can; whether the actor had that reason is a finding of fact (`knewForcibleEntry`).
 - Does § 8.02(a) reach a mistake that negates no culpable mental state of the offense but bears on a justification, such as a mistake about whose home it was?  

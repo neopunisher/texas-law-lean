@@ -65,7 +65,7 @@ date 1991 7 3
 | `AppealsArrestAndStrikes.s4401k` | `false` | (k) "an order granting relief ... under Article 11.072", from 20 June 2003. |
 | `AppealsArrestAndStrikes.s4401l` | `false` | (l) registration exemption and termination orders; H.B. 867 (2005) § 4.05: "applies only to an appeal brought by the state on or after" 1 September 2005. |
 | `AppealsArrestAndStrikes.daysToAppeal` | `15` | (d): 20 days; 15 for an order entered before 1 September 2007 (H.B. 1801 (2007) §§ 2, 4). |
-| `AppealsArrestAndStrikes.lastDayToAppeal` | `date 1991 7 18` | The last day to file. "entered by the court" means the day the judge signed (*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday or Sunday moves to Monday (`CaseLaw.weekendExtends`); holidays are not modelled. |
+| `AppealsArrestAndStrikes.lastDayToAppeal` | `date 1991 7 18` | The last day to file. "entered by the court" means the day the judge signed (*State v. Rosenbaum*, 818 S.W.2d 398). A last day on a Saturday, Sunday or legal holiday moves to the next day that is none of those (`CaseLaw.weekendExtends`). `holiday` says which days are legal holidays; with none given, only weekends are carried. |
 | `AppealsArrestAndStrikes.timely` | `false` | (d) "may not make an appeal ... later than the 20th day". A limit on the State's authority, not only a filing deadline: it cannot be cured afterwards (*State v. Muller*; *State v. Riewe*, 13 S.W.3d 408). |
 | `AppealsArrestAndStrikes.madeByProsecutor` | `true` | (i) and *State v. Muller*: was the appeal made by the prosecuting attorney? |
 | `AppealsArrestAndStrikes.certifiedInTime` | `false` | (a)(5): the certification, made within the time to appeal (*State v. Riewe*). |
@@ -74,7 +74,7 @@ date 1991 7 3
 | `AppealsArrestAndStrikes.mayAppealSentence .punishmentNotAllowedByLaw` | `false` | (b) "appeal a sentence in a case on the ground that the sentence is illegal", "sentence" as in art. 42.02. |
 | `AppealsArrestAndStrikes.mayAppealSentence .howPunishmentWasAssessed` | `false` | (b) "appeal a sentence in a case on the ground that the sentence is illegal", "sentence" as in art. 42.02. |
 | `AppealsArrestAndStrikes.mayAppealSentence .deferredOrder` | `false` | (b) "appeal a sentence in a case on the ground that the sentence is illegal", "sentence" as in art. 42.02. |
-| `AppealsArrestAndStrikes.requiredWarnings` | `[CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit, CR.AppealsArrestAndStrikes.Warning.rightToCounsel, CR.AppealsArrestAndStrikes.Warning.rightToSilence, CR.AppealsArrestAndStrikes.Warning.counselAtInterview, CR.AppealsArrestAndStrikes.Warning.terminateInterview, CR.AppealsArrestAndStrikes.Warning.appointedCounselIfIndigent, CR.AppealsArrestAndStrikes.Warning.examiningTrial, CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable]` | (a): the warnings required on the day of arrest. "the procedures for requesting appointment of counsel" is in the text H.B. 2120 (2005) amended and is not in the older text quoted in *Darden*; before 1 September 2005 it is not asked for, its starting day not being established here. Arrests before 1 January 1966, under the former Code, are not modelled. |
+| `AppealsArrestAndStrikes.requiredWarnings` | `[CR.AppealsArrestAndStrikes.Warning.accusationAndAffidavit, CR.AppealsArrestAndStrikes.Warning.rightToCounsel, CR.AppealsArrestAndStrikes.Warning.rightToSilence, CR.AppealsArrestAndStrikes.Warning.counselAtInterview, CR.AppealsArrestAndStrikes.Warning.terminateInterview, CR.AppealsArrestAndStrikes.Warning.appointedCounselIfIndigent, CR.AppealsArrestAndStrikes.Warning.examiningTrial, CR.AppealsArrestAndStrikes.Warning.statementNotRequiredAndUsable]` | (a): the warnings required on the day of arrest; the procedures sentence from `shownInForceFrom`. Arrests before 1 January 1966, under the former Code, are not modelled. |
 
 **Amended since 1991-07-03** (the order granting a new trial was signed); rows that take no date read today's text: 1991-08-26 (act): CR 15.17, CR 35.16; 1995-09-01 (act): CR 35.16; 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2003-06-20 (act): CR 44.01; 2003-09-01 (act): CR 44.01; 2005-09-01 H.B. 2120: CR 15.17; 2005-09-01 S.B. 451: CR 35.16; 2005-09-01 H.B. 867: CR 44.01; 2007-09-01 H.B. 2391: CR 15.17; 2007-09-01 H.B. 1801: CR 44.01; 2009-09-01 S.B. 415: CR 15.17; and 9 more
 
@@ -86,6 +86,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: a bare mistrial is not on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
-- When the last day of art. 44.01(d) is a Saturday or Sunday, may the State file on Monday?  
+- When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
+- Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
+  *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
 

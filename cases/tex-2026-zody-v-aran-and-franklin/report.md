@@ -66,6 +66,7 @@ Facts as formalized:
 -- offered : List (Affidavit × Filing)
 [({ affiant := { license := TxLaw.Rules.CP.CertificateOfMerit.License.professionalEngineer,
                  licensedInTexas := true,
+                 thirdParty := true,
                  competent := true,
                  activelyEngaged := [TxLaw.Rules.CP.CertificateOfMerit.Practice.engineering],
                  testifiesFromPractice := true,
@@ -75,9 +76,11 @@ Facts as formalized:
     how := TxLaw.Rules.CP.CertificateOfMerit.FiledHow.withComplaint,
     limitationsExpires := none,
     allegedNoTime := false,
-    extendedThrough := none }),
+    extendedThrough := none,
+    holidays := [] }),
  ({ affiant := { license := TxLaw.Rules.CP.CertificateOfMerit.License.professionalEngineer,
                  licensedInTexas := true,
+                 thirdParty := true,
                  competent := true,
                  activelyEngaged := [TxLaw.Rules.CP.CertificateOfMerit.Practice.engineering],
                  testifiesFromPractice := true,
@@ -87,7 +90,8 @@ Facts as formalized:
     how := TxLaw.Rules.CP.CertificateOfMerit.FiledHow.onFileFromEarlier,
     limitationsExpires := none,
     allegedNoTime := false,
-    extendedThrough := none })]
+    extendedThrough := none,
+    holidays := [] })]
 ```
 
 | rule | result | what it is |
@@ -101,6 +105,10 @@ Open questions these results assume an answer to:
 
 - § 150.002(b) requires the affiant to be actively engaged in architecture, engineering, or surveying. Can a landscape architect who practises only landscape architecture give the certificate against a landscape architect?  
   *Assumed:* No: the sentence is read as written.
+- § 150.002(c) reaches a case where limitations will expire within 10 days of filing. If the 10th day is a weekend or legal holiday and limitations expires on the next business day, does Gov't Code § 311.014(b) bring the case within the exception?  
+  *Assumed:* No: the 10 days are counted as they fall.
+- If the day through which a court extends the time under § 150.002(c) is a weekend or legal holiday, is an affidavit filed on the next business day in time?  
+  *Assumed:* Yes: the time as extended is a period under Gov't Code § 311.014(b).
 
 ## TxLaw.Precedent.MootnessSettlement
 

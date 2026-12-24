@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Forgery of a writing is not a lesser included offense of the false statement charged  
   `lesserIncluded forgery falseStatement = false`
   — amended since 2009-11-25 and not accounted for: 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3000: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42; 2011-09-01 S.B. 24: PE 12.42, PE 21.02, PE 22.021; and 36 more
+  — other cited sections amended since: 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42, PE 21.02, PE 22.021; and 37 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -22,38 +22,51 @@ Facts as formalized:
 ```lean
 -- forgery : Offense
 { mental := TxLaw.Rules.CR.JuryChargeAndPunishment.Mental.knowing,
+  unintendedOnly := false,
   injury := 0,
   victim := "",
   elements := ["forges a writing", "intent to defraud or harm another"],
   attempt := false,
   averred := [],
-  injuryAverred := 0 }
+  injuryAverred := 0,
+  completing := [] }
 ```
 ```lean
 -- falseStatement : Offense
 { mental := TxLaw.Rules.CR.JuryChargeAndPunishment.Mental.knowing,
+  unintendedOnly := false,
   injury := 0,
   victim := "",
   elements := ["makes a materially false or misleading written statement", "to obtain property or credit"],
   attempt := false,
   averred := [],
-  injuryAverred := 0 }
+  injuryAverred := 0,
+  completing := [] }
 ```
 
 | rule | result | what it is |
 |---|---|---|
-| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are only what the attempt avers was done. |
+| `JuryChargeAndPunishment.required` | `["forges a writing", "intent to defraud or harm another"]` | The facts that must be proved to convict of `o`. For an attempt: what was averred done, and the elements that do not wait on completion. |
+| `JuryChargeAndPunishment.needed` | `CR.JuryChargeAndPunishment.Mental.knowing` | The mental state a conviction of `o` takes. An attempt takes "specific intent to commit an offense" (Penal Code § 15.01(a)), however little the completed offense would need. |
+| `JuryChargeAndPunishment.s3709_1` | `false` | art. 37.09(1): "established by proof of the same or less than all the facts required to establish the commission of the offense charged". Proof of a higher mental state is proof of a lower one (Penal Code § 6.02(e)), and proof of a serious injury is proof of an injury. For a completed offense under a charged attempt, the facts required are those of the attempt (`required`): what it avers was done and the elements that do not wait on completion. An attempt "fails to effect the commission of the offense intended" (Penal Code § 15.01(a)), so where neither `completing` nor an injury beyond the averred one says what was not effected, the elements have not been sorted and only the averments are counted; that is a rule of this encoding, not of law, and keeps completed burglary out of attempted burglary (*Pickett*). |
 | `JuryChargeAndPunishment.s3709_2` | `false` | art. 37.09(2): differs "only in the respect that a less serious injury or risk of injury to the same person, property, or public interest suffices". |
 | `JuryChargeAndPunishment.s3709_3` | `false` | art. 37.09(3): differs "only in the respect that a less culpable mental state suffices to establish its commission". The states compared are those of § 6.02. *Moore v. State*, 969 S.W.2d 4 (1998), also counted the "sudden passion" of former Penal Code § 19.04; the words make that a further fact, so this does not. |
+| `JuryChargeAndPunishment.canBeAttempted` | `true` | Penal Code § 15.01(a): "with specific intent to commit an offense". **A choice:** nobody can intend to cause a result recklessly, by criminal negligence or by accident, so there is no attempt at an offense that requires injury or risk (`injury` above 0) and cannot be committed intentionally or knowingly (`unintendedOnly`, or no mental state at all). One that may also be committed that way, such as assault, can be attempted, and so can one that requires no injury. |
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
-| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. |
+| `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 
-**Amended since 2009-11-25** (the appeal was decided); rows that take no date read today's text: 2011-09-01 S.B. 688: CR 37.07, PE 71.02; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3000: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42; 2011-09-01 S.B. 24: PE 12.42, PE 21.02, PE 22.021; 2011-09-01 H.B. 260: PE 71.02; 2011-09-01 S.B. 1303: PE 71.02; 2011-09-01 S.B. 158: PE 71.02; 2011-09-01 S.B. 934: PE 71.02; 2013-07-22 (act): CR 37.071; 2013-09-01 S.B. 549: CR 37.07, PE 71.02, PE 71.023; 2013-09-01 H.B. 1302: PE 12.42; and 30 more
+**Amended since 2009-11-25** (the appeal was decided); rows that take no date read today's text: 2011-09-01 S.B. 688: CR 37.07, PE 71.02; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42, PE 21.02, PE 22.021; 2011-09-01 H.B. 260: PE 71.02; 2011-09-01 S.B. 1303: PE 71.02; 2011-09-01 S.B. 158: PE 71.02; 2011-09-01 S.B. 934: PE 71.02; 2013-07-22 (act): CR 37.071; 2013-09-01 S.B. 549: CR 37.07, PE 71.02, PE 71.023; 2013-09-01 H.B. 1302: PE 12.42; and 31 more
 
 Open questions these results assume an answer to:
 
 - Is a state jail felony, punished as one, within art. 37.07, § 4(c)'s undesignated felonies, so that the jury is told about parole?  
   *Assumed:* No: state jail confinement is not imprisonment with parole or good conduct time, and no § 4 instruction is owed.
+- Is a state jail felony punished as a third or second degree felony under § 12.35(c) or § 12.425 "punishable as" one under art. 37.07, § 4(c), which names neither section?  
+  *Assumed:* Yes: the jury is setting a prison term on which parole operates, and § 4(c) applies.
+- Can there be an attempt, and so a lesser included offense under art. 37.09(4), of an offense that causes injury or risk only recklessly, by criminal negligence or without a mental state?  
+  *Assumed:* No: § 15.01(a) requires specific intent to commit the offense. One that may also be committed intentionally or knowingly can be attempted.
+- Does art. 37.07, § 2(b), which gives punishment to the judge absent an election, reach the justice and municipal court misdemeanors that § 2(a) leaves out?  
+  *Assumed:* No: there the jury assesses punishment under § 1(b).
 - A first degree offense under § 71.02 meets both § 4(a) and § 4(b): which instruction is given?  
   *Assumed:* § 4(a), the one that names § 71.02.
 

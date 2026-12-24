@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The maximum contribution by an individual in a judicial campaign in Collin County was $2,500  
   `EL.JudicialContributionLimits.S155.limit race = 250000`
   — amended since 2008-01-04 and not accounted for: 2009-09-01 (act): EL 253.153; 2009-09-01 H.B. 4060: EL 253.153; 2019-06-02 H.B. 3233: EL 253.155, EL 253.157
-  — other cited sections amended since: 2011-09-01 H.B. 2817: EL 253.167; 2019-06-02 H.B. 3233: EL 253.152, EL 253.1541, EL 253.158, EL 253.159, EL 253.1601, EL 253.162, EL 253.1621, EL 253.167, EL 253.176; 2019-09-01 H.B. 2586: EL 251.001; 2021-12-02 S.B. 1: EL 1.003; and 2 more
+  — other cited sections amended since: 2011-09-01 H.B. 2817: EL 253.167; 2015-09-01 S.B. 1703: EL 1.006; 2019-06-02 H.B. 3233: EL 253.152, EL 253.1541, EL 253.158, EL 253.159, EL 253.1601, EL 253.162, EL 253.1621, EL 253.167, EL 253.171, EL 253.176; 2019-09-01 H.B. 2586: EL 251.001; and 3 more
 
 ## TxLaw.Rules.EL.JudicialContributionLimits
 
@@ -39,7 +39,7 @@ Facts as formalized:
 | `JudicialContributionLimits.S157.a2Caps` | `[3000000]` | Every aggregate cap (a-2) gives for the race, in the order of its subdivisions. |
 | `JudicialContributionLimits.S157.a2Cap` | `3000000` | The aggregate cap under (a-2). **A choice:** where (1) and (2) both apply (the Fifteenth Court of Appeals, `fifteenth_coa_gets_two_caps`), (1) governs. § 253.157 does not rank them. The Code Construction Act, applied by EL 1.003(a), points to (1): under GV 311.025(a) "the statute latest in date of enactment prevails", and § 253.152(7) was amended to add the Fifteenth Court in 2025 (H.B. 16), after (a-2) was enacted in 2019; under GV 311.026(b) the special provision, the one naming that court, prevails over the general one for all courts of appeals. Both rules apply only to an irreconcilable conflict, which is why the point is still recorded. |
 
-**Amended since 2008-01-04** (the contributions were made (Jan.–Mar. 2008)); rows that take no date read today's text: 2009-09-01 (act): EL 253.153; 2009-09-01 H.B. 4060: EL 253.153; 2011-09-01 H.B. 2817: EL 253.167; 2019-06-02 H.B. 3233: EL 253.152, EL 253.1541, EL 253.155, EL 253.157, EL 253.158, EL 253.159, EL 253.1601, EL 253.162, EL 253.1621, EL 253.167, EL 253.176; 2019-09-01 H.B. 2586: EL 251.001; 2021-12-02 S.B. 1: EL 1.003; 2025-09-01 H.B. 229: GV 311.005; 2025-12-04 H.B. 16: EL 253.152
+**Amended since 2008-01-04** (the contributions were made (Jan.–Mar. 2008)); rows that take no date read today's text: 2009-09-01 (act): EL 253.153; 2009-09-01 H.B. 4060: EL 253.153; 2011-09-01 H.B. 2817: EL 253.167; 2015-09-01 S.B. 1703: EL 1.006; 2019-06-02 H.B. 3233: EL 253.152, EL 253.1541, EL 253.155, EL 253.157, EL 253.158, EL 253.159, EL 253.1601, EL 253.162, EL 253.1621, EL 253.167, EL 253.171, EL 253.176; 2019-09-01 H.B. 2586: EL 251.001; 2021-12-02 S.B. 1: EL 1.003; 2025-09-01 H.B. 229: GV 311.005; 2025-12-04 H.B. 16: EL 253.152
 
 Open questions these results assume an answer to:
 

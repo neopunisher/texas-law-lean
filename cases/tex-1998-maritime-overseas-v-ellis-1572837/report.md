@@ -13,11 +13,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The Court may decide whether the right standard was used  
   `a_supremeCourtMayDecide standardComplaint = true`
   — amended since 1998-07-03 and not accounted for: 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; and 14 more
-  — other cited sections amended since: 2001-06-15 (act): GV 311.034; 2005-09-01 H.B. 2988: GV 311.034
+  — other cited sections amended since: 2001-06-15 (act): GV 311.034; 2005-09-01 H.B. 2988: GV 311.034; 2011-06-17 S.B. 1560: CP 101.001
 - ◌ stale, holds under today's text: It may not decide whether the damages were excessive on the facts  
   `a_supremeCourtMayDecide excessiveness = false`
   — amended since 1998-07-03 and not accounted for: 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; and 14 more
-  — other cited sections amended since: 2001-06-15 (act): GV 311.034; 2005-09-01 H.B. 2988: GV 311.034
+  — other cited sections amended since: 2001-06-15 (act): GV 311.034; 2005-09-01 H.B. 2988: GV 311.034; 2011-06-17 S.B. 1560: CP 101.001
 
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
@@ -32,7 +32,7 @@ TxLaw.Rules.CP.AppellateJurisdiction.Issue.standardUsedForFactualSufficiency
 |---|---|---|
 | `AppellateJurisdiction.a_supremeCourtMayDecide` | `true` | § 22.225(a): "A judgment of a court of appeals is conclusive on the facts of the case in all civil cases." It leaves law, including the standard applied (*Maritime Overseas v. Ellis*, 971 S.W.2d 402 (Tex. 1998)). |
 
-**Amended since 1998-07-03** (the Supreme Court of Texas decided the case); rows that take no date read today's text: 2001-06-15 (act): GV 311.034; 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2005-09-01 H.B. 2988: GV 311.034; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
+**Amended since 1998-07-03** (the Supreme Court of Texas decided the case); rows that take no date read today's text: 2001-06-15 (act): GV 311.034; 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; 2005-09-01 H.B. 2988: GV 311.034; 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; and 11 more
 
 Open questions these results assume an answer to:
 
@@ -42,4 +42,8 @@ Open questions these results assume an answer to:
   *Assumed:* Yes (`d1`).
 - Is a mandatory venue provision in a statute a prerequisite to suit, so that filing in the wrong county defeats jurisdiction over a governmental entity? Two justices called this far from settled (Six Brothers v. TWC, 2025).  
   *Assumed:* Yes, if it is a statute's requirement to be met by the filing (`isStatutoryPrerequisite`).
+- Does § 51.014(a)(6) reach a denied summary-judgment motion that someone other than the media member or quoted person filed, such as a plaintiff's motion on its claim against a newspaper? Dallas Symphony v. Reyes (2019) spoke in passing of the subsection as allowing an appeal by those persons; the point was not in issue.  
+  *Assumed:* Yes: the words turn on what the motion is based on (`a6`).
+- In a suit brought under the Family Code, does an appeal under § 51.014(a)(3), (5), (8) or (12) stay all other proceedings, although the first sentence of (b) gives no stay of trial?  
+  *Assumed:* No: "also stays all other proceedings" adds to the first sentence's stay (`b_staysAll`).
 
