@@ -75,4 +75,6 @@ Open questions these results assume an answer to:
   *Assumed:* The deadlines of (a) (`schedule` returns `.regular`).
 - Does refusing to sign a division order in the form of § 91.402(d) count, under (e), as refusing one 'which includes only the provisions specified in Subsection (c)', although the (d) form contains terms (e.g. the $100 accrual clause) not listed in (c)(1)?  
   *Assumed:* Yes: (d) says it satisfies (c), so such a refusal is `.refusedOnlyC` and lets the payor withhold without interest (`e`).
+- § 91.402(a) says proceeds are paid 'on or before' a day counted from the month of sale. If that day is a weekend or holiday, does Gov't Code § 311.014(b) allow payment on the next business day without interest?  
+  *Assumed:* Yes for `deadlineOn`; the interest rules still count from the unextended day. The case law has not been searched for this.
 

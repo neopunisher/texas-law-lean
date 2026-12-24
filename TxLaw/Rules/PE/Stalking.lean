@@ -5,7 +5,9 @@ import TxLaw.Rules.Core
 
 Written from the official text as downloaded (current through the 89th
 Legislature, 2025): the facts asked about, the text clause by clause, what
-follows.
+follows. The text is as amended by Acts 2023, 88th Leg., R.S., ch. 947
+(S.B. 1717), effective September 1, 2023; the law for earlier offenses is not
+modelled.
 
 A person commits stalking by knowingly engaging, on more than one occasion and
 under the same scheme or course of conduct directed at one person, in conduct
@@ -13,7 +15,7 @@ that (1) is harassment under § 42.07 or is conduct the actor knows or should
 know the other will regard as threatening, (2) in fact causes the victim (or the
 victim's family, household or dating partner) fear or one of a list of bad
 feelings, and (3) would cause a reasonable person in the victim's position to
-fear or feel the same. The offense is a third-degree felony, and a second-degree
+fear or to feel one of those things, not necessarily the one the victim did. The offense is a third-degree felony, and a second-degree
 felony after a prior stalking conviction here or a substantially similar one
 elsewhere.
 
@@ -27,6 +29,10 @@ definitions of family, household and dating relationship (d)(1); the definition 
 First Amendment limits on (a)(1)(A); venue or limitations; which prior convictions
 are "substantially similar" beyond a `Bool` finding. This is a reading aid, not
 legal advice.
+
+**Increases not computed here.** § 12.501 (retaliation against a public servant)
+can raise these grades: apply
+`TxLaw.Rules.PE.PunishmentIncreases.punishment` to the grade.
 -/
 
 namespace TxLaw.Rules.PE.Stalking
@@ -99,8 +105,8 @@ structure Facts where
   conduct : Conduct
   /-- The effect on the victim, (a)(2). -/
   effect : Effect
-  /-- (a)(3): a reasonable person in the victim's circumstances would fear or feel
-  the same. -/
+  /-- (a)(3): the conduct would cause a reasonable person in the victim's
+  circumstances to fear one of (A)–(C) or to feel one of (D). -/
   reasonablePersonWould : Bool
   /-- The defendant's prior convictions. (b) -/
   priors : List Prior := []
@@ -162,8 +168,8 @@ example : grade { calls with occasions := 1 } = none := by decide
 /-- Unconnected conduct is not stalking: no common scheme. -/
 example : grade { calls with sameScheme := false } = none := by decide
 
-/-- (a)(2)(B) alone is enough on the victim's side: annoyance suffices, with a
-reasonable person who would be annoyed too. -/
+/-- (a)(2)(B) alone is enough on the victim's side: annoyance suffices, where
+(a)(3) is also met. -/
 example : grade { calls with effect := .feelings } = some .third := by decide
 
 /-- The reasonable-person test is a separate element: a victim who is in fact afraid
@@ -178,7 +184,7 @@ example : grade { calls with priors := [{ source := .federal }] } = some .third 
     grade { calls with priors := [{ source := .federal, substantiallySimilar := true }] }
       = some .second := by decide
 
-/-- Stalking is always a felony, and never above second degree. -/
+/-- Before any increase, stalking is always a felony and never above second degree. -/
 theorem grade_is_third_or_second (f : Facts) (g : Grade) (h : grade f = some g) :
     g = .third ∨ g = .second := by
   unfold grade at h

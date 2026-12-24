@@ -10,11 +10,14 @@ what follows.
 A person who refuses an officer's request for a specimen loses the license for
 180 days, or for two years if the driving record shows an alcohol-related or
 drug-related enforcement contact in the 10 years before the arrest. A resident
-with no license is instead denied one for the same period. The suspension starts
+with no license is instead denied one for the same period. "License" includes the
+privilege to drive and a nonresident's operating privilege (§§ 521.001(6),
+724.001(10)). No suspension is imposed after an acquittal on a charge from the
+same arrest (§ 724.048(c)). The suspension starts
 on the 40th day after the person gets, or is considered to have got, notice.
 
 Modelled: the period ((a), (b)); suspension against denial ((a)(1), (a)(2)); the
-start ((c)); the last day of the period.
+acquittal bar of § 724.048(c); the start ((c)); the last day of the period.
 
 Not modelled: what is an "alcohol-related or drug-related enforcement contact"
 (§ 524.001(3); the contacts arrive as dated facts); notice under §§ 724.032 and
@@ -34,8 +37,8 @@ structure Facts where
   /-- "refuses the request of a peace officer to submit to the taking of a
   specimen". (a) -/
   refused : Bool
-  /-- The person holds a license to operate a motor vehicle. (a)(1) -/
-  hasLicense : Bool
+  /-- The person holds a driver's license. (a)(2) -/
+  holdsDriversLicense : Bool
   /-- "the person is a resident without a license". (a)(2) -/
   resident : Bool
   /-- The date of the person's arrest. (b) -/
@@ -46,6 +49,9 @@ structure Facts where
   /-- The day the person received notice, or is considered to have received it.
   (c)(1), (c)(2) -/
   noticeDay : Day
+  /-- "a criminal charge arising from the same arrest ... results in an
+  acquittal". § 724.048(c) -/
+  acquitted : Bool := false
   deriving DecidableEq, Repr
 
 /-- What the department does. -/
@@ -58,26 +64,29 @@ inductive Action where
 
 /-! ## 2. The text, subsection by subsection -/
 
-/-- (a): suspension for a licensee; denial for "a resident without a license". A
-non-resident without a license gets neither; the text names no action. -/
+/-- (a): denial for "a resident without a license"; otherwise suspension, since
+"license" reaches a nonresident's operating privilege. **A choice:** see
+`CaseLaw.unlicensedNonresident`. § 724.048(c) bars a suspension after an
+acquittal; it does not speak of a denial (`CaseLaw.acquittalAndDenial`). -/
 def action (f : Facts) : Option Action :=
   if !f.refused then none
-  else if f.hasLicense then some .suspend
-  else if f.resident then some .deny
-  else none
+  else if !f.holdsDriversLicense && f.resident then some .deny
+  else if f.acquitted then none
+  else some .suspend
 
 /-- (b): a contact "during the 10 years preceding the date of the person's arrest".
-**A choice:** a contact on or before the arrest and no more than ten calendar years
-before it (the arrest is on or before the tenth anniversary of the contact). See
+**A choice:** a contact before the day of the arrest and no more than ten calendar
+years before it (the arrest is on or before the tenth anniversary of the contact). See
 `CaseLaw.tenYearsInclusive`. -/
 def contactWithinTenYears (arrest c : Day) : Bool :=
-  c ≤ arrest && arrest ≤ plusYears c 10
+  c < arrest && arrest ≤ plusYears c 10
 
 /-- (b): the record shows one or more such contacts. -/
 def priorContact (f : Facts) : Bool := f.contacts.any (contactWithinTenYears f.arrest)
 
 /-- (a), (b): the period, as the day the suspension or denial ends once it has begun:
-180 days, or two years. -/
+180 days, or two years. **A choice:** the effective day is excluded in counting
+180 days (Gov't Code § 311.014(a)); see `CaseLaw.periodCounting`. -/
 def periodEnd (f : Facts) (start : Day) : Day :=
   if priorContact f then plusYears start 2 else start.plus 180
 
@@ -92,7 +101,8 @@ def lengthDays (f : Facts) : Nat := (periodEnd f (effectiveDay f)).n - (effectiv
 
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
-  [(.TN, "724.035"), (.TN, "724.032"), (.TN, "724.033"), (.TN, "524.001")]
+  [(.TN, "724.035"), (.TN, "724.032"), (.TN, "724.033"), (.TN, "524.001"),
+   (.TN, "724.048"), (.TN, "724.001"), (.TN, "521.001")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -101,7 +111,7 @@ def cites : List (Code × String) :=
 
 /-- A licensed resident who refuses, no priors, notified 1 March 2027. -/
 def clean : Facts :=
-  { refused := true, hasLicense := true, resident := true,
+  { refused := true, holdsDriversLicense := true, resident := true,
     arrest := date 2027 2 20, noticeDay := date 2027 3 1 }
 
 example : action clean = some .suspend := by decide
@@ -120,12 +130,18 @@ example : priorContact { clean with contacts := [date 2017 2 19] } = false := by
 /-- A contact exactly ten years back counts (a choice). -/
 example : priorContact { clean with contacts := [date 2017 2 20] } = true := by decide
 
-/-- A contact after the arrest does not count: it is not "preceding". -/
-example : priorContact { clean with contacts := [date 2027 3 1] } = false := by decide
+/-- Neither a contact on the day of the arrest nor a later one is "preceding" it. -/
+example : priorContact { clean with contacts := [date 2027 2 20] } = false ∧
+    priorContact { clean with contacts := [date 2027 3 1] } = false := by decide
 
-/-- An unlicensed resident is denied; an unlicensed non-resident gets nothing. -/
-example : action { clean with hasLicense := false } = some .deny ∧
-    action { clean with hasLicense := false, resident := false } = none := by decide
+/-- An unlicensed resident is denied; an unlicensed nonresident's privilege is
+suspended. -/
+example : action { clean with holdsDriversLicense := false } = some .deny ∧
+    action { clean with holdsDriversLicense := false, resident := false } = some .suspend := by
+  decide
+
+/-- Acquitted: the suspension may not be imposed. -/
+example : action { clean with acquitted := true } = none := by decide
 
 /-- No refusal, no action. -/
 theorem no_refusal_no_action (f : Facts) (h : f.refused = false) : action f = none := by
@@ -166,6 +182,42 @@ def twoYearsCalendar : OpenQuestion where
     counts a year as 12 months."
 
 theorem twoYearsCalendar_settled : Settled twoYearsCalendar := sorry
+
+/-- `action`. -/
+def unlicensedNonresident : OpenQuestion where
+  sections := [(.TN, "724.035"), (.TN, "521.001")]
+  question := "Subsection (a)(2) denies a license to 'a resident without a license'. Is the \
+    operating privilege of a nonresident who holds no license suspended under (a)(1)?"
+  assumed := "Yes: § 521.001(6) makes that privilege a 'license' (`action`)."
+
+theorem unlicensedNonresident_settled : Settled unlicensedNonresident := sorry
+
+/-- `action` after an acquittal. -/
+def acquittalAndDenial : OpenQuestion where
+  sections := [(.TN, "724.048"), (.TN, "724.035")]
+  question := "§ 724.048(c) says after an acquittal 'the suspension ... may not be imposed'. \
+    Does it also undo a denial under § 724.035(a)(2)?"
+  assumed := "No: it speaks only of a suspension."
+
+theorem acquittalAndDenial_settled : Settled acquittalAndDenial := sorry
+
+/-- `periodEnd`. -/
+def periodCounting : OpenQuestion where
+  sections := [(.TN, "724.035")]
+  question := "A suspension takes effect on the 40th day and lasts 180 days. Is the \
+    effective day the first of the 180?"
+  assumed := "No: it is excluded and the 180th day after it is the last (`periodEnd`)."
+
+theorem periodCounting_settled : Settled periodCounting := sorry
+
+/-- `Facts.contacts`. -/
+def contactDate : OpenQuestion where
+  sections := [(.TN, "724.035"), (.TN, "524.001")]
+  question := "§ 524.001(3) makes a contact a suspension, disqualification or prohibition \
+    order. Which date places it within the 10 years: the order's, or the conduct's?"
+  assumed := "Not decided here: `contacts` holds the dates the caller relies on."
+
+theorem contactDate_settled : Settled contactDate := sorry
 
 end CaseLaw
 

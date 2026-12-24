@@ -36,8 +36,11 @@ so those two do not overlap either (`c_and_runoff_partition`); every report is
 due after its period closes (`due_after_close`,
 `semiannual_due_15_days_after_close`).
 
-Not modelled: the weekend and holiday rule of § 1.006 (which can move a
-deadline); the 5 p.m./midnight hour of § 254.037; the difference between
+§ 1.006, which makes a report timely on the next business day when its last day is
+a weekend or holiday, is applied by `Report.dueOn`; a report's `due` field is the
+day chapter 254 names.
+
+Not modelled: the 5 p.m./midnight hour of § 254.037; the difference between
 "filed" (§ 254.063) and "must be received" (§ 254.064); final reports
 (§ 254.065); whether a report whose period is empty is still due; the
 special near-election reports of § 254.038; officeholder reports
@@ -444,6 +447,23 @@ example : s064e (date 2026 5 2) (date 2026 6 13) =
 example : daysBetween (date 2024 1 1) (date 2024 12 31) + 1 = 366 ∧
     daysBetween (s063c 2024 {}).last (s063c 2024 {}).due = 15 := by
   decide
+
+/-! ## Weekends and holidays (§ 1.006) -/
+
+/-- § 1.006(a): the last day the report is timely. `holiday` marks the state and
+national holidays of § 1.006(f). -/
+def Report.dueOn (holiday : Holidays) (r : Report) : Day :=
+  r.due.rollPast fun d => isWeekend d || holiday d
+
+/-- The report is never due earlier for § 1.006. -/
+theorem Report.due_le_dueOn (holiday : Holidays) (r : Report) : r.due ≤ r.dueOn holiday :=
+  LawCore.Day.le_rollPast _ _ _
+
+/-- 15 January 2028 is a Saturday and Monday the 17th is Martin Luther King, Jr. Day,
+a national holiday: the semiannual report is timely on Tuesday the 18th. -/
+example : Report.dueOn (· == date 2028 1 17)
+    { first := date 2027 7 1, last := date 2027 12 31, due := date 2028 1 15 }
+    = date 2028 1 18 := by decide
 
 namespace CaseLaw
 

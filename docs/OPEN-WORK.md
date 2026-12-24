@@ -7,11 +7,11 @@ Generated 2026-12-23 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 29: 8 rewrote a block, 13 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 1,026 |
+| Open questions (`Settled` stubs), state law | 1,039 |
 | Open questions, Houston ordinances | 256 |
-| Interpretive choices marked "A choice", state law | 968 |
+| Interpretive choices marked "A choice", state law | 974 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2182 / 38 / 1 / 1410 / 7 |
-| Sections a rules block cites | 2,639 of 123,382 (2.1%) |
+| Sections a rules block cites | 2,643 of 123,382 (2.1%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -718,8 +718,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>CP.ExpenseAffidavitDeadlines</b> (2) — <code>TxLaw/Rules/CP/ExpenseAffidavitDeadlines.lean</code></summary>
+<details><summary><b>CP.ExpenseAffidavitDeadlines</b> (3) — <code>TxLaw/Rules/CP/ExpenseAffidavitDeadlines.lean</code></summary>
 
+- **weekendDeadlines** (CP 18.001): Gov't Code § 311.014(b) extends 'the last day of any period' past a weekend or holiday. Does it move a designation date fixed by order or rule, or the day counted back from trial in Subsection (h)?
+  - Assumed: Neither: only the periods counted forward in (d)(1), (e)(1) and (e-1)(1) roll.
+  - Search: no Texas opinion in the slice cites these sections
 - **byMeansOnOrBefore** (CP 18.001): Subsections (d) and (e) say the affidavit must be served 'by the earlier of' several dates. Is service on the deadline day itself timely?
   - Assumed: Yes: 'by' a date includes that date (`served ≤ deadline`), as Subsection (h) says 'on or before' where it means that.
   - Search: no Texas opinion in the slice cites these sections
@@ -1477,10 +1480,13 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>FA.DfpsDismissalDeadline</b> (2) — <code>TxLaw/Rules/FA/DfpsDismissalDeadline.lean</code></summary>
+<details><summary><b>FA.DfpsDismissalDeadline</b> (3) — <code>TxLaw/Rules/FA/DfpsDismissalDeadline.lean</code></summary>
 
 - **trialOnDismissalDay** (FA 263.401): Subsection (a) dismisses the suit 'on the first Monday after the first anniversary' 'unless the court has commenced the trial on the merits'. If trial begins on that Monday itself, is the suit saved?
   - Assumed: Yes: a trial that starts on or before the dismissal Monday has commenced in time (`trialCommencedOnOrBefore` uses `≤`).
+  - Search: no Texas opinion in the slice cites these sections
+- **weekendAndHolidayDates** (FA 263.401): A Monday under (a) can be a legal holiday, and the 180th day after a Monday is always a Saturday. Does Gov't Code § 311.014(b) move either date?
+  - Assumed: No: (a) names a day and (b)(1) caps the date the court may set; neither is moved. The case law has not been searched for this.
   - Search: no Texas opinion in the slice cites these sections
 - **extensionCountsFromMonday** (FA 263.401): Subsection (b) allows 180 days 'after the time described by Subsection (a)'. Is the count from the dismissal Monday, or from the anniversary?
   - Assumed: From the dismissal Monday, the 'time described by Subsection (a)': that is the moment the suit would otherwise be dismissed (`s263401_b_latest`).
@@ -1496,10 +1502,13 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>FA.InformalMarriage</b> (1) — <code>TxLaw/Rules/FA/InformalMarriage.lean</code></summary>
+<details><summary><b>FA.InformalMarriage</b> (2) — <code>TxLaw/Rules/FA/InformalMarriage.lean</code></summary>
 
 - **presumptionAndDeclaration** (FA 2.401): Subsection (b)'s presumption applies to a proceeding 'to be proved as provided by Subsection (a)(2)'. If the couple also signed a declaration, does a late proceeding have any presumption against it?
   - Assumed: No: (b) speaks only of proof under (a)(2); `presumedNoAgreement` is not consulted for a signed declaration.
+  - Search: no Texas opinion in the slice cites these sections
+- **anniversaryOnAHoliday** (FA 2.401): If the last day before the second anniversary is a weekend or holiday, does Gov't Code § 311.014(b) let the proceeding be commenced on the next business day without the presumption?
+  - Assumed: No: (b) names the second anniversary, not a period of days.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -2531,7 +2540,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>NR.OilGasProceedsTiming</b> (8) — <code>TxLaw/Rules/NR/OilGasProceedsTiming.lean</code></summary>
+<details><summary><b>NR.OilGasProceedsTiming</b> (9) — <code>TxLaw/Rules/NR/OilGasProceedsTiming.lean</code></summary>
 
 - **titleDisputeScope** (NR 91.402): Does 'a dispute concerning the title' in § 91.402(b-1) cover only (b)(1)(A), or also a reasonable doubt as to clear title under (b)(1)(B)(ii) or a title-opinion requirement under (b)(1)(C)?
   - Assumed: Only (b)(1)(A) (`b_1` lifts the bar only when the ground relied on is `.A`).
@@ -2545,6 +2554,9 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 - **interestAfterGroundEnds** (NR 91.403, NR 91.402): Once a § 91.402(b) or (e) ground for withholding ends, does § 91.403(a) interest begin to run, and from when, given § 91.403(b) says (a) 'does not apply where payments are withheld or suspended ... because of the conditions enumerated'?
   - Assumed: Interest runs from the day the ground ends, or from the (a) deadline if later (`interestStart`), not never (`interestStartLiteral`).
   - Search: No opinion decides whether, or from when, § 91.403(a) interest runs once a § 91.402(b)/(e) ground ends. Concord Oil (966 S.W.2d 451, 461-63, Tex. 1998), Leavitt, Prize Energy (345 S.W.3d 537) and Gore Oil v. Roosth (158 S.W.3d 596) hold only that no interest is owed while a title dispute exists, …
+- **proceedsDueOnAWeekend** (NR 91.402): § 91.402(a) says proceeds are paid 'on or before' a day counted from the month of sale. If that day is a weekend or holiday, does Gov't Code § 311.014(b) allow payment on the next business day without interest?
+  - Assumed: Yes for `deadlineOn`; the interest rules still count from the unextended day. The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
 - **b1WhichGround** (NR 91.402): When a payment could be withheld under § 91.402(b) on several grounds at once, does (b-1)'s exception 'for a dispute concerning the title' turn on the ground the payor relied on, or on whether a title dispute exists at all?
   - Assumed: On the ground the payor relied on (`b_1 g relied`).
   - Search: No opinion on disk addresses (b-1), which took effect in 2021. The pre-2021 cases (Koopmann; Samson v. T.S. Reed, 521 S.W.3d 26; Samson v. Bordages, 9th Dist. 2022, applying a pre-(b-1) lease that contracted around §§ 91.401-.406) deal with contract claims under the earlier text, and none asks …
@@ -3179,13 +3191,22 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>PR.EvictionNotice</b> (2) — <code>TxLaw/Rules/PR/EvictionNotice.lean</code></summary>
+<details><summary><b>PR.EvictionNotice</b> (5) — <code>TxLaw/Rules/PR/EvictionNotice.lean</code></summary>
 
 - **dayOfDeliveryCounts** (PR 24.005): A landlord must give 'at least three days' written notice ... before the landlord files'. If the notice is delivered on the 4th, is suit on the 7th allowed, or only on the 8th?
-  - Assumed: On the 7th: the day of delivery is excluded and the last day is included (`noticeGiven.plus n`), as Gov't Code § 311.014(a) counts.
+  - Assumed: Only on the 8th: the day of delivery is excluded and the last day included (Gov't Code § 311.014(a)), so the tenant has all of the 7th (`earliestFiling`). A last day on a weekend or holiday rolls forward (§ 311.014(b)). The case law has not been searched for this.
+  - Search: no Texas opinion in the slice cites these sections
+- **whoGetsThirtyDays** (PR 24.005): The 30-day sentence sits in Subsection (b), on tenants at will or by sufferance, but speaks of 'a residential tenant' and the 'tenant's lease'. Does it reach a tenant whose written lease (a) also describes?
+  - Assumed: Yes: any residential tenant with a lease (`foreclosurePurchaser`).
   - Search: no Texas opinion in the slice cites these sections
 - **leaseShortensForeclosure30** (PR 24.005): Subsection (b) lets the parties contract for a shorter or longer notice period, then gives a foreclosure purchaser 'at least 30 days'. Can a lease signed before the foreclosure shorten the 30 days?
-  - Assumed: No: the 30 days is a floor for that purchaser (`requiredDays` returns 30 for `foreclosurePurchaser` whatever `contractedDays` says).
+  - Assumed: No: the 30 days is a floor for that purchaser, and a longer contracted period still applies (`requiredDays`).
+  - Search: no Texas opinion in the slice cites these sections
+- **forcibleEntryDeadline** (PR 24.005): Subsection (d) lets the notice name a deadline to vacate, and requires only that notice be given before suit. May suit be filed before the deadline named?
+  - Assumed: No: not before the deadline, and on the day of an immediate notice (`earliestFiling`).
+  - Search: no Texas opinion in the slice cites these sections
+- **mailedNoticeDay** (PR 24.005): Since S.B. 38 repealed former Subsection (g), is a mailed notice 'given' on the day it is mailed or the day it arrives?
+  - Assumed: Not decided here: `noticeGiven` is the day the caller relies on.
   - Search: no Texas opinion in the slice cites these sections
 
 </details>
@@ -3864,10 +3885,22 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TN.RefusalLicenseSuspension</b> (2) — <code>TxLaw/Rules/TN/RefusalLicenseSuspension.lean</code></summary>
+<details><summary><b>TN.RefusalLicenseSuspension</b> (6) — <code>TxLaw/Rules/TN/RefusalLicenseSuspension.lean</code></summary>
 
 - **tenYearsInclusive** (TN 724.035): Subsection (b) counts contacts 'during the 10 years preceding the date of the person's arrest'. Is a contact on the tenth anniversary of the arrest date inside the ten years?
   - Assumed: Yes: ten calendar years back to and including the same date (`arrest ≤ plusYears c 10`).
+  - Search: no Texas opinion in the slice cites these sections
+- **unlicensedNonresident** (TN 724.035, TN 521.001): Subsection (a)(2) denies a license to 'a resident without a license'. Is the operating privilege of a nonresident who holds no license suspended under (a)(1)?
+  - Assumed: Yes: § 521.001(6) makes that privilege a 'license' (`action`).
+  - Search: no Texas opinion in the slice cites these sections
+- **contactDate** (TN 724.035, TN 524.001): § 524.001(3) makes a contact a suspension, disqualification or prohibition order. Which date places it within the 10 years: the order's, or the conduct's?
+  - Assumed: Not decided here: `contacts` holds the dates the caller relies on.
+  - Search: no Texas opinion in the slice cites these sections
+- **periodCounting** (TN 724.035): A suspension takes effect on the 40th day and lasts 180 days. Is the effective day the first of the 180?
+  - Assumed: No: it is excluded and the 180th day after it is the last (`periodEnd`).
+  - Search: no Texas opinion in the slice cites these sections
+- **acquittalAndDenial** (TN 724.048, TN 724.035): § 724.048(c) says after an acquittal 'the suspension ... may not be imposed'. Does it also undo a denial under § 724.035(a)(2)?
+  - Assumed: No: it speaks only of a suspension.
   - Search: no Texas opinion in the slice cites these sections
 - **twoYearsCalendar** (TN 724.035): Subsection (b) makes the period 'two years'. Is that two calendar years from the start (so 730 or 731 days), or 730 days?
   - Assumed: Two calendar years (`plusYears start 2`), the way Gov't Code § 311.005(12) counts a year as 12 months.
@@ -3915,8 +3948,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TX.DelinquentTaxPenalty</b> (4) — <code>TxLaw/Rules/TX/DelinquentTaxPenalty.lean</code></summary>
+<details><summary><b>TX.DelinquentTaxPenalty</b> (5) — <code>TxLaw/Rules/TX/DelinquentTaxPenalty.lean</code></summary>
 
+- **noticeBeforeDelinquencyRolls** (TX 1.06, TX 33.01): § 33.01(e)(2) requires written notice before the date the tax becomes delinquent. When the day before that date is a weekend or holiday, does § 1.06 allow the notice on the next business day?
+  - Assumed: Yes (`e2On`).
+  - Search: no Texas opinion in the slice cites these sections
 - **deferredAfterEvent** (TX 31.02, TX 33.01): Does § 31.02(b) (and so § 33.01(f)) reach a tax that first becomes delinquent after the discharge or return under § 31.02(b)(1)-(3) that starts the 60 days, but on or before the 60th day?
   - Assumed: Yes: any tax delinquent on or before the 60th day is deferred (`s3301_f_deferred`); one first delinquent after the 60th day is not.
   - Search: No opinion interprets the military deferral in § 31.02(b) or § 33.01(f). The packet candidates cite § 31.02(a) only, for the February 1 delinquency date (Aldine ISD v. Ogg, Corpus Christi People's Baptist Church, and others). The Carrollton-Farmers Branch v. Edgewood footnote mentions § 31.02's …
@@ -4022,8 +4058,11 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-<details><summary><b>TX.PropertyTaxProtestDeadline</b> (4) — <code>TxLaw/Rules/TX/PropertyTaxProtestDeadline.lean</code></summary>
+<details><summary><b>TX.PropertyTaxProtestDeadline</b> (5) — <code>TxLaw/Rules/TX/PropertyTaxProtestDeadline.lean</code></summary>
 
+- **filingBeforeDelinquencyRolls** (TX 1.06, TX 41.44): § 41.44(c), (c-1) and (c-2) allow a filing made before the date the taxes become delinquent. When the day before that date is a weekend or holiday, does § 1.06 allow filing on the next business day?
+  - Assumed: Yes (`hearingOn`).
+  - Search: no Texas opinion in the slice cites these sections
 - **noValueNotice** (TX 41.44, TX 25.19): Under § 41.44(a)(1), when no notice under § 25.19 was delivered, is the deadline May 15?
   - Assumed: Yes: with no delivery date, 'whichever is later' leaves May 15 (`a1`).
   - Search: No opinion decides the (a)(1) deadline when no § 25.19 notice was delivered. Tymrak (Tex. 1993), Willacy County (Tex. 2018), Pastusek, Teel, Sowell and CIT Leasing describe the deadline only in general terms. The lack-of-notice cases (CIT Leasing, MAG-T, Industrial Communications, Vitol, Harris …
@@ -4291,7 +4330,7 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 
 ### 1.6 Smaller interpretive choices
 
-968 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
+974 comments in the state-law blocks mark a reading as "**A choice**" without making it an open question: a boundary day counted or not, a rounding, which of two overlapping provisions applies. Full list: `results/choices.csv` (file, line, text). By block, most first:
 
 | Block | Choices |
 |---|---|
@@ -4310,13 +4349,13 @@ Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston
 | `TxLaw/Rules/FI/ConsumerLoanRateBrackets.lean` | 10 |
 | `TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean` | 10 |
 | `TxLaw/Rules/LA/PaydayLawDeadlines.lean` | 10 |
+| `TxLaw/Rules/NR/OilGasProceedsTiming.lean` | 10 |
 | `TxLaw/Rules/SD/HospitalDistrictTaxRateTemplate.lean` | 10 |
 | `TxLaw/Rules/TN/PrimaFacieSpeedLimits.lean` | 10 |
 | `TxLaw/Rules/GV/PromptPaymentAct.lean` | 9 |
 | `TxLaw/Rules/GV/StateLongevityPay.lean` | 9 |
 | `TxLaw/Rules/LA/UnemploymentBenefitAmount.lean` | 9 |
 | `TxLaw/Rules/LG/MunicipalPlatShotClock.lean` | 9 |
-| `TxLaw/Rules/NR/OilGasProceedsTiming.lean` | 9 |
 | `TxLaw/Rules/OC/BingoOccasionsAndPrizes.lean` | 9 |
 | `TxLaw/Rules/PW/BoatOperatorAgeAndEducation.lean` | 9 |
 | `TxLaw/Rules/TX/FranchiseTaxThresholds.lean` | 9 |
@@ -4342,7 +4381,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: not fetched. Agency rules carry much of the detail statutes leave to them.
 - **Session laws**: 12,982 of 12,985 enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); not yet parsed or used. Missing: 88R HB02688F (not on the FTP site); 89R SB01778F (not on the FTP site); 83R HB04281F (not on the FTP site).
 - **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails on . 3 statute citations in the rules name no section. Not formalized.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 384 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). 397 open questions have no opinion citing their sections at all; the search read only the best 15 candidates per question, so a deciding opinion that cites a section without the question's words nearby could be missed.
 - **Outside entities**: 10,005 places name a stub entity (the federal government, the Governor, other states, ...) whose meaning is not defined here (`results/entities/refs.csv`).
 - **Counties and cities**: 2 of 1,478 Texas counties and incorporated places are in Lean (Houston, Harris County); 1,458 have no recorded source yet. Most codes are on Municode, American Legal or eCode360, which close their sites to Claude, so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`).
 

@@ -26,6 +26,10 @@ rule of construction settles the point are marked "**A choice:**" (e.g. `b_1`).
 The 60/90-day defaults apply only where the lease is silent
 (`default_is_not_a_cap`); § 91.403(a) sets no floor on an agreed rate.
 
+Gov't Code § 311.014(b), which carries a period of days past a weekend or holiday,
+is applied by `deadlineOn` only (and not to a time a lease specifies); `deadline`,
+the interest rules and the schedule use the unextended day.
+
 Not modelled: the contents of a division order (§ 91.402(c)(1)(A)–(G)) and the
 form text of (d) (including its own "$100" accrual clause); (c)(2), (g)–(i);
 the words "on a timely basis" in (a) as a limit on a lease's frequency; how
@@ -327,7 +331,7 @@ def rateBp (fedBp : Nat) (agreedBp : Option Nat) : Nat := agreedBp.getD (fedBp +
 /-- The sections this file reads. -/
 def cites : List (Code × String) :=
   [(.NR, "91.401"), (.NR, "91.402"), (.NR, "91.403"), (.NR, "91.404"),
-   (.NR, "91.405"), (.NR, "91.406")]
+   (.NR, "91.405"), (.NR, "91.406"), (.GV, "311.014")]
 
 -- Executable check, not a kernel proof: every section cited above is in the corpus.
 #guard citesExist cites
@@ -583,6 +587,42 @@ example : schedule 8_00 false = .holdUntilCessation ∧ schedule 8_00 true = .an
 -- $20 owed: annually, request or not.
 example : schedule 20_00 true = .annual := by decide
 
+/-! ## Weekends and holidays (Gov't Code § 311.014(b)) -/
+
+/-- `deadline`, with the statute's own day counts carried past a weekend or holiday.
+A time a lease specifies is the contract's, not a § 311.014(b) period, and is left
+alone. **A choice:** § 91.402(a)'s day counts are periods of days within
+§ 311.014(b); see `CaseLaw.proceedsDueOnAWeekend`. -/
+def deadlineOn (holiday : Holidays) (s : Sale) : Day :=
+  let roll : Day → Day := fun d => d.rollPast fun x => isWeekend x || holiday x
+  let later : Day :=
+    match s.leaseDays with
+    | some d => s.saleMonthEnd.plus d
+    | none => roll (aSubsequent s)
+  if s.saleMonthEnd = s.firstMonthEnd then roll (a s) else (roll (a s)).later later
+
+theorem deadline_le_deadlineOn (holiday : Holidays) (s : Sale) :
+    deadline s ≤ deadlineOn holiday s := by
+  have ha := LawCore.Day.le_rollPast (fun x => isWeekend x || holiday x) (a s) 31
+  have hs : aSubsequent s ≤ (match s.leaseDays with
+      | some d => s.saleMonthEnd.plus d
+      | none => (aSubsequent s).rollPast fun x => isWeekend x || holiday x) := by
+    cases h : s.leaseDays with
+    | some d => simp [aSubsequent, h, Day.le_def]
+    | none => exact LawCore.Day.le_rollPast _ _ _
+  have mono : ∀ x y x' y' : Day, x ≤ x' → y ≤ y' → x.later y ≤ x'.later y' := by
+    intro x y x' y' h1 h2
+    simp only [Day.le_def, Day.later_n] at *
+    omega
+  unfold deadline deadlineOn
+  split
+  · exact ha
+  · exact mono _ _ _ _ ha hs
+
+/-- The default 120 days end on Sunday 31 May 2026. -/
+example : deadline { product := .gas } = date 2026 5 31 ∧
+    deadlineOn noHolidays { product := .gas } = date 2026 6 1 := by decide
+
 namespace CaseLaw
 
 /-- `deadline` (and through it `interestStart`); see `second_month_readings_differ`. -/
@@ -659,6 +699,17 @@ theorem interestAfterGroundEnds_settled : Settled interestAfterGroundEnds := sor
 theorem fAllWellsTotal_settled : Settled fAllWellsTotal := sorry
 theorem fMonthlyMeaning_settled : Settled fMonthlyMeaning := sorry
 theorem formDOrderUnderE_settled : Settled formDOrderUnderE := sorry
+
+/-- `deadlineOn`. -/
+def proceedsDueOnAWeekend : OpenQuestion where
+  sections := [(.NR, "91.402")]
+  question := "§ 91.402(a) says proceeds are paid 'on or before' a day counted from the \
+    month of sale. If that day is a weekend or holiday, does Gov't Code § 311.014(b) allow \
+    payment on the next business day without interest?"
+  assumed := "Yes for `deadlineOn`; the interest rules still count from the unextended \
+    day. The case law has not been searched for this."
+
+theorem proceedsDueOnAWeekend_settled : Settled proceedsDueOnAWeekend := sorry
 
 end CaseLaw
 

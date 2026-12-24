@@ -19,13 +19,12 @@ Modelled: the first dismissal Monday ((a)); the extension and its findings
 ((b), (b-2), (b-3)); the new-trial period ((b-1)); the bar on a further
 extension ((c)); the 60-day notice of the dismissal date ((a)).
 
-Not modelled: what a "trial on the merits" is and when it "commences"
+Not modelled: what a "trial on the merits" is and when it has "commenced"
 (`trialCommencedOnOrBefore` takes the fact as a day); the contents of the
 orders (b)(2) and (b-1)(2) (further temporary orders); the "extraordinary
 circumstances" and best-interest findings themselves, which are taken as facts;
-the good-faith test of (b-2); Gov't Code § 311.014 weekend rules, which do not
-matter here because every date computed is a Monday or a count of days.
-This is a reading aid, not legal advice.
+the good-faith test of (b-2). No date is moved for a weekend or holiday; see
+`CaseLaw.weekendAndHolidayDates`. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.FA.DfpsDismissalDeadline
@@ -39,10 +38,11 @@ structure Suit where
   /-- The day the court "rendered a temporary order appointing the department
   as temporary managing conservator". § 263.401(a) -/
   orderDate : Day
-  /-- The suit is one "filed by the department that requests termination of the
-  parent-child relationship or requests that the department be named
-  conservator of the child". § 263.401(a) -/
-  departmentSuit : Bool := true
+  /-- The suit was "filed by the department". § 263.401(a) -/
+  filedByDepartment : Bool := true
+  /-- It "requests termination of the parent-child relationship or requests that
+  the department be named conservator of the child". § 263.401(a) -/
+  seeksTerminationOrConservatorship : Bool := true
   /-- The court found "extraordinary circumstances necessitate the child
   remaining in the temporary managing conservatorship of the department".
   § 263.401(b) -/
@@ -73,6 +73,11 @@ the court rendered a temporary order", the suit is dismissed unless trial has
 begun or an extension was granted. -/
 def s263401_a_date (s : Suit) : Day := firstMondayAfter (anniversary s)
 
+/-- The dismissal date (a) sets for this suit; `none` if (a) does not reach it. -/
+def dismissalDate (s : Suit) : Option Day :=
+  if s.filedByDepartment && s.seeksTerminationOrConservatorship then some (s263401_a_date s)
+  else none
+
 /-- § 263.401(a): "Not later than the 60th day before the day the suit is
 automatically dismissed, the court shall notify all parties" of the date. -/
 def noticeDeadline (dismissal : Day) : Day := dismissal.minus 60
@@ -97,8 +102,17 @@ def validExtensionDate (s : Suit) (newDate : Day) : Bool :=
 
 /-- § 263.401(b-1)(1): after a new trial is granted, a mistrial, or a remand,
 the new date "must be a date not later than the 180th day after the date on
-which" the motion was granted or the appellate court remanded. -/
-def validNewTrialDate (event newDate : Day) : Bool := newDate ≤ event.plus 180
+which" the motion was granted or the appellate court remanded.
+
+It applies only where the initial trial commenced "within the time required by
+Subsection (a) or (b)". -/
+def validNewTrialDate (initialTrialInTime : Bool) (event newDate : Day) : Bool :=
+  initialTrialInTime && newDate ≤ event.plus 180
+
+/-- § 263.401(c), second sentence: no additional extension "that extends the suit
+beyond the required date for dismissal under Subsection (b) or (b-1)". `required`
+is the date the court's order set. -/
+def validFurtherExtension (required newDate : Day) : Bool := newDate ≤ required
 
 /-- Whether trial "commenced" in time. **A choice:** a trial that begins on the
 dismissal Monday itself is in time ("Unless the court has commenced the trial
@@ -110,10 +124,14 @@ def trialCommencedOnOrBefore (trial : Option Day) (d : Day) : Bool :=
   | none => false
 
 /-- § 263.401(a), (c): on day `today`, is the suit gone, given the dismissal date
-in force (`s263401_a_date`, or the date set under (b) or (b-1)) and when trial
-began, if it did? Dismissal is "automatic ... without a court order". -/
-def dismissed (dismissalDate today : Day) (trial : Option Day) : Bool :=
-  dismissalDate ≤ today && !trialCommencedOnOrBefore trial dismissalDate
+in force and when trial began, if it did? Dismissal is "automatic ... without a
+court order". `extended` says the date was set under (b) or (b-1), for which (c)
+asks that trial commence "before the dismissal date". -/
+def dismissed (dismissalDate today : Day) (trial : Option Day) (extended : Bool := false) :
+    Bool :=
+  dismissalDate ≤ today &&
+    !(if extended then trial.any (fun t => decide (t < dismissalDate))
+      else trialCommencedOnOrBefore trial dismissalDate)
 
 /-! ## 3. Citations -/
 
@@ -172,18 +190,26 @@ theorem extension_cap (s : Suit) (d : Day) (h : validExtensionDate s d = true) :
   simp only [s263401_b_latest, LawCore.Day.plus, Day.le_def] at this
   omega
 
-/-- (c): "The court may not grant an additional extension": once an extension is set,
-a second one past the cap is still invalid, so the latest possible dismissal date
-is the same whatever is granted. -/
-theorem no_second_extension (s : Suit) (d : Day) (h : validExtensionDate s d = true) :
-    validExtensionDate s ((s263401_b_latest s).plus 1) = false := by
-  have := h
-  simp only [validExtensionDate, s263401_b_latest, LawCore.Day.plus, Day.le_def]
-  simp
+/-- (c): "The court may not grant an additional extension": nothing later than the
+date already required. -/
+theorem no_further_extension (required d : Day) (h : required < d) :
+    validFurtherExtension required d = false := by
+  simp only [validFurtherExtension, decide_eq_false_iff_not, Day.le_def, Day.lt_def] at h ⊢
+  omega
 
-/-- A new trial restarts a 180-day count from the event, not from the old date. -/
-example : validNewTrialDate (date 2027 3 1) (date 2027 8 28) = true ∧
-    validNewTrialDate (date 2027 3 1) (date 2027 8 29) = false := by decide
+/-- A new trial restarts a 180-day count from the event, if the first trial was in
+time. -/
+example : validNewTrialDate true (date 2027 3 1) (date 2027 8 28) = true ∧
+    validNewTrialDate true (date 2027 3 1) (date 2027 8 29) = false ∧
+    validNewTrialDate false (date 2027 3 1) (date 2027 8 28) = false := by decide
+
+/-- Under an extension, trial beginning on the dismissal date is too late. -/
+example : dismissed (date 2028 6 9) (date 2028 6 9) (some (date 2028 6 9)) true = true ∧
+    dismissed (date 2028 6 9) (date 2028 6 9) (some (date 2028 6 8)) true = false := by decide
+
+/-- A suit the department did not file has no dismissal date under (a). -/
+example : dismissalDate { orderDate := date 2026 12 7, filedByDepartment := false } = none := by
+  decide
 
 /-- (b-3): a parent who needs more time and whom the court means to give the
 child back makes the extraordinary-circumstances finding mandatory. -/
@@ -226,6 +252,16 @@ def extensionCountsFromMonday : OpenQuestion where
     moment the suit would otherwise be dismissed (`s263401_b_latest`)."
 
 theorem extensionCountsFromMonday_settled : Settled extensionCountsFromMonday := sorry
+
+/-- `s263401_a_date`, `s263401_b_latest`. -/
+def weekendAndHolidayDates : OpenQuestion where
+  sections := [(.FA, "263.401")]
+  question := "A Monday under (a) can be a legal holiday, and the 180th day after a Monday \
+    is always a Saturday. Does Gov't Code § 311.014(b) move either date?"
+  assumed := "No: (a) names a day and (b)(1) caps the date the court may set; neither is \
+    moved. The case law has not been searched for this."
+
+theorem weekendAndHolidayDates_settled : Settled weekendAndHolidayDates := sorry
 
 end CaseLaw
 

@@ -285,6 +285,11 @@
   {"question": "TxLaw.Rules.BO.EntityFilingFees.CaseLaw.revivalMonthCount",
    "name": "TxLaw.Rules.BO.EntityFilingFees.CaseLaw.revivalMonthCount_settled",
    "module": "TxLaw.Rules.BO.EntityFilingFees"},
+  {"question":
+   "TxLaw.Rules.TX.DelinquentTaxPenalty.CaseLaw.noticeBeforeDelinquencyRolls",
+   "name":
+   "TxLaw.Rules.TX.DelinquentTaxPenalty.CaseLaw.noticeBeforeDelinquencyRolls_settled",
+   "module": "TxLaw.Rules.TX.DelinquentTaxPenalty"},
   {"question": "TxLaw.Rules.OC.FireworksSalePeriods.CaseLaw.midnightOn",
    "name": "TxLaw.Rules.OC.FireworksSalePeriods.CaseLaw.midnightOn_settled",
    "module": "TxLaw.Rules.OC.FireworksSalePeriods"},
@@ -895,6 +900,9 @@
    "name":
    "TxLaw.Rules.ES.SmallEstateAffidavit.CaseLaw.whenRepresentativeMustSwear_settled",
    "module": "TxLaw.Rules.ES.SmallEstateAffidavit"},
+  {"question": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.whoGetsThirtyDays",
+   "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.whoGetsThirtyDays_settled",
+   "module": "TxLaw.Rules.PR.EvictionNotice"},
   {"question":
    "TxLaw.Rules.Houston.Ch14ExamsAndAppointments.CaseLaw.shiftBetween",
    "name":
@@ -1461,6 +1469,9 @@
    "name":
    "TxLaw.Rules.SD.DirectorElectionNoticeTemplate.CaseLaw.oneTime_settled",
    "module": "TxLaw.Rules.SD.DirectorElectionNoticeTemplate"},
+  {"question": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.mailedNoticeDay",
+   "name": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.mailedNoticeDay_settled",
+   "module": "TxLaw.Rules.PR.EvictionNotice"},
   {"question":
    "TxLaw.Rules.HS.GenomicAct.CaseLaw.ownedOrControlledModifiesAffiliate",
    "name":
@@ -1541,6 +1552,10 @@
    "name":
    "TxLaw.Rules.CN.LegislativeVoteThresholds.CaseLaw.twentyDaysWindow_settled",
    "module": "TxLaw.Rules.CN.LegislativeVoteThresholds"},
+  {"question": "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.contactDate",
+   "name":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.contactDate_settled",
+   "module": "TxLaw.Rules.TN.RefusalLicenseSuspension"},
   {"question":
    "TxLaw.Rules.Houston.Ch27MiniWarehouses.CaseLaw.computationOfTimeApplies",
    "name":
@@ -2025,6 +2040,10 @@
    "name":
    "TxLaw.Rules.Houston.Ch14LayoffsAndResignations.CaseLaw.ratingOfNine_settled",
    "module": "TxLaw.Rules.Houston.Ch14LayoffsAndResignations"},
+  {"question": "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.periodCounting",
+   "name":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.periodCounting_settled",
+   "module": "TxLaw.Rules.TN.RefusalLicenseSuspension"},
   {"question":
    "TxLaw.Rules.PR.PersonalPropertyExemption.CaseLaw.aggregateIsACap",
    "name":
@@ -2052,6 +2071,16 @@
    "name":
    "TxLaw.Rules.ES.SmallEstateAffidavit.CaseLaw.whenConditionsAreTested_settled",
    "module": "TxLaw.Rules.ES.SmallEstateAffidavit"},
+  {"question":
+   "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.weekendAndHolidayDates",
+   "name":
+   "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.weekendAndHolidayDates_settled",
+   "module": "TxLaw.Rules.FA.DfpsDismissalDeadline"},
+  {"question":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.acquittalAndDenial",
+   "name":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.acquittalAndDenial_settled",
+   "module": "TxLaw.Rules.TN.RefusalLicenseSuspension"},
   {"question":
    "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.lateDenialReview",
    "name":
@@ -2842,6 +2871,10 @@
   {"question": "TxLaw.Rules.HS.TobaccoAge21.CaseLaw.whatSatisfiesD",
    "name": "TxLaw.Rules.HS.TobaccoAge21.CaseLaw.whatSatisfiesD_settled",
    "module": "TxLaw.Rules.HS.TobaccoAge21"},
+  {"question": "TxLaw.Rules.PR.EvictionNotice.CaseLaw.forcibleEntryDeadline",
+   "name":
+   "TxLaw.Rules.PR.EvictionNotice.CaseLaw.forcibleEntryDeadline_settled",
+   "module": "TxLaw.Rules.PR.EvictionNotice"},
   {"question":
    "TxLaw.Rules.ED.ClassSizeAndOperatingMinutes.CaseLaw.dExceptionStart",
    "name":
@@ -2850,6 +2883,10 @@
   {"question": "TxLaw.Rules.TN.OccupantRestraints.CaseLaw.childNotOperator",
    "name": "TxLaw.Rules.TN.OccupantRestraints.CaseLaw.childNotOperator_settled",
    "module": "TxLaw.Rules.TN.OccupantRestraints"},
+  {"question": "TxLaw.Rules.FA.InformalMarriage.CaseLaw.anniversaryOnAHoliday",
+   "name":
+   "TxLaw.Rules.FA.InformalMarriage.CaseLaw.anniversaryOnAHoliday_settled",
+   "module": "TxLaw.Rules.FA.InformalMarriage"},
   {"question": "TxLaw.Rules.LA.MinimumWageAct.CaseLaw.measuringPeriod",
    "name": "TxLaw.Rules.LA.MinimumWageAct.CaseLaw.measuringPeriod_settled",
    "module": "TxLaw.Rules.LA.MinimumWageAct"},
@@ -3448,6 +3485,11 @@
    "TxLaw.Rules.Houston.Ch10DeedAdjudication.CaseLaw.deedRestrictionDefinition_settled",
    "module": "TxLaw.Rules.Houston.Ch10DeedAdjudication"},
   {"question":
+   "TxLaw.Rules.NR.OilGasProceedsTiming.CaseLaw.proceedsDueOnAWeekend",
+   "name":
+   "TxLaw.Rules.NR.OilGasProceedsTiming.CaseLaw.proceedsDueOnAWeekend_settled",
+   "module": "TxLaw.Rules.NR.OilGasProceedsTiming"},
+  {"question":
    "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryMitigation",
    "name":
    "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryMitigation_settled",
@@ -3602,6 +3644,11 @@
    "name":
    "TxLaw.Rules.UT.GasUtilityTaxPenalties.CaseLaw.interestMethod_settled",
    "module": "TxLaw.Rules.UT.GasUtilityTaxPenalties"},
+  {"question":
+   "TxLaw.Rules.CP.ExpenseAffidavitDeadlines.CaseLaw.weekendDeadlines",
+   "name":
+   "TxLaw.Rules.CP.ExpenseAffidavitDeadlines.CaseLaw.weekendDeadlines_settled",
+   "module": "TxLaw.Rules.CP.ExpenseAffidavitDeadlines"},
   {"question": "TxLaw.Rules.ES.IntestateShares.CaseLaw.whichDegree",
    "name": "TxLaw.Rules.ES.IntestateShares.CaseLaw.whichDegree_settled",
    "module": "TxLaw.Rules.ES.IntestateShares"},
@@ -4030,6 +4077,11 @@
    "name":
    "TxLaw.Rules.Houston.Ch29ParksAndSalesLots.CaseLaw.fountainsEach50_settled",
    "module": "TxLaw.Rules.Houston.Ch29ParksAndSalesLots"},
+  {"question":
+   "TxLaw.Rules.TX.PropertyTaxProtestDeadline.CaseLaw.filingBeforeDelinquencyRolls",
+   "name":
+   "TxLaw.Rules.TX.PropertyTaxProtestDeadline.CaseLaw.filingBeforeDelinquencyRolls_settled",
+   "module": "TxLaw.Rules.TX.PropertyTaxProtestDeadline"},
   {"question": "TxLaw.Rules.Houston.Ch01GeneralProvisions.CaseLaw.deferredInC",
    "name":
    "TxLaw.Rules.Houston.Ch01GeneralProvisions.CaseLaw.deferredInC_settled",
@@ -5330,6 +5382,11 @@
    "name":
    "TxLaw.Rules.Houston.Ch13EmergencyManagement.CaseLaw.whichPenalty_settled",
    "module": "TxLaw.Rules.Houston.Ch13EmergencyManagement"},
+  {"question":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.unlicensedNonresident",
+   "name":
+   "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.unlicensedNonresident_settled",
+   "module": "TxLaw.Rules.TN.RefusalLicenseSuspension"},
   {"question":
    "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.extensionCountsFromMonday",
    "name":
