@@ -240,7 +240,7 @@ uses. So these are upper bounds on what is encoded.
 | Sections | 2,779 | 123,382 | 2.25% |
 | Lines of text | 27,543 | 613,849 | 4.5% |
 
-The Penal Code is furthest along (58.4% of its lines); the Special District
+The Penal Code is furthest along (58.5% of its lines); the Special District
 Local Laws Code, the largest, is at 0.7%. Per-code figures are in
 `results/coverage.csv`.
 
