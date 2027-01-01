@@ -1,10 +1,10 @@
 {
   "sections": 123382,
-  "sections_covered": 3947,
+  "sections_covered": 4061,
   "lines": 613849,
-  "lines_covered": 39084,
-  "line_pct": 6.37,
-  "section_pct": 3.2,
-  "blocks": 468,
+  "lines_covered": 40195,
+  "line_pct": 6.55,
+  "section_pct": 3.29,
+  "blocks": 478,
   "cites_without_text": []
 }

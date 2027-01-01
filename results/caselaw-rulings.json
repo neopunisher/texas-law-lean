@@ -1,11 +1,11 @@
 {
  "summary": {
-  "questions": 2909,
-  "rulings": 212,
+  "questions": 3055,
+  "rulings": 233,
   "rulings_failing": 0,
-  "stubs_left": 2696,
-  "highest_court": 154,
-  "definitions_changed": 25,
+  "stubs_left": 2821,
+  "highest_court": 166,
+  "definitions_changed": 27,
   "ag_opinions": 6,
   "ag_opinions_failing": 0,
   "ag_disagree": 0
@@ -143,6 +143,21 @@
    "citation": "In re Powered by People, No. 15-25-00140-CV, slip op. at 16 (Tex. App.\u201415th Dist. Sept. 8, 2026, orig. proceeding) (following Ex parte Coffee, 328 S.W.2d 283, 287 (Tex. 1959))",
    "changed": false,
    "courtlistener_court": "txctapp15",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "Accordingly, we hold that only evidence of recoverable medical expenses is admissible at trial.",
+   "question": "TxLaw.Rules.CP.MedicalExpensesAttorneyFeesAndADR.CaseLaw.billedEvidence",
+   "opinion": 9810727,
+   "name": "TxLaw.Rules.CP.MedicalExpensesAttorneyFeesAndADR.CaseLaw.billedEvidence_ruling",
+   "module": "TxLaw.Rules.CP.MedicalExpensesAttorneyFeesAndADR",
+   "holding": "Since charges a provider is not entitled to be paid are not compensable, evidence of them is not admissible; the jury also is not to be told that insurance will cover the expenses or that a provider adjusted its charges because of insurance.",
+   "currency": "\u00a7 41.0105 has not been amended since its enactment by Acts 2003, 78th Leg., ch. 204, \u00a7 13.08.",
+   "court": "highest",
+   "citation": "Haygood v. De Escabedo, 356 S.W.3d 390, 398-400 (Tex. 2011)",
+   "changed": false,
+   "courtlistener_court": "",
    "problems": "",
    "ok": true
   },
@@ -372,6 +387,21 @@
    "ok": true
   },
   {
+   "words": "we conclude and hold that Owners\u2019 pleadings and evidentiary facts show that ,the exemption in section 245.004(2) does not preclude their remaining chapter 245 claims.",
+   "question": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.zoningExemptionOr",
+   "opinion": 5285590,
+   "name": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.zoningExemptionOr_ruling",
+   "module": "TxLaw.Rules.LG.PlattingPermitsAndLandSales",
+   "holding": "The court asked whether the zoning ordinance affected a listed subject or changed development permitted by a required covenant, and held that affecting property classification kept the exemption from applying, with no change to a covenant shown.",
+   "currency": "\u00a7 245.004 was last amended in 2005; the opinion quotes and reads the present (2).",
+   "court": "appeals",
+   "citation": "FLCT, Ltd. v. City of Frisco, 493 S.W.3d 238 (Tex. App.\u2014Fort Worth 2016)",
+   "changed": true,
+   "courtlistener_court": "",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "we hold that Article 12.05(a) operates to toll the statutory limitations period only when the citizen has been effectively accused of an offense.",
    "question": "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.absenceBeforeAccusation",
    "opinion": 1517216,
@@ -383,6 +413,21 @@
    "citation": "Ex parte Matthews, 933 S.W.2d 134 (Tex. Crim. App. 1996)",
    "changed": true,
    "courtlistener_court": "texcrimapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "section 41.0105 must be applied after all other calculations limiting or reducing the amount of recoverable damages",
+   "question": "TxLaw.Rules.CP.MedicalExpensesAttorneyFeesAndADR.CaseLaw.orderWithResponsibility",
+   "opinion": 1578041,
+   "name": "TxLaw.Rules.CP.MedicalExpensesAttorneyFeesAndADR.CaseLaw.orderWithResponsibility_ruling",
+   "module": "TxLaw.Rules.CP.MedicalExpensesAttorneyFeesAndADR",
+   "holding": "\u00a7 41.0105 limits recovery, not damages, so the trial court properly reduced the medical expense finding by the claimant's 50 percent responsibility before comparing the result with the amount paid.",
+   "currency": "\u00a7 41.0105 has not been amended since its enactment, and \u00a7 33.012 was last amended in 2005, before the opinion. Haygood (2011) listed Irving Holdings among the cases it disapproved in holding that only evidence of recoverable expenses is admissible. Irving had expressed no opinion on evidence or on post-verdict procedure (n.3), and Haygood did not address the order with \u00a7 33.012(a). After Haygood the factfinder should not receive a figure above what was paid or is owed, so this order bears only where a larger finding stands.",
+   "court": "appeals",
+   "citation": "Irving Holdings, Inc. v. Brown, 274 S.W.3d 926, 931-32 (Tex. App.\u2014Dallas 2009, pet. denied), disapproved in part by Haygood v. De Escabedo, 356 S.W.3d 390, 399-400 & n.63 (Tex. 2011)",
+   "changed": false,
+   "courtlistener_court": "txctapp5",
    "problems": "",
    "ok": true
   },
@@ -642,6 +687,21 @@
    "ok": true
   },
   {
+   "words": "Accordingly, we hold that section 41.0105 limits a claimant\u2019s recovery of medical expenses to those which have been or must be paid by or for the claimant.",
+   "question": "TxLaw.Rules.CP.MedicalExpensesAttorneyFeesAndADR.CaseLaw.writtenOffCharges",
+   "opinion": 9810727,
+   "name": "TxLaw.Rules.CP.MedicalExpensesAttorneyFeesAndADR.CaseLaw.writtenOffCharges_ruling",
+   "module": "TxLaw.Rules.CP.MedicalExpensesAttorneyFeesAndADR",
+   "holding": "\"Actually\" modifies \"incurred\" as well as \"paid\": the difference between what has been or will be paid and what a provider bills but has no right to be paid is not recoverable, and the collateral source rule does not restore it.",
+   "currency": "\u00a7 41.0105 was added by Acts 2003, 78th Leg., ch. 204, \u00a7 13.08, and has not been amended; the 2011 opinion read the current text.",
+   "court": "highest",
+   "citation": "Haygood v. De Escabedo, 356 S.W.3d 390, 396-98 (Tex. 2011)",
+   "changed": false,
+   "courtlistener_court": "",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "due process and due course of law require that any defendant who fails to appear after promising to do so under the provisions of the Transportation Code, upon arrest for an offense defined in Title 7, Subtitle C therein, be prosecuted for the Transportation Code offense, not the broader Penal Code offense.",
    "question": "TxLaw.Rules.PE.CombinationsBailJumpingAndDocuments.CaseLaw.trafficPromise",
    "opinion": 1382375,
@@ -822,6 +882,21 @@
    "ok": true
   },
   {
+   "words": "It is a matter of the commonest knowledge that the interposition of a layer of fabric between a person\u2019s hand and an object upon which the hand is placed will not prevent that person from feeling the object thus concealed.",
+   "question": "TxLaw.Rules.PE.RetaliationIndecencyAndOfficials.CaseLaw.throughClothing",
+   "opinion": 1569110,
+   "name": "TxLaw.Rules.PE.RetaliationIndecencyAndOfficials.CaseLaw.throughClothing_ruling",
+   "module": "TxLaw.Rules.PE.RetaliationIndecencyAndOfficials",
+   "holding": "A hand on the outside of another's trousers over the genitals is a touching, and so sexual contact under \u00a7 21.07.",
+   "currency": "\u00a7 21.01(2) has since been amended as to whose breast counts and to except \u00a7\u00a7 21.11 and 21.12, and \u00a7 21.07 as to animals and civil commitment; 'any touching' and 'act of sexual contact' are unchanged.",
+   "court": "highest",
+   "citation": "Resnick v. State, 574 S.W.2d 558, 559-60 (Tex. Crim. App. 1978)",
+   "changed": false,
+   "courtlistener_court": "",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "made no effort to demonstrate that the Endsleys perpetrated any actual fraud on it and for that reason alone, individual liability could not attach to this corporate debt.",
    "question": "TxLaw.Rules.BO.ShareholderLiabilityAndVeilPiercing.CaseLaw.unnamedTheoriesNeedFraud",
    "opinion": 5110884,
@@ -852,6 +927,21 @@
    "ok": true
   },
   {
+   "words": "it is clear that Ordinance 011 does control or \u201cregulate\u201d the number of residential units that can be built per acre on land within the Town\u2019s ETJ",
+   "question": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.unitsPerAcreImplicit",
+   "opinion": 2737219,
+   "name": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.unitsPerAcreImplicit_ruling",
+   "module": "TxLaw.Rules.LG.PlattingPermitsAndLandSales",
+   "holding": "A two-acre minimum lot size applied in the extraterritorial jurisdiction regulates units per acre and violates \u00a7 212.003(a)(4).",
+   "currency": "\u00a7 212.003(a)(4) has not changed since the opinion.",
+   "court": "appeals",
+   "citation": "Town of Annetta South v. Seadrift Development, L.P., 446 S.W.3d 823 (Tex. App.\u2014Fort Worth 2014, pets. denied)",
+   "changed": false,
+   "courtlistener_court": "txctapp2",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "The trial court erred in not either including in its enforcement order the specific provisions sought to be enforced, or incorporating those provisions by express reference.",
    "question": "TxLaw.Rules.FA.FindingsEnforcementAndDismissalDeadlines.CaseLaw.enforcementOrderMayIncorporate",
    "opinion": 1790393,
@@ -878,6 +968,21 @@
    "citation": "Salahat v. Kincaid, 195 S.W.3d 342, 343-44 (Tex. App.\u2014Fort Worth 2006, no pet.)",
    "changed": false,
    "courtlistener_court": "texapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "the failure of Montoya or her attorney-in-fact to sign the deed created a void deed ab initio. A deed which is void cannot pass title even to an innocent purchaser from the grantee.",
+   "question": "TxLaw.Rules.PR.ConveyancesTrustsAndConstructionFunds.CaseLaw.unsignedDeedVoid",
+   "opinion": 2427912,
+   "name": "TxLaw.Rules.PR.ConveyancesTrustsAndConstructionFunds.CaseLaw.unsignedDeedVoid_ruling",
+   "module": "TxLaw.Rules.PR.ConveyancesTrustsAndConstructionFunds",
+   "holding": "A deed the grantor and her attorney-in-fact did not sign is void from the start under \u00a7 5.021 and passes no title, even to an innocent purchaser from the grantee.",
+   "currency": "\u00a7 5.021 has not been amended since its codification effective January 1, 1984; the opinion quotes it in the present words.",
+   "court": "appeals",
+   "citation": "Sanchez v. Telles, 960 S.W.2d 762, 768 (Tex. App.\u2014El Paso 1997, pet. denied)",
+   "changed": false,
+   "courtlistener_court": "txctapp8",
    "problems": "",
    "ok": true
   },
@@ -983,6 +1088,21 @@
    "citation": "Iliff v. Iliff, 339 S.W.3d 74 (Tex. 2011)",
    "changed": false,
    "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "As stated in Collins \u201c[s]ection 263.007(c)(1) requires only that county officials obtain an appraisal to establish the fair market value of the land and section 272.001(a) implicitly requires the same procedure.\u201d",
+   "question": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.appraisalUnderA",
+   "opinion": 9818784,
+   "name": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.appraisalUnderA_ruling",
+   "module": "TxLaw.Rules.LG.PlattingPermitsAndLandSales",
+   "holding": "Following Collins v. County of El Paso, a sale under \u00a7 272.001(a) needs an appraisal; one that supports the fair market value and the accepted bid satisfies it.",
+   "currency": "\u00a7 272.001 was amended in 2019 and 2023, after the opinion; the words of (a) on notice and bids and the appraisal words of (b), (f) and (h), on which the implied requirement rests, are in today's text.",
+   "court": "appeals",
+   "citation": "Killam Ranch Properties, Ltd. v. Webb County, 376 S.W.3d 146 (Tex. App.\u2014San Antonio 2012) (en banc)",
+   "changed": false,
+   "courtlistener_court": "",
    "problems": "",
    "ok": true
   },
@@ -1632,6 +1752,21 @@
    "ok": true
   },
   {
+   "words": "The statute unambiguously sources receipts from sales of tangible personal property to Texas if the taxpayer yields possession and control of the goods to a buyer at a location in this state even if the buyer subsequently transports those goods to another jurisdiction for consumption or use.",
+   "question": "TxLaw.Rules.TX.PossessoryInterestsRefundsAndApportionment.CaseLaw.transferOrDestination",
+   "opinion": 11275138,
+   "name": "TxLaw.Rules.TX.PossessoryInterestsRefundsAndApportionment.CaseLaw.transferOrDestination_ruling",
+   "module": "TxLaw.Rules.TX.PossessoryInterestsRefundsAndApportionment",
+   "holding": "\u00a7 171.103(a)(1) looks to where the buyer takes the goods, not to their ultimate destination.",
+   "currency": "The opinion of 2026 reads the present \u00a7 171.103(a)(1).",
+   "court": "highest",
+   "citation": "NuStar Energy, L.P. v. Hancock, No. 24-0037 (Tex. Mar. 13, 2026)",
+   "changed": false,
+   "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "the article, read literally, does not apply to the testimony of a witness in circumstances not specified in section one, nor does the article, read literally, prohibit the use of special testimonial procedures in circumstances not specified in section one. ... We hold, therefore, that Article 38.071 did not prohibit the admission of the closed circuit television testimony of B.J. and J.M.",
    "question": "TxLaw.Rules.CR.AbuseCaseEvidence.CaseLaw.closedCircuitOutsideArticle",
    "opinion": 1533215,
@@ -1722,6 +1857,21 @@
    "ok": true
   },
   {
+   "words": "We conclude that the legislature intended for LIBs to become payable if and when an employee becomes eligible to receive them--not before.",
+   "question": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits.CaseLaw.accrualDate",
+   "opinion": 2872050,
+   "name": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits.CaseLaw.accrualDate_ruling",
+   "module": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits",
+   "holding": "The rule making benefits retroactive to the date of disability was invalid.",
+   "currency": "The words of \u00a7 408.161 the court read ('paid until the death of the employee for') are unchanged; the 2023 amendment rewrote only the list of brain and burn injuries. A court of appeals decision; later opinions on disk cite it as 'no pet.'",
+   "court": "appeals",
+   "citation": "Mid-Century Ins. Co. v. Tex. Workers' Comp. Comm'n, 187 S.W.3d 754, 759 (Tex. App.\u2014Austin 2006, no pet.)",
+   "changed": false,
+   "courtlistener_court": "txctapp3",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "Thus, a defendant charged under \u00a7 39.02(a)(1) must mistreat another and must also know that his conduct is criminal or tortious.",
    "question": "TxLaw.Rules.PE.ObstructionOfficialAndPublicOrder.CaseLaw.knowsReachesMistreatment",
    "opinion": 1517162,
@@ -1752,6 +1902,21 @@
    "ok": true
   },
   {
+   "words": "Accordingly, we hold that Shumaker\u2019s filing with the County did not impact the City\u2019s imposition of requirements for the issuance of a City permit.",
+   "question": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.otherAgencyFiling",
+   "opinion": 2290665,
+   "name": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.otherAgencyFiling_ruling",
+   "module": "TxLaw.Rules.LG.PlattingPermitsAndLandSales",
+   "holding": "An application filed with the county does not fix the requirements the city applies to its own permit. Section 242.001(c), which keeps accrued chapter 245 rights when the extraterritorial jurisdiction changes, was held inapplicable only because the project was a mining operation and not a subdivision, so the answer does not reach plats and related permits under it. The court expressly did not decide about another agency of the same political subdivision, or a county permit issued before the city's jurisdiction grew.",
+   "currency": "\u00a7 245.002 has not been amended since 2005; the opinion reads the present (a) and (a-1).",
+   "court": "appeals",
+   "citation": "Shumaker Enterprises, Inc. v. City of Austin, 325 S.W.3d 812 (Tex. App.\u2014Austin 2010, no pet.)",
+   "changed": false,
+   "courtlistener_court": "",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "While the exclusivity provision of the Act would, on its face, protect Herrera from common law liability under such circumstances, we conclude that the Legislature could not have intended for the workers' compensation system to shield a worker from liability for his or her own intentional assault on a coworker.",
    "question": "TxLaw.Rules.LA.DiscriminationAndExclusiveRemedy.CaseLaw.coworkerIntentionalAssault",
    "opinion": 1686964,
@@ -1763,6 +1928,21 @@
    "citation": "Medina v. Herrera, 927 S.W.2d 597, 602-03 (Tex. 1996)",
    "changed": true,
    "courtlistener_court": "",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "demonstrate the Legislature's intent that \"knowingly\" refer only to the act of making or accepting a contribution or expenditure and not to whether the contribution or expenditure violated the Election Code.",
+   "question": "TxLaw.Rules.EL.ContestsAndInjunctiveRelief.CaseLaw.knowinglyActOnly",
+   "opinion": 1580987,
+   "name": "TxLaw.Rules.EL.ContestsAndInjunctiveRelief.CaseLaw.knowinglyActOnly_ruling",
+   "module": "TxLaw.Rules.EL.ContestsAndInjunctiveRelief",
+   "holding": "A plaintiff under \u00a7 253.131 need not prove that the defendant knew the contribution or expenditure violated the Election Code.",
+   "currency": "\u00a7 253.131 was last amended effective 1 September 1987, before the events decided; the opinion reads the current text.",
+   "court": "highest",
+   "citation": "Osterberg v. Peca, 12 S.W.3d 31, 38 (Tex. 2000)",
+   "changed": false,
+   "courtlistener_court": "tex",
    "problems": "",
    "ok": true
   },
@@ -1932,6 +2112,21 @@
    "ok": true
   },
   {
+   "words": "where injunctive relief is provided for by a specific statute, this court has held that the applicant need not prove these common law elements.",
+   "question": "TxLaw.Rules.EL.ContestsAndInjunctiveRelief.CaseLaw.noCommonLawElements",
+   "opinion": 4582737,
+   "name": "TxLaw.Rules.EL.ContestsAndInjunctiveRelief.CaseLaw.noCommonLawElements_ruling",
+   "module": "TxLaw.Rules.EL.ContestsAndInjunctiveRelief",
+   "holding": "An applicant for a temporary injunction under \u00a7 273.081 need not prove the common-law elements, including imminent, irreparable injury (it quotes *Cook v. Tom Brown Ministries* (El Paso 2012) that an adequate remedy at law need not be negated).",
+   "currency": "\u00a7 273.081 has not been amended since it took effect in 1986. The opinion binds its own district; later history was not checked. It decides temporary injunctions only. Risner v. Harris County Republican Party, 444 S.W.3d 327 (Tex. App.\u2014Houston [1st Dist.] 2014), recites imminent harm, irreparable injury and no adequate remedy at law as elements of a permanent injunction in a \u00a7 273.081 case, without considering whether the statute displaces them.",
+   "court": "appeals",
+   "citation": "Hughs v. Dikeman, Nos. 14-19-00969-CV, 14-20-00078-CV, slip op. at 28 (Tex. App.\u2014Houston [14th Dist.] Oct. 27, 2020) (substitute op.)",
+   "changed": false,
+   "courtlistener_court": "txctapp14",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "When all section 71.051(b) factors in a case favor the conclusion that an action or claim would be more properly held in a forum outside Texas, as they do here, the ... statute requires the trial court to grant motions requesting that it decline to exercise its jurisdiction",
    "question": "TxLaw.Rules.CP.ForumArbitrationAndProducts.CaseLaw.allFactorsFavor",
    "opinion": 895069,
@@ -2033,6 +2228,21 @@
    "citation": "Willacy Cnty. Appraisal Dist. v. Sebastian Cotton & Grain, Ltd., 555 S.W.3d 29 (Tex. 2018)",
    "changed": false,
    "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "We hold a defect in verification under Section 214.0012 is not jurisdictional and the City waived any complaint regarding defects in verification by not specially excepting.",
+   "question": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.unverifiedPetition",
+   "opinion": 5112766,
+   "name": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.unverifiedPetition_ruling",
+   "module": "TxLaw.Rules.LG.PlattingPermitsAndLandSales",
+   "holding": "A missing verification does not keep the district court from hearing the petition, and the city waives the complaint unless it specially excepts.",
+   "currency": "\u00a7 214.0012 was last amended in 2019, after the opinion; the words of (a) asking for a verified petition, which it read, are in today's text.",
+   "court": "appeals",
+   "citation": "City of Houston v. Carlson, 393 S.W.3d 350 (Tex. App.\u2014Houston [14th Dist.] 2012)",
+   "changed": false,
+   "courtlistener_court": "",
    "problems": "",
    "ok": true
   },
@@ -2247,6 +2457,21 @@
    "ok": true
   },
   {
+   "words": "Section 171.106 continues to provide the exclusive formula for apportioning the franchise tax and, by its terms, precludes the taxpayer from using the Compact\u2019s three-factor formula.",
+   "question": "TxLaw.Rules.TX.PossessoryInterestsRefundsAndApportionment.CaseLaw.compactElection",
+   "opinion": 6107722,
+   "name": "TxLaw.Rules.TX.PossessoryInterestsRefundsAndApportionment.CaseLaw.compactElection_ruling",
+   "module": "TxLaw.Rules.TX.PossessoryInterestsRefundsAndApportionment",
+   "holding": "The Compact's election is not open for the franchise tax; \u00a7 171.106 is the only way to apportion margin.",
+   "currency": "The opinion read \u00a7 171.106 for reports of 2008 to 2010. Two later changes added subsection (g) for Internet hosting (H.B. 500, reports due from January 1, 2014) and subsection (h) for broadcasters (effective January 1, 2018). Each is another exception within the section and leaves (a) as the court read it.",
+   "court": "highest",
+   "citation": "Graphic Packaging Corp. v. Hegar, 538 S.W.3d 89 (Tex. 2017)",
+   "changed": false,
+   "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "We further hold that an otherwise valid agreement under section 1.111(e) of the Property Tax Code may be voidable if there is factually and legally sufficient evidence to support a finding of fraud",
    "question": "TxLaw.Rules.TX.ValuationTaxSalesAndRefunds.CaseLaw.fraudulentAgreement",
    "opinion": 6109716,
@@ -2423,6 +2648,21 @@
    "citation": "KPMG Peat Marwick v. Harrison Cnty. Hous. Fin. Corp., 988 S.W.2d 746, 749 (Tex. 1999)",
    "changed": false,
    "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "It is the act of making such statements that is the gravamen of the offense, while actual acquisition of property or credit is not a required element of the offense.",
+   "question": "TxLaw.Rules.PE.ObjectivesJurisdictionAndDocumentFraud.CaseLaw.acquisitionRequired",
+   "opinion": 2406069,
+   "name": "TxLaw.Rules.PE.ObjectivesJurisdictionAndDocumentFraud.CaseLaw.acquisitionRequired_ruling",
+   "module": "TxLaw.Rules.PE.ObjectivesJurisdictionAndDocumentFraud",
+   "holding": "\u00a7 32.32 punishes the making of the false statement, not an acquisition, so it is not a special statute that displaces a theft prosecution under \u00a7 31.03.",
+   "currency": "Read the text before the value grades and the 2007 rewording of (b); (b) still punishes one who makes the statement 'to obtain property or credit'.",
+   "court": "highest",
+   "citation": "Cheney v. State, 755 S.W.2d 123, 129 (Tex. Crim. App. 1988)",
+   "changed": false,
+   "courtlistener_court": "texcrimapp",
    "problems": "",
    "ok": true
   },
@@ -2877,6 +3117,21 @@
    "ok": true
   },
   {
+   "words": "We therefore conclude that sections 212.002 and 212.003 apply only to zoning statutes, not water control measures such as the Ordinance.",
+   "question": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.waterQualityMeasure",
+   "opinion": 1870416,
+   "name": "TxLaw.Rules.LG.PlattingPermitsAndLandSales.CaseLaw.waterQualityMeasure_ruling",
+   "module": "TxLaw.Rules.LG.PlattingPermitsAndLandSales",
+   "holding": "A water quality control ordinance that is not a zoning regulation is not subject to \u00a7\u00a7 212.002 and 212.003, though it limits impervious cover.",
+   "currency": "\u00a7 212.003(a) was amended in 2001 (adding (a)(5)) and 2003 (adding groundwater ordinances); (a)(1)-(4), which Quick read, are unchanged, and Annetta South (2014) distinguishes Quick as a water control case without questioning it.",
+   "court": "highest",
+   "citation": "Quick v. City of Austin, 7 S.W.3d 109, 121 (Tex. 1998)",
+   "changed": true,
+   "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "we refused the writ of error in a case that explicitly held that the innocent-purchaser doctrine cannot protect those who claim under a void deed",
    "question": "TxLaw.Rules.PR.LisPendensRecordingAndExecutoryContracts.CaseLaw.voidChain",
    "opinion": 2828796,
@@ -2892,6 +3147,21 @@
    "ok": true
   },
   {
+   "words": "we therefore hold only that a lack of territorial jurisdiction in the criminal sense is not a jurisdictional bar to a Texas court's consideration of a civil protective-order application",
+   "question": "TxLaw.Rules.PE.ObjectivesJurisdictionAndDocumentFraud.CaseLaw.civilProtectiveOrder",
+   "opinion": 9974005,
+   "name": "TxLaw.Rules.PE.ObjectivesJurisdictionAndDocumentFraud.CaseLaw.civilProtectiveOrder_ruling",
+   "module": "TxLaw.Rules.PE.ObjectivesJurisdictionAndDocumentFraud",
+   "holding": "Territorial jurisdiction under \u00a7 1.04 is a requirement of criminal prosecutions; a court needs only subject-matter and personal jurisdiction for a Chapter 7B protective order. The Court left open whether conduct wholly elsewhere makes the applicant a victim of a Penal Code offense.",
+   "currency": "Decided in 2024 on \u00a7 1.04 as it still reads (last amended 1993).",
+   "court": "highest",
+   "citation": "Goldstein v. Sabatino, No. 22-0678 (Tex. May 24, 2024)",
+   "changed": false,
+   "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "render judgment that Texas Mutual did not waive the right to contest the extent of Ochoa's injury by not disputing the extent of that injury within the initial sixty-day period",
    "question": "TxLaw.Rules.LA.CompensationDisputesAndSubrogation.CaseLaw.waiverReachesExtent",
    "opinion": 3130190,
@@ -2903,6 +3173,21 @@
    "citation": "Tex. Mut. Ins. Co. v. Ochoa, No. 04-09-00401-CV (Tex. App.\u2014San Antonio July 21, 2010) (mem. op.), following State Office of Risk Management v. Lawton, 295 S.W.3d 646, 649\u201350 (Tex. 2009)",
    "changed": false,
    "courtlistener_court": "txctapp4",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "A \u201cservice\u201d is \u201cperformed in this state\u201d if the labor for the benefit of another is done in Texas.",
+   "question": "TxLaw.Rules.TX.PossessoryInterestsRefundsAndApportionment.CaseLaw.whereServicePerformed",
+   "opinion": 6327119,
+   "name": "TxLaw.Rules.TX.PossessoryInterestsRefundsAndApportionment.CaseLaw.whereServicePerformed_ruling",
+   "module": "TxLaw.Rules.TX.PossessoryInterestsRefundsAndApportionment",
+   "holding": "A service is located where the taxpayer's personnel or equipment physically does the useful work for the customer, not where the customer receives it.",
+   "currency": "\u00a7 171.103(a)(2) has not been amended since the opinion; its last amendment took effect January 1, 2014.",
+   "court": "highest",
+   "citation": "Sirius XM Radio, Inc. v. Hegar, 643 S.W.3d 402 (Tex. 2022)",
+   "changed": false,
+   "courtlistener_court": "tex",
    "problems": "",
    "ok": true
   },
@@ -2978,6 +3263,21 @@
    "citation": "Liverman v. State, 470 S.W.3d 831 (Tex. Crim. App. 2015)",
    "changed": false,
    "courtlistener_court": "texcrimapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "Therefore, we conclude that a premises owner can be a general contractor under the definition provided in the Act.",
+   "question": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits.CaseLaw.premisesOwner",
+   "opinion": 9513077,
+   "name": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits.CaseLaw.premisesOwner_ruling",
+   "module": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits",
+   "holding": "A premises owner that meets the definition of general contractor and provides the coverage is a statutory employer.",
+   "currency": "\u00a7 406.123 was last amended in 2005 and \u00a7 406.121 not since 1993.",
+   "court": "highest",
+   "citation": "Entergy Gulf States, Inc. v. Summers, 282 S.W.3d 433 (Tex. 2009)",
+   "changed": false,
+   "courtlistener_court": "tex",
    "problems": "",
    "ok": true
   },
@@ -3098,6 +3398,21 @@
    "citation": "State v. Condran, 951 S.W.2d 178, 192 (Tex. App.\u2014Dallas 1997), pet. dism'd, improvidently granted, 977 S.W.2d 144 (Tex. Crim. App. 1998) (per curiam)",
    "changed": false,
    "courtlistener_court": "txctapp5",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "the Legislature has established LIBs as a permanent right to benefits with no procedure to re-open that determination.",
+   "question": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits.CaseLaw.eligibilityPermanent",
+   "opinion": 9810953,
+   "name": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits.CaseLaw.eligibilityPermanent_ruling",
+   "module": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits",
+   "holding": "The division has no jurisdiction to reopen an eligibility determination.",
+   "currency": "H.B. 2468 (2023) changed \u00a7 408.161(a)(6)\u2013(7) but not 'paid until the death'. Its periodic review and suspension reach only first responders' benefits under \u00a7 408.1615.",
+   "court": "highest",
+   "citation": "Liberty Mut. Ins. Co. v. Adcock, 412 S.W.3d 492 (Tex. 2013)",
+   "changed": false,
+   "courtlistener_court": "tex",
    "problems": "",
    "ok": true
   },
