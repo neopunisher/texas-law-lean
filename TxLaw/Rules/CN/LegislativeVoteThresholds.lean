@@ -705,7 +705,19 @@ def returnOnAdjournmentDay : OpenQuestion where
     so the bill is not law without an override (`art4_14_law`)."
 
 theorem whoCountsAsAMember_settled : Settled whoCountsAsAMember := sorry
-theorem quorumForOverrideAndImpeachment_settled : Settled quorumForOverrideAndImpeachment := sorry
+
+def quorumForOverrideAndImpeachment_statute : StatuteAnswer quorumForOverrideAndImpeachment where
+  citation := "Tex. Const. art. III, § 10"
+  code := .CN
+  sect := "3.10"
+  words := "Two-thirds of each House shall constitute a quorum to do business"
+  holding := "Yes. Reconsidering and passing a vetoed bill or item, and the Senate's vote to convict, \
+    are business of a House, and a smaller number may only adjourn and compel attendance. The \
+    'members present' and 'Senators present' clauses of art. IV § 14 and art. XV § 3 set the \
+    fraction, not the attendance needed to act. The Senate sitting as a Court of Impeachment \
+    is still the Senate (see also Gov't Code § 665.026, which requires each member to attend)."
+  changed := false
+
 theorem secondHouseOverrideBase_settled : Settled secondHouseOverrideBase := sorry
 theorem sessionDaysCounted_settled : Settled sessionDaysCounted := sorry
 theorem phasesAreExclusive_settled : Settled phasesAreExclusive := sorry

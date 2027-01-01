@@ -326,7 +326,17 @@ def whoGetsThirtyDays : OpenQuestion where
     reach a tenant whose written lease (a) also describes?"
   assumed := "Yes: any residential tenant with a lease (`foreclosurePurchaser`)."
 
-theorem whoGetsThirtyDays_settled : Settled whoGetsThirtyDays := sorry
+def whoGetsThirtyDays_statute : StatuteAnswer whoGetsThirtyDays where
+  citation := "Tex. Prop. Code § 24.005(b)"
+  code := .PR
+  sect := "24.005"
+  words := "the purchaser must give a residential tenant of the building at least 30 days' written \
+    notice to vacate if the purchaser chooses not to continue the lease"
+  holding := "The sentence reaches 'a residential tenant of the building' whose lease is junior to the \
+    foreclosed lien and who pays timely and is not in default under 'the tenant's lease'. A \
+    tenant with a written lease is exactly that, and its place in (b) does not take such \
+    tenants out."
+  changed := false
 
 /-- `Facts.noticeGiven`. -/
 def mailedNoticeDay : OpenQuestion where

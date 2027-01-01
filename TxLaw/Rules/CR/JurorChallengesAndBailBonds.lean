@@ -894,10 +894,38 @@ def misdemeanorMotion : OpenQuestion where
   assumed := "No (`s35_23_rule`): in misdemeanor cases the court may permit separation at any \
     time before the verdict."
 
-theorem cashOnlyBail_settled : Settled cashOnlyBail := sorry
+def cashOnlyBail_ruling : Ruling cashOnlyBail where
+  citation := "Ex parte Deaton, 582 S.W.2d 151, 152-53 (Tex. Crim. App. 1979)"
+  opinion := 1522556
+  court := .highest
+  words := "It does not grant to the court the authority to deny a defendant the right of posting a \
+    surety bond in a bailable case"
+  holding := "A court may not require a cash bond in place of a bond with sureties (Deaton, bond pending \
+    appeal). Ex parte Rodriquez, 583 S.W.2d 792, says the same of pretrial bail."
+  changed := false
+  currency := "Art. 17.02 was amended in 2011, 2015 and 2021; the proviso letting the defendant deposit \
+    cash 'in lieu of having sureties' still gives the choice to the defendant. Art. 23.05(a) \
+    is a separate statutory exception."
+
 theorem namedWithoutReceipt_settled : Settled namedWithoutReceipt := sorry
 theorem heldWithoutCapias_settled : Settled heldWithoutCapias := sorry
-theorem shuffleTiming_settled : Settled shuffleTiming := sorry
+
+def shuffleTiming_ruling : Ruling shuffleTiming where
+  citation := "Williams v. State, 719 S.W.2d 573, 575 (Tex. Crim. App. 1986)"
+  opinion := 2409793
+  court := .highest
+  words := "To be timely the motion to shuffle must be presented or urged prior to the commencement of \
+    the voir dire examination of the jury panel assigned to the case"
+  holding := "A shuffle must be urged before voir dire of the assigned panel begins. In a non-capital \
+    case voir dire begins when the State is recognized and starts its examination (Williams). \
+    In a capital case, with the venire seated and the defendant given a chance to ask, it \
+    begins when the trial judge starts the art. 35.17 examination of the panel; a party also \
+    has no right to wait until juror questionnaires are reviewed (Davis v. State, 782 S.W.2d \
+    211, 214-15 (Tex. Crim. App. 1989))."
+  changed := false
+  currency := "Art. 35.11 was amended in 1991 (method of random selection). The amendment sets no \
+    different time for the motion."
+
 theorem secondShuffle_settled : Settled secondShuffle := sorry
 theorem separationAfterCharge_settled : Settled separationAfterCharge := sorry
 theorem misdemeanorMotion_settled : Settled misdemeanorMotion := sorry

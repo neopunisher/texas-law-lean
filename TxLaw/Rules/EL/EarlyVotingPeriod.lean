@@ -437,7 +437,21 @@ def cReachesE : OpenQuestion where
   assumed := "No: (c) is applied only to first days under (a) or (b) (`period`)."
 
 theorem bOrEGoverns_settled : Settled bOrEGoverns := sorry
-theorem bLastDay_settled : Settled bLastDay := sorry
+
+def bLastDay_statute : StatuteAnswer bLastDay where
+  citation := "Tex. Elec. Code § 85.001(a)-(b)"
+  code := .EL
+  sect := "85.001"
+  words := "continues through the fourth day before election day, except as otherwise provided by this \
+    section ... For a special runoff election for the office of state senator or state \
+    representative or for a runoff primary election, the period begins on the 10th day before \
+    election day."
+  holding := "Yes. (a) fixes both ends 'except as otherwise provided by this section', and (b) provides \
+    otherwise only for the day the period begins. So (a)'s last day stands: the fourth day \
+    before election day, or the day before under the amended text. This does not decide the \
+    separate overlap of (b) with (e)."
+  changed := false
+
 theorem regularBusinessDay_settled : Settled regularBusinessDay := sorry
 theorem legalStateHoliday_settled : Settled legalStateHoliday := sorry
 theorem dPrescribedDate_settled : Settled dPrescribedDate := sorry

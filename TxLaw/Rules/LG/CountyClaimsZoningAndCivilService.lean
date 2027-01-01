@@ -980,7 +980,23 @@ def tortClaimPresentment : OpenQuestion where
   assumed := "No: the Tort Claims Act's notice is exclusive (the Dallas court of appeals in \
     Parsons v. Dallas County and Dallas County v. Posey; subsequent history not checked)."
 
-theorem tortClaimPresentment_settled : Settled tortClaimPresentment := sorry
+def tortClaimPresentment_ruling : Ruling tortClaimPresentment where
+  citation := "Dallas County v. Posey, 239 S.W.3d 336, 340 (Tex. App.—Dallas 2007), rev'd on other \
+    grounds, 290 S.W.3d 869 (Tex. 2009)"
+  opinion := 2355771
+  court := .appeals
+  words := "the notice provision contained in section 101.101(a) of that act constitutes the exclusive \
+    notice requirement for bringing suit under that statute ... Accordingly, the notice \
+    provision of section 89.004(a) is inapplicable to the plaintiffs’ claims brought under the \
+    tort claims act."
+  holding := "A Tort Claims Act claim need not also be presented under 89.004(a); the Act's own notice \
+    is exclusive."
+  changed := false
+  currency := "The Supreme Court's reversal (290 S.W.3d 869) turned on the immunity waiver, not \
+    presentment. LG 89.004 was last amended effective September 1, 2003, after this suit was \
+    filed; CP 101.101 dates from 1985. Jefferson County v. Farris, No. 01-17-00493-CV (Tex. \
+    App.—Houston [1st Dist.] Dec. 28, 2018), likewise held that presentment under chapter 89 \
+    is not a statutory prerequisite to a Tort Claims Act suit."
 
 /-- `Presentment.injunctionException`. -/
 def injunctionAgainstOfficial : OpenQuestion where

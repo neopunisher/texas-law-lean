@@ -1276,7 +1276,16 @@ def cureWindowWeekend : OpenQuestion where
     89th day is a Saturday, Sunday or holiday, is the time extended?"
   assumed := "Yes, to the next day that is not one (Gov't Code § 311.014(b))."
 
-theorem cureWindowWeekend_settled : Settled cureWindowWeekend := sorry
+def cureWindowWeekend_statute : StatuteAnswer cureWindowWeekend where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. The window in CPRC § 9.012(d), 'before the 90th day', is a period counted forward \
+    whose last day is the 89th. CPRC § 1.002 applies ch. 311, so a weekend or holiday 89th day \
+    carries the period to the next business day."
+  changed := false
 
 /-- `Setting.open`. -/
 def noticeAtTrial : OpenQuestion where
@@ -1350,7 +1359,16 @@ def demandAndCosts : OpenQuestion where
     fees. Are costs recoverable without the demand?"
   assumed := "Yes."
 
-theorem demandAndCosts_settled : Settled demandAndCosts := sorry
+def demandAndCosts_statute : StatuteAnswer demandAndCosts where
+  citation := "Tex. Civ. Prac. & Rem. Code § 16.034(a), (b)"
+  code := .CP
+  sect := "16.034"
+  words := "To recover attorney's fees, the person seeking possession must give the person unlawfully \
+    in possession a written demand"
+  holding := "Yes. § 16.034(b) makes the written demand a condition of recovering attorney's fees only \
+    and does not mention costs. That § 16.034(c) has the demand warn of a judgment for costs \
+    as well as fees does not extend the condition in (b) to costs."
+  changed := false
 
 /-- `s17044b`. -/
 def neitherPlaceNorAgent : OpenQuestion where
@@ -1359,7 +1377,14 @@ def neitherPlaceNorAgent : OpenQuestion where
     business in this state or a designated agent', require that it maintain neither?"
   assumed := "Yes, neither."
 
-theorem neitherPlaceNorAgent_settled : Settled neitherPlaceNorAgent := sorry
+def neitherPlaceNorAgent_statute : StatuteAnswer neitherPlaceNorAgent where
+  citation := "Tex. Civ. Prac. & Rem. Code § 17.044(b)"
+  code := .CP
+  sect := "17.044"
+  words := "does not maintain a regular place of business in this state or a designated agent for \
+    service of process"
+  holding := "The nonresident must maintain neither. 'Does not maintain A or B' negates both."
+  changed := false
 
 /-- `s17044c`. -/
 def residentHeir : OpenQuestion where
@@ -1502,7 +1527,18 @@ def estateAsPlaintiff : OpenQuestion where
     itself be the plaintiff?"
   assumed := "No: a representative or an heir sues."
 
-theorem estateAsPlaintiff_settled : Settled estateAsPlaintiff := sorry
+def estateAsPlaintiff_ruling : Ruling estateAsPlaintiff where
+  citation := "Austin Nursing Ctr., Inc. v. Lovato, 171 S.W.3d 845, 849 (Tex. 2005)"
+  opinion := 894666
+  court := .highest
+  words := "a decedent’s estate “is not a legal entity and may not properly sue or be sued as such ... \
+    Although a minor, incompetent, or estate may have suffered an injury and thus have a \
+    justiciable interest in the controversy, these parties lack the legal authority to sue; \
+    the law therefore grants another party the capacity to sue on their behalf"
+  holding := "An estate is not a legal entity and cannot sue as such. Another party, such as the \
+    personal representative (or heirs in some circumstances), has the capacity to sue for it."
+  changed := false
+  currency := "Sec. 71.021 has not been amended since its 1985 codification."
 
 /-- `coveredPublisher`. -/
 def otherMedia : OpenQuestion where

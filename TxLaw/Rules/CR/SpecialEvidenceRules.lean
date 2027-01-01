@@ -850,7 +850,14 @@ def understandAndSpeak : OpenQuestion where
     understand and speak the English language\"?"
   assumed := "Yes: lacking either one is enough."
 
-theorem understandAndSpeak_settled : Settled understandAndSpeak := sorry
+def understandAndSpeak_statute : StatuteAnswer understandAndSpeak where
+  citation := "Tex. Code Crim. Proc. art. 38.30(a)"
+  code := .CR
+  sect := "38.30"
+  words := "does not understand and speak the English language, an interpreter must be appointed"
+  holding := "Yes. A person who lacks either ability does not 'understand and speak' English, so the \
+    condition for appointing an interpreter is met."
+  changed := false
 
 /-- `s57002_mayAppoint`. -/
 def basicLicenseeAsUnlicensed : OpenQuestion where
@@ -903,7 +910,16 @@ def capitalMurderIsMurder : OpenQuestion where
   question := "Is a prosecution for capital murder a \"prosecution for murder\" under art. 38.36?"
   assumed := "Yes."
 
-theorem capitalMurderIsMurder_settled : Settled capitalMurderIsMurder := sorry
+def capitalMurderIsMurder_statute : StatuteAnswer capitalMurderIsMurder where
+  citation := "Tex. Penal Code § 19.03(a); Tex. Code Crim. Proc. art. 38.36"
+  code := .PE
+  sect := "19.03"
+  words := "A person commits an offense if the person commits murder as defined under Section \
+    19.02(b)(1) and:"
+  holding := "Yes. Capital murder is by definition murder under § 19.02(b)(1) with an added \
+    circumstance, so a prosecution for it is a prosecution for murder within art. 38.36's 'all \
+    prosecutions for murder'."
+  changed := false
 
 /-- `s3836a_admissible`. -/
 def rulesOfEvidenceStillApply : OpenQuestion where

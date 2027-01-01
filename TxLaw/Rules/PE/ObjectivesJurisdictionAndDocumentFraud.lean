@@ -887,7 +887,15 @@ def creditListOpen : OpenQuestion where
   question := "Is the list of § 32.32(a), which says 'credit' includes seven things, closed?"
   assumed := "No: something unlisted may be found to be credit (`isCredit`)."
 
-theorem creditListOpen_settled : Settled creditListOpen := sorry
+def creditListOpen_statute : StatuteAnswer creditListOpen where
+  citation := "Tex. Penal Code §§ 32.32(a), 1.05(a)"
+  code := .PE
+  sect := "32.32"
+  words := "For purposes of this section, \"credit\" includes:"
+  holding := "'Includes', unlike 'means', names items within a term without closing it, and § 1.05(a) \
+    reads the code by the fair import of its terms. Something not listed may still be \
+    'credit'."
+  changed := false
 
 def valueMeasured : OpenQuestion where
   sections := [(.PE, "32.32")]

@@ -1276,7 +1276,16 @@ def overtActByBoth : OpenQuestion where
     § 15.02(a)(2)?"
   assumed := "Both, as written (`conspiresToCommit`)."
 
-theorem overtActByBoth_settled : Settled overtActByBoth := sorry
+def overtActByBoth_statute : StatuteAnswer overtActByBoth where
+  citation := "Tex. Penal Code § 71.01(b)"
+  code := .PE
+  sect := "71.01"
+  words := "and that person and one or more of them perform an overt act in pursuance of the \
+    agreement."
+  holding := "The conjunction 'and' requires an overt act involving the accused and at least one other. \
+    § 15.02(a)(2) says 'he or one or more of them', which shows the legislature uses 'or' when \
+    one actor's act is enough."
+  changed := false
 
 /-- `isGangMember`. -/
 def gangMember : OpenQuestion where
@@ -1285,7 +1294,21 @@ def gangMember : OpenQuestion where
     regularly associate in the commission of criminal activities?"
   assumed := "Yes: a member is one of those § 71.01(d) counts (`isGangMember`)."
 
-theorem gangMember_settled : Settled gangMember := sorry
+def gangMember_ruling : Ruling gangMember where
+  citation := "Ex parte Flores, 483 S.W.3d 632 (Tex. App.—Houston [14th Dist.] 2015)"
+  opinion := 4057450
+  court := .appeals
+  words := "Read together, these provisions indicate that a gang “member” must be one of the three or \
+    more persons who continuously or regularly associate in the commission of criminal \
+    activities ... To be a member, an individual must be one of three or more persons with a \
+    common identifying sign, symbol, or identifiable leadership and must also continuously or \
+    regularly associate in the commission of criminal activities."
+  holding := "Yes. A member must himself be one of those who continuously or regularly associate in the \
+    commission of criminal activities. The court so construed the statute in rejecting a \
+    facial constitutional challenge."
+  changed := false
+  currency := "PE 71.01 was amended in 2023 to add a definition of foreign terrorist organization; \
+    71.01(d) reads as it did."
 
 /-- `isForeignTerroristOrganization`. -/
 def drugCartel : OpenQuestion where

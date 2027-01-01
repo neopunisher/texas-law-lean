@@ -1388,7 +1388,15 @@ def feesOnOtherMotions : OpenQuestion where
     motion under § 25.25(h)?"
   assumed := "Yes: each is 'a motion filed under Section 25.25' (`a_covered`)."
 
-theorem feesOnOtherMotions_settled : Settled feesOnOtherMotions := sorry
+def feesOnOtherMotions_statute : StatuteAnswer feesOnOtherMotions where
+  citation := "Tex. Tax Code § 42.29(a)"
+  code := .TX
+  sect := "42.29"
+  words := "in an appeal to the court of a determination of an appraisal review board on a motion \
+    filed under Section 25.25"
+  holding := "Yes. A (c-1) motion and a joint motion under (h) are both motions filed under § 25.25, and \
+    § 42.29(a) draws no distinction among them."
+  changed := false
 
 /-- `e_exempt`, `e_readings_differ`. -/
 def higherEdEitherLetting : OpenQuestion where
@@ -1447,7 +1455,19 @@ def equitableTitleOwns : OpenQuestion where
     § 11.182(b)?"
   assumed := "Yes (`owns`)."
 
-theorem equitableTitleOwns_settled : Settled equitableTitleOwns := sorry
+def equitableTitleOwns_ruling : Ruling equitableTitleOwns where
+  citation := "AHF-Arbors at Huntsville I, LLC v. Walker Cnty. Appraisal Dist., 410 S.W.3d 831 (Tex. \
+    2012)"
+  opinion := 9810729
+  court := .highest
+  words := "We hold that equitable title is sufficient ... Accordingly, we hold that a CHDO’s \
+    equitable ownership of property qualifies for an exemption under Section 11.182(b)."
+  holding := "Yes. A community housing development organization with equitable title 'owns' the property \
+    for § 11.182(b). Reaffirmed in Galveston CAD v. TRQ Captain's Landing, 423 S.W.3d 374 \
+    (Tex. 2014)."
+  changed := false
+  currency := "11.182 was last amended in 2013 (eff. Jan. 1, 2014), after AHF-Arbors; the 'it owns' \
+    language of (b) remains."
 
 /-- `c_barred`. -/
 def anniversaryMidYear : OpenQuestion where

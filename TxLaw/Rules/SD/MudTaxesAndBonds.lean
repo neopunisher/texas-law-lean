@@ -537,7 +537,6 @@ example : a { contractPayments := true } = true ∧
 example : s0403b { election := some { yes := 7, no := 3 }, boardMayAmend := true } = true := by
   decide
 
-
 namespace CaseLaw
 
 /-- `Tally.majority`, `Tally.twoThirds` and everything built on them (`blank_ballots_can_decide`). -/
@@ -624,7 +623,17 @@ def refundedDebtInCap : OpenQuestion where
     under Water Code § 54.514(e) or Gov't Code ch. 1207 is not counted (`RoadDebt.discharging`)."
 
 theorem whoAreVotersVoting_settled : Settled whoAreVotersVoting := sorry
-theorem twoThirdsAtLeast_settled : Settled twoThirdsAtLeast := sorry
+
+def twoThirdsAtLeast_statute : StatuteAnswer twoThirdsAtLeast where
+  citation := "Tex. Spec. Dist. Code § 7887.0401(c)"
+  code := .SD
+  sect := "7887.0401"
+  words := "approved by a vote of a two-thirds majority of the district voters voting at an election \
+    held for that purpose."
+  holding := "A two-thirds majority is met by exactly two-thirds; the words do not say 'more than'. With \
+    no votes for the proposition there is no majority of any kind and no approval by vote."
+  changed := false
+
 theorem payablePartlyFromTaxes_settled : Settled payablePartlyFromTaxes := sorry
 theorem whatIsOtherRevenue_settled : Settled whatIsOtherRevenue := sorry
 theorem aOrBGoverns_settled : Settled aOrBGoverns := sorry

@@ -746,7 +746,16 @@ def writingWhenAbsent : OpenQuestion where
     deems proper\", must the answer still be in writing?"
   assumed := "Yes (`s3627_answerProper`)."
 
-theorem writingWhenAbsent_settled : Settled writingWhenAbsent := sorry
+def writingWhenAbsent_statute : StatuteAnswer writingWhenAbsent where
+  citation := "Tex. Code Crim. Proc. art. 36.27"
+  code := .CR
+  sect := "36.27"
+  words := "The court shall answer any such communication in writing"
+  holding := "Yes. The writing requirement covers any communication relative to the cause. 'As he deems \
+    proper' excuses only the submission to the defendant and counsel when they cannot be \
+    secured, and the next sentence still speaks of the written instruction or answer being \
+    read in open court."
+  changed := false
 
 /-- `s3628_disagreementShown` depends on this. -/
 def bareRequestShowsDisagreement : OpenQuestion where

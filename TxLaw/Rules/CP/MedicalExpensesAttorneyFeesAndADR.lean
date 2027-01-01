@@ -799,7 +799,17 @@ def reportingOverConfidentiality : OpenQuestion where
   assumed := "Yes. Subsection (d) keeps every participant subject to those chapters, and that \
     specific duty governs."
 
-theorem reportingOverConfidentiality_settled : Settled reportingOverConfidentiality := sorry
+def reportingOverConfidentiality_statute : StatuteAnswer reportingOverConfidentiality where
+  citation := "Tex. Civ. Prac. & Rem. Code §§ 154.053(d), 154.073(f)"
+  code := .CP
+  sect := "154.053"
+  words := "Each participant, including the impartial third party, to an alternative dispute \
+    resolution procedure is subject to the requirements of Subchapter B, Chapter 261, Family \
+    Code, and Subchapter C, Chapter 48, Human Resources Code."
+  holding := "Yes. § 154.053(d) keeps every participant, including the impartial third party, subject to \
+    those reporting chapters despite the confidentiality in (b) and (c), and § 154.073(f) says \
+    that section's confidentiality does not affect the duty to report."
+  changed := false
 
 end CaseLaw
 

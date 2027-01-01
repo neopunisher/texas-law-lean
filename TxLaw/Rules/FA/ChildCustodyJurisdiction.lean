@@ -978,7 +978,17 @@ def allDeclinedNeedsACourt : OpenQuestion where
     'all' of them have trivially declined?"
   assumed := "No: at least one such court must exist and have declined."
 
-theorem allDeclinedNeedsACourt_settled : Settled allDeclinedNeedsACourt := sorry
+def allDeclinedNeedsACourt_statute : StatuteAnswer allDeclinedNeedsACourt where
+  citation := "Tex. Fam. Code § 152.201(a)(3)-(4)"
+  code := .FA
+  sect := "152.201"
+  words := "all courts having jurisdiction under Subdivision (1) or (2) have declined to exercise \
+    jurisdiction on the ground that a court of this state is the more appropriate forum"
+  holding := "No. The words require courts that have declined, on a stated ground. The case of no such \
+    court is covered separately by (a)(4). If (a)(3) were met by an empty set, every state \
+    would have (a)(3) jurisdiction when no state had (1) or (2), and (a)(4) could never supply \
+    jurisdiction that the other subdivisions did not."
+  changed := false
 
 /-- `timely`. -/
 def atTheTimeOfThePleadings : OpenQuestion where

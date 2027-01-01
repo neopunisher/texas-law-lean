@@ -505,7 +505,17 @@ theorem elderlyAddOnPerProceeding_settled : Settled elderlyAddOnPerProceeding :=
 theorem injunctionCapPerOrder_settled : Settled injunctionCapPerOrder := sorry
 theorem localProsecutorExceptions_settled : Settled localProsecutorExceptions := sorry
 theorem calendarReckoning_settled : Settled calendarReckoning := sorry
-theorem sevenDayCounting_settled : Settled sevenDayCounting := sorry
+
+def sevenDayCounting_statute : StatuteAnswer sevenDayCounting where
+  citation := "Tex. Gov't Code § 311.014(a); Tex. Bus. & Com. Code § 17.47(a)"
+  code := .GV
+  sect := "311.014"
+  words := "In computing a period of days, the first day is excluded and the last day is included."
+  holding := "Contact on day c allows filing on day c + 7. 'At least seven days prior' is a period of \
+    days; excluding one end and including the other gives seven. The statute does not ask for \
+    clear or entire days. Chapter 311 applies to the Business & Commerce Code and its \
+    amendments (§ 311.002)."
+  changed := false
 
 def restorationLookback_ruling : Ruling restorationLookback where
   citation := "Thomas v. State, 226 S.W.3d 697, 710 (Tex. App.—Corpus Christi 2007, pet. dism'd)"

@@ -1131,7 +1131,18 @@ theorem delegatedExhaustion_settled : Settled delegatedExhaustion := sorry
 theorem determinationConclusive_settled : Settled determinationConclusive := sorry
 theorem vehicleClause_settled : Settled vehicleClause := sorry
 theorem securingByEnclosure_settled : Settled securingByEnclosure := sorry
-theorem victimConductAnyChapter_settled : Settled victimConductAnyChapter := sorry
+
+def victimConductAnyChapter_statute : StatuteAnswer victimConductAnyChapter where
+  citation := "Tex. Health & Safety Code § 822.006(e)"
+  code := .HS
+  sect := "822.006"
+  words := "that the person attacked by the dog was at the time of the attack engaged in conduct \
+    prohibited by Chapters 19, 20, 21, 22, 28, 29, and 30, Penal Code."
+  holding := "Any one. Subsection (e) asks whether the person attacked was engaged in conduct those \
+    chapters prohibit, and the list names the chapters whose prohibitions count. Requiring \
+    conduct prohibited by all seven at once would leave the defense without practical effect \
+    (Gov't Code § 311.021(2), (4), applied by Health & Safety Code § 1.002)."
+  changed := false
 
 end CaseLaw
 

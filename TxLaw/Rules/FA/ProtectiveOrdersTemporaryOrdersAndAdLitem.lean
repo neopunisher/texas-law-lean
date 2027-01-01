@@ -1092,7 +1092,18 @@ def requiredAppointmentNecessity : OpenQuestion where
     (a-1) requires?"
   assumed := "No: (a-1) makes it 'otherwise required by this code'."
 
-theorem requiredAppointmentNecessity_settled : Settled requiredAppointmentNecessity := sorry
+def requiredAppointmentNecessity_statute : StatuteAnswer requiredAppointmentNecessity where
+  citation := "Tex. Fam. Code § 107.021(a-1), (b)(2)"
+  code := .FA
+  sect := "107.021"
+  words := "may make an appointment only if the court finds that the appointment is necessary to \
+    ensure the determination of the best interests of the child, unless the appointment is \
+    otherwise required by this code"
+  holding := "No necessity finding is needed. (a-1) says the court 'shall' appoint unless it finds the \
+    child's interests adequately represented. That appointment is required by this code, and \
+    the specific mandate controls over (b)(2)'s general limit on appointments the court 'may' \
+    make."
+  changed := false
 
 /-- `s107_021_one`. -/
 def onlyOneAppointee : OpenQuestion where
@@ -1149,7 +1160,15 @@ def paidIfAny : OpenQuestion where
     motion say so?"
   assumed := "No: 'the amount paid, if any' asks for a paid amount only when there is one."
 
-theorem paidIfAny_settled : Settled paidIfAny := sorry
+def paidIfAny_statute : StatuteAnswer paidIfAny where
+  citation := "Tex. Fam. Code § 157.002(b)(2)"
+  code := .FA
+  sect := "157.002"
+  words := "for each date of alleged contempt, the amount due and the amount paid, if any"
+  holding := "No. 'If any' requires a paid amount to be stated only where something was paid. The amount \
+    due for the date must still be stated, and (b)(1) separately requires the totals owed, \
+    paid and in arrears."
+  changed := false
 
 end CaseLaw
 

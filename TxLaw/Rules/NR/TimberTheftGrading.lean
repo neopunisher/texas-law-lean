@@ -576,7 +576,18 @@ def harvestA2MentalState : OpenQuestion where
   assumed := "No mental state is required: `S052.a2` tests only that the person caused \
     another to harvest and that the owner did not permit it."
 
-theorem concealUnder500_settled : Settled concealUnder500 := sorry
+def concealUnder500_statute : StatuteAnswer concealUnder500 where
+  citation := "Tex. Nat. Res. Code § 151.005(e)"
+  code := .NR
+  sect := "151.005"
+  words := "false information that is required by Section 151.002 is guilty of a misdemeanor and on \
+    conviction is subject to a fine of not more than $500 for each offense."
+  holding := "The first sentence of (e) creates the offense and its fine without condition. The second \
+    sentence changes the grade only if one of (1)-(4) is shown, and all of them start at $500. \
+    Below $500 nothing displaces the misdemeanor, even without the 'Except as otherwise \
+    provided' words found in (d)."
+  changed := false
+
 theorem defensesReach105_settled : Settled defensesReach105 := sorry
 theorem harvestA2MentalState_settled : Settled harvestA2MentalState := sorry
 

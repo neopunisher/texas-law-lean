@@ -813,7 +813,17 @@ def misdemeanorThreatImminence : OpenQuestion where
     of imminent force, as (a) requires of death or serious bodily injury?"
   assumed := "No: (b) does not say it (`s8_05b`)."
 
-theorem misdemeanorThreatImminence_settled : Settled misdemeanorThreatImminence := sorry
+def misdemeanorThreatImminence_statute : StatuteAnswer misdemeanorThreatImminence where
+  citation := "Tex. Penal Code § 8.05(b)"
+  code := .PE
+  sect := "8.05"
+  words := "it is an affirmative defense to prosecution that the actor engaged in the proscribed \
+    conduct because he was compelled to do so by force or threat of force."
+  holding := "Subsection (a) requires a threat of 'imminent' death or serious bodily injury. Subsection \
+    (b), for an offense that is not a felony, asks only for 'force or threat of force' and \
+    omits the word, so imminence is not required. The force or threat must still meet the test \
+    of compulsion in (c), and the defense is unavailable in the situation described in (d)."
+  changed := false
 
 /-- By whom "likely to cause persons" is measured. Opinion 1774623 (a court of
 appeals), n.4, points to the discussion of the objective and subjective tests in
@@ -835,7 +845,18 @@ def whosePersuasion : OpenQuestion where
   assumed := "On people generally (an ordinary law-abiding person); predisposition is immaterial \
     (`Means.persuasionOrOther`, `predisposition_immaterial`)."
 
-theorem whosePersuasion_settled : Settled whosePersuasion := sorry
+def whosePersuasion_ruling : Ruling whosePersuasion where
+  citation := "England v. State, 887 S.W.2d 902, 914 (Tex. Crim. App. 1994)"
+  opinion := 1756958
+  court := .highest
+  words := "Once inducement is shown, the issue becomes whether the persuasion was such as to cause an \
+    ordinarily lawabiding person of average resistance nevertheless to commit the offense. \
+    This is the objective component of § 8.06."
+  holding := "The means are judged by their effect on an ordinarily law-abiding person of average \
+    resistance, not on this actor. The actor must separately show that he was in fact induced, \
+    and evidence bearing on his predisposition can be relevant to that separate question only."
+  changed := false
+  currency := "PE 8.06 was last amended in 1993 and its words are those England construed."
 
 def aggregatedTheftIsOneOffense : OpenQuestion where
   sections := [(.PE, "3.04"), (.PE, "31.09")]

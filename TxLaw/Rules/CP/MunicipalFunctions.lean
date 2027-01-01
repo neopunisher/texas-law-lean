@@ -8,9 +8,16 @@ From the official text, current through 2025 (last amended 2013).
 **Modelled.** The 36 listed governmental functions ((a)), the three listed
 proprietary ones ((b)) and the rule between them ((c)).
 
-**Not modelled.** Whether an activity falls within a listed head (a finding),
-the general test for unlisted ones beyond its two words, and the waiver of
-immunity itself (§ 101.021). A reading aid, not legal advice.
+**Case law.** *Wasson Interests, Ltd. v. City of Jacksonville*, 559 S.W.3d 142
+(Tex. 2018): an act is not governmental just because another part of the wider
+activity is, or because it is associated with or touches upon a governmental
+function. This limits what goes in `Activity.listed`. It was decided on a
+contract claim, using (a)–(c) as guides.
+
+**Not modelled.** Whether an activity falls within a listed head (a finding,
+including how close its tie to the head is), the general test for unlisted ones
+beyond its two words, and the waiver of immunity itself (§ 101.021). A reading
+aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.CP.MunicipalFunctions
@@ -105,7 +112,12 @@ example : allListed.length = 36 := by decide
 theorem listed_complete (x : Listed) : x ∈ allListed := by cases x <;> decide
 
 structure Activity where
-  /-- The heads of (a) the activity falls within. -/
+  /-- The heads of (a) that the city's relevant act itself falls within. This
+  includes an act closely related to or necessary for a listed function, but a
+  proprietary action is treated as governmental only if it is essential to the
+  city's governmental actions (*Wasson*). Leave out a head that the act is only
+  associated with or touches upon, or that only another part of the wider
+  activity falls within. -/
   listed : List Listed := []
   /-- (b)(1)–(3). -/
   publicUtility : Bool := false
@@ -152,6 +164,15 @@ def cityElectric : Activity := { publicUtility := true }
 example : classify cityElectric = .proprietary := by decide
 example : classify {} = .undetermined := by decide
 
+/-- *Wasson*: the city's lease of lots around its water-supply lake was tied to
+the heads in (a)(11), (19) and (32) but was not essential to the city's operation
+or maintenance of the lake, so no head is listed. The Court held the lease
+proprietary on the general definitions, which this file does not apply: here the
+result is only that it is not governmental. -/
+def lakefrontLease : Activity := { listed := [] }
+example : classify lakefrontLease ≠ .governmental := by decide
+example : chapterApplies lakefrontLease = false := by decide
+
 namespace CaseLaw
 
 /-- `classify` on an activity that is both. -/
@@ -159,9 +180,32 @@ def mixedActivity : OpenQuestion where
   sections := [(.CP, "101.0215")]
   question := "§ 101.0215(c) keeps listed activities out of the proprietary functions. How is a \
     city's act classified when part of the activity is listed and part is not?"
-  assumed := "Falling within any listed head makes it governmental."
+  assumed := "A listed head counts only where the act itself falls within it, and touching a \
+    governmental function is not enough (`Activity.listed`); first written as any listed head \
+    making it governmental."
 
-theorem mixedActivity_settled : Settled mixedActivity := sorry
+def mixedActivity_ruling : Ruling mixedActivity where
+  citation := "Wasson Interests, Ltd. v. City of Jacksonville, 559 S.W.3d 142 (Tex. 2018)"
+  opinion := 4318917
+  court := .highest
+  words := "if any one component of a function is governmental, the entire function will be \
+    considered governmental ... We disagree. We have long held that not all activities \
+    “associated” with a governmental function are “governmental.” ... governmental functions \
+    encompass activities that are closely related to or necessary for performance of the \
+    governmental activities designated by statute ... We agree this statement more closely \
+    depicts the proper rule. The fact that a city’s ... proprietary action “touches upon” a \
+    governmental function is insufficient to render the proprietary action governmental. ... \
+    Instead, a city’s proprietary action may be treated as governmental only if it is essential \
+    to the city’s governmental actions"
+  holding := "A city's act is not governmental merely because one component of the activity is, or \
+    because it is associated with or touches upon a governmental function. Governmental \
+    functions encompass activities closely related to or necessary for a listed one, and a \
+    proprietary action may be treated as governmental only if essential to the city's \
+    governmental actions. Decided on a contract claim, using the Tort Claims Act's list and \
+    definitions as guides."
+  changed := true
+  currency := "Sec. 101.0215 was last amended in 2013, before this opinion. The case is a contract claim \
+    that applies the Tort Claims Act's list and definitions."
 
 end CaseLaw
 

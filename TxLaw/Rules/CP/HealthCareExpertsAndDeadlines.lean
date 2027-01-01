@@ -1192,7 +1192,20 @@ def addedParty : OpenQuestion where
   assumed := "No."
 
 #guard_msgs (drop warning) in
-theorem addedParty_settled : Settled addedParty := sorry
+
+def addedParty_ruling : Ruling addedParty where
+  citation := "Gutierrez v. Lorenz, No. 14-18-00608-CV (Tex. App.—Houston [14th Dist.] Apr. 23, 2020, \
+    mem. op.)"
+  opinion := 4528385
+  court := .appeals
+  words := "With limited exceptions inapplicable here, section 16.068 does not apply under \
+    circumstances when a new party is added."
+  holding := "Generally no. Sec. 16.068 addresses added claims, not added parties, and an amendment \
+    naming a new defendant for the first time does not relate back unless an exception applies \
+    (Bailey names misnomer and misidentification). Gutierrez so held as an alternative ground, \
+    in a memorandum opinion."
+  changed := false
+  currency := "Sec. 16.068 is unamended since 1985."
 
 /-- `unchangedAmendment`. -/
 def unchangedGrounds : OpenQuestion where

@@ -631,7 +631,15 @@ def noQuantityShown : OpenQuestion where
     of the contract enforceable under § 2.201(a)?"
   assumed := "No: (a) enforces nothing beyond the quantity shown, and none is shown."
 
-theorem noQuantityShown_settled : Settled noQuantityShown := sorry
+def noQuantityShown_statute : StatuteAnswer noQuantityShown where
+  citation := "Tex. Bus. & Com. Code § 2.201(a)"
+  code := .BC
+  sect := "2.201"
+  words := "the contract is not enforceable under this paragraph beyond the quantity of goods shown in \
+    such writing."
+  holding := "No. If the writing shows no quantity, there is no shown quantity up to which (a) can \
+    enforce the contract. The exceptions in (b) and (c) are separate questions."
+  changed := false
 
 /-- `bObjectionLastDay`. -/
 def tenthDayOnWeekend : OpenQuestion where
@@ -640,7 +648,16 @@ def tenthDayOnWeekend : OpenQuestion where
     holiday. Is a written objection given on the next business day within § 2.201(b)?"
   assumed := "Yes, by Gov't Code § 311.014(b) (`bObjectionLastDay`)."
 
-theorem tenthDayOnWeekend_settled : Settled tenthDayOnWeekend := sorry
+def tenthDayOnWeekend_statute : StatuteAnswer tenthDayOnWeekend where
+  citation := "Tex. Gov't Code § 311.014(b); Tex. Bus. & Com. Code § 2.201(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. 'Within ten days after it is received' is a period, and its last day moves past a \
+    weekend or legal holiday. Chapter 311 applies to the Business & Commerce Code (§ \
+    311.002(1)), and § 2.201 supplies no computation rule of its own."
+  changed := false
 
 /-- `c1Quantity`. -/
 def specialGoodsEitherSide : OpenQuestion where
@@ -687,7 +704,20 @@ def whichDiscovery : OpenQuestion where
     have uncovered it. From which day do the two years of § 17.565 run?"
   assumed := "The earlier day (`discoveryDay`)."
 
-theorem whichDiscovery_settled : Settled whichDiscovery := sorry
+def whichDiscovery_ruling : Ruling whichDiscovery where
+  citation := "Southwest Olshan Foundation Repair Co. v. Gonzales, 345 S.W.3d 431, 439 (Tex. App.—San \
+    Antonio 2011), aff'd, 400 S.W.3d 52 (Tex. 2013)"
+  opinion := 2541935
+  court := .appeals
+  words := "the issue here, consistent with the jury questions and the case law, is not when did Nelda \
+    discover Olshan’s wrongful actions, but when should, in the exercise of reasonable \
+    diligence, Nelda have discovered Ol-shan’s wrongful actions"
+  holding := "Where reasonable diligence should have uncovered the act before the consumer says she \
+    learned of it, the earlier day starts the two years: the question is not when she did \
+    discover it but when she should have. The Supreme Court affirmed the time bar on the \
+    ground that she actually knew of the injury by October 2003, without deciding this point."
+  changed := false
+  currency := "BC 17.565 has not changed since its 1987 renumbering."
 
 /-- `periodEnd`. -/
 def extensionDiscretionary : OpenQuestion where

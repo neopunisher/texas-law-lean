@@ -551,7 +551,17 @@ def clerkCountDistrictMisdemeanor : OpenQuestion where
     § 311.025(a)."
 
 theorem alternatesInInferiorCourts_settled : Settled alternatesInInferiorCourts := sorry
-theorem clerkCountDistrictMisdemeanor_settled : Settled clerkCountDistrictMisdemeanor := sorry
+
+def clerkCountDistrictMisdemeanor_statute : StatuteAnswer clerkCountDistrictMisdemeanor where
+  citation := "Tex. Const. art. V, § 13; Tex. Code Crim. Proc. art. 33.01(b)"
+  code := .CN
+  sect := "5.13"
+  words := "except that petit juries in a criminal case below the grade of felony shall be composed of \
+    six persons"
+  holding := "Six. Tex. Const. art. V, § 13 fixes a six-person petit jury in a district court criminal \
+    case below the grade of felony, and art. 33.01(b) says the same. Art. 35.26(a)'s direction \
+    to call twelve names cannot override the Constitution."
+  changed := false
 
 end CaseLaw
 

@@ -918,7 +918,18 @@ def conditionsAreSufficient : OpenQuestion where
     and findings are there. When they are, is the appellant owed it?"
   assumed := "Yes (`a`)."
 
-theorem conditionsAreSufficient_settled : Settled conditionsAreSufficient := sorry
+def conditionsAreSufficient_statute : StatuteAnswer conditionsAreSufficient where
+  citation := "Tex. Civ. Prac. & Rem. Code § 13.003(a)"
+  code := .CP
+  sect := "13.003"
+  words := "a court reporter shall provide without cost a statement of facts and a clerk of a court \
+    shall prepare a transcript for appealing a judgment from the court only if"
+  holding := "Yes. § 13.003(a) says the reporter 'shall provide' the record without cost, and the clerk \
+    'shall prepare' the transcript, 'only if' the affidavit has been filed and the judge makes \
+    the findings. 'Shall' imposes a duty (Gov't Code § 311.016(2)) and the sentence names no \
+    other condition, so when both are met the record is owed. This applies to appeals that § \
+    13.003 governs."
+  changed := false
 
 /-- `RecordRequest.foundNeeded`. -/
 def onlyOneRecordNeeded : OpenQuestion where

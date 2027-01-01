@@ -659,10 +659,38 @@ def largeCountyReachesSmallCity : OpenQuestion where
     (`Place.describedByC`)."
 
 theorem whereTimeWindowsEnd_settled : Settled whereTimeWindowsEnd := sorry
-theorem mondayAfterSundayHoliday_settled : Settled mondayAfterSundayHoliday := sorry
+
+def mondayAfterSundayHoliday_statute : StatuteAnswer mondayAfterSundayHoliday where
+  citation := "Tex. Alco. Bev. Code § 105.01(b)"
+  code := .AL
+  sect := "105.01"
+  words := "When Christmas Day or New Year's Day falls on a Sunday, Subsection (a) of this section \
+    applies to the following Monday."
+  holding := "For sales and deliveries governed by § 105.01(a), the Monday is closed as the holiday \
+    would be, subject to the exceptions (a) names. Subsection (a)(3) already governs hours on \
+    an ordinary Monday, so any narrower reading gives (b) no effect, contrary to Gov't Code § \
+    311.021(2), applied by Alco. Bev. Code § 1.02."
+  changed := false
+
 theorem sundaySellCarriesOtherVerbs_settled : Settled sundaySellCarriesOtherVerbs := sorry
 theorem mixedBeverageDeliveryOfLiquor_settled : Settled mixedBeverageDeliveryOfLiquor := sorry
-theorem specialHoursSectionsPrevail_settled : Settled specialHoursSectionsPrevail := sorry
+
+def specialHoursSectionsPrevail_statute : StatuteAnswer specialHoursSectionsPrevail where
+  citation := "Tex. Gov't Code § 311.026(b)"
+  code := .GV
+  sect := "311.026"
+  words := "the special or local provision prevails as an exception to the general provision, unless \
+    the general provision is the later enactment and the manifest intent is that the general \
+    provision prevail."
+  holding := "Yes. §§ 105.051, 105.081 and 105.082 each grant a particular license or permit holder its \
+    own hours, and where those hours cannot be reconciled with § 105.01(a) or § 105.05, the \
+    special section prevails as an exception (Gov't Code § 311.026(b), applied by Alco. Bev. \
+    Code § 1.02). Neither the omission of these sections from a list of exceptions nor § \
+    105.05(a)'s 'only at a time permitted by this section' shows a manifest intent to override \
+    those specific grants, which would otherwise lose their effect (§ 311.021(2)). § \
+    105.081(b) borrows package-store hours and so does not conflict."
+  changed := false
+
 theorem mixedPartialLateHours_settled : Settled mixedPartialLateHours := sorry
 theorem maltPartialLateHoursFromMidnight_settled : Settled maltPartialLateHoursFromMidnight := sorry
 theorem wineMaltBorrowsWhoseHours_settled : Settled wineMaltBorrowsWhoseHours := sorry

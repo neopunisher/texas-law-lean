@@ -796,7 +796,18 @@ theorem reasonsInExtendedRejection_settled : Settled reasonsInExtendedRejection 
 theorem actBeforeNotice_settled : Settled actBeforeNotice := sorry
 theorem otherApplicableStatutes_settled : Settled otherApplicableStatutes := sorry
 theorem lifeInterpleaderAndInvalidity_settled : Settled lifeInterpleaderAndInvalidity := sorry
-theorem addingFivePercent_settled : Settled addingFivePercent := sorry
+
+def addingFivePercent_statute : StatuteAnswer addingFivePercent where
+  citation := "Tex. Ins. Code § 542.060(c)"
+  code := .IN
+  sect := "542.060"
+  words := "at the rate determined on the date of judgment by adding five percent to the interest rate \
+    determined under Section 304.003, Finance Code"
+  holding := "Five percent is added to the rate itself, which is an annual percentage, so the result is \
+    the § 304.003 rate plus five points. Taking five percent of that rate and adding it would \
+    be increasing the rate by five percent, which is not what the words say."
+  changed := false
+
 theorem interestComputation_settled : Settled interestComputation := sorry
 theorem accrualDayCount_settled : Settled accrualDayCount := sorry
 

@@ -408,8 +408,18 @@ structure Repose where
   made : Day
   /-- When the cause of action accrued, for (b)(1). -/
   accrued : Day := made
-  /-- The day the transfer "was or could reasonably have been discovered by the
-  claimant": the earlier of the two; `none` while neither has happened. -/
+  /-- The day the claimant knew, or with reasonable diligence should have known,
+  the facts showing the fraudulent transfer, those giving rise to the claim: the
+  earlier of the two; `none` while neither has happened. It is a finding.
+
+  The "transfer" that "was or could reasonably have been discovered by the
+  claimant" is the fraudulent transfer (Cadle Co. v. Wilson, 136 S.W.3d 345,
+  350-53 (Tex. App.—Austin 2004, no pet.), on (a)(1)). The day does not wait for
+  actual suspicion. Nor is learning of the transfer of itself that day: it is
+  where diligence would then have led the claimant to those facts. On Cadle's
+  record, a debt collector's, the year ran from the day it first learned of the
+  transaction. Cadle did not decide (b)(1), which has the same words: reading it
+  the same way is by parity (`CaseLaw.discoveryForSpouseMinorOrWard`). -/
   discovery : Option Day := some made
   disabilities : List Disability := []
   /-- Legal holidays. -/
@@ -439,7 +449,7 @@ def laterEnd : Option Day → Option Day → Option Day
   | _, _ => none
 
 /-- "within one year after the transfer or obligation was or could reasonably
-have been discovered" -/
+have been discovered", counted from `Repose.discovery` -/
 def discoveryEnd (r : Repose) : Option Day := r.discovery.bind (periodEnd r · 1)
 
 /-- § 24.010(a)–(b), before any extension for a weekend or holiday. -/
@@ -476,6 +486,18 @@ def foundLate : Repose :=
 #guard lastDay { foundLate with ground := .constructive } == some (date 2022 6 1)
 #guard lastDay { foundLate with discovery := none } == none
 #guard lastDay { ground := .insiderPreference, made := date 2025 1 7 } == some (date 2026 1 7)
+/-- After Cadle (days of the month assumed): a transfer of 1996, learned of by a
+debt collector in April 1997, its allegedly fraudulent details in February 2002,
+suit in September 2002. `discovery` is the day in 1997, so the year was over in
+1998 and the four years, ending in 2000, govern. -/
+def cadle : Repose :=
+  { ground := .actualIntent, made := date 1996 6 5, discovery := some (date 1997 4 15) }
+#guard discoveryEnd cadle == some (date 1998 4 15)
+#guard lastDay cadle == some (date 2000 6 5)
+#guard !broughtInTime cadle (date 2002 9 16)
+/-- Entering the day the details came out instead would wrongly save the suit. -/
+example : broughtInTime { cadle with discovery := some (date 2002 2 15) } (date 2002 9 16) = true := by
+  decide
 /-- A creditor who is 16 when the transfer is made: four years from age 18. -/
 def teenCreditor : Repose :=
   { ground := .constructive, made := date 2020 1 6, disabilities := [minority (date 2004 1 6)] }
@@ -1129,9 +1151,39 @@ def discoveryOfFraudulentNature : OpenQuestion where
   sections := [(.BC, "24.010")]
   question := "Does the year of § 24.010(a)(1) run from discovery of the transfer, or from \
     discovery of its fraudulent nature?"
-  assumed := "From discovery of the transfer or obligation, the words used (`Repose.discovery`)."
+  assumed := "From when the claimant knew, or with reasonable diligence should have known, the facts \
+    showing the fraudulent transfer (`Repose.discovery`); first written as discovery of the \
+    transfer or obligation."
 
-theorem discoveryOfFraudulentNature_settled : Settled discoveryOfFraudulentNature := sorry
+def discoveryOfFraudulentNature_ruling : Ruling discoveryOfFraudulentNature where
+  citation := "Cadle Co. v. Wilson, 136 S.W.3d 345, 350-53 (Tex. App.—Austin 2004, no pet.)"
+  opinion := 1878442
+  court := .appeals
+  words := "The discovery rule preserved in section 24.010(a)(1) defers the accrual of a plaintiffs \
+    cause of action until its discovery of the “transfer,” which clearly refers to the \
+    “fraudulent transfer” in subsection (a) ... But, we disagree with Ca-dle that its one-year \
+    limitations period did not begin to run until it suspected that the transfer was \
+    fraudulent in 2002. The discovery rule defers the accrual of a cause of action until the \
+    plaintiff knew or, through the exercise of reasonable diligence, should have known of the \
+    facts giving rise to the cause of action"
+  holding := "'Transfer' in § 24.010(a)(1) means the fraudulent transfer. The year does not wait for \
+    actual suspicion: it runs from when the claimant knew or, with reasonable diligence, \
+    should have known the facts giving rise to the claim. On this record Cadle, a debt \
+    collector, had to sue within a year after it first learned of the transaction, not after \
+    it learned the allegedly fraudulent details."
+  changed := true
+  currency := "BC 24.010 was last amended in 1993. The 2004 opinion reads the current text."
+
+/-- `Repose.discovery`, as (b)(1) uses it. -/
+def discoveryForSpouseMinorOrWard : OpenQuestion where
+  sections := [(.BC, "24.010")]
+  question := "Does the year of § 24.010(b)(1), for a spouse, minor or ward, run from the same \
+    day as that of (a)(1): when the claimant knew, or with reasonable diligence should have \
+    known, the facts showing the fraudulent transfer?"
+  assumed := "Yes, by parity, the two having the same words (`Repose.discovery`). Cadle Co. v. \
+    Wilson decided the point for (a)(1) only."
+
+theorem discoveryForSpouseMinorOrWard_settled : Settled discoveryForSpouseMinorOrWard := sorry
 
 /-- `lastDay`. -/
 def weekendExtendsRepose : OpenQuestion where
@@ -1200,7 +1252,18 @@ def knowledgeOfOverbreadth : OpenQuestion where
     limitations imposed a greater restraint than necessary, or is it enough that they did?"
   assumed := "The promisee must have known it (`mayAwardPromisorFees`)."
 
-theorem knowledgeOfOverbreadth_settled : Settled knowledgeOfOverbreadth := sorry
+def knowledgeOfOverbreadth_statute : StatuteAnswer knowledgeOfOverbreadth where
+  citation := "Tex. Bus. & Com. Code § 15.51(c)"
+  code := .BC
+  sect := "15.51"
+  words := "the promisee knew at the time of the execution of the agreement that the covenant did not \
+    contain limitations as to time, geographical area, and scope of activity to be restrained \
+    that were reasonable and the limitations imposed a greater restraint than necessary"
+  holding := "The promisee must have known it. The greater-restraint clause follows 'and' with no second \
+    'that' or 'establishes that' and no comma, so it stays within 'the promisee knew ... \
+    that'. The next element the promisor must establish is set off separately (', and the \
+    promisee sought to enforce')."
+  changed := false
 
 /-- `promiseeMayRecoverFees`. -/
 def promiseeFees : OpenQuestion where

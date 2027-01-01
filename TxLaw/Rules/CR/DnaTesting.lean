@@ -736,7 +736,16 @@ def objectionPeriodOnAWeekend : OpenQuestion where
   assumed := "Yes: the time to object is a period of days (`lastDayToObject`). The case law \
     has not been searched for this."
 
-theorem objectionPeriodOnAWeekend_settled : Settled objectionPeriodOnAWeekend := sorry
+def objectionPeriodOnAWeekend_statute : StatuteAnswer objectionPeriodOnAWeekend where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. An objection must be received before the 91st day after the later date, so the 90th \
+    day is the last day of a forward-counted period for objecting. Ch. 311 reaches art. 38.43, \
+    added to the code in 2001, through § 311.002(2)."
+  changed := false
 
 end CaseLaw
 

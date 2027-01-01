@@ -1271,7 +1271,23 @@ def defectiveAffidavitAttack : OpenQuestion where
     did not meet § 161.103, outside fraud, duress or coercion?"
   assumed := "No: § 161.211(c) names the only issues."
 
-theorem defectiveAffidavitAttack_settled : Settled defectiveAffidavitAttack := sorry
+def defectiveAffidavitAttack_ruling : Ruling defectiveAffidavitAttack where
+  citation := "Moore v. Brown, 408 S.W.3d 423 (Tex. App.--Austin 2013)"
+  opinion := 2957550
+  court := .appeals
+  words := "subsection (c)’s limitation of “direct or collateral attack[s] on an order terminating \
+    parental rights based on an unrevoked affidavit of relinquishment of parental rights” to \
+    “issues relating to fraud, duress, or coercion in the execution of the affidavit” \
+    proscribes challenges based solely on a complaint that the affidavit violated one of \
+    section 161.103’s requirements"
+  holding := "An order based on an unrevoked affidavit cannot be attacked solely because the affidavit \
+    did not meet § 161.103 (there, the 48-hour wait). In re D.S., No. 18-0908 (Tex. 2020), \
+    approved Moore's reading that § 161.211(c) reaches complaints from procedural errors to \
+    jurisdictional defects. In re K.S.L., 538 S.W.3d 107 (Tex. 2017), likewise reads it to bar \
+    other grounds, on a best-interest sufficiency complaint."
+  changed := false
+  currency := "§ 161.211(c) has not changed since its 1999 amendment. § 161.103 was amended in 2007 and \
+    2015, which does not affect the limit on grounds of attack in § 161.211(c)."
 
 end CaseLaw
 

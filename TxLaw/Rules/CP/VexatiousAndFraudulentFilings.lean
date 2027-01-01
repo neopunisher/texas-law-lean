@@ -1,5 +1,6 @@
 import TxLaw.Rules.Core
 import TxLaw.Rules.CP.TcpaMotionTimeline
+import TxLaw.Rules.CP.ExemplaryDamagesCap
 
 /-!
 # Civil Practice and Remedies Code ch. 11, ch. 12 and § 27.002: vexatious
@@ -10,13 +11,16 @@ Read from the official text as downloaded (current through 2025).
 **Modelled.**
 1. §§ 11.001, 11.002: who chapter 11 reaches.
 2. §§ 11.051–11.057: the motion, its deadline, the stay, the hearing, the three
-   grounds of § 11.054, security and dismissal.
+   grounds of § 11.054, security and dismissal. A suit, its appeals and its
+   petitions for review are one "litigation" (*Serafine v. Crump*, 2024).
 3. §§ 11.101–11.104: the prefiling order, where it applies, permission,
    mandamus, the clerk's duties, mistaken filings and the state list.
 4. §§ 12.001–12.007: the two prohibitions, the damages, the Property Code ch. 53
    exception, who may sue, disclosure, void judgment liens, venue, fees and
    costs. Also Gov't Code § 51.901(c), (c-1), (e), which §§ 12.003(b) and
-   12.006 turn on ("fraudulent, as described by").
+   12.006 turn on ("fraudulent, as described by"). The exemplary damages are
+   limited by chapter 41 (§§ 41.002(b), 41.003, 41.004), with the cap of
+   § 41.008 as `ExemplaryDamagesCap` computes it.
 5. §§ 27.002 and 27.011: the two purposes of chapter 27, and construction. The
    motion itself is `TcpaMotionTimeline`, used here, and what is protected is
    `TcpaProtectedActivity`.
@@ -49,8 +53,9 @@ act in, and is not moved; nor are the seven years and the two years of
 **Not modelled.** What "reasonable probability", "repeatedly", "finally
 determined", "frivolous or groundless", "merit", "harassment or delay",
 "knowledge", "intent", "injured person", "actual damages" and "reasonable"
-fees mean (findings); the amounts of security, fees and exemplary damages; how
-contempt, appeals and mandamus proceed; the Penal Code §§ 1.07, 37.01 and
+fees mean (findings); the amounts of security and fees, and the exemplary
+amount the court would give before any cap; the unanimity § 41.003(d) asks of a
+jury and the evidence of § 41.011; how contempt, appeals and mandamus proceed; the Penal Code §§ 1.07, 37.01 and
 Bus. & Com. Code § 9.102 definitions § 12.001 borrows (findings, or the
 inductive types here), except that "filing office" is computed from § 9.501;
 the filing offices of another state, whose law § 9.501 does not reach; Gov't
@@ -182,12 +187,13 @@ def s11_053b (materialToGround : Bool) (_form : EvidenceForm) : Bool := material
 /-! ## 3. The grounds (§ 11.054) -/
 
 /-- What a filing is. "Litigation" is "a civil action commenced, maintained, or
-pending in any state or federal court" (§ 11.001(2)). -/
+pending in any state or federal court" (§ 11.001(2)). `appeal` takes in a
+petition for review. -/
 inductive ProceedingKind where
   | suit | appeal | originalProceeding
   deriving DecidableEq, Repr
 
-/-- One earlier litigation of the plaintiff. -/
+/-- One earlier proceeding of the plaintiff, as the defendant lists it. -/
 structure Litigation where
   /-- § 11.001(2): "a civil action", in any state or federal court. -/
   civil : Bool := true
@@ -199,15 +205,27 @@ structure Litigation where
   proSe : Bool := true
   /-- "other than in a small claims court" -/
   smallClaimsCourt : Bool := false
-  /-- (A) "finally determined adversely to the plaintiff" -/
+  /-- (A) "finally determined adversely to the plaintiff". Of one stage of an
+  action: did the action, as this stage left it, stand decided against the
+  plaintiff? Of an original proceeding, which counts on its own (`sameAction`):
+  was the petition itself finally decided against the plaintiff? -/
   finallyDeterminedAdversely : Bool := false
   /-- (B) "permitted to remain pending" -/
   permittedToRemain : Bool := true
   /-- (B): the first day it was "brought to trial or hearing". -/
   broughtToTrialOrHearing : Option Day := none
   /-- (C) "determined by a trial or appellate court to be frivolous or
-  groundless under state or federal laws or rules of procedure" -/
+  groundless under state or federal laws or rules of procedure". A finding
+  since set aside is not one. -/
   foundFrivolous : Bool := false
+  /-- Which civil action it belongs to: a suit, its appeals and its petitions
+  for review carry the same number, and different actions different numbers.
+  There is no default, so that an appeal cannot be listed without saying whose
+  it is. -/
+  civilAction : Nat
+  /-- All that is adverse here is the Supreme Court's denial of a petition for
+  review. -/
+  reviewDenialOnly : Bool := false
   deriving DecidableEq, Repr
 
 /-- "in the seven-year period immediately preceding the date the defendant makes
@@ -226,21 +244,98 @@ def s11_054_1B (motion : Day) (l : Litigation) : Bool :=
   let stop := (l.ended.getD motion).earlier ((l.broughtToTrialOrHearing.getD motion).earlier motion)
   l.permittedToRemain && decide (plusYears l.commenced 2 ≤ stop)
 
-/-- Does one litigation count toward the five of § 11.054(1)? Each need meet any
-one of (A), (B) or (C). -/
+/-- (A) "finally determined adversely to the plaintiff". "[B]ecause the denial
+of a petition for review is not a ruling on the merits, its denial alone is not
+an adverse determination" (*Serafine v. Crump*, n.4). -/
+def determinedAdversely (l : Litigation) : Bool :=
+  l.finallyDeterminedAdversely && !l.reviewDenialOnly
+
+/-- Does one proceeding, with nothing else of its civil action listed, count
+toward the five of § 11.054(1)? It need meet any one of (A), (B) or (C). -/
 def counts (motion : Day) (l : Litigation) : Bool :=
   l.civil && l.proSe && !l.smallClaimsCourt && inSevenYears motion l &&
-    (l.finallyDeterminedAdversely || s11_054_1B motion l || l.foundFrivolous)
+    (determinedAdversely l || s11_054_1B motion l || l.foundFrivolous)
 
-/-- § 11.054(1): "at least five litigations". **A choice:** an appeal or original
-proceeding the defendant lists is a litigation of its own
-(`CaseLaw.appealsCounted`). -/
+/-- Are `a` and `b` stages of one "litigation"? "[A]n appeal and a petition for
+review from a judgment or order in a civil action are part of the same civil
+action and count as a single 'litigation'" (*Serafine v. Crump*, No. 23-0272
+(Tex. June 21, 2024) (per curiam)). **A choice:** an original proceeding is
+joined to nothing, whatever its number; *Serafine* did not decide how to count
+one (`CaseLaw.originalProceedingsCounted`). -/
+def sameAction (a b : Litigation) : Bool :=
+  a.civilAction == b.civilAction &&
+    a.kind != .originalProceeding && b.kind != .originalProceeding
+
+/-- Put a proceeding with the others of its action, or start a new one. -/
+def addToActions (l : Litigation) : List (List Litigation) → List (List Litigation)
+  | [] => [[l]]
+  | g :: gs => if g.any (sameAction l) then (l :: g) :: gs else g :: addToActions l gs
+
+/-- The list as civil actions, each with its listed stages. An action listed
+only by its appeal is still one. -/
+def civilActions (ls : List Litigation) : List (List Litigation) := ls.foldr addToActions []
+
+/-- The dates of two stages of one action taken together: it runs from the first
+filing until the last stage ends, and was brought to trial or hearing when
+either was. -/
+def joinStages (a b : Litigation) : Litigation :=
+  { a with
+    commenced := a.commenced.earlier b.commenced
+    ended := a.ended.bind fun x => b.ended.map x.later
+    broughtToTrialOrHearing :=
+      match a.broughtToTrialOrHearing, b.broughtToTrialOrHearing with
+      | some x, some y => some (x.earlier y)
+      | x, y => x.or y
+    permittedToRemain := a.permittedToRemain && b.permittedToRemain }
+
+/-- (B) asked of the whole action, which on appeal is the same action "pending"
+in another court. **A choice:** the two years run from the first filing to the
+end of the last stage, time on appeal included, and the wait ends at the first
+trial or hearing in any stage, so that one before two years have run defeats
+(B); *Serafine* did not reach (B) (`CaseLaw.twoYearsAcrossStages`). -/
+def actionWaitedTwoYears (motion : Day) : List Litigation → Bool
+  | [] => false
+  | l :: rest => s11_054_1B motion (rest.foldl joinStages l)
+
+/-- Did stage `m` end no later than stage `l`? One still pending is later than
+any that has ended. -/
+def endsNoLater (m l : Litigation) : Bool :=
+  match m.ended, l.ended with
+  | _, none => true
+  | none, some _ => false
+  | some x, some y => x ≤ y
+
+/-- (A) asked of the whole action. **A choice:** the outcome is that of the
+stage that ended last, leaving aside a bare denial of review: a loss that a
+later stage did not leave standing, or one on an interlocutory appeal from a
+suit still pending or later won, is no final determination of the action.
+*Serafine* did not say which stage's outcome is the action's; it assumed,
+without deciding, that a partly lost appeal was adverse (n.1)
+(`CaseLaw.stageThatDetermines`). -/
+def actionDeterminedAdversely (stages : List Litigation) : Bool :=
+  stages.any fun l =>
+    determinedAdversely l && stages.all fun m => m.reviewDenialOnly || endsNoLater m l
+
+/-- Does one civil action count? **A choice:** it is enough that the plaintiff
+conducted any one stage of it pro se, outside a small claims court, in the
+seven years (`CaseLaw.stageThatQualifies`). The outcome may then come from a
+stage outside them (*Serafine*, n.1). **A choice:** (C) is met by such a
+determination at any stage, however the action came out
+(`CaseLaw.stageThatIsFrivolous`). -/
+def countsAction (motion : Day) (stages : List Litigation) : Bool :=
+  stages.any (fun l => l.civil && l.proSe && !l.smallClaimsCourt && inSevenYears motion l) &&
+    (actionDeterminedAdversely stages || actionWaitedTwoYears motion stages ||
+      stages.any (·.foundFrivolous))
+
+/-- § 11.054(1): "at least five litigations", counted by civil action. -/
 def s11_054_1 (motion : Day) (ls : List Litigation) : Bool :=
-  5 ≤ (ls.filter (counts motion)).length
+  5 ≤ ((civilActions ls).filter (countsAction motion)).length
 
-/-- The other reading, for contrast: only suits are counted. -/
-def s11_054_1SuitsOnly (motion : Day) (ls : List Litigation) : Bool :=
-  s11_054_1 motion (ls.filter (·.kind == .suit))
+/-- The other reading of an original proceeding, for contrast: it counts with
+the action it arose from, as an appeal does. -/
+def s11_054_1OriginalsJoined (motion : Day) (ls : List Litigation) : Bool :=
+  s11_054_1 motion
+    (ls.map fun l => if l.kind == .originalProceeding then { l with kind := .appeal } else l)
 
 /-- What a later filing goes after. -/
 inductive RelitigationTarget where
@@ -305,8 +400,10 @@ court so find? It is not required to. -/
 def s11_054 (f : Filer) (municipalCourt : Bool) (g : Grounds) : Bool :=
   chapterApplies f municipalCourt && isPlaintiff f && g.noReasonableProbability && anyGround g
 
+/-- A suit begun and lost in year `y`, its civil action numbered `y`. -/
 def lost (y : Nat) : Litigation :=
-  { commenced := date y 2 1, ended := some (date y 12 1), finallyDeterminedAdversely := true }
+  { civilAction := y, commenced := date y 2 1, ended := some (date y 12 1),
+    finallyDeterminedAdversely := true }
 
 -- Five losses begun 2021–2025, motion in March 2027.
 #guard s11_054_1 (date 2027 3 1) [lost 2021, lost 2022, lost 2023, lost 2024, lost 2025]
@@ -315,15 +412,67 @@ def lost (y : Nat) : Litigation :=
 #guard !s11_054_1 (date 2027 3 1) [lost 2019, lost 2022, lost 2023, lost 2024, lost 2025]
 -- Ended on the first day of the period: still inside.
 #guard counts (date 2027 3 1)
-  { commenced := date 2018 1 5, ended := some (date 2020 3 1), finallyDeterminedAdversely := true }
+  { civilAction := 1, commenced := date 2018 1 5, ended := some (date 2020 3 1),
+    finallyDeterminedAdversely := true }
 #guard !counts (date 2027 3 1)
-  { commenced := date 2018 1 5, ended := some (date 2020 2 29), finallyDeterminedAdversely := true }
+  { civilAction := 1, commenced := date 2018 1 5, ended := some (date 2020 2 29),
+    finallyDeterminedAdversely := true }
 -- (B): two years to the day is "at least two years"; a day short is not.
-#guard s11_054_1B (date 2027 3 1) { commenced := date 2025 3 1 }
-#guard !s11_054_1B (date 2027 3 1) { commenced := date 2025 3 2 }
+#guard s11_054_1B (date 2027 3 1) { civilAction := 1, commenced := date 2025 3 1 }
+#guard !s11_054_1B (date 2027 3 1) { civilAction := 1, commenced := date 2025 3 2 }
 #guard !s11_054_1B (date 2027 3 1)
-  { commenced := date 2022 3 1, broughtToTrialOrHearing := some (date 2023 3 1) }
+  { civilAction := 1, commenced := date 2022 3 1,
+    broughtToTrialOrHearing := some (date 2023 3 1) }
 #guard !counts (date 2027 3 1) { lost 2024 with smallClaimsCourt := true }
+
+/-- The six proceedings the court of appeals counted in *Serafine*: an appeal
+and a petition for review from one judgment, a federal suit and its appeal, and
+two mandamus petitions. -/
+def serafineList : List Litigation :=
+  [{ lost 2022 with kind := .appeal, civilAction := 1 },
+   { lost 2023 with kind := .appeal, civilAction := 1, reviewDenialOnly := true },
+   { lost 2023 with kind := .originalProceeding, civilAction := 1 },
+   { lost 2022 with civilAction := 2 },
+   { lost 2023 with kind := .appeal, civilAction := 2 },
+   { lost 2024 with kind := .originalProceeding, civilAction := 2 }]
+
+-- Four "litigations", not six, so the ground of § 11.054(1) fails.
+#guard (civilActions serafineList).length = 4
+#guard !s11_054_1 (date 2027 3 1) serafineList
+-- A denied petition for review is, by itself, no adverse determination.
+#guard !counts (date 2027 3 1) { lost 2024 with kind := .appeal, reviewDenialOnly := true }
+-- The suit was lost before the seven years began; its appeal kept the action pending in them.
+#guard countsAction (date 2027 3 1)
+  [{ civilAction := 1, commenced := date 2018 1 5, ended := some (date 2019 6 1),
+     finallyDeterminedAdversely := true },
+   { civilAction := 1, commenced := date 2019 7 1, ended := some (date 2021 5 1),
+     kind := .appeal, reviewDenialOnly := true }]
+-- Heard in 2023: the action has not waited two years untried, though its appeal has.
+#guard !countsAction (date 2027 3 1)
+  [{ civilAction := 1, commenced := date 2022 3 1, ended := some (date 2023 3 1),
+     broughtToTrialOrHearing := some (date 2023 3 1) },
+   { civilAction := 1, commenced := date 2023 4 1, kind := .appeal }]
+-- Suit won, an interlocutory appeal in it lost: the action was not lost.
+#guard !countsAction (date 2027 3 1)
+  [{ lost 2024 with finallyDeterminedAdversely := false },
+   { lost 2024 with kind := .appeal, ended := some (date 2024 6 1) }]
+-- The same, but that appeal was found frivolous: the action counts under (C).
+#guard countsAction (date 2027 3 1)
+  [{ lost 2024 with finallyDeterminedAdversely := false },
+   { lost 2024 with kind := .appeal, ended := some (date 2024 6 1), foundFrivolous := true }]
+-- Lost in a small claims court, then won pro se on appeal: not lost either.
+#guard !countsAction (date 2027 3 1)
+  [{ lost 2024 with smallClaimsCourt := true },
+   { lost 2025 with kind := .appeal, civilAction := 2024, finallyDeterminedAdversely := false }]
+-- Lost after a hearing, the appeal still pending: not yet finally determined.
+#guard !countsAction (date 2027 3 1)
+  [{ lost 2025 with broughtToTrialOrHearing := some (date 2025 11 1) },
+   { civilAction := 2025, kind := .appeal, commenced := date 2026 1 5 }]
+-- Dismissed in eleven months with no hearing recorded, the appeal pending two
+-- more years: (B) counts the time on appeal.
+#guard countsAction (date 2027 3 1)
+  [{ civilAction := 1, commenced := date 2024 1 5, ended := some (date 2024 12 1) },
+   { civilAction := 1, commenced := date 2025 1 5, kind := .appeal }]
 #guard s11_054 {} false
   { motion := date 2027 3 1, noReasonableProbability := true, earlierDeclaration := some .same }
 #guard !s11_054 {} false
@@ -847,18 +996,68 @@ structure Recovery where
   exemplary : Cents
   deriving DecidableEq, Repr
 
+/-- What chapter 41 asks before exemplary damages are given under
+§ 12.002(b)(4), and what it limits them by. "This chapter establishes the
+maximum damages that may be awarded in an action subject to this chapter,
+including an action for which damages are awarded under another law of this
+state" (§ 41.002(b)); § 41.002(d) does not except chapter 12. -/
+structure Chapter41 where
+  /-- § 41.003(c): "the claimant proves by clear and convincing evidence that
+  the damages result from the specified circumstances or culpable mental state"
+  that § 12.002 states. -/
+  proved : Bool
+  /-- What § 41.008 reads: the economic and noneconomic damages found, the
+  conduct of (c) described as a felony (among it forgery, (c)(8), and fraudulent
+  securing of document execution, (c)(11)) and the methamphetamine of (f). No
+  default: the cap is measured by these findings, which the `actual` damages of
+  § 12.002(b)(1) do not split into economic and noneconomic. -/
+  cap : ExemplaryDamagesCap.Claim
+  /-- § 41.004(b): "a claimant who elects to have his recovery multiplied under
+  another statute". -/
+  electsMultipliedRecovery : Bool := false
+  deriving DecidableEq, Repr
+
 /-- § 12.002(b): the violator "is liable to each injured person for: (1) the
 greater of: (A) $10,000; or (B) the actual damages caused by the violation; (2)
 court costs; (3) reasonable attorney's fees; and (4) exemplary damages in an
 amount determined by the court." For one injured person and one violation
-(`CaseLaw.minimumPerViolation`). No cap of ch. 41 is applied to (4)
-(`CaseLaw.exemplaryUnderChapter41`). -/
-def s12_002b (actual costs reasonableFees exemplary : Cents) : Recovery :=
+(`CaseLaw.minimumPerViolation`). `exemplary` is the amount the court would give;
+chapter 41 allows it only on the proof of § 41.003(c), never to a claimant who
+elects multiplied recovery (§ 41.004(b)), and up to the cap of § 41.008(b)
+unless (c) or (f) removes it, by § 41.002(b). § 41.004(a)'s "damages other than
+nominal damages" are always there, (1) being at least $10,000, which is not
+exemplary damages. -/
+def s12_002b (actual costs reasonableFees exemplary : Cents) (x : Chapter41) : Recovery :=
   { damages := max 10000_00 actual, courtCosts := costs, attorneysFees := reasonableFees,
-    exemplary := exemplary }
+    exemplary :=
+      if x.proved && !x.electsMultipliedRecovery then ExemplaryDamagesCap.limited x.cap exemplary
+      else 0 }
 
-#guard (s12_002b 0 400_00 2000_00 0).damages = 10000_00
-#guard (s12_002b 25000_00 0 0 1_00).damages = 25000_00
+/-- No proof under § 41.003(c), and no findings. -/
+def noProof : Chapter41 := { proved := false, cap := { findings := { economic := 0 } } }
+
+#guard (s12_002b 0 400_00 2000_00 0 noProof).damages = 10000_00
+#guard (s12_002b 25000_00 0 0 1_00 noProof).damages = 25000_00
+-- Nothing exemplary without the proof.
+#guard (s12_002b 25000_00 0 0 1_000_000_00 noProof).exemplary = 0
+-- Proved, with no damages found to measure by: $200,000 of the court's $1,000,000.
+#guard (s12_002b 0 0 0 1_000_000_00
+  { proved := true, cap := { findings := { economic := 0 } } }).exemplary = 200_000_00
+-- $300,000 economic and $100,000 noneconomic: 2 × $300,000 + $100,000.
+#guard (s12_002b 400_000_00 0 0 1_000_000_00
+  { proved := true,
+    cap := { findings := { economic := 300_000_00, noneconomic := 100_000_00 } } }).exemplary
+  = 700_000_00
+-- The violation is forgery committed intentionally, a felony: no cap.
+#guard (s12_002b 0 0 0 1_000_000_00
+  { proved := true,
+    cap := { findings := { economic := 0 },
+             conduct := some { item := .c8, grade := .stateJail, mental := .intentional } } }).exemplary
+  = 1_000_000_00
+-- Proved, but recovery multiplied under another statute was elected: nothing.
+#guard (s12_002b 25000_00 0 0 1_000_000_00
+  { proved := true, cap := { findings := { economic := 0 } },
+    electsMultipliedRecovery := true }).exemplary = 0
 
 /-- § 12.003(a)(1)–(6) are officials; (7), (8) private persons. -/
 inductive Suitor where
@@ -1085,7 +1284,7 @@ def cites : List (Code × String) :=
    (.CP, "11.102"), (.CP, "11.103"), (.CP, "11.1035"), (.CP, "11.104"), (.CP, "12.001"),
    (.CP, "12.002"), (.CP, "12.003"), (.CP, "12.004"), (.CP, "12.005"), (.CP, "12.006"),
    (.CP, "12.007"), (.CP, "27.002"), (.CP, "27.005"), (.CP, "27.011"), (.CP, "1.002"),
-   (.CP, "41.002"), (.CP, "41.008"), (.GV, "27.060"), (.GV, "51.901"), (.GV, "311.014"),
+   (.CP, "41.002"), (.CP, "41.003"), (.CP, "41.004"), (.CP, "41.008"), (.GV, "27.060"), (.GV, "51.901"), (.GV, "311.014"),
    (.PE, "37.01"), (.BC, "9.102"), (.BC, "9.501"), (.PR, "11.004")]
 
 #guard citesExist cites
@@ -1112,17 +1311,36 @@ theorem declaration_alone (g : Grounds) (h : g.earlierDeclaration = some .same) 
     anyGround g = true := by
   simp [anyGround, s11_054_3, h]
 
-/-- **A filing in a small claims court never counts.** -/
+/-- **A proceeding in a small claims court, taken alone, never counts.** -/
 theorem small_claims_never_counts (m : Day) (l : Litigation) (h : l.smallClaimsCourt = true) :
     counts m l = false := by
   simp [counts, h]
 
-/-- **The two ways of counting appeals differ** on three lost suits and two lost
-appeals. -/
-theorem appeals_readings_differ :
-    let ls := [lost 2021, lost 2022, lost 2023, { lost 2024 with kind := .appeal },
-      { lost 2025 with kind := .appeal }]
-    s11_054_1 (date 2027 3 1) ls = true ∧ s11_054_1SuitsOnly (date 2027 3 1) ls = false := by
+/-- **A proceeding with nothing else of its action listed** is counted by itself. -/
+theorem single_stage_action (m : Day) (l : Litigation) : countsAction m [l] = counts m l := by
+  have h : actionDeterminedAdversely [l] = determinedAdversely l := by
+    have he : endsNoLater l l = true := by
+      unfold endsNoLater
+      cases l.ended with
+      | none => rfl
+      | some x => exact decide_eq_true (Nat.le_refl _)
+    simp [actionDeterminedAdversely, he]
+  simp [countsAction, counts, actionWaitedTwoYears, h]
+
+/-- **A suit and its appeals count once**: three lost suits, two of them
+appealed and lost, are five proceedings but not five litigations. -/
+theorem appeals_count_with_their_suit :
+    let ls := [lost 2021, { lost 2022 with kind := .appeal, civilAction := 2021 },
+      lost 2023, { lost 2024 with kind := .appeal, civilAction := 2023 }, lost 2025]
+    s11_054_1 (date 2027 3 1) ls = false ∧ (ls.filter (counts (date 2027 3 1))).length = 5 := by
+  decide +kernel
+
+/-- **The two ways of counting an original proceeding differ** on four lost
+suits and one lost mandamus petition arising from the fourth. -/
+theorem original_proceeding_readings_differ :
+    let ls := [lost 2021, lost 2022, lost 2023, lost 2024,
+      { lost 2025 with kind := .originalProceeding, civilAction := 2024 }]
+    s11_054_1 (date 2027 3 1) ls = true ∧ s11_054_1OriginalsJoined (date 2027 3 1) ls = false := by
   decide +kernel
 
 /-- **Once the due date has passed, security was furnished in time or the case is
@@ -1145,8 +1363,23 @@ theorem clerk_bar_two_answers :
   decide +kernel
 
 /-- **No injured person recovers less than $10,000** in damages per violation. -/
-theorem statutory_floor (a c f e : Cents) : 10000_00 ≤ (s12_002b a c f e).damages :=
+theorem statutory_floor (a c f e : Cents) (x : Chapter41) :
+    10000_00 ≤ (s12_002b a c f e x).damages :=
   Nat.le_max_left _ _
+
+/-- **No exemplary damages without clear and convincing proof.** -/
+theorem exemplary_needs_proof (a c f e : Cents) (x : Chapter41) (h : x.proved = false) :
+    (s12_002b a c f e x).exemplary = 0 := by
+  simp [s12_002b, h]
+
+/-- **The exemplary damages never pass chapter 41's limit**, whatever amount the
+court would have given. -/
+theorem exemplary_within_cap (a c f e : Cents) (x : Chapter41) :
+    ExemplaryDamagesCap.withinLimit x.cap (s12_002b a c f e x).exemplary = true := by
+  cases h : (x.proved && !x.electsMultipliedRecovery)
+  · simp only [s12_002b, h, ExemplaryDamagesCap.withinLimit]
+    cases ExemplaryDamagesCap.limit x.cap <;> simp
+  · simpa [s12_002b, h] using (ExemplaryDamagesCap.limited_is_within x.cap e).1
 
 /-- **Liable to one who may not sue.** § 12.002(b) runs to "each injured person",
 but § 12.003(a) lists no one merely for being injured: a fraudulent lien aimed
@@ -1255,12 +1488,59 @@ def twoYearsMeasuredTo : OpenQuestion where
     is \"at least two years\" under § 11.054(1)(B) counted?"
   assumed := "To the day the § 11.051 motion is made."
 
-/-- `s11_054_1`. -/
+/-- `sameAction`, `s11_054_1`. -/
 def appealsCounted : OpenQuestion where
   sections := [(.CP, "11.001"), (.CP, "11.054")]
-  question := "Is an appeal or original proceeding a \"litigation\" counted on its own toward the \
-    five of § 11.054(1), apart from the suit it came from?"
-  assumed := "Yes."
+  question := "Is an appeal or a petition for review from a judgment or order in a civil action a \
+    \"litigation\" counted on its own toward the five of § 11.054(1), apart from the suit it came \
+    from?"
+  assumed := "No: a suit, its appeals and its petitions for review are one litigation (`civilActions`); \
+    first written as each appeal counting on its own."
+
+/-- `sameAction`, `original_proceeding_readings_differ`. -/
+def originalProceedingsCounted : OpenQuestion where
+  sections := [(.CP, "11.001"), (.CP, "11.054")]
+  question := "Is an original proceeding, such as a petition for a writ of mandamus, a \
+    \"litigation\" counted on its own toward the five of § 11.054(1), apart from the civil action \
+    it arose from?"
+  assumed := "Yes: an original proceeding the defendant lists counts on its own (`sameAction`); \
+    the other reading is `s11_054_1OriginalsJoined`."
+
+/-- `actionDeterminedAdversely`. -/
+def stageThatDetermines : OpenQuestion where
+  sections := [(.CP, "11.001"), (.CP, "11.054")]
+  question := "When a suit, its appeals and its petitions for review are one litigation and their \
+    outcomes differ, which of them shows whether it was \"finally determined adversely to the \
+    plaintiff\"?"
+  assumed := "The stage that ended last, leaving aside a bare denial of review; while a stage is \
+    pending, a loss at an earlier one is not final."
+
+/-- `countsAction`. -/
+def stageThatQualifies : OpenQuestion where
+  sections := [(.CP, "11.001"), (.CP, "11.054")]
+  question := "For a litigation with several stages, must the plaintiff have conducted all of \
+    it pro se, outside a small claims court and within the seven years for it to count under \
+    § 11.054(1), or is one such stage enough?"
+  assumed := "One such stage is enough."
+
+/-- `countsAction`. -/
+def stageThatIsFrivolous : OpenQuestion where
+  sections := [(.CP, "11.001"), (.CP, "11.054")]
+  question := "When a suit, its appeals and its petitions for review are one litigation, is it one \
+    \"determined ... to be frivolous or groundless\" under § 11.054(1)(C) if only one stage of it, \
+    such as an interlocutory appeal, was found to be so?"
+  assumed := "Yes: such a determination at any stage is enough, however the action came out \
+    (`countsAction`)."
+
+/-- `actionWaitedTwoYears`. -/
+def twoYearsAcrossStages : OpenQuestion where
+  sections := [(.CP, "11.001"), (.CP, "11.054")]
+  question := "Under § 11.054(1)(B), does time on appeal count toward the two years that a \
+    litigation was \"permitted to remain pending\" without having been brought to trial or \
+    hearing?"
+  assumed := "Yes: the two years run from the first filing to the end of the last stage, and the \
+    wait ends at the first trial or hearing in any stage, so that one before two years have run \
+    defeats (B)."
 
 /-- `counts`: the Legislature moved small claims to justice court from
 August 31, 2013 (Gov't Code § 27.060). -/
@@ -1349,7 +1629,8 @@ def exemplaryUnderChapter41 : OpenQuestion where
   sections := [(.CP, "12.002"), (.CP, "41.002"), (.CP, "41.008")]
   question := "Are the exemplary damages of § 12.002(b)(4), \"in an amount determined by the \
     court\", subject to the conditions and cap of chapter 41?"
-  assumed := "The block applies no cap and takes the court's amount."
+  assumed := "Yes: chapter 41 conditions and caps the exemplary amount (`s12_002b`, §§ 41.002(b) and \
+    41.008); first written as taking the court's amount with no cap."
 
 /-- `injured_without_suit`. -/
 def injuredStanding : OpenQuestion where
@@ -1407,7 +1688,27 @@ theorem sevenYearEdges_settled : Settled sevenYearEdges := sorry
 
 theorem twoYearsMeasuredTo_settled : Settled twoYearsMeasuredTo := sorry
 
-theorem appealsCounted_settled : Settled appealsCounted := sorry
+def appealsCounted_ruling : Ruling appealsCounted where
+  citation := "Serafine v. Crump, No. 23-0272 (Tex. June 21, 2024) (per curiam)"
+  opinion := 10224512
+  court := .highest
+  words := "we conclude that an appeal and a petition for review from a judgment or order in a civil \
+    action are part of the same civil action and count as a single “litigation.”"
+  holding := "No. An appeal and a petition for review from a judgment or order in a civil action are \
+    part of the same civil action and count with it as a single litigation. The Court did not \
+    decide how to count original proceedings, or which stage's outcome is the action's."
+  changed := true
+  currency := "Secs. 11.001 and 11.054 were last amended in 2013, so Serafine construes the current text."
+
+theorem originalProceedingsCounted_settled : Settled originalProceedingsCounted := sorry
+
+theorem stageThatDetermines_settled : Settled stageThatDetermines := sorry
+
+theorem stageThatQualifies_settled : Settled stageThatQualifies := sorry
+
+theorem stageThatIsFrivolous_settled : Settled stageThatIsFrivolous := sorry
+
+theorem twoYearsAcrossStages_settled : Settled twoYearsAcrossStages := sorry
 
 theorem smallClaimsToday_settled : Settled smallClaimsToday := sorry
 
@@ -1431,7 +1732,20 @@ theorem ch53ReachesFiling_settled : Settled ch53ReachesFiling := sorry
 
 theorem minimumPerViolation_settled : Settled minimumPerViolation := sorry
 
-theorem exemplaryUnderChapter41_settled : Settled exemplaryUnderChapter41 := sorry
+def exemplaryUnderChapter41_statute : StatuteAnswer exemplaryUnderChapter41 where
+  citation := "Tex. Civ. Prac. & Rem. Code § 41.002(b)"
+  code := .CP
+  sect := "41.002"
+  words := "This chapter establishes the maximum damages that may be awarded in an action subject to \
+    this chapter, including an action for which damages are awarded under another law of this \
+    state."
+  holding := "Yes. Chapter 41 sets the maximum even for damages awarded under another law (§ 41.002(b)), \
+    and § 41.002(d) does not except chapter 12. Exemplary damages under § 12.002(b)(4) require \
+    clear and convincing proof of the circumstances or mental state § 12.002 specifies (§ \
+    41.003(c)) and are capped by § 41.008(b) unless § 41.008(c) or (f) applies. § 41.004 \
+    applies, so none go to a claimant who elects multiplied recovery under another statute. The \
+    $10,000 minimum of § 12.002(b)(1)(A) is not exemplary damages."
+  changed := true
 
 theorem injuredStanding_settled : Settled injuredStanding := sorry
 

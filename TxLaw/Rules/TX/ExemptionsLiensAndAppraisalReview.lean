@@ -1127,7 +1127,17 @@ def dutyWithoutControl : OpenQuestion where
     the paying over?"
   assumed := "No (`S3207.e_liable`)."
 
-theorem dutyWithoutControl_settled : Settled dutyWithoutControl := sorry
+def dutyWithoutControl_statute : StatuteAnswer dutyWithoutControl where
+  citation := "Tex. Tax Code § 32.07(e), (g)(1)"
+  code := .TX
+  sect := "32.07"
+  words := "an individual who controls or supervises the collection of tax or money from another \
+    person, or an individual who controls or supervises the accounting for and paying over of \
+    the tax or money, and who wilfully fails to pay or cause to be paid"
+  holding := "No. The liability sentence reaches only an individual who controls or supervises \
+    collection, or accounting and paying over, and who wilfully fails to pay. (g)(1) defines \
+    the label 'responsible individual' and does not remove those elements."
+  changed := false
 
 def nameOrAddress : OpenQuestion where
   sections := [(.TX, "33.04")]

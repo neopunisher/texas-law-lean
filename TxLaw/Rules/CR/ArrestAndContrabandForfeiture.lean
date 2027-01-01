@@ -877,7 +877,18 @@ def investigativeDetention : OpenQuestion where
     \"actually placed under restraint\" and so arrested?"
   assumed := "No: a detention only to investigate is not an arrest (`isArrested`)."
 
-theorem investigativeDetention_settled : Settled investigativeDetention := sorry
+def investigativeDetention_ruling : Ruling investigativeDetention where
+  citation := "State v. Sheppard, 271 S.W.3d 281, 290-91 (Tex. Crim. App. 2008)"
+  opinion := 1764910
+  court := .highest
+  words := "The trial judge was mistaken in his belief that a temporary investigative detention equals \
+    an arrest under federal or Texas search and seizure law"
+  holding := "For search-and-seizure purposes, a temporary detention to investigate is not an arrest, \
+    although it restrains the person. The Court did not draw that line from the words of art. \
+    15.22; quoting Professor Dix, it said the article is of no help in telling a detention \
+    from an arrest."
+  changed := false
+  currency := "Art. 15.22 is unchanged since 1965."
 
 /-- `EscapeShowing.wouldFleeIfAble`. -/
 def overtActRequired : OpenQuestion where
@@ -993,7 +1004,24 @@ def seizureLawfulness : OpenQuestion where
   assumed := "No: arts. 59.02(a) and 59.05(b) ask only that the property be shown to be subject \
     to forfeiture (`stateCarriesBurden`)."
 
-theorem seizureLawfulness_settled : Settled seizureLawfulness := sorry
+def seizureLawfulness_ruling : Ruling seizureLawfulness where
+  citation := "State v. One (1) 2004 Lincoln Navigator, 494 S.W.3d 690 (Tex. 2016)"
+  opinion := 9824158
+  court := .highest
+  words := "we hold that Chapter 59 neither provides for exclusion of illegally obtained evidence nor \
+    requires the state to prove lawful seizure as a prerequisite to commencing a forfeiture \
+    proceeding. In addition to complying with the procedural requirements of article 59.04, \
+    the state's only burden is proving by a preponderance of the evidence that the property is \
+    subject to forfeiture, which includes proving probable cause as we have defined that term \
+    in the civil-forfeiture context."
+  holding := "No. Chapter 59 neither excludes illegally obtained evidence nor requires the State to \
+    prove a lawful seizure before it begins a forfeiture. Besides following art. 59.04, the \
+    State need only prove by a preponderance that the property is subject to forfeiture, which \
+    includes probable cause as defined in civil-forfeiture cases."
+  changed := false
+  currency := "Arts. 59.02 (last 2009) and 59.05 (last 2003) are unchanged since the opinion. Arts. 59.03 \
+    and 59.04 were amended in 2025 (ch. 1063); the holding on lawful seizure and the State's \
+    burden rests mainly on art. 59.05(b)."
 
 /-- `familyViolenceDefense`. -/
 def familyViolenceReach : OpenQuestion where

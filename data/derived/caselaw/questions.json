@@ -1070,7 +1070,7 @@
   "TxLaw.Rules.BC.FraudulentTransfersNoncompetesAndUnfairSettlement.CaseLaw.discoveryOfFraudulentNature",
   "module": "TxLaw.Rules.BC.FraudulentTransfersNoncompetesAndUnfairSettlement",
   "assumed":
-  "From discovery of the transfer or obligation, the words used (`Repose.discovery`)."},
+  "From when the claimant knew, or with reasonable diligence should have known, the facts showing the fraudulent transfer (`Repose.discovery`); first written as discovery of the transfer or obligation."},
  {"sections": [["ED", "25.081"]],
   "question":
   "Does an approval of fewer minutes under § 25.081(b) or (g) excuse the year whatever the shortfall, or only up to the minutes approved (for (g), one Memorial Day's worth)?",
@@ -1964,7 +1964,8 @@
   "May the State appeal an order declaring a mistrial as one granting a new trial?",
   "name": "TxLaw.Rules.CR.AppealsArrestAndStrikes.mistrialAsNewTrial",
   "module": "TxLaw.Rules.CR.AppealsArrestAndStrikes",
-  "assumed": "No: a bare mistrial is not on the list."},
+  "assumed":
+  "Only a mistrial granted after a verdict or finding of guilty that returns the case to its pretrial posture; first written as no mistrial being on the list."},
  {"sections": [["LA", "406.123"], ["LA", "406.121"]],
   "question":
   "Can a premises owner who contracts for work on its own premises be a 'general contractor' that makes an agreement under § 406.123(a)?",
@@ -2237,10 +2238,11 @@
   "Only a nonresident with contract and solicitation both outside Texas is outside it, under (a) and (c) alike (`withinReach`)."},
  {"sections": [["CR", "51.14"]],
   "question":
-  "Art. III(a) says the request 'shall be accompanied by a certificate' of the custodian. Do the 180 days run on a request delivered without one?",
+  "Art. III(a) says the request 'shall be accompanied by a certificate' of the custodian, and Art. III(b) has the custodian forward the two together. Where the prisoner gave his request to the custodian and it reaches the prosecutor and court without the certificate, do the 180 days run?",
   "name": "TxLaw.Rules.CR.ExtraditionAndDetainers.CaseLaw.certificateAndClock",
   "module": "TxLaw.Rules.CR.ExtraditionAndDetainers",
-  "assumed": "Yes: the period runs from delivery of the notice and request."},
+  "assumed":
+  "Yes: on a request forwarded by the custodian the period runs from delivery of the notice and request, with or without the certificate. How the custodian mailed it is not asked either."},
  {"sections": [["LG", "143.057"], ["LG", "143.015"]],
   "question": "§ 143.057(j) states no time for the appeal. How long is there?",
   "name":
@@ -2538,6 +2540,13 @@
   "module": "TxLaw.Rules.PR.RepairAndDeductRemedies",
   "assumed":
   "Yes: (e)(2) is read as referring to Paragraph (B) (`S0561.e2`, used by `S0561.mayRepair`)."},
+ {"sections": [["CR", "51.14"]],
+  "question":
+  "Where the prisoner or his counsel sends the request straight to the prosecutor and court, do the 180 days begin without the custodian's certificate and its information, or without registered or certified mail, return receipt requested?",
+  "name":
+  "TxLaw.Rules.CR.ExtraditionAndDetainers.CaseLaw.directRequestRequirements",
+  "module": "TxLaw.Rules.CR.ExtraditionAndDetainers",
+  "assumed": "No: both are needed before the period begins."},
  {"sections": [["CR", "14.01"]],
   "question":
   "Is public intoxication or driving while intoxicated that threatens no one an offense against the public peace?",
@@ -3419,6 +3428,14 @@
   "name": "TxLaw.Rules.Houston.Ch10FireHazards.CaseLaw.immediateAbatementScope",
   "module": "TxLaw.Rules.Houston.Ch10FireHazards",
   "assumed": "Only one with a § 10-298 condition (`immediateAbatement`)."},
+ {"sections": [["CP", "11.001"], ["CP", "11.054"]],
+  "question":
+  "When a suit, its appeals and its petitions for review are one litigation, is it one \"determined ... to be frivolous or groundless\" under § 11.054(1)(C) if only one stage of it, such as an interlocutory appeal, was found to be so?",
+  "name":
+  "TxLaw.Rules.CP.VexatiousAndFraudulentFilings.CaseLaw.stageThatIsFrivolous",
+  "module": "TxLaw.Rules.CP.VexatiousAndFraudulentFilings",
+  "assumed":
+  "Yes: such a determination at any stage is enough, however the action came out (`countsAction`)."},
  {"sections": [["CN", "8.13"], ["TX", "1.06"], ["GV", "311.014"]],
   "question":
   "When the last day of Const. art. VIII § 13(c)'s two years or § 13(e)'s six months is a Saturday, Sunday or legal holiday, is the period extended to the next business day, as Gov't Code § 311.014(b) and Tax Code § 1.06 extend the periods of § 34.21? Neither § 13 nor Gov't Code § 311.002 says so.",
@@ -3560,13 +3577,13 @@
   "module": "TxLaw.Rules.PR.SecurityDeposit",
   "assumed":
   "Yes: with `forfeited` every deduction kept counts (`wrongfullyWithheld`)."},
- {"sections": [["FI", "304.002"], ["FI", "304.003"]],
+ {"sections": [["FI", "304.002"], ["FI", "304.003"], ["FI", "304.006"]],
   "question":
-  "Sections 304.002 and 304.003 state yearly rates but not how to compute interest for part of a year or how to round. What day-count year and rounding apply?",
+  "Sections 304.002 and 304.003 state yearly rates and § 304.006 says the interest compounds annually, but none says how to compute interest for part of a year or how to round. What day-count year and rounding apply?",
   "name": "TxLaw.Rules.FI.JudgmentInterest.CaseLaw.dailyRateAndRounding",
   "module": "TxLaw.Rules.FI.JudgmentInterest",
   "assumed":
-  "Simple interest on a 365-day year, with fractions of a cent dropped (`interest`)."},
+  "Each day of accrual earns 1/365 of the yearly rate, in a leap year too, and fractions of a cent are dropped from each compounding year's interest (`interest`, `compounded`)."},
  {"sections": [["CR", "18.18"]],
   "question":
   "In art. 18.18(b), \"If there is no prosecution or conviction following seizure\": does a prosecution or conviction for an offense not named in (a) keep the State from proceeding under (b)?",
@@ -4536,7 +4553,7 @@
   "name": "TxLaw.Rules.PE.EvadingArrest.CaseLaw.whichSubsectionBGoverns",
   "module": "TxLaw.Rules.PE.EvadingArrest",
   "assumed":
-  "Nothing: every result above names its version (`bDash1 .v1`, `bDash1 .v2`, `withBothAdditions .v1`, `withBothAdditions .v2`). The watercraft and tire-device additions are probably reconcilable under § 311.025(c); the vehicle grade is left open."},
+  "A first evading using a vehicle is a third degree felony, the later additions read together with S.B. 1416 (`gradeCombined`); first written as leaving the vehicle grade open."},
  {"sections": [["ES", "201.101"]],
   "question":
   "Under § 201.101(b), when a dead member of the degree leaves several children, how do they divide the portion \"to which the parent through whom the descendant inherits would be entitled\"?",
@@ -4574,6 +4591,13 @@
   "module": "TxLaw.Rules.Houston.Ch47IndustrialWastewater",
   "assumed":
   "A deadline of 90 days (`dentalNewDeadline`), through §§ 47-186(b) and 47-187(b); the sentence's own words are `dentalNewDeadlineAsPrinted`."},
+ {"sections": [["FI", "304.005"], ["FI", "304.006"]],
+  "question":
+  "Section 304.006 says postjudgment interest 'compounds annually' but does not say when each year ends. Is accrued interest added to principal on each anniversary of rendition, even when § 304.005(b) has stopped interest for part of the year, or at some other time, such as after each 365 days on which interest accrues?",
+  "name": "TxLaw.Rules.FI.JudgmentInterest.CaseLaw.whenInterestCompounds",
+  "module": "TxLaw.Rules.FI.JudgmentInterest",
+  "assumed":
+  "On each anniversary of the day of rendition; a § 304.005(b) extension takes its days out of the year in which they fall and does not move the anniversary (`anniversary`, `daysByYear`)."},
  {"sections": [["PE", "32.02"]],
   "question":
   "Where § 32.02(c) deems a value of $750 or more but less than $2,500, from what figure is the deduction of (d) taken, and what figure is added to others under § 32.03?",
@@ -5682,6 +5706,14 @@
   "TxLaw.Rules.FA.ChildCustodyJurisdiction.CaseLaw.boundaryDayTwoHomeStates",
   "module": "TxLaw.Rules.FA.ChildCustodyJurisdiction",
   "assumed": "Yes: both states qualify on that day."},
+ {"sections": [["CP", "11.001"], ["CP", "11.054"]],
+  "question":
+  "When a suit, its appeals and its petitions for review are one litigation and their outcomes differ, which of them shows whether it was \"finally determined adversely to the plaintiff\"?",
+  "name":
+  "TxLaw.Rules.CP.VexatiousAndFraudulentFilings.CaseLaw.stageThatDetermines",
+  "module": "TxLaw.Rules.CP.VexatiousAndFraudulentFilings",
+  "assumed":
+  "The stage that ended last, leaving aside a bare denial of review; while a stage is pending, a loss at an earlier one is not final."},
  {"sections": [["CR", "42.01"], ["CR", "42.03"]],
   "question":
   "Art. 42.01, Sec. 1 says the sentence served 'shall be based on the information contained in the judgment'. Which governs when the written judgment differs from the sentence pronounced in the defendant's presence?",
@@ -5898,7 +5930,8 @@
   "§ 101.0215(c) keeps listed activities out of the proprietary functions. How is a city's act classified when part of the activity is listed and part is not?",
   "name": "TxLaw.Rules.CP.MunicipalFunctions.CaseLaw.mixedActivity",
   "module": "TxLaw.Rules.CP.MunicipalFunctions",
-  "assumed": "Falling within any listed head makes it governmental."},
+  "assumed":
+  "A listed head counts only where the act itself falls within it, and touching a governmental function is not enough (`Activity.listed`); first written as any listed head making it governmental."},
  {"sections": [["WA", "11.086"]],
   "question":
   "§ 11.086(c) names the 'construction and maintenance' of levees but only the 'construction' of canals. Is maintaining a canal also outside (a)?",
@@ -6087,7 +6120,7 @@
   "TxLaw.Rules.LG.ContractImmunityAndWhistleblowing.CaseLaw.allegationSuffices",
   "module": "TxLaw.Rules.LG.ContractImmunityAndWhistleblowing",
   "assumed":
-  "`allegesViolation` is a finding that a violation is alleged; the employer's proof on cause and defense does not enter."},
+  "An unchallenged allegation suffices; where the entity puts an element of § 554.002(a) in issue with evidence, the suit goes on only on a fact issue (`s0035Suit`); first written as the allegation alone."},
  {"sections": [["CP", "37.004"], ["PR", "22.001"]],
   "question":
   "Does § 37.004(c) allow a declaratory judgment on a boundary line in a suit already pending on 15 June 2007? H.B. 1787 has no transition clause.",
@@ -6848,6 +6881,13 @@
   "module": "TxLaw.Rules.CR.ChargingLanguageAndAppealJudgments",
   "assumed":
   "No: only the direct appellate court reviews the weight of the evidence (`directAppellateCourt`, `a4425_mayReverseForWeight`)."},
+ {"sections": [["CR", "51.14"]],
+  "question":
+  "Art. III(b) says the prisoner's notice and request 'shall be given or sent by the prisoner' to the official having custody of him, who forwards them. Does a request that the prisoner or his counsel sends straight to the prosecutor and court start the 180 days at all?",
+  "name": "TxLaw.Rules.CR.ExtraditionAndDetainers.CaseLaw.directRequestAllowed",
+  "module": "TxLaw.Rules.CR.ExtraditionAndDetainers",
+  "assumed":
+  "Yes, if it carries the complete certificate and goes by registered or certified mail, return receipt requested. Huff v. State, 467 S.W.3d 11, reports that several courts of appeals have allowed direct delivery, but only assumed it without deciding."},
  {"sections": [["CN", "4.14"]],
   "question":
   "Under art. IV § 14, \"within twenty days after such adjournment\", are the twenty days calendar days (Sundays included), and is a filing on the day of adjournment itself in time?",
@@ -6897,7 +6937,8 @@
   "In the second (b), does 'the officer from whom the actor is fleeing' include a federal special investigator?",
   "name": "TxLaw.Rules.PE.EvadingArrest.CaseLaw.doesOfficerIncludeInvestigator",
   "module": "TxLaw.Rules.PE.EvadingArrest",
-  "assumed": "No, read literally (`officer`)."},
+  "assumed":
+  "No, read literally (`officer`). In `gradeCombined` this reaches only the tire deflation device used against the officer, (b)(2)(C): injury and death from an attempt to apprehend come there under the first (b)'s 'officer or investigator' (`combinedTextBeyondVehicle`)."},
  {"sections": [["LG", "143.052"]],
   "question":
   "Houston Code §§ 14-7 and 14-182(c): may a department director suspend a civil service employee without pay for more than 15 work days, up to 90 days?",
@@ -7585,7 +7626,7 @@
   "TxLaw.Rules.HS.RecordsRetaliationAndRemains.CaseLaw.oldTextUnitAlone",
   "module": "TxLaw.Rules.HS.RecordsRetaliationAndRemains",
   "assumed":
-  "Yes, as Bustillos v. Jacobs, 190 S.W.3d 728, 735 (Tex. App.—San Antonio 2005, no pet.) is reported to hold (its opinion is not on disk; Franka v. Velasquez left it open)."},
+  "Yes: \"and\" is read as \"or\", so the unit's or a supported school's agreement alone is enough (`s003_applies`); first written as the unit's agreement alone sufficing but not a school's."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 47-601, 47-631(b): does § 47-631(b)'s change-of-use trigger reach a homestead of one to five acres excluded by the § 47-601 definition?",
@@ -7643,11 +7684,12 @@
   "After the purchase, and the purchase strictly after the unextended fourth anniversary (`s003c`)."},
  {"sections": [["LA", "408.161"]],
   "question":
-  "Must the injury that totally and permanently ends the use of a hand or foot be an injury to that hand or foot? (Insurance Co. of the State of Pa. v. Muro, 347 S.W.3d 268 (Tex. 2011), addresses the point; its text is not among the opinions on disk, so read it before relying on `s161b`.)",
+  "Must the injury that totally and permanently ends the use of a hand or foot be an injury to that hand or foot? (Insurance Co. of the State of Pa. v. Muro, 347 S.W.3d 268 (Tex. 2011), addresses the point.)",
   "name":
   "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits.CaseLaw.injuryToEnumeratedPart",
   "module": "TxLaw.Rules.LA.MedicalDisputesAndLifetimeBenefits",
-  "assumed": "The definitions ask only whether the use is lost (`s161b`)."},
+  "assumed":
+  "Yes: there must be an injury to the hand or foot, either direct or one that extends to and impairs it (`s161b`); first written as asking only whether the use is lost."},
  {"sections": [["CR", "26.05"], ["CR", "26.047"]],
   "question":
   "In a county with a managed assigned counsel program, does a fee request of an attorney not appointed through the program still go to the director rather than the judge (art. 26.05(c))?",
@@ -7837,10 +7879,11 @@
   "When his acts are not authorized by chapter 143, are contrary to it, or invade the policy-setting realm the nondelegation doctrine protects."},
  {"sections": [["CP", "11.001"], ["CP", "11.054"]],
   "question":
-  "Is an appeal or original proceeding a \"litigation\" counted on its own toward the five of § 11.054(1), apart from the suit it came from?",
+  "Is an appeal or a petition for review from a judgment or order in a civil action a \"litigation\" counted on its own toward the five of § 11.054(1), apart from the suit it came from?",
   "name": "TxLaw.Rules.CP.VexatiousAndFraudulentFilings.CaseLaw.appealsCounted",
   "module": "TxLaw.Rules.CP.VexatiousAndFraudulentFilings",
-  "assumed": "Yes."},
+  "assumed":
+  "No: a suit, its appeals and its petitions for review are one litigation (`civilActions`); first written as each appeal counting on its own."},
  {"sections": [["CR", "39.14"]],
   "question":
   "In art. 39.14(f), 'a document or the witness statement of another': must a document be redacted before anyone views it, or only one of another's?",
@@ -8228,6 +8271,14 @@
   "module": "TxLaw.Rules.OC.LemonLawPresumption",
   "assumed":
   "Every day of each visit that is an attempt to conform the vehicle to an applicable express warranty (the lead-in of (a)) and was begun within (A) and (B), whatever the nonconformity or repairer, less the loaner days of (c) (`daysCounted`)."},
+ {"sections": [["BC", "24.010"]],
+  "question":
+  "Does the year of § 24.010(b)(1), for a spouse, minor or ward, run from the same day as that of (a)(1): when the claimant knew, or with reasonable diligence should have known, the facts showing the fraudulent transfer?",
+  "name":
+  "TxLaw.Rules.BC.FraudulentTransfersNoncompetesAndUnfairSettlement.CaseLaw.discoveryForSpouseMinorOrWard",
+  "module": "TxLaw.Rules.BC.FraudulentTransfersNoncompetesAndUnfairSettlement",
+  "assumed":
+  "Yes, by parity, the two having the same words (`Repose.discovery`). Cadle Co. v. Wilson decided the point for (a)(1) only."},
  {"sections": [["CP", "129B.0045"], ["CP", "129B.006"]],
   "question":
   "Is the source age and consent rule of § 129B.0045 one of 'the age verification requirements' that § 129B.006(b)(1) and (3) price, so that violating it carries a penalty?",
@@ -8403,7 +8454,8 @@
   "Does § 545.060(a) state two duties, so that failing to stay within a lane offends even when every movement was safe, or one offense needing a movement not made safely?",
   "name": "TxLaw.Rules.TN.LanesSignalsAndSpecimens.CaseLaw.oneLaneOffenseOrTwo",
   "module": "TxLaw.Rules.TN.LanesSignalsAndSpecimens",
-  "assumed": "Two duties (`laneViolation`)."},
+  "assumed":
+  "No: one offense, an unsafe failure to keep to a single marked lane (`laneViolation`); first written as two duties."},
  {"sections": [["TX", "25.25"]],
   "question":
   "§ 25.25(l) allows a (c) motion regardless of whether the owner protested 'an action relating to the value of the property'. Does a prior Chapter 41 protest of something else, such as taxable situs, still bar the motion?",
@@ -9119,7 +9171,8 @@
   "§ 51.002(a) requires a sale 'held between 10 a.m. and 4 p.m.' and (c) lets it begin up to three hours after the noticed time. May a sale noticed near 4 p.m. begin after it?",
   "name": "TxLaw.Rules.PR.NonjudicialForeclosure.CaseLaw.lateStart",
   "module": "TxLaw.Rules.PR.NonjudicialForeclosure",
-  "assumed": "Yes: (a) is read to bound the noticed time, and (c) the start."},
+  "assumed":
+  "No: the sale must be held, and so must begin, between 10 a.m. and 4 p.m.; first written as (a) bounding the noticed time and (c) the start."},
  {"sections": [["CR", "14.04"]],
   "question":
   "Must it be shown that there was no time to procure a warrant, or does that follow from the offender's being about to escape?",
@@ -9196,6 +9249,13 @@
   "name": "TxLaw.Rules.TX.DelinquentTaxPenalty.CaseLaw.interestBase",
   "module": "TxLaw.Rules.TX.DelinquentTaxPenalty",
   "assumed": "Simple interest on the tax alone (`totalDue`)."},
+ {"sections": [["TN", "545.060"]],
+  "question":
+  "Does a driver who rides between two marked lanes for an extended period offend § 545.060(a) when no movement is shown to have been unsafe?",
+  "name": "TxLaw.Rules.TN.LanesSignalsAndSpecimens.CaseLaw.prolongedStraddle",
+  "module": "TxLaw.Rules.TN.LanesSignalsAndSpecimens",
+  "assumed":
+  "No: however long the driver stays between the lanes, there is no offense unless the movement was not made safely (`laneViolation`)."},
  {"sections": [["FA", "263.403"]],
   "question":
   "In a suit filed on or after 1 September 2017, a child must be moved after the trial on the merits has commenced but before the suit is dismissed. Is that 'before the dismissal of the suit or the commencement of the trial on the merits', so that the court must schedule a new dismissal date?",
@@ -9460,7 +9520,7 @@
   "TxLaw.Rules.LG.ContractImmunityAndWhistleblowing.CaseLaw.suitWhilePending",
   "module": "TxLaw.Rules.LG.ContractImmunityAndWhistleblowing",
   "assumed":
-  "Such a suit is not late: the chapter bars only a suit before the procedures are initiated."},
+  "Yes, if the authority has its 60 days: such a suit is not late, but `timely` rejects one by an employee who ended the procedures before the 61st day; first written to accept that suit too."},
  {"sections": [["TX", "33.01"]],
   "question":
   "When the § 33.01(a) penalty or § 33.01(c) interest comes to a fraction of a cent, how is it rounded, and is it rounded separately for penalty and interest?",
@@ -10230,11 +10290,12 @@
   "Yes: every obligation § 7887.0503 counts needs the two-thirds vote, refunding road bonds included (`roadVote`)."},
  {"sections": [["GV", "554.002"]],
   "question":
-  "§ 554.002(b) says a report is made to an appropriate authority 'if' its test is met. Can a report qualify without meeting it?",
+  "§ 554.002(b) speaks only of what the employee in good faith believes the authority may do, while the courts also let a report qualify when the authority in fact has that power. Does an authority that has the power qualify when the employee did not in good faith believe that it did?",
   "name":
   "TxLaw.Rules.LG.ContractImmunityAndWhistleblowing.CaseLaw.otherAppropriateAuthority",
   "module": "TxLaw.Rules.LG.ContractImmunityAndWhistleblowing",
-  "assumed": "No: 'if' is read as 'only if'."},
+  "assumed":
+  "Yes: actual authority is enough without the belief, as Okoli states the test with 'or' and Needham applied it. A report to an authority that neither has the power nor was in good faith believed to have it does not qualify."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 40-396(c), 40-397(a), (d): does the 60-day limit on extensions reach the five-business-day window for a discovered facility, and in what days is that extension counted?",
@@ -11126,6 +11187,14 @@
   "module": "TxLaw.Rules.CR.CriminalLimitations",
   "assumed":
   "Yes: `lastDayOn` and `timelyOn` carry the last day forward; `lastDay` and `timely` give the day arts. 12.01-12.05 reach without it."},
+ {"sections": [["CR", "11.072"]],
+  "question":
+  "Under art. 11.072, § 9(a), may a claim that was presented in an earlier application be heard again because a factual or legal basis for it has since become available, as arts. 11.07 and 11.071 allow?",
+  "name":
+  "TxLaw.Rules.CR.CommunitySupervisionHabeas.CaseLaw.representedOnNewBasis11072",
+  "module": "TxLaw.Rules.CR.CommunitySupervisionHabeas",
+  "assumed":
+  "No: a claim that has been presented is not one that \"could not have been presented\" (`meetsException`)."},
  {"sections": [["FA", "6.709"]],
   "question":
   "S.B. 1237 reaches 'an order that is rendered on or after' 1 September 2017. May a temporary order rendered before that day be modified by an order rendered after it?",
@@ -11134,6 +11203,14 @@
   "module": "TxLaw.Rules.FA.ProtectiveOrdersTemporaryOrdersAndAdLitem",
   "assumed":
   "No: the earlier order 'is governed by the law in effect immediately before that date' (§ 14), which gave jurisdiction to enforce it only."},
+ {"sections": [["GV", "552.301"]],
+  "question":
+  "When a court judgment has held the precise information at issue public and the three conditions of § 552.301(g) are also met for a prior attorney general decision on it, may the governmental body still ask the attorney general for another decision?",
+  "name":
+  "TxLaw.Rules.GV.PublicInformationDeadlines.CaseLaw.fVersusGCourtJudgment",
+  "module": "TxLaw.Rules.GV.PublicInformationDeadlines",
+  "assumed":
+  "Yes: `S301.mayAsk` is `true` whenever (g)'s conditions are met, since `Prior.determinedPublic` does not record whether the attorney general or a court determined that the information is public."},
  {"sections": [["PR", "92.019"]],
   "question":
   "§ 92.019(a-1) says a late fee 'is considered reasonable if' (1) or (2). Can a fee above both the (a-1)(1) percentage and the landlord's related damages under (a-1)(2) still be 'reasonable' under (a)(2) on some other ground, or is (a-1) the whole test?",
@@ -12741,7 +12818,7 @@
   "assumed": "Left as a parameter (`transferable`)."},
  {"sections": [["FA", "7.001"]],
   "question":
-  "Does 'the estate of the parties' that § 7.001 divides include a spouse's separate property? The Supreme Court of Texas is cited as holding that it does not (Eggemeyer v. Eggemeyer (1977), Cameron v. Cameron (1982), Pearson v. Fillingim (2011)); those opinions are not among the ones on disk.",
+  "Does 'the estate of the parties' that § 7.001 divides include a spouse's separate property? The Supreme Court of Texas is cited as holding that it does not (Eggemeyer v. Eggemeyer (1977), Cameron v. Cameron (1982), Pearson v. Fillingim (2011)).",
   "name":
   "TxLaw.Rules.FA.AppealsAgreementsAndDivision.CaseLaw.separatePropertyInEstate",
   "module": "TxLaw.Rules.FA.AppealsAgreementsAndDivision",
@@ -12954,6 +13031,14 @@
   "module": "TxLaw.Rules.Houston.Ch26Valet",
   "assumed":
   "No: the count is per window of twelve calendar months, among offenses whose third anniversary (28 February for a 29 February offense) has not arrived (`recordOk`)."},
+ {"sections": [["CP", "11.001"], ["CP", "11.054"]],
+  "question":
+  "Is an original proceeding, such as a petition for a writ of mandamus, a \"litigation\" counted on its own toward the five of § 11.054(1), apart from the civil action it arose from?",
+  "name":
+  "TxLaw.Rules.CP.VexatiousAndFraudulentFilings.CaseLaw.originalProceedingsCounted",
+  "module": "TxLaw.Rules.CP.VexatiousAndFraudulentFilings",
+  "assumed":
+  "Yes: an original proceeding the defendant lists counts on its own (`sameAction`); the other reading is `s11_054_1OriginalsJoined`."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 46-4(a): do the bars on terminating while a tax protest is underway, and before 'the tax' is past due, also stop a termination for lapsed insurance or an unpaid fee?",
@@ -13504,7 +13589,7 @@
   "TxLaw.Rules.CR.ContinuanceAndCourtTransfer.CaseLaw.cityPropertyInETJ",
   "module": "TxLaw.Rules.CR.ContinuanceAndCourtTransfer",
   "assumed":
-  "Art. 4.14(b) only: such property alone gives no jurisdiction. A Chapter 106 offense is reached anyway, art. 4.14(b)(2) naming no territorial limit."},
+  "Gov't Code § 29.003(b) also applies: the court has such cases arising on city property in the extraterritorial jurisdiction; first written as art. 4.14(b) alone, that property giving no jurisdiction."},
  {"sections": [["GV", "73.001"], ["GV", "73.002"], ["GV", "22.220"]],
   "question":
   "May the Fifteenth hear an appeal with no matter within § 22.220(d) that the supreme court transfers to it for good cause other than docket equalization?",
@@ -14300,7 +14385,8 @@
   "§ 17.042 lists acts 'in addition to other acts that may constitute doing business'. Does the statute reach as far as due process allows?",
   "name": "TxLaw.Rules.CP.LongArm.CaseLaw.longArmReach",
   "module": "TxLaw.Rules.CP.LongArm",
-  "assumed": "The other acts are left to a finding (`otherBusiness`)."},
+  "assumed":
+  "As far as federal due process allows (`Contacts.dueProcessAllows`), beyond the listed acts; first written as leaving other acts to a finding (`otherBusiness`)."},
  {"sections": [["PR", "41.001"], ["CN", "16.50"]],
   "question":
   "May a lien for the conversion and refinance of a manufactured home under art. XVI, § 50(a)(8) be enforced against a homestead although Property Code § 41.001(b) does not list it?",
@@ -15524,6 +15610,14 @@
   "module": "TxLaw.Rules.EL.MailBallotEligibility",
   "assumed":
   "Every qualified voter confined in jail: all are eligible for early voting (§ 82.005), and (b) is not limited to Subsection (a) (`s82_004b`)."},
+ {"sections": [["HS", "161.134"]],
+  "question":
+  "§ 161.134(a) protects reporting \"a violation of law\". Is an employee protected who reports conduct that in fact violated the law, but without a good-faith belief that it did?",
+  "name":
+  "TxLaw.Rules.HS.RecordsRetaliationAndRemains.CaseLaw.trueReportWithoutGoodFaith",
+  "module": "TxLaw.Rules.HS.RecordsRetaliationAndRemains",
+  "assumed":
+  "Yes (`protectedReport`): (a) does not mention good faith; (f)'s presumption still requires it (`s134_f_presumed`), so the employee must prove the reason for the action."},
  {"sections": [["CR", "21.08"]],
   "question":
   "For joint property, art. 21.08 allows ownership 'in all or either of them'. May two of three owners be named?",
@@ -19604,7 +19698,8 @@
   "§ 164.052(d) protects an abortion performed 'in response to' a medical emergency. Is it enough that the condition existed, or must the abortion have been performed because of it?",
   "name": "TxLaw.Rules.OC.MedicalPractice.CaseLaw.inResponseToEmergency",
   "module": "TxLaw.Rules.OC.MedicalPracticeAndDiscipline",
-  "assumed": "That the condition existed is enough."},
+  "assumed":
+  "The abortion must have been performed because of the emergency; first written as the condition having existed being enough."},
  {"sections": [["IN", "542.051"], ["GV", "311.014"], ["GV", "662.021"]],
   "question":
   "Which days are a \"holiday recognized by this state\" in § 542.051(1)? In particular, is every legal holiday under Government Code § 662.021 one, so that a business day is always a day a § 311.014(b) period may end on?",
@@ -20376,7 +20471,7 @@
   "name": "TxLaw.Rules.CR.HabeasCorpus.representedOnNewBasis",
   "module": "TxLaw.Rules.CR.HabeasCorpus",
   "assumed":
-  "No: a claim that has been presented is not one that \"ha[s] not been\" presented."},
+  "Yes, where its factual basis was unavailable when the previous application was filed or it has since been given a new legal basis (`revivedBasis`); first written as no."},
  {"sections":
   [["FI", "342.155"], ["FI", "348.507"], ["FI", "342.154"], ["FI", "348.506"]],
   "question":
@@ -20726,6 +20821,14 @@
   "TxLaw.Rules.LA.CompensationDisputesAndSubrogation.CaseLaw.reopenAfterWaiver",
   "module": "TxLaw.Rules.LA.CompensationDisputesAndSubrogation",
   "assumed": "Yes: (d) states no limit (`mayRaise`)."},
+ {"sections": [["CP", "11.001"], ["CP", "11.054"]],
+  "question":
+  "Under § 11.054(1)(B), does time on appeal count toward the two years that a litigation was \"permitted to remain pending\" without having been brought to trial or hearing?",
+  "name":
+  "TxLaw.Rules.CP.VexatiousAndFraudulentFilings.CaseLaw.twoYearsAcrossStages",
+  "module": "TxLaw.Rules.CP.VexatiousAndFraudulentFilings",
+  "assumed":
+  "Yes: the two years run from the first filing to the end of the last stage, and the wait ends at the first trial or hearing in any stage, so that one before two years have run defeats (B)."},
  {"sections": [["IN", "1301.137"]],
   "question":
   "Under § 1301.137(l), is interest computed under Subsection (f) on a non-institutional provider's claim paid to the provider or to the risk pool?",
@@ -21862,6 +21965,13 @@
   "TxLaw.Rules.BC.HomeSolicitationCancellation.CaseLaw.noticeWhenNothingDelivered",
   "module": "TxLaw.Rules.BC.HomeSolicitationCancellation",
   "assumed": "No: (1) is met when there are no such goods (`S154.n1`)."},
+ {"sections": [["CP", "11.001"], ["CP", "11.054"]],
+  "question":
+  "For a litigation with several stages, must the plaintiff have conducted all of it pro se, outside a small claims court and within the seven years for it to count under § 11.054(1), or is one such stage enough?",
+  "name":
+  "TxLaw.Rules.CP.VexatiousAndFraudulentFilings.CaseLaw.stageThatQualifies",
+  "module": "TxLaw.Rules.CP.VexatiousAndFraudulentFilings",
+  "assumed": "One such stage is enough."},
  {"sections":
   [["WA", "51.309"],
    ["WA", "51.302"],
@@ -22718,6 +22828,13 @@
   "TxLaw.Rules.GV.PersonalInformationExceptions.CaseLaw.ordersOrDecisions",
   "module": "TxLaw.Rules.GV.PersonalInformationExceptions",
   "assumed": "It stands alone."},
+ {"sections": [["PE", "38.04"], ["GV", "311.025"]],
+  "question":
+  "With the 2011 acts read together, what grade is a flight by watercraft, and does the first (b)'s 'officer or investigator' survive S.B. 1416 for serious bodily injury and death? S.B. 1416 makes a vehicle flight third degree with or without a prior conviction but does not mention watercraft, and the official text of its (b) says 'officer'. Adetomiwa decided neither point, although its block quotation of § 38.04 prints 'officer or investigator' in the injury clause it credits to H.B. 3423 and S.B. 1416. Ex parte Carner, 364 S.W.3d 896, 899-900 n.5 (Tex. Crim. App. 2012), says in a footnote, without discussing the two versions, that a vehicle or watercraft flight is third degree with or without a prior conviction, and says in footnote 3 that it expresses no opinion on how amendments after 2009 affected the statute.",
+  "name": "TxLaw.Rules.PE.EvadingArrest.CaseLaw.combinedTextBeyondVehicle",
+  "module": "TxLaw.Rules.PE.EvadingArrest",
+  "assumed":
+  "Watercraft: a first flight is a state jail felony and a repeat one third degree, absent a higher ground. Investigator: yes, the words survive, so a federal special investigator's attempt to apprehend counts, third degree for serious bodily injury and second for death, subject to (b-1) (`withBothAdditions .v2`)."},
  {"sections": [["EL", "85.001"]],
   "question": "What is a \"regular business day\" under § 85.001(c)?",
   "name": "TxLaw.Rules.EL.EarlyVotingPeriod.CaseLaw.regularBusinessDay",
@@ -22781,7 +22898,15 @@
   "name":
   "TxLaw.Rules.CP.VexatiousAndFraudulentFilings.CaseLaw.exemplaryUnderChapter41",
   "module": "TxLaw.Rules.CP.VexatiousAndFraudulentFilings",
-  "assumed": "The block applies no cap and takes the court's amount."},
+  "assumed":
+  "Yes: chapter 41 conditions and caps the exemplary amount (`s12_002b`, §§ 41.002(b) and 41.008); first written as taking the court's amount with no cap."},
+ {"sections": [["CR", "44.01"]],
+  "question":
+  "May the State appeal a mistrial that sets aside only an assessment of punishment, as one granting a new trial on punishment?",
+  "name": "TxLaw.Rules.CR.AppealsArrestAndStrikes.CaseLaw.punishmentMistrial",
+  "module": "TxLaw.Rules.CR.AppealsArrestAndStrikes",
+  "assumed":
+  "No: mistrialIsNewTrial asks that the verdict or finding of guilt be set aside."},
  {"sections": [["CR", "43.09"]],
   "question":
   "Under art. 43.09(k), do hours of community service short of a full eight discharge a proportional part of $150, or nothing until eight are complete?",
@@ -23081,7 +23206,7 @@
   "TxLaw.Rules.HS.RecordsRetaliationAndRemains.CaseLaw.goodFaithNotAnElement",
   "module": "TxLaw.Rules.HS.RecordsRetaliationAndRemains",
   "assumed":
-  "Good faith is no element of (a); whether what was reported is a violation is the fact `reported`."},
+  "Good faith matters where what was reported was no violation: such a report is protected if made in good faith (`protectedReport`); first written as good faith being no element."},
  {"sections": [["TX", "111.104"], ["TX", "111.201"], ["TX", "111.204"]],
   "question":
   "Is a refund claim filed on the fourth anniversary of the day the tax became due and payable filed \"before the expiration\" of the limitation period?",

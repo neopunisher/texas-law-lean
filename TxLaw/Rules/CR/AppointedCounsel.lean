@@ -1340,7 +1340,15 @@ def speakAndUnderstand : OpenQuestion where
     but does not speak it, or speaks some but does not understand it?"
   assumed := "Yes: 'does not speak and understand' is met by lacking either."
 
-theorem speakAndUnderstand_settled : Settled speakAndUnderstand := sorry
+def speakAndUnderstand_statute : StatuteAnswer speakAndUnderstand where
+  citation := "Tex. Code Crim. Proc. art. 26.04(c)"
+  code := .CR
+  sect := "26.04"
+  words := "If the court or the courts' designee determines that the defendant does not speak and \
+    understand the English language"
+  holding := "A defendant who lacks either ability does not \"speak and understand\" English, so the \
+    effort to appoint a lawyer who can communicate with him is owed."
+  changed := false
 
 /-- `gEstablished`. -/
 def twoThirdsOfWhom : OpenQuestion where
@@ -1367,7 +1375,16 @@ def noloAsGuilty : OpenQuestion where
     do a 'plea of guilty'?"
   assumed := "Yes, by art. 27.02(5)."
 
-theorem noloAsGuilty_settled : Settled noloAsGuilty := sorry
+def noloAsGuilty_statute : StatuteAnswer noloAsGuilty where
+  citation := "Tex. Code Crim. Proc. art. 27.02(5)"
+  code := .CR
+  sect := "27.02"
+  words := "A plea of nolo contendere, the legal effect of which shall be the same as that of a plea \
+    of guilty"
+  holding := "The withdrawal duties of art. 26.04(j)(3) follow a nolo contendere plea. Art. 27.02(5) \
+    gives it the same legal effect as a guilty plea in the same code, and the only exception \
+    concerns use as an admission in a civil suit."
+  changed := false
 
 /-- `j4DeadlineOn`. -/
 def octoberFifteenth : OpenQuestion where

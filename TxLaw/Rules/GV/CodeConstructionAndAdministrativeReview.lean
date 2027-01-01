@@ -892,7 +892,16 @@ def finalDecisionCases : OpenQuestion where
     render the final decision, may the agency still change it on a § 2001.058(e) ground?"
   assumed := "No; the agency's remedy is judicial review under (f)(5) (`s058e_may`)."
 
-theorem finalDecisionCases_settled : Settled finalDecisionCases := sorry
+def finalDecisionCases_statute : StatuteAnswer finalDecisionCases where
+  citation := "Tex. Gov't Code § 2001.058(f)"
+  code := .GV
+  sect := "2001.058"
+  words := "the administrative law judge shall render the final decision in the contested case."
+  holding := "No. Under a rule adopted under (f), the judge's decision is the final one. SOAH acts on \
+    rehearing, and the licensing agency, like any other party, gets judicial review of that \
+    final decision under (f)(5). An agency power to rewrite it under (e) would mean the judge \
+    had not rendered the final decision."
+  changed := false
 
 /-- `s058e1Bar`; see `fee_bar_leaves_findings`. -/
 def feeOrderFindings : OpenQuestion where

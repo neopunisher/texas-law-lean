@@ -715,7 +715,23 @@ def actsMustShowRecklessness : OpenQuestion where
   question := "Is it enough to name the act that is the forbidden conduct, or must the acts \
     alleged be ones from which recklessness or criminal negligence can be inferred?"
   assumed := "They must be ones from which it can be inferred (`RecklessCharge.actsShowIt`)."
-theorem actsMustShowRecklessness_settled : Settled actsMustShowRecklessness := sorry
+
+def actsMustShowRecklessness_ruling : Ruling actsMustShowRecklessness where
+  citation := "State v. Rodriguez, 339 S.W.3d 680, 682-85 (Tex. Crim. App. 2011)"
+  opinion := 2546778
+  court := .highest
+  words := "the \"act or acts constituting recklessness\" under Article 21.15 are really those \
+    \"circumstances\" surrounding the criminal act from which the trier of fact may infer that \
+    the accused acted with the required recklessness ... Therefore, in this \"reckless \
+    discharge\" statute, the State must allege something about the setting or circumstances of \
+    discharging a firearm within city limits that demonstrates disregard of a known and \
+    unjustifiable risk"
+  holding := "The acts or circumstances alleged must be ones from which the trier of fact may infer the \
+    required recklessness; pleading only the bare act (pulling the trigger) was not enough. \
+    Art. 21.15 speaks of criminal negligence in the same terms, though Rodriguez concerned \
+    recklessness."
+  changed := false
+  currency := "Art. 21.15 was last amended in 1973."
 
 def otherMentalStatesAlleged : OpenQuestion where
   sections := [(.CR, "21.15"), (.CR, "21.24")]

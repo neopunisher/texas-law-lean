@@ -924,7 +924,17 @@ def returnNeeded : OpenQuestion where
     the return costs of (b)."
   assumed := "Yes: (a)5 asks only for the incarceration (`Exoneration.a5`)."
 
-theorem returnNeeded_settled : Settled returnNeeded := sorry
+def returnNeeded_statute : StatuteAnswer returnNeeded where
+  citation := "Tex. Code Crim. Proc. art. 22.13(a)(5), (b)"
+  code := .CR
+  sect := "22.13"
+  words := "A surety exonerated under Subdivision 5, Subsection (a), remains obligated to pay costs of \
+    court, any reasonable and necessary costs incurred by a county to secure the return of the \
+    principal"
+  holding := "Yes. Subsection (a)(5) makes the incarceration, within the stated time, itself a cause \
+    that will exonerate and asks for no return. Subsection (b) treats the surety as exonerated \
+    while leaving it liable for the county's costs of securing the return."
+  changed := false
 
 def costsOnUnboundSurety : OpenQuestion where
   sections := [(.CR, "22.13")]

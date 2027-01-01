@@ -31,10 +31,9 @@ practicable", "the same or lesser dignity", "substantial experience",
 "immediately", and which parties the presiding judge aligned.
 
 The Court of Criminal Appeals has held that § 74.053(d) gives no objection in a
-criminal case (*In re Green*, 713 S.W.3d 843 (Tex. Crim. App. 2025)). The file
-follows that. Its majority opinion is not among the opinions on disk (the
-holding is known here from the dissent and from later opinions of that court), so
-the question keeps its stub (`CaseLaw.defeatedJudgeInCriminalCase`).
+criminal case (*In re Green*, 713 S.W.3d 843 (Tex. Crim. App. 2025), reaffirming
+*Lanford v. Fourteenth Court of Appeals*, 847 S.W.2d 581 (Tex. Crim. App.
+1993)). The file follows that (`CaseLaw.defeatedJudgeInCriminalCase`).
 
 A reading aid, not legal advice.
 -/
@@ -929,9 +928,8 @@ theorem powers_follow_the_seat (has : CourtKind → Bool) (k : CourtKind) :
 namespace CaseLaw
 
 /-- `Objection.b`, `criminal_no_objection`. *In re Green*, 713 S.W.3d 843 (Tex.
-Crim. App. 2025), holds this, as its dissent and later opinions of the court
-report; the majority opinion is not among the opinions on disk, so no `Ruling`
-quotes it yet. -/
+Crim. App. 2025), holds this in an opinion of the Court (five judges), which
+declines to overrule *Lanford*. -/
 def defeatedJudgeInCriminalCase : OpenQuestion where
   sections := [(.GV, "74.053")]
   question := "§ 74.053(b) speaks of \"a party to a civil case\"; (d) says a defeated judge \
@@ -939,7 +937,19 @@ def defeatedJudgeInCriminalCase : OpenQuestion where
     under (d)?"
   assumed := "No. (d) reaches civil cases only (`criminal_no_objection`)."
 
-theorem defeatedJudgeInCriminalCase_settled : Settled defeatedJudgeInCriminalCase := sorry
+def defeatedJudgeInCriminalCase_ruling : Ruling defeatedJudgeInCriminalCase where
+  citation := "In re Green, No. WR-91,714-02 (Tex. Crim. App. May 28, 2025) (reaffirming Lanford v. \
+    Fourteenth Court of Appeals, 847 S.W.2d 581, 586-87 (Tex. Crim. App. 1993))"
+  opinion := 11062954
+  court := .highest
+  words := "Although the statute has since been amended, the amendment did not change the statute in a \
+    way that would affect Lanford’s reasoning. Further, we conclude that there is not \
+    sufficient justification for overruling Lanford. Consequently, we hold that the statute \
+    continues to ... apply only to civil cases."
+  holding := "The objection to a defeated judge under § 74.053(d) applies only in civil cases. A party \
+    to a criminal case may not use it."
+  changed := false
+  currency := "§ 74.053 was last amended in 2003, before this 2025 decision."
 
 /-- `d_and_e_two_answers`. -/
 def sittingDefeatedJudge : OpenQuestion where

@@ -1043,7 +1043,18 @@ def holidayMonday : OpenQuestion where
   assumed := "Yes, under Gov't Code § 311.014(b) (`s21018_a_deadline`)."
 
 #guard_msgs (drop warning) in
-theorem holidayMonday_settled : Settled holidayMonday := sorry
+
+def holidayMonday_statute : StatuteAnswer holidayMonday where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. The Monday named by Prop. Code § 21.018(a) ('on or before the first Monday following \
+    the 20th day') is the last day of the period for filing objections. Chapter 311 applies to \
+    the Property Code through § 1.002, so a holiday Monday moves the last day to the next open \
+    day."
+  changed := false
 
 /-- `mayDetermineTitle`, `boundaryExceptionEffective`. -/
 def pendingBoundarySuits : OpenQuestion where
@@ -1142,7 +1153,19 @@ def tolledWithoutNotice : OpenQuestion where
     notice problem in that case."
 
 #guard_msgs (drop warning) in
-theorem tolledWithoutNotice_settled : Settled tolledWithoutNotice := sorry
+
+def tolledWithoutNotice_ruling : Ruling tolledWithoutNotice where
+  citation := "John v. State, 826 S.W.2d 138 (Tex. 1992) (per curiam)"
+  opinion := 2451930
+  court := .highest
+  words := "A majority of this court holds that, in a condemnation proceeding, the parties’ time to \
+    object to the special commissioners’ award is tolled until the clerk sends the required \
+    notice pursuant to section 21.049 of the Texas Property Code."
+  holding := "The time to object is tolled until the clerk sends the § 21.049 notice."
+  changed := false
+  currency := "21.018 is unchanged since the 1984 codification. 21.049 was amended in 2025 (H.B. 16, eff. \
+    Dec. 4, 2025) to change the delivery method to a Rule 21a method; the clerk's duty to send \
+    notice by the next working day remains, so the tolling holding still applies."
 
 end CaseLaw
 

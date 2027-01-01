@@ -686,11 +686,38 @@ def interestMethod : OpenQuestion where
   assumed := "Simple interest on a 365-day year, fractions of a cent dropped (`interest18`)."
 
 theorem negativeDifference_settled : Settled negativeDifference := sorry
-theorem fInterestRecipient_settled : Settled fInterestRecipient := sorry
+
+def fInterestRecipient_statute : StatuteAnswer fInterestRecipient where
+  citation := "Tex. Ins. Code § 1301.137(l)"
+  code := .IN
+  sect := "1301.137"
+  words := "the insurer shall pay the entire penalty to the preferred provider, except for any \
+    interest computed under Subsection (c), which shall be paid to the Texas Health Insurance \
+    Risk Pool."
+  holding := "For a non-institutional provider the only exception is interest computed under Subsection \
+    (c). Interest under Subsection (f) is not that, so it goes to the provider with the rest \
+    of the penalty. Subsection (l) governs notwithstanding any other provision of the section."
+  changed := false
+
 theorem twoPercentBase_settled : Settled twoPercentBase := sorry
 theorem lateAttachmentRequest_settled : Settled lateAttachmentRequest := sorry
 theorem determinationDateOnAWeekend_settled : Settled determinationDateOnAWeekend := sorry
-theorem penaltiesReplace_settled : Settled penaltiesReplace := sorry
+
+def penaltiesReplace_statute : StatuteAnswer penaltiesReplace where
+  citation := "Tex. Ins. Code § 1301.137(a)-(f)"
+  code := .IN
+  sect := "1301.137"
+  words := "Except as provided by this section, if a clean claim submitted to an insurer is payable \
+    and the insurer does not determine under Subchapter C that the claim is payable and pay \
+    the claim on or before the date the insurer is required to make a determination or \
+    adjudication of the claim"
+  holding := "In place of it. The (a) and (d) penalties apply \"[e]xcept as provided by this section\". \
+    Subsections (b)-(c) and (e)-(f) provide otherwise for later payment, each stating a \
+    complete penalty of its own: (b) and (e) set a higher penalty, and (c) and (f) add \
+    interest to the penalty computed under (b) or (e), not (a) or (d). The later band's \
+    penalty is owed instead of the earlier one, not on top of it."
+  changed := false
+
 theorem interestStartDate_settled : Settled interestStartDate := sorry
 theorem interestMethod_settled : Settled interestMethod := sorry
 

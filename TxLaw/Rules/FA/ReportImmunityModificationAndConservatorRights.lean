@@ -1074,7 +1074,17 @@ def anniversaryRollsOver : OpenQuestion where
     legal holiday, is a petition filed on the next business day 'not later than' it?"
   assumed := "Yes: § 311.014(b) extends the period."
 
-theorem anniversaryRollsOver_settled : Settled anniversaryRollsOver := sorry
+def anniversaryRollsOver_statute : StatuteAnswer anniversaryRollsOver where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. A petition must be filed not later than the fourth anniversary of the child's 18th \
+    birthday, so the time allowed is a period ending on that day. Gov't Code § 311.014(b) \
+    extends any period whose last day is a Saturday, Sunday or legal holiday to the next day \
+    that is not one, and it applies to the Family Code (§ 311.002)."
+  changed := false
 
 /-- `s156_002a`. -/
 def affectedMustBeAParty : OpenQuestion where
@@ -1158,7 +1168,16 @@ def methNeedsNoTime : OpenQuestion where
     premises. Must there also be no time to obtain a court order?"
   assumed := "Yes."
 
-theorem methNeedsNoTime_settled : Settled methNeedsNoTime := sorry
+def methNeedsNoTime_statute : StatuteAnswer methNeedsNoTime where
+  citation := "Tex. Fam. Code § 262.104(a)-(b)"
+  code := .FA
+  sect := "262.104"
+  words := "may take possession of a child under Subsection (a) on personal knowledge or information \
+    furnished by another"
+  holding := "Yes. (b) authorizes a taking only 'under Subsection (a)', and (a) permits a taking without \
+    a court order only 'If there is no time to obtain' an order. (b) supplies another ground, \
+    not an exemption from that condition."
+  changed := false
 
 end CaseLaw
 

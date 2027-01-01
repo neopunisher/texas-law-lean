@@ -1426,8 +1426,38 @@ def fraudDeclaredActEnumerated : OpenQuestion where
 
 theorem intentionInferenceAwareness_settled : Settled intentionInferenceAwareness := sorry
 theorem disasterActInThisState_settled : Settled disasterActInThisState := sorry
-theorem fraudDeclaredActEnumerated_settled : Settled fraudDeclaredActEnumerated := sorry
-theorem conveyanceRequired_settled : Settled conveyanceRequired := sorry
+
+def fraudDeclaredActEnumerated_statute : StatuteAnswer fraudDeclaredActEnumerated where
+  citation := "Tex. Bus. & Com. Code §§ 17.46(d), 17.50(a)(1)(A), 27.015(b)"
+  code := .BC
+  sect := "17.46"
+  words := "is limited to the acts enumerated in specific subdivisions of Subsection (b) of this \
+    section."
+  holding := "No. A violation of § 27.01 appears in no subdivision of § 17.46(b), and a private suit \
+    under § 17.50(a)(1) needs an act 'specifically enumerated in a subdivision' (see also § \
+    17.46(d)). § 27.015(b) calls the violation deceptive 'as defined by Section 17.46(b)' and \
+    makes 'any public remedy' available for it, giving no private one. The same conduct may \
+    still fit a listed subdivision on its own terms."
+  changed := false
+
+def conveyanceRequired_ruling : Ruling conveyanceRequired where
+  citation := "Ginn v. NCI Building Systems, Inc., 472 S.W.3d 802 (Tex. App.—Houston [1st Dist.] 2015)"
+  opinion := 5284467
+  court := .appeals
+  words := "the contract must “actually effect the conveyance” of real estate or stock between the \
+    parties, and it “cannot merely be tangentially related or a means for facilitating a \
+    conveyance” of real estate or stock ... In other words, when an agreement only grants \
+    unvested stock, it does not constitute a transfer or conveyance of stock that implicates \
+    section 27.01"
+  holding := "Section 27.01 reaches a contract that actually effects a conveyance of real estate or \
+    stock between the parties (a sale or a contract to sell). A contract only tangentially \
+    related to a conveyance, or a means of facilitating one, is outside it. Applying the test, \
+    grants of unvested stock conveyed none, while a separation agreement that vested \
+    restricted stock at once was within the section. The fee claim nonetheless failed as \
+    preempted by the Covenants Not to Compete Act."
+  changed := false
+  currency := "BC 27.01 was last amended in 1983. The 2015 opinion reads the current text."
+
 theorem silentBeneficiaryActualDamages_settled : Settled silentBeneficiaryActualDamages := sorry
 theorem feesWithoutDamages_settled : Settled feesWithoutDamages := sorry
 theorem disasterPeriodWeekend_settled : Settled disasterPeriodWeekend := sorry

@@ -5,8 +5,10 @@ import TxLaw.Rules.Core
 
 Arts. 21.26–21.30 and ch. 29 (arts. 29.01–29.14), with arts. 4.05–4.07, 4.11 and
 4.14 for which court has jurisdiction, from the official text, current through
-2025. Gov't Code §§ 26.045 and 29.003(b) are set beside arts. 4.07 and 4.14(b)
-where they give another answer.
+2025. Gov't Code § 26.045 is set beside art. 4.07. Gov't Code § 29.003(b) is
+given effect together with art. 4.14(b): it expressly grants the municipal court
+jurisdiction on city property in the extraterritorial jurisdiction, which art.
+4.14(b) does not name but does not exclude either.
 
 **Modelled.** When a district judge must transfer an indictment, to which court,
 the clerk's duty and the costs (21.26–21.29); the re-transfer of a case sent to a
@@ -107,17 +109,21 @@ Beverage Code, and do not include confinement as an authorized sanction".
 Ordinance cases, which are not indicted, are left out. **A choice:** "within the
 territorial limits" is written into head (1) only, and is not carried into head
 (2); Gov't Code § 29.003(b) asks it of both (`municipal_29_003b`,
-`CaseLaw.chapter106OutsideCity`). **A choice:** nor is that subsection's city
-property in the extraterritorial jurisdiction, which art. 4.14(b) does not
-name, added to either head (`CaseLaw.cityPropertyInETJ`). -/
+`CaseLaw.chapter106OutsideCity`).
+
+Gov't Code § 29.003(b) also grants such cases that arise on "property owned by
+the municipality located in the municipality's extraterritorial jurisdiction".
+Art. 4.14(b) does not name that property, but it does not say "only" either, so
+the two do not conflict and both grants are given effect. -/
 def municipalJurisdiction (o : Offense) : Bool :=
-  justiceJurisdiction o && (o.inMunicipality || o.chapter106)
+  justiceJurisdiction o && (o.inMunicipality || o.onCityPropertyInETJ || o.chapter106)
 
 /-- Gov't Code § 29.003(b): cases "that arise within the municipality's
 territorial limits or property owned by the municipality located in the
 municipality's extraterritorial jurisdiction and that: (1) are punishable only
 by a fine ... or (2) arise under Chapter 106 ... and do not include
-confinement". Not used by `hasJurisdiction`; set beside art. 4.14(b). -/
+confinement". This is that subsection's grant alone; `municipalJurisdiction`
+takes in all of it (`municipal_29_003b_reached`) and art. 4.14(b)(2) besides. -/
 def municipal_29_003b (o : Offense) : Bool :=
   justiceJurisdiction o && (o.inMunicipality || o.onCityPropertyInETJ)
 
@@ -137,6 +143,9 @@ def classB : Offense := { felony := false, confinement := true, maxFine := 2000_
 #guard hasJurisdiction .municipal { felony := false, maxFine := 500_00, chapter106 := true }
 #guard !hasJurisdiction .municipal { felony := false, maxFine := 500_00 }
 #guard municipal_29_003b { felony := false, maxFine := 500_00, onCityPropertyInETJ := true }
+-- A fine-only offense on city property in the extraterritorial jurisdiction.
+#guard hasJurisdiction .municipal { felony := false, maxFine := 500_00, onCityPropertyInETJ := true }
+#guard !hasJurisdiction .municipal { classB with onCityPropertyInETJ := true }
 #guard determinesGrade_4_06 { felony := true, maxFine := 10000_00 } true
 #guard !determinesGrade_4_06 classB true
 
@@ -861,17 +870,19 @@ theorem county_readings_differ_iff (o : Offense) :
   cases f <;> cases c <;>
     simp [countyJurisdiction, countyJurisdictionLiterally, justiceJurisdiction, Nat.not_lt]
 
-/-- **Two answers for a Chapter 106 offense outside the city**: art. 4.14(b)(2)
-as read here reaches it, and Gov't Code § 29.003(b) does not. -/
+/-- **Two answers for a Chapter 106 offense outside the city and off its
+property**: art. 4.14(b)(2) as read here reaches it, and Gov't Code § 29.003(b)
+does not. -/
 theorem municipal_two_answers :
     let o : Offense := { felony := false, maxFine := 500_00, chapter106 := true }
     municipalJurisdiction o = true ∧ municipal_29_003b o = false := by decide
 
-/-- **And the other way for city property outside the city**: Gov't Code
-§ 29.003(b) reaches a fine-only offense there, and art. 4.14(b) does not. -/
-theorem municipal_two_answers_etj :
-    let o : Offense := { felony := false, maxFine := 500_00, onCityPropertyInETJ := true }
-    municipalJurisdiction o = false ∧ municipal_29_003b o = true := by decide
+/-- **Whatever Gov't Code § 29.003(b) grants, the municipal court has**, city
+property in the extraterritorial jurisdiction included. -/
+theorem municipal_29_003b_reached (o : Offense) (h : municipal_29_003b o = true) :
+    hasJurisdiction .municipal o = true := by
+  simp only [municipal_29_003b, Bool.and_eq_true] at h
+  simp only [hasJurisdiction, municipalJurisdiction, h.1, h.2, Bool.true_and, Bool.true_or]
 
 /-- **An official-misconduct misdemeanor has two courts and no transfer** under
 art. 21.26: art. 4.07's words reach it, but art. 21.26 moves only what the
@@ -1016,16 +1027,29 @@ def chapter106OutsideCity : OpenQuestion where
 
 theorem chapter106OutsideCity_settled : Settled chapter106OutsideCity := sorry
 
-/-- `municipalJurisdiction`, `municipal_two_answers_etj`. -/
+/-- `municipalJurisdiction`, `municipal_29_003b_reached`. -/
 def cityPropertyInETJ : OpenQuestion where
   sections := [(.CR, "4.14"), (.GV, "29.003")]
   question := "Has a municipal court jurisdiction of a state-law offense punishable by fine only, \
     or under Chapter 106 without confinement, that arose on city property in the extraterritorial \
     jurisdiction? Gov't Code § 29.003(b) says so; art. 4.14(b) does not name such property."
-  assumed := "Art. 4.14(b) only: such property alone gives no jurisdiction. A Chapter 106 offense \
-    is reached anyway, art. 4.14(b)(2) naming no territorial limit."
+  assumed := "Gov't Code § 29.003(b) also applies: the court has such cases arising on city property in \
+    the extraterritorial jurisdiction; first written as art. 4.14(b) alone, that property \
+    giving no jurisdiction."
 
-theorem cityPropertyInETJ_settled : Settled cityPropertyInETJ := sorry
+def cityPropertyInETJ_statute : StatuteAnswer cityPropertyInETJ where
+  citation := "Tex. Gov't Code § 29.003(b)"
+  code := .GV
+  sect := "29.003"
+  words := "The municipal court has concurrent jurisdiction with the justice court of a precinct in \
+    which the municipality is located in all criminal cases arising under state law that arise \
+    within the municipality's territorial limits or property owned by the municipality located \
+    in the municipality's extraterritorial jurisdiction"
+  holding := "The municipal court has jurisdiction, for fine-only offenses and for Chapter 106 offenses \
+    without confinement, on city property in the extraterritorial jurisdiction. This is an \
+    express grant. Art. 4.14(b) grants jurisdiction within the territorial limits but does not \
+    say \"only\", so the two do not conflict and both are given effect."
+  changed := true
 
 /-- `mayTransferTo`. -/
 def whichInferiorCourt : OpenQuestion where
@@ -1062,7 +1086,17 @@ def noticeDayCounting : OpenQuestion where
     business days before' it, or must three whole business days come between?"
   assumed := "Notice on the third business day before is enough."
 
-theorem noticeDayCounting_settled : Settled noticeDayCounting := sorry
+def noticeDayCounting_statute : StatuteAnswer noticeDayCounting where
+  citation := "Tex. Gov't Code § 311.014(a)"
+  code := .GV
+  sect := "311.014"
+  words := "In computing a period of days, the first day is excluded and the last day is included."
+  holding := "Yes. Counting back from the date set, that date is excluded and the third business day \
+    before it is included (Gov't Code § 311.014(a); ch. 311 reaches art. 29.035, added in \
+    2017, under § 311.002(2)), so notice given on that day is \"at least three business days \
+    before\" the date. Three whole business days between the notice and the setting are not \
+    required."
+  changed := false
 
 /-- `inTrialPeriod`. -/
 def trialPeriodEndpoints : OpenQuestion where
@@ -1080,7 +1114,16 @@ def firstMeansAnyGround : OpenQuestion where
     side moved for a continuance before on another ground?"
   assumed := "Yes: the first motion is the first motion for a continuance, on any ground."
 
-theorem firstMeansAnyGround_settled : Settled firstMeansAnyGround := sorry
+def firstMeansAnyGround_statute : StatuteAnswer firstMeansAnyGround where
+  citation := "Tex. Code Crim. Proc. art. 29.06"
+  code := .CR
+  sect := "29.06"
+  words := "In the first motion by the defendant for a continuance, it shall be necessary, if the same \
+    be on account of the absence of a witness"
+  holding := "\"First\" counts motions for a continuance on any ground; absence of a witness is a \
+    separate condition on that first motion. A later motion for want of a witness is therefore \
+    a subsequent one. Arts. 29.04 and 29.05 are worded the same way for the State."
+  changed := false
 
 /-- `newTrialShouldBeGranted`. -/
 def newTrialNeedsMotionInOrder : OpenQuestion where
@@ -1108,7 +1151,21 @@ def midTrialMotionWritten : OpenQuestion where
     Must a motion for continuance made after trial begins be in writing?"
   assumed := "Yes, as art. 29.03 says of a motion for cause."
 
-theorem midTrialMotionWritten_settled : Settled midTrialMotionWritten := sorry
+def midTrialMotionWritten_ruling : Ruling midTrialMotionWritten where
+  citation := "Minx v. State, 615 S.W.2d 748, 749 (Tex. Crim. App. 1981)"
+  opinion := 2449492
+  court := .highest
+  words := "In appellant's second ground of error, he complains that the trial court erred in failing \
+    to grant his oral motion for continuance which was made during the trial and was based on \
+    the unavailability of a witness ... Appellant's motion for continuance was neither in \
+    writing nor was it sworn to by appellant ... Accordingly, nothing is presented for review"
+  holding := "Yes. Denial of a continuance sought during trial cannot be complained of unless the motion \
+    was written and sworn; an oral one preserves nothing (Minx). Dewberry v. State, 4 S.W.3d \
+    735, 755-56 (Tex. Crim. App. 1999), says the same of oral motions during trial, including \
+    one in the State's case-in-chief. Neither discusses the wording of art. 29.13."
+  changed := false
+  currency := "Arts. 29.13 (1965) and 29.03 (last 1977) are unchanged. Art. 29.08 was amended in 1981 to \
+    change who may swear the motion; the writing requirement is the same."
 
 /-- `Person.age`. -/
 def victimAgeWhenConsidered : OpenQuestion where

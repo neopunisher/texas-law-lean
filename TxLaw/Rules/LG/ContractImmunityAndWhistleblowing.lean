@@ -23,13 +23,24 @@ presumption and the employer's affirmative defense (§ 554.004), the deadlines a
 (§ 554.008), the posted sign (§ 554.009) and the state audit (§ 554.010).
 Deadlines move past a weekend or legal holiday under Gov't Code § 311.014(b).
 
-Texas courts' answers are followed in four places, each recorded in `CaseLaw`:
-the limits of § 271.153 are part of the waiver and delay damages need not be in
-the contract (*Zachry*, Tex. 2014); "good faith" has a subjective and an
-objective part (*City of Donna v. Ramirez*, applying *Wichita County v. Hart*);
-and a public employee whose retaliation claim is covered by Labor Code ch. 21
-has no claim under chapter 554 for it (*City of Waco v. Lopez*, Tex. 2008),
-which the words of chapter 554 do not show.
+Among the courts' answers recorded as rulings in `CaseLaw`: the limits of
+§ 271.153 are part of the waiver and delay damages need not be in the contract
+(*Zachry*, Tex. 2014); "good faith" has a subjective and an objective part
+(*City of Donna v. Ramirez*, applying *Wichita County v. Hart*); a public
+employee whose retaliation claim is covered by Labor Code ch. 21 has no claim
+under chapter 554 for it (*City of Waco v. Lopez*, Tex. 2008), which the words
+of chapter 554 do not show; the employee must prove cause (*Zimlich*), and it
+is but-for cause (*Hinds*); a rebutted presumption counts for nothing further
+(*Levingston*); the grievance need not be finished before suit, but the
+authority must have its 60 days (*Barrett*); and an element of § 554.002(a)
+that the entity puts in issue with evidence on a plea to the jurisdiction must
+raise a fact issue for the suit to go on (*Canutillo ISD v. Farran*, with
+*Lueck*).
+
+The courts are also followed, with no ruling recorded, on the authority
+reported to: one that in fact has the power § 554.002(b) names qualifies,
+whatever the employee believed about it (*Needham*, *Okoli*; the part about
+belief is a choice).
 
 **Not modelled.** Counties' separate contract waiver (Local Gov't Code
 § 262.007) and the State's contract claims (Gov't Code ch. 2260); how the 2005
@@ -43,10 +54,10 @@ the text); immunity lost apart from the subchapter (for example for a
 proprietary function); interest rates (Gov't Code ch. 2251); that statutory
 prerequisites to suit are jurisdictional (Gov't Code § 311.034), which makes a
 missed step in §§ 554.005–554.006 fatal to jurisdiction but changes no date
-here; what a court examines on a plea to the jurisdiction to decide whether a
-violation has been alleged; the standard of causation (a finding,
-`employeeProved`); and the contents of the attorney general's sign. This is a reading aid,
-not legal advice.
+here; how a court weighs the evidence on a plea to the jurisdiction (whether it
+raises a fact issue is a finding, `Challenge.raisesFactIssue`); whether the
+report was a but-for cause (a finding, `employeeProved`); and the contents of
+the attorney general's sign. This is a reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.LG.ContractImmunityAndWhistleblowing
@@ -561,8 +572,15 @@ structure Authority where
   /-- (b)(2): the employee believes it is authorized to "investigate or
   prosecute a violation of criminal law". -/
   believedToInvestigateCrime : Bool := false
-  /-- The employee holds that belief "in good faith" (a finding). -/
+  /-- The employee holds that belief "in good faith" (a finding): the employee
+  in fact believed it, and the belief was reasonable in light of the employee's
+  training and experience (*Needham* at 320–21). -/
   beliefInGoodFaith : Bool := true
+  /-- The authority in fact has the power of (b)(1), as to the law reported, or
+  of (b)(2) (a finding). Power only to see that the entity itself complies, or to
+  pass the report on to someone who has the power, is not it (*Okoli*,
+  *Farran*). -/
+  authorizedInFact : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 554.002(b): "a report is made to an appropriate law enforcement authority
@@ -571,11 +589,21 @@ federal government that the employee in good faith believes is authorized to:
 (1) regulate under or enforce the law alleged to be violated in the report; or
 (2) investigate or prosecute a violation of criminal law."
 
-**A choice:** the text says "if"; it is read as "only if"
-(`CaseLaw.otherAppropriateAuthority`). -/
+The quoted words ask what the employee believes. The courts give two routes: the
+plaintiff "must prove that the report was made to an appropriate law-enforcement
+authority, or that the employee had a good-faith belief that it was" (*Tex.
+Dep't of Human Servs. v. Okoli*, 440 S.W.3d 611, 617, following *Tex. Dep't of
+Transp. v. Needham*, 82 S.W.3d 314, 320, which asked first whether the recipient
+had the power and then whether the employee in good faith believed it did). So
+an authority that has the power qualifies, and one that lacks it qualifies on a
+good-faith belief. Either way it is "a part of" government.
+
+**A choice:** actual authority needs no belief, and a report that meets neither
+route does not qualify (`CaseLaw.otherAppropriateAuthority`). -/
 def s002b (a : Authority) : Bool :=
-  a.partOf != .neither && a.beliefInGoodFaith &&
-    (a.believedToRegulateOrEnforce || a.believedToInvestigateCrime)
+  a.partOf != .neither &&
+    (a.authorizedInFact ||
+      (a.beliefInGoodFaith && (a.believedToRegulateOrEnforce || a.believedToInvestigateCrime)))
 
 structure Report where
   /-- The employee believed the conduct reported was a violation of law. -/
@@ -666,6 +694,26 @@ def s004a (holiday : Holidays) (c : Cause) : Bool :=
 /-- § 554.004(b): "It is an affirmative defense". -/
 def s004b (c : Cause) : Bool := c.sameActionAnyway
 
+/-- The elements of § 554.002(a) that a court may examine as jurisdictional facts
+"when it is necessary to resolve whether a plaintiff has alleged a violation"
+(*State v. Lueck*, 290 S.W.3d 876, 881, as quoted in *City of Donna v.
+Ramirez*). -/
+inductive Element where
+  | goodFaithReportOfViolation
+  | appropriateAuthority
+  | adverseAction
+  | cause
+  deriving DecidableEq, Repr
+
+/-- An element that the entity has put in issue with evidence on a plea to the
+jurisdiction. -/
+structure Challenge where
+  element : Element
+  /-- The evidence, the employee's included, raises a fact issue on the element
+  (a finding, made much as on summary judgment). -/
+  raisesFactIssue : Bool
+  deriving DecidableEq, Repr
+
 structure Case where
   worker : Worker
   report : Report
@@ -675,6 +723,9 @@ structure Case where
   (§ 21.055: opposing a discriminatory practice, a charge, a complaint, an
   investigation), so that chapter gives a remedy. -/
   coveredByCHRA : Bool := false
+  /-- What the entity has challenged with evidence on a plea to the
+  jurisdiction; `[]` when the allegation stands unchallenged. -/
+  plea : List Challenge := []
   deriving DecidableEq, Repr
 
 /-- A violation the employee can sue on: the ban, because of the report
@@ -715,16 +766,24 @@ def s003b (a : Action) (r : Relief) : Bool :=
 def available (holiday : Holidays) (c : Case) (r : Relief) : Bool :=
   violation holiday c && (s003a r || s003b c.action r)
 
+/-- Does every element the entity has challenged with evidence raise a fact
+issue? `true` when nothing is challenged. -/
+def survivesPlea (c : Case) : Bool := c.plea.all (·.raisesFactIssue)
+
 /-- § 554.0035, first sentence: "A public employee who alleges a violation of
 this chapter may sue the employing state or local governmental entity for the
-relief provided by this chapter." It asks for an allegation, not proof, so the
-evidence on cause and the defense does not enter
+relief provided by this chapter." An unchallenged allegation is enough, and proof
+of the violation is not asked. But when the entity puts an element of
+§ 554.002(a) in issue with evidence on a plea to the jurisdiction, the suit goes
+on only if the evidence raises a fact issue on it (`survivesPlea`; *Canutillo
+ISD v. Farran*, 409 S.W.3d 653, on the appropriate authority and on cause).
+**A choice:** the entity's proof of the § 554.004(b) defense does not enter
 (`CaseLaw.allegationSuffices`). `againstEmployer`: the defendant is the
 employing entity. A claim Labor Code ch. 21 takes is not brought under this
 chapter (`CaseLaw.chraExclusive_ruling`). -/
 def s0035Suit (c : Case) (allegesViolation againstEmployer : Bool) (r : Relief) : Bool :=
   def001_4 c.worker && allegesViolation && againstEmployer && !c.coveredByCHRA &&
-    (s003a r || s003b c.action r)
+    survivesPlea c && (s003a r || s003b c.action r)
 
 /-- § 554.0035, second sentence: "Sovereign immunity is waived and abolished to
 the extent of liability for the relief allowed under this chapter for a violation
@@ -874,16 +933,25 @@ def lastDay (holiday : Holidays) (accrued initiated : Day) : Outcome → Option 
   | .terminated d => some (s006d2 holiday accrued initiated d)
   | .pending => none
 
-/-- Is a suit on `suit` in time, the employer having a procedure that was
-initiated on `initiated`?
+/-- Has the authority had, or can it still have, what *Barrett* says the section
+requires: "60 days in which to render a final decision"? Not when the employee
+ended the procedures before the 61st day. -/
+def sixtyDaysAllowed (initiated : Day) : Outcome → Bool
+  | .terminated d => late initiated d
+  | .decided _ | .pending => true
+
+/-- Is a suit on `suit` in time and not barred by § 554.006, the employer having
+a procedure that was initiated on `initiated`?
 
 **A choice:** a suit filed while the procedures are pending is not late, whether
 before the 61st day or after it with neither election under (d) made: the text
 bars a suit filed before they are initiated, and (c) excludes the time spent in
-them (`CaseLaw.suitWhilePending`). -/
+them (`CaseLaw.suitWhilePending`). Such a suit filed early is abated, which is
+not computed. An employee who ends the procedures before the 61st day has not
+given the authority its 60 days, and the suit fails (`sixtyDaysAllowed`). -/
 def timely (holiday : Holidays) (accrued initiated : Day) (o : Outcome) (suit : Day) : Bool :=
   s006a true (some initiated) suit && s006b holiday accrued initiated &&
-    (lastDay holiday accrued initiated o).all (suit ≤ ·)
+    sixtyDaysAllowed initiated o && (lastDay holiday accrued initiated o).all (suit ≤ ·)
 
 /-! ## 11. §§ 554.007–554.010 -/
 
@@ -992,6 +1060,14 @@ def fired : Case :=
 #guard s002b police && !s002b { police with partOf := .neither } &&
   !s002b { police with believedToInvestigateCrime := false } &&
   !s002b { police with beliefInGoodFaith := false }
+/-- A recipient that has the power qualifies though no good-faith belief is
+shown; it must still be part of government. A supervisor who can only pass the
+report on, and whom the employee could not in good faith think more, does not. -/
+example :
+    s002b { partOf := .stateOrLocalEntity, authorizedInFact := true } = true ∧
+    s002b { partOf := .neither, authorizedInFact := true } = false ∧
+    s002b { partOf := .stateOrLocalEntity, believedToInvestigateCrime := true,
+            beliefInGoodFaith := false } = false := by decide
 #guard goodFaith bribery && !goodFaith { bribery with beliefReasonable := false }
 #guard protectedReport bribery && !protectedReport { bribery with violator := .onlyTheReporter }
 #guard reached .suspension && reached (.other .workAssignment true) &&
@@ -1018,6 +1094,14 @@ example :
     s0035 noHolidays c .actualDamages = false ∧
     s0035Suit c false true .actualDamages = false ∧
     s0035Suit c true false .actualDamages = false := by decide
+/-- As in *Farran*: the allegation alone would open the court, but not once the
+evidence raises no fact issue on the authority reported to, or on cause. -/
+example :
+    s0035Suit fired true true .actualDamages = true ∧
+    s0035Suit { fired with plea := [⟨.appropriateAuthority, false⟩] } true true
+      .actualDamages = false ∧
+    s0035Suit { fired with plea := [⟨.cause, false⟩] } true true .actualDamages = false ∧
+    s0035Suit { fired with plea := [⟨.cause, true⟩] } true true .actualDamages = true := by decide
 #guard s003c1 { filingYear := List.replicate 20 100 } == some 50_000_00 &&
   s003c1 { filingYear := List.replicate 19 100 } == none
 #guard s003c2 { filingYear := List.replicate 20 101 } == some 100_000_00 &&
@@ -1054,6 +1138,13 @@ example : s006c noHolidays (date 2026 1 5) (date 2026 1 12) (date 2026 2 1) = da
 #guard !timely noHolidays (date 2026 1 5) (date 2026 1 12) (.decided (date 2026 5 1)) (date 2026 6 2)
 #guard timely noHolidays (date 2026 1 5) (date 2026 1 12) .pending (date 2026 2 1) &&
   timely noHolidays (date 2026 1 5) (date 2026 1 12) .pending (date 2031 1 1)
+/-- Procedures ended the day after they began: no suit. Ended on the 61st day:
+sue within the time remaining. -/
+example :
+    timely noHolidays (date 2026 1 5) (date 2026 1 12) (.terminated (date 2026 1 13))
+      (date 2026 1 14) = false ∧
+    timely noHolidays (date 2026 1 5) (date 2026 1 12) (.terminated (date 2026 3 14))
+      (date 2026 6 5) = true := by decide
 #guard s007a "Harris" "Travis" && !s007a "Harris" "Bexar"
 #guard s007b "Harris" ["Fort Bend"] "Fort Bend" && !s007b "Harris" ["Fort Bend"] "Travis"
 #guard s008a true 15_000_00 && !s008a true 15_000_01 && !s008a false 1
@@ -1162,10 +1253,22 @@ theorem only_violating_supervisor_owes (who : Individual) (v : Bool) (claimed : 
     (h : who = .otherIndividual ∨ v = false) : s008e who v claimed = 0 := by
   rcases h with h | h <;> simp [s008e, h]
 
-/-- **The employer's defense does not take away the right to sue** on an
-allegation, though it does defeat liability. -/
-theorem defense_leaves_suit (c : Case) (cause : Cause) (al ag : Bool) (r : Relief) :
-    s0035Suit { c with cause := cause } al ag r = s0035Suit c al ag r := rfl
+/-- **The employer's § 554.004(b) defense does not take away the right to sue**,
+as read here, though it does defeat liability. -/
+theorem defense_leaves_suit (c : Case) (proved al ag : Bool) (r : Relief) :
+    s0035Suit { c with cause := { c.cause with sameActionAnyway := proved } } al ag r
+      = s0035Suit c al ag r := rfl
+
+/-- **A challenged element on which there is no fact issue ends the suit**,
+whatever is alleged. -/
+theorem no_fact_issue_no_suit (c : Case) (ch : Challenge) (hm : ch ∈ c.plea)
+    (hf : ch.raisesFactIssue = false) (al ag : Bool) (r : Relief) :
+    s0035Suit c al ag r = false := by
+  have h : survivesPlea c = false := by
+    unfold survivesPlea
+    rw [List.all_eq_false]
+    exact ⟨ch, hm, by simp [hf]⟩
+  simp [s0035Suit, h]
 
 end Whistleblower
 
@@ -1285,9 +1388,13 @@ theorem feesAloneWaive_settled : Settled feesAloneWaive := sorry
 /-- `Whistleblower.s002b`. -/
 def otherAppropriateAuthority : OpenQuestion where
   sections := [(.GV, "554.002")]
-  question := "§ 554.002(b) says a report is made to an appropriate authority 'if' its test is met. \
-    Can a report qualify without meeting it?"
-  assumed := "No: 'if' is read as 'only if'."
+  question := "§ 554.002(b) speaks only of what the employee in good faith believes the authority \
+    may do, while the courts also let a report qualify when the authority in fact has that power. \
+    Does an authority that has the power qualify when the employee did not in good faith believe \
+    that it did?"
+  assumed := "Yes: actual authority is enough without the belief, as Okoli states the test with 'or' \
+    and Needham applied it. A report to an authority that neither has the power nor was in good faith \
+    believed to have it does not qualify."
 
 theorem otherAppropriateAuthority_settled : Settled otherAppropriateAuthority := sorry
 
@@ -1301,18 +1408,28 @@ def policyTakenForLaw : OpenQuestion where
 
 theorem policyTakenForLaw_settled : Settled policyTakenForLaw := sorry
 
-/-- `Whistleblower.s004a`. The Supreme Court of Texas has answered: but-for. Shobassy v. City of
-Port Arthur (Tex. App.—Beaumont 2020, mem. op.) takes that test from Tex. Dep't of Human Servs. v.
-Hinds, 904 S.W.2d 629, 637 (Tex. 1995), and Office of the Att'y Gen. v. Rodriguez, 605 S.W.3d 183,
-191, 198 (Tex. 2020). The text of neither is among the opinions on disk, and a memorandum opinion
-does not make a `Ruling`, so the stub stays until one of them can be quoted. -/
+/-- `Whistleblower.s004a`, `Whistleblower.Cause.employeeProved`. Answered by Hinds: but-for
+cause. -/
 def causationStandard : OpenQuestion where
   sections := [(.GV, "554.002"), (.GV, "554.004")]
   question := "How much must the report have mattered for the action to be 'because' of it?"
   assumed := "But-for: the action would not have occurred when it did had the report not been \
     made. `employeeProved` is a finding that this was proved; no standard is computed."
 
-theorem causationStandard_settled : Settled causationStandard := sorry
+def causationStandard_ruling : Ruling causationStandard where
+  citation := "Tex. Dep't of Human Servs. v. Hinds, 904 S.W.2d 629, 636 (Tex. 1995)"
+  opinion := 1523266
+  court := .highest
+  words := "the standard of causation in whistleblower and similar cases should be that the employee’s \
+    protected conduct must be such that, without it, the employer’s prohibited conduct would \
+    not have occurred when it did."
+  holding := "But-for causation: the adverse action would not have occurred when it did had the employee \
+    not made the report."
+  changed := false
+  currency := "GV 554.002 and 554.004 were last amended in 1995, after the facts in Hinds. That act added \
+    the affirmative defense in 554.004(b) and did not change the test for cause. The Supreme \
+    Court repeated the test in City of Fort Worth v. Zimlich, 29 S.W.3d 62, 67 (Tex. 2000), \
+    and in Canutillo ISD v. Farran, 409 S.W.3d 653 (Tex. 2013)."
 
 /-- `Whistleblower.presumed`. -/
 def presumptionWindowRolls : OpenQuestion where
@@ -1329,7 +1446,16 @@ def weeksAcrossYears : OpenQuestion where
   question := "May the 20 weeks of § 554.003(c) be added across the filing year and the year before?"
   assumed := "No: 20 weeks within one of the two years."
 
-theorem weeksAcrossYears_settled : Settled weeksAcrossYears := sorry
+def weeksAcrossYears_statute : StatuteAnswer weeksAcrossYears where
+  citation := "Tex. Gov't Code § 554.003(c)"
+  code := .GV
+  sect := "554.003"
+  words := "in each of 20 or more calendar weeks in the calendar year in which the suit is filed or in \
+    the preceding year"
+  holding := "The 20 weeks must fall in one of the two years. The repeated preposition ('in the calendar \
+    year in which the suit is filed or in the preceding year') names two alternative years, \
+    not one combined two-year span. Nothing says the weeks may be added together."
+  changed := false
 
 /-- `Whistleblower.no_size_can_apply`. -/
 def noSizeApplies : OpenQuestion where
@@ -1365,10 +1491,32 @@ def suitWhilePending : OpenQuestion where
   question := "May an employee who has initiated the procedures sue while they are still pending, \
     whether before the 61st day or on or after it without having elected to exhaust or to \
     terminate them under § 554.006(d)?"
-  assumed := "Such a suit is not late: the chapter bars only a suit before the procedures are \
-    initiated."
+  assumed := "Yes, if the authority has its 60 days: such a suit is not late, but `timely` rejects \
+    one by an employee who ended the procedures before the 61st day; first written to accept \
+    that suit too."
 
-theorem suitWhilePending_settled : Settled suitWhilePending := sorry
+def suitWhilePending_ruling : Ruling suitWhilePending where
+  citation := "Univ. of Tex. Med. Branch at Galveston v. Barrett, 159 S.W.3d 631, 632-33 (Tex. 2005) (per \
+    curiam)"
+  opinion := 2340812
+  court := .highest
+  words := "Section 554.006 does not require that grievance or appeal procedures be exhausted before \
+    suit can be filed; rather, it requires that such procedures be timely initiated and that \
+    the grievance or appeal authority have 60 days in which to render a final decision ... the \
+    purpose is adequately protected by abating a prematurely filed action until the end of the \
+    60-day period, provided that the procedures have been timely initiated and can continue for \
+    the required 60 days or until a final decision is rendered, whichever occurs first."
+  holding := "Exhaustion is not required before suit: the procedures must be timely initiated and the \
+    authority given 60 days to decide. A suit filed sooner is not dismissed but abated until \
+    the 60 days end or a final decision is made, provided the procedures were timely initiated \
+    and can continue that long. An employee who ends them before then has not given the \
+    authority its 60 days."
+  changed := true
+  currency := "GV 554.006 has not been amended since 1995. Fort Bend ISD v. Gayle, 371 S.W.3d 391 (Tex. \
+    App.—Houston [1st Dist.] 2012, pet. denied), held that the 2005 amendment of GV 311.034 \
+    did not overrule Barrett. Harris County v. Lawson, 122 S.W.3d 276 (Tex. App.—Houston [1st \
+    Dist.] 2003, pet. denied) (en banc), allowed participation to continue after a suit filed \
+    once 60 days had passed."
 
 /-- `Whistleblower.presumed`. -/
 def actionBeforeReport : OpenQuestion where
@@ -1377,7 +1525,15 @@ def actionBeforeReport : OpenQuestion where
     Is it presumed to be because of the report?"
   assumed := "No: the presumption reaches only actions on or after the day of the report."
 
-theorem actionBeforeReport_settled : Settled actionBeforeReport := sorry
+def actionBeforeReport_statute : StatuteAnswer actionBeforeReport where
+  citation := "Tex. Gov't Code § 554.004(a)"
+  code := .GV
+  sect := "554.004"
+  words := "is presumed, subject to rebuttal, to be because the employee made the report."
+  holding := "An action taken before the employee reported cannot be presumed to be because the employee \
+    'made the report'. The presumption therefore reaches only actions on or after the report, \
+    although an earlier date is literally 'not later than the 90th day after' it."
+  changed := false
 
 /-- `Whistleblower.s004a`. -/
 def burdenAfterRebuttal : OpenQuestion where
@@ -1386,7 +1542,22 @@ def burdenAfterRebuttal : OpenQuestion where
   assumed := "The employee has the ordinary burden of § 554.004(a); the presumption counts for \
     nothing further."
 
-theorem burdenAfterRebuttal_settled : Settled burdenAfterRebuttal := sorry
+def burdenAfterRebuttal_ruling : Ruling burdenAfterRebuttal where
+  citation := "City of Houston v. Levingston, 221 S.W.3d 204, 226 (Tex. App.—Houston [1st Dist.] 2006) \
+    (op. on reh'g)"
+  opinion := 1508332
+  court := .appeals
+  words := "the presumption does not shift the burden of proof and stands only in the absence of \
+    contrary evidence ... Once sufficient evidence is produced to support a finding of the \
+    nonexistence of the causal connection between the termination or suspension and the \
+    reported violation of law, the case proceeds as if no presumption had ever existed."
+  holding := "The presumption does not shift the burden of proof. Once the employer produces evidence \
+    enough to support a finding that the report did not cause the action, the case proceeds as \
+    if there had been no presumption, and the employee must prove but-for cause, which \
+    circumstantial evidence (timing included) may show."
+  changed := false
+  currency := "GV 554.004 has not been amended since 1995, before this opinion (no petition history: \
+    cited by later courts as 'no pet.')."
 
 /-- `Whistleblower.violation`. -/
 def violationNeedsCause : OpenQuestion where
@@ -1395,7 +1566,21 @@ def violationNeedsCause : OpenQuestion where
     not say 'because'. Must the action have been taken because of the report?"
   assumed := "Yes, as § 554.004(a) implies."
 
-theorem violationNeedsCause_settled : Settled violationNeedsCause := sorry
+def violationNeedsCause_ruling : Ruling violationNeedsCause where
+  citation := "City of Fort Worth v. Zimlich, 29 S.W.3d 62, 67 (Tex. 2000)"
+  opinion := 1473451
+  court := .highest
+  words := "While the statute does not explicitly require an employee to prove a causal link between \
+    the report and the subsequent discrimination, we held in Department of Human Servs. v. \
+    Hinds, 904 S.W.2d 629, 633 (Tex.1995), that the employee must demonstrate all elements of \
+    the action, including causation, by a preponderance of the evidence."
+  holding := "Although the ban does not say 'because', the employee must prove that the adverse action \
+    would not have occurred when it did had the report not been made, subject to the \
+    rebuttable presumption of § 554.004(a)."
+  changed := false
+  currency := "GV 554.002 was amended in 1995; the words 'who in good faith reports' remain, and 554.004 \
+    still speaks of action taken because the employee made the report. Canutillo ISD v. Farran \
+    (Tex. 2013) applied the same causation element under the current text."
 
 /-- `Whistleblower.accrual`, `Whistleblower.accrual_two_answers`. -/
 def accrualDate : OpenQuestion where
@@ -1416,17 +1601,40 @@ def lateDiscovery : OpenQuestion where
 
 theorem lateDiscovery_settled : Settled lateDiscovery := sorry
 
-/-- `Whistleblower.s0035Suit`. State v. Lueck, 290 S.W.3d 876, 881 (Tex. 2009), as quoted in
-Shobassy, lets the elements of § 554.002(a) be considered as jurisdictional facts when it must be
-decided whether a violation has been alleged. -/
+/-- `Whistleblower.s0035Suit`, `Whistleblower.survivesPlea`. State v. Lueck, 290 S.W.3d 876, 881
+(Tex. 2009), as quoted in City of Donna, above, lets the elements of § 554.002(a) be considered as
+jurisdictional facts when it must be decided whether a violation has been alleged. Canutillo Indep.
+Sch. Dist. v. Farran, 409 S.W.3d 653 (Tex. 2013) (per curiam), dismissed a claim on a plea to the
+jurisdiction where the evidence supported no objective good-faith belief that internal officials
+were a law-enforcement authority and was legally insufficient on cause; `Case.plea` records such
+challenges. The § 554.004(b) defense was not at issue there. -/
 def allegationSuffices : OpenQuestion where
   sections := [(.GV, "554.0035"), (.GV, "554.002")]
   question := "What must an employee who 'alleges a violation of this chapter' put before the \
     court to be allowed to sue the entity?"
-  assumed := "`allegesViolation` is a finding that a violation is alleged; the employer's proof on \
-    cause and defense does not enter."
+  assumed := "An unchallenged allegation suffices; where the entity puts an element of § 554.002(a) in \
+    issue with evidence, the suit goes on only on a fact issue (`s0035Suit`); first written as \
+    the allegation alone."
 
-theorem allegationSuffices_settled : Settled allegationSuffices := sorry
+def allegationSuffices_ruling : Ruling allegationSuffices where
+  citation := "Canutillo Indep. Sch. Dist. v. Farran, 409 S.W.3d 653 (Tex. 2013) (per curiam)"
+  opinion := 2831326
+  court := .highest
+  words := "Thus, the plea to the jurisdiction was well-taken, because “lodging an internal \
+    complaint to an authority whom one understands to be only charged with internal compliance, \
+    even including investigating and punishing noncompliance, is jurisdictionally insufficient \
+    under the Whistleblower Act.” ... there was legally insufficient evidence that the report to \
+    the FBI caused Farran’s termination ... In sum, the trial court properly granted the plea to \
+    the jurisdiction."
+  holding := "The employee must plead a violation, not merely refer to the Act (State v. Lueck, 290 \
+    S.W.3d at 882, as stated in City of Donna v. Ramirez). When the entity puts an element of \
+    § 554.002(a) in issue with evidence on a plea to the jurisdiction, the suit goes on only if \
+    the evidence raises a fact issue on it: Farran dismissed for want of one on law-enforcement \
+    authority (the internal reports) and on cause (the FBI report). Whether the § 554.004(b) \
+    defense can be raised that way was not decided."
+  changed := true
+  currency := "GV 554.002, 554.0035 and 554.004 have not been amended since 1995, so Farran read the \
+    current text."
 
 end CaseLaw
 

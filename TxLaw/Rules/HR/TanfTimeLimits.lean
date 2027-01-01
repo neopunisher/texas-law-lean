@@ -614,7 +614,17 @@ def threeYears : OpenQuestion where
   question := "Does 'completed three years of high school' in § 31.0065(b)(2)(A) mean three \
     years or more, or exactly three?"
   assumed := "Three or more (`b2A`)."
-theorem threeYears_settled : Settled threeYears := sorry
+
+def threeYears_statute : StatuteAnswer threeYears where
+  citation := "Tex. Hum. Res. Code § 31.0065(b)(2)(A)"
+  code := .HR
+  sect := "31.0065"
+  words := "completed three years of high school"
+  holding := "Three or more. A person who has completed four years has completed three, and Subsection \
+    (b)(3)(A) reaches only those who have completed less than three. Reading \"exactly three\" \
+    would leave a person with more than three years, no diploma or other credential, and less \
+    than six months of work experience in no tier."
+  changed := false
 
 /-- (c) against (d) (`c_and_d_give_two_starts`). -/
 def whichStart : OpenQuestion where

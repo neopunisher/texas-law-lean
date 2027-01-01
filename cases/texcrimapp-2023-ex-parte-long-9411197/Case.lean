@@ -16,12 +16,12 @@ def writ (d : Day) : CR.HabeasCorpus.Application :=
     claim :=
       { ground := .constitutional, newEvidence := true, presentedBefore := true,
         legalBasis := some { recognized := some (date 2017 3 28) },
+        renewedBasis := some (date 2017 3 28),
         pleadsViolation := true } }
 
 #rules (writ filed)
 
-#disputed "The re-raised Atkins claim is decided on its merits"
-  "Art. 11.071 § 5(a)(1) asks that the claims have not been presented previously; this one had been. Open question representedOnNewBasis." :
+#claim "The re-raised Atkins claim is decided on its merits" :
   CR.HabeasCorpus.screen11071 (writ filed) = .merits
 
 end Cases.C9411197

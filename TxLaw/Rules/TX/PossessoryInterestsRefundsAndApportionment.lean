@@ -1835,7 +1835,20 @@ def compactElection : OpenQuestion where
 theorem renewalsCount_settled : Settled renewalsCount := sorry
 theorem schoolAndUniversityLeaseholds_settled : Settled schoolAndUniversityLeaseholds := sorry
 theorem grazingSchoolLand_settled : Settled grazingSchoolLand := sorry
-theorem taxSaleTimesRoll_settled : Settled taxSaleTimesRoll := sorry
+
+def taxSaleTimesRoll_statute : StatuteAnswer taxSaleTimesRoll where
+  citation := "Tex. Tax Code § 1.06"
+  code := .TX
+  sect := "1.06"
+  words := "An act is timely if: (1) the last day for the performance of the act is: (A) a Saturday, \
+    Sunday, or legal state or national holiday; or (B) in the case of a payment of taxes \
+    imposed by a taxing unit, a day on which the office of the collector for the taxing unit \
+    is closed; and (2) the act is performed on the next regular business day."
+  holding := "Yes. Commencing a suit is an act, and §§ 33.54 and 34.08 are in the same title as § 1.06. \
+    When the last day to sue (the day before the anniversary) is a weekend or holiday, suit on \
+    the next regular business day is timely."
+  changed := false
+
 theorem payerAgainstSubsequentPurchaser_settled : Settled payerAgainstSubsequentPurchaser := sorry
 theorem presumptionBeforeTimeRuns_settled : Settled presumptionBeforeTimeRuns := sorry
 theorem successorUnderSection33_54_settled : Settled successorUnderSection33_54 := sorry

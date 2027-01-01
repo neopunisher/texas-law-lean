@@ -959,7 +959,18 @@ def noticeAndHearingOnPartyMotion : OpenQuestion where
   assumed := "Yes: no order under § 6.502(a) issues without both; an order without notice is a \
     restraining order under § 6.501."
 
-theorem noticeAndHearingOnPartyMotion_settled : Settled noticeAndHearingOnPartyMotion := sorry
+def noticeAndHearingOnPartyMotion_ruling : Ruling noticeAndHearingOnPartyMotion where
+  citation := "In re Alsenz, 152 S.W.3d 617 (Tex. App.--Houston [1st Dist.] 2004, orig. proceeding)"
+  opinion := 1504764
+  court := .appeals
+  words := "Section 6.502, however, specifically requires notice and a hearing ... Sue cannot convert \
+    a turnover order into a temporary order without notice and a hearing under the Family Code"
+  holding := "A party cannot obtain or sustain a temporary order under § 6.502 without notice and a \
+    hearing. The court rejected the party's attempt to support the order under § 6.502 on that \
+    ground and granted mandamus. It did not discuss the grammar of the lead-in sentence."
+  changed := false
+  currency := "§ 6.502 was amended in 2017, 2023 and 2025, but the lead-in 'on the motion of a party or \
+    on the court's own motion after notice and hearing' that Alsenz quoted is unchanged."
 
 /-- `s6502_a4`. -/
 def reasonableGovernsSeries : OpenQuestion where
@@ -1005,7 +1016,15 @@ def ageWhenStatementMade : OpenQuestion where
     age taken when the statement was made, or when it is offered?"
   assumed := "When it was made."
 
-theorem ageWhenStatementMade_settled : Settled ageWhenStatementMade := sorry
+def ageWhenStatementMade_statute : StatuteAnswer ageWhenStatementMade where
+  citation := "Tex. Fam. Code § 104.006"
+  code := .FA
+  sect := "104.006"
+  words := "a statement made by a child 12 years of age or younger that describes alleged abuse \
+    against the child"
+  holding := "When it was made. The age phrase describes the child who made the statement; nothing ties \
+    it to the date the statement is offered."
+  changed := false
 
 /-- `s104006`: the hearing. -/
 def hearingInBenchTrial : OpenQuestion where

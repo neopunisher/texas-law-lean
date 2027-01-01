@@ -1223,7 +1223,26 @@ theorem fromWhichDay_settled : Settled fromWhichDay := sorry
 theorem weekendExtends_settled : Settled weekendExtends := sorry
 theorem adjoiningWithSeveralCounties_settled : Settled adjoiningWithSeveralCounties := sorry
 theorem notExclusive_settled : Settled notExclusive := sorry
-theorem materialEvidenceTest_settled : Settled materialEvidenceTest := sorry
+
+def materialEvidenceTest_ruling : Ruling materialEvidenceTest where
+  citation := "Keeter v. State, 74 S.W.3d 31, 36-37 (Tex. Crim. App. 2002)"
+  opinion := 1384262
+  court := .highest
+  words := "(1) the newly discovered evidence was unknown or unavailable to the movant at the time of \
+    his trial; (2) the movant's failure to discover or obtain the evidence was not due to a \
+    lack of diligence; ... (3) the new evidence is admissible and is not merely cumulative, \
+    corroborative, collateral, or impeaching; and, (4) the new evidence is probably true and \
+    will probably bring about a different result on another trial. ... Thus, we interpret the \
+    new statute in conformity with our prior caselaw and continue to adhere to the four-part \
+    test."
+  holding := "Art. 40.001 carries the four-part newly-discovered-evidence test: unknown or unavailable \
+    at trial; no lack of diligence; admissible and not merely cumulative, corroborative, \
+    collateral or impeaching; and probably true and likely to bring about a different result \
+    (Keeter, five judges). Wallace v. State, 106 S.W.3d 103, 108 (Tex. Crim. App. 2003), \
+    restates it."
+  changed := false
+  currency := "Art. 40.001 was added in 1993 and has not been amended."
+
 theorem deferredAdjudication_settled : Settled deferredAdjudication := sorry
 theorem ownKindOnly_settled : Settled ownKindOnly := sorry
 theorem otherKindDisposition_settled : Settled otherKindDisposition := sorry

@@ -568,8 +568,31 @@ def effectiveOnAdoptionDay : OpenQuestion where
 
 theorem whichWeeks_settled : Settled whichWeeks := sorry
 theorem weekendDeadline_settled : Settled weekendDeadline := sorry
-theorem electionWeekend_settled : Settled electionWeekend := sorry
-theorem fortyYears_settled : Settled fortyYears := sorry
+
+def electionWeekend_statute : StatuteAnswer electionWeekend where
+  citation := "Tex. Elec. Code § 1.006(a); see § 1.002"
+  code := .EL
+  sect := "1.006"
+  words := "If the last day for performance of an act is a Saturday, Sunday, or legal state or \
+    national holiday, the act is timely if performed on the next regular business day, except \
+    as otherwise provided by this code."
+  holding := "Yes. § 1012.302(b) sets a last day ('not later than the 35th day before') for the first \
+    publication. The Election Code applies to all special elections (§ 1.002(a)) and \
+    supersedes a conflicting outside statute that does not expressly provide otherwise (§ \
+    1.002(b))."
+  changed := false
+
+def fortyYears_statute : StatuteAnswer fortyYears where
+  citation := "Tex. Gov't Code §§ 311.005(12), 311.014(c)"
+  code := .GV
+  sect := "311.014"
+  words := "If a number of months is to be computed by counting the months from a particular day, the \
+    period ends on the same numerical day in the concluding month"
+  holding := "Yes. § 311.005(12) makes a year 12 consecutive months, so 40 years is 480 months counted \
+    from the issue date, ending on the same numerical day or the last day of a shorter month. \
+    Chapter 311 applies through Spec. Dist. Code § 1.002."
+  changed := false
+
 theorem effectiveOnAdoptionDay_settled : Settled effectiveOnAdoptionDay := sorry
 
 end CaseLaw

@@ -71,7 +71,7 @@ Open questions these results assume an answer to:
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
-  *Assumed:* No: a claim that has been presented is not one that "ha[s] not been" presented.
+  *Assumed:* Yes, where its factual basis was unavailable when the previous application was filed or it has since been given a new legal basis (`revivedBasis`); first written as no.
 - When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?  
   *Assumed:* Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way.
 - When is a ground "available to the applicant" within art. 11.071 § 4(e), so that a late application waives it?  

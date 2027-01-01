@@ -570,7 +570,19 @@ def proportionateRounding : OpenQuestion where
     or left to the district?"
   assumed := "Rounded up (`propUp`), so the reduction never exceeds the proportion."
 
-theorem failsToComplyAOrB_settled : Settled failsToComplyAOrB := sorry
+def failsToComplyAOrB_statute : StatuteAnswer failsToComplyAOrB where
+  citation := "Tex. Educ. Code §§ 21.105(a), (c)(2); 21.210(a), (c)(2)"
+  code := .ED
+  sect := "21.105"
+  words := "may relinquish the position and leave the employment of the district at the end of a \
+    school year without penalty by filing with the board of trustees or its designee a written \
+    resignation"
+  holding := "The teacher must have complied with neither. (a) and (b) are alternative lawful ways to \
+    resign, and (a) says a timely resignation is 'without penalty'; requiring compliance with \
+    both would reach teachers who properly used one of them. § 21.105(g) likewise pairs \
+    violation of (a) with lack of consent under (b). § 21.210 has parallel words."
+  changed := false
+
 theorem gUpcomingSchoolYear_settled : Settled gUpcomingSchoolYear := sorry
 theorem expressDeliveryTiming_settled : Settled expressDeliveryTiming := sorry
 theorem wrongMannerRenews_settled : Settled wrongMannerRenews := sorry

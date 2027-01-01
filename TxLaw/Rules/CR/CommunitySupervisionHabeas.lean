@@ -529,9 +529,11 @@ def s9c (c : HabeasCorpus.Claim) (d : Day) : Bool := HabeasCorpus.factUnavailabl
 
 /-- § 9(a): "sufficient specific facts establishing that the current claims and
 issues have not been and could not have been presented previously ... because the
-factual or legal basis for the claim was unavailable". A claim already presented
-is not revived by a new basis (as `HabeasCorpus.representedOnNewBasis` assumes
-for art. 11.07). -/
+factual or legal basis for the claim was unavailable". A choice: a claim
+already presented is not revived here by a new basis. That is no longer the
+reading of the like words of arts. 11.07 and 11.071
+(`HabeasCorpus.representedOnNewBasis_ruling`), and no case found applies those
+decisions to art. 11.072 (`CaseLaw.representedOnNewBasis11072`). -/
 def meetsException (a : Application) (g : Ground) : Bool :=
   g.specificFacts && HabeasCorpus.newBasis g.claim (previousFiled a)
 
@@ -838,13 +840,34 @@ theorem motionNeedsRuling_settled : Settled motionNeedsRuling := sorry
 theorem conditionAfterSupervision_settled : Settled conditionAfterSupervision := sorry
 theorem writOnDefectiveFiling_settled : Settled writOnDefectiveFiling := sorry
 theorem extensionTiming_settled : Settled extensionTiming := sorry
-theorem noAnswerDeadline_settled : Settled noAnswerDeadline := sorry
+
+def noAnswerDeadline_statute : StatuteAnswer noAnswerDeadline where
+  citation := "Tex. Code Crim. Proc. art. 11.072, § 6(a)"
+  code := .CR
+  sect := "11.072"
+  words := "Not later than the 60th day after the day on which the state's answer is filed, the trial \
+    court shall enter a written order"
+  holding := "§ 6(a) counts only from the filing of the State's answer, which § 5(b) does not require. \
+    When none is filed the event never occurs, and the text sets no date."
+  changed := false
+
 theorem lateAnswer_settled : Settled lateAnswer := sorry
 theorem hearingNotice_settled : Settled hearingNotice := sorry
 theorem finalDisposition_settled : Settled finalDisposition := sorry
 theorem priorOnConditions_settled : Settled priorOnConditions := sorry
 theorem barByGround_settled : Settled barByGround := sorry
 theorem whichPreviousApplication_settled : Settled whichPreviousApplication := sorry
+
+/-- `meetsException`. -/
+def representedOnNewBasis11072 : OpenQuestion where
+  sections := [(.CR, "11.072")]
+  question := "Under art. 11.072, § 9(a), may a claim that was presented in an earlier application be \
+    heard again because a factual or legal basis for it has since become available, as arts. 11.07 \
+    and 11.071 allow?"
+  assumed := "No: a claim that has been presented is not one that \"could not have been \
+    presented\" (`meetsException`)."
+
+theorem representedOnNewBasis11072_settled : Settled representedOnNewBasis11072 := sorry
 
 end CaseLaw
 

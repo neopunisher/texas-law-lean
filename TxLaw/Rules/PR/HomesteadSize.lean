@@ -867,10 +867,32 @@ theorem municipalProvisionScope_settled : Settled municipalProvisionScope := sor
 theorem urbanTestExclusive_settled : Settled urbanTestExclusive := sorry
 theorem burialLotNotHomestead_settled : Settled burialLotNotHomestead := sorry
 theorem proceedsPeriodBounds_settled : Settled proceedsPeriodBounds := sorry
-theorem proceedsPeriodWeekend_settled : Settled proceedsPeriodWeekend := sorry
+
+def proceedsPeriodWeekend_statute : StatuteAnswer proceedsPeriodWeekend where
+  citation := "Tex. Gov't Code § 311.014(b); Tex. Prop. Code §§ 1.002, 41.001(c)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day"
+  holding := "Prop. Code § 1.002 applies ch. 311 to the code, and the six months of § 41.001(c) is a \
+    period with a last day. (b) says 'any period' and nothing in § 41.001 displaces it, so the \
+    protection runs through the next day that is not a weekend or holiday."
+  changed := false
+
 theorem repairWithoutApplication_settled : Settled repairWithoutApplication := sorry
 theorem repairLaterSignature_settled : Settled repairLaterSignature := sorry
-theorem manufacturedHomeConversion_settled : Settled manufacturedHomeConversion := sorry
+
+def manufacturedHomeConversion_statute : StatuteAnswer manufacturedHomeConversion where
+  citation := "Tex. Const. art. XVI, § 50(a)(8)"
+  code := .CN
+  sect := "16.50"
+  words := "the conversion and refinance of a personal property lien secured by a manufactured home to \
+    a lien on real property"
+  holding := "§ 50(a) protects the homestead from forced sale for all debts 'except for' the listed \
+    ones, including this one. Prop. Code § 41.001(a) excepts encumbrances 'properly fixed', \
+    and (b) says they 'may' be fixed for the listed purposes, not only for those, so it does \
+    not bar the constitutional lien."
+  changed := false
 
 end CaseLaw
 

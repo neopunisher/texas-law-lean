@@ -677,7 +677,20 @@ def ownConductNotAsOwner : OpenQuestion where
   assumed := "No. Conduct outside the shareholder's role is not within (a)(2) (`ownConduct false`); \
     conduct as a shareholder is (`ownConduct true`)."
 
-theorem ownConductNotAsOwner_settled : Settled ownConductNotAsOwner := sorry
+def ownConductNotAsOwner_ruling : Ruling ownConductNotAsOwner where
+  citation := "Keyes v. Weller, No. 22-1085 (Tex. June 28, 2024)"
+  opinion := 10453730
+  court := .highest
+  words := "We hold that Section 21.223 does not limit an individual’s liability under the common law \
+    for tortious acts allegedly committed while acting as a corporate officer or agent, even \
+    when the individual is also a shareholder or member"
+  holding := "Section 21.223 does not limit liability for torts a person committed as a corporate \
+    officer or agent, although he is also a shareholder or member, and no showing under (b) is \
+    needed. The Court left open how (a)(2) applies to direct liability for conduct as a \
+    shareholder (footnote 15)."
+  changed := false
+  currency := "BO 21.223 was last amended in 2007 and 21.224 in 2009. The 2024 opinion reads the current \
+    text."
 
 def preemptionBeyondContracts : OpenQuestion where
   sections := [(.BO, "21.223"), (.BO, "21.224")]
@@ -812,7 +825,16 @@ def agreementLiabilityNotPreempted : OpenQuestion where
     liability under the agreement nonetheless preempted?"
   assumed := "No. §§ 21.223 and 21.224 yield to the agreement's provision (`subjectTo101114`)."
 
-theorem agreementLiabilityNotPreempted_settled : Settled agreementLiabilityNotPreempted := sorry
+def agreementLiabilityNotPreempted_statute : StatuteAnswer agreementLiabilityNotPreempted where
+  citation := "Tex. Bus. Orgs. Code §§ 101.002(a), 101.114"
+  code := .BO
+  sect := "101.002"
+  words := "Subject to Section 101.114, Sections 21.223, 21.224, 21.225, and 21.226 apply to a limited \
+    liability company"
+  holding := "Not preempted. § 21.224 applies to an LLC only 'Subject to Section 101.114', and § 101.114 \
+    lets the company agreement specifically make members or managers liable. The preemption \
+    yields to that provision. Who may enforce it is a separate question."
+  changed := false
 
 end CaseLaw
 

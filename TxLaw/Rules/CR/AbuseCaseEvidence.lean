@@ -1282,7 +1282,18 @@ def nonVictimChild : OpenQuestion where
     \"victim\"; § 1 since 2001 does not."
   assumed := "Yes (`ChildTestimony.s1`)."
 
-theorem nonVictimChild_settled : Settled nonVictimChild := sorry
+def nonVictimChild_statute : StatuteAnswer nonVictimChild where
+  citation := "Tex. Code Crim. Proc. art. 38.071, § 1"
+  code := .CR
+  sect := "38.071"
+  words := "This article applies only to a hearing or proceeding in which the court determines that a \
+    child younger than 13 years of age would be unavailable to testify in the presence of the \
+    defendant about an offense defined by any of the following sections of the Penal Code"
+  holding := "The article reaches a child witness who is not the victim. § 1 asks only for testimony \
+    'about' a listed offense. The former limit to the testimony of the child the offense was \
+    committed against (see Marx v. State, 987 S.W.2d 577 (Tex. Crim. App. 1999)) was removed \
+    in 2001, and the unchanged heading does not restore it (Gov't Code § 311.024)."
+  changed := false
 
 def ageWhenDetermined : OpenQuestion where
   sections := [(.CR, "38.071")]
@@ -1290,7 +1301,16 @@ def ageWhenDetermined : OpenQuestion where
     unavailability, or is it enough to have been so at the offense?"
   assumed := "At the determination (`ChildTestimony.Proceeding.childAge`)."
 
-theorem ageWhenDetermined_settled : Settled ageWhenDetermined := sorry
+def ageWhenDetermined_statute : StatuteAnswer ageWhenDetermined where
+  citation := "Tex. Code Crim. Proc. art. 38.071, § 1"
+  code := .CR
+  sect := "38.071"
+  words := "in which the court determines that a child younger than 13 years of age would be \
+    unavailable to testify in the presence of the defendant"
+  holding := "The child must be younger than 13 when the court determines unavailability. The words \
+    describe the person who \"would be unavailable to testify\" as a child younger than 13, \
+    and § 1 says nothing about age at the offense."
+  changed := false
 
 def beforeWhichCharge : OpenQuestion where
   sections := [(.CR, "38.071")]
@@ -1357,7 +1377,20 @@ def generalAllusion : OpenQuestion where
     its hearer is the first person of § 2(a)(3)?"
   assumed := "No: the statement must describe the act (`Outcry.counts`)."
 
-theorem generalAllusion_settled : Settled generalAllusion := sorry
+def generalAllusion_ruling : Ruling generalAllusion where
+  citation := "Garcia v. State, 792 S.W.2d 88, 91 (Tex. Crim. App. 1990)"
+  opinion := 1618977
+  court := .highest
+  words := "the outcry witness must be the first person, 18 years old or older, to whom the child \
+    makes a statement that in some discernible manner describes the alleged offense. We \
+    believe that the statement must be more than words which give a general allusion that \
+    something in the area of child abuse was going on"
+  holding := "No. A bare allusion is not a statement about the offense. The outcry witness is the first \
+    adult to whom the child describes the alleged offense in some discernible manner."
+  changed := false
+  currency := "Art. 38.072 was amended in 1995, 2009, 2011, 2023 and 2025 (offenses, ages, disability, \
+    several statements). The phrase on the first person to whom a statement about the offense \
+    was made remains."
 
 def firstPersonByAct : OpenQuestion where
   sections := [(.CR, "38.072")]
@@ -1397,7 +1430,16 @@ def instructionForSection2 : OpenQuestion where
     evidence admitted under Section 2?"
   assumed := "No: only under Section 1 (`Extraneous.s1cDue`)."
 
-theorem instructionForSection2_settled : Settled instructionForSection2 := sorry
+def instructionForSection2_statute : StatuteAnswer instructionForSection2 where
+  citation := "Tex. Code Crim. Proc. art. 38.37, § 1(c)"
+  code := .CR
+  sect := "38.37"
+  words := "If a court admits evidence under this section and on request by either party, the court \
+    shall provide to the jury a limiting instruction"
+  holding := "No. § 1(c) applies when a court admits evidence \"under this section\", which is Section \
+    1; Section 2 is a separate section with no like provision. This does not decide what other \
+    law, such as Rule of Evidence 105, requires for evidence admitted under Section 2."
+  changed := false
 
 def otherLawSkipsHearing : OpenQuestion where
   sections := [(.CR, "38.37")]

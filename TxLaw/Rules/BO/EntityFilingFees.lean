@@ -605,7 +605,21 @@ def lpThatIsLlpAmendment : OpenQuestion where
 theorem llcAgentBatchCap_settled : Settled llcAgentBatchCap := sorry
 theorem nonprofitMergerFee_settled : Settled nonprofitMergerFee := sorry
 theorem residualItemsAndS151_settled : Settled residualItemsAndS151 := sorry
-theorem revivalMonthCount_settled : Settled revivalMonthCount := sorry
+
+def revivalMonthCount_statute : StatuteAnswer revivalMonthCount where
+  citation := "Tex. Gov't Code § 311.014(c); Tex. Bus. Orgs. Code § 4.155(10)(A)"
+  code := .GV
+  sect := "311.014"
+  words := "If a number of months is to be computed by counting the months from a particular day, the \
+    period ends on the same numerical day in the concluding month"
+  holding := "Months are counted from the notice date to the same numerical day (or month end), and any \
+    remainder is one more month. § 4.155(10)(A) counts months elapsing 'after the date of the \
+    notice of forfeiture', which is counting from a particular day, so Gov't Code § \
+    311.014(c), applied by Bus. Orgs. Code § 1.051, fixes where each month ends. Thirty-day \
+    blocks are excluded, and the general 'calendar month' definition in § 312.011(7) does not \
+    change that method of counting."
+  changed := false
+
 theorem s158_6Ceiling_settled : Settled s158_6Ceiling := sorry
 theorem lpThatIsLlpAmendment_settled : Settled lpThatIsLlpAmendment := sorry
 

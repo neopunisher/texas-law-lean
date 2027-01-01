@@ -692,7 +692,22 @@ def sumNeedsAPortion : OpenQuestion where
 
 theorem whatFailsMeans_settled : Settled whatFailsMeans := sorry
 theorem balanceOwed_settled : Settled balanceOwed := sorry
-theorem listDeadline_settled : Settled listDeadline := sorry
+
+def listDeadline_statute : StatuteAnswer listDeadline where
+  citation := "Tex. Prop. Code § 92.109(d)"
+  code := .PR
+  sect := "92.109"
+  words := "A landlord who fails either to return a security deposit or to provide a written \
+    description and itemization of deductions on or before the 30th day after the date the \
+    tenant surrenders possession is presumed to have acted in bad faith."
+  holding := "Where the tenant has given a forwarding address by then, the list is due by the 30th day \
+    after surrender. Section 92.104(c) sends the list together with the balance that § \
+    92.103(a) makes due by that day, and § 92.109(d) names the same day for the description \
+    and itemization. A weekend or holiday 30th day carries to the next business day (Gov't \
+    Code § 311.014(b), applied by Prop. Code § 1.002). Section 92.107(a) suspends both duties \
+    until the address is given, and the sections name no day for an address given later."
+  changed := false
+
 theorem whenRetentionViolates_settled : Settled whenRetentionViolates := sorry
 theorem withheldMeasuredWhen_settled : Settled withheldMeasuredWhen := sorry
 theorem forfeitureMakesAllWrongful_settled : Settled forfeitureMakesAllWrongful := sorry

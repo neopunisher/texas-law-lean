@@ -47,9 +47,11 @@ Facts as formalized:
 | `JudgmentInterest.rate` | `1800` | The postjudgment rate of a judgment: § 304.002 for a contract judgment, § 304.003 for any other. |
 | `JudgmentInterest.principal` | `0` | What earns the interest: the award, court costs awarded in the judgment, and prejudgment interest. § 304.003(a) says so for judgments under that section. For a contract judgment § 304.002 says only that "a money judgment ... earns" interest, and the same sum is used, because that is the reading the definitions support. § 301.002(a)(12) defines "money judgment" as "a judgment for money", which covers costs the judgment awards. § 304.003(a)'s naming of costs is no ground for leaving them out of a § 304.002 judgment: Finance Code § 1.002 applies Gov't Code ch. 311, and § 311.005(13) says "including" does "not create a presumption that components not expressed are excluded". |
 | `JudgmentInterest.accrualDays` | `1` | The number of days on which interest accrues: the day of rendition, then the days after it through satisfaction. Each day is counted once, so two extensions over the same days take those days out once. |
-| `JudgmentInterest.owed` | `0` | Postjudgment interest on a judgment, on the choices named above. It applies one rate to every day of accrual, so for a contract judgment it assumes the contract rate stays fixed over the period. On a variable-rate contract whose rate changes during accrual, § 304.002 applies the lesser-of test to each rate in turn, and this figure is not what the section gives. |
+| `JudgmentInterest.yearsSpanned` | `1` | How many compounding years to look at. A calendar year has at least 365 days, so satisfaction falls within this many; a year past it has no days. |
+| `JudgmentInterest.daysByYear` | `[1]` | The days of accrual in each compounding year, first year first. |
+| `JudgmentInterest.owed` | `0` | Postjudgment interest on a judgment, compounded annually, on the choices named above. It applies one rate to every day of accrual, so for a contract judgment it assumes the contract rate stays fixed over the period. On a variable-rate contract whose rate changes during accrual, § 304.002 applies the lesser-of test to each rate in turn, and this figure is not what the section gives. |
 | `JudgmentInterest.accrualDaysFirstExcluded` | `0` | The other reading of § 304.005(a): Gov't Code § 311.014(a) takes the day of rendition out of the period, so only the days after it count. Not the reading adopted; it exists to show what the choice in `s005_a` is worth. |
-| `JudgmentInterest.owedFirstExcluded` | `0` | Interest on that count. |
+| `JudgmentInterest.owedFirstExcluded` | `0` | Interest on that reading, compounded on the same anniversaries. |
 
 **Amended since 2008-12-01** (the trial court's final judgment was rendered); rows that take no date read today's text: 2025-09-01 H.B. 229: GV 311.005
 
@@ -63,8 +65,10 @@ Open questions these results assume an answer to:
   *Assumed:* It accrues: both the day of rendition and the day of satisfaction count (`s005_a`, `accrualDays`), so the period starts where § 304.104 prejudgment interest ends.
 - Section 304.005(b) says interest does not accrue 'for the period of extension' but does not mark its ends, nor say how overlapping extensions combine. Which days does it remove?  
   *Assumed:* The days after the brief's old due date through the new due date; a day covered by more than one claimant extension is removed once (`s005_b`, `accrualDays`).
-- Sections 304.002 and 304.003 state yearly rates but not how to compute interest for part of a year or how to round. What day-count year and rounding apply?  
-  *Assumed:* Simple interest on a 365-day year, with fractions of a cent dropped (`interest`).
+- Sections 304.002 and 304.003 state yearly rates and § 304.006 says the interest compounds annually, but none says how to compute interest for part of a year or how to round. What day-count year and rounding apply?  
+  *Assumed:* Each day of accrual earns 1/365 of the yearly rate, in a leap year too, and fractions of a cent are dropped from each compounding year's interest (`interest`, `compounded`).
+- Section 304.006 says postjudgment interest 'compounds annually' but does not say when each year ends. Is accrued interest added to principal on each anniversary of rendition, even when § 304.005(b) has stopped interest for part of the year, or at some other time, such as after each 365 days on which interest accrues?  
+  *Assumed:* On each anniversary of the day of rendition; a § 304.005(b) extension takes its days out of the year in which they fall and does not move the anniversary (`anniversary`, `daysByYear`).
 
 ## TxLaw.Rules.FI.JudgmentInterest
 
@@ -88,9 +92,11 @@ Facts as formalized:
 | `JudgmentInterest.rate` | `500` | The postjudgment rate of a judgment: § 304.002 for a contract judgment, § 304.003 for any other. |
 | `JudgmentInterest.principal` | `0` | What earns the interest: the award, court costs awarded in the judgment, and prejudgment interest. § 304.003(a) says so for judgments under that section. For a contract judgment § 304.002 says only that "a money judgment ... earns" interest, and the same sum is used, because that is the reading the definitions support. § 301.002(a)(12) defines "money judgment" as "a judgment for money", which covers costs the judgment awards. § 304.003(a)'s naming of costs is no ground for leaving them out of a § 304.002 judgment: Finance Code § 1.002 applies Gov't Code ch. 311, and § 311.005(13) says "including" does "not create a presumption that components not expressed are excluded". |
 | `JudgmentInterest.accrualDays` | `1` | The number of days on which interest accrues: the day of rendition, then the days after it through satisfaction. Each day is counted once, so two extensions over the same days take those days out once. |
-| `JudgmentInterest.owed` | `0` | Postjudgment interest on a judgment, on the choices named above. It applies one rate to every day of accrual, so for a contract judgment it assumes the contract rate stays fixed over the period. On a variable-rate contract whose rate changes during accrual, § 304.002 applies the lesser-of test to each rate in turn, and this figure is not what the section gives. |
+| `JudgmentInterest.yearsSpanned` | `1` | How many compounding years to look at. A calendar year has at least 365 days, so satisfaction falls within this many; a year past it has no days. |
+| `JudgmentInterest.daysByYear` | `[1]` | The days of accrual in each compounding year, first year first. |
+| `JudgmentInterest.owed` | `0` | Postjudgment interest on a judgment, compounded annually, on the choices named above. It applies one rate to every day of accrual, so for a contract judgment it assumes the contract rate stays fixed over the period. On a variable-rate contract whose rate changes during accrual, § 304.002 applies the lesser-of test to each rate in turn, and this figure is not what the section gives. |
 | `JudgmentInterest.accrualDaysFirstExcluded` | `0` | The other reading of § 304.005(a): Gov't Code § 311.014(a) takes the day of rendition out of the period, so only the days after it count. Not the reading adopted; it exists to show what the choice in `s005_a` is worth. |
-| `JudgmentInterest.owedFirstExcluded` | `0` | Interest on that count. |
+| `JudgmentInterest.owedFirstExcluded` | `0` | Interest on that reading, compounded on the same anniversaries. |
 
 **Amended since 2008-12-01** (the trial court's final judgment was rendered); rows that take no date read today's text: 2025-09-01 H.B. 229: GV 311.005
 
@@ -104,6 +110,8 @@ Open questions these results assume an answer to:
   *Assumed:* It accrues: both the day of rendition and the day of satisfaction count (`s005_a`, `accrualDays`), so the period starts where § 304.104 prejudgment interest ends.
 - Section 304.005(b) says interest does not accrue 'for the period of extension' but does not mark its ends, nor say how overlapping extensions combine. Which days does it remove?  
   *Assumed:* The days after the brief's old due date through the new due date; a day covered by more than one claimant extension is removed once (`s005_b`, `accrualDays`).
-- Sections 304.002 and 304.003 state yearly rates but not how to compute interest for part of a year or how to round. What day-count year and rounding apply?  
-  *Assumed:* Simple interest on a 365-day year, with fractions of a cent dropped (`interest`).
+- Sections 304.002 and 304.003 state yearly rates and § 304.006 says the interest compounds annually, but none says how to compute interest for part of a year or how to round. What day-count year and rounding apply?  
+  *Assumed:* Each day of accrual earns 1/365 of the yearly rate, in a leap year too, and fractions of a cent are dropped from each compounding year's interest (`interest`, `compounded`).
+- Section 304.006 says postjudgment interest 'compounds annually' but does not say when each year ends. Is accrued interest added to principal on each anniversary of rendition, even when § 304.005(b) has stopped interest for part of the year, or at some other time, such as after each 365 days on which interest accrues?  
+  *Assumed:* On each anniversary of the day of rendition; a § 304.005(b) extension takes its days out of the year in which they fall and does not move the anniversary (`anniversary`, `daysByYear`).
 

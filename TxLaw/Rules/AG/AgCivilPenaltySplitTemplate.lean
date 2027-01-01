@@ -378,7 +378,20 @@ def secondSentenceGoverns : OpenQuestion where
 
 theorem partialGroupingOfDays_settled : Settled partialGroupingOfDays := sorry
 theorem fractionalCentSplit_settled : Settled fractionalCentSplit := sorry
-theorem secondSentenceGoverns_settled : Settled secondSentenceGoverns := sorry
+
+def secondSentenceGoverns_statute : StatuteAnswer secondSentenceGoverns where
+  citation := "Tex. Agric. Code §§ 71.059(c), 71.117(c), 74.008(c)"
+  code := .AG
+  sect := "71.059"
+  words := "All civil penalties recovered in suits first instituted by a local government or \
+    governments under this section shall be equally divided between the State of Texas and the \
+    local government or governments"
+  holding := "Yes. In a suit first instituted by a local government, the 50/50 split applies in place of \
+    the all-to-General-Revenue sentence. The second sentence names exactly that class of suits \
+    and says 'All civil penalties' recovered in them are divided, so any other reading would \
+    leave it with no effect. Gov't Code § 311.026 (applied through Agric. Code § 1.002) gives \
+    the same result. §§ 71.117(c) and 74.008(c) use the same words."
+  changed := false
 
 end CaseLaw
 

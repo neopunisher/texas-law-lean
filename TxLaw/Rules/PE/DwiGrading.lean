@@ -1034,12 +1034,42 @@ def minimumCarryover : OpenQuestion where
     `carriedMinHours`)."
 
 theorem whichGradeGoverns_settled : Settled whichGradeGoverns := sorry
-theorem b1OneTime_settled : Settled b1OneTime := sorry
-theorem b2TwoTimes_settled : Settled b2TwoTimes := sorry
+
+def b1OneTime_statute : StatuteAnswer b1OneTime where
+  citation := "Tex. Penal Code § 49.09(b)(1)"
+  code := .PE
+  sect := "49.09"
+  words := "one time of an offense under Section 49.08 or an offense under the laws of another state"
+  holding := "A person convicted twice has been convicted one time. The words state a minimum, not an \
+    exact count, so further § 49.08 priors do not defeat the third-degree grade."
+  changed := false
+
+def b2TwoTimes_statute : StatuteAnswer b2TwoTimes where
+  citation := "Tex. Penal Code § 49.09(b)(2)"
+  code := .PE
+  sect := "49.09"
+  words := "two times of any other offense relating to the operating of a motor vehicle while \
+    intoxicated"
+  holding := "A person with three or more such priors has been convicted two times. Nothing says \
+    'exactly', so additional priors do not remove the enhancement."
+  changed := false
+
 theorem otherStateManslaughterCounts_settled : Settled otherStateManslaughterCounts := sorry
 theorem b1OneOnDutyIsVictim_settled : Settled b1OneOnDutyIsVictim := sorry
 theorem describedByB1IncludesDuty_settled : Settled describedByB1IncludesDuty := sorry
-theorem twoB2s_settled : Settled twoB2s := sorry
+
+def twoB2s_statute : StatuteAnswer twoB2s where
+  citation := "Tex. Gov't Code § 311.025(b); Tex. Penal Code §§ 1.05(b), 49.09(b-2)"
+  code := .GV
+  sect := "311.025"
+  words := "if amendments to the same statute are enacted at the same session of the legislature, one \
+    amendment without reference to another, the amendments shall be harmonized, if possible, \
+    so that effect may be given to each."
+  holding := "§ 1.05(b) applies §§ 311.021 through 311.032 to the Penal Code. Each 2025 (b-2) states \
+    sufficient conditions for first-degree intoxication manslaughter and neither says 'only', \
+    so both can be given effect as alternatives."
+  changed := false
+
 theorem minimumCarryover_settled : Settled minimumCarryover := sorry
 
 /-- `finalUnderD`, `gradeOn`; the witness `literal_d_matters`. -/

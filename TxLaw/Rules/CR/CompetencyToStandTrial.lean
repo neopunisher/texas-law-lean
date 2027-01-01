@@ -791,9 +791,48 @@ def trialOrUncontested : OpenQuestion where
 
 theorem c1NonMotion_settled : Settled c1NonMotion := sorry
 theorem trialOrUncontested_settled : Settled trialOrUncontested := sorry
-theorem eitherAbility_settled : Settled eitherAbility := sorry
-theorem sameThreshold_settled : Settled sameThreshold := sorry
-theorem midTrialStay_settled : Settled midTrialStay := sorry
+
+def eitherAbility_statute : StatuteAnswer eitherAbility where
+  citation := "Tex. Code Crim. Proc. art. 46B.003(a)"
+  code := .CR
+  sect := "46B.003"
+  words := "A person is incompetent to stand trial if the person does not have: (1) sufficient present \
+    ability to consult with the person's lawyer with a reasonable degree of rational \
+    understanding; or (2) a rational as well as factual understanding of the proceedings \
+    against the person."
+  holding := "Either is enough. The statute sets out two abilities after 'does not have', each in its \
+    own subdivision, and due process requires both before a person may be tried (Dusky v. \
+    United States, 362 U.S. 402 (1960)). Requiring that both be lacking would permit an \
+    unconstitutional trial, which Gov't Code § 311.021(1) presumes the legislature did not \
+    intend."
+  changed := false
+
+def sameThreshold_ruling : Ruling sameThreshold where
+  citation := "Boyett v. State, 545 S.W.3d 556, 563 (Tex. Crim. App. 2018)"
+  opinion := 6108509
+  court := .highest
+  words := "At the informal inquiry, there must be \"some evidence from any source that would support \
+    a finding that the defendant may be incompetent to stand trial.\" Id. art. 46B.004(c). If \
+    that requirement is met, then the trial court must order a psychiatric or psychological \
+    competency examination"
+  holding := "It is one test for the examination and competency trial: some evidence under art. \
+    46B.004(c) requires them under art. 46B.005. Boyett does not discuss the stay of art. \
+    46B.004(d), which is worded the same as art. 46B.005(a)."
+  changed := false
+  currency := "Art. 46B.004 was last amended in 2011 and art. 46B.005 in 2005, both before the opinion."
+
+def midTrialStay_statute : StatuteAnswer midTrialStay where
+  citation := "Tex. Code Crim. Proc. art. 46B.004(d)"
+  code := .CR
+  sect := "46B.004"
+  words := "the court, except as provided by Subsection (e) and Article 46B.005(d), shall stay all \
+    other proceedings in the case."
+  holding := "Art. 46B.004(d) does not require a stay when the issue is first raised after the trial on \
+    the merits begins: the duty yields to art. 46B.005(d), which lets the court determine the \
+    issue at any time before sentence. This is a reading of the statute only and does not \
+    decide when due process requires the trial to be suspended."
+  changed := false
+
 theorem noTrialNoAgreement_settled : Settled noTrialNoAgreement := sorry
 
 end CaseLaw

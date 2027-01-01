@@ -1062,7 +1062,24 @@ def retrialAfterMistrialOrNewTrial : OpenQuestion where
     defendant's request, a second jeopardy under art. I § 14?"
   assumed := "No: the first jeopardy has not ended, so the first clause does not bar retrial."
 
-theorem retrialAfterMistrialOrNewTrial_settled : Settled retrialAfterMistrialOrNewTrial := sorry
+def retrialAfterMistrialOrNewTrial_ruling : Ruling retrialAfterMistrialOrNewTrial where
+  citation := "Ex parte Lewis, 219 S.W.3d 335 (Tex. Crim. App. 2007)"
+  opinion := 1423685
+  court := .highest
+  words := "we decline to overturn Powell 's holding that the Texas double jeopardy provision, with \
+    exceptions, protects a defendant against the premature termination of trial ... As a \
+    matter of state constitutional law, we adopt the standard articulated by the United States \
+    Supreme Court in Oregon v. Kennedy for determining when to grant double jeopardy relief \
+    after a defense-requested mistrial, and we reaffirm the holdings in Davis and Mitchell"
+  holding := "Section 14 protects against premature termination of a trial, subject to consent and \
+    manifest necessity. After a defense-requested mistrial, retrial is barred only if the \
+    State intended to provoke the request (the Oregon v. Kennedy standard, adopted as state \
+    law). Lewis reaffirmed Davis and Mitchell, under which retrial is not barred by the Texas \
+    clause when a case went to verdict and is overturned later on appeal. It did not rest on a \
+    theory that the first jeopardy has not ended."
+  changed := false
+  currency := "CN 1.14 and CR 36.31 and 37.14 are unchanged since enactment, and CR 27.05 since 1973, all \
+    before the 2007 opinion."
 
 /-- `s14_twiceInJeopardy`, `incompetent_court_no_bar`. -/
 def noJeopardyWithoutJurisdiction : OpenQuestion where
@@ -1094,7 +1111,23 @@ def bailDenialAppealGoesToCCA : OpenQuestion where
     Appeals?"
   assumed := "Yes: art. I § 11a controls."
 
-theorem bailDenialAppealGoesToCCA_settled : Settled bailDenialAppealGoesToCCA := sorry
+def bailDenialAppealGoesToCCA_ruling : Ruling bailDenialAppealGoesToCCA where
+  citation := "Beck v. State, 648 S.W.2d 7 (Tex. Crim. App. 1983) (following Clapp v. State, 639 S.W.2d \
+    949 (Tex. Crim. App. 1982))"
+  opinion := 2407882
+  court := .highest
+  words := "It is these categories over which the Court of Criminal Appeals has exclusive \
+    jurisdiction. Clapp v. State, supra. The Court of Appeals misinterpreted the \
+    constitutional provision and the holding in Clapp"
+  holding := "An appeal from an order denying bail under art. I, § 11a goes to the Court of Criminal \
+    Appeals: Clapp v. State (1982) held that § 11a is an exception to art. V, §§ 5 and 6, and \
+    Beck restated and applied it. The exclusive jurisdiction over denial-of-bail appeals \
+    extends only to the § 11a categories, so Beck held that a capital-case bail appeal belongs \
+    to the court of appeals."
+  changed := false
+  currency := "CN 1.11a was amended in 1993, adding a fourth category; the clause giving the appeal to \
+    the Court of Criminal Appeals is unchanged. CN 5.5 was amended in 2001 without changing \
+    the split of appeals in (b) on this point."
 
 /-- `s5_c_named`. -/
 def habeasReachesCivilMatters : OpenQuestion where
@@ -1265,7 +1298,22 @@ def formerAssociateIsCounsel : OpenQuestion where
     446, and Tesco Am. v. Strong Indus., 221 S.W.3d 550, are understood to bear on this; \
     neither opinion is on disk and neither was read.)"
 
-theorem formerAssociateIsCounsel_settled : Settled formerAssociateIsCounsel := sorry
+def formerAssociateIsCounsel_ruling : Ruling formerAssociateIsCounsel where
+  citation := "Tesco American, Inc. v. Strong Industries, Inc., 221 S.W.3d 550, 553-54 (Tex. 2006)"
+  opinion := 894708
+  court := .highest
+  words := "we must decide whether the Constitution, or just Rule 18b(1)(a), requires vicarious \
+    disqualification. For several reasons, we hold that both do ... As it is undisputed \
+    Justice Higley was an attorney at Baker Botts at the same time another attorney with the \
+    firm served as counsel in this appeal, we hold she was disqualified under the Texas \
+    Constitution"
+  holding := "A judge is 'counsel in the case' under art. V, § 11 when another lawyer at the private law \
+    firm where the judge then practiced served as counsel in the matter during that time \
+    (following In re O'Connor). Tesco reserved lawyers entering or leaving government service \
+    (footnote 14). For a former prosecutor, the Court of Criminal Appeals looks to the judge's \
+    own active participation."
+  changed := false
+  currency := "CN 5.11 was last amended in 2001, before the 2006 opinion."
 
 /-- `s11_commissionRequisite`. -/
 def commissionOnlyWhenRequisite : OpenQuestion where

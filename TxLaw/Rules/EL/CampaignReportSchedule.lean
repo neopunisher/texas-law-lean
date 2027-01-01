@@ -689,7 +689,20 @@ theorem firstReportForModified_settled : Settled firstReportForModified := sorry
 theorem nothingLeftAfterMaximum_settled : Settled nothingLeftAfterMaximum := sorry
 theorem maximumAndRunoff_settled : Settled maximumAndRunoff := sorry
 theorem whichFirstDayApplies_settled : Settled whichFirstDayApplies := sorry
-theorem januaryFifteenYear_settled : Settled januaryFifteenYear := sorry
+
+def januaryFifteenYear_statute : StatuteAnswer januaryFifteenYear where
+  citation := "Tex. Elec. Code § 254.063(c)"
+  code := .EL
+  sect := "254.063"
+  words := "The second report shall be filed not later than January 15. The report covers the period \
+    beginning July 1, the day the candidate's campaign treasurer appointment is filed, or the \
+    first day after the period covered by the last report required to be filed under this \
+    subchapter, as applicable, and continuing through December 31."
+  holding := "January 15 of the following year. The report covers activity through December 31, so it \
+    cannot be due on the January 15 before that period ends. The next January 15 is the only \
+    one that fits."
+  changed := false
+
 theorem afterAReportingPeriod_settled : Settled afterAReportingPeriod := sorry
 theorem whichReportCoversThePeriod_settled : Settled whichReportCoversThePeriod := sorry
 theorem dReportEndDay_settled : Settled dReportEndDay := sorry

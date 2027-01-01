@@ -1181,11 +1181,27 @@ def separatePropertyInEstate : OpenQuestion where
   sections := [(.FA, "7.001")]
   question := "Does 'the estate of the parties' that § 7.001 divides include a spouse's separate \
     property? The Supreme Court of Texas is cited as holding that it does not (Eggemeyer v. \
-    Eggemeyer (1977), Cameron v. Cameron (1982), Pearson v. Fillingim (2011)); those opinions are \
-    not among the ones on disk."
+    Eggemeyer (1977), Cameron v. Cameron (1982), Pearson v. Fillingim (2011))."
   assumed := "No: the community estate only (`estateOfTheParties`)."
 
-theorem separatePropertyInEstate_settled : Settled separatePropertyInEstate := sorry
+def separatePropertyInEstate_ruling : Ruling separatePropertyInEstate where
+  citation := "Eggemeyer v. Eggemeyer, 554 S.W.2d 137 (Tex. 1977)"
+  opinion := 1484883
+  court := .highest
+  words := "Other evidence of legislative intent is derived from that part of section 3.63 which \
+    declares a divorce decree shall order \"a division of the estate of the parties in a \
+    manner that the court deems just and right.\" The only \"estate of the parties\" is \
+    community property"
+  holding := "The 'estate of the parties' divided on divorce is the community property only, so a court \
+    may not divest a spouse of separate realty (Eggemeyer). Cameron v. Cameron (1982) holds \
+    that separate property, personalty included, may not be divested either, and Pearson v. \
+    Fillingim, 332 S.W.3d 361, 363 (Tex. 2011) (per curiam), says the phrase does not reach \
+    separate property."
+  changed := false
+  currency := "Former § 3.63 used the same 'estate of the parties' and 'just and right' words that § \
+    7.001 has carried since 1997 without amendment. Property acquired while domiciled \
+    elsewhere that would have been community had it been acquired here is divided under § \
+    7.002."
 
 def differentMeaningElsewhere : OpenQuestion where
   sections := [(.FA, "101.007"), (.FA, "1.001"), (.FA, "71.001"), (.GV, "311.026")]
@@ -1218,7 +1234,17 @@ def tenthDayRollsOver : OpenQuestion where
     holiday, does a return on the next other day count?"
   assumed := "Yes: § 311.014(b) extends 'any period' ending on such a day (`returnDeadline`)."
 
-theorem tenthDayRollsOver_settled : Settled tenthDayRollsOver := sorry
+def tenthDayRollsOver_statute : StatuteAnswer tenthDayRollsOver where
+  citation := "Tex. Gov't Code § 311.014(b); Tex. Fam. Code §§ 51.17(a), 56.01(k)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. The time to return is a period whose last day is the 10th, and Gov't Code § \
+    311.014(b) extends 'any period' ending on a Saturday, Sunday or legal holiday to the next \
+    day that is none of those. Tex. R. Civ. P. 4, which applies to Title 3 through Fam. Code § \
+    51.17(a) and covers periods set by statute, is to the same effect."
+  changed := false
 
 def dismissalWhileReturnStillOpen : OpenQuestion where
   sections := [(.FA, "56.01")]
@@ -1226,7 +1252,18 @@ def dismissalWhileReturnStillOpen : OpenQuestion where
     escape has passed, on an affidavit that the appellant has not yet returned?"
   assumed := "No: not until the last day for returning has passed (`mustDismiss`)."
 
-theorem dismissalWhileReturnStillOpen_settled : Settled dismissalWhileReturnStillOpen := sorry
+def dismissalWhileReturnStillOpen_statute : StatuteAnswer dismissalWhileReturnStillOpen where
+  citation := "Tex. Fam. Code § 56.01(k)"
+  code := .FA
+  sect := "56.01"
+  words := "supported by affidavit showing that the appellant has escaped from custody pending the \
+    appeal and, to the affiant's knowledge, has not voluntarily returned to the state's \
+    custody on or before the 10th day after the date of the escape."
+  holding := "No. Dismissal requires an affidavit showing no voluntary return on or before the 10th day, \
+    which cannot be shown while the time to return is still running. The sentence on \
+    reinstatement still has work to do: the first affidavit speaks only to the affiant's \
+    knowledge, and a timely return it did not know of may be shown later."
+  changed := false
 
 def renderingCourtSuspendsTermination : OpenQuestion where
   sections := [(.FA, "109.002"), (.FA, "109.001")]

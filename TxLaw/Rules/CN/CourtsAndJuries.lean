@@ -695,7 +695,23 @@ def presentmentNeedsCompetentCourt : OpenQuestion where
     Does it do so for an offense that court has no power to try?"
   assumed := "No: the instrument must show an offense within the court's jurisdiction."
 
-theorem presentmentNeedsCompetentCourt_settled : Settled presentmentNeedsCompetentCourt := sorry
+def presentmentNeedsCompetentCourt_ruling : Ruling presentmentNeedsCompetentCourt where
+  citation := "State v. Hall, 829 S.W.2d 184, 187-88 (Tex. Crim. App. 1992)"
+  opinion := 1575753
+  court := .highest
+  words := "There is nothing in the legislative history of Article V, § 12(b), suggesting that it was \
+    believed that that article would automatically vest subject matter jurisdiction in any \
+    court in which an indictment was presented ... the district court wherein the original \
+    indictments against appellee were presented was not a court of competent jurisdiction by \
+    way of Article V, § 12(b)"
+  holding := "Presenting an indictment does not give a court jurisdiction of an offense it has no power \
+    to try. A district court given indictments that charged only county-court misdemeanors was \
+    not a court of competent jurisdiction (decided for tolling of limitations). Teal v. State, \
+    230 S.W.3d 172 (2007), likewise asks whether the charged penal provision is one that vests \
+    jurisdiction in that court."
+  changed := false
+  currency := "CN 5.12(b) was last amended in 1985 and CR 4.05 in 1983, both before the opinion. CR 21.26 \
+    is unchanged since 1965."
 
 /-- `criminalVerdict_13`. -/
 def felonyUnanimity : OpenQuestion where
@@ -796,7 +812,18 @@ def quashedDischargeConflict : OpenQuestion where
     'shall be discharged'. Which governs?"
   assumed := "§ 17: the person is not discharged."
 
-theorem quashedDischargeConflict_settled : Settled quashedDischargeConflict := sorry
+def quashedDischargeConflict_statute : StatuteAnswer quashedDischargeConflict where
+  citation := "Tex. Const. art. V, § 17"
+  code := .CN
+  sect := "5.17"
+  words := "if such indictment be quashed in the County, or other inferior court, the person charged, \
+    shall not be discharged if there is probable cause of guilt"
+  holding := "The person is not discharged. Art. V, § 17 addresses this case: when a misdemeanor \
+    indictment certified from district court is quashed in the county or other inferior court \
+    and there is probable cause of guilt, the person 'shall not be discharged' and may be held \
+    to answer an information or affidavit. The constitutional command prevails over Code Crim. \
+    Proc. art. 28.04. It does not reach a quashed information."
+  changed := false
 
 end CaseLaw
 

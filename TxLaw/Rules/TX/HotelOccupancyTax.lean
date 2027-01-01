@@ -407,7 +407,17 @@ def thirtyDaysByExtension : OpenQuestion where
   assumed := "The whole stay is exempt once the right, as it actually ran, reaches 30 \
     consecutive days with no interruption of payment (`s101`)."
 
-theorem thresholdUsesPrice_settled : Settled thresholdUsesPrice := sorry
+def thresholdUsesPrice_statute : StatuteAnswer thresholdUsesPrice where
+  citation := "Tex. Tax Code § 156.051(a)-(b)"
+  code := .TX
+  sect := "156.051"
+  words := "(b) The price of a room in a hotel does not include the cost of food served by the hotel \
+    and the cost of personal services performed by the hotel for the person except for those \
+    services related to cleaning"
+  holding := "By the (b) price. What a room costs each day is its price, and the same section says that \
+    price leaves out food and personal services other than cleaning and readying the room."
+  changed := false
+
 theorem thirtyDaysByExtension_settled : Settled thirtyDaysByExtension := sorry
 
 end CaseLaw

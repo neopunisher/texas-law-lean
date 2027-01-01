@@ -1101,7 +1101,17 @@ theorem likelyToOffendAfterDelinquency_settled : Settled likelyToOffendAfterDeli
 
 theorem whoElseMayWaive_settled : Settled whoElseMayWaive := sorry
 
-theorem childNotServed_settled : Settled childNotServed := sorry
+def childNotServed_statute : StatuteAnswer childNotServed where
+  citation := "Tex. Fam. Code § 53.06(e)"
+  code := .FA
+  sect := "53.06"
+  words := "A party, other than the child, may waive service of summons by written stipulation or by \
+    voluntary appearance at the hearing."
+  holding := "No. § 53.06(e) lets a party 'other than the child' waive service of summons by written \
+    stipulation or voluntary appearance, so the child's appearance does not take the place of \
+    service. That express exclusion is a contrary intent under § 51.09, and appearance alone \
+    would not meet § 51.09's requirements for a waiver in any event."
+  changed := false
 
 end CaseLaw
 

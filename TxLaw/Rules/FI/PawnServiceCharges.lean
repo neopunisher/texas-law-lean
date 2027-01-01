@@ -55,7 +55,6 @@ forfeited (§ 371.169 is silent). This is a reading aid, not legal advice.
 
 namespace TxLaw.Rules.FI.PawnServiceCharges
 
-
 /-! ## 1. Types -/
 
 /-- The amounts "computed under Subchapter C, Chapter 341, using the reference
@@ -557,7 +556,17 @@ def originalAfterExtension : OpenQuestion where
   assumed := "From the maturity date passed to `c169`, `a169` and `due30`; read literally, \
     the date first set (`Extension.original`)."
 
-theorem bracketsGraduated_settled : Settled bracketsGraduated := sorry
+def bracketsGraduated_statute : StatuteAnswer bracketsGraduated where
+  citation := "Tex. Fin. Code § 371.159(c)"
+  code := .FI
+  sect := "371.159"
+  words := "15 percent of the total amount financed for one month if that amount is more than the \
+    amount computed for Subdivision (1)"
+  holding := "One rate applies to the whole amount. Each subdivision charges a percentage 'of the total \
+    amount financed' when that total falls in its range, and none speaks of a part of the \
+    amount, so no graduated computation is available."
+  changed := false
+
 theorem financePeriod_settled : Settled financePeriod := sorry
 theorem weekendExtendsWindow_settled : Settled weekendExtendsWindow := sorry
 theorem originalAfterExtension_settled : Settled originalAfterExtension := sorry

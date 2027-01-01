@@ -963,6 +963,21 @@ def Certificate.complete (c : Certificate) : Bool :=
   c.termOfCommitment && c.timeServed && c.timeRemaining && c.goodTimeEarned &&
     c.paroleEligibility && c.paroleDecisions
 
+/-- How the notice is mailed. -/
+inductive Mail where
+  | registered | certified | ordinary
+  deriving DecidableEq, Repr
+
+/-- Who sends the notice and request on to the prosecutor and the court. -/
+inductive Route where
+  /-- Art. III(b): the prisoner gives or sends it to the official having custody,
+  who forwards it. -/
+  | viaCustodian
+  /-- The prisoner or his counsel sends it straight to the prosecutor and the
+  court. -/
+  | direct
+  deriving DecidableEq, Repr
+
 structure Request where
   /-- "has entered upon a term of imprisonment in a penal or correctional
   institution of a party state" -/
@@ -979,15 +994,35 @@ structure Request where
   deliveredToCourt : Option Day
   /-- Art. VI(b). -/
   adjudgedMentallyIll : Bool := false
+  route : Route := .viaCustodian
+  /-- The certificate that came with the request; `none` if there was none. -/
+  certificate : Option Certificate := some {}
+  /-- How the request was mailed, and whether return receipt was requested. Read
+  only on the direct route. -/
+  mail : Mail := .certified
+  returnReceipt : Bool := true
   deriving DecidableEq, Repr
 
+/-- What *Huff v. State*, 467 S.W.3d 11 (Tex. App.-San Antonio 2015), asks of a
+prisoner or counsel who sends the request straight to the prosecutor and the
+court: the certificate with all the information Art. III(a) lists, sent "by
+registered or certified mail, return receipt requested". The court assumed,
+without deciding, that the request may be sent that way at all
+(`CaseLaw.directRequestAllowed`). -/
+def Request.directFormMet (r : Request) : Bool :=
+  r.certificate.any Certificate.complete && r.mail != .ordinary && r.returnReceipt
+
 /-- Art. III(a): the day the 180 days run from, when both deliveries have been
-made, so the later of the two; `none` if the Article is not yet engaged. The
-certificate accompanies the request but is the custodian's act; **a choice:** the
-period does not wait for it (`CaseLaw.certificateAndClock`). -/
+made, so the later of the two; `none` if the Article is not yet engaged. **A
+choice:** a request sent straight to the prosecutor and the court by the prisoner
+or counsel counts, though Art. III(b) has the prisoner give or send it to the
+official having custody (`CaseLaw.directRequestAllowed`). It must also meet
+`Request.directFormMet` (`CaseLaw.directRequestRequirements`).
+On a request the custodian forwards, the certificate is the custodian's act; **a
+choice:** the period does not wait for it (`CaseLaw.certificateAndClock`). -/
 def requestStart (r : Request) : Option Day :=
   if remediesApply r.adjudgedMentallyIll && r.servingTermInPartyState && r.untriedChargePending &&
-      r.detainerLodged then
+      r.detainerLodged && (r.route == .viaCustodian || r.directFormMet) then
     match r.deliveredToProsecutor, r.deliveredToCourt with
     | some p, some c => some (p.later c)
     | _, _ => none
@@ -1007,6 +1042,20 @@ def sampleRequest : Request :=
 #guard requestStart { sampleRequest with deliveredToCourt := none } == none
 #guard requestStart { sampleRequest with detainerLodged := false } == none
 #guard requestStart { sampleRequest with adjudgedMentallyIll := true } == none
+-- Sent straight by counsel, complete and by certified mail: the period runs.
+#guard requestStart { sampleRequest with route := .direct } == some (date 2026 3 2)
+-- As in *Huff*: counsel's own filing with no certificate and no return receipt
+-- starts nothing.
+#guard requestStart
+  { sampleRequest with route := .direct, certificate := none, returnReceipt := false } == none
+-- Either defect alone is enough, and so is a certificate that omits an item.
+#guard requestStart { sampleRequest with route := .direct, certificate := none } == none
+#guard requestStart { sampleRequest with route := .direct, mail := .ordinary } == none
+#guard requestStart { sampleRequest with route := .direct, returnReceipt := false } == none
+#guard requestStart { sampleRequest with route := .direct, certificate := some { timeServed := false } }
+  == none
+-- Forwarded by the custodian without the certificate: still counted.
+#guard requestStart { sampleRequest with certificate := none } == some (date 2026 3 2)
 #guard artIIILastDay noHolidays sampleRequest 0 [] == some (date 2026 8 31)
 #guard artIIILastDay noHolidays sampleRequest 10 [] == some (date 2026 9 8)
 #guard artIIILastDay noHolidays sampleRequest 0 [{ granted := date 2026 8 31, until_ := date 2026 10 5 }]
@@ -1015,11 +1064,6 @@ def sampleRequest : Request :=
   == some (date 2026 8 31)
 #guard artIIILastDay noHolidays sampleRequest 0
   [{ inOpenCourt := false, granted := date 2026 6 1, until_ := date 2026 10 5 }] == some (date 2026 8 31)
-
-/-- How the notice is mailed. -/
-inductive Mail where
-  | registered | certified | ordinary
-  deriving DecidableEq, Repr
 
 /-- Art. III(b): the prisoner gives the notice to the official having custody,
 "who shall promptly forward it together with the certificate to the appropriate
@@ -1655,14 +1699,52 @@ def weekendExtendsDetainerPeriods : OpenQuestion where
 
 theorem weekendExtendsDetainerPeriods_settled : Settled weekendExtendsDetainerPeriods := sorry
 
-/-- `requestStart`. -/
+/-- `requestStart`, a request the custodian forwards. -/
 def certificateAndClock : OpenQuestion where
   sections := [(.CR, "51.14")]
   question := "Art. III(a) says the request 'shall be accompanied by a certificate' of the \
-    custodian. Do the 180 days run on a request delivered without one?"
-  assumed := "Yes: the period runs from delivery of the notice and request."
+    custodian, and Art. III(b) has the custodian forward the two together. Where the prisoner \
+    gave his request to the custodian and it reaches the prosecutor and court without the \
+    certificate, do the 180 days run?"
+  assumed := "Yes: on a request forwarded by the custodian the period runs from delivery of the \
+    notice and request, with or without the certificate. How the custodian mailed it is not \
+    asked either."
 
 theorem certificateAndClock_settled : Settled certificateAndClock := sorry
+
+/-- `requestStart`, `Route.direct`. -/
+def directRequestAllowed : OpenQuestion where
+  sections := [(.CR, "51.14")]
+  question := "Art. III(b) says the prisoner's notice and request 'shall be given or sent by the \
+    prisoner' to the official having custody of him, who forwards them. Does a request that the \
+    prisoner or his counsel sends straight to the prosecutor and court start the 180 days at all?"
+  assumed := "Yes, if it carries the complete certificate and goes by registered or certified mail, \
+    return receipt requested. Huff v. State, 467 S.W.3d 11, reports that several courts of appeals \
+    have allowed direct delivery, but only assumed it without deciding."
+
+theorem directRequestAllowed_settled : Settled directRequestAllowed := sorry
+
+/-- `Request.directFormMet`, `requestStart`. -/
+def directRequestRequirements : OpenQuestion where
+  sections := [(.CR, "51.14")]
+  question := "Where the prisoner or his counsel sends the request straight to the prosecutor and \
+    court, do the 180 days begin without the custodian's certificate and its information, or \
+    without registered or certified mail, return receipt requested?"
+  assumed := "No: both are needed before the period begins."
+
+def directRequestRequirements_ruling : Ruling directRequestRequirements where
+  citation := "Huff v. State, 467 S.W.3d 11 (Tex. App.—San Antonio 2015)"
+  opinion := 3082607
+  court := .appeals
+  words := "If the prisoner or his authorized counsel does not include the certificate with the \
+    necessary information, or fails to send the request by registered or certified mail, \
+    return receipt requested, the 180-day period does not begin to run"
+  holding := "No. When the prisoner or counsel sends the request straight to the prosecutor and court, \
+    the 180 days do not begin without the certificate and its information, or without \
+    registered or certified mail, return receipt requested. The court assumed, without deciding, \
+    that a request may be sent that way at all."
+  changed := true
+  currency := "Art. 51.14 is unchanged since its 1975 enactment."
 
 /-- `continued`. -/
 def continuanceAfterExpiry : OpenQuestion where

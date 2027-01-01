@@ -1297,7 +1297,15 @@ def enforcementWithoutIndemnity : OpenQuestion where
   assumed := "No (`s82_002g`)."
 
 #guard_msgs (drop warning) in
-theorem enforcementWithoutIndemnity_settled : Settled enforcementWithoutIndemnity := sorry
+
+def enforcementWithoutIndemnity_statute : StatuteAnswer enforcementWithoutIndemnity where
+  citation := "Tex. Civ. Prac. & Rem. Code § 82.002(g)"
+  code := .CP
+  sect := "82.002"
+  words := "incurred by the seller to enforce the seller's right to indemnification under this section"
+  holding := "No. (g) pays only the cost of enforcing a right to indemnification under this section. A \
+    seller with no right to any indemnity under (a) has no such right to enforce."
+  changed := false
 
 /-- `same_day_controversy`. -/
 def sameDayControversy : OpenQuestion where

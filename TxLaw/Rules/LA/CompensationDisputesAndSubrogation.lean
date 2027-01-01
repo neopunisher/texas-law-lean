@@ -125,7 +125,13 @@ inductive Outcome where
   is not this outcome (*Am. Zurich Ins. Co. v. Samudio*, 370 S.W.3d 363, 369
   (Tex. 2012): "it is no longer true that Samudio prevailed"). -/
   | dismissedOnClaimantsPlea
-  /-- The carrier dropped the issue (a nonsuit). -/
+  /-- The carrier dropped the issue (a nonsuit): it alone sought review of a
+  decision in the claimant's favor, and nonsuited while the claimant's fee claim
+  was pending, so that the decision stands for the claimant (*Twin City Fire
+  Ins. Co. v. Vega-Garcia*, 223 S.W.3d 762, 767–769 (Tex. App.—Dallas 2007,
+  pet. denied)). A mutual nonsuit, where both sides appealed and each dropped
+  its own appeal, is not this outcome (*Cigna Ins. Co. of Tex. v. Middleton*,
+  63 S.W.3d 901, as *Twin City* distinguishes it). -/
   | carrierNonsuit
   | judgmentForCarrier
   deriving DecidableEq, Repr
@@ -1069,12 +1075,11 @@ namespace CaseLaw
 
 /-- `Outcome.prevailed`, on a dismissal. *Ins. Co. of State of Pa. v. Orosco*,
 170 S.W.3d 129, 134 (Tex. App.—San Antonio 2005, no pet.), holds that a claimant
-who sought and obtained dismissal of the carrier's claim "prevailed". No
-`Ruling` yet: the opinion is not among those on disk (only a reprint inside a
-party's brief). *Am. Zurich Ins. Co. v. Samudio*, 317 S.W.3d 336 (Tex.
-App.—Houston [1st Dist.] 2010), held the same but was reversed, 370 S.W.3d 363
-(Tex. 2012): the dismissal itself was wrong, so the claimant had not prevailed.
-The Supreme Court did not decide what a correct dismissal gives. -/
+who sought and obtained dismissal of the carrier's claim "prevailed"
+(`dismissalIsPrevailing_ruling`). *Am. Zurich Ins. Co. v. Samudio*, 317 S.W.3d
+336 (Tex. App.—Houston [1st Dist.] 2010), held the same but was reversed, 370
+S.W.3d 363 (Tex. 2012): the dismissal itself was wrong, so the claimant had not
+prevailed. The Supreme Court did not decide what a correct dismissal gives. -/
 def dismissalIsPrevailing : OpenQuestion where
   sections := [(.LA, "408.221")]
   question := "§ 408.221(c) makes the carrier liable if the claimant 'prevails' on an issue. \
@@ -1082,22 +1087,53 @@ def dismissalIsPrevailing : OpenQuestion where
     with no trial of the issue, and the dismissal stands?"
   assumed := "Yes (`Outcome.prevailed`), as a court of appeals held in Orosco (2005)."
 
-theorem dismissalIsPrevailing_settled : Settled dismissalIsPrevailing := sorry
+def dismissalIsPrevailing_ruling : Ruling dismissalIsPrevailing where
+  citation := "Insurance Co. of the State of Pa. v. Orosco, 170 S.W.3d 129, 134 (Tex. App.—San Antonio \
+    2005, no pet.)"
+  opinion := 2352363
+  court := .appeals
+  words := "we affirm the trial court’s order granting Orosco’s motion to dismiss appellant’s claim. \
+    Because Orosco prevailed on his defense against appellant’s claim, we affirm the trial \
+    court’s order awarding Orosco his attorney’s fees."
+  holding := "A claimant who, on his own plea to the jurisdiction, obtained dismissal of the carrier's \
+    suit for want of standing, with no trial of the issue, 'prevailed' under § 408.221(c), and \
+    the fee award was affirmed."
+  changed := false
+  currency := "The 'prevails' condition of § 408.221(c) reads as it did (H.B. 7 of 2005 amended the \
+    section). Am. Zurich Ins. Co. v. Samudio, 370 S.W.3d 363 (Tex. 2012), held that a claimant \
+    had not prevailed where the dismissal itself was reversed; it did not decide what a \
+    correct dismissal gives."
 
 /-- `Outcome.prevailed`, on a nonsuit. *Dean Foods Co. v. Anderson*, 178 S.W.3d
 449, 454 (Tex. App.—Amarillo 2005, pet. denied), holds that a claimant whose fee
 request was pending prevailed under § 408.221(c) when the employer nonsuited,
 and distinguishes *Cigna Ins. Co. of Tex. v. Middleton*, 63 S.W.3d 901 (Tex.
-App.—Eastland 2001, pet. denied), where both sides had settled and nonsuited. No
-`Ruling` yet: the opinion is not among those on disk (only a reprint inside a
-party's brief). -/
+App.—Eastland 2001, pet. denied), where both sides had settled and nonsuited.
+*Twin City Fire Ins. Co. v. Vega-Garcia*, 223 S.W.3d 762, 768 (Tex. App.—Dallas
+2007, pet. denied), follows *Torres*, 174 S.W.3d 344, and also distinguishes
+*Middleton* (`nonsuitIsPrevailing_ruling`). -/
 def nonsuitIsPrevailing : OpenQuestion where
   sections := [(.LA, "408.221")]
   question := "Does a claimant 'prevail' under § 408.221(c) on an issue the carrier nonsuits?"
   assumed := "Yes: the claimant is left where a win would leave him (`Outcome.prevailed`), as \
     a court of appeals held in Dean Foods (2005)."
 
-theorem nonsuitIsPrevailing_settled : Settled nonsuitIsPrevailing := sorry
+def nonsuitIsPrevailing_ruling : Ruling nonsuitIsPrevailing where
+  citation := "Twin City Fire Insurance Co. v. Vega-Garcia, 223 S.W.3d 762, 768 (Tex. App.—Dallas 2007, \
+    pet. denied)"
+  opinion := 2270572
+  court := .appeals
+  words := "We conclude Twin City’s choice to nonsuit its challenge to the commission’s award in this \
+    case made Vega-Garcia a prevailing party for the purposes of §§ 408.147 and 408.221."
+  holding := "Where the carrier alone sought judicial review of a commission decision in the claimant's \
+    favor and nonsuited while the claimant's fee claim was pending, the claimant prevailed for \
+    purposes of §§ 408.147 and 408.221. Cigna v. Middleton, where both sides appealed and \
+    nonsuited, was distinguished."
+  changed := false
+  currency := "§ 408.221 was last amended in 2005 (H.B. 7), and the operative word 'prevails' is \
+    unchanged. Courts of appeals deciding the point directly under § 408.221(c) agree, \
+    including Dean Foods v. Anderson, 178 S.W.3d 449 (Tex. App.—Amarillo 2005, pet. denied), \
+    and Hagberg v. City of Pasadena (Houston [1st Dist.], opinion 1573599)."
 
 /-- `s221bBasis`. -/
 def writtenEvidenceForCarrierPaidFee : OpenQuestion where

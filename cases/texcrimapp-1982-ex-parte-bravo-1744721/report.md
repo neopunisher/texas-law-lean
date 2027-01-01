@@ -46,7 +46,9 @@ date 1982 6 1
 | `HabeasCorpus.cognizable` | `false` |  |
 | `HabeasCorpus.factUnavailable` | `false` | § 4(c), § 5(e): "a factual basis of a claim is unavailable on or before a date ... if the factual basis was not ascertainable through the exercise of reasonable diligence on or before that date". |
 | `HabeasCorpus.legalUnavailable` | `false` | § 4(b): unavailable if "not recognized by and could not have been reasonably formulated from" a final decision on or before the date. Art. 11.071 § 5(d) says "or"; it is read the same way here (`legalBasisOr`). |
-| `HabeasCorpus.newBasis` | `false` | § 4(a)(1), § 5(a)(1): "the current claims and issues have not been and could not have been presented previously ... because the factual or legal basis for the claim was unavailable on the date the applicant filed the previous application". |
+| `HabeasCorpus.newBasis` | `false` | § 4(a)(1), § 5(a)(1): "the current claims and issues have not been and could not have been presented previously ... because the factual or legal basis for the claim was unavailable on the date the applicant filed the previous application". This is the test for a claim not presented before; `unavailabilityException` adds the claim that was. The art. 11.072 block uses this one alone. |
+| `HabeasCorpus.revivedBasis` | `false` | A claim presented before, on a basis unavailable when the previous application was filed: new facts (*Kussmaul*, 548 S.W.3d at 632-33, actual innocence raised again on new DNA results) or new law since that day (`Claim.renewedBasis`; *Kussmaul*, art. 11.073; *Hood*, an exhausted basis and later binding precedent, restated in *Ex parte Moreno*, 245 S.W.3d 419). A choice: *Kussmaul* is a § 4 case and *Hood* a § 5 case, and the two articles are read alike (`representedOnNewBasis`). |
+| `HabeasCorpus.unavailabilityException` | `false` | The exception of art. 11.07 § 4(a)(1) and art. 11.071 § 5(a)(1), whether or not the claim was presented before. |
 | `HabeasCorpus.innocenceException` | `false` | § 4(a)(2), § 5(a)(2): "by a preponderance of the evidence, but for a violation of the United States Constitution no rational juror could have found the applicant guilty". *Brooks*: both the violation and innocence must be pleaded. Innocence of the degree only is counted (`innocenceOfDegree`). |
 | `HabeasCorpus.specialIssueException` | `false` | Art. 11.071 § 5(a)(3): the special issues. |
 | `HabeasCorpus.subsequent1107` | `false` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier application challenging the conviction counts, every later one is subsequent, including one about only the administration of the sentence (*Ex parte Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). |
@@ -76,7 +78,7 @@ Open questions these results assume an answer to:
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
-  *Assumed:* No: a claim that has been presented is not one that "ha[s] not been" presented.
+  *Assumed:* Yes, where its factual basis was unavailable when the previous application was filed or it has since been given a new legal basis (`revivedBasis`); first written as no.
 - When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?  
   *Assumed:* Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way.
 - When is a ground "available to the applicant" within art. 11.071 § 4(e), so that a late application waives it?  

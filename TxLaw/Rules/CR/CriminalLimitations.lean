@@ -1113,10 +1113,42 @@ def weekendExtendsLimitation : OpenQuestion where
     `timely` give the day arts. 12.01-12.05 reach without it."
 
 theorem weekendExtendsLimitation_settled : Settled weekendExtendsLimitation := sorry
-theorem capitalMurderIsMurder_settled : Settled capitalMurderIsMurder := sorry
+
+def capitalMurderIsMurder_statute : StatuteAnswer capitalMurderIsMurder where
+  citation := "Tex. Penal Code § 19.03(a)"
+  code := .PE
+  sect := "19.03"
+  words := "A person commits an offense if the person commits murder as defined under Section \
+    19.02(b)(1)"
+  holding := "Yes. Capital murder is murder under Penal Code § 19.02(b)(1) with an added circumstance (§ \
+    19.03(a)), so art. 12.01(1)(A), which sets no limitation for \"murder\", covers it. \
+    Leaving it to the three-year residual period would give the graver homicide a limitation \
+    that manslaughter does not have."
+  changed := false
+
 theorem whichSubdivisionGoverns_settled : Settled whichSubdivisionGoverns := sorry
-theorem fiduciaryTheftTenYears_settled : Settled fiduciaryTheftTenYears := sorry
-theorem realPropertyTheftApart_settled : Settled realPropertyTheftApart := sorry
+
+def fiduciaryTheftTenYears_statute : StatuteAnswer fiduciaryTheftTenYears where
+  citation := "Tex. Code Crim. Proc. art. 12.01(2)(A)-(B); Tex. Gov't Code § 311.026(b)"
+  code := .CR
+  sect := "12.01"
+  words := "theft of any estate, real, personal or mixed, by an executor, administrator, guardian or \
+    trustee"
+  holding := "Ten years applies. Subdivision (2) names these particular thefts and (4)(A) names theft \
+    generally. Reading (4)(A) to control would leave (2)(A)-(B) with no effect, and under § \
+    311.026(b) the special provision prevails over an irreconcilable general one."
+  changed := false
+
+def realPropertyTheftApart_statute : StatuteAnswer realPropertyTheftApart where
+  citation := "Tex. Code Crim. Proc. art. 12.01(2)(I)"
+  code := .CR
+  sect := "12.01"
+  words := "real property theft under Section 31.23, Penal Code"
+  holding := "Real property theft takes ten years. Art. 12.01(2)(I) names it by section, and that \
+    specific entry controls over the general word \"theft\" in (4)(A) even if the word could \
+    reach it."
+  changed := false
+
 def aggravatedOtherwiseProvided_ruling : Ruling aggravatedOtherwiseProvided where
   citation := "State v. Schunior, 506 S.W.3d 29 (Tex. Crim. App. 2016)"
   opinion := 4095862

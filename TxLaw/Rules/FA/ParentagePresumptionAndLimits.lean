@@ -779,7 +779,20 @@ def anniversaryOnAWeekend : OpenQuestion where
   assumed := "Yes (`verdictOn`); `verdict` judges by the anniversary itself."
 
 theorem collateralAttackByNonSignatory_settled : Settled collateralAttackByNonSignatory := sorry
-theorem anniversaryOnAWeekend_settled : Settled anniversaryOnAWeekend := sorry
+
+def anniversaryOnAWeekend_statute : StatuteAnswer anniversaryOnAWeekend where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. §§ 160.607(a) and 160.609(b) require commencement not later than a fourth \
+    anniversary, so the time allowed is a period ending on that day. Gov't Code § 311.014(b) \
+    extends any period whose last day is a Saturday, Sunday or legal holiday to the next day \
+    that is not one. It applies to the Family Code (§ 311.002), and neither section provides \
+    otherwise."
+  changed := false
+
 theorem isMarriedMeansValid_settled : Settled isMarriedMeansValid := sorry
 theorem a2NeedsMarriageBeforeBirth_settled : Settled a2NeedsMarriageBeforeBirth := sorry
 theorem exceptionForEachPresumedFather_settled : Settled exceptionForEachPresumedFather := sorry

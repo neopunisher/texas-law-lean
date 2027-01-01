@@ -35,12 +35,15 @@ maximum and minimum in effect on the date of injury (§§ 408.061(g),
   to a hearing and to court, with §§ 413.0311(b), (d) and 413.0312(b)–(e) as far
   as (k) and (k-1) turn on them.
 
-Courts have answered three questions the text leaves open (`CaseLaw`): a
+Courts have answered these questions the text leaves open (`CaseLaw`): a
 premises owner can be a general contractor (*Entergy v. Summers*, Tex. 2009);
 an eligibility determination for lifetime benefits cannot be reopened (*Liberty
-Mutual v. Adcock*, Tex. 2013); and the benefits run from the day the employee
+Mutual v. Adcock*, Tex. 2013); the benefits run from the day the employee
 first became eligible, not from the day disability began (*Mid-Century v.
-Texas Workers' Compensation Commission*, Tex. App.—Austin 2006).
+Texas Workers' Compensation Commission*, Tex. App.—Austin 2006); and the use of
+a hand or foot is not lost unless the injury is to that hand or foot, directly
+or by extending to it (*Insurance Co. of the State of Pennsylvania v. Muro*,
+Tex. 2011).
 
 **Not modelled.** Who is an employee or an independent contractor (§§ 401.012,
 406.121(2), 406.122) beyond what § 406.123 asks; what it takes to "provide" the
@@ -248,6 +251,11 @@ structure Extremity where
   amputation : Level := .notAmputated
   /-- "total and permanent loss of use". (b) -/
   totalPermanentLossOfUse : Bool := false
+  /-- The injury is to this hand or foot: direct, or an injury elsewhere that
+  does "extend to and impair" it (*Muro*). Injuries elsewhere that only limit its
+  use are not enough. Asked only of loss of use; an amputation, at either level,
+  is itself an injury to the part. -/
+  injuryExtendsToPart : Bool := false
   deriving DecidableEq, Repr
 
 /-- The findings about an injury to the brain, for (a)(6) in both texts. -/
@@ -304,11 +312,14 @@ structure Injury where
 
 /-- § 408.161(b): "For purposes of Subsection (a), the total and permanent loss
 of use of a body part is the loss of that body part." A hand or foot is lost if
-severed at or above the joint, or if its use is totally and permanently lost.
-What total loss of use takes is a finding; so is whether an injury elsewhere
-may cause it (`CaseLaw.injuryToEnumeratedPart`). -/
+severed at or above the joint, or if its use is totally and permanently lost
+and the injury is to it: "an employee does not lose the use of a body part,
+within the statute's meaning, without some evidence of an injury to that body
+part" (*Muro*, `CaseLaw.injuryToEnumeratedPart`). What total loss of use takes,
+and whether an injury elsewhere extends to the part, are findings. -/
 def s161b (e : Extremity) : Bool :=
-  e.amputation == .atOrAboveJoint || e.totalPermanentLossOfUse
+  e.amputation == .atOrAboveJoint
+    || (e.totalPermanentLossOfUse && (e.injuryExtendsToPart || e.amputation == .belowJoint))
 
 def feetLost (i : Injury) : Nat := (s161b i.leftFoot).toNat + (s161b i.rightFoot).toNat
 def handsLost (i : Injury) : Nat := (s161b i.leftHand).toNat + (s161b i.rightHand).toNat
@@ -963,11 +974,16 @@ def burnedHandAndFoot (d : Day) : Injury :=
 #guard s161a (burnedHandAndFoot (date 2023 9 1)) = some true
 #guard s161a (burnedHandAndFoot (date 2023 8 31)) = some false
 #guard s161a (burnedHandAndFoot (date 2001 6 16)) = none
-#guard s161b { amputation := .atOrAboveJoint } && s161b { totalPermanentLossOfUse := true }
+#guard s161b { amputation := .atOrAboveJoint }
+#guard s161b { totalPermanentLossOfUse := true, injuryExtendsToPart := true }
+#guard !s161b { totalPermanentLossOfUse := true }
 #guard !s161b { amputation := .belowJoint }
+#guard s161b { amputation := .belowJoint, totalPermanentLossOfUse := true }
 
 def noLoss : Injury := { injuredOn := date 2026 5 1 }
-def usedUp : Extremity := { totalPermanentLossOfUse := true }
+def usedUp : Extremity := { totalPermanentLossOfUse := true, injuryExtendsToPart := true }
+/-- Use lost through injuries elsewhere that do not extend to the part. -/
+def unreached : Extremity := { totalPermanentLossOfUse := true }
 
 #guard s161a noLoss = some false
 #guard s161a1 { noLoss with sightBothEyes := true }
@@ -975,6 +991,11 @@ def usedUp : Extremity := { totalPermanentLossOfUse := true }
 #guard !s161a2 { noLoss with leftFoot := usedUp }
 #guard s161a3 { noLoss with leftHand := usedUp, rightHand := usedUp }
 #guard s161a4 { noLoss with leftFoot := usedUp, leftHand := usedUp }
+-- *Muro*: hip and shoulder injuries that end the use of both feet and the right
+-- hand without extending to them do not qualify.
+#guard s161a { noLoss with leftFoot := unreached, rightFoot := unreached, rightHand := unreached }
+  = some false
+#guard s161a { noLoss with leftFoot := usedUp, rightFoot := usedUp } = some true
 #guard s161a5 { noLoss with spineInjury := true, armsParalyzed := 1, legsParalyzed := 1 }
 #guard !s161a5 { noLoss with spineInjury := true, armsParalyzed := 1 }
 #guard !s161a5 { noLoss with legsParalyzed := 2 }
@@ -1101,9 +1122,16 @@ theorem deduction_bounded (e : Bool) (p owed : Cents) : s123d e p owed ≤ p ∧
 theorem due_not_early (holiday : Holidays) (e : Day) : e.plus 10 ≤ s123fDue holiday e :=
   Day.le_rollPast _ _ _
 
-/-- (b): loss of use and amputation at the joint count alike. -/
-theorem loss_of_use_is_loss : s161b { totalPermanentLossOfUse := true }
-    = s161b { amputation := .atOrAboveJoint } := by decide
+/-- (b): loss of use of an injured part and amputation at the joint count alike. -/
+theorem loss_of_use_is_loss :
+    s161b { totalPermanentLossOfUse := true, injuryExtendsToPart := true }
+      = s161b { amputation := .atOrAboveJoint } := by decide
+
+/-- *Muro*: a part neither severed nor reached by the injury is not lost, whatever
+has become of its use. -/
+theorem unreached_part_not_lost (e : Extremity) (ha : e.amputation = .notAmputated)
+    (h : e.injuryExtendsToPart = false) : s161b e = false := by
+  simp [s161b, ha, h]
 
 /-- The 2023 text of (a)(7) reaches every burn the former one did. -/
 theorem burns_former_within_current (i : Injury) (h : s161a7Former i = true) : s161a7 i = true := by
@@ -1298,9 +1326,9 @@ def injuryToEnumeratedPart : OpenQuestion where
   sections := [(.LA, "408.161")]
   question := "Must the injury that totally and permanently ends the use of a hand or foot be an \
     injury to that hand or foot? (Insurance Co. of the State of Pa. v. Muro, 347 S.W.3d 268 \
-    (Tex. 2011), addresses the point; its text is not among the opinions on disk, so read it \
-    before relying on `s161b`.)"
-  assumed := "The definitions ask only whether the use is lost (`s161b`)."
+    (Tex. 2011), addresses the point.)"
+  assumed := "Yes: there must be an injury to the hand or foot, either direct or one that extends \
+    to and impairs it (`s161b`); first written as asking only whether the use is lost."
 
 def majorityOfEach : OpenQuestion where
   sections := [(.LA, "408.161")]
@@ -1377,8 +1405,31 @@ def costWhenEmployeeLoses : OpenQuestion where
 theorem motorCarrierEmployer_settled : Settled motorCarrierEmployer := sorry
 theorem noEmployeesAnd122b_settled : Settled noEmployeesAnd122b := sorry
 theorem whichContract_settled : Settled whichContract := sorry
-theorem selfInsurerDeadline_settled : Settled selfInsurerDeadline := sorry
-theorem injuryToEnumeratedPart_settled : Settled injuryToEnumeratedPart := sorry
+
+def selfInsurerDeadline_statute : StatuteAnswer selfInsurerDeadline where
+  citation := "Tex. Lab. Code § 406.123(f)"
+  code := .LA
+  sect := "406.123"
+  words := "not later than the 10th day after the date on which the contract is executed. If the \
+    general contractor is a certified self-insurer, the copy must be filed with the division."
+  holding := "'The copy' is the copy the first sentence requires, with its ten-day time. The second \
+    sentence changes only where a certified self-insurer files it."
+  changed := false
+
+def injuryToEnumeratedPart_ruling : Ruling injuryToEnumeratedPart where
+  citation := "Insurance Co. of the State of Pa. v. Muro, 347 S.W.3d 268 (Tex. 2011)"
+  opinion := 895357
+  court := .highest
+  words := "We conclude, however, that section 408.161 limits the award of lifetime benefits to the \
+    injuries enumerated therein and that an employee does not lose the use of a body part, \
+    within the statute’s meaning, without some evidence of an injury to that body part."
+  holding := "Loss of use counts only with evidence of an injury to that hand or foot. The injury may be \
+    direct, or an injury elsewhere that extends to and affects the part. Impaired use caused \
+    by injuries elsewhere that do not extend to the part does not count."
+  changed := true
+  currency := "§ 408.161 was amended in 2023 (H.B. 2468), changing the brain-injury and burn items. The \
+    foot and hand items and subsection (b) on loss of use are unchanged."
+
 theorem majorityOfEach_settled : Settled majorityOfEach := sorry
 theorem minimumReaches_settled : Settled minimumReaches := sorry
 theorem increaseCompounds_settled : Settled increaseCompounds := sorry

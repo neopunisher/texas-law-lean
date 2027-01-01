@@ -775,7 +775,18 @@ theorem quorumCountsClassShares_settled : Settled quorumCountsClassShares := sor
 theorem portionAboveWhole_settled : Settled portionAboveWhole := sorry
 theorem halfQuorum_settled : Settled halfQuorum := sorry
 theorem b1NeedsQuorum_settled : Settled b1NeedsQuorum := sorry
-theorem pluralityTie_settled : Settled pluralityTie := sorry
+
+def pluralityTie_statute : StatuteAnswer pluralityTie where
+  citation := "Tex. Bus. Orgs. Code § 21.359(a)"
+  code := .BO
+  sect := "21.359"
+  words := "directors of a corporation shall be elected by a plurality of the votes cast by the \
+    holders of shares entitled to vote in the election of directors"
+  holding := "No to both for a single seat. A plurality of the votes cast means more votes than any \
+    rival, which a tied candidate does not have. A candidate who received none of the votes \
+    cast has no plurality of them."
+  changed := false
+
 theorem d1ControlsCertificate_settled : Settled d1ControlsCertificate := sorry
 
 end CaseLaw

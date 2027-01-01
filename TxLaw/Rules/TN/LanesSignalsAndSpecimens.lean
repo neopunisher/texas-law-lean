@@ -16,9 +16,14 @@ namespace TxLaw.Rules.TN.LanesSignalsAndSpecimens
 
 /-! ## § 545.060: laned roadways -/
 
-/-- (a)(1) and (a)(2), read as two duties. -/
+/-- (a)(1) and (a)(2), read as one offense: failing to keep a single marked lane
+in an unsafe manner (*State v. Hardin*, No. PD-0799-19 (Tex. Crim. App. 2022)).
+Any unsafe movement from the lane counts, a complete lane change included. The
+Court declined to say how this applies to a driver who rides between two lanes
+for a long time; here that too offends only if it was not safe
+(`CaseLaw.prolongedStraddle`). -/
 def laneViolation (leftLane asNearlyAsPracticalStayed movedSafely : Bool) : Bool :=
-  !asNearlyAsPracticalStayed || (leftLane && !movedSafely)
+  !movedSafely && (leftLane || !asNearlyAsPracticalStayed)
 
 inductive CenterUse where
   | passingClear | preparingLeftTurn | designatedForDirection | other
@@ -90,6 +95,12 @@ exigency nothing may be compelled, whatever (a-1) or (b) says. -/
 theorem no_warrant_no_exigency (s : Stop) : mayCompel s false false = false := by
   simp [mayCompel]
 
+/-- **A safe movement is no lane offense**, whether or not the driver stayed "as
+nearly as practical" within the lane. -/
+theorem safe_movement_no_lane_violation (leftLane stayed : Bool) :
+    laneViolation leftLane stayed true = false := by
+  simp [laneViolation]
+
 /-- **No refusal, no required specimen.** -/
 theorem refusal_needed (s : Stop) (h : s.refused = false) : required s = .none := by
   simp [required, h]
@@ -108,7 +119,10 @@ def soloCrash : Stop :=
 
 example : required soloCrash = .blood := by decide
 example : laneViolation true true true = false := by decide
-example : laneViolation false false true = true := by decide
+/-- Not within the lane "as nearly as practical", but safely: no offense. -/
+example : laneViolation false false true = false := by decide
+/-- An unsafe movement out of the lane. -/
+example : laneViolation true true false = true := by decide
 example : turnSignalled 99 = false ∧ turnSignalled 100 = true := by decide
 example : centerLanePermitted .preparingLeftTurn = true := by decide
 
@@ -119,9 +133,29 @@ def oneLaneOffenseOrTwo : OpenQuestion where
   sections := [(.TN, "545.060")]
   question := "Does § 545.060(a) state two duties, so that failing to stay within a lane offends \
     even when every movement was safe, or one offense needing a movement not made safely?"
-  assumed := "Two duties (`laneViolation`)."
+  assumed := "No: one offense, an unsafe failure to keep to a single marked lane (`laneViolation`); \
+    first written as two duties."
 
-theorem oneLaneOffenseOrTwo_settled : Settled oneLaneOffenseOrTwo := sorry
+def oneLaneOffenseOrTwo_ruling : Ruling oneLaneOffenseOrTwo where
+  citation := "State v. Hardin, No. PD-0799-19 (Tex. Crim. App. Nov. 2, 2022)"
+  opinion := 8481292
+  court := .highest
+  words := "Consequently, we hold that a person only violates Transportation Code § 545.060(a) if the \
+    person fails to maintain a single marked lane of traffic in an unsafe manner."
+  holding := "Section 545.060(a) states one offense: failing to maintain a single marked lane in an \
+    unsafe manner. It does not state two separate duties."
+  changed := true
+  currency := "TN 545.060 is unchanged since 1995."
+
+/-- `laneViolation`: the point *Hardin* left open. -/
+def prolongedStraddle : OpenQuestion where
+  sections := [(.TN, "545.060")]
+  question := "Does a driver who rides between two marked lanes for an extended period offend \
+    § 545.060(a) when no movement is shown to have been unsafe?"
+  assumed := "No: however long the driver stays between the lanes, there is no offense unless the \
+    movement was not made safely (`laneViolation`)."
+
+theorem prolongedStraddle_settled : Settled prolongedStraddle := sorry
 
 /-- `soloCrash`. -/
 def ownInjury : OpenQuestion where

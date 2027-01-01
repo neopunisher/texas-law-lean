@@ -663,7 +663,18 @@ def deferredAfterEvent : OpenQuestion where
 
 theorem whichJuly1_settled : Settled whichJuly1 := sorry
 theorem centRounding_settled : Settled centRounding := sorry
-theorem interestBase_settled : Settled interestBase := sorry
+
+def interestBase_statute : StatuteAnswer interestBase where
+  citation := "Tex. Tax Code § 33.01(c), (f)(1)"
+  code := .TX
+  sect := "33.01"
+  words := "A delinquent tax accrues interest at a rate of one percent for each month or portion of a \
+    month the tax remains unpaid."
+  holding := "Simple interest on the tax alone. What accrues interest is 'a delinquent tax', at a stated \
+    rate for each period it remains unpaid, and neither § 33.01(c) nor (f)(1) adds penalty or \
+    earlier interest to that base or compounds it."
+  changed := false
+
 theorem deferredAfterEvent_settled : Settled deferredAfterEvent := sorry
 
 /-- `e2On`. -/
@@ -674,7 +685,17 @@ def noticeBeforeDelinquencyRolls : OpenQuestion where
     notice on the next business day?"
   assumed := "Yes (`e2On`)."
 
-theorem noticeBeforeDelinquencyRolls_settled : Settled noticeBeforeDelinquencyRolls := sorry
+def noticeBeforeDelinquencyRolls_statute : StatuteAnswer noticeBeforeDelinquencyRolls where
+  citation := "Tex. Tax Code §§ 1.06, 33.01(e)(2)"
+  code := .TX
+  sect := "1.06"
+  words := "An act is timely if: (1) the last day for the performance of the act is: (A) a Saturday, \
+    Sunday, or legal state or national holiday; ... and (2) the act is performed on the next \
+    regular business day."
+  holding := "Yes. Giving the § 33.01(e)(2) written notice is an act whose last day is the day before \
+    the delinquency date. When that day is a Saturday, Sunday or legal holiday, the notice is \
+    timely on the next regular business day."
+  changed := false
 
 end CaseLaw
 

@@ -124,7 +124,16 @@ def weaponAgainstTransportation : OpenQuestion where
   assumed := "No: (d) is read as written (`grade`), not extended to a transportation \
     (`gradeWithTransportation`)."
 
-theorem weaponAgainstTransportation_settled : Settled weaponAgainstTransportation := sorry
+def weaponAgainstTransportation_statute : StatuteAnswer weaponAgainstTransportation where
+  citation := "Tex. Penal Code § 38.03(a), (d)"
+  code := .PE
+  sect := "38.03"
+  words := "An offense under this section is a felony of the third degree if the actor uses a deadly \
+    weapon to resist the arrest or search."
+  holding := "Subsection (a) lists arrest, search and transportation as three things, and (d) raises the \
+    grade only for a weapon used to resist 'the arrest or search'. A weapon used to resist \
+    only a transportation leaves the offense a Class A misdemeanor under (c)."
+  changed := false
 
 end CaseLaw
 

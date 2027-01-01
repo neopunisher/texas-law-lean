@@ -993,7 +993,21 @@ def nonJoinder : OpenQuestion where
   assumed := "No: the text protects the absent person's rights and states no jurisdictional \
     consequence."
 
-theorem nonJoinder_settled : Settled nonJoinder := sorry
+def nonJoinder_ruling : Ruling nonJoinder where
+  citation := "Indian Beach Prop. Owners' Ass'n v. Linden, 222 S.W.3d 682 (Tex. App.—Houston [1st Dist.] \
+    2007)"
+  opinion := 2004949
+  court := .appeals
+  words := "we hold that the failure to join the other property owners affected by the restrictive \
+    covenants in this lawsuit did not deprive the trial court of jurisdiction to enter the \
+    declaratory judgment"
+  holding := "Not as a rule. Failure to join the other property owners affected by restrictive covenants \
+    did not deprive the trial court of jurisdiction to render the declaratory judgment. \
+    Complete relief could be given among those before it, and a declaration does not prejudice \
+    a non-party (following Wilchester West and Brooks; Cooper says a person whose absence \
+    defeats jurisdiction would be rare)."
+  changed := false
+  currency := "Sec. 37.006 has not been amended since its 1985 codification."
 
 /-- `s37_006b_attorneyGeneral`. -/
 def statuteOutsideOrdinance : OpenQuestion where

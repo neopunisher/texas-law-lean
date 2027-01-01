@@ -29,6 +29,7 @@ Facts as formalized:
   findsEvidenceInsufficient := false,
   jurySworn := false,
   pleadedToBench := false,
+  setsAsideGuilt := false,
   bail := none }
 ```
 ```lean
@@ -51,7 +52,8 @@ date 2004 3 1
 | `AppealsArrestAndStrikes.jeopardyAttached` | `false` | "jeopardy has not attached in the case", negated. |
 | `AppealsArrestAndStrikes.s4401a1` | `false` | (a)(1) "dismisses an indictment, information, or complaint or any portion". |
 | `AppealsArrestAndStrikes.s4401a2` | `false` | (a)(2) "arrests or modifies a judgment". |
-| `AppealsArrestAndStrikes.s4401a3` | `false` | (a)(3) "grants a new trial". |
+| `AppealsArrestAndStrikes.mistrialIsNewTrial` | `false` | A mistrial that is "functionally indistinguishable from an order granting a new trial": one ordered after a verdict or finding of guilt that sets it aside and returns the case to its pretrial posture (*State v. Boyd*, 202 S.W.3d 393, following *State v. Evans*, 843 S.W.2d 576). One declared before any verdict or finding is not (*Rodriguez v. State*, 852 S.W.2d 516). A choice: nor is one that leaves the finding of guilt standing, even if it sets aside a punishment already assessed, which *Boyd* did not decide. See `CaseLaw.punishmentMistrial_settled`. |
+| `AppealsArrestAndStrikes.s4401a3` | `false` | (a)(3) "grants a new trial", under that name or in effect. |
 | `AppealsArrestAndStrikes.s4401a4` | `false` | (a)(4) "sustains a claim of former jeopardy". |
 | `AppealsArrestAndStrikes.s4401a5` | `true` | (a)(5) "grants a motion to suppress ... if jeopardy has not attached". The certification is `certifiedInTime`. |
 | `AppealsArrestAndStrikes.s4401a6` | `false` | (a)(6) "is issued under Chapter 64". |
@@ -77,11 +79,13 @@ Open questions these results assume an answer to:
 - Is public intoxication or driving while intoxicated that threatens no one an offense against the public peace?  
   *Assumed:* No: there must be violence, a threat or danger.
 - May the State appeal an order declaring a mistrial as one granting a new trial?  
-  *Assumed:* No: a bare mistrial is not on the list.
+  *Assumed:* Only a mistrial granted after a verdict or finding of guilty that returns the case to its pretrial posture; first written as no mistrial being on the list.
 - After Butler, may a challenge for cause rest on unfitness art. 35.16 does not list?  
   *Assumed:* No: the list is complete (Butler), so otherUnfitnessIsCause stops at 6 May 1992.
 - When the last day of art. 44.01(d) is a Saturday, Sunday or legal holiday, may the State file on the next day that is none of those?  
   *Assumed:* Yes, by Tex. R. App. P. 4.1(a).
 - Which grounds for challenge does the deference owed for a vacillating juror's answers reach?  
   *Assumed:* Those that turn on the answers: a9, a10 (but not once the juror answers that the conclusion will influence the verdict), b1, b3 and c2. Not one the answers have no bearing on, such as qualification, conviction or charge, insanity, defect, witness or earlier jury service, literacy or kinship.
+- May the State appeal a mistrial that sets aside only an assessment of punishment, as one granting a new trial on punishment?  
+  *Assumed:* No: mistrialIsNewTrial asks that the verdict or finding of guilt be set aside.
 

@@ -641,7 +641,22 @@ def noCommonLawElements_ruling : Ruling noCommonLawElements where
 theorem knowinglySiblingSections_settled : Settled knowinglySiblingSections := sorry
 theorem wholeValueNotExcess_settled : Settled wholeValueNotExcess := sorry
 theorem voidWithoutInquiry_settled : Settled voidWithoutInquiry := sorry
-theorem publicHarmNotEnough_settled : Settled publicHarmNotEnough := sorry
+
+def publicHarmNotEnough_ruling : Ruling publicHarmNotEnough where
+  citation := "Andrade v. NAACP of Austin, 345 S.W.3d 1 (Tex. 2011)"
+  opinion := 895342
+  court := .highest
+  words := "That provision, however, does not create standing ... still require that the plaintiff \
+    show how he has been injured or damaged other than as a member of the general public ... \
+    Here, the voters have made no showing that the Secretary’s certification harmed them other \
+    than as members of the general public. Accordingly, for much the same reason their article \
+    VI claims are barred, the voters lack standing to pursue their Election Code complaints"
+  holding := "Voters whose only harm is shared with the general public have no standing under Election \
+    Code § 273.081. The harm must be their own."
+  changed := false
+  currency := "§ 273.081 has not been amended since its 1985 enactment (effective 1986), so the Court \
+    read the current text."
+
 theorem causesTakenTogether_settled : Settled causesTakenTogether := sorry
 theorem lingeringEffects_settled : Settled lingeringEffects := sorry
 

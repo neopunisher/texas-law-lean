@@ -1170,7 +1170,22 @@ theorem threeYearsOlder_settled : Settled threeYearsOlder := sorry
 theorem whichEmployment_settled : Settled whichEmployment := sorry
 theorem purposeOfResale_settled : Settled purposeOfResale := sorry
 theorem businessClause_settled : Settled businessClause := sorry
-theorem knowledgePresumption_settled : Settled knowledgePresumption := sorry
+
+def knowledgePresumption_ruling : Ruling knowledgePresumption where
+  citation := "Davis v. State, 658 S.W.2d 572, 580 (Tex. Crim. App. 1983)"
+  opinion := 1783180
+  court := .highest
+  words := "The presumption provided by Section 43.23(e) is constitutionally invalid, and its \
+    application to this cause is impermissible because (1) it infringes upon the freedom of \
+    expression guaranteed by the First Amendment"
+  holding := "No. The presumption of knowledge in § 43.23(e) is constitutionally invalid and may not be \
+    applied. The case concerned a film; the court did not separately discuss the \
+    obscene-device limb of (e)."
+  changed := false
+  currency := "§ 43.23 was amended in 1993, 2003 and 2013, but current (e) reads word for word as the (e) \
+    Davis quoted, so the holding applies. The State's motion for rehearing was denied with an \
+    opinion adhering to the original decision."
+
 theorem sixOrMore_settled : Settled sixOrMore := sorry
 theorem offensiveChildDepiction_settled : Settled offensiveChildDepiction := sorry
 theorem twentyFourHours_settled : Settled twentyFourHours := sorry

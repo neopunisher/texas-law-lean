@@ -532,7 +532,17 @@ def excessVerdictReduced : OpenQuestion where
 
 theorem capUnit_settled : Settled capUnit := sorry
 theorem juryMeansTrierOfFact_settled : Settled juryMeansTrierOfFact := sorry
-theorem limit750Scope_settled : Settled limit750Scope := sorry
+
+def limit750Scope_statute : StatuteAnswer limit750Scope where
+  citation := "Tex. Civ. Prac. & Rem. Code § 41.008(b)(1)"
+  code := .CP
+  sect := "41.008"
+  words := "an amount equal to any noneconomic damages found by the jury, not to exceed $750,000"
+  holding := "The $750,000 limit applies to the noneconomic amount in (B) alone. It sits inside \
+    paragraph (B), after '(A) two times the amount of economic damages; plus', and qualifies \
+    the amount (B) describes."
+  changed := false
+
 def excessVerdictReduced_ruling : Ruling excessVerdictReduced where
   citation := "Zorrilla v. Aypco Constr. II, LLC, 469 S.W.3d 143 (Tex. 2015)"
   opinion := 2808162

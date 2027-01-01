@@ -1186,7 +1186,18 @@ def reportsAreCommunications : OpenQuestion where
     or employee of the state' that art. 39.14(a) leaves out include an officer's offense \
     report or recorded statement, which the same subsection names?"
   assumed := "No: what is named is reached (`a_excludedCommunication`)."
-theorem reportsAreCommunications_settled : Settled reportsAreCommunications := sorry
+
+def reportsAreCommunications_statute : StatuteAnswer reportsAreCommunications where
+  citation := "Tex. Code Crim. Proc. art. 39.14(a)"
+  code := .CR
+  sect := "39.14"
+  words := "any offense reports, any designated documents, papers, written or recorded statements of \
+    the defendant or a witness, including witness statements of law enforcement officers"
+  holding := "No. The same subsection expressly orders production of offense reports and of witness \
+    statements, including those of officers. The later exclusion of written communications \
+    between the state and its own agents cannot be read to remove the items named, which would \
+    leave those words with no effect."
+  changed := false
 
 def proSeNeedsOrder : OpenQuestion where
   sections := [(.CR, "39.14")]
@@ -1272,7 +1283,20 @@ def formExceptionNeedsPrejudice : OpenQuestion where
   question := "Is an exception to form sustained for the want of a requisite of art. 21.02 \
     when the defect prejudices no substantial right of the defendant?"
   assumed := "No: art. 21.19 limits art. 27.09(2) (`heldInsufficient`)."
-theorem formExceptionNeedsPrejudice_settled : Settled formExceptionNeedsPrejudice := sorry
+
+def formExceptionNeedsPrejudice_statute : StatuteAnswer formExceptionNeedsPrejudice where
+  citation := "Tex. Code Crim. Proc. art. 21.19"
+  code := .CR
+  sect := "21.19"
+  words := "An indictment shall not be held insufficient, nor shall the trial, judgment or other \
+    proceedings thereon be affected, by reason of any defect of form which does not prejudice \
+    the substantial rights of the defendant."
+  holding := "No. Art. 27.09 exceptions are exceptions to form, and art. 21.19 forbids holding an \
+    indictment insufficient for any form defect that prejudices no substantial right. \
+    Sustaining the exception would be holding it insufficient. Tex. Const. art. V, § 12(b) \
+    leaves requisites and sufficiency to law, so no constitutional requisite displaces this. \
+    Which defects are of form and which prejudice remain findings."
+  changed := false
 
 def partialName : OpenQuestion where
   sections := [(.CR, "21.02"), (.CR, "21.07")]
@@ -1288,7 +1312,22 @@ def amendOnTrialDate : OpenQuestion where
   assumed := "Not over objection; it stands if the defendant does not object \
     (`trialDate_permits`), as in Sodipo v. State (1990, on rehearing) and State v. Murk \
     (1991), whose texts are not among the checked opinions."
-theorem amendOnTrialDate_settled : Settled amendOnTrialDate := sorry
+
+def amendOnTrialDate_ruling : Ruling amendOnTrialDate where
+  citation := "Sodipo v. State, 815 S.W.2d 551, 555-56 (Tex. Crim. App. 1990) (op. on reh'g, 1991)"
+  opinion := 2461353
+  court := .highest
+  words := "We therefore hold that the State was not permitted to amend the instant indictment on the \
+    date of trial prior to trial on the merits commencing"
+  holding := "Over objection, no amendment on the trial date before trial begins. Without objection the \
+    error is waived and the amendment stands: State v. Murk, 815 S.W.2d 556, 558 (Tex. Crim. \
+    App. 1991) (opinion 2461417): 'Even though the appellant acquiesced, error is error. If \
+    one is inclined to complain of error on appeal, the rule is to raise it at trial or it is \
+    waived on appeal'."
+  changed := false
+  currency := "Art. 28.10 was last amended in 1985. Wright v. State, 28 S.W.3d 526 (Tex. Crim. App. \
+    2000), later made art. 28.10 violations subject to harm analysis, displacing Sodipo's \
+    no-harm-analysis point but not the prohibition."
 
 def abandonmentIsAmendment : OpenQuestion where
   sections := [(.CR, "28.10")]

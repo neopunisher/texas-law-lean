@@ -1583,7 +1583,24 @@ def sixMonthsForOtherItems : OpenQuestion where
     an overpayment that is not tax found due in the determination?"
   assumed := "Yes: (c)(3) is not limited to the amounts of (d) (`s104_c_3`)."
 
-theorem contractDebtDate_settled : Settled contractDebtDate := sorry
+def contractDebtDate_ruling : Ruling contractDebtDate where
+  citation := "Super Ventures, Inc. v. Chaudhry, 501 S.W.3d 121 (Tex. App.—Fort Worth 2016, no pet.)"
+  opinion := 3218032
+  court := .appeals
+  words := "Cases interpreting section 171.255(a) as it relates to a breach of contract claim have \
+    held that a debt is created or incurred when the contract in question was executed ... \
+    Thus, the debt was created or incurred in August 2009."
+  holding := "A contract debt is created or incurred when the contract is executed, so performance or \
+    payment falling later does not move it. The case concerned a lease amendment signed after \
+    the report was due, with payments running past revival; that a contract made on or before \
+    the due date falls outside the liability is the converse of the rule and was not before \
+    the court."
+  changed := false
+  currency := "§ 171.255 has not been amended since 1982. Taylor v. First Community Credit Union, 316 \
+    S.W.3d 863 (Tex. App.—Houston [14th Dist.] 2010), dated breach-of-contract damages at the \
+    breach, relying on a statutory definition of 'debt' repealed effective January 1, 2008. A \
+    2016 Houston [14th Dist.] opinion noted that another court treats the repeal as reviving \
+    relation back, and did not decide the point."
 
 def assessedPenaltyDebtDate_ruling : Ruling assessedPenaltyDebtDate where
   citation := "Serna v. State, 877 S.W.2d 516, 519 (Tex. App.—Austin 1994, writ denied)"
@@ -1599,7 +1616,17 @@ def assessedPenaltyDebtDate_ruling : Ruling assessedPenaltyDebtDate where
   currency := "§ 171.255 has not been amended since its 1981 enactment. The penalty was one \
     under Natural Resources Code § 81.0531, which says a violator \"may\" be assessed."
 
-theorem officeWhenCreated_settled : Settled officeWhenCreated := sorry
+def officeWhenCreated_ruling : Ruling officeWhenCreated where
+  citation := "PACCAR Fin. Corp. v. Potter, 239 S.W.3d 879, 883 (Tex. App.—Dallas 2007, no pet.)"
+  opinion := 2355899
+  court := .appeals
+  words := "We conclude the legislature intended that personal liability attaches only to those \
+    directors and officers “of the corporation” at the time the debt is created or incurred."
+  holding := "Only those who are directors or officers when the debt is created or incurred are liable. \
+    Directors who resigned after the report was due but before the debt arose are not."
+  changed := false
+  currency := "171.255 is unchanged since 1982, so the opinion reads the current text."
+
 theorem officerObjection_settled : Settled officerObjection := sorry
 theorem chapterTaxAfterRevival_settled : Settled chapterTaxAfterRevival := sorry
 theorem partnerStyleCollection_settled : Settled partnerStyleCollection := sorry
@@ -1670,7 +1697,17 @@ def k1OnlyOtherwiseAllowed_ruling : Ruling k1OnlyOtherwiseAllowed where
     changed only subsection (o)."
 
 theorem strikeCarveOut_settled : Settled strikeCarveOut := sorry
-theorem presentButNotAuthorized_settled : Settled presentButNotAuthorized := sorry
+
+def presentButNotAuthorized_statute : StatuteAnswer presentButNotAuthorized where
+  citation := "Tex. Tax Code § 171.1012(e)(14)(A)"
+  code := .TX
+  sect := "171.1012"
+  words := "\"undocumented worker\" means a person who is not lawfully entitled to be present and \
+    employed in the United States"
+  holding := "Yes. The worker must be lawfully entitled both to be present and to be employed. One who \
+    may be present but may not work is not entitled to be present and employed."
+  changed := false
+
 theorem fourPercentBase_settled : Settled fourPercentBase := sorry
 theorem movieTheaterStart_settled : Settled movieTheaterStart := sorry
 theorem filmCostsWithoutOwnership_settled : Settled filmCostsWithoutOwnership := sorry

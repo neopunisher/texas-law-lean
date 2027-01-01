@@ -1460,7 +1460,19 @@ def particularRules : OpenQuestion where
     Subsection (e)'?"
   assumed := "Yes: the rule for the particular sale governs."
 
-theorem smallSpecialCity_settled : Settled smallSpecialCity := sorry
+def smallSpecialCity_statute : StatuteAnswer smallSpecialCity where
+  citation := "Tex. Tax Code § 26.07(b)"
+  code := .TX
+  sect := "26.07"
+  words := "or a municipality with a population of less than 30,000 regardless of whether it is a \
+    special taxing unit adopts a tax rate that exceeds the greater of the taxing unit's \
+    voter-approval tax rate or de minimis rate"
+  holding := "No election is required. The words put a municipality under 30,000 under the greater-of \
+    test whether or not it is a special taxing unit. If the first clause also caught such a \
+    city at the voter-approval rate, 'regardless of whether it is a special taxing unit' would \
+    do nothing."
+  changed := false
+
 theorem largeOrdinaryCity_settled : Settled largeOrdinaryCity := sorry
 theorem releaseWithoutNotice_settled : Settled releaseWithoutNotice := sorry
 theorem graceDayOnWeekend_settled : Settled graceDayOnWeekend := sorry
@@ -1469,7 +1481,17 @@ theorem orderDayOnHoliday_settled : Settled orderDayOnHoliday := sorry
 theorem thirtyDaysFromWhat_settled : Settled thirtyDaysFromWhat := sorry
 theorem firstDayOfDelinquency_settled : Settled firstDayOfDelinquency := sorry
 theorem firstYearOnWeekend_settled : Settled firstYearOnWeekend := sorry
-theorem suitDayOnWeekend_settled : Settled suitDayOnWeekend := sorry
+
+def suitDayOnWeekend_statute : StatuteAnswer suitDayOnWeekend where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. § 112.052(b) requires suit before the 91st day, so the 90th day is the last day of \
+    the period and is extended. Chapter 311 applies to Title 2 through Tax Code § 101.002(a)."
+  changed := false
+
 theorem counterclaimDayOnWeekend_settled : Settled counterclaimDayOnWeekend := sorry
 
 def threeOrdersAlone_ruling : Ruling threeOrdersAlone where
@@ -1489,7 +1511,19 @@ def threeOrdersAlone_ruling : Ruling threeOrdersAlone where
 
 theorem threeOrdersOperator_settled : Settled threeOrdersOperator := sorry
 theorem functionsToAvoid_settled : Settled functionsToAvoid := sorry
-theorem marketplaceOnePlace_settled : Settled marketplaceOnePlace := sorry
+
+def marketplaceOnePlace_statute : StatuteAnswer marketplaceOnePlace where
+  citation := "Tex. Tax Code § 321.203(e-1)"
+  code := .TX
+  sect := "321.203"
+  words := "Except as otherwise provided by Subsection (f), (g), (g-1), (g-2), (g-3), (h), (i), (j), \
+    (k), (m), or (n), a sale of a taxable item made by a marketplace seller through a \
+    marketplace as provided by Section 151.0242 is consummated at the location in this state \
+    to which the item is shipped or delivered"
+  holding := "At the destination. (e-1) lists its own exceptions, and the one-place rule of (b) is not \
+    among them. Applying (b) would defeat (e-1) for every one-place marketplace seller."
+  changed := false
+
 theorem eAgainstD_settled : Settled eAgainstD := sorry
 theorem orderWithNoPlace_settled : Settled orderWithNoPlace := sorry
 theorem particularRules_settled : Settled particularRules := sorry

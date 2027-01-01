@@ -611,7 +611,17 @@ def billPreparedLater_ruling : Ruling billPreparedLater where
   changed := false
   currency := "Art. 103.006 has not been amended since it was added in 1985."
 
-theorem otherLawAlone_settled : Settled otherLawAlone := sorry
+def otherLawAlone_statute : StatuteAnswer otherLawAlone where
+  citation := "Tex. Code Crim. Proc. art. 1.07"
+  code := .CR
+  sect := "1.07"
+  words := "Any person shall be eligible for bail unless denial of bail is expressly permitted by the \
+    Texas Constitution or by other law."
+  holding := "Yes, as far as art. 1.07 goes. The disjunctive 'or by other law' means an express \
+    statutory permission removes the article's guarantee without a constitutional provision. \
+    Whether the statute survives Tex. Const. art. I, § 11 is a separate question."
+  changed := false
+
 theorem technicalMeaning_settled : Settled technicalMeaning := sorry
 theorem presentmentNeedsRecordEntry_settled : Settled presentmentNeedsRecordEntry := sorry
 theorem excessWithinOneItem_settled : Settled excessWithinOneItem := sorry

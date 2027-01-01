@@ -967,7 +967,16 @@ def deemedCoercionOtherElements : OpenQuestion where
     intent to influence the witness and one of the ends of (a)(1)-(5)?"
   assumed := "Yes: (e-3) supplies the coercion only."
 
-theorem deemedCoercionOtherElements_settled : Settled deemedCoercionOtherElements := sorry
+def deemedCoercionOtherElements_statute : StatuteAnswer deemedCoercionOtherElements where
+  citation := "Tex. Penal Code § 36.05(a), (e-3)"
+  code := .PE
+  sect := "36.05"
+  words := "For purposes of Subsection (a), a person is considered to coerce a witness or prospective \
+    witness if"
+  holding := "(e-3) deems only one thing, that the person 'coerce[s]', and only for purposes of (a). \
+    Subsection (a) still requires 'intent to influence the witness' and coercion toward one of \
+    the ends in (1)-(5). Nothing in (e-3) supplies or displaces those."
+  changed := false
 
 /-- `grade3605`. -/
 def capitalFamilyViolence : OpenQuestion where

@@ -701,7 +701,17 @@ def destructionDeadlineRolls : OpenQuestion where
     the next business day?"
   assumed := "Yes (`destroyByOn`)."
 
-theorem destructionDeadlineRolls_settled : Settled destructionDeadlineRolls := sorry
+def destructionDeadlineRolls_statute : StatuteAnswer destructionDeadlineRolls where
+  citation := "Tex. Gov't Code § 311.014(b); Tex. Bus. & Com. Code § 503.001(c)(3), (c-1)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes, for the outer limit. 'Not later than the first anniversary' sets a period for an act, \
+    and its last day is the anniversary. Chapter 311 applies to the Business & Commerce Code \
+    (§ 311.002). The separate duty to destroy 'within a reasonable time' may still require \
+    earlier destruction."
+  changed := false
 
 end CaseLaw
 

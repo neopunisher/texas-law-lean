@@ -718,7 +718,17 @@ def fineUnderA : OpenQuestion where
     $4,000 of a Class A misdemeanor?"
   assumed := "Still § 12.35(b)'s: (a) changes only the confinement (`reducedRange`)."
 
-theorem fineUnderA_settled : Settled fineUnderA := sorry
+def fineUnderA_statute : StatuteAnswer fineUnderA where
+  citation := "Tex. Penal Code § 12.44(a); see § 12.35(b)"
+  code := .PE
+  sect := "12.44"
+  words := "by imposing the confinement permissible as punishment for a Class A misdemeanor"
+  holding := "§ 12.44(a) borrows only the Class A 'confinement', not its fine. The defendant is still \
+    convicted of a state jail felony, and § 12.35(b) allows any individual adjudged guilty of \
+    one to be fined up to $10,000 in addition to confinement. The heading's 'misdemeanor \
+    punishment' cannot enlarge the text (Gov't Code § 311.024, applied by Penal Code § \
+    1.05(b))."
+  changed := false
 
 /-- `secureCorrectionalFacility` takes the Penal Code's definition. -/
 def whichSecureCorrectionalFacility : OpenQuestion where

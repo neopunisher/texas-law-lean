@@ -1485,7 +1485,15 @@ def sameDayGoodCause : OpenQuestion where
     rendered the same day?"
   assumed := "Yes."
 
-theorem sameDayGoodCause_settled : Settled sameDayGoodCause := sorry
+def sameDayGoodCause_statute : StatuteAnswer sameDayGoodCause where
+  citation := "Tex. Fam. Code § 107.016(2)(C)"
+  code := .FA
+  sect := "107.016"
+  words := "the date the attorney is relieved of the attorney's duties or replaced by another attorney \
+    after a finding of good cause is rendered by the court on the record."
+  holding := "Yes, if the finding comes first. The words require that the attorney be relieved or \
+    replaced after a finding of good cause is rendered on the record, not on a later day."
+  changed := false
 
 /-- `parentAppointmentEnds`, `temporary_discharge_two_answers`. -/
 def temporaryAppointmentEnds : OpenQuestion where
@@ -1513,7 +1521,19 @@ def afterNonTerminationOrder : OpenQuestion where
     attorney ad litem go on serving until dismissal or relief for good cause?"
   assumed := "Yes: none of (2)(A)-(C) has occurred."
 
-theorem afterNonTerminationOrder_settled : Settled afterNonTerminationOrder := sorry
+def afterNonTerminationOrder_statute : StatuteAnswer afterNonTerminationOrder where
+  citation := "Tex. Fam. Code § 107.016(2)"
+  code := .FA
+  sect := "107.016"
+  words := "continues to serve in that capacity until the earliest of: (A) the date the suit affecting \
+    the parent-child relationship is dismissed; (B) the date all appeals in relation to any \
+    final order terminating parental rights are exhausted or waived; or (C)"
+  holding := "Yes. § 107.016(2) continues the appointment until the earliest of three events, and a \
+    final order that does not terminate parental rights is by itself none of them: it is not a \
+    dismissal of the suit, not the end of appeals from a termination order, and not a relief \
+    or replacement on a finding of good cause. Provisions that separately require discharge of \
+    a particular appointee (§§ 107.0132(d), 107.014(e), 107.0141(e)-(f)) still apply."
+  changed := false
 
 /-- `i_mustRelease`. -/
 def periodOfCommitment : OpenQuestion where

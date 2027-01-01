@@ -141,6 +141,54 @@ the agent to make safely, so the stubs stay:
   (Tex. 1992) fits the assumed answer, but it read § 17.505 before the 1995
   amendment added the plea in abatement.
 
+## Answers from the statute itself (2027-01-01)
+
+Many open questions were never for a court: another provision, or the words of
+the provision itself, decide them. Such a question gets a `StatuteAnswer`
+(`TxLaw/Rules/Core.lean`) in place of its stub, quoting the provision;
+`tools/check_rulings.py` checks the words against `data/derived/text`.
+
+It is a reading of the text, not a holding, so the bar is high: no competent
+lawyer would argue the other side once shown the words. Each answer was drafted
+by one model and attacked by another, and closed only if the attack failed. A
+court that reads the provision otherwise wins: record the `Ruling` and delete
+the `StatuteAnswer`.
+
+The commonest source is Gov't Code § 311.014 (a period whose last day is a
+Saturday, Sunday or legal holiday runs on to the next day that is not), then
+the other rules of construction in chapter 311.
+
+## Where to look first (2027-01-01)
+
+`results/caselaw-triage.csv` sorts the 2,500 state questions then open by what
+would settle each, and by theme. It is a model's estimate, made without
+research, so use it to choose work, never to close a question.
+
+| Would settle it | Questions | Work |
+|---|---|---|
+| Another statute provision | 163 (70 of them § 311.014) | Read the statute |
+| The provision's own words | 239 | Read the statute |
+| A court has likely decided it | 195 | Read opinions |
+| A court may have decided it | 420 | Read opinions, fewer hits |
+| Unlikely to be litigated | 1,483 | Leave open |
+
+The themes with the most questions are time periods (392), lists and
+definitions (322), amounts (317) and conflicts between provisions (231).
+Weekend and holiday deadlines (149) are the cheapest: one section of the Code
+Construction Act reaches nearly half.
+
+The first campaign on this sorting (2027-01-01) read the first three rows,
+597 questions. Each proposed answer was attacked twice.
+
+| | Read | Closed |
+|---|---|---|
+| Statute words (first two rows) | 402 | 202 |
+| Court opinions (third row) | 195 | 76 |
+
+It also found rules that computed the wrong result, which is why the
+contradicted rows are worth reading first. The 420 "may have decided" questions
+have not been read.
+
 ## Answers from the Attorney General (2026-12-11)
 
 Attorney General opinions persuade courts but do not bind them (*City of Houston

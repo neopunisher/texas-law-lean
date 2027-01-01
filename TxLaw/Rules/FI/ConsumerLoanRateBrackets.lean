@@ -551,7 +551,18 @@ def feePeriodCount : OpenQuestion where
 
 theorem percentageReading_settled : Settled percentageReading := sorry
 theorem nearestPercentTie_settled : Settled nearestPercentTie := sorry
-theorem revisionInForceUntilNext_settled : Settled revisionInForceUntilNext := sorry
+
+def revisionInForceUntilNext_statute : StatuteAnswer revisionInForceUntilNext where
+  citation := "Tex. Fin. Code § 341.202(a)-(b)"
+  code := .FI
+  sect := "341.202"
+  words := "The revised ceiling or bracket amount takes effect on July 1 of the year of its \
+    computation."
+  holding := "Yes. The amount is recomputed each year and each new figure takes effect only on July 1, \
+    so the figure last in effect governs until then. Nothing ends it on December 31 or any \
+    earlier day."
+  changed := false
+
 theorem shortOddPeriod_settled : Settled shortOddPeriod := sorry
 theorem addOnTermAndRounding_settled : Settled addOnTermAndRounding := sorry
 theorem dailyBracketsOnBalance_settled : Settled dailyBracketsOnBalance := sorry

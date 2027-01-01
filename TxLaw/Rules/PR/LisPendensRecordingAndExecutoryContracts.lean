@@ -1139,7 +1139,18 @@ def clearAndConvincingFailure : OpenQuestion where
     statement by clear and convincing evidence under § 41.003(c)?"
   assumed := "Yes (`s5077_recoverable`)."
 
-theorem clearAndConvincingFailure_settled : Settled clearAndConvincingFailure := sorry
+def clearAndConvincingFailure_statute : StatuteAnswer clearAndConvincingFailure where
+  citation := "Tex. Civ. Prac. & Rem. Code § 41.003(c)"
+  code := .CP
+  sect := "41.003"
+  words := "exemplary damages may be awarded only if the claimant proves by clear and convincing \
+    evidence that the damages result from the specified circumstances or culpable mental state"
+  holding := "Where Chapter 41 governs the liquidated damages of § 5.077 as exemplary damages, the \
+    purchaser relies on a statute authorizing them in a specified circumstance, the seller's \
+    failure to give the statement. Section 41.003(c) then allows the award only if the \
+    claimant proves by clear and convincing evidence that the damages result from that \
+    circumstance."
+  changed := false
 
 /-- `Claim.transactions`. -/
 def whichTwelveMonths : OpenQuestion where
@@ -1211,7 +1222,21 @@ def independentNoticeBeforeAmendment : OpenQuestion where
     other than the expunged notice take subject to it?"
   assumed := "Yes (`s120071_f`)."
 
-theorem independentNoticeBeforeAmendment_settled : Settled independentNoticeBeforeAmendment := sorry
+def independentNoticeBeforeAmendment_ruling : Ruling independentNoticeBeforeAmendment where
+  citation := "Sommers v. Sandcastle Homes, Inc., 521 S.W.3d 749 (Tex. 2017)"
+  opinion := 9879294
+  court := .highest
+  words := "But that does not mean the expunction statute can be read so far as to eradicate notice \
+    arising independently of the recorded instrument expunged."
+  holding := "Under the pre-2017 text, expunction does not erase notice arising independently of the \
+    expunged lis pendens, so a buyer does not establish bona fide purchaser status from the \
+    expunction order alone; whether such knowledge defeats that status is for the fact finder. \
+    Awareness obtained from the notice, or by reviewing the facts it referred to, cannot be \
+    used against the buyer."
+  changed := false
+  currency := "Prop. Code 12.0071 was added in 2009 and amended in 2017 (S.B. 1955) for certified copies \
+    recorded on or after Sept. 1, 2017. The opinion reads the earlier text, which is what the \
+    question asks about."
 
 /-- `s13004_b`. -/
 def partialCountyLisPendens : OpenQuestion where
@@ -1230,7 +1255,19 @@ def creditorWithNotice : OpenQuestion where
     subsequent purchaser\"? (b) does not say the instrument binds a creditor with notice."
   assumed := "It qualifies both (`s13001_a`)."
 
-theorem creditorWithNotice_settled : Settled creditorWithNotice := sorry
+def creditorWithNotice_ruling : Ruling creditorWithNotice where
+  citation := "425 Soledad, Ltd. v. CRVI Riverwalk Hosp., LLC, No. 23-0344 (Tex. Dec. 31, 2024)"
+  opinion := 11070285
+  court := .highest
+  words := "The protection is an affirmative ... defense that voids an unrecorded interest as to a \
+    creditor who takes without notice of that ... interest—thus extending some bona fide \
+    protections to mortgagees ... CRVI Crowne thus took the B-Note with notice of it"
+  holding := "Section 13.001(a) protects a creditor only if it takes without notice. A lender that \
+    acquired a note with inquiry notice of an unrecorded easement took subject to it."
+  changed := false
+  currency := "Prop. Code 13.001 was last amended in 1989. The opinion treats the lender as a bona fide \
+    mortgagee within the creditor limb. It did not litigate the position of a judgment or \
+    attaching creditor separately."
 
 end CaseLaw
 

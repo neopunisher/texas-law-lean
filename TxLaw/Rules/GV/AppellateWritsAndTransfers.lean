@@ -984,7 +984,21 @@ def mandamusUnderANeedsNecessity : OpenQuestion where
   assumed := "Yes: against anyone (b) and (c) do not list, mandamus issues only where \
     necessary to enforce the court's jurisdiction."
 
-theorem mandamusUnderANeedsNecessity_settled : Settled mandamusUnderANeedsNecessity := sorry
+def mandamusUnderANeedsNecessity_ruling : Ruling mandamusUnderANeedsNecessity where
+  citation := "In re Potts, 357 S.W.3d 766, 768 (Tex. App.—Houston [14th Dist.] 2011, orig. proceeding)"
+  opinion := 2548033
+  court := .appeals
+  words := "We do not have jurisdiction to compel the district clerk to file relator’s mandamus \
+    petition. See Tex. Gov’t Code Ann. § 22.221. (limiting the courts of appeals’ mandamus \
+    jurisdiction to (1) writs against a district court judge or county court judge in the \
+    court of appeals’ district, and (2) all writs necessary to enforce the court of appeals’ \
+    jurisdiction"
+  holding := "Against a person the statute does not list (here a district clerk), a court of appeals may \
+    issue mandamus only when it is necessary to enforce the court's jurisdiction."
+  changed := false
+  currency := "§ 22.221 was amended in 2017 (adding statutory county court judges to (b)) and in 2023 \
+    (S.B. 1045). The (a) language limiting other writs to those necessary to enforce \
+    jurisdiction is unchanged."
 
 /-- `SuedFor.inControversy`. -/
 def nonMoneyValue : OpenQuestion where
@@ -1114,7 +1128,18 @@ def nearbyCourtArgument : OpenQuestion where
     a court within 35 miles still use its own seat under (c) without all parties' request?"
   assumed := "Yes: (c) is a further exception."
 
-theorem nearbyCourtArgument_settled : Settled nearbyCourtArgument := sorry
+def nearbyCourtArgument_statute : StatuteAnswer nearbyCourtArgument where
+  citation := "Tex. Gov't Code § 73.003(c)"
+  code := .GV
+  sect := "73.003"
+  words := "the court, at the discretion of its chief justice and after notice to the parties or their \
+    counsel, may hear oral arguments at the place it regularly sits."
+  holding := "Yes. Subsection (c) itself gives a court within 35 miles permission to use its own seat, \
+    on the chief justice's discretion and notice, and asks for no request by the parties. \
+    Requiring all parties' request would make (c) do nothing, because (b) already allows that \
+    at any distance. So (c) operates although the 'except' clause of (a) does not list it \
+    (Gov't Code §§ 311.021(2), 311.026)."
+  changed := false
 
 /-- `listedInB`, before September 1, 2017. -/
 def statutoryCountyCourtBefore2017 : OpenQuestion where
@@ -1124,7 +1149,19 @@ def statutoryCountyCourtBefore2017 : OpenQuestion where
     appeals split; In re Meyer said no.)"
   assumed := "No: § 21.009(1) defines \"county court\" as the constitutional court."
 
-theorem statutoryCountyCourtBefore2017_settled : Settled statutoryCountyCourtBefore2017 := sorry
+def statutoryCountyCourtBefore2017_ruling : Ruling statutoryCountyCourtBefore2017 where
+  citation := "Powell v. Hocker, 516 S.W.3d 488, 494 (Tex. Crim. App. 2017)"
+  opinion := 5286895
+  court := .highest
+  words := "when Section 22.221(b) confers mandamus authority in the courts of appeals “against a ... \
+    judge of a ... county court in the court of appeals district[,]” it plainly means only the \
+    county courts created by the Texas Constitution, not those “statutory county courts,” such \
+    as county courts at law, created by the Legislature."
+  holding := "Before the 2017 amendment, 'county court' in § 22.221(b) did not include a county court at \
+    law, so a court of appeals had no (b) mandamus jurisdiction over its judge."
+  changed := false
+  currency := "S.B. 1233 and H.B. 1480 (2017) added statutory county court judges effective September 1, \
+    2017. The question is limited to proceedings filed earlier, so the holding governs them."
 
 end CaseLaw
 

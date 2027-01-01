@@ -1150,7 +1150,19 @@ def negligenceOutsideDiscipline : OpenQuestion where
     students' reach negligence that is not part of disciplining a student?"
   assumed := "No: only negligence in the discipline of students (`Immunity.a_negligence`)."
 
-theorem negligenceOutsideDiscipline_settled : Settled negligenceOutsideDiscipline := sorry
+def negligenceOutsideDiscipline_ruling : Ruling negligenceOutsideDiscipline where
+  citation := "Fike ex rel. Bodine v. Miller, 437 S.W.3d 640 (Tex. App.--Tyler 2014)"
+  opinion := 3071521
+  court := .appeals
+  words := "To allege a negligent discipline claim, a plaintiff must assert (1) the school district \
+    employee was negligent, (2) the circumstances involved student discipline ... Here, there \
+    is no discipline by a school district employee that resulted in injury to Bodine ... Thus, \
+    Fike did not state a cause of action to which Section 22.0511(a) would apply"
+  holding := "The negligence exception in § 22.0511(a) reaches only negligent discipline. An injury not \
+    caused by punishment by a district employee is outside it."
+  changed := false
+  currency := "§ 22.0511 was added in 1995, renumbered and amended in 2003 and last amended in 2007, all \
+    before the 2014 opinion, which applies the current text."
 
 /-- `Immunity.a_excessiveForce`. -/
 def forceWithoutInjury : OpenQuestion where

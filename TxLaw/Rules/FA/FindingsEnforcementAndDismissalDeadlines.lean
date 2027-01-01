@@ -924,7 +924,18 @@ def lastFilingDayRollsForward : OpenQuestion where
     the motion be filed on the next day that is not?"
   assumed := "Yes, by Gov't Code § 311.014(b)."
 
-theorem lastFilingDayRollsForward_settled : Settled lastFilingDayRollsForward := sorry
+def lastFilingDayRollsForward_statute : StatuteAnswer lastFilingDayRollsForward where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. A motion must be filed not later than the second anniversary (contempt) or the 10th \
+    (money judgment), so each limit is a period ending on that anniversary. Gov't Code § \
+    311.014(b) extends any period whose last day is a Saturday, Sunday or legal holiday to the \
+    next day that is not one. It applies to the Family Code (§ 311.002), and § 157.005 \
+    provides no other rule."
+  changed := false
 
 /-- `s157_166_a1`. -/
 def enforcementOrderMayIncorporate : OpenQuestion where

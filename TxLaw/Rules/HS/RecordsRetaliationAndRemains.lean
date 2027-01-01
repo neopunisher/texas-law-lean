@@ -307,7 +307,8 @@ inductive Recipient where
   deriving DecidableEq, Repr
 
 /-- What was reported: "a violation of law, including a violation of this
-chapter, a rule adopted under this chapter, or a rule of another agency". -/
+chapter, a rule adopted under this chapter, or a rule of another agency".
+`noViolation`: the conduct reported was not in fact a violation. -/
 inductive Reported where
   | violationOfLaw | chapterViolation | chapterRuleViolation | otherAgencyRuleViolation
   | noViolation
@@ -322,7 +323,10 @@ structure Claim where
   recipient : Recipient := .supervisor
   reported : Reported := .violationOfLaw
   reportedOn : Day
-  /-- "made a report in good faith" ((f) only). -/
+  /-- The report was made in good faith: the reporter believed that the conduct
+  was a violation of law, and the belief was reasonable in light of the
+  reporter's training and experience. (a) needs it where the conduct was no
+  violation, and (f) presumes only from "a report in good faith". -/
   goodFaith : Bool := true
   /-- The plaintiff proves the action was "for reporting". -/
   provesForReporting : Bool := false
@@ -330,9 +334,15 @@ structure Claim where
   presumptionRebutted : Bool := false
   deriving DecidableEq, Repr
 
-/-- The report is one (a) protects. -/
+/-- The report is one (a) protects: made to one of the four, and either of
+conduct that was a violation or made in good faith, though the conduct was none
+(*El Paso Healthcare System, Ltd. v. Murphy*, 518 S.W.3d 412 (Tex. 2017),
+reading § 161.135 together with this section;
+`CaseLaw.goodFaithNotAnElement`). **A choice:** a report of an actual violation
+is protected with or without good faith, which the case did not decide
+(`CaseLaw.trueReportWithoutGoodFaith`). -/
 def protectedReport (c : Claim) : Bool :=
-  c.recipient != .other && c.reported != .noViolation
+  c.recipient != .other && (c.reported != .noViolation || c.goodFaith)
 
 /-- § 161.134(f): the presumption, "if the suspension, termination, discipline,
 or discrimination occurs before the 60th day after the date on which the
@@ -350,8 +360,9 @@ report. -/
 def s134_f_forReporting (c : Claim) : Bool :=
   (s134_f_presumed c && !c.presumptionRebutted) || c.provesForReporting
 
-/-- § 161.134(a): the facility violates it. Good faith is an element of the
-presumption, not of the violation (`CaseLaw.goodFaithNotAnElement`). -/
+/-- § 161.134(a): the facility violates it. Good faith is an element of (f)'s
+presumption, and of (a) where the conduct reported was no violation
+(`protectedReport`). -/
 def s134_a (c : Claim) : Bool :=
   c.facility != .other && c.employee && protectedReport c && s134_f_forReporting c
 
@@ -430,6 +441,12 @@ def nurse : Claim := { reportedOn := date 2027 1 4, actionOn := date 2027 3 4 }
 #guard s134_a { nurse with presumptionRebutted := true, provesForReporting := true }
 #guard !s134_f_presumed { nurse with goodFaith := false }
 #guard s134_a { nurse with goodFaith := false, provesForReporting := true }
+-- The conduct reported was no violation: the report is protected if made in good
+-- faith, and not otherwise, even with the motive proved (*Murphy*).
+#guard s134_a { nurse with reported := .noViolation }
+#guard s134_a { nurse with reported := .noViolation, provesForReporting := true }
+#guard !s134_a
+  { nurse with reported := .noViolation, goodFaith := false, provesForReporting := true }
 #guard !s134_f_presumed { nurse with actionOn := date 2027 1 3 }
 #guard !s134_a { nurse with recipient := .other, provesForReporting := true }
 #guard !s134_a { nurse with employee := false }
@@ -517,16 +534,18 @@ def AgreementText.since : AgreementText → Day
   | .original => date 1989 9 1
   | .from2017 => date 2017 6 12
 
-/-- § 312.003 for an act or omission on `d`. **A choice:** for the original text
-a unit's agreement alone is enough, as the San Antonio court of appeals is
-reported to have held (`CaseLaw.oldTextUnitAlone`). The contract must also have
+/-- § 312.003 for an act or omission on `d`. In the original text "and" is read
+as "or", so the agreement of the unit or of a supported school is enough
+(*Bustillos v. Jacobs*, 190 S.W.3d 728, 735 (Tex. App.—San Antonio 2005, no
+pet.), on a unit's agreement; `CaseLaw.oldTextUnitAlone`); the hospital must
+still be a public one. The contract must also have
 taken effect (`CaseLaw.contractMustTakeEffect_ruling`, decided on the
 public-hospital text). **A choice:** the same is required for a nonprofit
 hospital, which § 312.004(a) and (c) do not name as a contracting party. -/
 def s003_applies (d : Day) (a : Agreement) : Bool :=
   a.coordinatedCareOrTraining && s005_effective d a.contract &&
     match inForceOn AgreementText.since [.original, .from2017] d with
-    | some .original => a.unitAgrees && a.hospital == .publicHospital
+    | some .original => (a.unitAgrees || a.schoolAgrees) && a.hospital == .publicHospital
     | some .from2017 => (a.unitAgrees || a.schoolAgrees) && a.hospital != .otherHospital
     | none => false
 
@@ -637,8 +656,11 @@ def faculty : Staff := { entity := .medicalAndDentalUnit, role := .facultyMember
 #guard !s005_effective (date 2016 3 1)
   { filed := some (date 2016 1 4), disapproved := some (date 2016 2 1) }
 #guard s005_effective (date 2016 2 1) approvedContract && !s005_effective (date 2016 1 31) approvedContract
-#guard !s003_applies (date 2017 6 11) schoolOnly && s003_applies (date 2017 6 12) schoolOnly
-#guard s003_applies (date 2017 6 11) unitOnly
+-- Before June 12, 2017, either agreement alone is enough in a public hospital.
+#guard s003_applies (date 2017 6 11) unitOnly && s003_applies (date 2017 6 11) schoolOnly
+#guard !s003_applies (date 2017 6 11) { contract := approvedContract }
+#guard !s003_applies (date 2017 6 11) { schoolOnly with hospital := .nonprofit }
+#guard s003_applies (date 2017 6 12) schoolOnly
 #guard !s003_applies (date 2017 6 11) { unitOnly with hospital := .nonprofit }
 #guard s003_applies (date 2017 6 12) { unitOnly with hospital := .nonprofit }
 #guard !s003_applies (date 2020 1 1) { unitAgrees := true }
@@ -1381,15 +1403,38 @@ def medicalSchoolBusinessRecords : OpenQuestion where
 
 theorem medicalSchoolBusinessRecords_settled : Settled medicalSchoolBusinessRecords := sorry
 
+/-- *El Paso Healthcare System, Ltd. v. Murphy*, 518 S.W.3d 412 (Tex. 2017):
+`protectedReport`. -/
 def goodFaithNotAnElement : OpenQuestion where
   sections := [(.HS, "161.134")]
   question := "§ 161.134(a) protects reporting \"a violation of law\" and says nothing of good \
     faith, which only (f)'s presumption mentions. Must the report be in good faith, and of what \
     must actually be a violation?"
-  assumed := "Good faith is no element of (a); whether what was reported is a violation is the \
-    fact `reported`."
+  assumed := "Good faith matters where what was reported was no violation: such a report is protected if \
+    made in good faith (`protectedReport`); first written as good faith being no element."
 
-theorem goodFaithNotAnElement_settled : Settled goodFaithNotAnElement := sorry
+def goodFaithNotAnElement_ruling : Ruling goodFaithNotAnElement where
+  citation := "El Paso Healthcare System, Ltd. v. Murphy, 518 S.W.3d 412 (Tex. 2017)"
+  opinion := 4164819
+  court := .highest
+  words := "we conclude that sections 161.134 and 161.135 promote reporting such conduct by protecting \
+    those who make such reports as section 161.132 requires ... we conclude that the statute \
+    does not require the plaintiff to prove that the reported conduct in fact violated the \
+    law, but instead permits the plaintiff to sue for retaliation if the plaintiff reported a \
+    violation of law in good faith"
+  holding := "A report made in good faith is protected even if the conduct was not in fact a violation \
+    (El Paso Healthcare System, Ltd. v. Murphy, 518 S.W.3d 412 (Tex. 2017))."
+  changed := true
+  currency := "§ 161.134 was last amended in 2015 (S.B. 219), before the decision."
+
+def trueReportWithoutGoodFaith : OpenQuestion where
+  sections := [(.HS, "161.134")]
+  question := "§ 161.134(a) protects reporting \"a violation of law\". Is an employee protected who \
+    reports conduct that in fact violated the law, but without a good-faith belief that it did?"
+  assumed := "Yes (`protectedReport`): (a) does not mention good faith; (f)'s presumption still \
+    requires it (`s134_f_presumed`), so the employee must prove the reason for the action."
+
+theorem trueReportWithoutGoodFaith_settled : Settled trueReportWithoutGoodFaith := sorry
 
 def actionBeforeReport : OpenQuestion where
   sections := [(.HS, "161.134")]
@@ -1422,7 +1467,18 @@ def suitDayRollsOver : OpenQuestion where
     day?"
   assumed := "Yes (`s134_h_lastDay`)."
 
-theorem suitDayRollsOver_settled : Settled suitDayRollsOver := sorry
+def suitDayRollsOver_statute : StatuteAnswer suitDayRollsOver where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "The period for suing 'before the 180th day' has the 179th day as its last day. If that day \
+    is a weekend or legal holiday, suit may be brought on the next business day. Health & \
+    Safety Code § 1.002 applies ch. 311 unless the code expressly provides otherwise, and § \
+    161.134 does not. Civ. Prac. & Rem. Code § 16.072 gives a like extension for any \
+    limitations period (to the next day county offices are open)."
+  changed := false
 
 def officerConditionReach : OpenQuestion where
   sections := [(.HS, "161.032")]
@@ -1438,10 +1494,25 @@ def oldTextUnitAlone : OpenQuestion where
   sections := [(.HS, "312.003")]
   question := "Before June 12, 2017, § 312.003 asked that a medical and dental unit \"and\" a \
     supported school agree. Is a unit's agreement without a school enough?"
-  assumed := "Yes, as Bustillos v. Jacobs, 190 S.W.3d 728, 735 (Tex. App.—San Antonio 2005, no \
-    pet.) is reported to hold (its opinion is not on disk; Franka v. Velasquez left it open)."
+  assumed := "Yes: \"and\" is read as \"or\", so the unit's or a supported school's agreement \
+    alone is enough (`s003_applies`); first written as the unit's agreement alone sufficing but \
+    not a school's."
 
-theorem oldTextUnitAlone_settled : Settled oldTextUnitAlone := sorry
+def oldTextUnitAlone_ruling : Ruling oldTextUnitAlone where
+  citation := "Bustillos v. Jacobs, 190 S.W.3d 728, 735 (Tex. App.—San Antonio 2005, no pet.)"
+  opinion := 1617074
+  court := .appeals
+  words := "We hold that this is an instance in which the word “and” should be construed as a \
+    disjunctive instead of a conjunctive ... section 312.003 requires evidence of an agreement \
+    by UTHSC to provide medical training or patient care in a “public hospital,”"
+  holding := "Under the text before June 12, 2017, 'and' in § 312.003 is read as 'or', so a unit's \
+    agreement without a school's is enough (Bustillos v. Jacobs, 190 S.W.3d 728 (Tex. App.—San \
+    Antonio 2005, no pet.)). On that reading a school's agreement alone also suffices, though the \
+    case concerned a unit's."
+  changed := true
+  currency := "S.B. 1066 (2017), effective June 12, 2017, changed the text to 'or' and added nonprofit \
+    hospitals; the holding concerns the former text only. Franka v. Velasquez, 332 S.W.3d 367 \
+    (Tex. 2011), expressly did not decide the point."
 
 def contractMustTakeEffect : OpenQuestion where
   sections := [(.HS, "312.003"), (.HS, "312.005"), (.HS, "312.007")]
@@ -1598,7 +1669,17 @@ def arrangementDayRollsOver : OpenQuestion where
     Code § 311.014(b) give the next business day?"
   assumed := "Yes (`s002_a1_lastDay`)."
 
-theorem arrangementDayRollsOver_settled : Settled arrangementDayRollsOver := sorry
+def arrangementDayRollsOver_statute : StatuteAnswer arrangementDayRollsOver where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "§ 711.002(a-1) gives a period in which to act, ending the day before the earlier of the \
+    6th day after notice or the 10th day after death. When that last day is a weekend or legal \
+    holiday, the period runs to the next business day. Health & Safety Code § 1.002 applies \
+    ch. 311 unless the code expressly provides otherwise, and § 711.002 does not."
+  changed := false
 
 def unwillingnessRebuttable : OpenQuestion where
   sections := [(.HS, "711.002")]

@@ -1123,7 +1123,24 @@ def outsideJurisdiction : OpenQuestion where
     jurisdiction to arrest for a traffic violation that art. 14.03(d) and (g) do not cover?"
   assumed := "No: outside it, art. 14.03(d) and (g) are the authority."
 
-theorem outsideJurisdiction_settled : Settled outsideJurisdiction := sorry
+def outsideJurisdiction_ruling : Ruling outsideJurisdiction where
+  citation := "State v. Kurtz, 152 S.W.3d 72 (Tex. Crim. App. 2004)"
+  opinion := 1499576
+  court := .highest
+  words := "Section 543.001 of the Transportation Code provides generally, “Any peace officer may \
+    arrest without warrant a person found committing a violation of this subtitle,” ... reject \
+    the State’s argument that no statute limited Officer Boyd’s traffic stop of Kurtz. This \
+    clause of Article 14.03(g) limited it."
+  holding := "Section 543.001 does not free an officer outside his jurisdiction from the limits of art. \
+    14.03. Where art. 14.03 withholds authority for a Rules of the Road violation there, the \
+    warrantless stop or arrest is unlawful."
+  changed := false
+  currency := "Art. 14.03(g) was rewritten after Kurtz. Under current (g)(1), officers described by art. \
+    2A.001(1), (2) and (5) may not arrest outside jurisdiction for Subtitle C violations. \
+    Under (g)(2), municipal officers may do so only within the county or counties of the \
+    employing city. Kurtz's statement that only DPS officers may do so, and its result on its \
+    own facts, no longer hold for city officers within those counties. 543.001 is unchanged \
+    since 1995."
 
 /-- `Driving.leftOfCenter`. -/
 def centerAndCenterLine : OpenQuestion where

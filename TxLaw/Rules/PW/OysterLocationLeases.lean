@@ -629,7 +629,18 @@ def restorationAcreage : OpenQuestion where
 theorem march1OnClosedDay_settled : Settled march1OnClosedDay := sorry
 theorem latePenaltyDueDate_settled : Settled latePenaltyDueDate := sorry
 theorem lateFeeRounding_settled : Settled lateFeeRounding := sorry
-theorem lowerCommissionFigure_settled : Settled lowerCommissionFigure := sorry
+
+def lowerCommissionFigure_statute : StatuteAnswer lowerCommissionFigure where
+  citation := "Tex. Parks & Wild. Code § 76.017(a)"
+  code := .PW
+  sect := "76.017"
+  words := "In lieu of that payment, the commission may set the required payment under this section in \
+    a greater amount."
+  holding := "No. Section 76.017(a) lets the commission set the required payment in place of $6 per acre \
+    per year only in a greater amount. A figure that is not greater than $6 per acre for a \
+    location therefore does not displace the statutory payment for that location."
+  changed := false
+
 theorem provisoAcreage_settled : Settled provisoAcreage := sorry
 theorem overCapAgent_settled : Settled overCapAgent := sorry
 theorem restorationAcreage_settled : Settled restorationAcreage := sorry

@@ -609,7 +609,19 @@ def savingsWindowOpens : OpenQuestion where
 theorem unreasonableTermIsAbsent_settled : Settled unreasonableTermIsAbsent := sorry
 theorem goodsCreditMeasure_settled : Settled goodsCreditMeasure := sorry
 theorem resaleFailing2706_settled : Settled resaleFailing2706 := sorry
-theorem offsetsAdd_settled : Settled offsetsAdd := sorry
+
+def offsetsAdd_statute : StatuteAnswer offsetsAdd where
+  citation := "Tex. Bus. & Com. Code § 2.718(c)"
+  code := .BC
+  sect := "2.718"
+  words := "is subject to offset to the extent that the seller establishes (1) a right to recover \
+    damages under the provisions of this chapter other than Subsection (a), and (2) the amount \
+    or value of any benefits received by the buyer"
+  holding := "Yes. § 2.718(c) subjects the restitution to offset to the extent the seller establishes \
+    both its damages under (c)(1) and the buyer's benefits under (c)(2), joined by 'and'. This \
+    does not decide whether a single item that falls under both may be counted twice."
+  changed := false
+
 theorem invalidLimitationTerm_settled : Settled invalidLimitationTerm := sorry
 theorem savingsWindowOpens_settled : Settled savingsWindowOpens := sorry
 

@@ -797,7 +797,18 @@ def proceedsDueOnAWeekend : OpenQuestion where
     begins only when the extended limit expires (`interestStart`). The case law has not been \
     searched for this."
 
-theorem proceedsDueOnAWeekend_settled : Settled proceedsDueOnAWeekend := sorry
+def proceedsDueOnAWeekend_statute : StatuteAnswer proceedsDueOnAWeekend where
+  citation := "Tex. Gov't Code § 311.014(b); Tex. Nat. Res. Code §§ 1.002, 91.402(a), 91.403(a)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "The 120, 60 and 90 days in § 91.402(a) are periods of days, and Natural Resources Code § \
+    1.002 applies chapter 311. Neither 'on or before' nor 'no later than' expressly provides \
+    otherwise, so a last day that is a Saturday, Sunday or legal holiday carries to the next \
+    business day, and § 91.403(a) interest begins only when the extended limit expires. This \
+    does not decide how a time fixed by a lease or other agreement runs."
+  changed := false
 
 end CaseLaw
 

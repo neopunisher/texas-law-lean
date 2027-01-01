@@ -689,7 +689,17 @@ def commonLawGrounds : OpenQuestion where
   assumed := "No. Only the listed grounds vacate; § 171.087 requires confirmation unless \
     grounds under § 171.088 or § 171.091 are offered."
 
-theorem commonLawGrounds_settled : Settled commonLawGrounds := sorry
+def commonLawGrounds_ruling : Ruling commonLawGrounds where
+  citation := "Hoskins v. Hoskins, 497 S.W.3d 490 (Tex. 2016)"
+  opinion := 5285798
+  court := .highest
+  words := "The TAA’s plain language confirms that, in proceedings governed by that statute, section \
+    171.088 provides the. exclusive grounds for vacatur of an arbitration award."
+  holding := "In proceedings governed by the Texas Arbitration Act, § 171.088 states the only grounds \
+    for vacating an award. Manifest disregard and other unlisted common-law grounds are not \
+    available."
+  changed := false
+  currency := "Secs. 171.087 and 171.088 (1997) are unamended."
 
 /-- `a2A`. -/
 def prejudiceApartFromPartiality : OpenQuestion where
@@ -720,7 +730,20 @@ def rehearingWithDeniedConfirmation : OpenQuestion where
     also vacates the award and directs a rehearing, which (a)(5) does not reach?"
   assumed := "Yes. An order that denies confirmation is listed, whatever else it does."
 
-theorem rehearingWithDeniedConfirmation_settled : Settled rehearingWithDeniedConfirmation := sorry
+def rehearingWithDeniedConfirmation_ruling : Ruling rehearingWithDeniedConfirmation where
+  citation := "East Texas Salt Water Disposal Co. v. Werline, 307 S.W.3d 267 (Tex. 2010)"
+  opinion := 2829000
+  court := .highest
+  words := "An order denying confirmation can be appealed, just as subsection (3) provides, including \
+    a denial of confirmation in the form of a vacatur with rehearing"
+  holding := "An order denying confirmation is appealable under § 171.098(a)(3) even though it also \
+    vacates the award and directs a new arbitration. The Court also explained, beyond what the \
+    judgment needed, that a vacatur with rehearing limited to correcting, clarifying or \
+    completing the award so that confirmation can be decided is not a denial and is not \
+    appealable."
+  changed := false
+  currency := "Sec. 171.098 was amended in 2025 (H.B. 40), but (a)(3) and (a)(5) still read as Werline \
+    construed them."
 
 /-- `probate_not_named`. -/
 def statutoryProbateUnder51016 : OpenQuestion where

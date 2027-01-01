@@ -618,17 +618,25 @@ structure Event where
   paragraph it is charged under (an (a)(5) or § 164.053 item, say). It need not be
   set where the constructor says so (`Conduct.performsAbortion`). -/
   performanceOfAbortion : Bool := false
+  /-- The abortion was performed in response to, that is because of, the medical
+  emergency. That the condition existed does not show it: a physician may not
+  have known of it. -/
+  performedInResponse : Bool := false
 
 /-- § 164.052(d), S.B. 31, in force 20 June 2025. -/
 def dSince : Day := date 2025 6 20
 
 /-- (d): "the performance of an abortion in response to a medical emergency
-described by Section 170A.002(b)(2)". **Choices:** it is tested by the day of
-the abortion (`emergencyBarByAbortionDate`), and "in response to" is taken as
-met when the condition existed (`inResponseToEmergency`). -/
+described by Section 170A.002(b)(2)". The condition must be one (b)(2)
+describes, and the abortion must have been performed "in response to" it, that
+is because of it (`performedInResponse`). A condition that merely existed, such
+as one the physician did not know of, is not something the abortion responded
+to. The answer is recorded in `CaseLaw.inResponseToEmergency_statute`.
+**A choice:** it is tested by the day of the abortion
+(`emergencyBarByAbortionDate`). -/
 def emergencyPerformance (e : Event) : Bool :=
   (e.conduct.performsAbortion || e.performanceOfAbortion) && s170A002b2 e.emergency &&
-  decide (dSince ≤ e.day)
+  e.performedInResponse && decide (dSince ≤ e.day)
 
 /-- (d): "the board may not take action against a physician regarding" such a
 performance. It is read to reach any action regarding that abortion, on any
@@ -649,31 +657,37 @@ private def impairmentRisk : Judgment :=
 
 private def lateWithoutListedException : Conduct := .lateAbortion true true false false false
 
-#guard prohibitedPractice ⟨.physician, date 2026 1 5, .superiority true false, [], false⟩
-#guard !prohibitedPractice ⟨.physician, date 2026 1 5, .superiority true true, [], false⟩
-#guard !prohibitedPractice ⟨.other, date 2026 1 5, .falseApplication, [], false⟩
-#guard prohibitedPractice ⟨.applicant, date 2026 1 5, .dishonorable [] true false true, [], false⟩
-#guard !prohibitedPractice ⟨.applicant, date 2026 1 5, .dishonorable [.billingViolation] false false false, [], false⟩
-#guard !prohibitedPractice ⟨.physician, date 2023 8 31, .genderProcedure true true, [], false⟩
-#guard prohibitedPractice ⟨.physician, date 2023 9 1, .genderProcedure true true, [], false⟩
-#guard !prohibitedPractice ⟨.physician, date 2021 8 31, .pelvicExam true false false false false, [], false⟩
-#guard prohibitedPractice ⟨.physician, date 2021 9 1, .pelvicExam true false false false false, [], false⟩
-#guard !prohibitedPractice ⟨.physician, date 2022 1 1, .pelvicExam true false true false false, [], false⟩
-#guard !prohibitedPractice ⟨.applicant, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false⟩
-#guard boardBarred ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false⟩
-#guard !boardBarred ⟨.applicant, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false⟩
-#guard prohibitedPractice ⟨.physician, date 2025 6 19, lateWithoutListedException, [impairmentRisk], false⟩
-#guard !prohibitedPractice ⟨.physician, date 2025 6 20, lateWithoutListedException, [impairmentRisk], false⟩
-#guard prohibitedPractice ⟨.physician, date 2026 1 5, .minorAbortion true false false, [], false⟩
-#guard !prohibitedPractice ⟨.physician, date 2026 1 5, .minorAbortion true false true, [], false⟩
-#guard !prohibitedPractice ⟨.physician, date 2017 8 31, .prohibitedMethod .attempts .g, [], false⟩
+#guard prohibitedPractice ⟨.physician, date 2026 1 5, .superiority true false, [], false, false⟩
+#guard !prohibitedPractice ⟨.physician, date 2026 1 5, .superiority true true, [], false, false⟩
+#guard !prohibitedPractice ⟨.other, date 2026 1 5, .falseApplication, [], false, false⟩
+#guard prohibitedPractice ⟨.applicant, date 2026 1 5, .dishonorable [] true false true, [], false, false⟩
+#guard !prohibitedPractice ⟨.applicant, date 2026 1 5, .dishonorable [.billingViolation] false false false, [], false, false⟩
+#guard !prohibitedPractice ⟨.physician, date 2023 8 31, .genderProcedure true true, [], false, false⟩
+#guard prohibitedPractice ⟨.physician, date 2023 9 1, .genderProcedure true true, [], false, false⟩
+#guard !prohibitedPractice ⟨.physician, date 2021 8 31, .pelvicExam true false false false false, [], false, false⟩
+#guard prohibitedPractice ⟨.physician, date 2021 9 1, .pelvicExam true false false false false, [], false, false⟩
+#guard !prohibitedPractice ⟨.physician, date 2022 1 1, .pelvicExam true false true false false, [], false, false⟩
+#guard !prohibitedPractice ⟨.applicant, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false, true⟩
+#guard boardBarred ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false, true⟩
+#guard !boardBarred ⟨.applicant, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false, true⟩
+#guard prohibitedPractice ⟨.physician, date 2025 6 19, lateWithoutListedException, [impairmentRisk], false, true⟩
+#guard !prohibitedPractice ⟨.physician, date 2025 6 20, lateWithoutListedException, [impairmentRisk], false, true⟩
+#guard prohibitedPractice ⟨.physician, date 2026 1 5, .minorAbortion true false false, [], false, false⟩
+#guard !prohibitedPractice ⟨.physician, date 2026 1 5, .minorAbortion true false true, [], false, false⟩
+#guard !prohibitedPractice ⟨.physician, date 2017 8 31, .prohibitedMethod .attempts .g, [], false, false⟩
+-- (d), "in response to": the condition existed, but the abortion was not
+-- performed because of it. The practice is prohibited and nothing is barred.
+#guard prohibitedPractice
+  ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false, false⟩
+#guard !boardBarred
+  ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false, false⟩
 -- (d), first clause: the same emergency abortion charged under (a)(5).
 #guard prohibitedPractice
   ⟨.physician, date 2026 1 5, .dishonorable [.nontherapeutic true false] false false false,
-   [impairmentRisk], false⟩
+   [impairmentRisk], false, true⟩
 #guard !prohibitedPractice
   ⟨.physician, date 2026 1 5, .dishonorable [.nontherapeutic true false] false false false,
-   [impairmentRisk], true⟩
+   [impairmentRisk], true, true⟩
 
 /-! ### § 164.052(c): keeping the consent form -/
 
@@ -911,7 +925,7 @@ def certifiedCopyConclusive (certifiedCopy : Bool) : ProvedUnder → Bool
 #guard certifiedCopyConclusive true .d && !certifiedCopyConclusive true .e
 
 private def emergencyLate : Event :=
-  ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false⟩
+  ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false, true⟩
 
 #guard boardPower
   { standing := .physician, events := [emergencyLate], ruleViolation := some {},
@@ -1084,7 +1098,8 @@ theorem free_and_unprofessed (s : Service) (h₁ : s.professesPhysician = false)
 
 /-- **Listed conduct needs no separate finding** of likely deception or injury. -/
 theorem listed_conduct_suffices (l : Listed) (h : l.met = true) (bad deceive injure : Bool)
-    (d : Day) : prohibitedPractice ⟨.physician, d, .dishonorable [l] bad deceive injure, [], false⟩ = true := by
+    (d : Day) : prohibitedPractice
+      ⟨.physician, d, .dishonorable [l] bad deceive injure, [], false, false⟩ = true := by
   simp [prohibitedPractice, Conduct.reachedOn, Conduct.since, Conduct.met, emergencyPerformance,
     Conduct.performsAbortion, h]
 
@@ -1097,7 +1112,7 @@ theorem pain_exception_removes_listed_route (p : AbuserPrescription)
 
 example : prohibitedPractice ⟨.physician, date 2026 1 5, .dishonorable
     [.abuserPrescription { knownAbuser := true, day := date 2026 1 5, treatingIntractablePain := true }]
-    true false true, [], false⟩ = true := by decide
+    true false true, [], false, false⟩ = true := by decide
 
 /-- **A prohibited practice lets the board act** under § 164.051(a)(1). -/
 theorem practice_is_a_ground (r : Record) (e : Event) (he : e ∈ r.events)
@@ -1121,12 +1136,15 @@ theorem revoked_applicant_refused (r : Record) (h₁ : r.standing = .applicant) 
   simp [boardPower, this]
 
 /-- **The late-abortion paragraph and (d) answer differently.** A risk of
-impairment is none of (18)(A)–(C), so the paragraph's words are met, yet under
-(d) there is no prohibited practice and the board may not act. -/
+impairment is none of (18)(A)–(C), so the paragraph's words are met, yet where
+the abortion was performed in response to it, under (d) there is no prohibited
+practice and the board may not act. -/
 theorem late_abortion_two_answers :
     lateWithoutListedException.met .physician [impairmentRisk] = true ∧
-    prohibitedPractice ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false⟩ = false ∧
-    boardBarred ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false⟩ = true := by
+    prohibitedPractice
+      ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false, true⟩ = false ∧
+    boardBarred
+      ⟨.physician, date 2026 1 5, lateWithoutListedException, [impairmentRisk], false, true⟩ = true := by
   decide
 
 /-- **An emergency performance is never a prohibited practice**, whatever
@@ -1231,7 +1249,18 @@ def consentOrOrder : OpenQuestion where
     lacking, or whenever either is?"
   assumed := "Only when both are lacking: consent or an order suffices."
 
-theorem consentOrOrder_settled : Settled consentOrOrder := sorry
+def consentOrOrder_statute : StatuteAnswer consentOrOrder where
+  citation := "Tex. Fam. Code § 33.003(i-3); Tex. Occ. Code § 164.052(a)(19)"
+  code := .FA
+  sect := "33.003"
+  words := "The court shall enter an order authorizing the minor to consent to the performance of the \
+    abortion without notification to and consent of a parent, managing conservator, or \
+    guardian"
+  holding := "§ 164.052(a)(19) refers to a court order 'as provided by Section 33.003 or 33.004, Family \
+    Code'. That order authorizes the minor to consent without a parent's consent, so requiring \
+    both would defeat it. For (a)(19), either the written consent or an order suffices; other \
+    requirements of Family Code chapter 33 are separate."
+  changed := false
 
 /-- `boardBarred`: other grounds. -/
 def emergencyBarEveryGround : OpenQuestion where
@@ -1362,9 +1391,19 @@ def inResponseToEmergency : OpenQuestion where
   sections := [(.OC, "164.052"), (.HS, "170A.002")]
   question := "§ 164.052(d) protects an abortion performed 'in response to' a medical emergency. Is \
     it enough that the condition existed, or must the abortion have been performed because of it?"
-  assumed := "That the condition existed is enough."
+  assumed := "The abortion must have been performed because of the emergency; first written as the \
+    condition having existed being enough."
 
-theorem inResponseToEmergency_settled : Settled inResponseToEmergency := sorry
+def inResponseToEmergency_statute : StatuteAnswer inResponseToEmergency where
+  citation := "Tex. Occ. Code § 164.052(d)"
+  code := .OC
+  sect := "164.052"
+  words := "the performance of an abortion in response to a medical emergency described by Section \
+    170A.002(b)(2), Health and Safety Code."
+  holding := "'In response to' requires that the abortion was performed because of the emergency. A \
+    condition that merely existed, for instance one the physician did not know of, is not \
+    something the abortion responded to."
+  changed := true
 
 /-- `mustRevoke`: the overlap of the two licenses. -/
 def overlapOfLicenses : OpenQuestion where

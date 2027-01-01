@@ -678,7 +678,20 @@ def earlyOpeningWithoutStateOpening : OpenQuestion where
   question := "When the State makes no opening statement, may the defendant's counsel still \
     open before the State's testimony under art. 36.01(b)?"
   assumed := "No (`s3601_b_early`): (b) places the statement immediately after the State's."
-theorem earlyOpeningWithoutStateOpening_settled : Settled earlyOpeningWithoutStateOpening := sorry
+
+def earlyOpeningWithoutStateOpening_ruling : Ruling earlyOpeningWithoutStateOpening where
+  citation := "Moore v. State, 868 S.W.2d 787, 790-91 (Tex. Crim. App. 1993)"
+  opinion := 1728609
+  court := .highest
+  words := "We therefore conclude art. 36.01(b) of the Texas Code of Criminal Procedure is \
+    inapplicable in cases in which the State waives opening ... statement. In such cases, the \
+    defendant may make an opening statement upon the close of the State's case in chief \
+    pursuant to art. 36.01(a)."
+  holding := "When the State makes no opening statement, art. 36.01(b) gives the defense no right to \
+    open before the State's testimony; it may open after the State rests under art. 36.01(a). \
+    Moore does not say whether a court may allow an early opening in its discretion."
+  changed := false
+  currency := "Art. 36.01 was last amended in 1987, adding subsection (b), the text Moore construed."
 
 def lawOutsideTheCode : OpenQuestion where
   sections := [(.CR, "36.13"), (.CR, "38.04")]
@@ -686,7 +699,20 @@ def lawOutsideTheCode : OpenQuestion where
     38.04 excepts what is provided by law. Does a law outside the Code that directs proof or \
     weight limit the jury?"
   assumed := "Yes (`juryAloneJudges` follows art. 38.04)."
-theorem lawOutsideTheCode_settled : Settled lawOutsideTheCode := sorry
+
+def lawOutsideTheCode_statute : StatuteAnswer lawOutsideTheCode where
+  citation := "Tex. Code Crim. Proc. art. 38.04"
+  code := .CR
+  sect := "38.04"
+  words := "except where it is provided by law that proof of any particular fact is to be taken as \
+    either conclusive or presumptive proof of the existence of another fact, or where the law \
+    directs that a certain degree of weight is to be attached to a certain species of \
+    evidence."
+  holding := "Yes. Art. 38.04 excepts what is provided 'by law', not only by this Code. Art. 38.04 is \
+    itself a provision of this Code, so art. 36.13's 'unless otherwise provided in this Code' \
+    admits its exception. A law outside the Code that directs proof or weight therefore \
+    qualifies the jury's role, to the extent that law provides and the constitutions allow."
+  changed := false
 
 def factGivenToAnother : OpenQuestion where
   sections := [(.CR, "36.13"), (.CR, "38.04"), (.CR, "42.013")]
@@ -695,7 +721,19 @@ def factGivenToAnother : OpenQuestion where
     otherwise provides. Does a provision of the Code that gives a fact to the court, such as \
     art. 42.013, take that fact from the jury?"
   assumed := "Yes (`juryAloneJudges` follows art. 36.13's proviso)."
-theorem factGivenToAnother_settled : Settled factGivenToAnother := sorry
+
+def factGivenToAnother_statute : StatuteAnswer factGivenToAnother where
+  citation := "Tex. Code Crim. Proc. art. 36.13"
+  code := .CR
+  sect := "36.13"
+  words := "Unless otherwise provided in this Code, the jury is the exclusive judge of the facts"
+  holding := "Yes. Art. 36.13 makes the jury the exclusive judge of the facts \"unless otherwise \
+    provided in this Code\", and art. 42.013, added in 1993, provides otherwise by giving the \
+    family violence finding to the court. That later, specific provision also prevails over \
+    the general \"in all cases\" of art. 38.04 (Gov't Code §§ 311.025-.026). This is a \
+    statutory answer only; constitutional jury-right limits on facts that raise punishment are \
+    a separate matter."
+  changed := false
 
 def reasonableDoubtOnGuiltyPlea : OpenQuestion where
   sections := [(.CR, "38.03"), (.CR, "1.15")]

@@ -1141,7 +1141,18 @@ def unclaimedPeriodRollsOver : OpenQuestion where
     holiday?"
   assumed := "Yes (`twoYearsAfter`)."
 
-theorem unclaimedPeriodRollsOver_settled : Settled unclaimedPeriodRollsOver := sorry
+def unclaimedPeriodRollsOver_statute : StatuteAnswer unclaimedPeriodRollsOver where
+  citation := "Tex. Gov't Code §§ 311.014(b), 501.014(c)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. The 'two years after' notice or death in § 501.014(c) is a period in a code to which \
+    chapter 311 applies (§ 311.002), and § 311.014(b) reaches 'any period'. So a last day that \
+    is a Saturday, Sunday, or legal holiday is extended to the next day that is not one. This \
+    does not decide whether the duty to send the money arises on that last day or only after \
+    it."
+  changed := false
 
 def reconsiderationPeriodRollsOver : OpenQuestion where
   sections := [(.GV, "508.149"), (.GV, "311.014")]
@@ -1149,7 +1160,16 @@ def reconsiderationPeriodRollsOver : OpenQuestion where
     legal holiday?"
   assumed := "Yes (`s149d_within`)."
 
-theorem reconsiderationPeriodRollsOver_settled : Settled reconsiderationPeriodRollsOver := sorry
+def reconsiderationPeriodRollsOver_statute : StatuteAnswer reconsiderationPeriodRollsOver where
+  citation := "Tex. Gov't Code §§ 311.014(b), 508.149(d)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. 'During the two years after the date of the determination' in § 508.149(d) is a \
+    period within which the panel must act. Chapter 311 applies to the Government Code, and \
+    (b) extends the last day of any period."
+  changed := false
 
 def dutyOnLastDay : OpenQuestion where
   sections := [(.GV, "501.014")]

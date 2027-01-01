@@ -694,7 +694,17 @@ def indictmentWaiver : OpenQuestion where
   question := "§ 10 gives no waiver of indictment. May art. 1.141 let an accused waive it?"
   assumed := "Yes, for a noncapital felony, as art. 1.141 provides."
 
-theorem indictmentWaiver_settled : Settled indictmentWaiver := sorry
+def indictmentWaiver_ruling : Ruling indictmentWaiver where
+  citation := "King v. State, 473 S.W.2d 43 (Tex. Crim. App. 1971)"
+  opinion := 1728504
+  court := .highest
+  words := "We, therefore, hold that Article 1.141, supra, is not violative of Article I, Sec. 10 of \
+    our State Constitution."
+  holding := "Art. 1.141 is constitutional: a represented accused in a noncapital felony may waive \
+    indictment as the article provides."
+  changed := false
+  currency := "Art. 1.141 (added 1971) has no amendments in the source note; art. I, sec. 10 was last \
+    amended in 1918. Both read as they did when King was decided."
 
 def nonCitizens : OpenQuestion where
   sections := [(.CN, "1.19"), (.CR, "1.04")]

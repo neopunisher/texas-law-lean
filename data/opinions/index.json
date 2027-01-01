@@ -1,4 +1,16 @@
 {
+ "894666": {
+  "court": "tex",
+  "filed": "2005-05-13",
+  "name": "Austin Nursing Center, Inc. v. Lovato",
+  "cluster": "894666"
+ },
+ "894708": {
+  "court": "tex",
+  "filed": "2006-03-17",
+  "name": "Tesco American, Inc. v. Strong Industries, Inc.",
+  "cluster": "894708"
+ },
  "894744": {
   "court": "tex",
   "filed": "2006-06-23",
@@ -83,6 +95,18 @@
   "name": "Nafta Traders, Inc. v. Quinn",
   "cluster": "895318"
  },
+ "895342": {
+  "court": "tex",
+  "filed": "2011-07-01",
+  "name": "Andrade v. NAACP of Austin",
+  "cluster": "895342"
+ },
+ "895357": {
+  "court": "tex",
+  "filed": "2011-08-26",
+  "name": "INSURANCE OF STATE OF PENNSYLAVANIA v. Muro",
+  "cluster": "895357"
+ },
  "895390": {
   "court": "tex",
   "filed": "2012-02-24",
@@ -131,6 +155,12 @@
   "name": "State v. White",
   "cluster": "1382619"
  },
+ "1384262": {
+  "court": "texcrimapp",
+  "filed": "2002-05-06",
+  "name": "Keeter v. State",
+  "cluster": "1384262"
+ },
  "1384404": {
   "court": "txctapp12",
   "filed": "2008-03-31",
@@ -160,6 +190,12 @@
   "filed": "2007-08-23",
   "name": "Olibas v. Gomez",
   "cluster": "1404284"
+ },
+ "1423685": {
+  "court": "texcrimapp",
+  "filed": "2007-01-10",
+  "name": "Ex Parte Lewis",
+  "cluster": "1423685"
  },
  "1439878": {
   "court": "txctapp5",
@@ -203,17 +239,47 @@
   "name": "Muniz v. State",
   "cluster": "1471480"
  },
+ "1473451": {
+  "court": "tex",
+  "filed": "2000-11-09",
+  "name": "City of Fort Worth v. Zimlich",
+  "cluster": "1473451"
+ },
+ "1484883": {
+  "court": "tex",
+  "filed": "1977-07-13",
+  "name": "Eggemeyer v. Eggemeyer",
+  "cluster": "1484883"
+ },
  "1491499": {
   "court": "txctapp14",
   "filed": "1998-03-26",
   "name": "Texas Department of Public Safety v. Guajardo",
   "cluster": "1491499"
  },
+ "1499576": {
+  "court": "texcrimapp",
+  "filed": "2004-10-20",
+  "name": "State v. Kurtz",
+  "cluster": "1499576"
+ },
+ "1504764": {
+  "court": "txctapp1",
+  "filed": "2004-10-21",
+  "name": "In Re Alsenz",
+  "cluster": "1504764"
+ },
  "1507491": {
   "court": "txctapp10",
   "filed": "2006-05-31",
   "name": "Oscar Renda Contracting, Inc. v. H & S Supply Co.",
   "cluster": "1507491"
+ },
+ "1508332": {
+  "court": "txctapp1",
+  "filed": "2006-07-27",
+  "name": "City of Houston v. Levingston",
+  "cluster": "1508332"
  },
  "1511564": {
   "court": "texcrimapp",
@@ -239,6 +305,18 @@
   "name": "Ex Parte Matthews",
   "cluster": "1517216"
  },
+ "1522556": {
+  "court": "texcrimapp",
+  "filed": "1979-06-13",
+  "name": "Ex Parte Deaton",
+  "cluster": "1522556"
+ },
+ "1523266": {
+  "court": "tex",
+  "filed": "1995-09-14",
+  "name": "Texas Department of Human Services v. Hinds",
+  "cluster": "1523266"
+ },
  "1533215": {
   "court": "texcrimapp",
   "filed": "1999-02-03",
@@ -251,6 +329,12 @@
   "name": "Resnick v. State",
   "cluster": "1569110",
   "court_note": "From data/derived/caselaw/case-index.csv, cluster 1569110; the opinion is in no candidate list."
+ },
+ "1575753": {
+  "court": "texcrimapp",
+  "filed": "1992-03-25",
+  "name": "State v. Hall",
+  "cluster": "1575753"
  },
  "1578041": {
   "court": "txctapp5",
@@ -287,6 +371,18 @@
   "filed": "2002-02-21",
   "name": "Texas Natural Resource Conservation Commission v. Sierra Club",
   "cluster": "1591426"
+ },
+ "1617074": {
+  "court": "txctapp4",
+  "filed": "2005-12-14",
+  "name": "Bustillos v. Jacobs",
+  "cluster": "1617074"
+ },
+ "1618977": {
+  "court": "texcrimapp",
+  "filed": "1990-06-20",
+  "name": "Garcia v. State",
+  "cluster": "1618977"
  },
  "1621057": {
   "court": "tex",
@@ -330,6 +426,12 @@
   "name": "Herring v. State",
   "cluster": "1672847"
  },
+ "1673077": {
+  "court": "txctapp5",
+  "filed": "2006-08-28",
+  "name": "State v. Boyd",
+  "cluster": "1673077"
+ },
  "1686904": {
   "court": "tex",
   "filed": "1996-07-12",
@@ -353,6 +455,18 @@
   "filed": "1991-01-23",
   "name": "Jones v. State",
   "cluster": "1718219"
+ },
+ "1728504": {
+  "court": "texcrimapp",
+  "filed": "1971-11-23",
+  "name": "King v. State",
+  "cluster": "1728504"
+ },
+ "1728609": {
+  "court": "texcrimapp",
+  "filed": "1993-11-24",
+  "name": "Moore v. State",
+  "cluster": "1728609"
  },
  "1736363": {
   "court": "texcrimapp",
@@ -390,11 +504,29 @@
   "name": "Ex Parte Geiken",
   "cluster": "1755481"
  },
+ "1756958": {
+  "court": "texcrimapp",
+  "filed": "1994-09-14",
+  "name": "England v. State",
+  "cluster": "1756958"
+ },
+ "1764910": {
+  "court": "texcrimapp",
+  "filed": "2008-12-10",
+  "name": "State v. Sheppard",
+  "cluster": "1764910"
+ },
  "1766632": {
   "court": "texcrimapp",
   "filed": "1992-05-06",
   "name": "Butler v. State",
   "cluster": "1766632"
+ },
+ "1768224": {
+  "court": "tex",
+  "filed": "1996-08-16",
+  "name": "CSR LTD. v. Link",
+  "cluster": "1768224"
  },
  "1768830": {
   "court": "texcrimapp",
@@ -450,6 +582,12 @@
   "name": "Markowski v. City of Marlin",
   "cluster": "1781249"
  },
+ "1783180": {
+  "court": "texcrimapp",
+  "filed": "1983-05-04",
+  "name": "Davis v. State",
+  "cluster": "1783180"
+ },
  "1790393": {
   "court": "txctapp1",
   "filed": "2005-03-10",
@@ -486,6 +624,12 @@
   "name": "Quick v. City of Austin",
   "cluster": "1870416"
  },
+ "1878442": {
+  "court": "txctapp3",
+  "filed": "2004-05-13",
+  "name": "Cadle Co. v. Wilson",
+  "cluster": "1878442"
+ },
  "1880986": {
   "court": "txctapp1",
   "filed": "2003-08-21",
@@ -509,6 +653,12 @@
   "filed": "2000-08-24",
   "name": "Tune v. Texas Department of Public Safety",
   "cluster": "1992017"
+ },
+ "2004949": {
+  "court": "txctapp1",
+  "filed": "2007-05-15",
+  "name": "Indian Beach Property Owners' Ass'n v. Linden",
+  "cluster": "2004949"
  },
  "2099504": {
   "court": "tex",
@@ -552,6 +702,12 @@
   "name": "Safety National Casualty Corp. v. State",
   "cluster": "2189890"
  },
+ "2190790": {
+  "court": "texcrimapp",
+  "filed": "2008-12-17",
+  "name": "Roberts v. State",
+  "cluster": "2190790"
+ },
  "2192696": {
   "court": "texcrimapp",
   "filed": "1999-11-10",
@@ -563,6 +719,12 @@
   "filed": "1999-12-15",
   "name": "Smith v. State",
   "cluster": "2192762"
+ },
+ "2270572": {
+  "court": "txctapp5",
+  "filed": "2007-06-15",
+  "name": "Twin City Fire Insurance Co. v. Vega-Garcia",
+  "cluster": "2270572"
  },
  "2272329": {
   "court": "txctapp5",
@@ -593,6 +755,30 @@
   "filed": "2001-09-27",
   "name": "Burnom v. State",
   "cluster": "2336160"
+ },
+ "2340812": {
+  "court": "tex",
+  "filed": "2005-03-11",
+  "name": "University of Texas Medical Branch at Galveston v. Barrett",
+  "cluster": "2340812"
+ },
+ "2352363": {
+  "court": "txctapp4",
+  "filed": "2005-06-17",
+  "name": "INS. CO. OF STATE OF PENNSYLVANIA v. Orosco",
+  "cluster": "2352363"
+ },
+ "2355771": {
+  "court": "txctapp5",
+  "filed": "2007-12-18",
+  "name": "Dallas County v. Posey",
+  "cluster": "2355771"
+ },
+ "2355899": {
+  "court": "txctapp5",
+  "filed": "2007-12-12",
+  "name": "PACCAR FINANCIAL CORP. v. Potter",
+  "cluster": "2355899"
  },
  "2357447": {
   "court": "txctapp3",
@@ -642,6 +828,12 @@
   "name": "Serna v. State",
   "cluster": "2384823"
  },
+ "2387416": {
+  "court": "tex",
+  "filed": "1999-01-07",
+  "name": "In Re Long",
+  "cluster": "2387416"
+ },
  "2389878": {
   "court": "tex",
   "filed": "1999-04-15",
@@ -653,6 +845,18 @@
   "filed": "1988-06-29",
   "name": "Cheney v. State",
   "cluster": "2406069"
+ },
+ "2407882": {
+  "court": "texcrimapp",
+  "filed": "1983-04-06",
+  "name": "Beck v. State",
+  "cluster": "2407882"
+ },
+ "2409793": {
+  "court": "texcrimapp",
+  "filed": "1986-09-24",
+  "name": "Williams v. State",
+  "cluster": "2409793"
  },
  "2424965": {
   "court": "tex",
@@ -702,6 +906,18 @@
   "name": "Russell v. Ingersoll-Rand Co.",
   "cluster": "2447600"
  },
+ "2449492": {
+  "court": "texcrimapp",
+  "filed": "1981-05-20",
+  "name": "Minx v. State",
+  "cluster": "2449492"
+ },
+ "2451930": {
+  "court": "tex",
+  "filed": "1992-04-22",
+  "name": "John v. State",
+  "cluster": "2451930"
+ },
  "2452885": {
   "court": "texcrimapp",
   "filed": "1998-12-16",
@@ -726,11 +942,23 @@
   "name": "Brooks v. State",
   "cluster": "2460055"
  },
+ "2461089": {
+  "court": "texcrimapp",
+  "filed": "1986-07-02",
+  "name": "Robbins v. State",
+  "cluster": "2461089"
+ },
  "2461314": {
   "court": "texcrimapp",
   "filed": "1991-09-18",
   "name": "Flowers v. State",
   "cluster": "2461314"
+ },
+ "2461353": {
+  "court": "texcrimapp",
+  "filed": "1991-09-18",
+  "name": "Sodipo v. State",
+  "cluster": "2461353"
  },
  "2463775": {
   "court": "texcrimapp",
@@ -750,11 +978,41 @@
   "name": "Janecka v. State",
   "cluster": "2467162"
  },
+ "2538822": {
+  "court": "texcrimapp",
+  "filed": "2011-06-22",
+  "name": "Sorrells v. State",
+  "cluster": "2538822"
+ },
  "2541563": {
   "court": "tex",
   "filed": "2011-04-29",
   "name": "Roccaforte v. Jefferson County",
   "cluster": "2541563"
+ },
+ "2541935": {
+  "court": "txctapp4",
+  "filed": "2011-03-02",
+  "name": "Southwest Olshan Foundation Repair Co. v. Gonzales",
+  "cluster": "2541935"
+ },
+ "2545997": {
+  "court": "texcrimapp",
+  "filed": "2011-06-15",
+  "name": "Young v. State",
+  "cluster": "2545997"
+ },
+ "2546778": {
+  "court": "texcrimapp",
+  "filed": "2011-04-06",
+  "name": "State v. Rodriguez",
+  "cluster": "2546778"
+ },
+ "2548033": {
+  "court": "txctapp14",
+  "filed": "2011-12-22",
+  "name": "In Re Potts",
+  "cluster": "2548033"
  },
  "2737219": {
   "court": "txctapp2",
@@ -773,6 +1031,18 @@
   "filed": "2013-04-05",
   "name": "Texas Department of Transportation and City of Edinburg v. A.P.I. Pipe and Supply, L.L.C. and Paisano Service Company, Inc.",
   "cluster": "2828796"
+ },
+ "2829000": {
+  "court": "tex",
+  "filed": "2010-03-12",
+  "name": "East Texas Salt Water Disposal Company, Inc. v. Richard Leon Werline",
+  "cluster": "2829000"
+ },
+ "2831326": {
+  "court": "tex",
+  "filed": "2013-08-30",
+  "name": "Canutillo Independent School District v. Yusuf Elias Farran",
+  "cluster": "2831326"
  },
  "2831387": {
   "court": "tex",
@@ -804,11 +1074,23 @@
   "name": "Mid-Century Insurance Company v. Texas Workers' Compensation Commission",
   "cluster": "2872050"
  },
+ "2923804": {
+  "court": "txctapp13",
+  "filed": "2007-08-28",
+  "name": "Duane Conkey, Administrator of the Estate of Raymond Conkey v. Candace Tonkens, Administrator of the Estate of Amy Ann Conkey",
+  "cluster": "2923804"
+ },
  "2924061": {
   "court": "txctapp13",
   "filed": "2007-05-17",
   "name": "Ruth C. Thomas and John W. Thomas D/B/A Tramites Migratorios v. State",
   "cluster": "2924061"
+ },
+ "2934600": {
+  "court": "txctapp14",
+  "filed": "2008-03-04",
+  "name": "in the Interest of A.S., D.S. and L.A.S",
+  "cluster": "2934600"
  },
  "2940618": {
   "court": "texcrimapp",
@@ -827,6 +1109,18 @@
   "filed": "2011-12-30",
   "name": "Ralph Kelly v. First State Bank Central Texas",
   "cluster": "2953105"
+ },
+ "2957550": {
+  "court": "txctapp3",
+  "filed": "2013-02-22",
+  "name": "Angelica Mitchell Moore and Kevin Alexander Moore v. Donna M. Brown and Alvin Benard Brown",
+  "cluster": "2957550"
+ },
+ "2984093": {
+  "court": "txctapp14",
+  "filed": "2014-05-06",
+  "name": "the University of Texas Health Science Center at Houston v. Teresa McQueen and Clarence McQueen, Jr.",
+  "cluster": "2984093"
  },
  "2987863": {
   "court": "txctapp14",
@@ -864,11 +1158,29 @@
   "name": "Rex Smith v. Kelly Davis and Amber Davis",
   "cluster": "3069078"
  },
+ "3071521": {
+  "court": "txctapp12",
+  "filed": "2014-07-23",
+  "name": "Darlene Fike as Next Friend of Hunter E. Bodine, a Minor Child v. Travis Miller",
+  "cluster": "3071521"
+ },
+ "3082607": {
+  "court": "txctapp4",
+  "filed": "2015-04-08",
+  "name": "Donald F. Huff v. State",
+  "cluster": "3082607"
+ },
  "3084591": {
   "court": "txctapp11",
   "filed": "2012-08-09",
   "name": "Joe R. Cooksey v. State of Texas",
   "cluster": "3084591"
+ },
+ "3094863": {
+  "court": "txctapp2",
+  "filed": "2014-01-30",
+  "name": "Steven Ifeoluwa Adetomiwa, Jr. A/K/A Steven Ifeoluwn Adetomiwa, Jr. v. State",
+  "cluster": "3094863"
  },
  "3099813": {
   "court": "txctapp1",
@@ -887,6 +1199,12 @@
   "filed": "2013-12-05",
   "name": "Frederick H. Garrett v. State",
   "cluster": "3111414"
+ },
+ "3126246": {
+  "court": "txctapp2",
+  "filed": "2010-12-02",
+  "name": "in the Interest of T.T.F., a Child",
+  "cluster": "3126246"
  },
  "3130190": {
   "court": "txctapp4",
@@ -913,6 +1231,12 @@
   "cluster": "",
   "court_note": "From the opinion's caption: Fourteenth Court of Appeals, No. 14-14-00739-CV."
  },
+ "3218032": {
+  "court": "texapp",
+  "filed": "2016-06-23",
+  "name": "Super Ventures, Inc. and Abu Tuarb Tariq v. Saiqa S. Chaudhry",
+  "cluster": "3218138"
+ },
  "3933543": {
   "court": "tex",
   "filed": "1937-06-30",
@@ -937,11 +1261,30 @@
   "name": "KBG Investments, LLC v. Greenspoint Property Owners' Association, Inc.",
   "cluster": "4274917"
  },
+ "4057450": {
+  "court": "txctapp14",
+  "filed": "2015-11-10",
+  "name": "Ex Parte Marcos M. Flores",
+  "cluster": "4280189",
+  "court_note": "CourtListener files it under tex; the caption is the Fourteenth Court of Appeals, No. 14-14-00663-CR (483 S.W.3d 632)."
+ },
  "4095862": {
   "court": "texcrimapp",
   "filed": "2016-11-02",
   "name": "Schunior, Victor Manuel Jr.",
   "cluster": "4318601"
+ },
+ "4164819": {
+  "court": "tex",
+  "filed": "2017-04-28",
+  "name": "El Paso Healthcare System, Ltd., D/B/A Las Palmas Medical Center v. Laura Murphy",
+  "cluster": "4387566"
+ },
+ "4285230": {
+  "court": "tex",
+  "filed": "2018-06-15",
+  "name": "in the Interest of H.S., a Minor Child",
+  "cluster": "4507977"
  },
  "4290437": {
   "court": "tex",
@@ -960,6 +1303,12 @@
   "filed": "2018-09-26",
   "name": "in the Interest of O. R. M., Jr., M. M. and O. M., Children",
   "cluster": "4539826"
+ },
+ "4318917": {
+  "court": "tex",
+  "filed": "2018-10-05",
+  "name": "Wasson Interests, Ltd. v. City of Jacksonville, Texas",
+  "cluster": "4541664"
  },
  "4394116": {
   "court": "tex",
@@ -985,6 +1334,12 @@
   "name": "Glenn Hegar, Comptroller of Public Accounts of the State of Texas And Ken Paxton, Attorney General of the State of Texas v. American Multi-Cinema, Inc.",
   "cluster": "4742291"
  },
+ "4528385": {
+  "court": "txctapp14",
+  "filed": "2020-04-23",
+  "name": "Olga Gutierrez, Individually & Independent Administrator With Will Annexed for the Estate of Enedina Gutierrez v. Don Lorenz and Judy Lorenz",
+  "cluster": "4748038"
+ },
  "4532298": {
   "court": "texcrimapp",
   "filed": "2020-05-06",
@@ -1003,11 +1358,23 @@
   "name": "Andy Brumley and Sheri Brumley v. Richard Howard McDuff and Sara Sullivan McDuff, Individually and as Co-Trustees of the McDuff Trust, the Erin Elizabeth McDuff Trust, and the MacKie Ann McDuff Trust Erin Elizabeth McDuff, Individually and as Co-Trustee of the Erin Elizabeth McDuff Trust And MacKie Ann McDuff, Individually and as Co-Trustee of the MacKie Ann McDuff Trust",
   "cluster": "4854464"
  },
+ "4687184": {
+  "court": "tex",
+  "filed": "2021-05-14",
+  "name": "Ex Parte R.P.G.P.",
+  "cluster": "4883405"
+ },
  "4691389": {
   "court": "tex",
   "filed": "2021-05-28",
   "name": "Angela Davis, as President of Nea-Dallas (A Local Affiliate of Texas State Teachers Association), on Behalf of All Affected Members and Named Individuals v. Mike Morath, Commissioner of Education of the State of Texas, and Dallas Independent School District, a Public Body Corporate",
   "cluster": "4887610"
+ },
+ "4905542": {
+  "court": "texapp",
+  "filed": "1880-07-01",
+  "name": "Watson v. State",
+  "cluster": "5088206"
  },
  "5083826": {
   "court": "texapp",
@@ -1069,6 +1436,12 @@
   "name": "In re Lee",
   "cluster": "5285774"
  },
+ "5284467": {
+  "court": "texapp",
+  "filed": "2015-08-13",
+  "name": "Ginn v. NCI Building Systems, Inc.",
+  "cluster": "5445989"
+ },
  "5285590": {
   "court": "texapp",
   "filed": "2016-05-26",
@@ -1080,6 +1453,12 @@
   "filed": "2016-06-16",
   "name": "Heritage Operating, L.P. v. Barbers Hill Independent School District",
   "cluster": "5447138"
+ },
+ "5285798": {
+  "court": "tex",
+  "filed": "2016-05-20",
+  "name": "Hoskins v. Hoskins",
+  "cluster": "5447189"
  },
  "5286319": {
   "court": "texcrimapp",
@@ -1098,6 +1477,12 @@
   "filed": "2017-02-24",
   "name": "Texas State Board of Examiners v. Texas Medical Ass'n",
   "cluster": "5447793"
+ },
+ "5286895": {
+  "court": "texcrimapp",
+  "filed": "2017-04-05",
+  "name": "Powell v. Hocker",
+  "cluster": "5448170"
  },
  "5287090": {
   "court": "tex",
@@ -1147,6 +1532,12 @@
   "name": "State v. Cortez",
   "cluster": "6241264"
  },
+ "6108509": {
+  "court": "texcrimapp",
+  "filed": "2018-04-25",
+  "name": "Boyett v. State",
+  "cluster": "6241479"
+ },
  "6108566": {
   "court": "tex",
   "filed": "2018-04-27",
@@ -1164,6 +1555,12 @@
   "filed": "2017-11-09",
   "name": "City of Donna v. Ramirez",
   "cluster": "6241711"
+ },
+ "6108820": {
+  "court": "texcrimapp",
+  "filed": "2018-06-06",
+  "name": "Ex parte Kussmaul",
+  "cluster": "6241764"
  },
  "6108934": {
   "court": "tex",
@@ -1189,6 +1586,12 @@
   "name": "Sirius Xm Radio, Inc. v. Glenn Hegar, Comptroller of Public Accounts and Ken Paxton, Attorney General of the State of Texas",
   "cluster": "6455008"
  },
+ "8481292": {
+  "court": "texcrimapp",
+  "filed": "2022-11-02",
+  "name": "Hardin, Sheila Jo",
+  "cluster": "8508923"
+ },
  "9372216": {
   "court": "txctapp14",
   "filed": "2023-02-14",
@@ -1200,6 +1603,12 @@
   "filed": "2023-03-01",
   "name": "Frank Herrera v. Inverterra Holdings, LLC",
   "cluster": "9381783"
+ },
+ "9394411": {
+  "court": "txctapp1",
+  "filed": "2023-05-09",
+  "name": "Six Brothers Concrete Pumping, LLC v. Texas Workforce Commission and Martin Tomczak",
+  "cluster": "9398935"
  },
  "9402891": {
   "court": "tex",
@@ -1279,6 +1688,12 @@
   "name": "Aaron Glenn Haygood v. Margarita Garza De Escabedo",
   "cluster": "2829381"
  },
+ "9810729": {
+  "court": "tex",
+  "filed": "2012-06-08",
+  "name": "Ahf-Arbors at Huntsville I, LLC and Ahf-Arbors at Huntsville II, Llc v. Walker County Appraisal District",
+  "cluster": "2829473"
+ },
  "9810953": {
   "court": "tex",
   "filed": "2013-08-30",
@@ -1339,6 +1754,12 @@
   "name": "Mike Morath, Commissioner of Education, in His Official Capacity Glenn Hegar, Texas Comptroller of Public Accounts, in His Official Capacity The Texas State Board of Education And the Texas Education Agency v. the Texas Taxpayer and Student Fairness Coalition Calhoun County Isd Edgewood Isd Fort Bend Isd Texas Charter School Association And Joyce Coleman",
   "cluster": "3203659"
  },
+ "9824158": {
+  "court": "tex",
+  "filed": "2016-06-10",
+  "name": "State v. One (1) 2004 Lincoln Navigator, Vin 5lmfu27rx4lj28242",
+  "cluster": "3214107"
+ },
  "9824212": {
   "court": "tex",
   "filed": "2016-06-17",
@@ -1350,6 +1771,12 @@
   "filed": "1997-12-10",
   "name": "Hatch v. State",
   "cluster": "1616490"
+ },
+ "9879294": {
+  "court": "tex",
+  "filed": "2017-06-16",
+  "name": "Ron Sommers, as Chapter 7 Trustee for Alabama and Dunlavy, Ltd., Flat Stone II, Ltd., and Flat Stone, Ltd., and as Successor in Interest to Jay Cohen, Individually and as Trustee of the Jhc Trusts I and Ii v. Sandcastle Homes, Inc.",
+  "cluster": "4444094"
  },
  "9881356": {
   "court": "texcrimapp",
@@ -1381,6 +1808,18 @@
   "name": "J-W Power Company v. Sterling County Appraisal District",
   "cluster": "9518707"
  },
+ "10224512": {
+  "court": "tex",
+  "filed": "2024-06-21",
+  "name": "Mary Louise Serafine v. Karin Crump, in Her Individual and Official Capacities as Presiding Judge of the 250th Civil District Court of Travis County, Texas Melissa Goodwin, David Puryear, and Bob Pemberton in Their Individual and Official Capacities as Former Justices of the Third Court of Appeals at Austin, Texas",
+  "cluster": "9757900"
+ },
+ "10453730": {
+  "court": "tex",
+  "filed": "2024-06-28",
+  "name": "Mary Alice Keyes and Sean Leo Nadeau v. David Weller and Integritech Advisors, LLC",
+  "cluster": "9987121"
+ },
  "10485014": {
   "court": "tex",
   "filed": "2020-05-08",
@@ -1394,11 +1833,29 @@
   "cluster": "10362460",
   "court_note": "CourtListener files it under txctapp15. Its caption is the Supreme Court of Texas, Misc. Docket No. 25-9013, order under Tex. R. App. P. 27a, per curiam, delivered March 14, 2025."
  },
+ "11062954": {
+  "court": "texcrimapp",
+  "filed": "2025-05-28",
+  "name": "Green, Gary David",
+  "cluster": "10596366"
+ },
  "11070266": {
   "court": "tex",
   "filed": "2024-12-31",
   "name": "The City of Austin v. Noel Powell",
   "cluster": "10603678"
+ },
+ "11070285": {
+  "court": "tex",
+  "filed": "2024-12-31",
+  "name": "425 Soledad, Ltd. and 425 Loneliness, Ltd. v. Crvi Riverwalk Hospitality, LLC",
+  "cluster": "10603697"
+ },
+ "11070318": {
+  "court": "tex",
+  "filed": "2025-05-09",
+  "name": "Michael A. Pohl v. Mark Kentrell Cheatham, Sr.",
+  "cluster": "10603730"
  },
  "11070319": {
   "court": "tex",

@@ -1220,7 +1220,18 @@ def oneOffensePerMove : OpenQuestion where
     or two?"
   assumed := "One offense for each change of address (`offensesForMove`)."
 
-theorem oneOffensePerMove_settled : Settled oneOffensePerMove := sorry
+def oneOffensePerMove_ruling : Ruling oneOffensePerMove where
+  citation := "Young v. State, 341 S.W.3d 417, 427-28 (Tex. Crim. App. 2011)"
+  opinion := 2545997
+  court := .highest
+  words := "Reporting a change of address \"not later than the seventh day before the intended \
+    change\" and \"not later than the ... seventh day after changing the address\" are \
+    therefore alternative manners and means of committing a single offense."
+  holding := "Failing to report before a move and failing to report after it are two ways of committing \
+    one offense for each change of address (Young, 341 S.W.3d at 426-28)."
+  changed := false
+  currency := "Art. 62.055 was amended in 2009 and 2021, and art. 62.102 in 2013 and 2025. The duty to \
+    report both before and after a move remains."
 
 def culpableMentalState : OpenQuestion where
   sections := [(.CR, "62.102"), (.PE, "6.02")]

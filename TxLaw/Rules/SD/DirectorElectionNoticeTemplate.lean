@@ -525,7 +525,15 @@ def atLeastCounting : OpenQuestion where
   assumed := "Days are counted under GV § 311.014(a): publication on the 35th (or 30th) \
     day before the election is timely (`atLeastDaysBefore`, not `atLeastDaysBeforeClear`)."
 
-theorem atLeastCounting_settled : Settled atLeastCounting := sorry
+def atLeastCounting_statute : StatuteAnswer atLeastCounting where
+  citation := "Tex. Gov't Code § 311.014(a)"
+  code := .GV
+  sect := "311.014"
+  words := "In computing a period of days, the first day is excluded and the last day is included."
+  holding := "Publication on the 35th (or 30th) day before the election is enough. Chapter 311 applies \
+    through Spec. Dist. Code § 1.002. The publication day is excluded and election day \
+    included, which gives 35 (30) days. The sections do not ask for clear or full days."
+  changed := false
 
 /-- `s1005_053`, `s1008_052`, `complies` and `compliesEL` depend on this. -/
 def oneTime : OpenQuestion where
@@ -548,7 +556,19 @@ def electionWeekend : OpenQuestion where
     Election Code § 1.006(a) make publication on the next regular business day timely?"
   assumed := "Yes (`timelyEL`, `compliesEL`); `timely` and `complies` are the sections read alone."
 
-theorem electionWeekend_settled : Settled electionWeekend := sorry
+def electionWeekend_statute : StatuteAnswer electionWeekend where
+  citation := "Tex. Elec. Code § 1.006(a); see § 1.002"
+  code := .EL
+  sect := "1.006"
+  words := "If the last day for performance of an act is a Saturday, Sunday, or legal state or \
+    national holiday, the act is timely if performed on the next regular business day, except \
+    as otherwise provided by this code."
+  holding := "Yes. Publishing the notice is an act with a last day, the 35th or 30th day before the \
+    election. § 1.002(a) applies the code to all general and special elections, and § 1.002(b) \
+    makes it supersede a conflicting outside statute that does not expressly provide \
+    otherwise, which these SD sections do not. Where the legislature wanted a different result \
+    for a counted-back deadline it said so (for example § 84.007(c))."
+  changed := false
 
 end CaseLaw
 

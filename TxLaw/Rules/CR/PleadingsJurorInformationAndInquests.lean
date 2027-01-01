@@ -1502,7 +1502,18 @@ def criminalDistrictAttorney : OpenQuestion where
     district attorney an information?"
   assumed := "Yes (`a2120_filer`)."
 
-theorem criminalDistrictAttorney_settled : Settled criminalDistrictAttorney := sorry
+def criminalDistrictAttorney_statute : StatuteAnswer criminalDistrictAttorney where
+  citation := "Tex. Gov't Code § 44.255(a) (McLennan County; see the parallel county sections of ch. 44)"
+  code := .GV
+  sect := "44.255"
+  words := "The criminal district attorney of McLennan County has all the powers, duties, and \
+    privileges in McLennan County that are conferred by law on county and district attorneys."
+  holding := "Yes. Tex. Const. art. V, § 12(b) speaks of an information presented by \"an attorney for \
+    the State\", and the county sections of Gov't Code ch. 44 that provide for a criminal \
+    district attorney give that officer the powers and duties, or the representation of the \
+    State, that district and county attorneys have (for example § 44.255(a), McLennan County). \
+    Filing an information is among them."
+  changed := false
 
 def expiredProvisionalLicense : OpenQuestion where
   sections := [(.CR, "49.25"), (.OC, "155.101")]
@@ -1534,7 +1545,17 @@ def sixtiethDayRolls : OpenQuestion where
     period run to the next working day?"
   assumed := "Yes, by Gov't Code § 311.014(b) (`s7d_due`)."
 
-theorem sixtiethDayRolls_settled : Settled sixtiethDayRolls := sorry
+def sixtiethDayRolls_statute : StatuteAnswer sixtiethDayRolls where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. 'Not later than ... the 60th day after the date the investigation began' is a \
+    forward-counted period whose last day is extended. Ch. 311 reaches this later amendment of \
+    art. 49.25 through § 311.002(2). The extended 60th day is then compared with the \
+    10-working-day date."
+  changed := false
 
 def disasterExcusesRequest : OpenQuestion where
   sections := [(.CR, "49.25")]

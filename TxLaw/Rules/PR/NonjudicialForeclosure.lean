@@ -31,10 +31,12 @@ def lawfulSaleDay (d : Day) : Bool :=
   (isFirstTuesday d && !isExcludedDay d) ||
     (d.weekday == 2 && isFirstTuesday (d.minus 1) && isExcludedDay (d.minus 1))
 
-/-- (a) and (c), in minutes after midnight: noticed to begin between 10 a.m. and
-4 p.m., and begun at that time or within three hours after. -/
+/-- (a) and (c), in minutes after midnight. The sale itself, not only the noticed
+time, is to be held between 10 a.m. and 4 p.m. (a), and it begins at the noticed
+time or within three hours after (c). (c) makes no exception to (a), so a sale
+does not begin after 4 p.m. When the sale ends is not read. -/
 def lawfulStart (noticed begun : Nat) : Bool :=
-  600 ≤ noticed && noticed ≤ 960 && noticed ≤ begun && begun ≤ noticed + 180
+  600 ≤ noticed && noticed ≤ 960 && noticed ≤ begun && begun ≤ noticed + 180 && begun ≤ 960
 
 /-! ## Notice -/
 
@@ -104,8 +106,10 @@ example : lawfulSaleDay (date 2028 7 4) = false ∧ lawfulSaleDay (date 2028 7 5
 example : lawfulSaleDay (date 2030 1 2) = true ∧ lawfulSaleDay (date 2030 1 8) = false := by decide
 example : lawfulSaleDay (date 2026 1 6) = true := by decide
 example : lawfulStart 600 780 = true ∧ lawfulStart 600 781 = false := by decide
-/-- A sale noticed for 4 p.m. may begin at 7 p.m. -/
-example : lawfulStart 960 1140 = true := by decide
+/-- A sale noticed for 4 p.m. may begin then, but not a minute later, although
+(c)'s three hours have not run. -/
+example : lawfulStart 960 960 = true ∧ lawfulStart 960 961 = false ∧
+    lawfulStart 960 1140 = false := by decide
 
 namespace CaseLaw
 
@@ -114,9 +118,20 @@ def lateStart : OpenQuestion where
   sections := [(.PR, "51.002")]
   question := "§ 51.002(a) requires a sale 'held between 10 a.m. and 4 p.m.' and (c) lets it \
     begin up to three hours after the noticed time. May a sale noticed near 4 p.m. begin after it?"
-  assumed := "Yes: (a) is read to bound the noticed time, and (c) the start."
+  assumed := "No: the sale must be held, and so must begin, between 10 a.m. and 4 p.m.; first written as \
+    (a) bounding the noticed time and (c) the start."
 
-theorem lateStart_settled : Settled lateStart := sorry
+def lateStart_statute : StatuteAnswer lateStart where
+  citation := "Tex. Prop. Code § 51.002(a), (c)"
+  code := .PR
+  sect := "51.002"
+  words := "must be a public sale at auction held between 10 a.m. and 4 p.m. of the first Tuesday of a \
+    month"
+  holding := "(a) requires the sale itself, not just the noticed time, to be held between 10 a.m. and 4 \
+    p.m. (c) adds a second limit, that it begin at the noticed time or not later than three \
+    hours after; it grants no exception to (a). Both can be obeyed, so a sale may not begin \
+    after 4 p.m."
+  changed := true
 
 end CaseLaw
 

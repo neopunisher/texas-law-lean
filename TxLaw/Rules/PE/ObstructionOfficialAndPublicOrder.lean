@@ -1949,7 +1949,20 @@ def assistanceAndCovertEntry : OpenQuestion where
   assumed := "Yes: (c) is a defense to prosecution under (b), and (c)(2) is tied to no one act \
     under it (`Defense.applies`)."
 
-theorem assistanceAndCovertEntry_settled : Settled assistanceAndCovertEntry := sorry
+def assistanceAndCovertEntry_statute : StatuteAnswer assistanceAndCovertEntry where
+  citation := "Tex. Penal Code § 16.02(c)(2)"
+  code := .PE
+  sect := "16.02"
+  words := "It is an affirmative defense to prosecution under Subsection (b) that: ... provides \
+    information, facilities, or technical assistance to an investigative or law enforcement \
+    officer who is authorized as provided by this section to intercept a wire, oral, or \
+    electronic communication"
+  holding := "Subsection (c) states affirmative defenses to prosecution under Subsection (b), which \
+    includes covert entry in (b)(4). Several of its subdivisions speak only of intercepting, \
+    disclosing or using, but (c)(2) speaks of providing information, facilities or technical \
+    assistance and is tied to no act in (b), so it may be raised. Whether what the accused did \
+    was such assistance to an officer authorized to intercept is a question of fact."
+  changed := false
 
 /-- `iDefense`; `iDefenseSomePortion` is the other reading. -/
 def portionLeftBehind : OpenQuestion where

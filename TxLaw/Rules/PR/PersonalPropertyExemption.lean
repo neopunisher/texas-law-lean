@@ -670,9 +670,33 @@ def securedCreditorExceptB4 : OpenQuestion where
     `s001b4` protects."
 
 theorem familyOrSingleExclusive_settled : Settled familyOrSingleExclusive := sorry
-theorem whichAggregateLimitation_settled : Settled whichAggregateLimitation := sorry
+
+def whichAggregateLimitation_statute : StatuteAnswer whichAggregateLimitation where
+  citation := "Tex. Prop. Code § 42.002(a)(6); § 42.001(a), (d)"
+  code := .PR
+  sect := "42.002"
+  words := "jewelry not to exceed 25 percent of the aggregate limitations prescribed by Section \
+    42.001(a)"
+  holding := "§ 42.001(a) prescribes a $100,000 limitation for family property and a $50,000 one for a \
+    single adult outside a family. The plural names those alternatives, and only the one \
+    prescribed for the debtor's property applies, so the 25 percent is of that figure. (d) \
+    uses the same phrase."
+  changed := false
+
 theorem liensItemByItem_settled : Settled liensItemByItem := sorry
-theorem aggregateIsACap_settled : Settled aggregateIsACap := sorry
+
+def aggregateIsACap_statute : StatuteAnswer aggregateIsACap where
+  citation := "Tex. Prop. Code § 42.003(b); § 42.001(a)"
+  code := .PR
+  sect := "42.003"
+  words := "If the aggregate value of a debtor's personal property exceeds the amount exempt from \
+    seizure under Section 42.001(a), the debtor may designate the portion of the property to \
+    be levied on."
+  holding := "When the aggregate exceeds the limit, there is still an 'amount exempt' and only a \
+    designated 'portion' is levied on. So the § 42.001(a) figure is a cap, and exceeding it \
+    does not forfeit the whole exemption."
+  changed := false
+
 theorem commissionsNetOfLiens_settled : Settled commissionsNetOfLiens := sorry
 theorem jewelryNetOfLiens_settled : Settled jewelryNetOfLiens := sorry
 theorem tradeVehicleOutsideA9_settled : Settled tradeVehicleOutsideA9 := sorry

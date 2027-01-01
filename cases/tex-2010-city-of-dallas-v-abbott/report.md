@@ -115,6 +115,8 @@ Open questions these results assume an answer to:
   *Assumed:* No: (a-1) applies only when the date is not provable, the request came by US mail, was properly addressed and has a postmark (`S301.a1`); otherwise the actual date governs (`S301.received`).
 - When both § 552.301(f) (must release, may not ask) and (g) (may ask for another decision) apply to the same information, may the body ask for a decision?  
   *Assumed:* Yes: (g) governs, as the more specific provision (§ 311.026(b)) or as a carve-out from (f) (§ 311.026(a)) (`S301.mayAsk`).
+- When a court judgment has held the precise information at issue public and the three conditions of § 552.301(g) are also met for a prior attorney general decision on it, may the governmental body still ask the attorney general for another decision?  
+  *Assumed:* Yes: `S301.mayAsk` is `true` whenever (g)'s conditions are met, since `Prior.determinedPublic` does not record whether the attorney general or a court determined that the information is public.
 - What does "Except as provided by Section 552.3031" in § 552.308(a) and (b) take out of the mail and interagency-mail rules?  
   *Assumed:* The whole of (a) and (b) for any document § 552.3031 requires to be filed electronically (`mustEfile` in `S308.a`, `S308.b`).
 

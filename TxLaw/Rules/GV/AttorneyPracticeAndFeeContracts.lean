@@ -633,7 +633,17 @@ def nonresidentOutOfState : OpenQuestion where
     solicitation outside Texas?"
   assumed := "No (`withinReach`)."
 
-theorem nonresidentOutOfState_settled : Settled nonresidentOutOfState := sorry
+def nonresidentOutOfState_ruling : Ruling nonresidentOutOfState where
+  citation := "Pohl v. Cheatham, No. 23-0045 (Tex. May 9, 2025)"
+  opinion := 11070318
+  court := .highest
+  words := "we conclude that Section 82.0651(a) does not extend to the nonresident clients’ claims \
+    because the conduct that is the statute’s focus—the solicitation of a legal-services \
+    contract through illegal barratry—occurred outside Texas."
+  holding := "§ 82.0651(a) does not reach nonresident clients solicited and contracted outside Texas."
+  changed := false
+  currency := "H.B. 4325, effective September 1, 2025, after the opinion, changed only the penalty in § \
+    82.0651(d)(1). Subsection (a) is unchanged and no clause extends it outside Texas."
 
 /-- `withinReach`. -/
 def otherForeignContacts : OpenQuestion where

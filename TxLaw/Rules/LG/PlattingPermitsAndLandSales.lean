@@ -1828,14 +1828,39 @@ def othersMayBuyStrips : OpenQuestion where
 
 theorem groundwaterClauses_settled : Settled groundwaterClauses := sorry
 theorem severalCopies_settled : Settled severalCopies := sorry
-theorem calendarDaysRoll_settled : Settled calendarDaysRoll := sorry
+
+def calendarDaysRoll_statute : StatuteAnswer calendarDaysRoll where
+  citation := "Tex. Gov't Code § 311.014(b); Tex. Loc. Gov't Code §§ 1.002, 214.0012(a)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "The 30 days are a period, and Local Gov't Code § 1.002 applies chapter 311 to this code. \
+    'Calendar days' only says that every day is counted, as opposed to business days. It does \
+    not say the last day may fall on a closed day, so (b) extends it."
+  changed := false
+
 theorem ofRecordScope_settled : Settled ofRecordScope := sorry
 theorem partialReversalFees_settled : Settled partialReversalFees := sorry
 theorem leastDelayScope_settled : Settled leastDelayScope := sorry
 theorem sameSubdivisionAgency_settled : Settled sameSubdivisionAgency := sorry
 theorem oldTextPlans_settled : Settled oldTextPlans := sorry
 theorem oldFilingDate_settled : Settled oldFilingDate := sorry
-theorem firstOfTwoEvents_settled : Settled firstOfTwoEvents := sorry
+
+def firstOfTwoEvents_statute : StatuteAnswer firstOfTwoEvents where
+  citation := "Tex. Loc. Gov't Code § 245.002(b)"
+  code := .LG
+  sect := "245.002"
+  words := "requirements in effect at the time the original application for the first permit in that \
+    series is filed shall be the sole basis for consideration of all subsequent permits \
+    required for the completion of the project."
+  holding := "Subsection (b) makes all permits for a project one series, expressly counting preliminary \
+    plans, plats and development permits together, so the requirements in effect at the first \
+    filing (one giving fair notice, where (a-1) applies) are the basis for later permits. A \
+    later filing does not move the date, although under (d) the permit holder may take \
+    advantage of later changes that enhance or protect the project."
+  changed := false
+
 theorem expiredApplication_settled : Settled expiredApplication := sorry
 theorem enhanceScope_settled : Settled enhanceScope := sorry
 theorem commencedOnTheDay_settled : Settled commencedOnTheDay := sorry

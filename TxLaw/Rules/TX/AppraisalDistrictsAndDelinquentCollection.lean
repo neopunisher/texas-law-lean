@@ -1514,10 +1514,30 @@ def windowReachesG : OpenQuestion where
     postponement required by § 41.45(g)?"
   assumed := "Yes: \"The hearing may not be postponed\" is general."
 
-theorem mixedYears_settled : Settled mixedYears := sorry
+def mixedYears_statute : StatuteAnswer mixedYears where
+  citation := "Tex. Tax Code § 23.51(1)"
+  code := .TX
+  sect := "23.51"
+  words := "has been devoted principally to agricultural use or to production of timber or forest \
+    products for five of the preceding seven years"
+  holding := "Yes. The count is of years in which the land was devoted to either use, so a year of \
+    either one counts toward the five."
+  changed := false
+
 theorem exoticRuminantGame_settled : Settled exoticRuminantGame := sorry
 theorem noticeDayRolls_settled : Settled noticeDayRolls := sorry
-theorem beesOutsideAcreage_settled : Settled beesOutsideAcreage := sorry
+
+def beesOutsideAcreage_statute : StatuteAnswer beesOutsideAcreage where
+  citation := "Tex. Tax Code § 23.51(2)"
+  code := .TX
+  sect := "23.51"
+  words := "provided that the land used is not less than 5 or more than 20 acres."
+  holding := "No. Bee keeping is brought into 'agricultural use' on an express acreage condition, and \
+    reading 'not limited to' to let it in outside that range would erase the proviso. This \
+    does not disqualify land that meets the definition through some other agricultural \
+    activity."
+  changed := false
+
 theorem netToLandRounding_settled : Settled netToLandRounding := sorry
 theorem julyFirstPayment_settled : Settled julyFirstPayment := sorry
 
@@ -1556,7 +1576,20 @@ def primaFacieReach_ruling : Ruling primaFacieReach where
   currency := "The court applied § 33.47(a) as amended in 1999, the present text."
 
 theorem goodCauseBeyondMistake_settled : Settled goodCauseBeyondMistake := sorry
-theorem countBackRoll_settled : Settled countBackRoll := sorry
+
+def countBackRoll_statute : StatuteAnswer countBackRoll where
+  citation := "Tex. Tax Code § 1.06"
+  code := .TX
+  sect := "1.06"
+  words := "An act is timely if: (1) the last day for the performance of the act is: (A) a Saturday, \
+    Sunday, or legal state or national holiday; ... and (2) the act is performed on the next \
+    regular business day."
+  holding := "Yes. § 41.45(b-1) and (b-4) require the owner's notice not later than the 5th or 10th day \
+    before the hearing, which is the last day for performing that act. If it is a Saturday, \
+    Sunday or legal holiday, § 1.06 makes the act timely on the next regular business day. Its \
+    words do not distinguish deadlines counted backward."
+  changed := false
+
 theorem determineWithSpareMembers_settled : Settled determineWithSpareMembers := sorry
 theorem windowReachesG_settled : Settled windowReachesG := sorry
 

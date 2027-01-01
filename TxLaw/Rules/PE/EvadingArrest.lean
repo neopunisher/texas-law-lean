@@ -12,7 +12,7 @@ misdemeanor, except that the offense is". This file calls them `V1` (printed
 first) and `V2` (printed second). The page's markers give `V1` to 2011 ch. 839
 (H.B. 3423), § 4, and ch. 391 (S.B. 496), § 1, and `V2` to ch. 920 (S.B. 1416),
 § 3, acts of one session; they do not give the dates of enactment.
-Both are modelled, clause by clause, and nothing here picks one:
+Both are modelled, clause by clause (`bGrade`, `bDash1`). Read one at a time:
 
 * a first flight in a vehicle is a state jail felony under V1 and a third
   degree felony under V2 (`first_vehicle_flight_two_grades`);
@@ -28,31 +28,32 @@ Both are modelled, clause by clause, and nothing here picks one:
   (b-1) not shown. (With a car, say, both can reach third degree by different
   clauses.)
 
-How a court would choose is governed by the Code Construction Act, made
-applicable by Penal Code § 1.05(b), and it turns on facts outside this corpus:
+**How the two are read together.** The Code Construction Act, made applicable by
+Penal Code § 1.05(b), says same-session amendments "shall be harmonized, if
+possible, so that effect may be given to each"; if irreconcilable, "the latest
+in date of enactment prevails" (Gov't Code § 311.025(b)). Text reenacted only
+because of Tex. Const. art. III, § 36 is not irreconcilable with another act's
+additions or omissions in it (§ 311.025(c)). *Adetomiwa v. State*, 421 S.W.3d
+922, 926-27 (Tex. App.—Fort Worth 2014, no pet.), applying these to § 38.04,
+held that H.B. 3423 and S.B. 496 essentially reenacted the former punishment
+scheme while adding "federal special investigator" and "watercraft", that S.B.
+1416 changed the scheme, and that a flight using a vehicle is therefore a third
+degree felony, with or without a prior conviction; S.B. 1416, enacted last,
+would prevail even if the acts were irreconcilable. *Mims v. State*, 434 S.W.3d
+265 (Tex. App.—Houston [1st Dist.] 2014, no pet.), also applies S.B. 1416.
 
-* Gov't Code § 311.025(b): same-session amendments "shall be harmonized, if
-  possible, so that effect may be given to each"; if irreconcilable, "the latest
-  in date of enactment prevails" (dated by legislative records, (d)–(e)).
-* § 311.025(c), read with Tex. Const. art. III, § 36 (an amended section "shall
-  be re-enacted and published at length"): text reenacted only because of that
-  requirement "is not considered to be irreconcilable with additions or
-  omissions in the same text made by another amendment", and does not prevail
-  over another amendment's changes "regardless of the relative dates of
-  enactment".
+`gradeCombined` follows that: a combined text with S.B. 1416's vehicle rule and
+the additions of the other acts (`withBothAdditions .v2`). The opinion did not
+decide the grade of a flight by watercraft; the state jail felony given for a
+first one is this file's own harmonizing choice, as is keeping V1's "officer or
+investigator" for injury and death (`CaseLaw.combinedTextBeyondVehicle`).
+`grade` is different: it reads whichever printed (b) it is given, alone.
 
-So the watercraft and tire-device differences are probably reconcilable under
-(c): each looks like an addition by one act that the other act merely
-reenacted around (`withBothAdditions`). Whether either version's grade for a
-first vehicle flight is a change or a mere reenactment depends on the pre-2011
-text, which is not in this corpus; only if both are changes does the date of
-enactment decide. This file records the conflict; it does not announce a defect.
-
-**Modelled.** (a) as a test of its elements (`grade` returns `none` when it
-is not met; the other grading functions assume it is); the elements under the
+**Modelled.** (a) as a test of its elements (`grade` and `gradeCombined` return
+`none` when it is not met; the other grading functions assume it is); the elements under the
 1973 text, in force until September 1, 1987 (`aOn`); both versions of (b);
-(b-1) under two readings; two candidate combined rules; the punishment ranges
-that follow from the grade (Core).
+(b-1) under two readings; the combined text `gradeCombined` uses and the
+higher-grade rule; the punishment ranges that follow from the grade (Core).
 
 **Not modelled.** Whether a particular device is a "vehicle" (Transportation
 Code § 541.201(23)), "watercraft" (§ 49.01(4)) or "tire deflation device"
@@ -96,7 +97,8 @@ structure Conduct where
   deriving DecidableEq, Repr
 
 /-- The facts the two subsections (b) and (b-1) ask about. Grading by these
-alone assumes the offense in (a) is made out; `grade` checks it. -/
+alone assumes the offense in (a) is made out; `grade` and `gradeCombined`
+check it. -/
 structure Facts where
   /-- Who is attempting the arrest or detention. (a); V1 (b)(2)(B), (b)(3) say
   "officer or investigator", V2 (b)(2)(B)–(C), (b)(3)(A) say "officer". -/
@@ -271,15 +273,16 @@ say ("is a felony of the third degree"); computed to show what turns on it. -/
 def bDash1Floor (v : Version) (f : Facts) : Grade :=
   if f.smugglingShown then higher .third (bGrade v f) else bGrade v f
 
-/-- One candidate rule: take the higher grade either version gives. This is
-not a harmonization in the § 311.025(b) sense where the versions conflict: on a
-first vehicle flight it does not give effect to both, it picks V2
-(`harmonized_sides_with_v2`). Not adopted anywhere below as *the* answer. -/
+/-- Take the higher grade either version gives. As a rule of law that is not
+the reason for anything here, but it computes the same grades as the combined
+text `gradeCombined` uses (`harmonized_sides_with_v2`,
+`gradeCombined_eq_harmonized`). -/
 def harmonized (f : Facts) : Grade := higher (bDash1 .v1 f) (bDash1 .v2 f)
 
 /-- The exceptions of a § 311.025(c)-style combined text: V1's watercraft and
 "officer or investigator", V2's tire deflation device, and the vehicle rule of
-version `veh`, which (c) cannot pick without the pre-2011 text. -/
+version `veh`. *Adetomiwa* takes V2's (S.B. 1416's) vehicle rule; `.v1` is kept
+to show what that holding decides. -/
 def bothExceptions (veh : Version) (f : Facts) : Grade → Bool
   | .stateJail => f.priorConviction ||
       (match veh with
@@ -292,19 +295,31 @@ def bothExceptions (veh : Version) (f : Facts) : Grade → Bool
   | .second => v1_b3 f || v2_b3B f
   | _ => false
 
-/-- A § 311.025(c)-style candidate: give effect to the watercraft added in V1
-and the tire deflation device added in V2, treating each as an addition the
-other act merely reenacted around. **A choice:** it also takes V1's broader
-"officer or investigator", and it leaves the vehicle grade as a parameter
-`veh`, since whether that difference is an addition or a reenactment is not
-decidable from this corpus (`withBothAdditions_leaves_vehicle_open`). (b-1) is
-applied as in `bDash1`. -/
+/-- A § 311.025(c)-style combined text: give effect to the watercraft added in
+V1 and the tire deflation device added in V2. With `veh := .v2`, the vehicle
+rule of S.B. 1416 (*Adetomiwa*, 421 S.W.3d at 926-27), it is what
+`gradeCombined` uses.
+**A choice:** it also takes V1's broader "officer or investigator" for injury
+and death, and it grades a first watercraft flight as a state jail felony and a
+repeat one as third degree. The opinion names H.B. 3423's and S.B. 496's
+additions but decided neither point (`CaseLaw.combinedTextBeyondVehicle`).
+(b-1) is applied as in `bDash1`. -/
 def withBothAdditions (veh : Version) (f : Facts) : Grade :=
   if f.smugglingShown then .third else highest (bothExceptions veh f)
 
-/-- The offense and its grade together: `none` when (a) is not met. -/
+/-- The offense and its grade under one printed (b) read alone: `none` when (a)
+is not met. This shows what version `v` says, not how the two are read together;
+for a first vehicle flight `.v1` gives a state jail felony, which *Adetomiwa*
+rejects for the section as a whole. Use `gradeCombined` for that. -/
 def grade (c : Conduct) (v : Version) (f : Facts) : Option Grade :=
   if a c then some (bDash1 v f) else none
+
+/-- The offense and its grade on today's text, with the 2011 acts read together:
+`none` when (a) is not met. The grade is that of the combined text with
+S.B. 1416's vehicle rule (`withBothAdditions .v2`), as *Adetomiwa v. State*,
+421 S.W.3d 922, 926-27, reads them. -/
+def gradeCombined (c : Conduct) (f : Facts) : Option Grade :=
+  if a c then some (withBothAdditions .v2 f) else none
 
 /-! ## 3. Statements and proofs -/
 
@@ -475,10 +490,11 @@ theorem harmonized_eq_v2_on_vehicle_flights (f : Facts) (hp : f.pursuer = .peace
   subst hp hv hw
   cases pr <;> cases sb <;> cases de <;> cases ti <;> cases st <;> cases sm <;> decide
 
-/-- **Giving effect to both additions does not settle the vehicle grade.** The
-combined text grades a boat flight as V1 does and a tire-device flight as V2
-does, whichever vehicle rule it takes; but a first vehicle flight is still a
-state jail felony on V1's vehicle rule and third degree on V2's. -/
+/-- **Giving effect to both additions does not by itself settle the vehicle
+grade.** The combined text grades a boat flight as V1 does and a tire-device
+flight as V2 does, whichever vehicle rule it takes; but a first vehicle flight
+is a state jail felony on V1's vehicle rule and third degree on V2's. What picks
+V2's is the holding that S.B. 1416 changed the scheme (`gradeCombined`). -/
 theorem withBothAdditions_leaves_vehicle_open :
     (∀ veh, withBothAdditions veh { usedWatercraft := true } = .stateJail ∧
       withBothAdditions veh { usedWatercraft := true, priorConviction := true } = .third ∧
@@ -489,11 +505,35 @@ theorem withBothAdditions_leaves_vehicle_open :
   refine ⟨fun veh => ?_, by decide, by decide⟩
   cases veh <;> decide
 
+/-- When (a) is met, `gradeCombined` is the higher of the two printed
+versions. -/
+theorem gradeCombined_eq_harmonized (c : Conduct) (f : Facts) (h : a c = true) :
+    gradeCombined c f = some (harmonized f) := by
+  simp [gradeCombined, h, harmonized_sides_with_v2]
+
+/-- **A first flight using a vehicle is a third degree felony**, up to ten years
+(*Adetomiwa*), although the first printed (b) read alone says state jail felony
+(`first_vehicle_flight_two_grades`). -/
+theorem first_vehicle_flight_third_degree :
+    gradeCombined {} { usedVehicle := true } = some .third ∧
+      maxConfinement .third = .years 10 := by decide
+
 /-! ### Worked cases -/
 
 -- (a): no offense, so no grade, if the attempt to arrest or detain is not lawful.
 example : a {} = true ∧ grade { lawfulAttempt := false } .v2 { usedVehicle := true } = none ∧
     grade {} .v2 { usedVehicle := true } = some .third := by decide
+-- A first flight by car: third degree with the acts read together; state jail felony
+-- under the first printed (b) read alone. No offense without a lawful attempt.
+example : gradeCombined {} { usedVehicle := true } = some .third ∧
+    grade {} .v1 { usedVehicle := true } = some .stateJail ∧
+    gradeCombined { lawfulAttempt := false } { usedVehicle := true } = none := by decide
+-- The combined text: a first flight by boat, a spike strip used against the officer,
+-- and a death from a federal special investigator's attempt to apprehend.
+example : gradeCombined {} { usedWatercraft := true } = some .stateJail ∧
+    gradeCombined {} { tireDeviceAgainstPursuer := true } = some .third ∧
+    gradeCombined {} { pursuer := .federalSpecialInvestigator, deathFromApprehension := true }
+      = some .second := by decide
 -- The 1973 text: an arrest by a peace officer, not a detention, not a federal
 -- investigator; nothing from September 1, 1987, when the first amendment took effect.
 example : aOn (date 1986 1 28) {} = some true ∧
@@ -531,7 +571,9 @@ Written down, not decided. See `OpenQuestion` in `TxLaw.Rules.Core`. -/
 namespace CaseLaw
 
 /-- Two subsections (b) (`first_vehicle_flight_two_grades`,
-`neither_version_dominates`, `withBothAdditions_leaves_vehicle_open`). -/
+`neither_version_dominates`, `withBothAdditions_leaves_vehicle_open`). The
+vehicle grade is settled by *Adetomiwa* (`gradeCombined`); what else the
+combined text holds is `combinedTextBeyondVehicle`. -/
 def whichSubsectionBGoverns : OpenQuestion where
   sections := [(.PE, "38.04"), (.GV, "311.025"), (.CN, "3.36"), (.PE, "1.05")]
   question := "§ 38.04 prints two subsections (b) from 2011 acts of one session. They differ \
@@ -542,9 +584,9 @@ def whichSubsectionBGoverns : OpenQuestion where
     differences look like such additions. Is either version's vehicle grade a change or a \
     mere reenactment of the pre-2011 text (not in this corpus)? Only if both are changes \
     does § 311.025(b)'s 'latest in date of enactment' decide."
-  assumed := "Nothing: every result above names its version (`bDash1 .v1`, `bDash1 .v2`, \
-    `withBothAdditions .v1`, `withBothAdditions .v2`). The watercraft and tire-device \
-    additions are probably reconcilable under § 311.025(c); the vehicle grade is left open."
+  assumed := "A first evading using a vehicle is a third degree felony, the later additions read \
+    together with S.B. 1416 (`gradeCombined`); first written as leaving the vehicle grade \
+    open."
 
 /-- Several exceptions in one version (`each_version_gives_two_grades`). -/
 def whichExceptionGoverns : OpenQuestion where
@@ -565,12 +607,54 @@ def doesOfficerIncludeInvestigator : OpenQuestion where
   sections := [(.PE, "38.04")]
   question := "In the second (b), does 'the officer from whom the actor is fleeing' include a \
     federal special investigator?"
-  assumed := "No, read literally (`officer`)."
+  assumed := "No, read literally (`officer`). In `gradeCombined` this reaches only the tire \
+    deflation device used against the officer, (b)(2)(C): injury and death from an attempt \
+    to apprehend come there under the first (b)'s 'officer or investigator' \
+    (`combinedTextBeyondVehicle`)."
 
-theorem whichSubsectionBGoverns_settled : Settled whichSubsectionBGoverns := sorry
+/-- The choices in the combined text that *Adetomiwa* did not decide
+(`withBothAdditions`). -/
+def combinedTextBeyondVehicle : OpenQuestion where
+  sections := [(.PE, "38.04"), (.GV, "311.025")]
+  question := "With the 2011 acts read together, what grade is a flight by watercraft, and does \
+    the first (b)'s 'officer or investigator' survive S.B. 1416 for serious bodily injury and \
+    death? S.B. 1416 makes a vehicle flight third degree with or without a prior conviction but \
+    does not mention watercraft, and the official text of its (b) says 'officer'. Adetomiwa \
+    decided neither point, although its block quotation of § 38.04 prints 'officer or \
+    investigator' in the injury clause it credits to H.B. 3423 and S.B. 1416. Ex parte Carner, \
+    364 S.W.3d 896, 899-900 n.5 (Tex. Crim. App. 2012), says in a footnote, without discussing \
+    the two versions, that a vehicle or watercraft flight is third degree with or without a \
+    prior conviction, and says in footnote 3 that it expresses no opinion on how amendments after \
+    2009 affected the statute."
+  assumed := "Watercraft: a first flight is a state jail felony and a repeat one third degree, \
+    absent a higher ground. Investigator: yes, the words survive, so a federal special \
+    investigator's attempt to apprehend counts, third degree for serious bodily injury and \
+    second for death, subject to (b-1) (`withBothAdditions .v2`)."
+
+def whichSubsectionBGoverns_ruling : Ruling whichSubsectionBGoverns where
+  citation := "Adetomiwa v. State, 421 S.W.3d 922, 926-27 (Tex. App.—Fort Worth 2014, no pet.)"
+  opinion := 3094863
+  court := .appeals
+  words := "Because each amendment makes substantive changes that the other does not, the amendments \
+    are reconcilable ... That is, harmonizing all three amendments to give effect to each, \
+    Senate Bill 1416 amended the punishment scheme of section 38.04 to provide that evading \
+    arrest is a third degree felony if the actor uses a vehicle in flight."
+  holding := "The vehicle grade is not open. S.B. 496 and H.B. 3423 essentially reenacted the former \
+    scheme while adding 'watercraft' and 'federal special investigator'; S.B. 1416 changed the \
+    scheme, so a first flight using a vehicle is a third degree felony. The court added that \
+    S.B. 1416, enacted last, would prevail even if the acts were irreconcilable. Mims v. \
+    State, 434 S.W.3d 265 (Tex. App.—Houston [1st Dist.] 2014), and other courts agree. The \
+    grade of a first flight by watercraft was not before the court."
+  changed := true
+  currency := "PE 38.04 was amended in 2013 (nonsubstantive) and 2023 (adding (b-1)), and both 2011 \
+    versions of (b) are still printed. Ex parte Jones, 440 S.W.3d 628 (Tex. Crim. App. 2014), \
+    rejected a single-subject challenge to S.B. 1416 and stated that if the amendment is valid \
+    a first evading with a motor vehicle is a third degree felony."
+
 theorem whichExceptionGoverns_settled : Settled whichExceptionGoverns := sorry
 theorem doesBDash1Lower_settled : Settled doesBDash1Lower := sorry
 theorem doesOfficerIncludeInvestigator_settled : Settled doesOfficerIncludeInvestigator := sorry
+theorem combinedTextBeyondVehicle_settled : Settled combinedTextBeyondVehicle := sorry
 
 end CaseLaw
 

@@ -1095,7 +1095,20 @@ def limitsPerAct : OpenQuestion where
     so that an order punishing several acts may exceed them in total?"
   assumed := "Each act of contempt has its own limit (`s002bc`)."
 
-theorem limitsPerAct_settled : Settled limitsPerAct := sorry
+def limitsPerAct_ruling : Ruling limitsPerAct where
+  citation := "In re Long, 984 S.W.2d 623, 625 (Tex. 1999) (orig. proceeding) (per curiam)"
+  opinion := 2387416
+  court := .highest
+  words := "Each contemptuous act subjects the contemner to a fine of up to $500, to confinement for \
+    up to six months, or to both ... Section 21.002 allows a court to impose a $500 fine per \
+    violation or contemptuous act."
+  holding := "The § 21.002(b) limits are for each contemptuous act. The Court held that one judgment may \
+    fine each separate violation, and stated that each act may also carry up to six months' \
+    confinement, though no confinement was before it. Aggregate confinement remains subject to \
+    the (h) cap and to jury-trial rules."
+  changed := false
+  currency := "§ 21.002 was amended in 2001 and 2003. The per-contempt limits in (b) and (c) are \
+    unchanged."
 
 def supportCoercionPunishment : OpenQuestion where
   sections := [(.GV, "21.002")]
@@ -1217,7 +1230,16 @@ def retentionRollsOver : OpenQuestion where
     legal holiday?"
   assumed := "Yes (`s046a4_lastDay`)."
 
-theorem retentionRollsOver_settled : Settled retentionRollsOver := sorry
+def retentionRollsOver_statute : StatuteAnswer retentionRollsOver where
+  citation := "Tex. Gov't Code §§ 311.014(b), 52.046(a)(4)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. § 52.046(a)(4) sets a period ('for three years from the date on which they were \
+    taken') in a code to which chapter 311 applies (§ 311.002), and (b) reaches 'any period'. \
+    Nothing in § 52.046 supplies a different computation rule."
+  changed := false
 
 end CaseLaw
 

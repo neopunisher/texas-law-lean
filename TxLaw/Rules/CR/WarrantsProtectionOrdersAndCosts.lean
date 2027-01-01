@@ -1229,7 +1229,17 @@ def mayOrShallRequest : OpenQuestion where
     after the affidavit is entered and filed he \"shall request\". May he still decline then?"
   assumed := "No: then he shall (`requestDuty`)."
 
-theorem mayOrShallRequest_settled : Settled mayOrShallRequest := sorry
+def mayOrShallRequest_statute : StatuteAnswer mayOrShallRequest where
+  citation := "Tex. Code Crim. Proc. art. 52.01(a), (b)(2)"
+  code := .CR
+  sect := "52.01"
+  words := "After the affidavit has been entered into the minutes of his court and a copy filed with \
+    the district clerk, the judge shall request the presiding judge"
+  holding := "No. Once the affidavit has been entered in the minutes and a copy filed with the district \
+    clerk, (b)(2) says the judge 'shall request', and 'shall' imposes a duty (Gov't Code § \
+    311.016(2)). The 'may' of (a) still has effect in the judge's choice whether to start the \
+    process by entering and filing the affidavit."
+  changed := false
 
 /-- `s5201cProsecutorAssists`. -/
 def disqualifiedAttorneyStillAssists : OpenQuestion where

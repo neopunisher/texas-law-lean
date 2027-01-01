@@ -866,7 +866,20 @@ def noNoticeNoPenalty : OpenQuestion where
 
 theorem reviewDueOnAWeekend_settled : Settled reviewDueOnAWeekend := sorry
 theorem noNoticeNoPenalty_settled : Settled noNoticeNoPenalty := sorry
-theorem electricCooperativeIsPerson_settled : Settled electricCooperativeIsPerson := sorry
+
+def electricCooperativeIsPerson_statute : StatuteAnswer electricCooperativeIsPerson where
+  citation := "Tex. Util. Code § 15.035(3)"
+  code := .UT
+  sect := "15.035"
+  words := "For the purposes of imposing an administrative penalty under this subchapter, \"person\" \
+    includes: (1) an electric utility as defined by Section 31.002; (2) a municipally owned \
+    utility; and (3) an electric cooperative."
+  holding := "Yes. § 15.035(3), effective September 1, 2025, provides that for imposing administrative \
+    penalties under the subchapter that contains § 15.023, 'person' includes an electric \
+    cooperative, so the general exclusion in § 11.003(14) gives way. The cooperative must \
+    still be regulated under the title, as § 15.023(a) requires."
+  changed := false
+
 theorem dLimitScope_settled : Settled dLimitScope := sorry
 theorem b1ReachesRules_settled : Settled b1ReachesRules := sorry
 theorem b2PerDay_settled : Settled b2PerDay := sorry

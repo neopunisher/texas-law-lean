@@ -141,7 +141,19 @@ def factorsAndHolley : OpenQuestion where
     the only ones or how they weigh. May a court rest best interest on a consideration not listed?"
   assumed := "Yes: the list is not exclusive."
 
-theorem factorsAndHolley_settled : Settled factorsAndHolley := sorry
+def factorsAndHolley_ruling : Ruling factorsAndHolley where
+  citation := "In re T.T.F., 331 S.W.3d 461, 486 (Tex. App.--Fort Worth 2010)"
+  opinion := 3126246
+  court := .appeals
+  words := "These factors are not exhaustive; some listed factors may be inapplicable to some cases; \
+    other factors not on the list may also be considered when appropriate"
+  holding := "The § 263.307(b) list is not exclusive. The court said so of that list and affirmed best \
+    interest partly on considerations outside it, such as the foster parents' wish to adopt \
+    and the stability of their home. In re C.H., 89 S.W.3d 17, 27 (Tex. 2002), holds the \
+    Holley considerations are not exhaustive but does not mention § 263.307."
+  changed := false
+  currency := "§ 263.307 was last amended in 2015 by a general conforming act (S.B. 219). The 'should be \
+    considered' wording of (b) that the court read is still there."
 
 end CaseLaw
 
