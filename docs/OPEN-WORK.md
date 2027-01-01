@@ -11,7 +11,7 @@ Generated 2027-01-01 by `python3 -I tools/open_work.py .` from the tools' output
 | Open questions, Houston ordinances | 464 |
 | Interpretive choices marked "A choice", state law | 1,108 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2178 / 37 / 1 / 1415 / 7 |
-| Sections a rules block cites | 2,782 of 123,382 (2.3%) |
+| Sections a rules block cites | 2,818 of 123,382 (2.3%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -6218,7 +6218,7 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 | SD | 31,729 | 197 | 0.72% |
 | GV | 14,748 | 214 | 2.34% |
 | HS | 8,549 | 167 | 3.16% |
-| IN | 7,832 | 74 | 1.38% |
+| IN | 7,832 | 75 | 1.43% |
 | OC | 7,010 | 77 | 3.01% |
 | ED | 5,065 | 38 | 1.54% |
 | HR | 1,623 | 20 | 3.2% |
@@ -6234,5 +6234,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Read the case-law candidates the wider search found and nobody has read (`results/caselaw-wide.json`, `results/caselaw-reading/`).
 - Court rules: formalize the deadlines in the rules no block in `TxLaw/Rules/Court/` reads (§ 2), such as those of the ancillary writs and of execution.
 - Session laws: map the acts that source notes cite only by chapter number to their bills, so the dated lookup (`tools/session_laws.py . text`) can answer for them, and read the unexplained mismatches (§ 2).
-- Keep `tools/check_rules.py` green: 405 of 405 rules files pass now.
+- Keep `tools/check_rules.py` green: 415 of 415 rules files pass now.
 
