@@ -50,7 +50,7 @@
   "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryIntoxication",
   "module": "TxLaw.Rules.PE.VoluntaryIntoxication",
   "assumed":
-  "Nothing: the block reports that § 8.04 does not address it (`Defense.notAddressed`). The case law has not been searched for this block."},
+  "Only through the insanity test of § 8.01(a) (`Defense.underInsanityTest`), following Mendenhall v. State; first written as no answer, § 8.04 not addressing it."},
  {"sections": [["EL", "84.007"]],
   "question":
   "When an application is faxed or e-mailed under § 84.007(b)(3)–(4) and received by the § 84.007(c) deadline, must the mailed copy required by (b-1) also be received by that deadline, or only within four business days after the transmission?",
@@ -850,6 +850,13 @@
   "module": "TxLaw.Rules.GV.StateLongevityPay",
   "assumed":
   "An added route: (a)(2) or (b) suffices, and (a)(1) and (a)(3) still apply (`s043`)."},
+ {"sections": [["CP", "14.005"]],
+  "question":
+  "§ 14.005(c) stays a premature claim 'not to exceed 180 days to permit completion of the grievance system procedure'. What happens if the procedure is still incomplete when the stay ends? The section provides no dismissal for that.",
+  "name": "TxLaw.Rules.CP.InmateLitigation.CaseLaw.stayExpires",
+  "module": "TxLaw.Rules.CP.InmateLitigation",
+  "assumed":
+  "Nothing follows from § 14.005 itself: the block gives only the end of the stay."},
  {"sections": [["TN", "545.066"], ["TN", "545.157"], ["GV", "311.014"]],
   "question":
   "Does Gov't Code § 311.014(b) ('If the last day of any period is a Saturday, Sunday, or legal holiday, the period is extended') lengthen the five-year lookback of § 545.066(c)(1) and § 545.157(c)(1) when its last day falls on such a day?",
@@ -877,6 +884,13 @@
   "name": "TxLaw.Rules.FI.MoneyServices.qCount",
   "module": "TxLaw.Rules.FI.MoneyServices",
   "assumed": "Yes: transactions plus continuing days (`maxAdminPenalty`)."},
+ {"sections": [],
+  "question":
+  "Tex. R. Disciplinary P. 17.06(A) and 1.03(C): when the fourth anniversary of the misconduct is a Saturday, Sunday or legal holiday, is a grievance received the next business day in time? Rule 17.06(A) speaks of misconduct that occurred more than four years before the date of receipt, not of a period to act in.",
+  "name": "TxLaw.Rules.Court.LawyerDiscipline.CaseLaw.fourYearsOnAWeekend",
+  "module": "TxLaw.Rules.Court.LawyerDiscipline",
+  "assumed":
+  "No (`rule17_06` carries nothing forward): the test is the age of the misconduct on the day of receipt."},
  {"sections": [["CP", "52.006"]],
   "question":
   "When the judgment debtor's net worth is negative, what security does § 52.006(b)(1) allow?",
@@ -1027,7 +1041,7 @@
   "TxLaw.Rules.GV.OpenMeetingsNotice.CaseLaw.identifyingTheEmergencyIsCondition",
   "module": "TxLaw.Rules.GV.OpenMeetingsNotice",
   "assumed":
-  "Yes: `a` does not test (c); failing (c) matters only through (a-1)(1) (`a_1_1`)."},
+  "No: `a` tests (c), so a notice that does not identify the emergency must meet the ordinary period of § 551.043."},
  {"sections": [["LA", "207.021"], ["LA", "207.022"], ["LA", "207.023"]],
   "question":
   "Do §§ 207.022(b) and 207.023(b)(3) let a week spent in approved training count as a waiting period week although the individual was not available for work (§ 207.021(b)(5))?",
@@ -2698,7 +2712,7 @@
   "name": "TxLaw.Rules.CN.BillOfRightsAndProperty.CaseLaw.timeAfterDisability",
   "module": "TxLaw.Rules.CN.BillOfRightsAndProperty",
   "assumed":
-  "Yes: suit after `disabilityEnded` must be within a reasonable time (`delayReasonable`), as after a late discovery."},
+  "No: once `disabilityEnded`, suit is in time until the last day the general tolling and limitations statutes allow (`generalDeadline`), not merely for a reasonable time."},
  {"sections": [["CR", "46.05"]],
   "question":
   "Does art. 46.05(l-1) bar review only of a finding under (k) that the defendant is competent, or also of a denial under (g) for want of a substantial showing, and of a finding that he is incompetent?",
@@ -2781,6 +2795,13 @@
   "module": "TxLaw.Rules.LG.ConsolidatedCourtCosts",
   "assumed":
   "Absolute, as read in `e_whole_cents_need_10000` and its relatives; the alternative reading is noted, and no definition assigns the rounding residue."},
+ {"sections": [],
+  "question":
+  "Tex. R. Civ. P. 510.15(b) and 510.8(d)(4): service must be at least 4 days before the trial day, and no trial may be held until 4 days has passed after service. May a defendant served four days before be tried that day?",
+  "name": "TxLaw.Rules.Court.Eviction.CaseLaw.fourthDayTrial",
+  "module": "TxLaw.Rules.Court.Eviction",
+  "assumed":
+  "No (`trialMayBeHeld`): on the fourth day after service four days have not yet passed, so the first trial day is the fifth, though such service is in time under 510.8(d)(4)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 38-12: when a train takes more than five minutes to pass, which duty yields: keeping the gate closed during passage, or the five-minute limit?",
@@ -2986,6 +3007,13 @@
   "module": "TxLaw.Rules.ES.SmallEstateAffidavit",
   "assumed":
   "No: a conforming affidavit (§ 205.002), filed (§ 205.001(4)) and approved (§ 205.003), recorded as § 205.006(a) says (`s006a`)."},
+ {"sections": [],
+  "question":
+  "R. Removal or Retirement of Judges 3(d): a complaint must be filed within 7 years after the misconduct occurred 'or' the complainant knew or should have known of it. Is the later of the two the measure, or does the period end when either seven years has run?",
+  "name": "TxLaw.Rules.Court.JudicialConduct.CaseLaw.sevenYearsFromWhich",
+  "module": "TxLaw.Rules.Court.JudicialConduct",
+  "assumed":
+  "The later (`rule3d`): filing within seven years of either event is within the rule's words."},
  {"sections": [["UT", "122.052"], ["UT", "122.001"]],
   "question":
   "When a gas utility's § 122.052 costs exceed its gross receipts for a quarter, is its gross income zero, or may the excess be carried to another quarter?",
@@ -4632,7 +4660,8 @@
   "Does 'Except as provided by Subsection (c)' in § 27.009(a) remove all of (a) (costs, fees and sanctions) when a compulsory counterclaim is dismissed, or only the fee award?",
   "name": "TxLaw.Rules.CP.TcpaMotionTimeline.CaseLaw.counterclaimException",
   "module": "TxLaw.Rules.CP.TcpaMotionTimeline",
-  "assumed": "All of (a) (`s009a1`, `s009a2`)."},
+  "assumed":
+  "Only the fee award (`s009a1Costs`, `s009a2`), following Doe v. Cruz; first written as all of (a)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 25-164(e): how many exits does an attendance load of exactly 3,000 need, when the table runs '2,000 to 2,999' and 'Over 3,000'?",
@@ -5318,6 +5347,13 @@
   "TxLaw.Rules.ES.WillFormalitiesAndProbateDeadline.CaseLaw.leapDayAnniversary",
   "module": "TxLaw.Rules.ES.WillFormalitiesAndProbateDeadline",
   "assumed": "February 28, by Gov't Code § 311.014(c) (`fourthAnniversary`)."},
+ {"sections": [],
+  "question":
+  "Tex. R. Evid. 902(10)(A) and 1009(a)-(b): when the last day for service counted back from trial is a Saturday, Sunday or legal holiday, may service be made the next business day, or must it be made before?",
+  "name": "TxLaw.Rules.Court.EvidenceNotice.CaseLaw.countingBackFromTrial",
+  "module": "TxLaw.Rules.Court.EvidenceNotice",
+  "assumed":
+  "Before: calendar days are counted and nothing is carried forward (`rule902_10A`)."},
  {"sections": [["PR", "92.055"]],
   "question":
   "When the landlord gives the closing notice on the same day the tenant gives the repair notice, and the order within the day is not counted, is it given 'before' the repair notice under § 92.055(c)(1), so that no remedy of the subchapter applies?",
@@ -5544,6 +5580,12 @@
   "name": "TxLaw.Rules.Houston.Ch44TaxAbatement.CaseLaw.overlappingTests",
   "module": "TxLaw.Rules.Houston.Ch44TaxAbatement",
   "assumed": "Both readings are modelled (`qualifiesAll`, `qualifiesAny`)."},
+ {"sections": [["TN", "724.012"]],
+  "question":
+  "§ 724.012(a-1)(4) speaks of 'any individual' who died or was seriously hurt. Does the arrested person's own injury count?",
+  "name": "TxLaw.Rules.TN.LanesSignalsAndSpecimens.CaseLaw.ownInjury",
+  "module": "TxLaw.Rules.TN.LanesSignalsAndSpecimens",
+  "assumed": "Yes, as written."},
  {"sections": [["LG", "217.042"]],
   "question":
   "Houston Code §§ 21-171(e), 21-175(a): when the director issues a preliminary approval after the protest period has closed, on what day does it become final?",
@@ -5936,6 +5978,13 @@
   "module": "TxLaw.Rules.CP.CivilLimitations",
   "assumed":
   "Yes: § 16.0045's periods apply to it (`s0045a`, `s0045b`), and § 16.003(b) does not (`s003b`)."},
+ {"sections": [],
+  "question":
+  "Tex. R. Civ. P. 21(b) and 21a(c): is mailed notice of a court proceeding due three days earlier? Rule 21a(c) speaks of acting within a period after service, and Rule 21(b) of notice before a proceeding.",
+  "name": "TxLaw.Rules.Court.CivilTime.CaseLaw.noticeByMail",
+  "module": "TxLaw.Rules.Court.CivilTime",
+  "assumed":
+  "Yes (`noticeDays`): the stricter of the two readings, so that a notice this file accepts is good under both."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 40-200(d)(2): may the city remove a shelter after the ten-day appeal period while a timely revocation appeal is still undecided?",
@@ -5972,6 +6021,12 @@
   "module": "TxLaw.Rules.CR.ReleaseBecauseOfDelay",
   "assumed":
   "They count; nothing is tolled (`s1`), the tolled gloss `s1Tolled` being kept only for comparison."},
+ {"sections": [["CP", "15.002"]],
+  "question":
+  "§ 15.002(a)(4) sends a suit to the county where the plaintiff resided when (1)-(3) do not apply. Where is venue when the plaintiff did not reside in Texas either?",
+  "name": "TxLaw.Rules.CP.Venue.CaseLaw.noTexasContact",
+  "module": "TxLaw.Rules.CP.Venue",
+  "assumed": "§ 15.002 names no county (`no_county`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 28-528(e) excludes an unscreened tower site from the landscape requirements 'for which any amount of linear footage of screening fence is required'. Does that remove the minimum of eight shrubs and of one tree per right-of-way too?",
@@ -6308,6 +6363,12 @@
   "module": "TxLaw.Rules.HR.MedicaidFraudCivilRemedies",
   "assumed":
   "Simple interest on a 365-day year, rounded down, days counted as recoveredDay − receivedDay (one endpoint excluded) (`a2`)."},
+ {"sections": [["CP", "101.0215"]],
+  "question":
+  "§ 101.0215(c) keeps listed activities out of the proprietary functions. How is a city's act classified when part of the activity is listed and part is not?",
+  "name": "TxLaw.Rules.CP.MunicipalFunctions.CaseLaw.mixedActivity",
+  "module": "TxLaw.Rules.CP.MunicipalFunctions",
+  "assumed": "Falling within any listed head makes it governmental."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code § 47-561(a): does 'not less than once a year' mean within a year of the last inspection, or once in each calendar year?",
@@ -7317,6 +7378,13 @@
   "name": "TxLaw.Rules.PE.EvadingArrest.CaseLaw.doesOfficerIncludeInvestigator",
   "module": "TxLaw.Rules.PE.EvadingArrest",
   "assumed": "No, read literally (`officer`)."},
+ {"sections": [],
+  "question":
+  "Tex. R. Civ. P. 329b(c): when the 75th day after judgment is a Saturday, Sunday or legal holiday, does Rule 4 carry the time for a written order to the next business day, or is the motion already overruled?",
+  "name": "TxLaw.Rules.Court.PostJudgment.CaseLaw.seventyFiveDaysRoll",
+  "module": "TxLaw.Rules.Court.PostJudgment",
+  "assumed":
+  "Rule 4 carries it forward (`byOperationOfLaw`), Rule 4 speaking of any period allowed by the rules."},
  {"sections": [["LG", "143.052"]],
   "question":
   "Houston Code §§ 14-7 and 14-182(c): may a department director suspend a civil service employee without pay for more than 15 work days, up to 90 days?",
@@ -7971,8 +8039,7 @@
   "§ 101.101(b) ratifies a city's charter and ordinance notice provisions. Where one sets a period, does it take the place of the six months of (a)?",
   "name": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.charterPeriod",
   "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
-  "assumed":
-  "Yes (`deadline`). The case law has not been searched for this block."},
+  "assumed": "Yes (`deadline`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 10-6, 10-7 and 1-6(a): is a continuing violation an offense on each day from its start (§ 1-6(a)) or only on each day after five days' notice (§§ 10-6, 10-7)?",
@@ -8294,6 +8361,12 @@
   "module": "TxLaw.Rules.TN.RefusalLicenseSuspension",
   "assumed":
   "No: it is excluded and the 180th day after it is the last (`periodEnd`)."},
+ {"sections": [["BC", "26.01"]],
+  "question":
+  "The last sentence of (b)(8) says 'This section shall not apply to pharmacists'. Does it take pharmacists out of all of § 26.01, or only out of subdivision (8)?",
+  "name": "TxLaw.Rules.BC.StatuteOfFrauds.CaseLaw.pharmacistSentence",
+  "module": "TxLaw.Rules.BC.StatuteOfFrauds",
+  "assumed": "Only out of (8), the medical warranty it follows."},
  {"sections": [["HS", "243.016"], ["HS", "244.016"], ["HS", "254.206"]],
   "question":
   "Is paying the penalty to the court for escrow (§ 243.016(b)(1)(A)) \"pay[ing] the penalty\" under (d), so that it bars collection even where (b) gives no stay (an order on default, or a deposit made late or without a petition), and under (g), so that it entitles the person to remittance with interest?",
@@ -8377,7 +8450,8 @@
   "Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?",
   "name": "TxLaw.Rules.CR.HabeasCorpus.laterAdministrationClaim",
   "module": "TxLaw.Rules.CR.HabeasCorpus",
-  "assumed": "No."},
+  "assumed":
+  "Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar."},
  {"sections": [["AL", "11.38"]],
   "question":
   "Houston Code § 3-22(a)(1), (b): does (a)(1) only cap a local-option refund at the unexpired share, with (b) prorating by the day the receipt is surrendered?",
@@ -8708,6 +8782,12 @@
   "TxLaw.Rules.TN.PrimaFacieSpeedLimits.CaseLaw.reducedSpeedSituationsAlternative",
   "module": "TxLaw.Rules.TN.PrimaFacieSpeedLimits",
   "assumed": "Each is enough by itself (`c351`, not `c351AsWritten`)."},
+ {"sections": [["TN", "545.060"]],
+  "question":
+  "Does § 545.060(a) state two duties, so that failing to stay within a lane offends even when every movement was safe, or one offense needing a movement not made safely?",
+  "name": "TxLaw.Rules.TN.LanesSignalsAndSpecimens.CaseLaw.oneLaneOffenseOrTwo",
+  "module": "TxLaw.Rules.TN.LanesSignalsAndSpecimens",
+  "assumed": "Two duties (`laneViolation`)."},
  {"sections": [["PE", "32.41"], ["PE", "32.31"], ["GV", "311.014"]],
   "question":
   "If the fifth day after a notice is sent is a Saturday, Sunday, or legal holiday, does Gov't Code § 311.014(b) move the latest presumed day of receipt under § 32.41(d) or § 32.31(c) to the next business day?",
@@ -8764,6 +8844,12 @@
   "module": "TxLaw.Rules.Houston.Ch42LotsReserves",
   "assumed":
   "Both readings are modelled (`specialMinListed`, `specialMinAllLots`)."},
+ {"sections": [["HS", "574.034"]],
+  "question":
+  "§ 574.034(d) asks for conduct confirming 'the likelihood of serious harm ... or the proposed patient's distress and ... deterioration'. Must it confirm the criterion on which the order rests?",
+  "name": "TxLaw.Rules.HS.Commitment.CaseLaw.confirmingConductMatches",
+  "module": "TxLaw.Rules.HS.InpatientAndPredatorCommitment",
+  "assumed": "No: either will do, as (d) is written."},
  {"sections":
   [["PE", "12.42"], ["PE", "12.425"], ["PE", "12.35"], ["PE", "12.46"]],
   "question":
@@ -8905,6 +8991,13 @@
   "module": "TxLaw.Rules.HS.ControlledSubstancePossession",
   "assumed":
   "The defense subsection named in the opening words of the bar subsection: § 481.115(g), § 481.116(f), § 481.117(f) respectively (`S115.h3Refs`, `S116.g3Refs`, `S117.g3Refs`)."},
+ {"sections": [],
+  "question":
+  "Tex. R. Civ. P. 166a(g)(1): a hearing or submission 'must not be set within 35 days after the motion's filing' — may it be set on the 35th day itself?",
+  "name": "TxLaw.Rules.Court.SummaryJudgment.CaseLaw.thirtyFifthDay",
+  "module": "TxLaw.Rules.Court.SummaryJudgment",
+  "assumed":
+  "No (`settingAllowed`): the 35th day is within 35 days, so the first day is the 36th."},
  {"sections": [["LG", "250.003"]],
   "question":
   "Houston Code § 28-410: are failures under two subsections (or sentences) of one section of article XIII two offenses, or one?",
@@ -9409,6 +9502,12 @@
   "module": "TxLaw.Rules.IN.PreferredProviderPromptPay",
   "assumed":
   "To the provider: (l) excepts only interest computed under Subsection (c)."},
+ {"sections": [["PR", "51.002"]],
+  "question":
+  "§ 51.002(a) requires a sale 'held between 10 a.m. and 4 p.m.' and (c) lets it begin up to three hours after the noticed time. May a sale noticed near 4 p.m. begin after it?",
+  "name": "TxLaw.Rules.PR.NonjudicialForeclosure.CaseLaw.lateStart",
+  "module": "TxLaw.Rules.PR.NonjudicialForeclosure",
+  "assumed": "Yes: (a) is read to bound the noticed time, and (c) the start."},
  {"sections":
   [["SD", "1007.251"],
    ["SD", "1007.252"],
@@ -9866,6 +9965,12 @@
   "module": "TxLaw.Rules.HS.ControlledSubstanceDelivery",
   "assumed":
   "The dated rules read the words: no degree is named (`gradeOn` gives `some none` before 1 September 2023); the range is the same in every version (`punishmentOn`)."},
+ {"sections": [["FA", "263.307"]],
+  "question":
+  "§ 263.307(b) lists factors that 'should be considered' without saying they are the only ones or how they weigh. May a court rest best interest on a consideration not listed?",
+  "name": "TxLaw.Rules.FA.TerminationOrder.CaseLaw.factorsAndHolley",
+  "module": "TxLaw.Rules.FA.TerminationOrderAndBestInterest",
+  "assumed": "Yes: the list is not exclusive."},
  {"sections":
   [["EL", "273.021"], ["GV", "402.153"], ["CN", "2.1"], ["CN", "5.21"]],
   "question":
@@ -10086,6 +10191,12 @@
   "module": "TxLaw.Rules.FI.UsuryCeilings",
   "assumed":
   "A fixed 21 percent whenever (d) applies (`s303_009`), not a cap over (a)-(c) (`s303_009dAsCap`)."},
+ {"sections": [["PE", "6.04"]],
+  "question":
+  "§ 6.04(a) requires but-for cause and then excepts a clearly sufficient concurrent cause with clearly insufficient conduct. Does the exception ever excuse conduct that is a but-for cause?",
+  "name": "TxLaw.Rules.PE.NecessityAndCausation.CaseLaw.concurrentCauseProviso",
+  "module": "TxLaw.Rules.PE.NecessityAndCausation",
+  "assumed": "It is applied as written to a but-for cause (`causes`)."},
  {"sections": [["LG", "54.001"]],
   "question":
   "Houston Code §§ 9-221, 9-223, 9-225(a): are the references to §§ 9-261 and 9-262 (reserved) read as §§ 9-201 and 9-202, so that the permit requirement reaches the IAH tract and the 2,000-foot setback binds the director?",
@@ -10302,6 +10413,12 @@
   "module": "TxLaw.Rules.Houston.Ch09Heliports",
   "assumed":
   "Not decided; the six years are taken to run from annexation and the tension with § 9-337's fixed date is stated in `annexed_six_years_outruns_9337`."},
+ {"sections": [],
+  "question":
+  "R. Removal or Retirement of Judges: when a period of days ends on a Saturday, Sunday or legal holiday, does it run to the next business day? These rules state no method of counting.",
+  "name": "TxLaw.Rules.Court.JudicialConduct.CaseLaw.judicialDaysOnWeekends",
+  "module": "TxLaw.Rules.Court.JudicialConduct",
+  "assumed": "Calendar days as written."},
  {"sections": [["SD", "3792.0602"], ["SD", "3847.154"]],
   "question":
   "When the tax proposition is voted on together with another district election (§ 3792.0602(b)), does 'a majority of the voters of the district voting at an election' (§ 3792.0602(a), § 3847.154(a)) mean a majority of the votes cast on the proposition, or more than half of everyone who voted at the election, counting those who left it blank?",
@@ -10621,7 +10738,7 @@
   "name": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.actualNoticeTiming",
   "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
   "assumed":
-  "Yes (`actualNotice`): (c) excuses a notice that was due by then. The case law has not been searched for this block."},
+  "Yes (`actualNotice`): (c) excuses a notice that was due by then. Opinions say so in passing; no holding deciding it is recorded."},
  {"sections": [["TX", "11.13"], ["TX", "1.04"]],
   "question":
   "When the § 11.13 exemptions add up to more than the value of the homestead, is taxable value zero, with the excess lost, rather than carried to other property or another exemption?",
@@ -10743,6 +10860,14 @@
   "name": "TxLaw.Rules.CP.AgeVerification.CaseLaw.whichMinors",
   "module": "TxLaw.Rules.CP.AgeVerification",
   "assumed": "Neither: the findings of § 129B.001(6) are inputs (`Material`)."},
+ {"sections": [["FA", "102.003"]],
+  "question":
+  "§ 102.003(a)(9) asks for care 'for at least six months ending not more than 90 days preceding' the filing. Does care still continuing on the day of filing qualify?",
+  "name":
+  "TxLaw.Rules.FA.ConservatorshipAndStanding.CaseLaw.sixMonthsStillRunning",
+  "module": "TxLaw.Rules.FA.ConservatorshipAndStanding",
+  "assumed":
+  "Yes: a period ending on the day of filing is not more than 90 days before it."},
  {"sections": [["HS", "822.003"]],
   "question":
   "Houston Code § 6-153(g): may a municipal court decline to order destruction of a dog that caused serious bodily injury, as Health and Safety Code § 822.003(e) allows, despite the ordinance's 'shall'?",
@@ -11205,6 +11330,13 @@
   "module": "TxLaw.Rules.CR.ReleaseBecauseOfDelay",
   "assumed":
   "Yes: readiness on day n is in time and the period has run only after day n (`notReadyWithin`)."},
+ {"sections": [],
+  "question":
+  "Tex. R. Civ. P. 4 and 21a(c): when a period of five days or less is extended by three days because of mail, are Saturdays, Sundays and holidays still left out of the original period, although the period as extended is longer than five days?",
+  "name": "TxLaw.Rules.Court.CivilTime.CaseLaw.shortPeriodPlusMail",
+  "module": "TxLaw.Rules.Court.CivilTime",
+  "assumed":
+  "Yes: the original period is still short (`dueAfterService`), and the three added days are counted on the calendar."},
  {"sections": [["HS", "291.151"]],
   "question":
   "In § 291.151(d), is 'the total revenue generated from the mandatory payment' (the base for the 4% administrative limit) the amount actually collected in the year, or the amount assessed, which (d) itself says the payments are set to 'generate'?",
@@ -11239,6 +11371,13 @@
   "name": "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.eitherLimb",
   "module": "TxLaw.Rules.CR.NewScienceAndCompetency",
   "assumed": "Either (`incompetentUnder`)."},
+ {"sections": [["CP", "14.004"]],
+  "question":
+  "§ 14.004(b) requires 'the date of the final order affirming the dismissal' for a suit dismissed as frivolous. What must be stated when the dismissal was never appealed?",
+  "name": "TxLaw.Rules.CP.InmateLitigation.CaseLaw.unappealedDismissal",
+  "module": "TxLaw.Rules.CP.InmateLitigation",
+  "assumed":
+  "The block asks for a date in every case of a frivolous dismissal."},
  {"sections":
   [["WA", "27.1011"],
    ["WA", "27.101"],
@@ -11440,6 +11579,13 @@
   "module": "TxLaw.Rules.NR.OpenBeaches",
   "assumed":
   "The text is read as written (`s61_0171a`); nothing here says it is enforceable."},
+ {"sections": [],
+  "question":
+  "Tex. R. Civ. P. 505.3(e) and 500.4(a): when the 21st day after judgment is a Saturday, Sunday or holiday, is the motion denied at 5:00 p.m. that day or on the next business day?",
+  "name": "TxLaw.Rules.Court.JusticeCourt.CaseLaw.denialOnAWeekend",
+  "module": "TxLaw.Rules.Court.JusticeCourt",
+  "assumed":
+  "The next business day (`rule505_3e`), 500.4(a) applying to every period in these rules."},
  {"sections": [["EL", "85.001"]],
   "question":
   "Under § 85.001(d), is \"the prescribed date\" the first day after any move under (c), and does an authority's date that is not after it have any effect?",
@@ -11589,6 +11735,13 @@
   "TxLaw.Rules.TN.FinancialResponsibilityMinimums.CaseLaw.governmentVehicleOffDuty",
   "module": "TxLaw.Rules.TN.FinancialResponsibilityMinimums",
   "assumed": "Anyone who operates it (`s007a`), so (b) adds nothing."},
+ {"sections": [],
+  "question":
+  "Tex. R. Civ. P. 190.3(b)(2): 'If one side designates more than two experts, the opposing side may have an additional six hours' — are the six hours a right that arises on designation, or an allowance the court gives?",
+  "name": "TxLaw.Rules.Court.Discovery.CaseLaw.expertsHoursCounted",
+  "module": "TxLaw.Rules.Court.Discovery",
+  "assumed":
+  "A right on designation (`rule190_3b` adds them), the last sentence of the paragraph separately letting the court modify the hours."},
  {"sections": [["HS", "826.021"]],
   "question":
   "Health and Safety Code § 826.021(c): may Houston register a puppy under four months old that has had no rabies vaccination (Houston Code §§ 6-90(a), 6-94)?",

@@ -14,20 +14,36 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `Theft.grade sanders = Grade.third`
   — the rules give `Grade.stateJail`, the claim says `Grade.third`
   — amended since 1979-01-01 and not accounted for: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; and 22 more
-  — other cited sections amended since: 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; and 50 more
+  — other cited sections amended since: 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; and 52 more
 - ◌ stale, holds under today's text: Rehearing: a less serious risk of injury is not the only difference (art. 37.09(2))  
   `s3709_2 theftByValue fromPerson = false`
   — amended since 1979-01-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
-  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 70 more
+  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 72 more
 - ◌ stale, holds under today's text: Original submission: theft by value is a lesser included offense of theft from the person  
   `lesserIncluded theftByValue fromPerson = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 1979-01-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
-  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 70 more
+  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 72 more
 - ◌ stale, holds under today's text: Affirmed: no entitlement to the requested charge, despite the appellant's testimony  
   `defenseEntitled true theftByValue fromPerson [foundOnSteps] = false`
   — amended since 1979-01-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
-  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 70 more
+  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 72 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 36.14 on 1979-01-01
+
+Unavailable: 67R ch. 537 (eff. 1981-06-12): not on disk or not parsed for this section.
+
+### CR 37.07 on 1979-01-01
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PE 31.03 on 1979-01-01
+
+Unavailable: 78R ch. 432 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -78,7 +94,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 | `JuryChargeAndPunishment.defeats` | `false` | On this version the defendant is not guilty of `c`. |
 
-**Amended since 1979-01-01** (the offense was committed (assumed; not in the opinion)); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 71 more
+**Amended since 1979-01-01** (the offense was committed (assumed; not in the opinion)); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 73 more
 
 Open questions these results assume an answer to:
 
@@ -174,7 +190,7 @@ Facts as formalized:
 | `f3Bars1250 .first` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 | `f3Bars1250 .capital` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 
-**Amended since 1979-01-01** (the offense was committed (assumed; not in the opinion)); rows that take no date read today's text: 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; and 56 more
+**Amended since 1979-01-01** (the offense was committed (assumed; not in the opinion)); rows that take no date read today's text: 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; and 58 more
 
 Open questions these results assume an answer to:
 

@@ -13,15 +13,49 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Half an ounce is possession of two ounces or less, a Class B misdemeanor  
   `Possession.grade (Possession.sub seized) = Grade.classB`
   — amended since 2007-10-31 and not accounted for: 2009-09-01 S.B. 1969: HS 481.120, HS 481.121; 2021-09-01 H.B. 1694: HS 481.121; 2023-09-01 H.B. 6: HS 481.120, HS 481.121
-  — other cited sections amended since: 2009-09-01 S.B. 1969: HS 481.115, HS 481.1151, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2010-09-01 H.B. 449: HS 483.041; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 20 more
+  — other cited sections amended since: 2009-09-01 S.B. 1969: HS 481.115, HS 481.1151, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2010-09-01 H.B. 449: HS 483.041; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 21 more
 - ◌ stale, holds under today's text: The missing bud would not have changed the category of the offense  
   `Possession.sub kept = Possession.sub seized`
   — amended since 2007-10-31 and not accounted for: 2009-09-01 S.B. 1969: HS 481.120, HS 481.121; 2021-09-01 H.B. 1694: HS 481.121; 2023-09-01 H.B. 6: HS 481.120, HS 481.121
-  — other cited sections amended since: 2009-09-01 S.B. 1969: HS 481.115, HS 481.1151, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2010-09-01 H.B. 449: HS 483.041; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 20 more
+  — other cited sections amended since: 2009-09-01 S.B. 1969: HS 481.115, HS 481.1151, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2010-09-01 H.B. 449: HS 483.041; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 21 more
 - ◌ stale, holds under today's text: Handing back one bud without pay: Class B delivery (the court's remark)  
   `Delivery.grade (Delivery.sub bud false) = Grade.classB`
   — amended since 2007-10-31 and not accounted for: 2009-09-01 S.B. 1969: HS 481.120, HS 481.121; 2021-09-01 H.B. 1694: HS 481.121; 2023-09-01 H.B. 6: HS 481.120, HS 481.121
-  — other cited sections amended since: 2009-09-01 S.B. 1969: HS 481.115, HS 481.1151, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2010-09-01 H.B. 449: HS 483.041; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 20 more
+  — other cited sections amended since: 2009-09-01 S.B. 1969: HS 481.115, HS 481.1151, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2010-09-01 H.B. 449: HS 483.041; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 21 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### HS 481.120 on 2007-10-31
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 15), 81R/SB01969F (eff. 2009-09-01, SECTION 25.104) undone; each step matched the text.
+
+```text
+Sec. 481.120. OFFENSE: DELIVERY OF MARIHUANA. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally delivers marihuana.
+(b) An offense under Subsection (a) is:
+(1) a Class B misdemeanor if the amount of marihuana delivered is one-fourth ounce or less and the person committing the offense does not receive remuneration for the marihuana;
+(2) a Class A misdemeanor if the amount of marihuana delivered is one-fourth ounce or less and the person committing the offense receives remuneration for the marihuana;
+(3) a state jail felony if the amount of marihuana delivered is five pounds or less but more than one-fourth ounce;
+(4) a felony of the second degree if the amount of marihuana delivered is 50 pounds or less but more than five pounds;
+(5) a felony of the first degree if the amount of marihuana delivered is 2,000 pounds or less but more than 50 pounds; and
+(6) punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than 10 years, and a fine not to exceed $100,000, if the amount of marihuana delivered is more than 2,000 pounds.
+```
+
+### HS 481.121 on 2007-10-31
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 16), 87R/HB01694F (eff. 2021-09-01, SECTION 9), 81R/SB01969F (eff. 2009-09-01, SECTION 25.105) undone; each step matched the text.
+
+```text
+Sec. 481.121. OFFENSE: POSSESSION OF MARIHUANA. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a usable quantity of marihuana.
+(b) An offense under Subsection (a) is:
+(1) a Class B misdemeanor if the amount of marihuana possessed is two ounces or less;
+(2) a Class A misdemeanor if the amount of marihuana possessed is four ounces or less but more than two ounces;
+(3) a state jail felony if the amount of marihuana possessed is five pounds or less but more than four ounces;
+(4) a felony of the third degree if the amount of marihuana possessed is 50 pounds or less but more than 5 pounds;
+(5) a felony of the second degree if the amount of marihuana possessed is 2,000 pounds or less but more than 50 pounds; and
+(6) punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than 5 years, and a fine not to exceed $50,000, if the amount of marihuana possessed is more than 2,000 pounds.
+```
 
 ## TxLaw.Rules.HS.MarihuanaGrading
 
@@ -65,7 +99,7 @@ false
 | `MarihuanaGrading.Possession.applies .b6` | `false` | § 481.121(b), read literally: which subdivisions' conditions are met. |
 | `MarihuanaGrading.Possession.sub` | `HS.MarihuanaGrading.Sub.b1` | The subdivision, found by walking up the thresholds. `exactly_one` shows this is the one subdivision that applies. |
 
-**Amended since 2007-10-31** (the decision (the date of the stop is not given; it was earlier)); rows that take no date read today's text: 2009-09-01 S.B. 1969: HS 481.115, HS 481.1151, HS 481.116, HS 481.117, HS 481.118, HS 481.120, HS 481.121, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2010-09-01 H.B. 449: HS 483.041; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002, HS 483.041; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; 2015-09-01 H.B. 1424: HS 481.119; and 12 more
+**Amended since 2007-10-31** (the decision (the date of the stop is not given; it was earlier)); rows that take no date read today's text: 2009-09-01 S.B. 1969: HS 481.115, HS 481.1151, HS 481.116, HS 481.117, HS 481.118, HS 481.120, HS 481.121, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2010-09-01 H.B. 449: HS 483.041; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002, HS 483.041; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 13 more
 
 Open questions these results assume an answer to:
 

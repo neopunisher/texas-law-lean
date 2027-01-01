@@ -19,6 +19,36 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1988-01-01 and not accounted for: 1989-08-28 (act): GV 62.106; 1992-01-01 (act): GV 62.106; 1993-08-30 (act): GV 61.001; 1997-09-01 (act): GV 61.001, GV 62.106; 1999-09-01 (act): GV 61.001, GV 62.106; 2003-09-01 (act): GV 61.001, GV 62.106; and 13 more
   — other cited sections amended since: 1989-06-15 (act): GV 62.001; 1989-09-01 (act): GV 62.001, GV 62.011, GV 62.1031; 1991-08-26 (act): GV 62.105; 1992-01-01 (act): GV 62.001, GV 62.011; and 17 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### GV 61.001 on 1988-01-01
+
+Unavailable: 821/SB00001F (eff. 2011-09-28, SECTION 40.01): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### GV 62.102 on 1988-01-01
+
+Text: current text with 89R/HB04749F (eff. 2025-09-01, SECTION 6), 89R/HB02637F (eff. 2025-09-01, SECTION 8), 84R/HB02747F (eff. 2015-09-01, SECTION 1), 79R/SB00451F (eff. 2005-09-01, SECTION 4) undone; each step matched the text.
+
+> Transition, SECTION 5 of 79R/SB00451F: The changes in law made by this Act apply only to qualifications for jury service for a person required to appear for jury service by a summons made on or after September 1, 2005. The qualifications of a person required to appear for jury service before September 1, 2005, are covered by the law in effect on the date the summons is made, and the former law is continued in effect for that purpose.
+
+```text
+Sec. 62.102. GENERAL QUALIFICATIONS FOR JURY SERVICE. A person is disqualified to serve as a petit juror unless he:
+(1) is at least 18 years of age;
+(2) is a citizen of this state and of the county in which he is to serve as a juror;
+(3) is qualified under the constitution and laws to vote in the county in which he is to serve as a juror;
+(4) is of sound mind and good moral character;
+(5) is able to read and write;
+(6) has not served as a petit juror for six days during the preceding three months in the county court or during the preceding six months in the district court;
+(7) has not been convicted of a felony; and
+(8) is not under indictment or other legal accusation of misdemeanor or felony theft or any other felony.
+```
+
+### GV 62.106 on 1988-01-01
+
+Unavailable: 78R ch. 153 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.GV.JuryServiceQualificationsAndPay
 
 Facts as formalized:

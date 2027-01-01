@@ -13,20 +13,30 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: A reasonable-doubt instruction is owed for the unadjudicated extraneous offenses  
   `needsReasonableDoubtCharge true false = true`
   — amended since 1992-02-20 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 60 more
+  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 62 more
 - ◌ stale, holds under today's text: Refusing the requested instruction was error  
   `isError asked = true`
   — amended since 1992-02-20 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 60 more
+  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 62 more
 - ◌ stale, holds under today's text: Court of appeals: the judge alone decides the burden; no instruction is owed  
   `isError asked = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 1992-02-20 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 60 more
+  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 62 more
 - ◌ stale, holds under today's text: Harm is weighed on remand (no automatic result)  
   `reversal appeal = none`
   — amended since 1992-02-20 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 60 more
+  — other cited sections amended since: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; and 62 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 1992-02-20
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+> Transition, SECTION 5.09 of 73R/SB01067F: (a) The change in law made by this article applies only to an offense committed on or after the effective date of this article. For purposes of this section, an offense is committed before the effective date of this article if any element of the offense occurs before the effective date. (b) An offense committed before the effective date of this article is covered by the law in effect when the offe …
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -66,7 +76,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `none` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
 
-**Amended since 1992-02-20** (the offense was committed); rows that take no date read today's text: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; and 57 more
+**Amended since 1992-02-20** (the offense was committed); rows that take no date read today's text: 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; and 59 more
 
 Open questions these results assume an answer to:
 

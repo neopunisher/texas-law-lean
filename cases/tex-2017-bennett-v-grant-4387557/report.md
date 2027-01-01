@@ -24,6 +24,41 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2004-01-01 and not accounted for: 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
   — other cited sections amended since: 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; and 31 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 41.008 on 2004-01-01
+
+Text: current text with 87R/SB00109F (eff. 2021-09-01, SECTION 5), 87R/HB00375F (eff. 2021-09-01, SECTION 2.03), 81R/HB00533F (eff. 2009-06-19, SECTION 2), 80R/HB00008F (eff. 2007-09-01, SECTION 3.03) undone; each step matched the text.
+
+```text
+Sec. 41.008. LIMITATION ON AMOUNT OF RECOVERY. (a) In an action in which a claimant seeks recovery of damages, the trier of fact shall determine the amount of economic damages separately from the amount of other compensatory damages.
+(b) Exemplary damages awarded against a defendant may not exceed an amount equal to the greater of:
+(1)(A) two times the amount of economic damages; plus
+(B) an amount equal to any noneconomic damages found by the jury, not to exceed $750,000; or
+(2) $200,000.
+(c) This section does not apply to a cause of action against a defendant from whom a plaintiff seeks recovery of exemplary damages based on conduct described as a felony in the following sections of the Penal Code if, except for Sections 49.07 and 49.08, the conduct was committed knowingly or intentionally:
+(1) Section 19.02 (murder);
+(2) Section 19.03 (capital murder);
+(3) Section 20.04 (aggravated kidnapping);
+(4) Section 22.02 (aggravated assault);
+(5) Section 22.011 (sexual assault);
+(6) Section 22.021 (aggravated sexual assault);
+(7) Section 22.04 (injury to a child, elderly individual, or disabled individual, but not if the conduct occurred while providing health care as defined by Section 74.001);
+(8) Section 32.21 (forgery);
+(9) Section 32.43 (commercial bribery);
+(10) Section 32.45 (misapplication of fiduciary property or property of financial institution);
+(11) Section 32.46 (securing execution of document by deception);
+(12) Section 32.47 (fraudulent destruction, removal, or concealment of writing);
+(13) Chapter 31 (theft) the punishment level for which is a felony of the third degree or higher;
+(14) Section 49.07 (intoxication assault); or
+(15) Section 49.08 (intoxication manslaughter).
+(d) In this section, "intentionally" and "knowingly" have the same meanings assigned those terms in Sections 6.03(a) and (b), Penal Code.
+(e) The provisions of this section may not be made known to a jury by any means, including voir dire, introduction into evidence, argument, or instruction.
+(f) This section does not apply to a cause of action for damages arising from the manufacture of methamphetamine as described by Chapter 99.
+```
+
 ## TxLaw.Rules.CP.ExemplaryDamagesCap
 
 Facts as formalized:

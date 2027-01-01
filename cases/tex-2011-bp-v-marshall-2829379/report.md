@@ -34,6 +34,54 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1981-04-13 and not accounted for: 1985-09-01 (act): CP 16.024, CP 16.025, CP 16.026, CP 16.030, CP 16.031, CP 16.032; 1989-09-01 (act): CP 16.026; 2021-09-01 S.B. 885: CP 16.025
   — other cited sections amended since: 1985-09-01 (act): CP 1.002, CP 16.021, CP 16.022, CP 16.023, CP 16.061, CP 16.062, CP 16.063, GV 311.005, GV 311.014, GV 311.026; 1987-09-01 (act): CP 1.002, CP 16.022; 1989-08-28 (act): CP 16.061, GV 311.005; 1993-08-30 (act): CP 16.061; and 4 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 16.024 on 1981-04-13
+
+Unavailable: 69R ch. 959 (eff. 1985-09-01): not on disk or not parsed for this section.
+
+### CP 16.025 on 1981-04-13
+
+Unavailable: 69R ch. 959 (eff. 1985-09-01): not on disk or not parsed for this section.
+
+### CP 16.026 on 1981-04-13
+
+Unavailable: 71R ch. 764 (eff. 1989-09-01): not on disk or not parsed for this section.
+
+### CP 16.030 on 1981-04-13
+
+Unavailable: 69R ch. 959 (eff. 1985-09-01): not on disk or not parsed for this section.
+
+### CP 16.031 on 1981-04-13
+
+Unavailable: 69R ch. 959 (eff. 1985-09-01): not on disk or not parsed for this section.
+
+### CP 16.032 on 1981-04-13
+
+Unavailable: 69R ch. 959 (eff. 1985-09-01): not on disk or not parsed for this section.
+
+### CP 16.001 on 1982-10-31
+
+Unavailable: 70R ch. 1049 (eff. 1987-09-01): not on disk or not parsed for this section.
+
+### CP 16.002 on 1982-10-31
+
+Unavailable: 74R ch. 1017 (eff. 1995-08-28): not on disk or not parsed for this section.
+
+### CP 16.003 on 1982-10-31
+
+Unavailable: 75R ch. 26 (eff. 1997-05-01): not on disk or not parsed for this section.
+
+### CP 16.004 on 1982-10-31
+
+Unavailable: 76R ch. 950 (eff. 1999-08-30): not on disk or not parsed for this section.
+
+### CP 16.051 on 1982-10-31
+
+Unavailable: 69R ch. 959 (eff. 1985-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CP.CivilLimitations
 
 Facts as formalized:

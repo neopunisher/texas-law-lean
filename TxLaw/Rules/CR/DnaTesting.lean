@@ -698,7 +698,19 @@ def testingForPunishment : OpenQuestion where
     the person would have received a lesser sentence?"
   assumed := "No: `percentNotConvicted` is the chance of no conviction, not of a lesser sentence."
 
-theorem testingForPunishment_settled : Settled testingForPunishment := sorry
+def testingForPunishment_ruling : Ruling testingForPunishment where
+  citation := "Ex parte Gutierrez, 337 S.W.3d 883 (Tex. Crim. App. 2011)"
+  opinion := 2273093
+  court := .highest
+  words := "Chapter 64 deals only with testing evidence that could establish, by a preponderance of the \
+    evidence, that the person \"would not have been convicted if exculpatory results\" were \
+    obtained ... The statute does not authorize testing when exculpatory testing results might \
+    affect only the punishment or sentence that he received."
+  holding := "No. Testing may not be ordered to show only that the person would have received a lesser \
+    punishment."
+  changed := false
+  currency := "Art. 64.03(a)(2)(A) still reads that the person would not have been convicted if exculpatory \
+    results had been obtained; the 2015 and 2017 amendments to the article changed other parts."
 
 def fortyYearsOrLimitations : OpenQuestion where
   sections := [(.CR, "38.43")]

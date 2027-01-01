@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Charged as a felony of the third degree  
   `Theft.punishedAsOn committed theft shown = some Grade.third`
-  — dated rule: checked against the text in force on 2024-03-03; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2024-03-03; the 12 later amendments to its sections are accounted for
   — other cited sections amended since: 2025-09-01 S.B. 482: PE 12.50
 - ◌ stale, holds under today's text: The indictment was presented in time  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = true`
   — amended since 2024-03-03 and not accounted for: 2025-09-01 H.B. 1778: CR 12.01; 2025-09-01 S.B. 127: CR 12.01, CR 12.02; 2025-09-01 S.B. 2798: CR 12.01; 2025-12-04 S.B. 16: CR 12.01
-  — other cited sections amended since: 2025-05-30 S.B. 1646: PE 71.02; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 1871: PE 15.01; 2025-09-01 H.B. 1778: PE 20A.02, PE 38.17, PE 43.032, PE 43.26; and 16 more
+  — other cited sections amended since: 2025 S.B. 1212: PE 20A.02; 2025 S.B. 955: PE 20A.02; 2025 H.B. 1778: PE 43.26; 2025 S.B. 1621: PE 43.26; and 22 more
 - ≠ disputed: the text does not give what the court said: Judgment for $4,300 in damages  
   `CP.TheftLiabilityAct.recoveryEither suit = 430000`
   — why: § 134.005(a)(1) allows at most $1,000 of additional damages on top of the $1,800 actual, so $2,800
@@ -25,8 +25,31 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2025-05-30 S.B. 1646: PE 31.03; 2025-09-01 H.B. 3463: PE 31.04; 2025-09-01 H.B. 127: PE 31.05; 2025-09-01 S.B. 1281: PE 31.20; and 1 more
 - ✓ proved: Governed by § 31.03(e)–(f-2) as in force from 29 May 2023 (version v2023)  
   `Theft.versionOn committed = some Theft.Version.v2023`
-  — dated rule: checked against the text in force on 2024-03-03; the 10 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2024-03-03; the 12 later amendments to its sections are accounted for
   — other cited sections amended since: 2025-09-01 S.B. 482: PE 12.50
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 12.01 on 2024-03-03
+
+Unavailable: 89R/SB02798F (eff. 2025-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 4.08 of 89R/HB01778F: The changes in law made by this article to Chapter 38, Code of Criminal Procedure, apply to a criminal proceeding that commences on or after September 1, 2025. A criminal proceeding that commences before September 1, 2025, is governed by the law in effect on the date the proceeding commenced, and the former law is continued in effect for that purpose.
+
+### CR 12.02 on 2024-03-03
+
+Text: current text with 89R/SB00127F (eff. 2025-09-01, SECTION 2) undone; each step matched the text.
+
+```text
+Art. 12.02. MISDEMEANORS. (a) Except as provided by Subsection (b), the following charging instruments may be presented within two years from the date of the commission of the offense, and not afterward:
+(1) an indictment or information for any Class A or Class B misdemeanor; and
+(2) a complaint or information for any Class C misdemeanor.
+(b) An indictment, information, or complaint, as applicable, for assault under Section 22.01, Penal Code, may be presented within three years from the date of the commission of the offense, and not afterward, if the offense:
+(1) is punishable as a misdemeanor; and
+(2) was committed against a person whose relationship to or association with the defendant is described by Section 71.0021(b), 71.003, or 71.005, Family Code.
+```
 
 ## TxLaw.Rules.Theft
 
@@ -147,7 +170,7 @@ date 2024 3 3
 | `punishedAsOn` | `some (Grade.third)` | The grade for punishment as the text stood on the day of the offense. |
 | `punishedAsStackedOn` | `some (Grade.second)` | The stacked reading, as the text stood on the day of the offense. |
 
-**Amended since 2024-03-03** (the offense was committed); rows that take no date read today's text: 2025-05-30 S.B. 1646: PE 31.01, PE 31.03; 2025-09-01 H.B. 1422: PE 12.35; 2025-09-01 S.B. 482: PE 12.50; 2025-09-01 S.B. 1300: PE 31.01, PE 31.08; 2025-09-01 S.B. 1596: PE 46.01; 2025-12-04 S.B. 16: PE 31.01; 2025-12-04 H.B. 20: PE 31.03, PE 32.61
+**Amended since 2024-03-03** (the offense was committed); rows that take no date read today's text: 2025 S.B. 1300: PE 31.01; 2025 S.B. 1646: PE 31.01; 2025-05-30 S.B. 1646: PE 31.01, PE 31.03; 2025-09-01 H.B. 1422: PE 12.35; 2025-09-01 S.B. 482: PE 12.50; 2025-09-01 S.B. 1300: PE 31.01, PE 31.08; 2025-09-01 S.B. 1596: PE 46.01; 2025-12-04 S.B. 16: PE 31.01; 2025-12-04 H.B. 20: PE 31.03, PE 32.61
 
 Open questions these results assume an answer to:
 
@@ -294,7 +317,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 | `CriminalLimitations.lastDay` | `some date 2029 3 4` | The last day on which presentment is in time under arts. 12.01–12.05, if there is one. `lastDayOn` adds the weekend and holiday rule. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 2024-03-03** (the offense was committed); rows that take no date read today's text: 2025-05-30 S.B. 1646: PE 71.02; 2025-09-01 H.B. 1778: CR 12.01, PE 20A.02, PE 38.17, PE 43.032, PE 43.26; 2025-09-01 S.B. 127: CR 12.01, CR 12.02; 2025-09-01 S.B. 2798: CR 12.01; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 1871: PE 15.01; 2025-09-01 H.B. 2761: PE 20A.02, PE 20A.03, PE 43.05; 2025-09-01 S.B. 1212: PE 20A.02; 2025-09-01 S.B. 955: PE 20A.02; 2025-09-01 S.B. 1610: PE 22.01, PE 22.02; 2025-09-01 S.B. 482: PE 22.01; 2025-09-01 H.B. 3073: PE 22.011; and 10 more
+**Amended since 2024-03-03** (the offense was committed); rows that take no date read today's text: 2025 S.B. 1212: PE 20A.02; 2025 S.B. 955: PE 20A.02; 2025 H.B. 1778: PE 43.26; 2025 S.B. 1621: PE 43.26; 2025 S.B. 1646: PE 71.02; 2025 S.B. 20: PE 71.02; 2025-05-30 S.B. 1646: PE 71.02; 2025-09-01 H.B. 1778: CR 12.01, PE 20A.02, PE 38.17, PE 43.032, PE 43.26; 2025-09-01 S.B. 127: CR 12.01, CR 12.02; 2025-09-01 S.B. 2798: CR 12.01; 2025-09-01 H.B. 229: GV 311.005; 2025-09-01 H.B. 1871: PE 15.01; and 16 more
 
 Open questions these results assume an answer to:
 

@@ -224,16 +224,19 @@ def bNarrow (s : Situation) : Bool := s.immediateActionRequired && (b1 s || b2Na
 necessity", the notice or supplemental notice "is sufficient if ... posted for
 at least one hour before the meeting is convened". A supplemental notice is one
 for "a meeting for which notice has been posted in accordance with this
-subchapter". Time is in minutes. -/
+subchapter". Time is in minutes.
+
+The notice must also identify the emergency as (c) requires: without that the
+shorter period is not available (*Cooksey v. State*, 377 S.W.3d 901, 906–07
+(Tex. App.—Eastland 2012); see
+`CaseLaw.identifyingTheEmergencyIsCondition_ruling`). -/
 def a (s : Situation) (n : EmergencyNotice) : Bool :=
-  b s && 60 ≤ n.minutesPosted && (n.kind == .emergencyMeeting || n.earlierNoticeInAccordance)
+  b s && n.identifiesEmergency && 60 ≤ n.minutesPosted &&
+    (n.kind == .emergencyMeeting || n.earlierNoticeInAccordance)
 
 /-- § 551.045(c): the body "shall clearly identify the emergency or urgent
-public necessity in the notice or supplemental notice".
-
-**A choice:** the text states this as a duty and does not say that (a)'s
-"sufficient" depends on it, so `a` does not test it. Its effect here is
-through (a-1)(1); see `a_1_1`. -/
+public necessity in the notice or supplemental notice". It is a condition of
+`a`, and of (a-1)(1) (`a_1_1`). -/
 def c (n : EmergencyNotice) : Bool := n.identifiesEmergency
 
 /-- § 551.045(a-1)(1): "a matter directly related to responding to the
@@ -537,6 +540,11 @@ def supplement : EmergencyNotice :=
 -- An emergency meeting on 90 minutes' notice: sufficient. On 45 minutes': not.
 example : a burstMain { kind := .emergencyMeeting, minutesPosted := 90 } = true
     ∧ a burstMain { kind := .emergencyMeeting, minutesPosted := 45 } = false := by decide
+-- *Cooksey*: a notice that does not say what the emergency is does not get the one hour.
+example :
+    a burstMain
+      { kind := .emergencyMeeting, minutesPosted := 90, identifiesEmergency := false } = false := by
+  decide
 -- The supplemental route needs an earlier notice posted in accordance with the subchapter.
 example : a burstMain supplement = true
     ∧ a burstMain { supplement with earlierNoticeInAccordance := false } = false := by decide
@@ -588,7 +596,8 @@ def identifyingTheEmergencyIsCondition : OpenQuestion where
   sections := [(.GV, "551.045")]
   question := "If a notice under § 551.045(a) does not clearly identify the emergency or \
     urgent public necessity as (c) requires, is the notice still \"sufficient\" under (a)?"
-  assumed := "Yes: `a` does not test (c); failing (c) matters only through (a-1)(1) (`a_1_1`)."
+  assumed := "No: `a` tests (c), so a notice that does not identify the emergency must meet \
+    the ordinary period of § 551.043."
 
 /-- `a_1_1`, `a_1` and `onEmergencyNotice` depend on this. -/
 def relatedMatterNeedsIdentifiedEmergency : OpenQuestion where
@@ -610,7 +619,26 @@ theorem whatIsABusinessDay_settled : Settled whatIsABusinessDay := sorry
 theorem isPostingDayCounted_settled : Settled isPostingDayCounted := sorry
 theorem listedKindsNeedNoShowing_settled : Settled listedKindsNeedNoShowing := sorry
 theorem onlyIfIsTheWholeTest_settled : Settled onlyIfIsTheWholeTest := sorry
-theorem identifyingTheEmergencyIsCondition_settled : Settled identifyingTheEmergencyIsCondition := sorry
+/-- Cooksey: a closed meeting about an indicted tax assessor was noticed about 68
+hours ahead, short of 72. The notice said it was an emergency meeting but not
+what the emergency was, so the emergency period could not save it. -/
+def identifyingTheEmergencyIsCondition_ruling : Ruling identifyingTheEmergencyIsCondition where
+  citation := "Cooksey v. State, 377 S.W.3d 901, 906–07 (Tex. App.—Eastland 2012)"
+  opinion := 3084591
+  court := .appeals
+  words := "gave proper notice under the two hour emergency exception. In order to meet this \
+    burden, the State was required to prove that the commissioners clearly identified the \
+    emergency in the posted notice ... citing to the exceptions, without more, does not \
+    clearly identify an emergency."
+  holding := "A notice that does not clearly identify the emergency or urgent public \
+    necessity does not get the emergency posting period of § 551.045(a). As Piazza v. City \
+    of Granger, 909 S.W.2d 529, 533 (Tex. App.—Austin 1995, no writ) (opinion 2452199) held \
+    under the former article."
+  changed := true
+  currency := "S.B. 494 (2019), after the opinion, shortened the period of (a) from two hours \
+    to one, confined it to meetings on the emergency and added (a-1), which refers to the \
+    emergency identified \"as provided by Subsection (c)\". The duty of (c) to identify it, \
+    on which the holding turns, was not removed."
 theorem relatedMatterNeedsIdentifiedEmergency_settled : Settled relatedMatterNeedsIdentifiedEmergency := sorry
 theorem priorAgendaOnlyForSupplemental_settled : Settled priorAgendaOnlyForSupplemental := sorry
 

@@ -32,6 +32,37 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2015-08-01 and not accounted for: 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2019-09-01 S.B. 719: PE 19.03; 2023-09-01 H.B. 6: PE 19.02; 2023-09-01 S.B. 386: PE 19.03; 2025-09-01 H.B. 2495: FA 151.001
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 15.01 on 2015-08-01
+
+Text: current text with 89R/HB01871F (eff. 2025-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 5 of 89R/HB01871F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 15.01. CRIMINAL ATTEMPT. (a) A person commits an offense if, with specific intent to commit an offense, he does an act amounting to more than mere preparation that tends but fails to effect the commission of the offense intended.
+(b) If a person attempts an offense that may be aggravated, his conduct constitutes an attempt to commit the aggravated offense if an element that aggravates the offense accompanies the attempt.
+(c) It is no defense to prosecution for criminal attempt that the offense attempted was actually committed.
+(d) An offense under this section is one category lower than the offense attempted, and if the offense attempted is a state jail felony, the offense is a Class A misdemeanor.
+```
+
+### PE 7.02 on 2015-08-01
+
+Text: current text with 88R/HB02961F (eff. 2023-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 88R/HB02961F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 7.02. CRIMINAL RESPONSIBILITY FOR CONDUCT OF ANOTHER. (a) A person is criminally responsible for an offense committed by the conduct of another if:
+(1) acting with the kind of culpability required for the offense, he causes or aids an innocent or nonresponsible person to engage in conduct prohibited by the definition of the offense;
+(2) acting with intent to promote or assist the commission of the offense, he solicits, encourages, directs, aids, or attempts to aid the other person to commit the offense; or
+(3) having a legal duty to prevent commission of the offense and acting with intent to promote or assist its commission, he fails to make a reasonable effort to prevent commission of the offense.
+(b) If, in the attempt to carry out a conspiracy to commit one felony, another felony is committed by one of the conspirators, all conspirators are guilty of the felony actually committed, though having no intent to commit it, if the offense was committed in furtherance of the unlawful purpose and was one that should have been anticipated as a result of the carrying out of the conspiracy.
+```
+
 ## TxLaw.Rules.PE.CulpabilityAndParties
 
 Facts as formalized:

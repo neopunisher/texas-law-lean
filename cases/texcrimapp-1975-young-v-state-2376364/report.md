@@ -20,6 +20,42 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1974-01-21 and not accounted for: 1983-09-01 (act): PE 9.32; 1994-09-01 (act): PE 8.02, PE 9.04, PE 9.31, PE 9.32, PE 9.33, PE 9.41, PE 9.42, PE 9.43; 1995-09-01 (act): PE 9.31, PE 9.32; 2007-09-01 S.B. 378: PE 9.31, PE 9.32
   — other cited sections amended since: 1975-04-15 (act): PE 46.02; 1975-06-19 (act): PE 46.02; 1975-09-01 (act): PE 1.07, PE 2.05, PE 46.02, PE 46.05; 1977-08-29 (act): PE 1.07, PE 46.02; and 46 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 8.02 on 1974-01-21
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 9.04 on 1974-01-21
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 9.31 on 1974-01-21
+
+Unavailable: 74R ch. 190 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### PE 9.32 on 1974-01-21
+
+Unavailable: 74R ch. 235 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### PE 9.33 on 1974-01-21
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 9.41 on 1974-01-21
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 9.42 on 1974-01-21
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 9.43 on 1974-01-21
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.PE.SelfDefense
 
 Facts as formalized:

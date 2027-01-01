@@ -12,21 +12,44 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Judgment affirmed: DWI with one prior conviction is a Class A misdemeanor  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
-  — dated rule: checked against the text in force on 2015-01-01; the 45 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
+  — dated rule: checked against the text in force on 2015-01-01; the 50 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 22 more
 - ✓ proved: The grade comes from § 49.09(a), the single-prior provision  
   `PE.DwiGrading.s4909aOn committed dwi = some true`
-  — dated rule: checked against the text in force on 2015-01-01; the 45 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
+  — dated rule: checked against the text in force on 2015-01-01; the 50 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 22 more
 - ◌ stale, holds under today's text: The § 49.09(a) minimum term is 30 days, so the 180 days assessed satisfies it  
   `PE.DwiGrading.minHours dwi = 720 ∧ PE.DwiGrading.minHours dwi ≤ 180 * 24`
-  — amended since 2015-01-01 and not accounted for: 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: PE 49.09; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2019-09-01 H.B. 3582: PE 49.09; 2023-09-01 H.B. 1163: PE 49.09; and 3 more
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
+  — amended since 2015-01-01 and not accounted for: 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: PE 49.09; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2019-09-01 H.B. 3582: PE 49.09; 2023-09-01 H.B. 1163: PE 49.09; and 5 more
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 22 more
 - ✓ rejected by the court; the rules agree: Court of appeals: judgment reformed to Class B misdemeanor DWI  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classB`
   — the rules give `some (Grade.classA)`; the rejected result was `some (Grade.classB)`
-  — dated rule: checked against the text in force on 2015-01-01; the 45 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 19 more
+  — dated rule: checked against the text in force on 2015-01-01; the 50 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; and 22 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 49.04 on 2015-01-01
+
+Text: current text with 89R/SB00826F (eff. 2025-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 89R/SB00826F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 49.04. DRIVING WHILE INTOXICATED. (a) A person commits an offense if the person is intoxicated while operating a motor vehicle in a public place.
+(b) Except as provided by Subsections (c) and (d) and Section 49.09, an offense under this section is a Class B misdemeanor, with a minimum term of confinement of 72 hours.
+(c) If it is shown on the trial of an offense under this section that at the time of the offense the person operating the motor vehicle had an open container of alcohol in the person's immediate possession, the offense is a Class B misdemeanor, with a minimum term of confinement of six days.
+(d) If it is shown on the trial of an offense under this section that an analysis of a specimen of the person's blood, breath, or urine showed an alcohol concentration level of 0.15 or more at the time the analysis was performed, the offense is a Class A misdemeanor.
+```
+
+### PE 49.09 on 2015-01-01
+
+Unavailable: 84R/HB02299F (eff. 2017-01-01, SECTION 2.84): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 10 of 84R/HB02246F: The change in law made by this Act applies only to a person whose driver's license is suspended on or after the effective date of this Act, regardless of whether the underlying incident giving rise to the suspension occurred before, on, or after that date.
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -109,7 +132,7 @@ date 2015 1 1
 | `DwiGrading.s4909aOn` | `some true` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some false` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2015-01-01** (the offense was committed (day not in the opinion; assumed)); rows that take no date read today's text: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, PE 49.09, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; and 16 more
+**Amended since 2015-01-01** (the offense was committed (day not in the opinion; assumed)); rows that take no date read today's text: 2015-04-02 (act): HS 773.003; 2015-04-02 S.B. 219: HS 773.003; 2015-09-01 H.B. 2246: PE 49.09; 2017-01-01 H.B. 2299: CR 42A.102, GV 508.145, PE 12.35, PE 12.42, PE 49.09, TN 521.344; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; and 21 more
 
 Open questions these results assume an answer to:
 

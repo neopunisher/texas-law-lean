@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Aggravated sexual assault, first degree  
   `grade22021On committed tvt = some Grade.first`
-  — dated rule: checked against the text in force on 2017-06-01; the 50 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02; and 25 more
+  — dated rule: checked against the text in force on 2017-06-01; the 52 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02; and 27 more
 - ✓ proved: The complainant's consent makes no difference  
   `offense22021On committed tvt =
   offense22021On committed
@@ -53,17 +53,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       throughClothing := __src.throughClothing, touchingByChild := __src.touchingByChild,
       touchedChildWithIntimatePart := __src.touchedChildWithIntimatePart, actorExposed := __src.actorExposed,
       knewChildPresent := __src.knewChildPresent, causedChildToExpose := __src.causedChildToExpose })`
-  — dated rule: checked against the text in force on 2017-06-01; the 50 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02; and 25 more
+  — dated rule: checked against the text in force on 2017-06-01; the 52 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02; and 27 more
 - ✓ proved: No close-in-age defense for a victim under 14, to sexual assault either  
   `offense22011On committed tvt = some true`
-  — dated rule: checked against the text in force on 2017-06-01; the 50 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02; and 25 more
+  — dated rule: checked against the text in force on 2017-06-01; the 52 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02; and 27 more
 - ✓ rejected by the court; the rules agree: Court of appeals: a child under 14 could not have committed this as a matter of law  
   `offense22021On committed tvt = some false`
   — the rules give `some true`; the rejected result was `some false`
-  — dated rule: checked against the text in force on 2017-06-01; the 50 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02; and 25 more
+  — dated rule: checked against the text in force on 2017-06-01; the 52 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02; and 27 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -231,7 +231,7 @@ date 2017 6 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2017-06-01** (the offense was committed (between February 2017 and February 2018)); rows that take no date read today's text: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 3019: PE 22.04; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; and 25 more
+**Amended since 2017-06-01** (the offense was committed (between February 2017 and February 2018)); rows that take no date read today's text: 2017-09-01 H.B. 29: CR 62.001, PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 3019: PE 22.04; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; and 27 more
 
 Open questions these results assume an answer to:
 

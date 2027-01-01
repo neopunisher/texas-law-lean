@@ -12,17 +12,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Exposure to a ten year old, knowing she was present, is indecency with a child  
   `offense2111On committed exposure = some true`
-  — dated rule: checked against the text in force on 1974-12-02; the 147 later amendments to its sections are accounted for
-  — other cited sections amended since: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; and 67 more
+  — dated rule: checked against the text in force on 1974-12-02; the 149 later amendments to its sections are accounted for
+  — other cited sections amended since: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; and 69 more
 - ◌ stale, holds under today's text: No testimony of recklessness: no instruction on indecent exposure was owed  
   `defenseEntitled true indecentExposure charged [complainantsAccount] = false`
   — amended since 1974-12-02 and not accounted for: 1975-09-01 (act): CR 36.14; 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; and 19 more
-  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 72 more
+  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 74 more
 - ◌ stale, holds under today's text: Testimony that he was only reckless about her presence would have raised it  
   `defenseEntitled true indecentExposure charged [{ mentalShown := some CR.JuryChargeAndPunishment.Mental.reckless }] =
   true`
   — amended since 1974-12-02 and not accounted for: 1975-09-01 (act): CR 36.14; 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; and 19 more
-  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 72 more
+  — other cited sections amended since: 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; and 74 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 36.14 on 1974-12-02
+
+Unavailable: 67R ch. 537 (eff. 1981-06-12): not on disk or not parsed for this section.
+
+### CR 37.07 on 1974-12-02
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -190,7 +202,7 @@ date 1974 12 2
 | `SexualOffenses.offense2111On` | `some true` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `some (Grade.third)` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 1974-12-02** (the offense was committed); rows that take no date read today's text: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 21.01, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; 1981-09-01 (act): PE 21.01, PE 21.11, PE 22.04; 1983-09-01 (act): PE 22.011, PE 22.021; 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; and 74 more
+**Amended since 1974-12-02** (the offense was committed); rows that take no date read today's text: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 21.01, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; 1981-09-01 (act): PE 21.01, PE 21.11, PE 22.04; 1983-09-01 (act): PE 22.011, PE 22.021; 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; and 76 more
 
 Open questions these results assume an answer to:
 
@@ -239,7 +251,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.canBeAttempted` | `true` | Penal Code § 15.01(a): "with specific intent to commit an offense". **A choice:** nobody can intend to cause a result recklessly, by criminal negligence or by accident, so there is no attempt at an offense that requires injury or risk (`injury` above 0) and cannot be committed intentionally or knowingly (`unintendedOnly`, or no mental state at all). One that may also be committed that way, such as assault, can be attempted, and so can one that requires no injury. |
 | `JuryChargeAndPunishment.defeats` | `false` | On this version the defendant is not guilty of `c`. |
 
-**Amended since 1974-12-02** (the offense was committed); rows that take no date read today's text: 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; and 73 more
+**Amended since 1974-12-02** (the offense was committed); rows that take no date read today's text: 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; and 75 more
 
 Open questions these results assume an answer to:
 

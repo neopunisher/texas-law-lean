@@ -13,15 +13,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Misdemeanor: two-year limitations period (art. 12.02)  
   `CR.CriminalLimitations.periodOf offense = CR.CriminalLimitations.Period.fromCommission 2`
   — amended since 2005-06-20 and not accounted for: 2005-09-01 H.B. 3376: CR 12.01; 2007-09-01 H.B. 716: CR 12.01; 2007-09-01 H.B. 8: CR 12.01; 2007-09-01 H.B. 887: CR 12.01; 2007-09-01 H.B. 959: CR 12.01; 2009-09-01 S.B. 1495: CR 12.01; and 31 more
-  — other cited sections amended since: 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; and 132 more
+  — other cited sections amended since: 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; and 138 more
 - ◌ stale, holds under today's text: Limitations had not expired when the petition was filed (16 February 2006)  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) atPetition = true`
   — amended since 2005-06-20 and not accounted for: 2005-09-01 H.B. 3376: CR 12.01; 2007-09-01 H.B. 716: CR 12.01; 2007-09-01 H.B. 8: CR 12.01; 2007-09-01 H.B. 887: CR 12.01; 2007-09-01 H.B. 959: CR 12.01; 2009-09-01 S.B. 1495: CR 12.01; and 31 more
-  — other cited sections amended since: 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; and 132 more
+  — other cited sections amended since: 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; and 138 more
 - ◌ stale, holds under today's text: The period still ran on 20 June 2007  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) onStatedExpiry = true`
   — amended since 2005-06-20 and not accounted for: 2005-09-01 H.B. 3376: CR 12.01; 2007-09-01 H.B. 716: CR 12.01; 2007-09-01 H.B. 8: CR 12.01; 2007-09-01 H.B. 887: CR 12.01; 2007-09-01 H.B. 959: CR 12.01; 2009-09-01 S.B. 1495: CR 12.01; and 31 more
-  — other cited sections amended since: 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; and 132 more
+  — other cited sections amended since: 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; and 138 more
 - ◌ stale, holds under today's text: Not entitled to expunction on 16 February 2006  
   `CR.ExpunctionWaitingPeriods.entitled arrest dismissal = false`
   — amended since 2005-06-20 and not accounted for: 2025-01-01 H.B. 4504: CR 55A.051, CR 55A.052, CR 55A.053, CR 55A.054
@@ -44,6 +44,68 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — the rules give `false`; the rejected result was `true`
   — amended since 2005-06-20 and not accounted for: 2025-01-01 H.B. 4504: CR 55A.051, CR 55A.052, CR 55A.053, CR 55A.054
   — other cited sections amended since: 2025-01-01 H.B. 4504: CR 55A.001, CR 55A.002, CR 55A.151, CR 55A.152, CR 55A.153, CR 55A.154, CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 S.B. 1667: CR 55A.203, CR 55A.253, CR 55A.254; 2025-09-01 H.B. 229: GV 311.005
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 12.01 on 2005-06-20
+
+Text: the text struck and kept by 79R/HB03376F (eff. 2005-09-01, SECTION 6), the first change after 2005-06-20; not checked against later versions (89R/SB02798F (eff. 2025-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between)).
+
+> Transition, SECTION 8 of 79R/HB03376F: (a) The changes in law made by this Act to Chapters 34, 35, and 71, Penal Code, apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect at the time the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was commit …
+
+```text
+Art. 12.01. FELONIES. Except as provided in Article 12.03, felony indictments may be presented within these limits, and not afterward:
+(1) no limitation:
+(A) murder and manslaughter;
+(B) sexual assault, if during the investigation of the offense biological matter is collected and subjected to forensic DNA testing and the testing results show that the matter does not match the victim or any other person whose identity is readily ascertained; or
+(C) an offense involving leaving the scene of an accident under Section 550.021, Transportation Code, if the accident resulted in the death of a person;
+(2) ten years from the date of the commission of the offense:
+(A) theft of any estate, real, personal or mixed, by an executor, administrator, guardian or trustee, with intent to defraud any creditor, heir, legatee, ward, distributee, beneficiary or settlor of a trust interested in such estate;
+(B) theft by a public servant of government property over which he exercises control in his official capacity;
+(C) forgery or the uttering, using or passing of forged instruments;
+(D) injury to a child, elderly individual, or disabled individual punishable as a felony of the first degree under Section 22.04, Penal Code;
+(E) sexual assault, except as provided by Subdivision (1) or (5); or
+(F) arson;
+(3) seven years from the date of the commission of the offense:
+(A) misapplication of fiduciary property or property of a financial institution;
+(B) securing execution of document by deception; or
+(C) a violation under Sections 153.403(22)-(39), Tax Code;
+(4) five years from the date of the commission of the offense:
+(A) theft, burglary, robbery;
+(B) kidnapping;
+(C) injury to a child, elderly individual, or disabled individual that is not punishable as a felony of the first degree under Section 22.04, Penal Code; or
+(D) abandoning or endangering a child;
+(5) ten years from the 18th birthday of the victim of the offense:
+(A) indecency with a child under Section 21.11(a)(1) or (2), Penal Code; or
+(B) except as provided by Subdivision (1), sexual assault under Section 22.011(a)(2), Penal Code, or aggravated sexual assault under Section 22.021(a)(1)(B), Penal Code; or
+(6) three years from the date of the commission of the offense: all other felonies.
+```
+
+### CR 12.02 on 2005-06-20
+
+Text: current text with 89R/SB00127F (eff. 2025-09-01, SECTION 2), 88R/HB00467F (eff. 2023-09-01, SECTION 2), 81R/SB00410F (eff. 2009-09-01, SECTION 1) undone; each step matched the text.
+
+```text
+Art. 12.02. MISDEMEANORS. An indictment or information for any misdemeanor may be presented within two years from the date of the commission of the offense, and not afterward.
+```
+
+### CR 55A.051 on 2005-06-20
+
+Unavailable: 88R/HB04504F (eff. 2025-01-01, SECTION 1.001) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
+### CR 55A.052 on 2005-06-20
+
+Unavailable: 88R/HB04504F (eff. 2025-01-01, SECTION 1.001) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
+### CR 55A.053 on 2005-06-20
+
+Unavailable: 88R/HB04504F (eff. 2025-01-01, SECTION 1.001) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
+### CR 55A.054 on 2005-06-20
+
+Unavailable: 88R/HB04504F (eff. 2025-01-01, SECTION 1.001) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -179,7 +241,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 2
 | `CriminalLimitations.lastDay` | `some date 2007 6 21` | The last day on which presentment is in time under arts. 12.01–12.05, if there is one. `lastDayOn` adds the weekend and holiday rule. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 2005-06-20** (the offense was committed (assumed by the court: 20 June 2005)); rows that take no date read today's text: 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 H.B. 3376: CR 12.01, PE 34.02, PE 35.02, PE 71.02; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; 2005-09-01 S.B. 6: PE 22.011, PE 22.04, PE 25.01; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 H.B. 1634: PE 28.02; 2005-09-01 S.B. 563: PE 35A.02; 2007-06-15 H.B. 1121: PE 20A.01, PE 20A.02; 2007-09-01 H.B. 716: CR 12.01; 2007-09-01 H.B. 8: CR 12.01, PE 21.02, PE 22.021, PE 38.17, PE 43.25; and 141 more
+**Amended since 2005-06-20** (the offense was committed (assumed by the court: 20 June 2005)); rows that take no date read today's text: 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 H.B. 3376: CR 12.01, PE 34.02, PE 35.02, PE 71.02; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; 2005-09-01 S.B. 6: PE 22.011, PE 22.04, PE 25.01; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 H.B. 1634: PE 28.02; 2005-09-01 S.B. 563: PE 35A.02; 2007-06-15 H.B. 1121: PE 20A.01, PE 20A.02; 2007-09-01 H.B. 716: CR 12.01; 2007-09-01 H.B. 8: CR 12.01, PE 21.02, PE 22.021, PE 38.17, PE 43.25; and 147 more
 
 Open questions these results assume an answer to:
 

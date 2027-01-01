@@ -41,6 +41,36 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2020-07-14 and not accounted for: 2021-09-01 H.B. 3107: EL 84.007
   — other cited sections amended since: 2020-09-01 H.B. 25: EL 1.005; 2021-01-01 H.B. 4173: EL 82.007; 2021-09-01 H.B. 3107: EL 82.008, EL 84.002, EL 84.008, EL 86.0015; 2021-09-01 H.B. 3920: EL 84.002; and 6 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### EL 82.002 on 2020-07-14
+
+Text: current text with 87R/HB03920F (eff. 2021-09-01, SECTION 1) undone; each step matched the text.
+
+```text
+Sec. 82.002. DISABILITY. (a) A qualified voter is eligible for early voting by mail if the voter has a sickness or physical condition that prevents the voter from appearing at the polling place on election day without a likelihood of needing personal assistance or of injuring the voter's health.
+(b) Expected or likely confinement for childbirth on election day is sufficient cause to entitle a voter to vote under Subsection (a).
+```
+
+### EL 84.007 on 2020-07-14
+
+Text: current text with 87R/HB03107F (eff. 2021-09-01, SECTION 48) undone; each step matched the text.
+
+```text
+Sec. 84.007. SUBMITTING APPLICATION FOR BALLOT VOTED BY MAIL: GENERAL RULE. (a) Except as provided by Sections 84.008 and 84.009, an application for a ballot to be voted by mail must be submitted as provided by this section.
+(b) An application must be submitted to the early voting clerk by:
+(1) mail;
+(2) common or contract carrier;
+(3) subject to Subsection (b-1), telephonic facsimile machine, if a machine is available in the clerk's office; or
+(4) subject to Subsection (b-1), electronic transmission of a scanned application containing an original signature.
+(b-1) For an application for ballot by mail submitted by telephonic facsimile machine or electronic transmission to be effective, the application also must be submitted by mail and be received by the early voting clerk not later than the fourth business day after the transmission by telephonic facsimile machine or electronic transmission is received.
+(c) Except as provided by Section 86.0015(b), an application may be submitted at any time in the year of the election for which a ballot is requested, but not later than the close of regular business in the early voting clerk's office or 12 noon, whichever is later, on the 11th day before election day unless that day is a Saturday, Sunday, or legal state or national holiday, in which case the last day is the first preceding regular business day.
+(d) An application is considered to be submitted at the time of its receipt by the clerk.
+(e) The early voting clerk shall designate an e-mail address for receipt of an application under Subsection (b)(4). The secretary of state shall include the e-mail addresses on the secretary of state's website.
+```
+
 ## TxLaw.Rules.EL.MailBallotEligibility
 
 Facts as formalized:

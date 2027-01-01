@@ -28,6 +28,132 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2009-06-01 and not accounted for: 2009-09-01 S.B. 1838: FA 161.001; 2011-09-01 S.B. 24: FA 161.001; 2013-09-01 H.B. 658: CP 74.351; 2015-04-02 S.B. 219: FA 161.001; 2015-09-01 S.B. 206: FA 161.001; 2017-09-01 H.B. 7: FA 161.001; and 14 more
   — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001; 2011-09-01 H.B. 274: CP 51.014; 2011-09-28 S.B. 7: CP 74.001; 2013-05-16 H.B. 200: CP 51.014; and 15 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 38.001 on 2009-06-01
+
+Text: current text with 87R/HB01578F (eff. 2021-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 87R/HB01578F: The change in law made by this Act applies only to an award of attorney's fees in an action commenced on or after the effective date of this Act. An award of attorney's fees in an action commenced before the effective date of this Act is governed by the law applicable to the award immediately before the effective date of this Act, and that law is continued in effect for that purpose.
+
+```text
+Sec. 38.001. RECOVERY OF ATTORNEY'S FEES. A person may recover reasonable attorney's fees from an individual or corporation, in addition to the amount of a valid claim and costs, if the claim is for:
+(1) rendered services;
+(2) performed labor;
+(3) furnished material;
+(4) freight or express overcharges;
+(5) lost or damaged freight or express;
+(6) killed or injured stock;
+(7) a sworn account; or
+(8) an oral or written contract.
+```
+
+### CP 51.014 on 2009-06-01
+
+Unavailable: 83R/HB01366F (eff. 2013-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### CP 74.351 on 2009-06-01
+
+Text: current text with 88R/SB02171F (eff. 2023-09-01, SECTION 1), 87R/SB00232F (eff. 2021-09-01, SECTION 2), 83R/HB00658F (eff. 2013-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 3 of 83R/HB00658F: (a) Section 41.014, Civil Practice and Remedies Code, as added by this Act, applies only to an award of damages made on or after the effective date of this Act. An award of damages made before the effective date of this Act is governed by the law in effect immediately before that date, and that law is continued in effect for that purpose. (b) Section 74.351(a), Civil Practice and Remedies Code, as …
+
+```text
+Sec. 74.351. EXPERT REPORT. (a) In a health care liability claim, a claimant shall, not later than the 120th day after the date the original petition was filed, serve on each party or the party's attorney one or more expert reports, with a curriculum vitae of each expert listed in the report for each physician or health care provider against whom a liability claim is asserted. The date for serving the report may be extended by written agreement of the affected parties. Each defendant physician or health care provider whose conduct is implicated in a report must file and serve any objection to the sufficiency of the report not later than the 21st day after the date it was served, failing which all objections are waived.
+(b) If, as to a defendant physician or health care provider, an expert report has not been served within the period specified by Subsection (a), the court, on the motion of the affected physician or health care provider, shall, subject to Subsection (c), enter an order that:
+(1) awards to the affected physician or health care provider reasonable attorney's fees and costs of court incurred by the physician or health care provider; and
+(2) dismisses the claim with respect to the physician or health care provider, with prejudice to the refiling of the claim.
+(c) If an expert report has not been served within the period specified by Subsection (a) because elements of the report are found deficient, the court may grant one 30-day extension to the claimant in order to cure the deficiency. If the claimant does not receive notice of the court's ruling granting the extension until after the 120-day deadline has passed, then the 30-day extension shall run from the date the plaintiff first received the notice.
+(i) Notwithstanding any other provision of this section, a claimant may satisfy any requirement of this section for serving an expert report by serving reports of separate experts regarding different physicians or health care providers or regarding different issues arising from the conduct of a physician or health care provider, such as issues of liability and causation. Nothing in this section shall be construed to mean that a single expert must address all liability and causation issues with respect to all physicians or health care providers or with respect to both liability and causation issues for a physician or health care provider.
+(j) Nothing in this section shall be construed to require the serving of an expert report regarding any issue other than an issue relating to liability or causation.
+(k) Subject to Subsection (t), an expert report served under this section:
+(1) is not admissible in evidence by any party;
+(2) shall not be used in a deposition, trial, or other proceeding; and
+(3) shall not be referred to by any party during the course of the action for any purpose.
+(l) A court shall grant a motion challenging the adequacy of an expert report only if it appears to the court, after hearing, that the report does not represent an objective good faith effort to comply with the definition of an expert report in Subsection (r)(6).
+[Subsections (m)-(q) reserved]
+(r) In this section:
+(1) "Affected parties" means the claimant and the physician or health care provider who are directly affected by an act or agreement required or permitted by this section and does not include other parties to an action who are not directly affected by that particular act or agreement.
+(2) "Claim" means a health care liability claim.
+[(3) reserved]
+(4) "Defendant" means a physician or health care provider against whom a health care liability claim is asserted. The term includes a third-party defendant, cross-defendant, or counterdefendant.
+(5) "Expert" means:
+(A) with respect to a person giving opinion testimony regarding whether a physician departed from accepted standards of medical care, an expert qualified to testify under the requirements of Section 74.401;
+(B) with respect to a person giving opinion testimony regarding whether
+```
+
+Cut at 4000 of 6612 characters; all of it: `python3 -I tools/session_laws.py . text CP 74.351 2009-06-01`
+
+### FA 161.001 on 2009-06-01
+
+Text: current text with 89R/HB01151F (eff. 2025-09-01, SECTION 1), 89R/HB00116F (eff. 2025-09-01, SECTION 2), 88R/HB02187F (eff. 2023-09-01, SECTION 5), 88R/HB04595F (eff. 2023-09-01, SECTION 8.002), 88R/HB02658F (eff. 2023-09-01, SECTION 1), 88R/HB01087F (eff. 2023-09-01, SECTION 1), 87R/HB02924F (eff. 2021-09-01, SECTION 1), 87R/HB00375F (eff. 2021-09-01, SECTION 2.17), 87R/HB00567F (eff. 2021-09-01, SECTION 3), 87R/HB02536F (eff. 2021-05-15, SECTION 1), 85R/HB00007F (eff. 2017-09-01, SECTION 12), 85R/SB00077F (eff. 2017-09-01, SECTION 2), 84R/SB00206F (eff. 2015-09-01, SECTION 11), 84R/SB00219F (eff. 2015-04-02, SECTION 1.078), 82R/SB00024F (eff. 2011-09-01, SECTION 4.02), 81R/SB01838F (eff. 2009-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 81R/SB01838F: The change in law made by this Act applies only to a suit affecting the parent-child relationship filed on or after the effective date of this Act. A suit affecting the parent-child relationship filed before the effective date of this Act is governed by the law in effect on the date the suit was filed, and the former law is continued in effect for that purpose.
+
+```text
+Sec. 161.001. INVOLUNTARY TERMINATION OF PARENT-CHILD RELATIONSHIP. The court may order termination of the parent-child relationship if the court finds by clear and convincing evidence:
+(1) that the parent has:
+(A) voluntarily left the child alone or in the possession of another not the parent and expressed an intent not to return;
+(B) voluntarily left the child alone or in the possession of another not the parent without expressing an intent to return, without providing for the adequate support of the child, and remained away for a period of at least three months;
+(C) voluntarily left the child alone or in the possession of another without providing adequate support of the child and remained away for a period of at least six months;
+(D) knowingly placed or knowingly allowed the child to remain in conditions or surroundings which endanger the physical or emotional well-being of the child;
+(E) engaged in conduct or knowingly placed the child with persons who engaged in conduct which endangers the physical or emotional well-being of the child;
+(F) failed to support the child in accordance with the parent's ability during a period of one year ending within six months of the date of the filing of the petition;
+(G) abandoned the child without identifying the child or furnishing means of identification, and the child's identity cannot be ascertained by the exercise of reasonable diligence;
+(H) voluntarily, and with knowledge of the pregnancy, abandoned the mother of the child beginning at a time during her pregnancy with the child and continuing through the birth, failed to provide adequate support or medical care for the mother during the period of abandonment before the birth of the child, and remained apart from the child or failed to support the child since the birth;
+(I) contumaciously refused to submit to a reasonable and lawful order of a court under Subchapter D, Chapter 261;
+(J) been the major cause of:
+(i) the failure of the child to be enrolled in school as required by the Education Code; or
+(ii) the child's absence from the child's home without the consent of the parents or guardian for a substantial length of time or without the intent to return;
+(K) executed before or after the suit is filed an unrevoked or irrevocable affidavit of relinquishment of parental rights as provided by this chapter;
+(L) been convicted or has been placed on community supervision, including deferred adjudication community supervision, for being criminally responsible for the death or serious injury of a child under the following sections of the Penal Code or adjudicated under Title 3 for conduct that caused the death or serious injury of a child and that would constitute a violation of one of the following Penal Code sections:
+(i) Section 19.02 (murder);
+(ii) Section 19.03 (capital murder);
+(iii) Section 19.04 (manslaughter);
+(iv) Section 21.11 (indecency with a child);
+(v) Section 22.01 (assault);
+(vi) Section 22.011 (sexual assault);
+(vii) Section 22.02 (aggravated assault);
+(viii) Section 22.021 (aggravated sexual assault);
+(ix) Section 22.04 (injury to a child, elderly individual, or disabled individual);
+(x) Section 22.041 (abandoning or endangering child);
+(xi) Section 25.02 (prohibited sexual conduct);
+(xii) Section 43.25 (sexual performance by a child);
+(xiii) Section 43.26 (possession or promotion of child pornography); and
+(xiv) Section 21.02 (continuous sexual abuse of young child or children);
+(M) had his or her parent-child relationship terminated with respect to another child based on a finding that the parent's conduct was in violation of Paragraph (D) or (E) or substantially equivalent provisions of the law of another state;
+(N) constructively abandoned the child who has been in the permanent or temporary managing conservatorship of the Department of Family and Protective Services or an authorized agency for not less than six months, and:
+(i) the department or authorized agency has made reasonable efforts to return the child to
+```
+
+Cut at 4000 of 6193 characters; all of it: `python3 -I tools/session_laws.py . text FA 161.001 2009-06-01`
+
+### GV 22.001 on 2009-06-01
+
+Text: current text with 85R/HB01761F (eff. 2017-09-01, SECTION 1) undone; each step matched the text; INCOMPLETE: the former text of (e), since repealed, is left out.
+
+> Transition, SECTION 5 of 85R/HB01761F: The repeal of Section 22.225(d), Government Code, applies only to an interlocutory order signed on or after the effective date of this Act. An interlocutory order signed before the effective date of this Act is governed by the law applicable to the order immediately before the effective date of this Act, and that law is continued in effect for that purpose.
+
+```text
+Sec. 22.001. JURISDICTION. (a) The supreme court has appellate jurisdiction, except in criminal law matters, coextensive with the limits of the state and extending to all questions of law arising in the following cases when they have been brought to the courts of appeals from appealable judgment of the trial courts:
+(1) a case in which the justices of a court of appeals disagree on a question of law material to the decision;
+(2) a case in which one of the courts of appeals holds differently from a prior decision of another court of appeals or of the supreme court on a question of law material to a decision of the case;
+(3) a case involving the construction or validity of a statute necessary to a determination of the case;
+(4) a case involving state revenue;
+(5) a case in which the railroad commission is a party; and
+(6) any other case in which it appears that an error of law has been committed by the court of appeals, and that error is of such importance to the jurisprudence of the state that, in the opinion of the supreme court, it requires correction, but excluding those cases in which the jurisdiction of the court of appeals is made final by statute.
+(b) A case over which the court has jurisdiction under Subsection (a) may be carried to the supreme court either by writ of error or by certificate from the court of appeals, but the court of appeals may certify a question of law arising in any of those cases at any time it chooses, either before or after the decision of the case in that court.
+(c) An appeal may be taken directly to the supreme court from an order of a trial court granting or denying an interlocutory or permanent injunction on the ground of the constitutionality of a statute of this state. It is the duty of the supreme court to prescribe the necessary rules of procedure to be followed in perfecting the appeal.
+(d) The supreme court has the power, on affidavit or otherwise, as the court may determine, to ascertain the matters of fact that are necessary to the proper exercise of its jurisdiction.
+(e) [former text not printed: repealed by 85R/HB01761F]
+```
+
+### GV 22.225 on 2009-06-01
+
+Unavailable: 82R/HB00274F (eff. 2011-09-01, SECTION 3.02): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
 Facts as formalized:

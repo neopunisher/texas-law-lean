@@ -28,6 +28,43 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2011-01-01 and not accounted for: 2011-06-17 S.B. 1638: GV 552.024, GV 552.117; 2011-06-17 H.B. 1046: GV 552.117; 2011-09-01 S.B. 602: GV 552.117; 2013-09-01 S.B. 1368: GV 552.003; 2013-09-01 H.B. 2961: GV 552.024; 2013-09-01 H.B. 2733: GV 552.117; and 22 more
   — other cited sections amended since: 2011-06-17 H.B. 1046: GV 552.1175, TX 25.025; 2011-06-17 S.B. 1638: GV 552.1175; 2011-06-17 H.B. 3307: TX 25.025; 2013-05-25 S.B. 1896: TX 25.025; and 40 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### GV 552.003 on 2011-01-01
+
+Unavailable: 86R/SB00943F (eff. 2020-01-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 4 of 83R/SB01368F: Section 2252.907, Government Code, as added by this Act, applies only to a contract for which a state governmental entity first advertises or otherwise solicits bids, proposals, offers, or qualifications on or after the effective date of this Act. A contract for which a state governmental entity advertised or otherwise solicited bids, proposals, offers, or qualifications before the effective date  …
+
+### GV 552.024 on 2011-01-01
+
+Text: current text with 83R/HB02961F (eff. 2013-09-01, SECTION 1), 82R/SB01638F (eff. 2011-06-17, SECTION 1) undone; each step matched the text.
+
+```text
+Sec. 552.024. ELECTING TO DISCLOSE ADDRESS AND TELEPHONE NUMBER. (a) Each employee or official of a governmental body and each former employee or official of a governmental body shall choose whether to allow public access to the information in the custody of the governmental body that relates to the person's home address, home telephone number, or social security number, or that reveals whether the person has family members.
+(b) Each employee and official and each former employee and official shall state that person's choice under Subsection (a) to the main personnel officer of the governmental body in a signed writing not later than the 14th day after the date on which:
+(1) the employee begins employment with the governmental body;
+(2) the official is elected or appointed; or
+(3) the former employee or official ends service with the governmental body.
+(c) If the employee or official or former employee or official chooses not to allow public access to the information:
+(1) the information is protected under Subchapter C; and
+(2) the governmental body may redact the information from any information the governmental body discloses under Section 552.021 without the necessity of requesting a decision from the attorney general under Subchapter G.
+(c-1) If, under Subsection (c)(2), a governmental body redacts or withholds information without requesting a decision from the attorney general about whether the information may be redacted or withheld, the requestor is entitled to seek a decision from the attorney general about the matter. The attorney general by rule shall establish procedures and deadlines for receiving information necessary to decide the matter and briefs from the requestor, the governmental body, and any other interested person. The attorney general shall promptly render a decision requested under this subsection, determining whether the redacted or withheld information was excepted from required disclosure to the requestor, not later than the 45th business day after the date the attorney general received the request for a decision under this subsection. The attorney general shall issue a written decision on the matter and provide a copy of the decision to the requestor, the governmental body, and any interested person who submitted necessary information or a brief to the attorney general about the matter. The requestor or the governmental body may appeal a decision of the attorney general under this subsection to a Travis County district court.
+(c-2) A governmental body that redacts or withholds information under Subsection (c)(2) shall provide the following information to the requestor on a form prescribed by the attorney general:
+(1) a description of the redacted or withheld information;
+(2) a citation to this section; and
+(3) instructions regarding how the requestor may seek a decision from the attorney general regarding whether the redacted or withheld information is excepted from required disclosure.
+(d) If an employee or official or a former employee or official fails to state the person's choice within the period established by this section, the information is subject to public access.
+(e) An employee or official or former employee or official of a governmental body who wishes to close or open public access to the information may request in writing that the main personnel officer of the governmental body close or open access.
+(f) This section does not apply to a person to whom Section 552.1175 applies.
+```
+
+### GV 552.117 on 2011-01-01
+
+Unavailable: 89R/SB00370F (eff. 2025-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
 ## TxLaw.Rules.GV.PersonalInformationExceptions
 
 Facts as formalized:

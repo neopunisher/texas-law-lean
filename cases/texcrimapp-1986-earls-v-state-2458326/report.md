@@ -23,18 +23,34 @@ The rules blocks read the statutes as they stand today. A claim that does not us
           byCheck := __src.byCheck })).isFelony =
     true`
   — amended since 1981-02-14 and not accounted for: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; and 22 more
-  — other cited sections amended since: 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; and 48 more
+  — other cited sections amended since: 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; and 50 more
 - ◌ stale, fails under today's text: Theft from a person was a third degree felony  
   `Theft.grade taking = Grade.third`
   — the rules give `Grade.stateJail`, the claim says `Grade.third`
   — amended since 1981-02-14 and not accounted for: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; and 22 more
-  — other cited sections amended since: 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; and 48 more
+  — other cited sections amended since: 1981-09-01 (act): PE 22.04; 1983-09-01 (act): PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; and 50 more
 - ◌ stale, disputed under today's text: Theft from a person is a lesser included offense of the robbery charged  
   `JuryChargeAndPunishment.lesserIncluded theftFromPerson robbery = true`
   — why: Art. 37.09(1) asks for the same or less than all the facts required to establish the offense charged; robbery does not require a taking from the person. The court relied on the proof at trial.
   — the rules give `false`, the claim says `true`
   — amended since 1981-02-14 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
-  — other cited sections amended since: 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; and 69 more
+  — other cited sections amended since: 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; and 71 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 36.14 on 1981-02-14
+
+Unavailable: 67R ch. 537 (eff. 1981-06-12): not on disk or not parsed for this section.
+
+### CR 37.07 on 1981-02-14
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PE 31.03 on 1981-02-14
+
+Unavailable: 78R ch. 432 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.Theft
 
@@ -117,7 +133,7 @@ Facts as formalized:
 | `f3Bars1250 .first` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 | `f3Bars1250 .capital` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 
-**Amended since 1981-02-14** (the offense was committed); rows that take no date read today's text: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; 1995-09-01 (act): PE 22.04, PE 31.03; 1997-09-01 (act): PE 31.01, PE 31.03; and 54 more
+**Amended since 1981-02-14** (the offense was committed); rows that take no date read today's text: 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; 1995-09-01 (act): PE 22.04, PE 31.03; 1997-09-01 (act): PE 31.01, PE 31.03; and 56 more
 
 Open questions these results assume an answer to:
 
@@ -172,7 +188,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
 | `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 
-**Amended since 1981-02-14** (the offense was committed); rows that take no date read today's text: 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; and 70 more
+**Amended since 1981-02-14** (the offense was committed); rows that take no date read today's text: 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; and 72 more
 
 Open questions these results assume an answer to:
 

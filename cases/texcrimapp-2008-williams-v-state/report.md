@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Delivery of 1 to 4 grams of cocaine is a second degree felony (§ 481.112(c))  
   `HS.ControlledSubstanceDelivery.gradeOn committed delivery.group delivery.weight = some (some Grade.second)`
-  — dated rule: checked against the text in force on 2004-01-01; the 57 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
+  — dated rule: checked against the text in force on 2004-01-01; the 58 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 20 more
 - ✓ proved: The band charged is § 481.112(c)  
   `HS.ControlledSubstanceDelivery.subOn committed delivery.group delivery.weight =
   some HS.ControlledSubstanceDelivery.Sub.c`
-  — dated rule: checked against the text in force on 2004-01-01; the 57 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
+  — dated rule: checked against the text in force on 2004-01-01; the 58 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 20 more
 - ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 1994 (version v1994)  
   `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v1994`
-  — dated rule: checked against the text in force on 2004-01-01; the 57 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
+  — dated rule: checked against the text in force on 2004-01-01; the 58 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 20 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
 
@@ -47,7 +47,7 @@ date 2004 1 1
 | `ControlledSubstanceDelivery.versionOn` | `some (HS.ControlledSubstanceDelivery.Version.v1994)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `ControlledSubstanceDelivery.punishedAsOn` | `some { min := Term.years 2, max := Term.years 20, fine := 10000 }` | The punishment for a set of facts, with § 481.1122 where it then applied. |
 
-**Amended since 2004-01-01** (the offenses were committed (not stated; before the 2005 appeals)); rows that take no date read today's text: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
+**Amended since 2004-01-01** (the offenses were committed (not stated; before the 2005 appeals)); rows that take no date read today's text: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; and 13 more
 
 Open questions these results assume an answer to:
 

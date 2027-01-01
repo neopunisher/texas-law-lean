@@ -24,6 +24,47 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 2016-07-09; the 7 later amendments to its sections are accounted for
   — other cited sections amended since: 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 45A.105
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 38.22 on 2016-07-09
+
+Text: current text with 88R/HB04504F (eff. 2025-01-01, SECTION 2.020), 85R/SB01253F (eff. 2017-09-01, SECTION 2), 85R/HB00034F (eff. 2017-09-01, SECTION 6) undone; each step matched the text.
+
+> Transition, SECTION 12 of 85R/HB00034F: Article 38.075(c), Code of Criminal Procedure, as added by this Act, applies to the admissibility of evidence in a criminal proceeding that commences on or after the effective date of this Act. The admissibility of evidence in a criminal proceeding that commences before the effective date of this Act is governed by the law in effect on the date the proceeding commenced, and the former law is conti …
+
+```text
+Sec. 1. In this article, a written statement of an accused means:
+(1) a statement made by the accused in his own handwriting; or
+(2) a statement made in a language the accused can read or understand that:
+(A) is signed by the accused; or
+(B) bears the mark of the accused, if the accused is unable to write and the mark is witnessed by a person other than a peace officer.
+Sec. 2. No written statement made by an accused as a result of custodial interrogation is admissible as evidence against him in any criminal proceeding unless it is shown on the face of the statement that:
+(a) the accused, prior to making the statement, either received from a magistrate the warning provided in Article 15.17 of this code or received from the person to whom the statement is made a warning that:
+(1) he has the right to remain silent and not make any statement at all and that any statement he makes may be used against him at his trial;
+(2) any statement he makes may be used as evidence against him in court;
+(3) he has the right to have a lawyer present to advise him prior to and during any questioning;
+(4) if he is unable to employ a lawyer, he has the right to have a lawyer appointed to advise him prior to and during any questioning; and
+(5) he has the right to terminate the interview at any time; and
+(b) the accused, prior to and during the making of the statement, knowingly, intelligently, and voluntarily waived the rights set out in the warning prescribed by Subsection (a) of this section.
+Sec. 3. (a) No oral or sign language statement of an accused made as a result of custodial interrogation shall be admissible against the accused in a criminal proceeding unless:
+(1) an electronic recording, which may include motion picture, video tape, or other visual recording, is made of the statement;
+(2) prior to the statement but during the recording the accused is given the warning in Subsection (a) of Section 2 above and the accused knowingly, intelligently, and voluntarily waives any rights set out in the warning;
+(3) the recording device was capable of making an accurate recording, the operator was competent, and the recording is accurate and has not been altered;
+(4) all voices on the recording are identified; and
+(5) not later than the 20th day before the date of the proceeding, the attorney representing the defendant is provided with a true, complete, and accurate copy of all recordings of the defendant made under this article.
+(b) Every electronic recording of any statement made by an accused during a custodial interrogation must be preserved until such time as the defendant's conviction for any offense relating thereto is final, all direct appeals therefrom are exhausted, or the prosecution of such offenses is barred by law.
+(c) Subsection (a) of this section shall not apply to any statement which contains assertions of facts or circumstances that are found to be true and which conduce to establish the guilt of the accused, such as the finding of secreted or stolen property or the instrument with which he states the offense was committed.
+(d) If the accused is a deaf person, the accused's statement under Section 2 or Section 3(a) of this article is not admissible against the accused unless the warning in Section 2 of this article is interpreted to the deaf person by an interpreter who is qualified and sworn as provided in Article 38.31 of this code.
+(e) The courts of this state shall strictly construe Subsection (a) of this section and may not interpret Subsection (a) as making admissible a statement unless all requirements of the subsection have been satisfied by the state, except that:
+(1) only voices that are material are identified; and
+(2) the accused was given the warning in Subsection (a) of Section 2 above or its fully effective equivalent.
+Sec. 4. When any statement, the admissibility of which is covered by this article, is sought to be used in connection with an official proceeding, any person who swears falsely to facts and circumstan
+```
+
+Cut at 4000 of 7379 characters; all of it: `python3 -I tools/session_laws.py . text CR 38.22 2016-07-09`
+
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
 Facts as formalized:

@@ -15,6 +15,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1990-01-01 and not accounted for: 1993-09-01 (act): CP 51.014, GV 22.225; 1997-06-20 (act): CP 51.014; 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, GV 22.001, GV 22.225; 2005-06-18 H.B. 1294: CP 51.014; 2005-09-01 S.B. 15: CP 51.014, GV 22.225; and 16 more
   — other cited sections amended since: 1991-08-26 (act): CP 101.001; 1995-08-28 (act): CP 101.001; 1997-09-01 (act): CP 101.001; 2001-06-15 (act): GV 311.034; and 2 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 51.014 on 1990-01-01
+
+Unavailable: 83R/HB01366F (eff. 2013-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### GV 22.001 on 1990-01-01
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### GV 22.225 on 1990-01-01
+
+Unavailable: 82R/HB00274F (eff. 2011-09-01, SECTION 3.02): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
 Facts as formalized:

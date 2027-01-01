@@ -13,7 +13,15 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The 1964 suspended sentence was admissible at punishment  
   `extraneousAdmissible committed true false = true`
   — amended since 1967-11-07 and not accounted for: 1974-01-01 (act): CR 37.09
-  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 74 more
+  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 76 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.09 on 1967-11-07
+
+Unavailable: 63R ch. 399 (eff. 1974-01-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -29,7 +37,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.s3614_chargeRequired` | `true` | art. 36.14: "in each felony case and in each misdemeanor case tried in a court of record, the judge shall ... deliver to the jury, except in pleas of guilty, where a jury has been waived, a written charge". The charge is delivered "to the jury", so none is required once a jury is waived, on either plea; a plea of guilty before a jury still calls for one. |
 | `JuryChargeAndPunishment.s2614` | `some true` | art. 26.14: where a felony defendant persists in a plea of guilty or nolo contendere, "if the punishment is not absolutely fixed by law, a jury shall be impaneled to assess the punishment ... unless the defendant ... shall have waived his right to trial by jury". `some true`: the jury assesses. `none`: not a felony plea of guilty, so art. 26.14 does not speak. |
 
-**Amended since 1967-11-07** (the trial (offense date not given)); rows that take no date read today's text: 1973-06-14 (act): CR 37.07, CR 37.071; 1974-01-01 (act): CR 37.07, CR 37.08, CR 37.09, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; and 75 more
+**Amended since 1967-11-07** (the trial (offense date not given)); rows that take no date read today's text: 1973-06-14 (act): CR 37.07, CR 37.071; 1974-01-01 (act): CR 37.07, CR 37.08, CR 37.09, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; and 77 more
 
 Open questions these results assume an answer to:
 

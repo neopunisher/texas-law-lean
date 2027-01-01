@@ -27,6 +27,130 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `Option.map (fun m => decide (4083975 ≤ m)) (maxAdminPenaltyOn committed enforcement) = some true`
   — dated rule: checked against the text in force on 2024-02-13; the 7 later amendments to its sections are accounted for
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### FI 152.203 on 2024-02-13
+
+Text: current text with 89R/HB03833F (eff. 2025-09-01, SECTION 5) undone; each step matched the text.
+
+```text
+Sec. 152.203. FINANCIAL STATEMENTS. (a) A money services licensee shall, not later than the 90th day after the end of each fiscal year, or within an extended time prescribed by the commissioner, file with the commissioner:
+(1) for a money transmission licensee, an audited unconsolidated financial statement of the licensee for the fiscal year prepared in accordance with United States generally accepted accounting principles;
+(2) for a currency exchange licensee, a financial statement, audited or unaudited, dated as of the last day of the licensee's fiscal year that ended in the immediately preceding calendar year; and
+(3) any other information as the commissioner may reasonably require.
+(b) A financial statement required by Subsection (a)(1) must be prepared by an independent certified public accountant or independent public accountant who is satisfactory to the commissioner.
+(c) An audited financial statement required by Subsection (a) must include or be accompanied by a certificate of opinion of the independent certified public accountant or independent public accountant that is satisfactory in form and content to the commissioner. If the certificate of opinion is qualified, the commissioner may order the money services licensee to take any action the commissioner finds necessary to enable the independent certified public accountant or independent public accountant to remove the qualification.
+```
+
+### FI 152.305 on 2024-02-13
+
+Not in force: added by 89R/SB00512F (eff. 2025-09-01, SECTION 2).
+
+> Transition, SECTION 3 of 89R/SB00512F: This Act applies only to a terms of service agreement entered into after the effective date of this Act. A terms of service agreement entered into before the effective date of this Act is governed by the law as it existed immediately before the effective date of this Act, and the former law is continued in effect for that purpose.
+
+### FI 152.351 on 2024-02-13
+
+Text: current text with 89R/HB03833F (eff. 2025-09-01, SECTION 6) undone; each step matched the text.
+
+```text
+Sec. 152.351. NET WORTH OF MONEY TRANSMISSION LICENSEE. (a) A money transmission licensee under this chapter shall maintain at all times a tangible net worth in an amount not less than:
+(1) for a licensee with total assets in an amount not greater than $100 million, the greater of:
+(A) $100,000; or
+(B) 3 percent of the value of the licensee's total assets;
+(2) for a licensee with total assets in an amount greater than $100 million and not greater than $1 billion, the sum of $3 million and 2 percent of the additional assets in excess of $100 million; and
+(3) for a licensee with total assets in an amount greater than $1 billion, the sum of $21 million and 0.5 percent of the additional assets in excess of $1 billion.
+(b) Tangible net worth under this section must be demonstrated at the initial application by the applicant's most recent audited or unaudited financial statements under Section 152.104(c)(6).
+(c) Notwithstanding other provisions of this section, the commissioner may, for good cause shown, exempt a money transmission licensee wholly or partly from the requirements of this section.
+```
+
+### FI 152.353 on 2024-02-13
+
+Text: current text with 89R/HB03833F (eff. 2025-09-01, SECTION 7) undone; each step matched the text.
+
+```text
+Sec. 152.353. SECURITY FOR CURRENCY EXCHANGE LICENSEE. (a) A currency exchange licensee shall at all times maintain security in the amount applicable to the licensee under this section. The security must satisfy the requirements of and is subject to Section 152.354.
+(b) A currency exchange licensee shall maintain security in the amount of $2,500 if the licensee conducts business with persons located in this state exclusively at one or more physical locations through in-person, contemporaneous transactions.
+(c) Except as provided by Subsection (e), if Subsection (b) does not apply to a currency exchange licensee, the licensee shall maintain security in an amount not less than the greater of:
+(1) $2,500; or
+(2) an amount equal to one percent of the licensee's total dollar volume of currency exchange business in this state for the preceding year.
+(d) For purposes of demonstrating prospective compliance with this section under Section 152.107(c), an applicant for a currency exchange license may use the applicant's projected total dollar volume of currency exchange business in this state for the first year of licensure to determine the amount under Subsection (c)(2).
+(e) The maximum amount of security that may be required under this section is $1 million.
+```
+
+### FI 152.356 on 2024-02-13
+
+Text: current text with 89R/HB03833F (eff. 2025-09-01, SECTION 9) undone; each step matched the text.
+
+```text
+Sec. 152.356. TYPES OF PERMISSIBLE INVESTMENTS. (a) The following investments are permissible under Section 152.355:
+(1) cash, including:
+(A) demand deposits;
+(B) savings deposits;
+(C) funds in accounts under Paragraphs (A) and (B) held for the benefit of a money transmission licensee's customers in a federally insured depository financial institution;
+(D) cash equivalents, including automated clearing house items:
+(i) in transit to the money transmission licensee; and
+(ii) in transit to a payee;
+(E) international wires in transit to a payee;
+(F) cash in transit via armored car;
+(G) cash in smart safes;
+(H) cash in money transmission licensee-owned locations;
+(I) debit card or credit card-funded transmission receivables owed by a bank; or
+(J) money market mutual funds rated "AAA" by S&P Global or an equivalent rating from an eligible rating service;
+(2) certificates of deposit or senior debt obligations of an insured depository institution, as defined by Section 3, Federal Deposit Insurance Act (12 U.S.C. Section 1813) or the Federal Credit Union Act (12 U.S.C. Section 1781);
+(3) an obligation:
+(A) of the United States or a commission, agency, or instrumentality of the United States;
+(B) that is guaranteed fully as to principal and interest by the United States; or
+(C) of a state or a governmental subdivision, agency, or instrumentality of the United States;
+(4) the full drawable amount of an irrevocable standby letter of credit for which the stated beneficiary is the commissioner that stipulates that the commissioner need only draw a sight draft under the letter of credit and present it to obtain funds up to the letter of credit amount on presentation of the items required by Subsection (f);
+(5) 100 percent of the surety bond or deposit provided for under Section 152.352 that exceeds the average daily money transmission liability in this state; or
+(6) stablecoin, to the extent of outstanding transmission obligations received by the licensee in the same kind of stablecoin.
+(b) Unless permitted by the commissioner to exceed the limit provided, the following investments are permissible under Section 152.355 to the extent specified:
+(1) receivables that are payable to a money transmission licensee from its authorized delegates in the ordinary course of business that are less than seven days old are permissible up to the amount of 50 percent of the aggregate value of the licensee's total permissible investments;
+(2) receivables under Subdivision (1) that are payable to a money transmission licensee from a single authorized delegate in the ordinary course of business are permissible up to the amount of 10 percent of the aggregate value of the licensee's total permissible investments;
+(3) the following investments are permissible up to the amount of 20 percent of the aggregate value of a money transmission licensee's total permissible investments for the amount under each paragraph and the amount of 50 percent of the aggregate value of the licensee's total permissible investments for the total amount under this subdivision:
+(A) a short-term investment of not more than six months bearing an eligible rating;
+(B) commercial paper bearing an eligible rating;
+(C) a bill, note, bond, or debenture bearing an eligible rating;
+(D) a United States tri-party repurchase agreement collateralized at 100 percent or more with United States or agency security, municipal bonds, or other security bearing an eligible rating;
+(E) a money market mutual fund rated less than "AAA" and not less than "A-" by S&P Global, or the equivalent from an eligible rating service; and
+(F) a mutual fund or other investment fund composed solely and exclusively of one or more permissible investments listed in Subsections (a)(1)-(3); and
+(4) cash, including demand deposits, savings deposits, and funds in an account held for the benefit of a money transmission licensee's customers at a foreign depository institution is permissible up to the amount of 10 percent of the aggre
+```
+
+Cut at 4000 of 9178 characters; all of it: `python3 -I tools/session_laws.py . text FI 152.356 2024-02-13`
+
+### FI 152.403 on 2024-02-13
+
+Text: current text with 89R/HB03833F (eff. 2025-09-01, SECTION 10) undone; each step matched the text.
+
+```text
+Sec. 152.403. SUSPENSION AND REVOCATION OF MONEY SERVICES LICENSE. (a) The commissioner shall revoke a money services license if the commissioner finds that:
+(1) the money services licensee does not provide the security required under this chapter; or
+(2) for a money transmission licensee, the net worth of the licensee is less than the amount required under this chapter.
+(b) The commissioner may suspend or revoke a money services license or order a money transmission licensee to revoke the designation of an authorized delegate if the commissioner has reason to believe that:
+(1) the money services licensee has violated this chapter, a rule adopted or order issued under this chapter, a written agreement entered into with the department or commissioner, or any other state or federal law applicable to the licensee's money services business;
+(2) the money services licensee has refused to permit or has not cooperated with an examination or investigation authorized by this chapter;
+(3) the money services licensee has engaged in fraud, knowing misrepresentation, deceit, or gross negligence in connection with the operation of the licensee's money services business or any transaction subject to this chapter;
+(4) an authorized delegate of the money transmission licensee has knowingly violated this chapter, a rule adopted or order issued under this chapter, or a state or federal anti-money-laundering or terrorist funding law, and the licensee knows or should have known of the violation and has failed to make a reasonable effort to prevent or correct the violation;
+(5) the competence, experience, character, or general fitness of the money services licensee or the authorized delegate of a money transmission licensee, or a principal of, person in control of, or responsible person of a money services licensee or authorized delegate of a money transmission licensee, indicates that it is not in the public interest to permit the licensee or authorized delegate to provide money services;
+(6) the money services licensee has engaged in an unsafe or unsound act or practice or has conducted business in an unsafe or unsound manner;
+(7) the money services licensee has suspended payment of the licensee's obligations, made a general assignment for the benefit of the licensee's creditors, or admitted in writing the licensee's inability to pay debts of the licensee as they become due;
+(8) the money transmission licensee has failed to terminate the authority of an authorized delegate after the commissioner has issued and served on the licensee a final order finding that the authorized delegate has violated this chapter;
+(9) a fact or condition exists that, if it had been known at the time the money services licensee applied for the license, would have been grounds for denying the application;
+(10) the money services licensee has engaged in false, misleading, or deceptive advertising;
+(11) the money services licensee has failed to pay a judgment entered in favor of a claimant or creditor in an action arising out of the licensee's activities under this chapter not later than the 30th day after the date the judgment becomes final or not later than the 30th day after the date the stay of execution expires or is terminated, as applicable;
+(12) the money services licensee has knowingly made a material misstatement or has suppressed or withheld material information on an application, request for approval, report, or other document required to be filed with the department under this chapter; or
+(13) the money services licensee has committed a breach of trust or of a fiduciary duty.
+(c) In determining whether a money services licensee has engaged in an unsafe or unsound act or practice or has conducted business in an unsafe or unsound manner, the commissioner may consider factors that include:
+(1) the size and condition of the licensee's provision of money services;
+(2) the magnitude of the loss or potential loss;
+(3) the gravity of the violation of this chapter or
+```
+
+Cut at 4000 of 4741 characters; all of it: `python3 -I tools/session_laws.py . text FI 152.403 2024-02-13`
+
 ## TxLaw.Rules.FI.MoneyServices
 
 Facts as formalized:

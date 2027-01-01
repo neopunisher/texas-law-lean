@@ -15,28 +15,36 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — why: an attempt 'tends but fails' (Penal Code § 15.01(a)) and proving it proves no serious injury, so assault by causing one is not proof of 'the same or less than all the facts' (art. 37.09(1)); the opinion quotes no averment of any injury
   — the rules give `false`, the claim says `true`
   — amended since 1983-10-06 and not accounted for: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; and 16 more
-  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 65 more
+  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 67 more
 - ◌ stale, disputed under today's text: Art. 37.09(1) is met on the words  
   `s3709_1 aggravatedAssault attemptedCapitalMurder = true`
   — why: an attempt 'tends but fails' (Penal Code § 15.01(a)) and proving it proves no serious injury, so assault by causing one is not proof of 'the same or less than all the facts' (art. 37.09(1)); the opinion quotes no averment of any injury
   — the rules give `false`, the claim says `true`
   — amended since 1983-10-06 and not accounted for: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; and 16 more
-  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 65 more
+  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 67 more
 - ◌ stale, holds under today's text: The testimony raised guilt of aggravated assault only  
   `secondStep aggravatedAssault attemptedCapitalMurder [appellant] = true`
   — amended since 1983-10-06 and not accounted for: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; and 16 more
-  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 65 more
+  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 67 more
 - ◌ stale, disputed under today's text: Appellant was entitled to the aggravated assault instruction  
   `defenseEntitled true aggravatedAssault attemptedCapitalMurder [appellant] = true`
   — why: an attempt 'tends but fails' (Penal Code § 15.01(a)) and proving it proves no serious injury, so assault by causing one is not proof of 'the same or less than all the facts' (art. 37.09(1)); the opinion quotes no averment of any injury
   — the rules give `false`, the claim says `true`
   — amended since 1983-10-06 and not accounted for: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; and 16 more
-  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 65 more
+  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 67 more
 - ◌ stale, holds under today's text: Court of appeals: aggravated assault was not raised by the evidence  
   `secondStep aggravatedAssault attemptedCapitalMurder [appellant] = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 1983-10-06 and not accounted for: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; and 16 more
-  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 65 more
+  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 67 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 1983-10-06
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -78,7 +86,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
 | `JuryChargeAndPunishment.lesserIncluded` | `false` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 
-**Amended since 1983-10-06** (the offense was committed); rows that take no date read today's text: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 66 more
+**Amended since 1983-10-06** (the offense was committed); rows that take no date read today's text: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 68 more
 
 Open questions these results assume an answer to:
 

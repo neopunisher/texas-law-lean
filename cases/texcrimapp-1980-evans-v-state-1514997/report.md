@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The dictated objection preserved the complaint without a written special charge  
   `preserved (date 1978 6 1) (some objection) = true`
-  — dated rule: checked against the text in force on 1978-01-15; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 70 more
+  — dated rule: checked against the text in force on 1978-01-15; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 72 more
 - ✓ rejected by the court; the rules agree: State: nothing preserved, so no reversal  
   `reversal
     (let __src := review;
@@ -25,8 +25,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       minimumPunishment := __src.minimumPunishment }) =
   some false`
   — the rules give `none`; the rejected result was `some false`
-  — dated rule: checked against the text in force on 1978-01-15; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 70 more
+  — dated rule: checked against the text in force on 1978-01-15; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 72 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -45,7 +45,7 @@ Facts as formalized:
 |---|---|---|
 | `JuryChargeAndPunishment.preserves` | `true` | arts. 36.14 and 36.15, current text: written or dictated, before the charge is read; an objection must specify its ground, and a requested instruction preserves what "the trial court refuses". |
 
-**Amended since 1978-01-15** (the offense was committed (stand-in; not stated)); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 71 more
+**Amended since 1978-01-15** (the offense was committed (stand-in; not stated)); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 73 more
 
 Open questions these results assume an answer to:
 
@@ -90,7 +90,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `none` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
 
-**Amended since 1978-01-15** (the offense was committed (stand-in; not stated)); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 71 more
+**Amended since 1978-01-15** (the offense was committed (stand-in; not stated)); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 73 more
 
 Open questions these results assume an answer to:
 

@@ -32,8 +32,9 @@ Things the text leaves open are stated rather than settled quietly:
   the outer bound for every such spouse; if a court instead sets a fixed term
   for one of them, no subsection caps that term.
 
-Choices recorded where they are made: the length of the marriage is taken as
-of the order (`Facts.married`); "eligibility ... established under Section
+The length of the marriage is taken as of the order (`Facts.married`), as the
+Austin court of appeals measures it (`CaseLaw.marriageMeasuredWhen_ruling`).
+Choices recorded where they are made: "eligibility ... established under Section
 8.051(1)" and "a spouse to whom Section 8.051(2)(A) or (C) applies" include
 the property condition of § 8.051's opening words (`eligibleUnder1`, `s54_b`);
 "the spouse's" income in § 8.055(a)(2) is the obligor's (`cap`), as the San Antonio
@@ -98,11 +99,9 @@ inductive OffenseTiming where
 /-- What §§ 8.051 and 8.054(a)(1), (b) ask about. -/
 structure Facts where
   /-- How long the spouses were married to each other. § 8.051(2)(B),
-  § 8.054(a)(1). **A choice:** this is the length as of the order. § 8.051
-  limits when "the court may order" and asks whether the spouse "has been
-  married ... for 10 years or longer"; § 8.054(a)(1) "were married" looks back
-  from "the date of the order". Where the text means the filing date it names
-  it (§ 8.051(1)(A)). -/
+  § 8.054(a)(1). This is the length as of the order, not as of filing or trial
+  (*Hutcherson v. Hutcherson* (Tex. App.—Austin 2026); see
+  `CaseLaw.marriageMeasuredWhen_ruling`). -/
   married : Span
   /-- The spouse seeking maintenance "will lack sufficient property, including
   the spouse's separate property, on dissolution of the marriage to provide
@@ -567,7 +566,6 @@ def countingYears : OpenQuestion where
   assumed := "By anniversaries (whole years plus days past the last one), and 'not more than n \
     years' includes the nth anniversary itself but no day after it (`Span.notMoreThan`)."
 
-theorem marriageMeasuredWhen_settled : Settled marriageMeasuredWhen := sorry
 theorem overlappingBands_settled : Settled overlappingBands := sorry
 theorem subsectionBOuterBound_settled : Settled subsectionBOuterBound := sorry
 theorem exclusionControlsCatchAll_settled : Settled exclusionControlsCatchAll := sorry
@@ -591,6 +589,29 @@ def whoseIncome_ruling : Ruling whoseIncome where
   changed := false
   currency := "§ 8.055 was last amended by H.B. 901 (eff. Sept. 1, 2011), and § 8.001 by ch. 807 \
     (eff. Sept. 1, 2001); the 2024 opinion applies the current text, which it quotes, so the answer still applies."
+
+/-- Hutcherson: married 29 years when the divorce was tried and 30 when the
+decree was signed; the ten-year band applied. -/
+def marriageMeasuredWhen_ruling : Ruling marriageMeasuredWhen where
+  citation := "Hutcherson v. Hutcherson, No. 03-24-00297-CV, slip op. at 34–37 (Tex. \
+    App.—Austin Mar. 19, 2026)"
+  opinion := 11280666
+  court := .appeals
+  words := "Spouses are still married during a divorce trial; a divorce does not become final \
+    until the trial court renders judgment. ... At the time the trial court rendered its \
+    judgment in this case, Hank and Tina had been married for thirty years, and she was \
+    therefore eligible for ... maintenance remaining in effect for up to ten years after the \
+    date of the order."
+  holding := "The length of the marriage under § 8.054(a)(1) is measured when the court \
+    renders judgment on the divorce and orders maintenance, not at the trial. For \
+    eligibility under § 8.051(2), Hipolito v. Hipolito, 200 S.W.3d 805, 806–07 (Tex. \
+    App.—Dallas 2006, pet. denied) (opinion 1381808), already refused to measure it at the \
+    filing of the petition or at separation."
+  changed := false
+  currency := "§ 8.054 was last amended by H.B. 2070 (eff. June 9, 2023), before the decree \
+    and the opinion. § 8.051 was last amended by H.B. 389 (eff. Sept. 1, 2013). Hipolito \
+    read the older wording of § 8.051(2), \"the duration of the marriage was 10 years or \
+    longer\"; the present \"has been married ... for 10 years or longer\" asks the same thing."
 
 end CaseLaw
 

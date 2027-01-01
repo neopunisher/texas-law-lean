@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The trial court properly gave the § 4(a) parole instruction  
   `paroleCharge offense trialDay conviction = ParoleCharge.quarterOrFifteenNoCredit`
-  — dated rule: checked against the text in force on 1990-05-16; the 128 later amendments to its sections are accounted for
-  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 61 more
+  — dated rule: checked against the text in force on 1990-05-16; the 130 later amendments to its sections are accounted for
+  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 63 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -50,7 +50,7 @@ date 1990 5 16
 | `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.quarterOrFifteenNoCredit` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
 | `JuryChargeAndPunishment.paroleCharge` | `CR.JuryChargeAndPunishment.ParoleCharge.quarterOrFifteenNoCredit` | The instruction lawfully owed at a trial held on `trial`. § 4 as first enacted (1985) violated the Texas Constitution (*Rose v. State*, 752 S.W.2d 529); after art. IV, § 11(a) was amended it was reenacted effective 7 November 1989. Error under the struck statute was reviewed for harm beyond a reasonable doubt, not under art. 36.19. |
 
-**Amended since 1990-05-16** (the trial (16 May 1990)); rows that take no date read today's text: 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; and 59 more
+**Amended since 1990-05-16** (the trial (16 May 1990)); rows that take no date read today's text: 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; and 61 more
 
 Open questions these results assume an answer to:
 

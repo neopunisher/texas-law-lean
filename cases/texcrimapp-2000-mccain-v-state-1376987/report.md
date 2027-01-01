@@ -28,6 +28,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1995-06-01 and not accounted for: 1995-09-01 (act): PE 30.02; 1999-09-01 (act): PE 30.02; 2017-09-01 H.B. 1178: PE 30.02; 2024-02-06 S.B. 4: PE 30.02
   — other cited sections amended since: 1999-09-01 (act): PE 20.05; 2003-09-01 (act): PE 1.07; 2005-09-01 H.B. 970: PE 6.02; 2009-09-01 (act): PE 1.07; and 12 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 30.02 on 1995-06-01
+
+Unavailable: 76R ch. 727 (eff. 1999-09-01): not on disk or not parsed for this section.
+
+> Transition, SECTION 84 of 74R/SB00015F: (a) The changes in law made by a section of this Act apply only to an offense committed on or after the effective date of the section of this Act amending or adding the law. For purposes of this section, an offense is committed before the effective date of a section of this Act if any element of the offense occurs before the effective date of the section. (b) For purposes of this section, an offen …
+
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
 Facts as formalized:

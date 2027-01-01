@@ -12,24 +12,24 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: As indicted (under six): a 25-year minimum, so 21 years was not available  
   `minYears22021On committed asIndicted = some 25`
-  — dated rule: checked against the text in force on 2008-01-01; the 78 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 45 more
+  — dated rule: checked against the text in force on 2008-01-01; the 80 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 47 more
 - ✓ proved: Unenhanced (under 14): first degree felony  
   `grade22021On committed unenhanced = some Grade.first`
-  — dated rule: checked against the text in force on 2008-01-01; the 78 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 45 more
+  — dated rule: checked against the text in force on 2008-01-01; the 80 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 47 more
 - ✓ proved: Unenhanced: 5-year minimum, so the 21-year sentence is authorized  
   `minYears22021On committed unenhanced = some 5`
-  — dated rule: checked against the text in force on 2008-01-01; the 78 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 45 more
+  — dated rule: checked against the text in force on 2008-01-01; the 80 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 47 more
 - ✓ proved: A child not under 14: only second-degree sexual assault  
   `grade22011On committed childNotUnder14 = some Grade.second ∧ grade22021On committed childNotUnder14 = none`
-  — dated rule: checked against the text in force on 2008-01-01; the 78 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 45 more
+  — dated rule: checked against the text in force on 2008-01-01; the 80 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 47 more
 - ✓ proved: As altered (no child, no lack of consent): no complete offense  
   `offense22011On committed asAltered = some false ∧ offense22021On committed asAltered = some false`
-  — dated rule: checked against the text in force on 2008-01-01; the 78 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 45 more
+  — dated rule: checked against the text in force on 2008-01-01; the 80 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 47 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -197,7 +197,7 @@ date 2008 1 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2008-01-01** (the offense was committed (not stated; after 1 September 2007)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 47 more
+**Amended since 2008-01-01** (the offense was committed (not stated; after 1 September 2007)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 49 more
 
 Open questions these results assume an answer to:
 
@@ -384,7 +384,7 @@ date 2008 1 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2008-01-01** (the offense was committed (not stated; after 1 September 2007)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 47 more
+**Amended since 2008-01-01** (the offense was committed (not stated; after 1 September 2007)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 49 more
 
 Open questions these results assume an answer to:
 
@@ -571,7 +571,7 @@ date 2008 1 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2008-01-01** (the offense was committed (not stated; after 1 September 2007)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 47 more
+**Amended since 2008-01-01** (the offense was committed (not stated; after 1 September 2007)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 49 more
 
 Open questions these results assume an answer to:
 
@@ -758,7 +758,7 @@ date 2008 1 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2008-01-01** (the offense was committed (not stated; after 1 September 2007)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 47 more
+**Amended since 2008-01-01** (the offense was committed (not stated; after 1 September 2007)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 49 more
 
 Open questions these results assume an answer to:
 

@@ -13,16 +13,91 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Contact and penetration by mouth in one act are one offense  
   `separateOffenses mouthContact mouthPenetration = some false`
   — amended since 2012-02-02 and not accounted for: 2015-09-01 H.B. 2589: PE 22.021; 2017-09-01 H.B. 1808: PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 29: PE 21.11, PE 22.011, PE 22.021; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 3607: PE 22.011; and 5 more
-  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; and 30 more
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; and 32 more
 - ◌ stale, holds under today's text: Jury: contacting and penetrating by mouth are two offenses  
   `separateOffenses mouthContact mouthPenetration = some true`
   — the rules give `some false`; the rejected result was `some true`
   — amended since 2012-02-02 and not accounted for: 2015-09-01 H.B. 2589: PE 22.021; 2017-09-01 H.B. 1808: PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 29: PE 21.11, PE 22.011, PE 22.021; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 3607: PE 22.011; and 5 more
-  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; and 30 more
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; and 32 more
 - ◌ stale, holds under today's text: Penetration by finger and penetration by mouth may both be punished  
   `separateOffenses fingerPenetration mouthPenetration true = some true`
   — amended since 2012-02-02 and not accounted for: 2015-09-01 H.B. 2589: PE 22.021; 2017-09-01 H.B. 1808: PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 29: PE 21.11, PE 22.011, PE 22.021; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 H.B. 3607: PE 22.011; and 5 more
-  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; and 30 more
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; and 32 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 21.11 on 2012-02-02
+
+Text: current text with 85R/HB01808F (eff. 2017-09-01, SECTION 3), 85R/HB00029F (eff. 2017-09-01, SECTION 32) undone; each step matched the text.
+
+> Transition, SECTION 45 of 85R/HB00029F: (a) Except as provided by Subsection (b) of this section, the changes in law made by this Act apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this subsection, an  …
+
+```text
+Sec. 21.11. INDECENCY WITH A CHILD. (a) A person commits an offense if, with a child younger than 17 years of age, whether the child is of the same or opposite sex, the person:
+(1) engages in sexual contact with the child or causes the child to engage in sexual contact; or
+(2) with intent to arouse or gratify the sexual desire of any person:
+(A) exposes the person's anus or any part of the person's genitals, knowing the child is present; or
+(B) causes the child to expose the child's anus or any part of the child's genitals.
+(b) It is an affirmative defense to prosecution under this section that the actor:
+(1) was not more than three years older than the victim and of the opposite sex;
+(2) did not use duress, force, or a threat against the victim at the time of the offense; and
+(3) at the time of the offense:
+(A) was not required under Chapter 62, Code of Criminal Procedure, to register for life as a sex offender; or
+(B) was not a person who under Chapter 62 had a reportable conviction or adjudication for an offense under this section.
+(b-1) It is an affirmative defense to prosecution under this section that the actor was the spouse of the child at the time of the offense.
+(c) In this section, "sexual contact" means the following acts, if committed with the intent to arouse or gratify the sexual desire of any person:
+(1) any touching by a person, including touching through clothing, of the anus, breast, or any part of the genitals of a child; or
+(2) any touching of any part of the body of a child, including touching through clothing, with the anus, breast, or any part of the genitals of a person.
+(d) An offense under Subsection (a)(1) is a felony of the second degree and an offense under Subsection (a)(2) is a felony of the third degree.
+```
+
+### PE 22.011 on 2012-02-02
+
+Unavailable: 86R/HB00667F (eff. 2019-09-01, SECTION 2): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 45 of 85R/HB00029F: (a) Except as provided by Subsection (b) of this section, the changes in law made by this Act apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this subsection, an  …
+
+### PE 22.021 on 2012-02-02
+
+Text: current text with 89R/HB01422F (eff. 2025-09-01, SECTION 21), 85R/HB01808F (eff. 2017-09-01, SECTION 7), 85R/HB00029F (eff. 2017-09-01, SECTION 34), 84R/HB02589F (eff. 2015-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 84R/HB02589F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 22.021. AGGRAVATED SEXUAL ASSAULT. (a) A person commits an offense:
+(1) if the person:
+(A) intentionally or knowingly:
+(i) causes the penetration of the anus or sexual organ of another person by any means, without that person's consent;
+(ii) causes the penetration of the mouth of another person by the sexual organ of the actor, without that person's consent; or
+(iii) causes the sexual organ of another person, without that person's consent, to contact or penetrate the mouth, anus, or sexual organ of another person, including the actor; or
+(B) intentionally or knowingly:
+(i) causes the penetration of the anus or sexual organ of a child by any means;
+(ii) causes the penetration of the mouth of a child by the sexual organ of the actor;
+(iii) causes the sexual organ of a child to contact or penetrate the mouth, anus, or sexual organ of another person, including the actor;
+(iv) causes the anus of a child to contact the mouth, anus, or sexual organ of another person, including the actor; or
+(v) causes the mouth of a child to contact the anus or sexual organ of another person, including the actor; and
+(2) if:
+(A) the person:
+(i) causes serious bodily injury or attempts to cause the death of the victim or another person in the course of the same criminal episode;
+(ii) by acts or words places the victim in fear that any person will become the victim of an offense under Section 20A.02(a)(3), (4), (7), or (8) or that death, serious bodily injury, or kidnapping will be imminently inflicted on any person;
+(iii) by acts or words occurring in the presence of the victim threatens to cause any person to become the victim of an offense under Section 20A.02(a)(3), (4), (7), or (8) or to cause the death, serious bodily injury, or kidnapping of any person;
+(iv) uses or exhibits a deadly weapon in the course of the same criminal episode;
+(v) acts in concert with another who engages in conduct described by Subdivision (1) directed toward the same victim and occurring during the course of the same criminal episode; or
+(vi) administers or provides flunitrazepam, otherwise known as rohypnol, gamma hydroxybutyrate, or ketamine to the victim of the offense with the intent of facilitating the commission of the offense;
+(B) the victim is younger than 14 years of age; or
+(C) the victim is an elderly individual or a disabled individual.
+(b) In this section:
+(1) "Child" has the meaning assigned by Section 22.011(c).
+(2) "Elderly individual" and "disabled individual" have the meanings assigned by Section 22.04(c).
+(c) An aggravated sexual assault under this section is without the consent of the other person if the aggravated sexual assault occurs under the same circumstances listed in Section 22.011(b).
+(d) The defense provided by Section 22.011(d) applies to this section.
+(e) An offense under this section is a felony of the first degree.
+(f) The minimum term of imprisonment for an offense under this section is increased to 25 years if:
+(1) the victim of the offense is younger than six years of age at the time the offense is committed; or
+(2) the victim of the offense is younger than 14 years of age at the time the offense is committed and the actor commits the offense in a manner described by Subsection (a)(2)(A).
+```
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -46,7 +121,7 @@ TxLaw.Rules.PE.SexualOffenses.Act.penetration
 |---|---|---|
 | `SexualOffenses.separateOffenses` | `some false` | Are `a` and `b`, both proved on one occasion with one complainant, separate offenses? `none`: not decided by the holdings recorded here. |
 
-**Amended since 2012-02-02** (the offenses were committed); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 29: CR 62.001, PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 3019: PE 22.04; and 30 more
+**Amended since 2012-02-02** (the offenses were committed); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 29: CR 62.001, PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 3019: PE 22.04; and 32 more
 
 Open questions these results assume an answer to:
 

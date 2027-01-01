@@ -15,6 +15,30 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2020-11-03 and not accounted for: 2025-09-01 S.B. 2753: EL 85.001
   — other cited sections amended since: 2021-09-01 H.B. 3107: EL 2.025, EL 203.004, EL 41.001; 2021-12-02 S.B. 1: EL 85.005, EL 85.006; 2023-09-01 H.B. 357: EL 2.025; 2023-09-01 H.B. 1217: EL 85.005, EL 85.006; and 1 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### EL 85.001 on 2020-11-03
+
+Text: current text with 89R/SB02753F (eff. 2025-09-01, SECTION 15) undone; each step matched the text.
+
+> Transition, SECTION 33 of 89R/SB02753F: The changes in law made by this Act apply only to an election ordered on or after the date the secretary of state publishes the report required by Section 32 of this Act.
+
+```text
+Sec. 85.001. EARLY VOTING PERIOD. Text of subsection prior to the amendments made by Acts 2025, 89th Leg., R.S., Ch. 1184 (S.B. 2753), Sec. 15, eff. September 1, 2025. Applies to elections ordered before the date the Secretary of State issues the report required by Acts 2025, 89th Leg., R.S., Ch. 1184 (S.B. 2753), Sec. 32, eff. September 1, 2025.
+(a) The period for early voting by personal appearance begins on the 17th day before election day and continues through the fourth day before election day, except as otherwise provided by this section.
+Text of subsection as amended by Acts 2025, 89th Leg., R.S., Ch. 1184 (S.B. 2753), Sec. 15, eff. September 1, 2025. Applies to elections ordered on or after the date the Secretary of State issues the report required by Acts 2025, 89th Leg., R.S., Ch. 1184 (S.B. 2753), Sec. 32, eff. September 1, 2025.
+(a) The period for early voting by personal appearance begins on the 17th day before election day and continues through the fourth day before election day, except as otherwise provided by this section.
+(b) For a special runoff election for the office of state senator or state representative or for a runoff primary election, the period begins on the 10th day before election day.
+(c) If the date prescribed by Subsection (a) or (b) for beginning the period is a Saturday, Sunday, or legal state holiday, the early voting period begins on the next regular business day.
+(d) If because of the date for which an election is ordered it is not possible to begin early voting by personal appearance on the prescribed date, the early voting period shall begin on the earliest date practicable after the prescribed date as set by the authority ordering the election.
+Text of subsection prior to the amendments made by Acts 2025, 89th Leg., R.S., Ch. 1184 (S.B. 2753), Sec. 15, eff. September 1, 2025. Applies to elections ordered before the date the Secretary of State issues the report required by Acts 2025, 89th Leg., R.S., Ch. 1184 (S.B. 2753), Sec. 32, eff. September 1, 2025.
+(e) For an election held on the uniform election date in May and any resulting runoff election, the period for early voting by personal appearance begins on the 12th day before election day and continues through the fourth day before election day.
+Text of subsection as amended by Acts 2025, 89th Leg., R.S., Ch. 1184 (S.B. 2753), Sec. 15, eff. September 1, 2025. Applies to elections ordered on or after the date the Secretary of State issues the report required by Acts 2025, 89th Leg., R.S., Ch. 1184 (S.B. 2753), Sec. 32, eff. September 1, 2025.
+(e) For an election held on the uniform election date in May and any resulting runoff election, the period for early voting by personal appearance begins on the 12th day before election day and continues through the fourth day before election day.
+```
+
 ## TxLaw.Rules.EL.EarlyVotingPeriod
 
 Facts as formalized:

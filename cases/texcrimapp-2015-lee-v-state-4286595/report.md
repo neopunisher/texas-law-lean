@@ -13,17 +13,85 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Felony assault on a public servant: three years  
   `CR.CriminalLimitations.periodOf primary = CR.CriminalLimitations.Period.fromCommission 3`
   — amended since 2015-11-12 and not accounted for: 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; and 16 more
-  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02, PE 22.01; 2017-09-01 H.B. 29: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; and 68 more
+  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02, PE 22.01; 2017-09-01 H.B. 29: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; and 74 more
 - ◌ stale, fails under today's text: Aggravated assault on a public servant: three years  
   `CR.CriminalLimitations.periodOf offense = CR.CriminalLimitations.Period.fromCommission 3`
   — the rules give `CR.CriminalLimitations.Period.fromCommission 5`, the claim says `CR.CriminalLimitations.Period.fromCommission 3`
   — amended since 2015-11-12 and not accounted for: 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; and 16 more
-  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02, PE 22.01; 2017-09-01 H.B. 29: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; and 68 more
+  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02, PE 22.01; 2017-09-01 H.B. 29: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; and 74 more
 - ◌ stale, holds under today's text: Appellant: a two-year limitation had run  
   `CR.CriminalLimitations.periodOf offense = CR.CriminalLimitations.Period.fromCommission 2`
   — the rules give `CR.CriminalLimitations.Period.fromCommission 5`; the rejected result was `CR.CriminalLimitations.Period.fromCommission 2`
   — amended since 2015-11-12 and not accounted for: 2017-09-01 S.B. 998: CR 12.01; 2019-09-01 H.B. 2894: CR 12.01; 2019-09-01 H.B. 8: CR 12.01; 2019-09-01 S.B. 1259: CR 12.01; 2021-09-01 H.B. 375: CR 12.01; 2021-09-01 S.B. 109: CR 12.01; and 16 more
-  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02, PE 22.01; 2017-09-01 H.B. 29: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; and 68 more
+  — other cited sections amended since: 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02, PE 22.01; 2017-09-01 H.B. 29: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; and 74 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 12.01 on 2015-11-12
+
+Text: the text struck and kept by 85R/SB00998F (eff. 2017-09-01, SECTION 1), the first change after 2015-11-12; not checked against later versions (89R/SB02798F (eff. 2025-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between)).
+
+```text
+Art. 12.01. FELONIES. Except as provided in Article 12.03, felony indictments may be presented within these limits, and not afterward:
+(1) no limitation:
+(A) murder and manslaughter;
+(B) sexual assault under Section 22.011(a)(2), Penal Code, or aggravated sexual assault under Section 22.021(a)(1)(B), Penal Code;
+(C) sexual assault, if:
+(i) during the investigation of the offense biological matter is collected and subjected to forensic DNA testing and the testing results show that the matter does not match the victim or any other person whose identity is readily ascertained; or
+(ii) probable cause exists to believe that the defendant has committed the same or a similar sexual offense against five or more victims;
+(D) continuous sexual abuse of young child or children under Section 21.02, Penal Code;
+(E) indecency with a child under Section 21.11, Penal Code;
+(F) an offense involving leaving the scene of an accident under Section 550.021, Transportation Code, if the accident resulted in the death of a person;
+(G) trafficking of persons under Section 20A.02(a)(7) or (8), Penal Code;
+(H) continuous trafficking of persons under Section 20A.03, Penal Code; or
+(I) compelling prostitution under Section 43.05(a)(2), Penal Code;
+(2) ten years from the date of the commission of the offense:
+(A) theft of any estate, real, personal or mixed, by an executor, administrator, guardian or trustee, with intent to defraud any creditor, heir, legatee, ward, distributee, beneficiary or settlor of a trust interested in such estate;
+(B) theft by a public servant of government property over which he exercises control in his official capacity;
+(C) forgery or the uttering, using or passing of forged instruments;
+(D) injury to an elderly or disabled individual punishable as a felony of the first degree under Section 22.04, Penal Code;
+(E) sexual assault, except as provided by Subdivision (1);
+(F) arson;
+(G) trafficking of persons under Section 20A.02(a)(1), (2), (3), or (4), Penal Code; or
+(H) compelling prostitution under Section 43.05(a)(1), Penal Code;
+(3) seven years from the date of the commission of the offense:
+(A) misapplication of fiduciary property or property of a financial institution;
+(B) securing execution of document by deception;
+(C) a felony violation under Chapter 162, Tax Code;
+(D) false statement to obtain property or credit under Section 32.32, Penal Code;
+(E) money laundering;
+(F) credit card or debit card abuse under Section 32.31, Penal Code;
+(G) fraudulent use or possession of identifying information under Section 32.51, Penal Code;
+(H) Medicaid fraud under Section 35A.02, Penal Code; or
+(I) bigamy under Section 25.01, Penal Code, except as provided by Subdivision (6);
+(4) five years from the date of the commission of the offense:
+(A) theft or robbery;
+(B) except as provided by Subdivision (5), kidnapping or burglary;
+(C) injury to an elderly or disabled individual that is not punishable as a felony of the first degree under Section 22.04, Penal Code;
+(D) abandoning or endangering a child; or
+(E) insurance fraud;
+(5) if the investigation of the offense shows that the victim is younger than 17 years of age at the time the offense is committed, 20 years from the 18th birthday of the victim of one of the following offenses:
+(A) sexual performance by a child under Section 43.25, Penal Code;
+(B) aggravated kidnapping under Section 20.04(a)(4), Penal Code, if the defendant committed the offense with the intent to violate or abuse the victim sexually; or
+(C) burglary under Section 30.02, Penal Code, if the offense is punishable under Subsection (d) of that section and the defendant committed the offense with the intent to commit an offense described by Subdivision (1)(B) or (D) of this article or Paragraph (B) of this subdivision;
+(6) ten years from the 18th birthday of the victim of the offense:
+(A) trafficking of persons under Section 20A.02(a)(5) or (6), Penal Code;
+(B) injury to a child under Section 22.04, Penal Code; or
+(C) bigamy
+```
+
+Cut at 4000 of 4414 characters; all of it: `python3 -I tools/session_laws.py . text CR 12.01 2015-11-12`
+
+### CR 12.02 on 2015-11-12
+
+Text: current text with 89R/SB00127F (eff. 2025-09-01, SECTION 2), 88R/HB00467F (eff. 2023-09-01, SECTION 2) undone; each step matched the text.
+
+```text
+Art. 12.02. MISDEMEANORS. (a) An indictment or information for any Class A or Class B misdemeanor may be presented within two years from the date of the commission of the offense, and not afterward.
+(b) A complaint or information for any Class C misdemeanor may be presented within two years from the date of the commission of the offense, and not afterward.
+```
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -144,7 +212,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 | `CriminalLimitations.Period.days` | `1825` | The length in days of a period counted from day `start`, in calendar years (`CaseLaw.calendarYears_ruling`). With no `start`, the nominal 365 days a year. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 2015-11-12** (the decision (the offense date is not stated)); rows that take no date read today's text: 2017-09-01 S.B. 998: CR 12.01; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02, PE 22.01; 2017-09-01 H.B. 29: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2908: PE 22.01; 2017-09-01 S.B. 1576: PE 22.01; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 30.02; 2017-09-01 H.B. 351: PE 32.21; 2017-09-01 S.B. 524: PE 42.08; 2019-09-01 H.B. 2894: CR 12.01, PE 35A.02; and 71 more
+**Amended since 2015-11-12** (the decision (the offense date is not stated)); rows that take no date read today's text: 2017-09-01 S.B. 998: CR 12.01; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02, PE 22.01; 2017-09-01 H.B. 29: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.05, PE 43.25; 2017-09-01 H.B. 2908: PE 22.01; 2017-09-01 S.B. 1576: PE 22.01; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 30.02; 2017-09-01 H.B. 351: PE 32.21; 2017-09-01 S.B. 524: PE 42.08; 2019-09-01 H.B. 2894: CR 12.01, PE 35A.02; and 77 more
 
 Open questions these results assume an answer to:
 

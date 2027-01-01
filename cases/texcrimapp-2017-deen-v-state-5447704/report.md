@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The prior may be used: § 12.35(c)(2) applies  
   `Dated.s35c committed deen = true`
-  — dated rule: checked against the text in force on 2010-12-15; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-12-15; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 - ✓ proved: Punished in the third degree range  
   `punishmentOn committed deen = some (Punishment.forGrade Grade.third)`
-  — dated rule: checked against the text in force on 2010-12-15; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-12-15; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the prior is unavailable, so a state jail range  
   `punishmentOn committed deen = some (Punishment.forGrade Grade.stateJail)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail))`
-  — dated rule: checked against the text in force on 2010-12-15; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-12-15; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -89,7 +89,7 @@ date 2010 12 15
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2010-12-15** (the offense was committed); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; 2011-09-01 S.B. 407: FA 51.13; 2011-09-01 S.B. 653: FA 51.13; 2011-09-01 S.B. 1208: FA 54.04, FA 54.05; 2011-09-01 S.B. 1489: FA 54.05; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42, PE 20A.03; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 58 more
+**Amended since 2010-12-15** (the offense was committed); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; 2011-09-01 S.B. 407: FA 51.13; 2011-09-01 S.B. 653: FA 51.13; 2011-09-01 S.B. 1208: FA 54.04, FA 54.05; 2011-09-01 S.B. 1489: FA 54.05; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42, PE 20A.03; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 60 more
 
 Open questions these results assume an answer to:
 

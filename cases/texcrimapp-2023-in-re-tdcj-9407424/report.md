@@ -14,6 +14,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `CR.HabeasCorpus.exParteAuthorized request = false`
   — amended since 2020-04-23 and not accounted for: 2021-09-01 H.B. 3774: CR 11.07; 2023-09-01 H.B. 3474: CR 11.07; 2023-09-01 S.B. 1516: CR 11.07
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 11.07 on 2020-04-23
+
+Unavailable: 88R/SB01516F (eff. 2023-09-01, SECTION 20): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 8.03 of 87R/HB03774F: Section 3(b), Article 11.07, Code of Criminal Procedure, as amended by this Act, applies only to an application for a writ of habeas corpus filed on or after the effective date of this Act. An application filed before the effective date of this Act is governed by the law in effect on the date the application was filed, and the former law is continued in effect for that purpose.
+
 ## TxLaw.Rules.CR.HabeasCorpus
 
 Facts as formalized:
@@ -36,7 +46,7 @@ Open questions these results assume an answer to:
 - Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?  
   *Assumed:* No.
 - Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?  
-  *Assumed:* No.
+  *Assumed:* Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  

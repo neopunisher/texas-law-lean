@@ -22,6 +22,50 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 2000-02-18; the 11 later amendments to its sections are accounted for
   — other cited sections amended since: 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; 2025-01-01 H.B. 4504: CR 45A.105
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 15.17 on 2000-02-18
+
+Unavailable: 77R ch. 906 (eff. 2002-01-01): not on disk or not parsed for this section.
+
+### CR 35.16 on 2000-02-18
+
+Text: current text with 79R/SB00451F (eff. 2005-09-01, SECTION 3) undone; each step matched the text.
+
+> Transition, SECTION 5 of 79R/SB00451F: The changes in law made by this Act apply only to qualifications for jury service for a person required to appear for jury service by a summons made on or after September 1, 2005. The qualifications of a person required to appear for jury service before September 1, 2005, are covered by the law in effect on the date the summons is made, and the former law is continued in effect for that purpose.
+
+```text
+Art. 35.16. REASONS FOR CHALLENGE FOR CAUSE. (a) A challenge for cause is an objection made to a particular juror, alleging some fact which renders him incapable or unfit to serve on the jury. A challenge for cause may be made by either the state or the defense for any one of the following reasons:
+1. That he is not a qualified voter in the state and county under the Constitution and laws of the state; provided, however, the failure to register to vote shall not be a disqualification;
+2. That he has been convicted of theft or any felony;
+3. That he is under indictment or other legal accusation for theft or any felony;
+4. That he is insane;
+5. That he has such defect in the organs of feeling or hearing, or such bodily or mental defect or disease as to render him unfit for jury service, or that he is legally blind and the court in its discretion is not satisfied that he is fit for jury service in that particular case;
+6. That he is a witness in the case;
+7. That he served on the grand jury which found the indictment;
+8. That he served on a petit jury in a former trial of the same case;
+9. That he has a bias or prejudice in favor of or against the defendant;
+10. That from hearsay, or otherwise, there is established in the mind of the juror such a conclusion as to the guilt or innocence of the defendant as would influence him in his action in finding a verdict. To ascertain whether this cause of challenge exists, the juror shall first be asked whether, in his opinion, the conclusion so established will influence his verdict. If he answers in the affirmative, he shall be discharged without further interrogation by either party or the court. If he answers in the negative, he shall be further examined as to how his conclusion was formed, and the extent to which it will affect his action; and, if it appears to have been formed from reading newspaper accounts, communications, statements or reports or mere rumor or hearsay, and if the juror states that he feels able, notwithstanding such opinion, to render an impartial verdict upon the law and the evidence, the court, if satisfied that he is impartial and will render such verdict, may, in its discretion, admit him as competent to serve in such case. If the court, in its discretion, is not satisfied that he is impartial, the juror shall be discharged;
+11. That he cannot read or write.
+No juror shall be impaneled when it appears that he is subject to the second, third or fourth grounds of challenge for cause set forth above, although both parties may consent. All other grounds for challenge may be waived by the party or parties in whose favor such grounds of challenge exist.
+In this subsection "legally blind" shall mean having not more than 20/200 of visual acuity in the better eye with correcting lenses, or visual acuity greater than 20/200 but with a limitation in the field of vision such that the widest diameter of the visual field subtends an angle no greater than 20 degrees.
+(b) A challenge for cause may be made by the State for any of the following reasons:
+1. That the juror has conscientious scruples in regard to the infliction of the punishment of death for crime, in a capital case, where the State is seeking the death penalty;
+2. That he is related within the third degree of consanguinity or affinity, as determined under Chapter 573, Government Code, to the defendant; and
+3. That he has a bias or prejudice against any phase of the law upon which the State is entitled to rely for conviction or punishment.
+(c) A challenge for cause may be made by the defense for any of the following reasons:
+1. That he is related within the third degree of consanguinity or affinity, as determined under Chapter 573, Government Code, to the person injured by the commission of the offense, or to any prosecutor in the case; and
+2. That he has a bias or prejudice against any of the law applicable to the case upon which the defense is entitled to rely, either as a defense to some phase of the offense for
+```
+
+Cut at 4000 of 4098 characters; all of it: `python3 -I tools/session_laws.py . text CR 35.16 2000-02-18`
+
+### CR 44.01 on 2000-02-18
+
+Unavailable: 78R ch. 13 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
 Facts as formalized:

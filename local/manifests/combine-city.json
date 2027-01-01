@@ -1,0 +1,14 @@
+{
+ "id": "combine-city",
+ "name": "Combine city",
+ "url": "https://cms8.revize.com/revize/combinetx/Documents%20Center/Permits%20and%20Ordinance/Sup%203%20code%20for%20website.pdf",
+ "edition": "2018 S-3 supplement, as posted; saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/combine-city/Sup_3_code_for_website.pdf",
+   "bytes": 2048333,
+   "sha256": "d9373e8aa0eb6ca2393fa8387626dac6b42a3369f16516314f9f81f6510dfce2"
+  }
+ ]
+}

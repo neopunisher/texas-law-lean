@@ -19,6 +19,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2013-10-07 and not accounted for: 2017-01-01 H.B. 2299: CR 42A.053, CR 42A.103, CR 42A.753
   — other cited sections amended since: 2017-01-01 H.B. 2299: CR 42A.001, CR 42A.054, CR 42A.055, CR 42A.056, CR 42A.057, CR 42A.102, CR 42A.453, CR 42A.551, CR 42A.553, CR 42A.752, CR 42A.757, PE 12.35; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054, CR 42A.056, CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 12 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 42A.053 on 2013-10-07
+
+Unavailable: 84R/HB02299F (eff. 2017-01-01, SECTION 1.01) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
+### CR 42A.103 on 2013-10-07
+
+Unavailable: 84R/HB02299F (eff. 2017-01-01, SECTION 1.01) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
+### CR 42A.753 on 2013-10-07
+
+Unavailable: 84R/HB02299F (eff. 2017-01-01, SECTION 1.01) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
 ## TxLaw.Rules.CR.CommunitySupervisionPeriods
 
 Facts as formalized:

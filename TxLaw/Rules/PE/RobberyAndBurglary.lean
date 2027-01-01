@@ -667,8 +667,31 @@ def drugTheftInDwelling : OpenQuestion where
 theorem knowledgeOfAge_settled : Settled knowledgeOfAge := sorry
 theorem violenceForTheTheft_settled : Settled violenceForTheTheft := sorry
 theorem mentalStateForEntry_settled : Settled mentalStateForEntry := sorry
-theorem usesOrExhibits_settled : Settled usesOrExhibits := sorry
-theorem unitOfBurglary_settled : Settled unitOfBurglary := sorry
+def usesOrExhibits_ruling : Ruling usesOrExhibits where
+  citation := "Herring v. State, 202 S.W.3d 764, 766 (Tex. Crim. App. 2006)"
+  opinion := 1672847
+  court := .highest
+  words := "The Court of Appeals' holding that unless a complainant sees or feels the deadly weapon in \
+    question, an admission of possession and a threat to kill are legally insufficient to \
+    establish use of a deadly weapon is not supported by our case law."
+  holding := "Yes. A weapon never seen or felt is \"used\" when its possession facilitates the offense, as \
+    where the actor threatens to kill and takes the money while he has it."
+  changed := false
+  currency := "§§ 29.02 and 29.03 have not been amended since 1994."
+def unitOfBurglary_ruling : Ruling unitOfBurglary where
+  citation := "Ex parte Cavazos, 203 S.W.3d 333, 336-37 (Tex. Crim. App. 2006)"
+  opinion := 1630968
+  court := .highest
+  words := "Thus, the complainant is not the appropriate allowable unit of prosecution in a burglary, \
+    rather, the allowable unit of prosecution in a burglary is the unlawful entry. Applicant's \
+    convictions violate double jeopardy because he was punished multiple times for a single \
+    unlawful entry."
+  holding := "One for each unlawful entry, however many people are inside; the complainant is not the \
+    unit."
+  changed := false
+  currency := "Cavazos construed § 30.02(a) as it stood before assault was added to the intended or \
+    committed offenses; that and the later changes to the grades in (c) and (d) leave the \
+    offense defined by the entry or concealment."
 theorem drugTheftInDwelling_settled : Settled drugTheftInDwelling := sorry
 
 end CaseLaw

@@ -19,6 +19,37 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1994-12-31 and not accounted for: 1995-09-01 (act): LA 21.125, LA 21.128, LA 21.256, LA 21.2585; 1997-09-01 (act): LA 21.125; 1999-09-01 (act): LA 21.2585; 2009-09-01 H.B. 978: LA 21.128; 2021-09-01 H.B. 21: LA 21.202
   — other cited sections amended since: 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; 2003 (act): LA 21.002; and 4 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### LA 21.125 on 1994-12-31
+
+Unavailable: 75R ch. 1126 (eff. 1997-09-01): not on disk or not parsed for this section.
+
+### LA 21.128 on 1994-12-31
+
+Unavailable: 74R ch. 76 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### LA 21.202 on 1994-12-31
+
+Text: current text with 87R/HB00021F (eff. 2021-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 3 of 87R/HB00021F: The change in law made by this Act applies only to a sexual harassment complaint based on conduct occurring on or after the effective date of this Act. A sexual harassment complaint that is based on conduct occurring before that date is governed by the law in effect on the date the conduct occurred, and the former law is continued in effect for that purpose.
+
+```text
+Sec. 21.202. STATUTE OF LIMITATIONS. (a) A complaint under this subchapter must be filed not later than the 180th day after the date the alleged unlawful employment practice occurred.
+(b) The commission shall dismiss an untimely complaint.
+```
+
+### LA 21.256 on 1994-12-31
+
+Unavailable: 74R ch. 76 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### LA 21.2585 on 1994-12-31
+
+Unavailable: 76R ch. 872 (eff. 1999-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.LA.EmploymentDiscriminationRemedies
 
 Facts as formalized:

@@ -13,16 +13,24 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ not covered: the dated rule has no version for this day: Stealing ten or more head of cattle under $100,000: a third-degree felony (§ 31.03(e)(5)(A), as in 2000)  
   `Theft.gradeOn committed theft = some Grade.third`
   — the rules give `none`, the claim says `some (Grade.third)`
-  — dated rule: checked against the text in force on 2000-06-01; the 61 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2000-06-01; the 63 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-09-01 S.B. 359: PE 12.50; 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; and 2 more
 - ◌ stale, holds under today's text: The same under the undated rule (today's text)  
   `Theft.grade theft = Grade.third`
   — amended since 2000-06-01 and not accounted for: 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.03; 2007-09-01 H.B. 1766: PE 31.03; 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 H.B. 1282: PE 31.03; 2009-09-01 H.B. 3097: PE 31.03; and 11 more
-  — other cited sections amended since: 2003-09-01 (act): PE 31.01; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; and 37 more
+  — other cited sections amended since: 2003-09-01 (act): PE 31.01; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; and 39 more
 - ✓ proved: No modelled version of § 31.03(e)–(f-2) reaches 1 June 2000 (the earliest is from 1 September 2011)  
   `Theft.versionOn committed = none`
-  — dated rule: checked against the text in force on 2000-06-01; the 61 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2000-06-01; the 63 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-09-01 S.B. 359: PE 12.50; 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; and 2 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 31.03 on 2000-06-01
+
+Unavailable: 78R ch. 432 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.Theft
 
@@ -112,7 +120,7 @@ date 2000 6 1
 | `versionOfOffense` | `none` | The version that governs the day of the offense, if one is modelled. |
 | `gradeOn` | `none` | The grade under (e) as the text stood on the day of the offense. `none` before 1 September 2011, which is not modelled. |
 
-**Amended since 2000-06-01** (the conversion (summer or fall 2000; 1 June 2000 used)); rows that take no date read today's text: 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.01, PE 31.03; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 8: PE 12.35; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 H.B. 3167: PE 46.01; 2009-05-23 H.B. 1466: PE 31.03; 2009-06-11 S.B. 643: PE 22.04; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 S.B. 359: PE 12.50; and 41 more
+**Amended since 2000-06-01** (the conversion (summer or fall 2000; 1 June 2000 used)); rows that take no date read today's text: 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.01, PE 31.03; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 8: PE 12.35; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 H.B. 3167: PE 46.01; 2009-05-23 H.B. 1466: PE 31.03; 2009-06-11 S.B. 643: PE 22.04; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 S.B. 359: PE 12.50; and 43 more
 
 Open questions these results assume an answer to:
 

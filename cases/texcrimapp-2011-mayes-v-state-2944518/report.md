@@ -29,6 +29,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2005-01-01 and not accounted for: 2017-01-01 H.B. 2299: CR 42A.053, CR 42A.103, CR 42A.753
   — other cited sections amended since: 2005-09-01 S.B. 6: PE 25.02; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2385: PE 25.02; and 17 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 42A.053 on 2005-01-01
+
+Unavailable: 84R/HB02299F (eff. 2017-01-01, SECTION 1.01) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
+### CR 42A.103 on 2005-01-01
+
+Unavailable: 84R/HB02299F (eff. 2017-01-01, SECTION 1.01) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
+### CR 42A.753 on 2005-01-01
+
+Unavailable: 84R/HB02299F (eff. 2017-01-01, SECTION 1.01) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
 ## TxLaw.Rules.CR.CommunitySupervisionPeriods
 
 Facts as formalized:

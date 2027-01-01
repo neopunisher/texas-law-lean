@@ -1,0 +1,14 @@
+{
+ "id": "angus-city",
+ "name": "Angus city",
+ "url": "https://cityofangustx.gov/documents/544/December_Code_Book_PDF.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/angus-city/December_Code_Book_PDF.pdf",
+   "bytes": 2128015,
+   "sha256": "e8f2d02bce79a0286cfbe903e2ce08977f0a93485443cd7b103c81a3e8d5d33f"
+  }
+ ]
+}

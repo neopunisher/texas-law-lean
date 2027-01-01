@@ -35,6 +35,38 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `suitTiming lcra suit ApaReach.wholeProceeding = SuitTiming.late`
   — amended since 2021-11-15 and not accounted for: 2023-06-09 H.B. 1971: WA 36.412, WA 36.4165
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### WA 36.412 on 2021-11-15
+
+Text: current text with 88R/HB01971F (eff. 2023-06-09, SECTION 5) undone; each step matched the text.
+
+> Transition, SECTION 8 of 88R/HB01971F: The changes in law made by this Act apply to an application for a permit or permit amendment submitted on or after the effective date of this Act. An application for a permit or permit amendment submitted before the effective date of this Act is governed by the law in effect at the time the application was submitted, and the former law is continued in effect for that purpose.
+
+```text
+Sec. 36.412. REQUEST FOR REHEARING OR FINDINGS AND CONCLUSIONS. (a) An applicant in a contested or uncontested hearing on an application or a party to a contested hearing may administratively appeal a decision of the board on a permit or permit amendment application by requesting written findings and conclusions not later than the 20th day after the date of the board's decision.
+(b) On receipt of a timely written request, the board shall make written findings and conclusions regarding a decision of the board on a permit or permit amendment application. The board shall provide certified copies of the findings and conclusions to the person who requested them, and to each designated party, not later than the 35th day after the date the board receives the request. A party to a contested hearing may request a rehearing not later than the 20th day after the date the board issues the findings and conclusions.
+(c) A request for rehearing must be filed in the district office and must state the grounds for the request. If the original hearing was a contested hearing, the party requesting a rehearing must provide copies of the request to all parties to the hearing.
+(d) If the board grants a request for rehearing, the board shall schedule the rehearing not later than the 45th day after the date the request is granted.
+(e) The failure of the board to grant or deny a request for rehearing before the 91st day after the date the request is submitted is a denial of the request.
+```
+
+### WA 36.4165 on 2021-11-15
+
+Text: current text with 88R/HB01971F (eff. 2023-06-09, SECTION 7) undone; each step matched the text.
+
+> Transition, SECTION 8 of 88R/HB01971F: The changes in law made by this Act apply to an application for a permit or permit amendment submitted on or after the effective date of this Act. An application for a permit or permit amendment submitted before the effective date of this Act is governed by the law in effect at the time the application was submitted, and the former law is continued in effect for that purpose.
+
+```text
+Sec. 36.4165. FINAL DECISION; CONTESTED CASE HEARINGS. (a) In a proceeding for a permit application or amendment in which a district has contracted with the State Office of Administrative Hearings for a contested case hearing, the board has the authority to make a final decision on consideration of a proposal for decision issued by an administrative law judge.
+(b) A board may change a finding of fact or conclusion of law made by the administrative law judge, or may vacate or modify an order issued by the administrative judge, only if the board determines:
+(1) that the administrative law judge did not properly apply or interpret applicable law, district rules, written policies provided under Section 36.416(e), or prior administrative decisions;
+(2) that a prior administrative decision on which the administrative law judge relied is incorrect or should be changed; or
+(3) that a technical error in a finding of fact should be changed.
+```
+
 ## TxLaw.Rules.WA.GroundwaterPermitFinality
 
 Facts as formalized:

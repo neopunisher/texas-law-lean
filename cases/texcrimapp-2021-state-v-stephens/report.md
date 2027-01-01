@@ -45,6 +45,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 2016-11-08; the 9 later amendments to its sections are accounted for
   — other cited sections amended since: 2019-09-01 H.B. 3: PE 37.10; 2021-09-01 H.B. 4555: PE 37.10; 2023-09-01 H.B. 914: PE 37.10; 2025-01-01 H.B. 4504: GV 402.028; and 2 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### EL 273.021 on 2016-11-08
+
+Text: current text with 892/SB00012F (eff. 2025-12-04, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 4 of 892/SB00012F: The changes in law made by this Act apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act i …
+
+```text
+Sec. 273.021. PROSECUTION BY ATTORNEY GENERAL AUTHORIZED. (a) The attorney general may prosecute a criminal offense prescribed by the election laws of this state.
+(b) The attorney general may appear before a grand jury in connection with an offense the attorney general is authorized to prosecute under Subsection (a).
+(c) The authority to prosecute prescribed by this subchapter does not affect the authority derived from other law to prosecute the same offenses.
+```
+
 ## TxLaw.Rules.EL.AttorneyGeneralProsecution
 
 Facts as formalized:

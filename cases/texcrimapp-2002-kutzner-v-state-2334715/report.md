@@ -26,6 +26,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2001-07-16 and not accounted for: 2005-09-01 H.B. 2018: CR 38.43; 2009-09-01 H.B. 3594: CR 38.43; 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; and 3 more
   — other cited sections amended since: 2001 (act): GV 411.148, GV 411.153; 2001-09-01 (act): GV 411.1471, GV 411.148, GV 411.153; 2003-09-01 (act): CR 64.01, CR 64.011, CR 64.03, CR 64.04, CR 64.05, GV 411.151; 2005-09-01 H.B. 1068: GV 411.141, GV 411.142, GV 411.143, GV 411.146, GV 411.147, GV 411.148, GV 411.149, GV 411.151, GV 411.153; and 26 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 38.43 on 2001-07-16
+
+Unavailable: 82R/SB01303F (eff. 2011-09-01, SECTION 27.002): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
 ## TxLaw.Rules.CN.BillOfRightsAndProperty
 
 Facts as formalized:
@@ -64,7 +72,7 @@ Open questions these results assume an answer to:
 - After Lingle v. Chevron (2005) dropped the 'substantially advances' test from the Fifth Amendment, is a regulation that fails it still a taking under art. I § 17?  
   *Assumed:* Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`).
 - Once a minor whose claim the period would have cut off can sue, does art. I § 13 protect the claim only for a reasonable time?  
-  *Assumed:* Yes: suit after `disabilityEnded` must be within a reasonable time (`delayReasonable`), as after a late discovery.
+  *Assumed:* No: once `disabilityEnded`, suit is in time until the last day the general tolling and limitations statutes allow (`generalDeadline`), not merely for a reasonable time.
 - Under art. I § 17(a)(1)(A), is a taking for transfer to a private entity without eminent domain power allowed where the public at large will use and enjoy the property?  
   *Assumed:* Yes (`publicAtLargeUses`); otherwise a transfer needs a transferee with eminent domain power.
 - Before 1 September 1981, could a statute give a Court of Civil Appeals a criminal case as "other jurisdiction" under art. V § 6?  

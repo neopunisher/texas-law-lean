@@ -29,6 +29,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1983-03-07 and not accounted for: 1983-08-29 (act): CR 33.011, CR 35.15; 1991-09-01 (act): CR 35.15; 2004-01-01 (act): CR 33.01; 2007-09-01 H.B. 1086: CR 33.011
   — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.012, GV 311.025, GV 311.026; 1987-09-01 (act): GV 25.0007; 1989-08-28 (act): GV 311.025; 1991-09-01 (act): CR 35.26, CR 36.29; and 11 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 33.01 on 1983-03-07
+
+Unavailable: 78R ch. 466 (eff. 2004-01-01): not on disk or not parsed for this section.
+
+### CR 33.011 on 1983-03-07
+
+Unavailable: 68R ch. 775 (eff. 1983-08-29): not on disk or not parsed for this section.
+
+### CR 35.15 on 1983-03-07
+
+Unavailable: 72R ch. 652 (eff. 1991-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.JurySizeAndPeremptoryChallenges
 
 Facts as formalized:

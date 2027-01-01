@@ -1177,7 +1177,19 @@ def throughClothingBefore2001 : OpenQuestion where
   question := "Did \"any touching\" in former § 21.01(2) include touching through clothing?"
   assumed := "Yes."
 
-theorem throughClothingBefore2001_settled : Settled throughClothingBefore2001 := sorry
+def throughClothingBefore2001_ruling : Ruling throughClothingBefore2001 where
+  citation := "Resnick v. State, 574 S.W.2d 558, 559-60 (Tex. Crim. App. 1978)"
+  opinion := 1569110
+  court := .highest
+  words := "It is a matter of the commonest knowledge that the interposition of a layer of fabric \
+    between a person's hand and an object upon which the hand is placed will not prevent that \
+    person from feeling the object thus concealed. ... We hold that the evidence is sufficient \
+    to show an act of sexual contact and therefore is sufficient to sustain the conviction."
+  holding := "Yes. A touching through clothing is a touching under § 21.01(2)."
+  changed := false
+  currency := "Resnick construed the words \"any touching\" of § 21.01(2), which the definition kept until \
+    2001; the 1979 amendment changed whose breast it reached, not those words. The question \
+    concerns only the law before September 1, 2001."
 
 def childTouchesActorBefore2001 : OpenQuestion where
   sections := [(.PE, "21.01"), (.PE, "21.11")]

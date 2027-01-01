@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: A layperson may have the medical-care defense to aggravated sexual assault  
   `offense22021On committed exam = some false`
-  — dated rule: checked against the text in force on 2006-01-01; the 84 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35; 2007-09-01 S.B. 11: PE 20A.02; and 49 more
+  — dated rule: checked against the text in force on 2006-01-01; the 86 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35; 2007-09-01 S.B. 11: PE 20A.02; and 51 more
 - ✓ proved: The defense turns on the conduct, not the actor's occupation  
   `offense22021On committed
     (let __src := exam;
@@ -55,8 +55,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       touchedChildWithIntimatePart := __src.touchedChildWithIntimatePart, actorExposed := __src.actorExposed,
       knewChildPresent := __src.knewChildPresent, causedChildToExpose := __src.causedChildToExpose }) =
   offense22021On committed exam`
-  — dated rule: checked against the text in force on 2006-01-01; the 84 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35; 2007-09-01 S.B. 11: PE 20A.02; and 49 more
+  — dated rule: checked against the text in force on 2006-01-01; the 86 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35; 2007-09-01 S.B. 11: PE 20A.02; and 51 more
 - ✓ proved: Without the defense: aggravated sexual assault, first degree  
   `grade22021On committed
     (let __src := exam;
@@ -97,13 +97,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       touchedChildWithIntimatePart := __src.touchedChildWithIntimatePart, actorExposed := __src.actorExposed,
       knewChildPresent := __src.knewChildPresent, causedChildToExpose := __src.causedChildToExpose }) =
   some Grade.first`
-  — dated rule: checked against the text in force on 2006-01-01; the 84 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35; 2007-09-01 S.B. 11: PE 20A.02; and 49 more
+  — dated rule: checked against the text in force on 2006-01-01; the 86 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35; 2007-09-01 S.B. 11: PE 20A.02; and 51 more
 - ✓ rejected by the court; the rules agree: Trial court (reversed): only a licensed professional can have the defense  
   `offense22021On committed exam = some true`
   — the rules give `some false`; the rejected result was `some true`
-  — dated rule: checked against the text in force on 2006-01-01; the 84 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35; 2007-09-01 S.B. 11: PE 20A.02; and 49 more
+  — dated rule: checked against the text in force on 2006-01-01; the 86 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35; 2007-09-01 S.B. 11: PE 20A.02; and 51 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -271,7 +271,7 @@ date 2006 1 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2006-01-01** (the offense was committed (not in the opinion; before the June 2006 interview)); rows that take no date read today's text: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; and 51 more
+**Amended since 2006-01-01** (the offense was committed (not in the opinion; before the June 2006 interview)); rows that take no date read today's text: 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; and 53 more
 
 Open questions these results assume an answer to:
 

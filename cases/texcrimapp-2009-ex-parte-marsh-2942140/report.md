@@ -10,8 +10,10 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ✓ proved: Ground 1 (time credit) is open to a decision on the merits  
+- ≠ disputed: the text does not give what the court said: Ground 1 (time credit) is open to a decision on the merits  
   `screen1107 (timeCredit filed) = Screen.merits`
+  — why: Ex parte Whiteside (2000) applies § 4 to a later time-credit claim once an application challenging the conviction has been decided. The opinion does not describe the earlier application and does not discuss § 4 for this ground.
+  — the rules give `CR.HabeasCorpus.Screen.barred`, the claim says `CR.HabeasCorpus.Screen.merits`
   — dated rule: checked against the text in force on 2008-01-01; the 13 later amendments to its sections are accounted for
 - ✓ proved: Grounds 2 and 3 (mandatory supervision, good time) are open to a decision on the merits  
   `screen1107 (supervision filed) = Screen.merits`
@@ -28,11 +30,11 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `HabeasCorpus.subsequent1107` | `false` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). A later ground about only the administration of the sentence is not barred (`laterAdministrationClaim`). |
-| `HabeasCorpus.barred1107` | `false` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
+| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier application challenging the conviction counts, every later one is subsequent, including one about only the administration of the sentence (*Ex parte Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). |
+| `HabeasCorpus.barred1107` | `true` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
 | `HabeasCorpus.subsequent11071` | `true` |  |
 | `HabeasCorpus.barred11071` | `true` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
-| `HabeasCorpus.screen1107` | `CR.HabeasCorpus.Screen.merits` |  |
+| `HabeasCorpus.screen1107` | `CR.HabeasCorpus.Screen.barred` |  |
 | `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | One ground in a death case. Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. `filing`: the dates §§ 4 and 4A run from. Without them, or where `filingDate` gives no date (counsel appointed before 1 September 1999 and no § 4A date), lateness is not checked. A subsequent application is judged by § 5. |
 
 **Amended since 2008-01-01** (the applications were filed (assumed)); rows that take no date read today's text: 2009-09-01 S.B. 1091: CR 11.071; 2010-01-01 (act): CR 11.071; 2010-01-01 S.B. 1091: CR 11.071; 2011-09-01 H.B. 1646: CR 11.071; 2013-05-18 S.B. 354: CR 11.07, CR 11.071; 2013-09-01 H.B. 833: CR 11.07; 2013-09-01 S.B. 344: CR 11.073; 2015-09-01 S.B. 1743: CR 11.071; 2015-09-01 H.B. 3724: CR 11.073; 2021-09-01 H.B. 3774: CR 11.07; 2023-09-01 H.B. 3474: CR 11.07; 2023-09-01 S.B. 1516: CR 11.07
@@ -44,7 +46,7 @@ Open questions these results assume an answer to:
 - Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?  
   *Assumed:* No.
 - Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?  
-  *Assumed:* No.
+  *Assumed:* Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
@@ -67,10 +69,10 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `HabeasCorpus.subsequent1107` | `false` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). A later ground about only the administration of the sentence is not barred (`laterAdministrationClaim`). |
+| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier application challenging the conviction counts, every later one is subsequent, including one about only the administration of the sentence (*Ex parte Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). |
 | `HabeasCorpus.barred1107` | `false` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
 | `HabeasCorpus.subsequent11071` | `true` |  |
-| `HabeasCorpus.barred11071` | `true` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
+| `HabeasCorpus.barred11071` | `false` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
 | `HabeasCorpus.screen1107` | `CR.HabeasCorpus.Screen.merits` |  |
 | `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.wrongArticle` | One ground in a death case. Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. `filing`: the dates §§ 4 and 4A run from. Without them, or where `filingDate` gives no date (counsel appointed before 1 September 1999 and no § 4A date), lateness is not checked. A subsequent application is judged by § 5. |
 
@@ -83,7 +85,7 @@ Open questions these results assume an answer to:
 - Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?  
   *Assumed:* No.
 - Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?  
-  *Assumed:* No.
+  *Assumed:* Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  

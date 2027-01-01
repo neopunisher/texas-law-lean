@@ -31,6 +31,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2002-03-01 and not accounted for: 2003-09-01 (act): CP 41.008; 2007-09-01 H.B. 8: CP 41.008; 2009-06-19 H.B. 533: CP 41.008; 2021-09-01 H.B. 375: CP 41.008; 2021-09-01 S.B. 109: CP 41.008
   — other cited sections amended since: 2003-09-01 (act): CP 41.001, CP 41.002, CP 41.003, CP 41.004, CP 74.001, PE 31.03, PE 32.21; 2005-09-01 S.B. 563: CP 41.002; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; and 32 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 41.008 on 2002-03-01
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CP.ExemplaryDamagesCap
 
 Facts as formalized:

@@ -16,20 +16,56 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; and 28 more
 - ✓ proved: Enhanced burglary of a habitation: first degree  
   `punishmentOn committed burglary = some (Punishment.forGrade Grade.first)`
-  — dated rule: checked against the text in force on 2012-01-01; the 98 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 52 more
+  — dated rule: checked against the text in force on 2012-01-01; the 100 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 54 more
 - ✓ proved: Enhanced evading: second degree  
   `punishmentOn committed evading = some (Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2012-01-01; the 98 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 52 more
+  — dated rule: checked against the text in force on 2012-01-01; the 100 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 54 more
 - ✓ proved: Burglary: the minimum is five years, so seven is authorized  
   `floorOn committed burglary = some (Term.years 5)`
-  — dated rule: checked against the text in force on 2012-01-01; the 98 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 52 more
+  — dated rule: checked against the text in force on 2012-01-01; the 100 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 54 more
 - ✓ proved: Evading: the minimum is two years, so nine is authorized  
   `floorOn committed evading = some (Term.years 2)`
-  — dated rule: checked against the text in force on 2012-01-01; the 98 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 52 more
+  — dated rule: checked against the text in force on 2012-01-01; the 100 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 54 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 38.04 on 2012-01-01
+
+Text: current text with 883/SB00004F (eff. 2024-02-06, SECTION 11), 83R/SB01093F (eff. 2013-09-01, SECTION 22.001) undone; each step matched the text.
+
+```text
+Sec. 38.04. EVADING ARREST OR DETENTION. (a) A person commits an offense if he intentionally flees from a person he knows is a peace officer or federal special investigator attempting lawfully to arrest or detain him.
+Text of subsection as amended by Acts 2011, 82nd Leg., R.S., Ch. 839 (H.B. 3423), Sec. 4, and Ch. 391 (S.B. 496), Sec. 1
+(b) An offense under this section is a Class A misdemeanor, except that the offense is:
+(1) a state jail felony if:
+(A) the actor has been previously convicted under this section; or
+(B) the actor uses a vehicle or watercraft while the actor is in flight and the actor has not been previously convicted under this section;
+(2) a felony of the third degree if:
+(A) the actor uses a vehicle or watercraft while the actor is in flight and the actor has been previously convicted under this section; or
+(B) another suffers serious bodily injury as a direct result of an attempt by the officer or investigator from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(3) a felony of the second degree if another suffers death as a direct result of an attempt by the officer or investigator from whom the actor is fleeing to apprehend the actor while the actor is in flight.
+Text of subsection as amended by Acts 2011, 82nd Leg., R.S., Ch. 920 (S.B. 1416), Sec. 3
+(b) An offense under this section is a Class A misdemeanor, except that the offense is:
+(1) a state jail felony if the actor has been previously convicted under this section;
+(2) a felony of the third degree if:
+(A) the actor uses a vehicle while the actor is in flight;
+(B) another suffers serious bodily injury as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(C) the actor uses a tire deflation device against the officer while the actor is in flight; or
+(3) a felony of the second degree if:
+(A) another suffers death as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(B) another suffers serious bodily injury as a direct result of the actor's use of a tire deflation device while the actor is in flight.
+(c) In this section:
+(1) "Vehicle" has the meaning assigned by Section 541.201, Transportation Code.
+(2) "Tire deflation device" has the meaning assigned by Section 46.01.
+(3) "Watercraft" has the meaning assigned by Section 49.01.
+(d) A person who is subject to prosecution under both this section and another law may be prosecuted under either or both this section and the other law.
+```
 
 ## TxLaw.Rules.PE.EvadingArrest
 
@@ -142,7 +178,7 @@ date 2012 1 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 5)` | `floor` on the day of the offense. |
 
-**Amended since 2012-01-01** (the offenses were committed (stand-in)); rows that take no date read today's text: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015, PE 12.42; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-09-01 S.B. 1093: PE 12.42; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05, PE 12.42; 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; 2015-09-01 S.B. 1630: FA 54.04; 2015-09-01 (act): FA 54.05; 2015-09-01 H.B. 2589: PE 22.021; and 46 more
+**Amended since 2012-01-01** (the offenses were committed (stand-in)); rows that take no date read today's text: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015, PE 12.42; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-09-01 S.B. 1093: PE 12.42; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05, PE 12.42; 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; 2015-09-01 S.B. 1630: FA 54.04; 2015-09-01 (act): FA 54.05; 2015-09-01 H.B. 2589: PE 22.021; and 48 more
 
 Open questions these results assume an answer to:
 

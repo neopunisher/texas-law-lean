@@ -26,6 +26,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — the rules give `true`; the rejected result was `false`
   — amended since 1990-10-03 and not accounted for: 1991-08-26 (act): CR 15.17, CR 35.16; 1995-09-01 (act): CR 35.16; 2001-09-01 (act): CR 15.17; 2002-01-01 (act): CR 15.17; 2003-06-20 (act): CR 44.01; 2003-09-01 (act): CR 44.01; and 15 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 15.17 on 1990-10-03
+
+Unavailable: 77R ch. 906 (eff. 2002-01-01): not on disk or not parsed for this section.
+
+### CR 35.16 on 1990-10-03
+
+Unavailable: 74R ch. 76 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### CR 44.01 on 1990-10-03
+
+Unavailable: 78R ch. 13 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
 Facts as formalized:

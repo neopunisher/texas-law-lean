@@ -12,17 +12,44 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The objection preserved the complaint about the application paragraph  
   `preserved tried (some objection) = true`
-  — dated rule: checked against the text in force on 2008-11-14; the 70 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; and 42 more
+  — dated rule: checked against the text in force on 2008-11-14; the 72 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; and 44 more
 - ◌ stale, holds under today's text: No per se harm: the record must be weighed  
   `reversal review = none`
   — amended since 2008-11-14 and not accounted for: 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; and 42 more
+  — other cited sections amended since: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; and 44 more
 - ◌ stale, holds under today's text: Court of appeals: the preserved parties error reverses without weighing  
   `reversal review = some true`
   — the rules give `none`; the rejected result was `some true`
   — amended since 2008-11-14 and not accounted for: 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; and 42 more
+  — other cited sections amended since: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; and 44 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 2008-11-14
+
+Text: current text with 86R/HB02894F (eff. 2019-09-01, SECTION 2), 86R/HB01279F (eff. 2019-09-01, SECTION 1), 84R/HB02299F (eff. 2017-01-01, SECTION 2.07), 83R/SB00549F (eff. 2013-09-01, SECTION 1), 82R/SB00688F (eff. 2011-09-01, SECTION 3) undone; each step matched the text.
+
+> Transition, SECTION 12 of 82R/SB00688F: (a) The changes in law made by this Act to Article 37.07, Code of Criminal Procedure, and Sections 22.04, 32.46, 35A.01, 35A.02, and 71.02, Penal Code, apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect when the offense was committed, and the former law is continued in effect for  …
+
+```text
+Sec. 1. (a) The verdict in every criminal action must be general. When there are special pleas on which a jury is to find they must say in their verdict that the allegations in such pleas are true or untrue.
+(b) If the plea is not guilty, they must find that the defendant is either guilty or not guilty, and, except as provided in Section 2, they shall assess the punishment in all cases where the same is not absolutely fixed by law to some particular penalty.
+(c) If the charging instrument contains more than one count or if two or more offenses are consolidated for trial pursuant to Chapter 3 of the Penal Code, the jury shall be instructed to return a finding of guilty or not guilty in a separate verdict as to each count and offense submitted to them.
+Sec. 2. (a) In all criminal cases, other than misdemeanor cases of which the justice court or municipal court has jurisdiction, which are tried before a jury on a plea of not guilty, the judge shall, before argument begins, first submit to the jury the issue of guilt or innocence of the defendant of the offense or offenses charged, without authorizing the jury to pass upon the punishment to be imposed. If the jury fails to agree on the issue of guilt or innocence, the judge shall declare a mistrial and discharge the jury, and jeopardy does not attach in the case.
+(b) Except as provided by Article 37.071 or 37.072, if a finding of guilty is returned, it shall then be the responsibility of the judge to assess the punishment applicable to the offense; provided, however, that (1) in any criminal action where the jury may recommend community supervision and the defendant filed his sworn motion for community supervision before the trial began, and (2) in other cases where the defendant so elects in writing before the commencement of the voir dire examination of the jury panel, the punishment shall be assessed by the same jury, except as provided in Section 3(c) of this article and in Article 44.29. If a finding of guilty is returned, the defendant may, with the consent of the attorney for the state, change his election of one who assesses the punishment.
+(c) Punishment shall be assessed on each count on which a finding of guilty has been returned.
+Sec. 3. Evidence of prior criminal record in all criminal cases after a finding of guilty.
+(a)(1) Regardless of the plea and whether the punishment be assessed by the judge or the jury, evidence may be offered by the state and the defendant as to any matter the court deems relevant to sentencing, including but not limited to the prior criminal record of the defendant, his general reputation, his character, an opinion regarding his character, the circumstances of the offense for which he is being tried, and, notwithstanding Rules 404 and 405, Texas Rules of Evidence, any other evidence of an extraneous crime or bad act that is shown beyond a reasonable doubt by evidence to have been committed by the defendant or for which he could be held criminally responsible, regardless of whether he has previously been charged with or finally convicted of the crime or act. A court may consider as a factor in mitigating punishment the conduct of a defendant while participating in a program under Chapter 17 as a condition of release on bail. Additionally, notwithstanding Rule 609(d), Texas Rules of Evidence, and subject to Subsection (h), evidence may be offered by the state and the defendant of an adjudication of delinquency based on a violation by the defendant of a penal law of the grade of:
+(A) a felony; or
+(B) a misdemeanor punishable by confinement in jail.
+(2) Notwithstanding Subdivision (1), evidence may not be offered by the state to establish that the race or ethnicity of the defendant makes it likely that the defendant will engage in future criminal conduct.
+(b) After the introduction of such evidence has been concluded, and if the jury has the responsibility of assessing the punishment, the court shall give such additional written instructions as
+```
+
+Cut at 4000 of 13828 characters; all of it: `python3 -I tools/session_laws.py . text CR 37.07 2008-11-14`
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -54,7 +81,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `none` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
 
-**Amended since 2008-11-14** (the offense was committed); rows that take no date read today's text: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 688: CR 37.07, PE 71.02; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42, PE 21.02, PE 22.021; 2011-09-01 H.B. 260: PE 71.02; 2011-09-01 S.B. 1303: PE 71.02; and 36 more
+**Amended since 2008-11-14** (the offense was committed); rows that take no date read today's text: 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; 2009-09-01 H.B. 2086: PE 71.02, PE 71.023; 2009-09-01 S.B. 2225: PE 71.02; 2009-09-01 S.B. 554: PE 71.02; 2009-09-01 H.B. 558: PE 8.07; 2011-09-01 S.B. 688: CR 37.07, PE 71.02; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; 2011-09-01 S.B. 24: PE 12.42, PE 21.02, PE 22.021; 2011-09-01 H.B. 260: PE 71.02; 2011-09-01 S.B. 1303: PE 71.02; and 38 more
 
 Open questions these results assume an answer to:
 

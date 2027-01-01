@@ -13,20 +13,40 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Three-year felony limitation (art. 12.01, other felonies)  
   `CR.CriminalLimitations.subdivision offense = CR.CriminalLimitations.Sub.s11`
   — amended since 1997-07-19 and not accounted for: 1997-09-01 (act): CR 12.01, CR 12.03; 1999-09-01 (act): CR 12.01; 2000-09-01 (act): CR 12.01; 2001-09-01 (act): CR 12.01; 2003-09-01 (act): CR 12.01; 2005-09-01 H.B. 3376: CR 12.01; and 36 more
-  — other cited sections amended since: 1997-09-01 (act): PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; and 141 more
+  — other cited sections amended since: 1997-09-01 (act): PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; and 147 more
 - ◌ stale, holds under today's text: The first indictment tolled limitations; the second indictment was timely  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = true`
   — amended since 1997-07-19 and not accounted for: 1997-09-01 (act): CR 12.01, CR 12.03; 1999-09-01 (act): CR 12.01; 2000-09-01 (act): CR 12.01; 2001-09-01 (act): CR 12.01; 2003-09-01 (act): CR 12.01; 2005-09-01 H.B. 3376: CR 12.01; and 36 more
-  — other cited sections amended since: 1997-09-01 (act): PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; and 141 more
+  — other cited sections amended since: 1997-09-01 (act): PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; and 147 more
 - ◌ stale, holds under today's text: Court of appeals (reversed): the second indictment was barred by the three-year statute  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 1997-07-19 and not accounted for: 1997-09-01 (act): CR 12.01, CR 12.03; 1999-09-01 (act): CR 12.01; 2000-09-01 (act): CR 12.01; 2001-09-01 (act): CR 12.01; 2003-09-01 (act): CR 12.01; 2005-09-01 H.B. 3376: CR 12.01; and 36 more
-  — other cited sections amended since: 1997-09-01 (act): PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; and 141 more
+  — other cited sections amended since: 1997-09-01 (act): PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; and 147 more
 - ◌ stale, holds under today's text: Without any tolling, the second indictment would be late  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) datesNoTolling = false`
   — amended since 1997-07-19 and not accounted for: 1997-09-01 (act): CR 12.01, CR 12.03; 1999-09-01 (act): CR 12.01; 2000-09-01 (act): CR 12.01; 2001-09-01 (act): CR 12.01; 2003-09-01 (act): CR 12.01; 2005-09-01 H.B. 3376: CR 12.01; and 36 more
-  — other cited sections amended since: 1997-09-01 (act): PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; and 141 more
+  — other cited sections amended since: 1997-09-01 (act): PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; and 147 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 12.01 on 1997-07-19
+
+Unavailable: 89R/SB02798F (eff. 2025-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### CR 12.02 on 1997-07-19
+
+Text: current text with 89R/SB00127F (eff. 2025-09-01, SECTION 2), 88R/HB00467F (eff. 2023-09-01, SECTION 2), 81R/SB00410F (eff. 2009-09-01, SECTION 1) undone; each step matched the text.
+
+```text
+Art. 12.02. MISDEMEANORS. An indictment or information for any misdemeanor may be presented within two years from the date of the commission of the offense, and not afterward.
+```
+
+### CR 12.03 on 1997-07-19
+
+Unavailable: 75R ch. 740 (eff. 1997-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -162,7 +182,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 3
 | `CriminalLimitations.lastDay` | `some date 2403 9 24` | The last day on which presentment is in time under arts. 12.01–12.05, if there is one. `lastDayOn` adds the weekend and holiday rule. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 1997-07-19** (the offense was committed (19 July 1997)); rows that take no date read today's text: 1997-09-01 (act): CR 12.01, CR 12.03, PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): CR 12.01, PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2000-09-01 (act): CR 12.01; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): CR 12.01, FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): CR 12.01, PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; 2004-01-01 (act): TX 162.405; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 1012: PE 42.08; 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 H.B. 3376: CR 12.01, PE 34.02, PE 35.02, PE 71.02; and 151 more
+**Amended since 1997-07-19** (the offense was committed (19 July 1997)); rows that take no date read today's text: 1997-09-01 (act): CR 12.01, CR 12.03, PE 22.01, PE 22.011, PE 22.021, PE 22.041, PE 28.02, PE 37.09, PE 43.26; 1999-09-01 (act): CR 12.01, PE 21.11, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 22.041, PE 30.02, PE 38.17, PE 43.25, PE 43.26, PE 71.02; 2000-09-01 (act): CR 12.01; 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): CR 12.01, FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): CR 12.01, PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; 2004-01-01 (act): TX 162.405; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 1012: PE 42.08; 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 H.B. 3376: CR 12.01, PE 34.02, PE 35.02, PE 71.02; and 157 more
 
 Open questions these results assume an answer to:
 

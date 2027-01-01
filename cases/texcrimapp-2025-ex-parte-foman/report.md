@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: CCA: there could be no punishment enhancement; state jail felony range (§ 12.35(a))  
   `punishmentOn committed foman = some (Punishment.forGrade Grade.stateJail)`
-  — dated rule: checked against the text in force on 2022-01-01; the 29 later amendments to its sections are accounted for
-  — other cited sections amended since: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; and 16 more
+  — dated rule: checked against the text in force on 2022-01-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; and 18 more
 - ✓ rejected by the court; the rules agree: Sentence as imposed (set aside): two years in TDCJ, the third-degree punishment  
   `punishmentOn committed foman = some (Punishment.forGrade Grade.third)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))`
-  — dated rule: checked against the text in force on 2022-01-01; the 29 later amendments to its sections are accounted for
-  — other cited sections amended since: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; and 16 more
+  — dated rule: checked against the text in force on 2022-01-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; and 18 more
 - ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 December 2013 (version v2013b)  
   `versionOn committed = some Version.v2013b`
-  — dated rule: checked against the text in force on 2022-01-01; the 29 later amendments to its sections are accounted for
-  — other cited sections amended since: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; and 16 more
+  — dated rule: checked against the text in force on 2022-01-01; the 31 later amendments to its sections are accounted for
+  — other cited sections amended since: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; and 18 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -77,7 +77,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.days 180` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2022-01-01** (the offense was committed (not in the opinion; Harris County cause 1788156)); rows that take no date read today's text: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 4595: PE 12.35; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; 2023-09-01 S.B. 1527: PE 20A.02; 2024-02-06 S.B. 4: PE 30.02; 2025-01-01 H.B. 4504: PE 1.07; 2025-09-01 H.B. 1422: CR 42A.054, CR 62.001, PE 12.35, PE 12.42, PE 21.03, PE 22.021; 2025-09-01 H.B. 1778: CR 42A.054, PE 20A.02; 2025-09-01 S.B. 1021: CR 42A.054; 2025-09-01 H.B. 1465: CR 62.001; and 9 more
+**Amended since 2022-01-01** (the offense was committed (not in the opinion; Harris County cause 1788156)); rows that take no date read today's text: 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 165: PE 1.07; 2023-09-01 H.B. 4595: PE 12.35; 2023-09-01 H.B. 3553: PE 20A.02; 2023-09-01 H.B. 3554: PE 20A.02; 2023-09-01 S.B. 1527: PE 20A.02; 2024-02-06 S.B. 4: PE 30.02; 2025 S.B. 1212: PE 20A.02; 2025 S.B. 955: PE 20A.02; 2025-01-01 H.B. 4504: PE 1.07; 2025-09-01 H.B. 1422: CR 42A.054, CR 62.001, PE 12.35, PE 12.42, PE 21.03, PE 22.021; 2025-09-01 H.B. 1778: CR 42A.054, PE 20A.02; and 11 more
 
 Open questions these results assume an answer to:
 
