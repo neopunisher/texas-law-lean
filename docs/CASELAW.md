@@ -82,7 +82,10 @@ The open questions were put to the opinions on 2026-12-11.
    `tools/caselaw_dump.lean`. It confirms that each ruling's `words` occur word
    for word in the cited opinion, that the court label matches CourtListener's
    court, and that no answered question keeps its stub. All 24 pass
-   (`results/caselaw-rulings.csv`).
+   (`results/caselaw-rulings.csv`). Since 2027-01-01 the opinions the rulings
+   quote are in git (`data/opinions/`, with each one's court in
+   `index.json`; `tools/opinions.py` adds them), so anyone, and CI, can rerun
+   the check without the downloaded corpus.
 
 A ruling is a `def q_ruling : Ruling q` (see `TxLaw/Rules/Core.lean`) in place
 of the `sorry` stub. The kernel cannot check a court, so a ruling is trusted
