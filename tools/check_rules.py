@@ -37,6 +37,7 @@ import re
 import subprocess
 import sys
 
+STRING = re.compile(r'"(?:\\.|[^"\\])*"', re.S)
 FORBIDDEN = re.compile(r"\bsorry\b|^\s*axiom\b|\bnative_decide\b|\bunsafe\b|^\s*import\s+Mathlib", re.M)
 CITES = re.compile(r"def cites\s*:\s*List \(Code × String\)\s*:=\s*\[(.*?)\]\s*$", re.S | re.M)
 PAIR = re.compile(r'\(\s*\.([A-Z0-9]{2})\s*,\s*"([^"]+)"\s*\)')
@@ -85,7 +86,10 @@ def check(root, path, common_names=frozenset(), full=False):
     row["theorems"] = len(re.findall(r"^\s*(?:private\s+)?theorem\s", code_only, re.M))
     row["examples"] = len(re.findall(r"^\s*example\b", code_only, re.M))
     row["defs"] = len(re.findall(r"^\s*(?:private\s+)?(?:def|abbrev)\s", code_only, re.M))
-    row["forbidden"] = ";".join(sorted({m.group(0).strip() for m in FORBIDDEN.finditer(scan)}))
+    # "unsafe" is an English word courts use, so a quoted string may hold it
+    words = STRING.sub('""', scan)
+    row["forbidden"] = ";".join(sorted({m.group(0).strip() for m in FORBIDDEN.finditer(scan)
+                                        if m.group(0) != "unsafe" or re.search(r"\bunsafe\b", words)}))
     row["caselaw_stubs"] = len(stubs)
     m = CITES.search(code_only)
     cites = PAIR.findall(m.group(1)) if m else []

@@ -147,6 +147,8 @@ def main(root):
     add(f"| Case results the rules do not reproduce | {len(failing)} |\n")
     add(f"| Court readings that differ from a block, not yet applied | {len(not_applied)} |\n")
     add(f"| Court answers recorded (`Ruling`) | {len(rulings)}: {len(changed)} rewrote a block, {len(appeals)} rest on a court of appeals |\n")
+    statute = dump.get("statuteAnswers", [])
+    add(f"| Answers from statute text (`StatuteAnswer`, not a court's holding) | {len(statute)}: {sum(bool(s['changed']) for s in statute)} rewrote a block |\n")
     add(f"| Open questions (`Settled` stubs), state law | {n(len(state_open))} |\n")
     add(f"| Open questions, Houston ordinances | {n(len(houston_open))} |\n")
     add(f"| Interpretive choices marked \"A choice\", state law | {n(len(state_ch))} |\n")

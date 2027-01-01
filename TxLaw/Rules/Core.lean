@@ -1106,4 +1106,25 @@ structure AgOpinion (q : OpenQuestion) where
   that departs from it, and why the answer still applies to the current text. -/
   currency : String
 
+/-- **A statute's answer**: another provision, or the provision's own words,
+decides an open question on its face (a definition, a rule of construction such
+as Gov't Code ch. 311, a cross-referenced section). It takes the place of the
+`Settled` stub. It is a reading of the text, not a court's holding, so it is
+only for a question a lawyer would not argue once shown the words. Written as
+`def q_statute : StatuteAnswer q where ...`. `tools/check_rulings.py` checks
+`words` against the section's text (`data/derived/text/<code>.jsonl`). -/
+structure StatuteAnswer (q : OpenQuestion) where
+  /-- "Tex. Gov't Code § 311.005(13)". -/
+  citation : String
+  /-- The code and section the words are from. -/
+  code : Code
+  sect : String
+  /-- The provision's own words, copied exactly. -/
+  words : String
+  /-- The answer in plain words, and why the words reach the question. -/
+  holding : String
+  /-- Whether the definitions were rewritten (they did not match
+  `q.assumed` as first written). -/
+  changed : Bool
+
 end TxLaw.Rules

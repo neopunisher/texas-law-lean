@@ -36,7 +36,8 @@ def metadata(root):
             found.setdefault(str(op), {"court": court, "filed": filed or "", "name": name or "",
                                        "cluster": str(cluster or "")})
 
-    for rel in ("candidates/candidates.json", "packets-wide/candidates.json"):
+    runs = sorted(str(p.relative_to(base)) for p in base.glob("run-*/candidates.json"))
+    for rel in ["candidates/candidates.json", "packets-wide/candidates.json", *runs]:
         if (base / rel).exists():
             for q in json.load(open(base / rel)):
                 for c in q["candidates"]:
@@ -59,7 +60,8 @@ def metadata(root):
 
 def source(root, op):
     base = root / RAW
-    for d in ("candidates/opinions", "packets-wide/opinions", "sample"):
+    runs = sorted(str(p.relative_to(base)) for p in base.glob("run-*/opinions"))
+    for d in ("candidates/opinions", "packets-wide/opinions", *runs, "sample"):
         if (base / d / f"{op}.txt").exists():
             return base / d / f"{op}.txt"
     return None

@@ -4,6 +4,7 @@
     python3 -I tools/check_rulings.py <project root> [--no-dump]
     python3 -I tools/check_rulings.py <project root> --quote OPINION_ID "words"   (one quote only)
     python3 -I tools/check_rulings.py <project root> --quote-ag OPINION_ID "words"
+    python3 -I tools/check_rulings.py <project root> --quote-statute CODE SECTION "words"
 
 Runs `lake env lean tools/caselaw_dump.lean` (skip with --no-dump), which writes
 data/derived/caselaw/questions.json and rulings.json, then checks each ruling:
@@ -51,6 +52,22 @@ def occurs(words, text):
             return False
         at = i + len(p)
     return bool(pieces)
+
+
+_SECTIONS = {}
+
+
+def section_text(root, code, sect):
+    """The text of one section, from data/derived/text."""
+    if code not in _SECTIONS:
+        path = root / f"data/derived/text/{code}.jsonl"
+        rows = {}
+        if path.exists():
+            for line in open(path):
+                r = json.loads(line)
+                rows[r["label"]] = rows.get(r["label"], "") + "\n" + r["text"]
+        _SECTIONS[code] = rows
+    return _SECTIONS[code].get(sect)
 
 
 def main(root, dump=True):
@@ -104,7 +121,32 @@ def main(root, dump=True):
         ag_bad += bool(problems)
         ag_rows.append({**r, "problems": "; ".join(problems), "ok": not problems})
     bad += ag_bad
+    # A statute's words: they must be in the section, and the stub must be gone.
+    st_rows, st_bad = [], 0
+    for r in d.get("statuteAnswers", []):
+        problems = []
+        text = section_text(root, r["code"], r["sect"])
+        if text is None:
+            problems.append(f"no section {r['code']} {r['sect']} in data/derived/text")
+        elif not occurs(r["words"], text):
+            problems.append("words not in the section")
+        if len(r["words"]) < 20:
+            problems.append("words shorter than 20 characters")
+        if r["question"] in stubbed:
+            problems.append("question still has a Settled stub")
+        st_bad += bool(problems)
+        st_rows.append({**r, "problems": "; ".join(problems), "ok": not problems})
+    bad += st_bad
     res = root / "results"
+    with open(res / "caselaw-statute-answers.csv", "w", newline="") as f:
+        cols = ["name", "question", "module", "citation", "code", "sect", "changed", "ok", "problems",
+                "holding", "words"]
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(st_rows)
+    for r in st_rows:
+        if r["problems"]:
+            print(f'FAIL {r["name"]}: {r["problems"]}')
     with open(res / "caselaw-ag-opinions.csv", "w", newline="") as f:
         cols = ["name", "question", "module", "citation", "opinion", "agrees", "ok", "problems",
                 "holding", "words", "currency"]
@@ -124,6 +166,7 @@ def main(root, dump=True):
                "rulings": len(rows), "rulings_failing": bad, "stubs_left": len(d["stubs"]),
                "highest_court": sum(r["court"] == "highest" for r in rows),
                "definitions_changed": sum(bool(r["changed"]) for r in rows),
+               "statute_answers": len(st_rows), "statute_answers_failing": st_bad,
                "ag_opinions": len(ag_rows), "ag_opinions_failing": ag_bad,
                "ag_disagree": sum(not r["agrees"] for r in ag_rows)}
     (res / "caselaw-rulings.json").write_text(json.dumps({"summary": summary, "rulings": rows}, indent=1) + "\n")
@@ -136,8 +179,17 @@ def main(root, dump=True):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if len(a) == 5 and a[1] == "--quote-statute":
+        text = section_text(pathlib.Path(a[0]), a[2], a[3])
+        ok = text is not None and occurs(a[4], text)
+        print("found" if ok else ("no such section" if text is None else "NOT FOUND"))
+        sys.exit(0 if ok else 1)
     if len(a) == 4 and a[1] in ("--quote", "--quote-ag"):
-        subs = ("data/opinions", "data/raw/caselaw/candidates/opinions") if a[1] == "--quote" \
+        root = pathlib.Path(a[0])
+        raw = root / "data/raw/caselaw"
+        found = sorted(str(p.relative_to(root)) for p in [*raw.glob("packets-wide/opinions"),
+                                                           *raw.glob("run-*/opinions")])
+        subs = ("data/opinions", "data/raw/caselaw/candidates/opinions", *found) if a[1] == "--quote" \
             else ("data/opinions/ag", "data/raw/ag-opinions/candidates/opinions")
         paths = [pathlib.Path(a[0]) / sub / f"{a[2]}.txt" for sub in subs]
         path = next((p for p in paths if p.exists()), paths[-1])
