@@ -8,16 +8,19 @@ TxLaw/Rules/AL/AlcoholHoursOfSale.lean,AL,AlcoholHoursOfSale,674,24,4,53,,9,AL:1
 TxLaw/Rules/AL/FurnishingAlcoholAndDramShop.lean,AL,FurnishingAlcoholAndDramShop,641,24,10,32,,5,AL:106.06 AL:106.16 AL:2.01 AL:2.02 AL:2.03 AL:106.01 AL:106.03 AL:1.04 CP:129.001 PE:7.02,1,,0,,1,1,,1
 TxLaw/Rules/AL/MinorAlcoholOffenses.lean,AL,MinorAlcoholOffenses,742,25,10,50,,5,AL:106.01 AL:106.03 AL:106.04 AL:106.071 AL:106.02 AL:106.025 AL:106.05 AL:106.07 AL:106.115 AL:109.61 AL:1.02 FA:51.02 GV:311.014 PE:8.07 PE:12.21 PE:12.22 PE:12.23,1,,0,,1,1,,1
 TxLaw/Rules/BC/BreachNotice.lean,BC,BreachNotice,499,15,0,42,,6,BC:521.002 BC:521.051 BC:521.052 BC:521.053 BC:521.101 BC:521.102 BC:521.103 BC:521.151 BC:521.152,1,,0,,1,1,,1
+TxLaw/Rules/BC/CovenantNotToCompete.lean,BC,CovenantNotToCompete,106,2,5,8,,0,BC:15.50 BC:15.501 BC:15.51 BC:15.52 BC:15.05,1,,0,,1,1,,1
 TxLaw/Rules/BC/DataBrokers.lean,BC,DataBrokers,376,11,0,27,,3,BC:510.001 BC:510.002 BC:510.003 BC:510.004 BC:510.005 BC:510.006 BC:510.007 BC:510.008 BC:510.009,1,,0,,1,1,,1
 TxLaw/Rules/BC/DataPrivacyAct.lean,BC,DataPrivacyAct,656,18,0,47,,5,BC:541.001 BC:541.002 BC:541.003 BC:541.004 BC:541.051 BC:541.052 BC:541.053 BC:541.055 BC:541.101 BC:541.102 BC:541.103 BC:541.105 BC:541.106 BC:541.107 BC:541.151 BC:541.154 BC:541.155 BC:541.156,1,,0,,1,1,,1
 TxLaw/Rules/BC/DtpaConsumerStatus.lean,BC,DtpaConsumerStatus,111,3,0,8,,0,BC:17.45 BC:17.50,1,,0,,1,1,,1
 TxLaw/Rules/BC/DtpaDamagesAndNotice.lean,BC,DtpaDamagesAndNotice,966,40,17,70,,14,BC:17.45 BC:17.50 BC:17.505 BC:17.5052 BC:17.506,1,,0,,1,1,,1
 TxLaw/Rules/BC/DtpaStateEnforcementPenalties.lean,BC,DtpaStateEnforcementPenalties,530,24,18,29,,5,BC:17.47 BC:17.45 BC:17.43 BC:17.44 BC:17.48 GV:311.002 GV:311.005 GV:311.014,1,,0,,1,1,,1
 TxLaw/Rules/BC/ElectronicSignature.lean,BC,ElectronicSignature,108,3,0,5,,0,BC:322.002 BC:322.009,1,,0,,1,1,,1
+TxLaw/Rules/BC/FraudulentTransfer.lean,BC,FraudulentTransfer,101,2,3,5,,0,BC:24.005 BC:24.006 BC:24.010 BC:24.003 BC:24.004,1,,0,,1,1,,1
 TxLaw/Rules/BC/GeneticTesting.lean,BC,GeneticTesting,709,19,9,37,,7,BC:503A.001 BC:503A.002 BC:503A.003 BC:503A.004 BC:503A.005 BC:503A.006 BC:503A.007 BC:503A.008 BC:503.001 GV:311.014,1,,0,,1,1,,1
 TxLaw/Rules/BC/HomeSolicitationCancellation.lean,BC,HomeSolicitationCancellation,844,36,11,49,,5,BC:601.001 BC:601.002 BC:601.051 BC:601.052 BC:601.053 BC:601.101 BC:601.102 BC:601.103 BC:601.154 BC:601.201 BC:601.202 BC:1.205 BC:1.206 GV:311.002 GV:311.014,1,,0,,1,1,,1
 TxLaw/Rules/BC/ImpliedWarranties.lean,BC,ImpliedWarranties,187,4,8,9,,1,BC:2.314 BC:2.315 BC:2.316 BC:2.317 BC:2.202 BC:2.607 BC:1.201,1,,0,,1,1,,1
 TxLaw/Rules/BC/PyramidPromotionalScheme.lean,BC,PyramidPromotionalScheme,546,23,7,34,,5,BC:17.461 GV:311.005 GV:311.014 PE:12.35 PE:2.03 PE:1.03,1,,0,,1,1,,1
+TxLaw/Rules/BC/RealEstateAndStockFraud.lean,BC,RealEstateAndStockFraud,84,3,3,6,,1,BC:27.01,1,,0,,1,1,,1
 TxLaw/Rules/BC/SalesDepositAndLimitations.lean,BC,SalesDepositAndLimitations,619,26,12,33,,6,BC:2.718 BC:2.725 BC:2.706 BC:2.710 BC:2.106,1,,0,,1,1,,1
 TxLaw/Rules/BC/StatuteOfFrauds.lean,BC,StatuteOfFrauds,106,5,3,5,,1,BC:26.01 CP:74.001,1,,0,,1,1,,1
 TxLaw/Rules/BC/TelephoneSolicitation.lean,BC,TelephoneSolicitation,725,17,2,61,,6,BC:301.001 BC:301.051 BC:301.052 BC:301.103 BC:301.104 BC:302.001 BC:302.052 BC:302.053 BC:302.054 BC:302.055 BC:302.056 BC:302.057 BC:302.058 BC:302.059 BC:302.060 BC:302.061 BC:302.101 BC:302.104 BC:302.106 BC:302.107 BC:302.251 BC:302.252 BC:302.253 BC:302.302 BC:303.053 BC:303.054 BC:303.103 BC:303.104 BC:303.153 BC:304.002 BC:304.004 BC:304.052 BC:304.053 BC:304.101 BC:304.102 BC:304.151 BC:304.252 BC:304.257 BC:304.258 BC:304.2581 BC:305.001 BC:305.002 BC:305.003 BC:305.052 BC:305.053 BC:305.054 GV:311.014,1,,0,,1,1,,1
@@ -35,6 +38,7 @@ TxLaw/Rules/CN/TaxSaleRedemption.lean,CN,TaxSaleRedemption,526,22,1,30,,4,CN:8.1
 TxLaw/Rules/CP/AdversePossessionPeriods.lean,CP,AdversePossessionPeriods,635,25,15,37,,4,CP:16.021 CP:16.022 CP:16.023 CP:16.024 CP:16.025 CP:16.026 CP:16.0265 CP:16.030 CP:16.031 CP:16.032 CP:16.061 CP:16.062 CP:16.063 CP:1.002 GV:311.005 GV:311.014 GV:311.026,1,,0,,1,1,,1
 TxLaw/Rules/CP/AgeVerification.lean,CP,AgeVerification,844,24,13,57,,13,CP:129B.001 CP:129B.002 CP:129B.003 CP:129B.004 CP:129B.0045 CP:129B.005 CP:129B.006,1,,0,,1,1,,1
 TxLaw/Rules/CP/AppellateJurisdiction.lean,CP,AppellateJurisdiction,1097,11,34,70,,5,CP:51.014 GV:22.001 GV:22.225 GV:311.034 CP:1.002 GV:311.014 CP:101.001,1,,0,,1,1,,1
+TxLaw/Rules/CP/ArbitrationAwards.lean,CP,ArbitrationAwards,118,4,4,8,,1,CP:171.087 CP:171.088 CP:171.091 CP:171.098 CP:171.021 CP:171.023 CP:51.016,1,,0,,1,1,,1
 TxLaw/Rules/CP/CertificateOfMerit.lean,CP,CertificateOfMerit,414,10,0,24,,3,CP:150.001 CP:150.002 CP:1.002 CP:16.072 GV:311.014 OC:1001.003 OC:1051.001 IN:2210.254,1,,0,,1,1,,1
 TxLaw/Rules/CP/CivilLimitations.lean,CP,CivilLimitations,723,20,13,35,,3,CP:1.002 CP:16.001 CP:16.002 CP:16.003 CP:16.0031 CP:16.004 CP:16.0045 CP:16.010 CP:16.022 CP:16.027 CP:16.028 CP:16.051 CP:16.062 CP:16.063 CP:16.072 GV:311.002 GV:311.005 GV:311.014 GV:311.021 GV:311.026 TX:33.54 TX:33.94 TX:33.95 PE:22.011 CN:16.50,1,,0,,1,1,,1
 TxLaw/Rules/CP/CommonClaims.lean,CP,CommonClaims,1453,14,76,75,,5,CP:74.351 CP:74.001 CP:74.353 CP:51.014 CP:101.001 CP:101.021 CP:101.022 CP:101.025 CP:101.051 CP:101.055 CP:101.057 CP:101.059 CP:101.106 CP:38.001 CP:38.002 CP:38.006 FA:161.001 GV:311.014,1,,0,,1,1,,1
@@ -45,6 +49,7 @@ TxLaw/Rules/CP/ExemplaryDamagesCap.lean,CP,ExemplaryDamagesCap,557,25,11,31,,3,C
 TxLaw/Rules/CP/ExpenseAffidavitDeadlines.lean,CP,ExpenseAffidavitDeadlines,295,5,13,23,,3,CP:18.001 GV:311.014,1,,0,,1,1,,1
 TxLaw/Rules/CP/HealthCareLiabilityCaps.lean,CP,HealthCareLiabilityCaps,574,22,8,25,,1,CP:74.301 CP:74.303 CP:74.001 CP:74.002 CP:74.302 CP:41.001 CP:101.023 CP:102.003 CP:108.002,1,,0,,1,1,,1
 TxLaw/Rules/CP/InmateLitigation.lean,CP,InmateLitigation,155,5,6,11,,2,CP:14.001 CP:14.002 CP:14.003 CP:14.004 CP:14.005 CP:14.006 GV:501.008,1,,0,,1,1,,1
+TxLaw/Rules/CP/LongArm.lean,CP,LongArm,107,3,3,9,,1,CP:17.041 CP:17.042 CP:17.043 CP:17.044 CP:17.045,1,,0,,1,1,,1
 TxLaw/Rules/CP/MunicipalFunctions.lean,CP,MunicipalFunctions,169,3,4,7,,1,CP:101.0215 CP:101.021,1,,0,,1,1,,1
 TxLaw/Rules/CP/ProportionateResponsibility.lean,CP,ProportionateResponsibility,526,19,4,28,,5,CP:33.001 CP:33.002 CP:33.003 CP:33.004 CP:33.011 CP:33.012 CP:33.013 CP:33.015 CP:33.016 CP:33.017 CP:74.001 CP:82.005 LA:401.011,1,,0,,1,1,,1
 TxLaw/Rules/CP/SupersedeasSecurityCap.lean,CP,SupersedeasSecurityCap,463,17,7,24,,2,CP:52.006 CP:52.001 CP:52.005 CP:52.007 CP:41.001,1,,0,,1,1,,1
@@ -52,6 +57,7 @@ TxLaw/Rules/CP/TcpaMotionTimeline.lean,CP,TcpaMotionTimeline,857,25,4,45,,4,CP:2
 TxLaw/Rules/CP/TcpaProtectedActivity.lean,CP,TcpaProtectedActivity,192,5,2,11,,0,CP:27.001 CP:27.005 CP:27.006 CP:27.009 CP:1.002 GV:311.005,1,,0,,1,1,,1
 TxLaw/Rules/CP/TheftLiabilityAct.lean,CP,TheftLiabilityAct,471,18,6,22,,3,CP:134.001 CP:134.002 CP:134.003 CP:134.004 CP:134.005 PE:31.03 PE:31.04 PE:31.06 PE:31.07 PE:31.11 PE:31.12 PE:31.13 PE:31.14 PE:31.05 PE:31.20,1,,0,,1,1,,1
 TxLaw/Rules/CP/TortClaimsNoticeAndCaps.lean,CP,TortClaimsNoticeAndCaps,219,4,8,16,,1,CP:101.101 CP:101.023 CP:101.001 GV:311.014 GV:311.034,1,,0,,1,1,,1
+TxLaw/Rules/CP/TurnoverRelief.lean,CP,TurnoverRelief,56,1,3,6,,0,CP:31.002 FI:59.008 PR:42.0021,1,,0,,1,1,,1
 TxLaw/Rules/CP/Venue.lean,CP,Venue,142,5,4,11,,1,CP:15.002 CP:15.003 CP:15.064,1,,0,,1,1,,1
 TxLaw/Rules/CR/AppealsArrestAndStrikes.lean,CR,AppealsArrestAndStrikes,1067,10,24,72,,4,CR:44.01 CR:14.01 CR:15.17 CR:35.16,1,,0,,1,1,,1
 TxLaw/Rules/CR/CapitalSentencing.lean,CR,CapitalSentencing,177,7,0,10,,1,CR:37.071 PE:12.31,1,,0,,1,1,,1
@@ -106,6 +112,7 @@ TxLaw/Rules/ES/SmallEstateAffidavit.lean,ES,SmallEstateAffidavit,801,26,11,48,,1
 TxLaw/Rules/ES/WillFormalitiesAndProbateDeadline.lean,ES,WillFormalitiesAndProbateDeadline,694,26,11,35,,6,ES:251.001 ES:251.051 ES:251.052 ES:251.053 ES:256.003 ES:256.053 ES:256.054 ES:301.002 ES:501.001 ES:501.006 ES:251.104 ES:251.107 ES:22.034 ES:21.002 GV:311.005 GV:311.014,1,,0,,1,1,,1
 TxLaw/Rules/FA/ChildSupportGuidelines.lean,FA,ChildSupportGuidelines,544,35,6,25,,7,FA:154.125 FA:154.126 FA:154.061 FA:154.062 FA:154.121 FA:154.122 FA:154.123 FA:154.124 FA:154.127 FA:154.128 FA:154.129 FA:154.130 FA:101.033 FA:101.034 FI:341.201 GV:311.002 GV:311.012 GV:311.026,1,,0,,1,1,,1
 TxLaw/Rules/FA/ConservatorshipAndStanding.lean,FA,ConservatorshipAndStanding,224,6,7,15,,1,FA:102.003 FA:102.004 FA:153.002 FA:153.131 FA:156.101 FA:153.004,1,,0,,1,1,,1
+TxLaw/Rules/FA/CustodyJurisdictionAndMediation.lean,FA,CustodyJurisdictionAndMediation,99,2,3,8,,0,FA:152.201 FA:152.204 FA:152.207 FA:152.208 FA:153.0071,1,,0,,1,1,,1
 TxLaw/Rules/FA/DfpsDismissalDeadline.lean,FA,DfpsDismissalDeadline,269,10,11,17,,3,FA:263.401,1,,0,,1,1,,1
 TxLaw/Rules/FA/DivorceResidency.lean,FA,DivorceResidency,122,3,3,8,,1,FA:6.301 FA:6.302 FA:6.303 FA:6.304 GV:311.014,1,,0,,1,1,,1
 TxLaw/Rules/FA/InformalMarriage.lean,FA,InformalMarriage,140,3,6,9,,2,FA:2.401 FA:2.402,1,,0,,1,1,,1
@@ -284,7 +291,9 @@ TxLaw/Rules/IN/LifePolicyRequiredProvisions.lean,IN,LifePolicyRequiredProvisions
 TxLaw/Rules/IN/PreferredProviderPromptPay.lean,IN,PreferredProviderPromptPay,700,27,7,50,,8,IN:1301.103 IN:1301.137 IN:1301.101 IN:1301.102 IN:1301.1021 IN:1301.104 IN:1301.105 IN:1301.1051 IN:1301.1053 IN:1301.1054 IN:1301.131 IN:30.002 GV:311.014,1,,0,,1,1,,1
 TxLaw/Rules/IN/PremiumTaxRatesAndPrepayment.lean,IN,PremiumTaxRatesAndPrepayment,615,24,11,34,,7,IN:221.001 IN:221.002 IN:221.003 IN:221.004 IN:221.005 IN:221.006 IN:222.001 IN:222.002 IN:222.003 IN:222.004 IN:222.005 IN:222.006 IN:222.007 IN:201.051 TX:111.053,1,,0,,1,1,,1
 TxLaw/Rules/IN/ResidentialPropertyClaimAttorneyFees.lean,IN,ResidentialPropertyClaimAttorneyFees,630,27,4,35,,7,IN:542A.001 IN:542A.002 IN:542A.003 IN:542A.004 IN:542A.005 IN:542A.006 IN:542A.007 IN:30.002 GV:311.014,1,,0,,1,1,,1
+TxLaw/Rules/IN/UnfairSettlementPractices.lean,IN,UnfairSettlementPractices,64,1,4,3,,0,IN:541.060,1,,0,,1,1,,1
 TxLaw/Rules/LA/ChildLaborHours.lean,LA,ChildLaborHours,616,28,9,39,,6,LA:51.001 LA:51.002 LA:51.003 LA:51.011 LA:51.012 LA:51.013 LA:51.014 LA:51.0145 LA:51.015 LA:51.016 LA:51.022 LA:51.023 LA:51.031 LA:51.032 LA:1.002 LA:1.003 GV:311.002 GV:311.005 GV:311.021 PE:12.22,1,,0,,1,1,,1
+TxLaw/Rules/LA/EmploymentDiscrimination.lean,LA,EmploymentDiscrimination,81,1,4,4,,0,LA:21.002 LA:21.051 LA:21.055,1,,0,,1,1,,1
 TxLaw/Rules/LA/EmploymentDiscriminationRemedies.lean,LA,EmploymentDiscriminationRemedies,713,31,8,49,,5,LA:21.202 LA:21.256 LA:21.2585 LA:21.002 LA:21.141 LA:21.142 LA:21.125 LA:21.128 LA:21.201 LA:21.208 LA:21.252 LA:21.254 LA:21.258 LA:21.259 LA:1.002 GV:311.005 GV:311.014,1,,0,,1,1,,1
 TxLaw/Rules/LA/MinimumWageAct.lean,LA,MinimumWageAct,589,27,4,31,,5,LA:62.051 LA:62.052 LA:62.053 LA:62.201 LA:62.202 LA:62.205 LA:62.002 LA:62.003 LA:62.054 LA:62.057 LA:62.151 LA:62.159 LA:62.160 LA:62.161 LA:62.203 LA:62.204 LA:61.014 LA:1.002 GV:311.014 GV:311.016 LA:62.001 LA:62.004 LA:62.005 LA:62.006 LA:62.0515 LA:62.152 LA:62.153 LA:62.154 LA:62.155 LA:62.156 LA:62.157 LA:62.158 GV:311.026 GV:311.005,1,,0,,1,1,,1
 TxLaw/Rules/LA/PaydayLawDeadlines.lean,LA,PaydayLawDeadlines,638,39,7,36,,9,LA:61.001 LA:61.011 LA:61.012 LA:61.014 LA:61.019 LA:61.051 LA:61.052 LA:61.053 LA:61.054 LA:61.055 LA:1.002 GV:311.014 PE:12.34,1,,0,,1,1,,1
@@ -342,6 +351,7 @@ TxLaw/Rules/PE/UnlawfulCarryingWeapons.lean,PE,UnlawfulCarryingWeapons,784,29,7,
 TxLaw/Rules/PE/UnlawfulRestraint.lean,PE,UnlawfulRestraint,255,5,7,16,,3,PE:20.02 PE:20.01 PE:2.04 PE:12.21 PE:12.33 PE:12.34 PE:12.35,1,,0,,1,1,,1
 TxLaw/Rules/PE/VoluntaryIntoxication.lean,PE,VoluntaryIntoxication,124,2,4,7,,1,PE:8.04 PE:8.01,1,,0,,1,1,,1
 TxLaw/Rules/PR/EvictionNotice.lean,PR,EvictionNotice,353,7,12,17,,5,PR:24.005 PR:24.001 PR:91.001 GV:311.014,1,,0,,1,1,,1
+TxLaw/Rules/PR/ForcibleDetainerAndAppeal.lean,PR,ForcibleDetainerAndAppeal,63,2,5,5,,0,PR:24.002 PR:24.005 PR:24.007,1,,0,,1,1,,1
 TxLaw/Rules/PR/HomesteadSize.lean,PR,HomesteadSize,878,26,15,50,,9,PR:41.001 PR:41.002 PR:41.003 PR:41.004 PR:41.005 PR:53.254 PR:1.002 GV:311.002 GV:311.005 GV:311.014 CN:16.50 CN:16.51,1,,0,,1,1,,1
 TxLaw/Rules/PR/JudicialTrustModification.lean,PR,JudicialTrustModification,90,2,1,5,,0,PR:112.054,1,,0,,1,1,,1
 TxLaw/Rules/PR/LandlordLockoutRemedies.lean,PR,LandlordLockoutRemedies,671,21,9,44,,4,PR:92.0081 PR:92.001 GV:311.014,1,,0,,1,1,,1

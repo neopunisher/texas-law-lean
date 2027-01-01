@@ -7,11 +7,11 @@ Generated 2027-01-01 by `python3 -I tools/open_work.py .` from the tools' output
 | Case results the rules do not reproduce | 1 |
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 54: 13 rewrote a block, 19 rest on a court of appeals |
-| Open questions (`Settled` stubs), state law | 1,168 |
+| Open questions (`Settled` stubs), state law | 1,180 |
 | Open questions, Houston ordinances | 464 |
 | Interpretive choices marked "A choice", state law | 1,108 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2178 / 37 / 1 / 1415 / 7 |
-| Sections a rules block cites | 2,749 of 123,382 (2.2%) |
+| Sections a rules block cites | 2,782 of 123,382 (2.3%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -551,6 +551,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>BC.StatuteOfFrauds</b> (1) — <code>TxLaw/Rules/BC/StatuteOfFrauds.lean</code></summary>
+
+- **pharmacistSentence** (BC 26.01): The last sentence of (b)(8) says 'This section shall not apply to pharmacists'. Does it take pharmacists out of all of § 26.01, or only out of subdivision (8)?
+  - Assumed: Only out of (8), the medical warranty it follows.
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
+
+</details>
+
 <details><summary><b>BC.TelephoneSolicitation</b> (6) — <code>TxLaw/Rules/BC/TelephoneSolicitation.lean</code></summary>
 
 - **whichAppearanceStartsSixtyDays** (BC 304.052, BC 304.051): The list is republished each quarter. Do the 60 days of § 304.052 run from the number's first appearance, or afresh from each "current list" it appears on?
@@ -1035,6 +1044,28 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>CP.InmateLitigation</b> (2) — <code>TxLaw/Rules/CP/InmateLitigation.lean</code></summary>
+
+- **stayExpires** (CP 14.005): § 14.005(c) stays a premature claim 'not to exceed 180 days to permit completion of the grievance system procedure'. What happens if the procedure is still incomplete when the stay ends? The section provides no dismissal for that.
+  - Assumed: Nothing follows from § 14.005 itself: the block gives only the end of the stay.
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
+- **unappealedDismissal** (CP 14.004): § 14.004(b) requires 'the date of the final order affirming the dismissal' for a suit dismissed as frivolous. What must be stated when the dismissal was never appealed?
+  - Assumed: The block asks for a date in every case of a frivolous dismissal.
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
+
+</details>
+
+<details><summary><b>CP.MunicipalFunctions</b> (1) — <code>TxLaw/Rules/CP/MunicipalFunctions.lean</code></summary>
+
+- **mixedActivity** (CP 101.0215): § 101.0215(c) keeps listed activities out of the proprietary functions. How is a city's act classified when part of the activity is listed and part is not?
+  - Assumed: Falling within any listed head makes it governmental.
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
+
+</details>
+
 <details><summary><b>CP.ProportionateResponsibility</b> (5) — <code>TxLaw/Rules/CP/ProportionateResponsibility.lean</code></summary>
 
 - **inAdditionToMeaning** (CP 33.013): Does § 33.013(b)'s 'in addition to the defendant's liability under Subsection (a)' make a jointly and severally liable defendant owe its (a) share plus the § 33.012 amount, or only the § 33.012 amount as a whole?
@@ -1117,6 +1148,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Yes (`actualNotice`): (c) excuses a notice that was due by then. Opinions say so in passing; no holding deciding it is recorded.
   - Search: no Texas opinion in the slice cites these sections
   - Wider search: 8 more candidates, the top 3 read in excerpts, none found to decide it
+
+</details>
+
+<details><summary><b>CP.Venue</b> (1) — <code>TxLaw/Rules/CP/Venue.lean</code></summary>
+
+- **noTexasContact** (CP 15.002): § 15.002(a)(4) sends a suit to the county where the plaintiff resided when (1)-(3) do not apply. Where is venue when the plaintiff did not reside in Texas either?
+  - Assumed: § 15.002 names no county (`no_county`).
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
 
 </details>
 
@@ -2113,6 +2153,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>FA.ConservatorshipAndStanding</b> (1) — <code>TxLaw/Rules/FA/ConservatorshipAndStanding.lean</code></summary>
+
+- **sixMonthsStillRunning** (FA 102.003): § 102.003(a)(9) asks for care 'for at least six months ending not more than 90 days preceding' the filing. Does care still continuing on the day of filing qualify?
+  - Assumed: Yes: a period ending on the day of filing is not more than 90 days before it.
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
+
+</details>
+
 <details><summary><b>FA.DfpsDismissalDeadline</b> (3) — <code>TxLaw/Rules/FA/DfpsDismissalDeadline.lean</code></summary>
 
 - **trialOnDismissalDay** (FA 263.401): Subsection (a) dismisses the suit 'on the first Monday after the first anniversary' 'unless the court has commenced the trial on the merits'. If trial begins on that Monday itself, is the suit saved?
@@ -2311,6 +2360,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Yes: one distance (`Residence.feetToChild`) serves both `s312_applies` and `s313_applies`.
   - Search: No candidate construes 'residence of the child' in § 153.313 against 'primary residence of the child' in § 153.312(a). Seidel v. Seidel (10 S.W.3d 365) and Bos v. Smith (556 S.W.3d 293) only cite the sections in passing. Other opinions that mention both phrases (e.g. 4569612, 4471655, 3124921) only …
   - Wider search: 8 more candidates, read in excerpts, none found to decide it
+
+</details>
+
+<details><summary><b>FA.TerminationOrderAndBestInterest</b> (1) — <code>TxLaw/Rules/FA/TerminationOrderAndBestInterest.lean</code></summary>
+
+- **factorsAndHolley** (FA 263.307): § 263.307(b) lists factors that 'should be considered' without saying they are the only ones or how they weigh. May a court rest best interest on a consideration not listed?
+  - Assumed: Yes: the list is not exclusive.
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
 
 </details>
 
@@ -2987,6 +3045,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: It is carried forward (`s208d`): HSC § 1.002 applies chapter 311 to each provision of the code except as the code expressly provides otherwise, and (d) does not name it.
   - Search: no Texas opinion in the slice cites these sections
   - Wider search: 4 more candidates, the top 3 read in excerpts, none found to decide it
+
+</details>
+
+<details><summary><b>HS.InpatientAndPredatorCommitment</b> (1) — <code>TxLaw/Rules/HS/InpatientAndPredatorCommitment.lean</code></summary>
+
+- **confirmingConductMatches** (HS 574.034): § 574.034(d) asks for conduct confirming 'the likelihood of serious harm ... or the proposed patient's distress and ... deterioration'. Must it confirm the criterion on which the order rests?
+  - Assumed: No: either will do, as (d) is written.
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
 
 </details>
 
@@ -4111,6 +4178,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
+<details><summary><b>PE.NecessityAndCausation</b> (1) — <code>TxLaw/Rules/PE/NecessityAndCausation.lean</code></summary>
+
+- **concurrentCauseProviso** (PE 6.04): § 6.04(a) requires but-for cause and then excepts a clearly sufficient concurrent cause with clearly insufficient conduct. Does the exception ever excuse conduct that is a but-for cause?
+  - Assumed: It is applied as written to a but-for cause (`causes`).
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
+
+</details>
+
 <details><summary><b>PE.ProstitutionGrading</b> (3) — <code>TxLaw/Rules/PE/ProstitutionGrading.lean</code></summary>
 
 - **whichGrade021Governs** (PE 43.021): When an actor with a prior conviction under § 43.021(a) solicits a person described in § 43.021(b)(2) (under 18, represented or believed to be), does (b)(1) (third degree) or (b)(2) (second degree) govern?
@@ -4502,6 +4578,15 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: February 28 (`Date.plusYears`): an anniversary read as a count of 12 months per year, which Gov't Code § 311.014(c), applied by Prop. Code § 1.002, ends on the month's last day.
   - Search: not searched
   - Wider search: no further candidate
+
+</details>
+
+<details><summary><b>PR.NonjudicialForeclosure</b> (1) — <code>TxLaw/Rules/PR/NonjudicialForeclosure.lean</code></summary>
+
+- **lateStart** (PR 51.002): § 51.002(a) requires a sale 'held between 10 a.m. and 4 p.m.' and (c) lets it begin up to three hours after the noticed time. May a sale noticed near 4 p.m. begin after it?
+  - Assumed: Yes: (a) is read to bound the noticed time, and (c) the start.
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
 
 </details>
 
@@ -5226,6 +5311,19 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
   - Assumed: Off the liability; the limit then applies to what remains, so the full $30,000 / $60,000 / $25,000 can still be paid (`bodilyPaid`, `paysBodily`, `paysProperty`), not `paysOnePersonOffLimit`.
   - Search: No opinion on disk decides whether the 'first $250 of liability' exclusion in § 601.072(b) comes off the liability or off the limit. Each candidate cites § 601.072 only in passing, for the minimum coverage amounts ($20,000/$40,000 or $30,000), in UM/UIM, family-member-exclusion, PIP-offset or …
   - Wider search: 4 more candidates, read in excerpts, none found to decide it
+
+</details>
+
+<details><summary><b>TN.LanesSignalsAndSpecimens</b> (2) — <code>TxLaw/Rules/TN/LanesSignalsAndSpecimens.lean</code></summary>
+
+- **ownInjury** (TN 724.012): § 724.012(a-1)(4) speaks of 'any individual' who died or was seriously hurt. Does the arrested person's own injury count?
+  - Assumed: Yes, as written.
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
+- **oneLaneOffenseOrTwo** (TN 545.060): Does § 545.060(a) state two duties, so that failing to stay within a lane offends even when every movement was safe, or one offense needing a movement not made safely?
+  - Assumed: Two duties (`laneViolation`).
+  - Search: no Texas opinion in the slice cites these sections
+  - Wider search: not run (question added since)
 
 </details>
 
@@ -6013,7 +6111,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: 13,384 rules in 466 of 1,467 chapters are on disk (`data/derived/text/TAC-<title>.jsonl`), 9,866 of them from Cornell LII's copy, which is not official and can trail the Secretary of State. The other chapters are not fetched: `tools/fetch_tac_lii.py` takes one page every 10 seconds (LII's `Crawl-delay`), and the Secretary of State sends one chapter per emailed request. Agency rules are not formalized.
 - **Session laws**: 12,982 of 12,985 documents linked from source notes are on disk (`data/raw/session-laws/`); the other 3 links are wrong in the statute HTML and the bills the notes name are on disk. `tools/session_laws.py` parses them (141,161 dated records for 94,354 sections; 172 directives not understood), answers what a section said on a day, and `tools/case.py` quotes that for stale claims. Of 81,600 sections, the newest parsed act matches today's text exactly for 96.8%; the rest (`results/session-laws/summary.json`) are not all explained. Still missing: the bills of acts that source notes cite only by session and chapter, with no link (mostly older acts), so the text before them often cannot be given; dated Lean rules are still written by hand.
 - **Court rules**: 1,073 rules in 10 sets, split by `tools/court_rules.py` and held as data with their cross-references checked (`TxLaw/CourtRulesData/`). 6 citations of statutes and 14 citations of rules name nothing: stale citations, misprints, history and defects in the rules' own words, each explained in `results/court-rules.json`. 17 blocks (`TxLaw/Rules/Court/`) read 71 rules and formalize their deadlines and other computable parts; **no block reads the other 1,002**, and there is none for the rules of professional or judicial conduct.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). The wider search of 2026-12-23 ranked every citing opinion, not only the best 15. Of the 1,632 questions still open, 926 have new candidates, all read only in short excerpts (217 of them only the top 3); 482 have none beyond those first read; no opinion was found for 68 by citation, earlier article number or phrase; 224 were added after the search and are not searched.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). The wider search of 2026-12-23 ranked every citing opinion, not only the best 15. Of the 1,644 questions still open, 926 have new candidates, all read only in short excerpts (217 of them only the top 3); 482 have none beyond those first read; no opinion was found for 68 by citation, earlier article number or phrase; 236 were added after the search and are not searched.
 - **Outside entities**: 10,040 places name one of 66 stub entities. Each stub now has a meaning cited to provisions on disk (`TxLaw/Entities/Meanings.lean`), but not every place is defined by it: 6,752 name something Texas law creates or recognizes (the Governor, the courts, the houses, the State, Houston, Harris County); 45 are reached by a provision that defines the words; **3,131 name something outside Texas law that it only classifies** (the federal government and federal law, other states, Mexico, any neighboring state), whose own content is not here; and 112 use the words for something else (the U.S. Supreme Court, another state's governor or, in a compact, each party state's; Colorado County), which has no meaning recorded. Which case a mention falls in is decided by patterns in `tools/entities.py`, not proved, and has not been read place by place. The Administrative Code is not scanned (`results/entities/refs.csv`, `counts.json`, `coverage.json`).
 - **Counties and cities**: 19 of 1,478 Texas counties and incorporated places are in Lean (Angus, Arlington, Blue Ridge, Combine, Cooper, Dallas County, Frost, Ganado, Gholson, Harris County, Hillcrest Village, Houston, Kingsville, Lake Tanglewood, Lexington, Mountain City, Palisades, Sabinal, Travis County); 665 have no recorded source yet. 566 of the located codes are with publishers that close their sites to Claude (Municode, American Legal, eCode360, Code Publishing, and Franklin Legal, whose address now redirects to General Code), so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`). What an automated pass over the jurisdictions' own websites found, and which sites refused it, is in `results/local/website-pass.csv`.
 
@@ -6118,8 +6216,8 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 | Code | Sections | Covered | Lines covered |
 |---|---|---|---|
 | SD | 31,729 | 197 | 0.72% |
-| GV | 14,748 | 213 | 2.32% |
-| HS | 8,549 | 164 | 3.07% |
+| GV | 14,748 | 214 | 2.34% |
+| HS | 8,549 | 167 | 3.16% |
 | IN | 7,832 | 74 | 1.38% |
 | OC | 7,010 | 77 | 3.01% |
 | ED | 5,065 | 38 | 1.54% |
@@ -6136,5 +6234,5 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 - Read the case-law candidates the wider search found and nobody has read (`results/caselaw-wide.json`, `results/caselaw-reading/`).
 - Court rules: formalize the deadlines in the rules no block in `TxLaw/Rules/Court/` reads (§ 2), such as those of the ancillary writs and of execution.
 - Session laws: map the acts that source notes cite only by chapter number to their bills, so the dated lookup (`tools/session_laws.py . text`) can answer for them, and read the unexplained mismatches (§ 2).
-- Keep `tools/check_rules.py` green: 395 of 395 rules files pass now.
+- Keep `tools/check_rules.py` green: 405 of 405 rules files pass now.
 
