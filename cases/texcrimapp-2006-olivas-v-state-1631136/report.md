@@ -24,6 +24,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 2001-12-12; the 73 later amendments to its sections are accounted for
   — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 25.07; 2007-05-11 S.B. 584: PE 25.07; 2007-09-01 H.B. 184: PE 22.06; 2008-01-01 H.B. 3692: PE 25.07; and 29 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 22.01 on 2001-12-12
+
+Unavailable: 85R/SB01576F (eff. 2017-09-01, SECTION 27): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PE 22.02 on 2001-12-12
+
+Unavailable: 78R ch. 1019 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### PE 22.04 on 2001-12-12
+
+Unavailable: 82R/SB00688F (eff. 2011-09-01, SECTION 5): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
 ## TxLaw.Rules.PE.AssaultGrading
 
 Facts as formalized:

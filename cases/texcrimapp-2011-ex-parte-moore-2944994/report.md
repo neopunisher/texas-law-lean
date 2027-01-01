@@ -12,25 +12,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The priors are not sequential, so § 12.42(d) does not apply  
   `Dated.dIn Version.v2007 committed delivery = false`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ proved: On these priors the offense is punishable as a second degree felony at most  
   `punishmentOn committed delivery = some (Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ proved: A second degree felony carries at most 20 years, so 25 years is not authorized  
   `maxConfinement Grade.second = Term.years 20`
 - ✓ proved: The same under every version from 1994 to 2011  
   `([date 1994 9 1, date 1995 9 1, date 1996 1 1, date 1997 9 1, date 2007 9 1].all fun d =>
     punishmentOn d delivery == some (Punishment.forGrade Grade.second)) =
   true`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ rejected by the court; the rules agree: The habitual range of 25 to 99 years or life  
   `punishmentOn committed delivery = some (Punishment.lifeOrTerm 25)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -107,7 +107,7 @@ date 2008 1 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2008-01-01** (the offense was committed (assumed; not stated)); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 68 more
+**Amended since 2008-01-01** (the offense was committed (assumed; not stated)); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 70 more
 
 Open questions these results assume an answer to:
 

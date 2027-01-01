@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Theft of this jewelry is a first degree felony  
   `Theft.grade stolen = Grade.first`
   — amended since 2011-02-05 and not accounted for: 2011-09-01 H.B. 2482: PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; 2015-09-01 H.B. 1396: PE 31.03; 2017-09-01 H.B. 1178: PE 31.03; 2023-05-29 S.B. 224: PE 31.03; and 2 more
-  — other cited sections amended since: 2011-09-01 H.B. 3000: PE 12.35; 2011-09-01 (act): PE 22.04; 2011-09-01 S.B. 688: PE 22.04; 2011-09-01 H.B. 2482: PE 31.01; and 27 more
+  — other cited sections amended since: 2011-09-01 H.B. 3000: PE 12.35; 2011-09-01 (act): PE 22.04; 2011-09-01 S.B. 688: PE 22.04; 2011-09-01 H.B. 2482: PE 31.01; and 29 more
 - ✓ proved: Laundering the $2.9 million is a first degree felony (text of 2011)  
   `((PE.MoneyLaundering.versionOn committed).bind fun v => PE.MoneyLaundering.s34_02e v 290000000) = some Grade.first`
   — dated rule: checked against the text in force on 2011-02-05; the 10 later amendments to its sections are accounted for
@@ -22,6 +22,39 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `((PE.MoneyLaundering.versionOn committed).bind fun v => PE.MoneyLaundering.s34_02e v 120000000) = some Grade.first`
   — dated rule: checked against the text in force on 2011-02-05; the 10 later amendments to its sections are accounted for
   — other cited sections amended since: 2011-06-17 H.B. 2359: EL 253.094; 2011-09-01 S.B. 934: PE 34.01; 2013-09-01 H.B. 1523: PE 34.01; 2013-09-01 S.B. 1451: PE 34.01; and 4 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 31.03 on 2011-02-05
+
+Text: current text with 892/HB00020F (eff. 2025-12-04, SECTION 3.01), 89R/SB01646F (eff. 2025-05-30, SECTION 1.04), 88R/SB00224F (eff. 2023-05-29, SECTION 2.02), 85R/HB01178F (eff. 2017-09-01, SECTION 4), 84R/HB01396F (eff. 2015-09-01, SECTION 10), 82R/SB00694F (eff. 2011-09-01, SECTION 21), 82R/HB02482F (eff. 2011-09-01, SECTION 2), 82R/SB00887F (eff. 2011-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 3 of 82R/SB00887F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act if any  …
+
+```text
+Sec. 31.03. THEFT. (a) A person commits an offense if he unlawfully appropriates property with intent to deprive the owner of property.
+(b) Appropriation of property is unlawful if:
+(1) it is without the owner's effective consent;
+(2) the property is stolen and the actor appropriates the property knowing it was stolen by another; or
+(3) property in the custody of any law enforcement agency was explicitly represented by any law enforcement agent to the actor as being stolen and the actor appropriates the property believing it was stolen by another.
+(c) For purposes of Subsection (b):
+(1) evidence that the actor has previously participated in recent transactions other than, but similar to, that which the prosecution is based is admissible for the purpose of showing knowledge or intent and the issues of knowledge or intent are raised by the actor's plea of not guilty;
+(2) the testimony of an accomplice shall be corroborated by proof that tends to connect the actor to the crime, but the actor's knowledge or intent may be established by the uncorroborated testimony of the accomplice;
+(3) an actor engaged in the business of buying and selling used or secondhand personal property, or lending money on the security of personal property deposited with the actor, is presumed to know upon receipt by the actor of stolen property (other than a motor vehicle subject to Chapter 501, Transportation Code) that the property has been previously stolen from another if the actor pays for or loans against the property $25 or more (or consideration of equivalent value) and the actor knowingly or recklessly:
+(A) fails to record the name, address, and physical description or identification number of the seller or pledgor;
+(B) fails to record a complete description of the property, including the serial number, if reasonably available, or other identifying characteristics; or
+(C) fails to obtain a signed warranty from the seller or pledgor that the seller or pledgor has the right to possess the property. It is the express intent of this provision that the presumption arises unless the actor complies with each of the numbered requirements;
+(4) for the purposes of Subdivision (3)(A), "identification number" means driver's license number, military identification number, identification certificate, or other official number capable of identifying an individual;
+(5) stolen property does not lose its character as stolen when recovered by any law enforcement agency;
+(6) an actor engaged in the business of obtaining abandoned or wrecked motor vehicles or parts of an abandoned or wrecked motor vehicle for resale, disposal, scrap, repair, rebuilding, demolition, or other form of salvage is presumed to know on receipt by the actor of stolen property that the property has been previously stolen from another if the actor knowingly or recklessly:
+(A) fails to maintain an accurate and legible inventory of each motor vehicle component part purchased by or delivered to the actor, including the date of purchase or delivery, the name, age, address, sex, and driver's license number of the seller or person making the delivery, the license plate number of the motor vehicle in which the part was delivered, a complete description of the part, and the vehicle identification number of the motor vehicle from which the part was removed, or in lieu of maintaining an inventory, fails to record the name and certificate of inventory number of the person who dismantled the motor vehicle from which the part was obtained;
+(B) fails on receipt of a motor vehicle to obtain a certificate of authority, sales receipt, or transfer document as required by Chapter 683, Transportation Code, or a certificate of title showing that the motor vehicle is not subject to a lien or that all recorded liens on the motor vehicle have been released; or
+(C) fails on receipt of a motor vehicle to immediately remove an unexpired license plate from the motor vehicle, to keep the plate in a secure and locked place,
+```
+
+Cut at 4000 of 12582 characters; all of it: `python3 -I tools/session_laws.py . text PE 31.03 2011-02-05`
 
 ## TxLaw.Rules.Theft
 
@@ -107,7 +140,7 @@ date 2011 2 5
 | `versionOfOffense` | `none` | The version that governs the day of the offense, if one is modelled. |
 | `gradeOn` | `none` | The grade under (e) as the text stood on the day of the offense. `none` before 1 September 2011, which is not modelled. |
 
-**Amended since 2011-02-05** (the theft and the transfers); rows that take no date read today's text: 2011-09-01 H.B. 3000: PE 12.35; 2011-09-01 (act): PE 22.04; 2011-09-01 S.B. 688: PE 22.04; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; 2011-09-01 S.B. 1416: PE 46.01; 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 31.03; and 23 more
+**Amended since 2011-02-05** (the theft and the transfers); rows that take no date read today's text: 2011-09-01 H.B. 3000: PE 12.35; 2011-09-01 (act): PE 22.04; 2011-09-01 S.B. 688: PE 22.04; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; 2011-09-01 S.B. 1416: PE 46.01; 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 31.03; and 25 more
 
 Open questions these results assume an answer to:
 

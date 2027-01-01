@@ -21,12 +21,61 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07, PE 22.01; 2017-09-01 H.B. 2552: PE 22.01; 2017-09-01 H.B. 2908: PE 22.01, PE 22.07; 2017-09-01 H.B. 1935: PE 46.01; and 22 more
 - ✓ proved: With both enhancement paragraphs: 25 to 99 years or life  
   `RepeatFelonyOffenders.punishmentOn committed twoPriors = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 2014-01-01; the 87 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; and 48 more
+  — dated rule: checked against the text in force on 2014-01-01; the 89 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; and 50 more
 - ✓ proved: With one abandoned: punished as a second degree felony (2 to 20 years)  
   `RepeatFelonyOffenders.punishmentOn committed onePrior = some (RepeatFelonyOffenders.Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2014-01-01; the 87 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; and 48 more
+  — dated rule: checked against the text in force on 2014-01-01; the 89 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; and 50 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 46.02 on 2014-01-01
+
+Text: current text with 87R/HB01927F (eff. 2021-09-01, SECTION 22), 87R/SB00550F (eff. 2021-09-01, SECTION 4), 87R/HB02112F (eff. 2021-09-01, SECTION 3), 86R/HB00446F (eff. 2019-09-01, SECTION 1), 85R/HB01935F (eff. 2017-09-01, SECTION 4), 84R/HB00910F (eff. 2016-01-01, SECTION 45) undone; each step matched the text; INCOMPLETE: the former text of (c), since repealed, is left out.
+
+> Transition, SECTION 52 of 84R/HB00910F: The changes in law made by this Act to Sections 62.082 and 284.001, Parks and Wildlife Code, and to Sections 30.05, 30.06, 46.02, 46.03, 46.035, and 46.15, Penal Code, apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is  …
+
+```text
+Sec. 46.02. UNLAWFUL CARRYING WEAPONS. (a) A person commits an offense if the person intentionally, knowingly, or recklessly carries on or about his or her person a handgun, illegal knife, or club if the person is not:
+(1) on the person's own premises or premises under the person's control; or
+(2) inside of or directly en route to a motor vehicle or watercraft that is owned by the person or under the person's control.
+(a-1) A person commits an offense if the person intentionally, knowingly, or recklessly carries on or about his or her person a handgun in a motor vehicle or watercraft that is owned by the person or under the person's control at any time in which:
+(1) the handgun is in plain view; or
+(2) the person is:
+(A) engaged in criminal activity, other than a Class C misdemeanor that is a violation of a law or ordinance regulating traffic or boating;
+(B) prohibited by law from possessing a firearm; or
+(C) a member of a criminal street gang, as defined by Section 71.01.
+(a-2) For purposes of this section, "premises" includes real property and a recreational vehicle that is being used as living quarters, regardless of whether that use is temporary or permanent. In this subsection, "recreational vehicle" means a motor vehicle primarily designed as temporary living quarters or a vehicle that contains temporary living quarters and is designed to be towed by a motor vehicle. The term includes a travel trailer, camping trailer, truck camper, motor home, and horse trailer with living quarters.
+(a-3) For purposes of this section, "watercraft" means any boat, motorboat, vessel, or personal watercraft, other than a seaplane on water, used or capable of being used for transportation on water.
+(b) Except as provided by Subsection (c), an offense under this section is a Class A misdemeanor.
+(c) [former text not printed: repealed by 87R/HB01927F]
+```
+
+### PE 46.04 on 2014-01-01
+
+Text: current text with 87R/HB01927F (eff. 2021-09-01, SECTION 24), 86R/HB04173F (eff. 2021-01-01, SECTION 2.60) undone; each step matched the text.
+
+```text
+Sec. 46.04. UNLAWFUL POSSESSION OF FIREARM. (a) A person who has been convicted of a felony commits an offense if he possesses a firearm:
+(1) after conviction and before the fifth anniversary of the person's release from confinement following conviction of the felony or the person's release from supervision under community supervision, parole, or mandatory supervision, whichever date is later; or
+(2) after the period described by Subdivision (1), at any location other than the premises at which the person lives.
+(b) A person who has been convicted of an offense under Section 22.01, punishable as a Class A misdemeanor and involving a member of the person's family or household, commits an offense if the person possesses a firearm before the fifth anniversary of the later of:
+(1) the date of the person's release from confinement following conviction of the misdemeanor; or
+(2) the date of the person's release from community supervision following conviction of the misdemeanor.
+(c) A person, other than a peace officer, as defined by Section 1.07, actively engaged in employment as a sworn, full-time paid employee of a state agency or political subdivision, who is subject to an order issued under Section 6.504 or Chapter 85, Family Code, under Article 17.292 or Chapter 7A, Code of Criminal Procedure, or by another jurisdiction as provided by Chapter 88, Family Code, commits an offense if the person possesses a firearm after receiving notice of the order and before expiration of the order.
+(d) In this section, "family," "household," and "member of a household" have the meanings assigned by Chapter 71, Family Code.
+(e) An offense under Subsection (a) is a felony of the third degree. An offense under Subsection (b) or (c) is a Class A misdemeanor.
+(f) For the purposes of this section, an offense under the laws of this state, another state, or the United States is, except as provided by Subsection (g), a felony if, at the time it is committed, the offense:
+(1) is designated by a law of this state as a felony;
+(2) contains all the elements of an offense designated by a law of this state as a felony; or
+(3) is punishable by confinement for one year or more in a penitentiary.
+(g) An offense is not considered a felony for purposes of Subsection (f) if, at the time the person possesses a firearm, the offense:
+(1) is not designated by a law of this state as a felony; and
+(2) does not contain all the elements of any offense designated by a law of this state as a felony.
+```
 
 ## TxLaw.Rules.PE.UnlawfulCarryingWeapons
 
@@ -198,7 +247,7 @@ date 2014 1 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 25)` | `floor` on the day of the offense. |
 
-**Amended since 2014-01-01** (the firearms were possessed (stand-in)); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; 2015-09-01 S.B. 1630: FA 54.04; 2015-09-01 (act): FA 54.05; 2015-09-01 H.B. 2589: PE 22.021; 2017-01-01 H.B. 2299: CR 42A.054, CR 42A.105, PE 12.35, PE 12.42; 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 41 more
+**Amended since 2014-01-01** (the firearms were possessed (stand-in)); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; 2015-09-01 S.B. 1630: FA 54.04; 2015-09-01 (act): FA 54.05; 2015-09-01 H.B. 2589: PE 22.021; 2017-01-01 H.B. 2299: CR 42A.054, CR 42A.105, PE 12.35, PE 12.42; 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 43 more
 
 Open questions these results assume an answer to:
 

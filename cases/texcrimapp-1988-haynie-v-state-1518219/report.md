@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: No parole instruction could lawfully be given at this trial  
   `paroleCharge offense trialDay murder = ParoleCharge.notOwed`
-  — dated rule: checked against the text in force on 1985-06-01; the 143 later amendments to its sections are accounted for
-  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 65 more
+  — dated rule: checked against the text in force on 1985-06-01; the 145 later amendments to its sections are accounted for
+  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 67 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the parole instruction was properly given  
   `paroleCharge offense trialDay murder ≠ ParoleCharge.notOwed`
-  — dated rule: checked against the text in force on 1985-06-01; the 143 later amendments to its sections are accounted for
-  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 65 more
+  — dated rule: checked against the text in force on 1985-06-01; the 145 later amendments to its sections are accounted for
+  — other cited sections amended since: 1985-09-01 (act): CR 37.071, PE 12.42; 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; and 67 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -49,7 +49,7 @@ date 1985 6 1
 | `JuryChargeAndPunishment.s3707_4c` | `false` | § 4(c): second or third degree, enhancement under § 12.42(a), or an undesignated felony of 60 years or less, unless art. 42A.054. A state jail felony punished as one is left out: see `stateJailGetsNoParoleCharge`. **A choice:** one raised by § 12.35(c) or § 12.425 is "punishable as a felony of the second or third degree", though § 4 names neither section. |
 | `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.quarterOrFifteenNoCredit` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
 
-**Amended since 1985-06-01** (the offense was committed (stand-in: before August 1985)); rows that take no date read today's text: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 66 more
+**Amended since 1985-06-01** (the offense was committed (stand-in: before August 1985)); rows that take no date read today's text: 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 68 more
 
 Open questions these results assume an answer to:
 

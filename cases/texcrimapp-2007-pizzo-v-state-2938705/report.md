@@ -13,17 +13,33 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Touching the breast and touching the genitals are separate offenses  
   `separateOffenses breast genitals = some true`
   — amended since 2001-06-21 and not accounted for: 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: PE 22.021; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; and 12 more
-  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 56 more
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 58 more
 - ◌ stale, holds under today's text: Court of appeals: breast and genitals are two methods of one offense  
   `separateOffenses breast genitals = some false`
   — the rules give `some true`; the rejected result was `some false`
   — amended since 2001-06-21 and not accounted for: 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: PE 22.021; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; and 12 more
-  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 56 more
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 58 more
 - ◌ stale, holds under today's text: Anus, breast and genitals: three separate offenses  
   `separateOffenses anus breast = some true ∧
   separateOffenses anus genitals = some true ∧ separateOffenses breast genitals = some true`
   — amended since 2001-06-21 and not accounted for: 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: PE 22.021; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; and 12 more
-  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 56 more
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 58 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 21.11 on 2001-06-21
+
+Unavailable: 77R ch. 739 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PE 22.011 on 2001-06-21
+
+Unavailable: 86R/HB00667F (eff. 2019-09-01, SECTION 2): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PE 22.021 on 2001-06-21
+
+Unavailable: 78R ch. 896 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -48,7 +64,7 @@ TxLaw.Rules.PE.SexualOffenses.Act.contact
 |---|---|---|
 | `SexualOffenses.separateOffenses` | `some true` | Are `a` and `b`, both proved on one occasion with one complainant, separate offenses? `none`: not decided by the holdings recorded here. |
 
-**Amended since 2001-06-21** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; and 58 more
+**Amended since 2001-06-21** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; and 60 more
 
 Open questions these results assume an answer to:
 

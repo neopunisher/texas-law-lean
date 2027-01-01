@@ -15,21 +15,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   HS.ControlledSubstanceDelivery.subOn committed offense.group offense.weight =
     some HS.ControlledSubstanceDelivery.Sub.f`
   — why: the 2013 text of § 481.112(f) gave a range of years and named no degree; H.B. 6 (2023) added one
-  — dated rule: checked against the text in force on 2013-02-27; the 39 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; and 14 more
+  — dated rule: checked against the text in force on 2013-02-27; the 40 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; and 15 more
 - ✓ proved: 15 years is the statutory minimum  
   `Option.map (fun x => x.min) (HS.ControlledSubstanceDelivery.punishedAsOn committed offense) = some (Term.years 15)`
-  — dated rule: checked against the text in force on 2013-02-27; the 39 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; and 14 more
+  — dated rule: checked against the text in force on 2013-02-27; the 40 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; and 15 more
 - ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 2011 (version v2011)  
   `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v2011`
-  — dated rule: checked against the text in force on 2013-02-27; the 39 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; and 14 more
+  — dated rule: checked against the text in force on 2013-02-27; the 40 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; and 15 more
 - ✓ proved: The same 400 grams: no named degree on 31 August 2023, first degree from 1 September 2023 (H.B. 6)  
   `HS.ControlledSubstanceDelivery.gradeOn (date 2023 8 31) offense.group offense.weight = some none ∧
   HS.ControlledSubstanceDelivery.gradeOn (date 2023 9 1) offense.group offense.weight = some (some Grade.first)`
-  — dated rule: checked against the text in force on 2013-02-27; the 39 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; and 14 more
+  — dated rule: checked against the text in force on 2013-02-27; the 40 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; and 15 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
 
@@ -54,7 +54,7 @@ date 2013 2 27
 | `ControlledSubstanceDelivery.versionOn` | `some (HS.ControlledSubstanceDelivery.Version.v2011)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `ControlledSubstanceDelivery.punishedAsOn` | `some { min := Term.years 15, max := Term.life, fine := 250000 }` | The punishment for a set of facts, with § 481.1122 where it then applied. |
 
-**Amended since 2013-02-27** (the offense was committed (traffic stop and arrest)); rows that take no date read today's text: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; 2015-09-01 S.B. 236: HS 481.134; 2016-09-01 S.B. 195: HS 481.002; 2017-01-01 H.B. 2299: PE 12.35; 2019-06-10 H.B. 1325: HS 481.002; 2019-09-01 H.B. 2174: HS 481.002; 2021-09-01 S.B. 768: HS 481.002, HS 481.1123, HS 481.115, HS 481.134, HS 481.140, HS 481.141; and 6 more
+**Amended since 2013-02-27** (the offense was committed (traffic stop and arrest)); rows that take no date read today's text: 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; 2015-09-01 S.B. 236: HS 481.134; 2016-09-01 S.B. 195: HS 481.002; 2017-01-01 H.B. 2299: PE 12.35; 2019-06-10 H.B. 1325: HS 481.002; 2019-09-01 H.B. 2174: HS 481.002; and 7 more
 
 Open questions these results assume an answer to:
 

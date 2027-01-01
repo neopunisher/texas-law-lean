@@ -1043,7 +1043,21 @@ namespace CaseLaw
 
 theorem quietIntoxication_settled : Settled quietIntoxication := sorry
 theorem mistrialAsNewTrial_settled : Settled mistrialAsNewTrial := sorry
-theorem weekendExtends_settled : Settled weekendExtends := sorry
+def weekendExtends_ruling : Ruling weekendExtends where
+  citation := "State v. White, 248 S.W.3d 310, 312-13 (Tex. App.—Austin 2007, no pet.)"
+  opinion := 1382619
+  court := .appeals
+  words := "The plain language of article 44.01(d) does not preclude the application of rule 4.1 in \
+    calculating whether the State’s notice of appeal was filed timely ... Applying rule 4.1(b), \
+    the State’s notice of appeal was timely filed on January 18, 2007."
+  holding := "Yes. Tex. R. App. P. 4.1 applies to the time art. 44.01(d) allows, so a notice filed on the \
+    next day that is not a Saturday, Sunday or legal holiday is timely. The court also held that \
+    this does not move the day by which the elected prosecutor must personally make the decision \
+    to appeal."
+  changed := false
+  currency := "H.B. 1801 (2007) lengthened the period in art. 44.01(d) from 15 to 20 days and left the form \
+    of the limit (\"may not make an appeal ... later than\") as it was; the 2017 and 2025 \
+    amendments changed other parts of the article."
 theorem unlistedUnfitness_settled : Settled unlistedUnfitness := sorry
 theorem deferenceReach_settled : Settled deferenceReach := sorry
 

@@ -1,0 +1,14 @@
+{
+ "id": "ganado-city",
+ "name": "Ganado city",
+ "url": "http://cityofganado.com/cms/wp-content/uploads/2016/06/Entire-Ordinance-Book-2009.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/ganado-city/Entire-Ordinance-Book-2009.pdf",
+   "bytes": 1807139,
+   "sha256": "18904b996ca8a8e2b6ac1d35397d4c61bf9d1735e258924b92a1d37f7a4b756e"
+  }
+ ]
+}

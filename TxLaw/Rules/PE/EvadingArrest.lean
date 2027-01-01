@@ -8,9 +8,10 @@ Leg., 3rd C.S., ch. 2, eff. February 6, 2024).
 
 **Two subsections (b).** The printed section carries two subsections both
 labelled (b), each opening "An offense under this section is a Class A
-misdemeanor, except that the offense is". The history lists three 2011 acts of
-the same session; the printed text does not say which version came from which
-act, so this file calls them `V1` (printed first) and `V2` (printed second).
+misdemeanor, except that the offense is". This file calls them `V1` (printed
+first) and `V2` (printed second). The page's markers give `V1` to 2011 ch. 839
+(H.B. 3423), § 4, and ch. 391 (S.B. 496), § 1, and `V2` to ch. 920 (S.B. 1416),
+§ 3, acts of one session; they do not give the dates of enactment.
 Both are modelled, clause by clause, and nothing here picks one:
 
 * a first flight in a vehicle is a state jail felony under V1 and a third

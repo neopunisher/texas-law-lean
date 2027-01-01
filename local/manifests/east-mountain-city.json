@@ -1,0 +1,44 @@
+{
+ "id": "east-mountain-city",
+ "name": "East Mountain city",
+ "url": "https://www.eastmountaintx.com/warrants-public",
+ "edition": "Chapters 1-6 and 8 as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/east-mountain-city/CHAPTER_1.docx",
+   "bytes": 127300,
+   "sha256": "378d3c7292fdf818476a52fa0ee6de41f25b74c4b6c7e4b01f107bc1cccd4b49"
+  },
+  {
+   "file": "data/raw/local/east-mountain-city/CHAPTER_2.docx",
+   "bytes": 218221,
+   "sha256": "f7280b14c4c86f103d78345256dbd6b02bfbc8f489ea83725023716a0589e086"
+  },
+  {
+   "file": "data/raw/local/east-mountain-city/CHAPTER_3.docx",
+   "bytes": 230894,
+   "sha256": "0b93aa287d9d7cafe992498c764d6fae0b57f63bc5ca8429e248cf8943626f45"
+  },
+  {
+   "file": "data/raw/local/east-mountain-city/CHAPTER_4.docx",
+   "bytes": 191169,
+   "sha256": "ef4976c7aa7209d987d212a4f346892d872b4aa79a586593d413ede5006bf898"
+  },
+  {
+   "file": "data/raw/local/east-mountain-city/CHAPTER_5.docx",
+   "bytes": 199999,
+   "sha256": "5720cc4254671682a2eff0f174d17f5df1dbbb405f510949bd12883a939a5af2"
+  },
+  {
+   "file": "data/raw/local/east-mountain-city/CHAPTER_6.docx",
+   "bytes": 296524,
+   "sha256": "6d4b5ddfbd8f5d66c501d2dc13b914ccabe0d1e157f3e9b0417561d3732765a1"
+  },
+  {
+   "file": "data/raw/local/east-mountain-city/CHAPTER_8.docx",
+   "bytes": 260262,
+   "sha256": "f1d53e4cd35ce7e57b1a674a0ce69766fe8205d7847cbd500d929b120ed6a02c"
+  }
+ ]
+}

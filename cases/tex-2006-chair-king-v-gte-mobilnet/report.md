@@ -28,6 +28,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1992-01-01 and not accounted for: 2009-04-01 H.B. 2278: BC 301.001, BC 301.051, BC 301.052
   — other cited sections amended since: 2009-04-01 H.B. 2278: BC 301.103, BC 301.104, BC 302.001, BC 302.052, BC 302.053, BC 302.054, BC 302.055, BC 302.056, BC 302.057, BC 302.058, BC 302.059, BC 302.060, BC 302.061, BC 302.101, BC 302.104, BC 302.106, BC 302.107, BC 302.251, BC 302.252, BC 302.253, BC 302.302, BC 303.053, BC 303.054, BC 303.103, BC 303.104, BC 303.153, BC 304.002, BC 304.004, BC 304.052, BC 304.053, BC 304.101, BC 304.102, BC 304.151, BC 304.252, BC 304.257, BC 304.258, BC 305.001, BC 305.002, BC 305.003, BC 305.052, BC 305.053; 2009-09-01 S.B. 1969: BC 304.002; 2019-09-01 H.B. 1992: BC 304.151; 2022-01-01 H.B. 4171: BC 302.053, BC 304.002; and 1 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### BC 301.001 on 1992-01-01
+
+Unavailable: 80R/HB02278F (eff. 2009-04-01, SECTION 2.01) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
+### BC 301.051 on 1992-01-01
+
+Unavailable: 80R/HB02278F (eff. 2009-04-01, SECTION 2.01) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
+### BC 301.052 on 1992-01-01
+
+Unavailable: 80R/HB02278F (eff. 2009-04-01, SECTION 2.01) enacted it under this number; before that day the rule, if there was one, stood under another number or law (see the section's source note).
+
 ## TxLaw.Rules.BC.TelephoneSolicitation
 
 Facts as formalized:

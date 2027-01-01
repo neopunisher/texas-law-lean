@@ -1,0 +1,64 @@
+{
+ "id": "pine-forest-city",
+ "name": "Pine Forest city",
+ "url": "https://cityofpineforest.com/ordinances",
+ "edition": "chapter PDFs as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter-11-Subdivision-Regulations.pdf",
+   "bytes": 176441,
+   "sha256": "6a9e65b73bdfd000db6c502dca7a68a6826a190b6d683f5389c8b2aeed668b66"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter-12-Annexation-Policy.pdf",
+   "bytes": 71319,
+   "sha256": "b95a9cef825576a2c7b10c251ffeb67171ccd23bffb6bad328c2ec2f4170b851"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter-7-Municipal-Court.pdf",
+   "bytes": 119098,
+   "sha256": "426a49b33247c89838459d8511ad7dc79ba16a2d92ebc8e8848bec9b2b22bb31"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter_10_Public_Nuisances.pdf",
+   "bytes": 4511880,
+   "sha256": "737ae0074888a1cb8e1070b22afb11fde49c7cc4f7488a8c4acae47b23dad747"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter_1_City_Council_Procedures_and_Decorum_Policy.pdf",
+   "bytes": 7512930,
+   "sha256": "e60b0e9ea2e04b1c0f82742bc08e33f644a34e9adb8bab25ecbf663a5a7f6afb"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter_3_Alcoholic_Beverages.pdf",
+   "bytes": 1376013,
+   "sha256": "dacd7349c612e377d244233fe5ec0c57036e7136be98ceb6617d51903c3438f0"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter_4_Amusements.pdf",
+   "bytes": 9560763,
+   "sha256": "c4440ea87775c80ea707fbf3a8bbc2366a2b15d7b1c4b8d5251ef6582d648a42"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter_5_Social_Media_Policy.pdf",
+   "bytes": 1975544,
+   "sha256": "46dcc37ec937319d78bf2c6767d5d4c88144840ce0977c9ad2dd4b7f2496f3a1"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter_6_Buildings_and_Building_Regulations.pdf",
+   "bytes": 8944499,
+   "sha256": "b2ca63766b5379edb20995d422bce9727336e7a48ad0b0d7dc8655b6f7e53033"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter_8_Health_and_Sanitation.pdf",
+   "bytes": 2422690,
+   "sha256": "083d625413c8f70c8f932e49f90a57fb39f6441d9594b28fc210484b640f97ad"
+  },
+  {
+   "file": "data/raw/local/pine-forest-city/Chapter_9_Flood_Damage_Prevention_Ordinance.pdf",
+   "bytes": 10106835,
+   "sha256": "50f834593727f19b5522e56fb0e95aa47ba0348dc1aec7a84249d5c0bfffe083"
+  }
+ ]
+}

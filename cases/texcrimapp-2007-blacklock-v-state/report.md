@@ -28,6 +28,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2005-06-01 and not accounted for: 2005-09-01 H.B. 2018: CR 38.43; 2009-09-01 H.B. 3594: CR 38.43; 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; and 3 more
   — other cited sections amended since: 2005-09-01 H.B. 1068: GV 411.141, GV 411.142, GV 411.143, GV 411.146, GV 411.147, GV 411.148, GV 411.149, GV 411.151, GV 411.153; 2005-09-01 H.B. 867: GV 411.1473; 2005-09-01 H.B. 1681: GV 411.148; 2007-06-15 H.B. 3295: GV 411.142, GV 411.1471, GV 411.148, GV 411.153; and 23 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 38.43 on 2005-06-01
+
+Unavailable: 82R/SB01303F (eff. 2011-09-01, SECTION 27.002): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
 ## TxLaw.Rules.CR.DnaTesting
 
 Facts as formalized:

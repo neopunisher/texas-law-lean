@@ -415,9 +415,7 @@ example : s61_018c 2_000_00 = true ∧ s61_018c 2_001_00 = false ∧ s61_018c 49
 namespace CaseLaw
 
 /-- `groundsHere` (and so `s61_001_8`, `publicBeachOn`, `removableOn`); compare
-`readings_differ_after_a_storm`. Answered for Texas common law by Severance v.
-Patterson, 370 S.W.3d 705 (Tex. 2012); the stub stays until the opinion's text
-is part of the project's case-law sources. -/
+`readings_differ_after_a_storm`. -/
 def rollingEasement : OpenQuestion where
   sections := [(.NR, "61.001"), (.NR, "61.011")]
   question := "Does a public beach easement proven over one strip move onto ground not \
@@ -459,7 +457,24 @@ def definitionAccess : OpenQuestion where
     `s61_013c_qualified`); §§ 61.011(a) and 61.020(a) lose only the island and peninsula beaches \
     of § 61.021(a)."
 
-theorem rollingEasement_settled : Settled rollingEasement := sorry
+def rollingEasement_ruling : Ruling rollingEasement where
+  citation := "Severance v. Patterson, 370 S.W.3d 705 (Tex. 2012) (on rehearing; certified \
+    questions)"
+  opinion := 5110067
+  court := .highest
+  words := "Easements for public use of private dry beach property change size and shape \
+    along with the gradual and imperceptible erosion or accretion ... in the coastal landscape. \
+    But, avulsive events such as storms and hurricanes that drastically alter pre-existing \
+    littoral boundaries do not have the effect of allowing a public use easement to migrate \
+    onto previously unencumbered property."
+  holding := "Only with gradual movement. A public easement over private dry beach follows the \
+    vegetation line as it moves by gradual erosion or accretion. After an avulsive event it does \
+    not move onto previously unencumbered ground; the State must prove a new easement there."
+  changed := false
+  currency := "Since the 2012 opinion § 61.001 has been amended only by H.B. 2623 and H.B. 3459 \
+    (2013), which left subdivision (8) alone, and § 61.011 by later acts that left subsection \
+    (a) alone. The answer is one of common law. The opinion noted Tex. Const. art. I, § 33 \
+    (2009) as not at issue in the case."
 theorem c013Qualifier_settled : Settled c013Qualifier := sorry
 theorem presumptionEffect_settled : Settled presumptionEffect := sorry
 theorem lineOrder_settled : Settled lineOrder := sorry

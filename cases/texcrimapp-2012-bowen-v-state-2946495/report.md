@@ -21,6 +21,72 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2005-01-01 and not accounted for: 2005-09-01 H.B. 2018: PE 32.45; 2011-09-01 S.B. 1024: PE 31.04; 2013-09-01 S.B. 821: PE 32.45; 2015-09-01 H.B. 1396: PE 31.04, PE 32.45; 2017-09-01 S.B. 1488: PE 32.45; 2019-09-01 H.B. 2524: PE 31.04; and 2 more
   — other cited sections amended since: 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; 2007-09-01 H.B. 1766: PE 31.03; 2007-09-01 S.B. 548: PE 31.06; and 22 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 31.04 on 2005-01-01
+
+Text: current text with 89R/HB03463F (eff. 2025-09-01, SECTION 1), 88R/HB02897F (eff. 2023-09-01, SECTION 1), 86R/HB02524F (eff. 2019-09-01, SECTION 1), 84R/HB01396F (eff. 2015-09-01, SECTION 11), 82R/SB01024F (eff. 2011-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 82R/SB01024F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 31.04. THEFT OF SERVICE. (a) A person commits theft of service if, with intent to avoid payment for service that he knows is provided only for compensation:
+(1) he intentionally or knowingly secures performance of the service by deception, threat, or false token;
+(2) having control over the disposition of services of another to which he is not entitled, he intentionally or knowingly diverts the other's services to his own benefit or to the benefit of another not entitled to them;
+(3) having control of personal property under a written rental agreement, he holds the property beyond the expiration of the rental period without the effective consent of the owner of the property, thereby depriving the owner of the property of its use in further rentals; or
+(4) he intentionally or knowingly secures the performance of the service by agreeing to provide compensation and, after the service is rendered, fails to make payment after receiving notice demanding payment.
+(b) For purposes of this section, intent to avoid payment is presumed if:
+(1) the actor absconded without paying for the service or expressly refused to pay for the service in circumstances where payment is ordinarily made immediately upon rendering of the service, as in hotels, campgrounds, recreational vehicle parks, restaurants, and comparable establishments;
+(2) the actor failed to make payment under a service agreement within 10 days after receiving notice demanding payment;
+(3) the actor returns property held under a rental agreement after the expiration of the rental agreement and fails to pay the applicable rental charge for the property within 10 days after the date on which the actor received notice demanding payment; or
+(4) the actor failed to return the property held under a rental agreement:
+(A) within five days after receiving notice demanding return, if the property is valued at less than $1,500; or
+(B) within three days after receiving notice demanding return, if the property is valued at $1,500 or more.
+(c) For purposes of Subsections (a)(4), (b)(2), and (b)(4), notice shall be notice in writing, sent by registered or certified mail with return receipt requested or by telegram with report of delivery requested, and addressed to the actor at his address shown on the rental agreement or service agreement.
+(d) If written notice is given in accordance with Subsection (c), it is presumed that the notice was received no later than five days after it was sent.
+(e) An offense under this section is:
+(1) a Class C misdemeanor if the value of the service stolen is less than $20;
+(2) a Class B misdemeanor if the value of the service stolen is $20 or more but less than $500;
+(3) a Class A misdemeanor if the value of the service stolen is $500 or more but less than $1,500;
+(4) a state jail felony if the value of the service stolen is $1,500 or more but less than $20,000;
+(5) a felony of the third degree if the value of the service stolen is $20,000 or more but less than $100,000;
+(6) a felony of the second degree if the value of the service stolen is $100,000 or more but less than $200,000; or
+(7) a felony of the first degree if the value of the service stolen is $200,000 or more.
+(f) Notwithstanding any other provision of this code, any police or other report of stolen vehicles by a political subdivision of this state shall include on the report any rental vehicles whose renters have been shown to such reporting agency to be in violation of Subsection (b)(2) and shall indicate that the renting agency has complied with the notice requirements demanding return as provided in this section.
+(g) It is a defense to prosecution under this section that:
+(1) the defendant secured the performance of the service by giving a post-dated check or similar sight order to the person performing the service; and
+(2) the person performing the service or any other person presented the check or sight order for payment before the date on the check or sight order.
+```
+
+### PE 32.45 on 2005-01-01
+
+Text: current text with 85R/SB01488F (eff. 2017-09-01, SECTION 22.057), 84R/HB01396F (eff. 2015-09-01, SECTION 21), 83R/SB00821F (eff. 2013-09-01, SECTION 5), 79R/HB02018F (eff. 2005-09-01, SECTION 23.001) undone; each step matched the text.
+
+```text
+Sec. 32.45. MISAPPLICATION OF FIDUCIARY PROPERTY OR PROPERTY OF FINANCIAL INSTITUTION. (a) For purposes of this section:
+(1) "Fiduciary" includes:
+(A) a trustee, guardian, administrator, executor, conservator, and receiver;
+(B) an attorney in fact or agent appointed under a durable power of attorney as provided by Chapter XII, Texas Probate Code;
+(C) any other person acting in a fiduciary capacity, but not a commercial bailee unless the commercial bailee is a party in a motor fuel sales agreement with a distributor or supplier, as those terms are defined by Section 153.001, Tax Code; and
+(D) an officer, manager, employee, or agent carrying on fiduciary functions on behalf of a fiduciary.
+(2) "Misapply" means deal with property contrary to:
+(A) an agreement under which the fiduciary holds the property; or
+(B) a law prescribing the custody or disposition of the property.
+(b) A person commits an offense if he intentionally, knowingly, or recklessly misapplies property he holds as a fiduciary or property of a financial institution in a manner that involves substantial risk of loss to the owner of the property or to a person for whose benefit the property is held.
+(c) An offense under this section is:
+(1) a Class C misdemeanor if the value of the property misapplied is less than $20;
+(2) a Class B misdemeanor if the value of the property misapplied is $20 or more but less than $500;
+(3) a Class A misdemeanor if the value of the property misapplied is $500 or more but less than $1,500;
+(4) a state jail felony if the value of the property misapplied is $1,500 or more but less than $20,000;
+(5) a felony of the third degree if the value of the property misapplied is $20,000 or more but less than $100,000;
+(6) a felony of the second degree if the value of the property misapplied is $100,000 or more but less than $200,000; or
+(7) a felony of the first degree if the value of the property misapplied is $200,000 or more.
+(d) An offense described for purposes of punishment by Subsections (c)(1)-(6) is increased to the next higher category of offense if it is shown on the trial of the offense that the offense was committed against an elderly individual as defined by Section 22.04.
+(e) With the consent of the appropriate local county or district attorney, the attorney general has concurrent jurisdiction with that consenting local prosecutor to prosecute an offense under this section that involves the state Medicaid program.
+```
+
 ## TxLaw.Rules.PE.TheftOfServiceAndMisapplication
 
 Facts as formalized:

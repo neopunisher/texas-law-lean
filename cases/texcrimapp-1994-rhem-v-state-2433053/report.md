@@ -24,6 +24,26 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1991-07-24 and not accounted for: 1991-09-01 (act): CR 1.13, CR 1.14, CR 1.15, CR 26.13; 1997-09-01 (act): CR 1.13, CR 26.13; 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13; 2005-09-01 H.B. 867: CR 26.13; and 8 more
   — other cited sections amended since: 1993-09-01 (act): CR 27.14; 1997-09-01 (act): CR 27.18; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; and 15 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 1.13 on 1991-07-24
+
+Unavailable: 75R ch. 285 (eff. 1997-09-01): not on disk or not parsed for this section.
+
+### CR 1.14 on 1991-07-24
+
+Unavailable: 72R ch. 652 (eff. 1991-09-01): not on disk or not parsed for this section.
+
+### CR 1.15 on 1991-07-24
+
+Unavailable: 72R ch. 652 (eff. 1991-09-01): not on disk or not parsed for this section.
+
+### CR 26.13 on 1991-07-24
+
+Unavailable: 77R ch. 1420 (eff. 2001-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.PleasAndWaivers
 
 Facts as formalized:

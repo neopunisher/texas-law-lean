@@ -174,7 +174,20 @@ def meaningOfWrong : OpenQuestion where
     actor did not know it was against the law, or that he did not know it was morally wrong?"
   assumed := "Against the law (`a`, `insaneUnder _ .illegal`)."
 
-theorem meaningOfWrong_settled : Settled meaningOfWrong := sorry
+def meaningOfWrong_ruling : Ruling meaningOfWrong where
+  citation := "Bigby v. State, 892 S.W.2d 864, 878 (Tex. Crim. App. 1994)"
+  opinion := 1768830
+  court := .highest
+  words := "This focus upon appellant's morality is misplaced. The question of insanity should focus on \
+    whether a defendant understood the nature and quality of his action and whether it was an \
+    act he ought to do. ... By accepting and acknowledging his action was \"illegal\" by \
+    societal standards, he understood that others believed his conduct was \"wrong.\""
+  holding := "Against the law. One who knew that his act was illegal by society's standards knew it was \
+    wrong, whatever his own moral code said of it."
+  changed := false
+  currency := "§ 8.01(a) reads as it has since 1983; the 1994 recodification did not change the word. The \
+    same court repeats that \"wrong\" means \"illegal\" in Ruffin v. State, 270 S.W.3d 586 (Tex. \
+    Crim. App. 2008)."
 
 end CaseLaw
 

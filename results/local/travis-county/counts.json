@@ -1,0 +1,14 @@
+{
+ "chapters": 81,
+ "sections": 1815,
+ "numbering": "through the whole code",
+ "citations_resolved": 868,
+ "citations_dangling": 116,
+ "contents_entries_matched": 1700,
+ "contents_entries_unmatched": 22,
+ "state_section_citations": 95,
+ "state_chapter_citations": 120,
+ "state_dangling": 18,
+ "citations_of_other_documents": 274,
+ "duplicate_labels": 40
+}

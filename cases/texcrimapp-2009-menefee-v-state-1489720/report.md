@@ -31,12 +31,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       some (some Grade.second) ∧
     HS.ControlledSubstanceDelivery.gradeOn committed HS.ControlledSubstanceDelivery.Group.pg1 3999 =
       some (some Grade.second)`
-  — dated rule: checked against the text in force on 2006-01-01; the 57 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 19 more
+  — dated rule: checked against the text in force on 2006-01-01; the 58 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.1161, HS 481.134; and 20 more
 - ✓ proved: Punishable as an enhanced first degree felon: 15 to 99 years or life  
   `PE.RepeatFelonyOffenders.punishmentOn committed enhanced = some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15)`
-  — dated rule: checked against the text in force on 2006-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2006-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 
@@ -120,7 +120,7 @@ date 2006 1 1
 | `ControlledSubstanceDelivery.versionOn` | `some (HS.ControlledSubstanceDelivery.Version.v1994)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `ControlledSubstanceDelivery.punishedAsOn` | `some { min := Term.years 2, max := Term.years 20, fine := 10000 }` | The punishment for a set of facts, with § 481.1122 where it then applied. |
 
-**Amended since 2006-01-01** (the offense was committed (representative day)); rows that take no date read today's text: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
+**Amended since 2006-01-01** (the offense was committed (representative day)); rows that take no date read today's text: 2007-09-01 H.B. 946: HS 481.1122; 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.112, HS 481.1121, HS 481.113, HS 481.114, HS 481.115, HS 481.116, HS 481.117, HS 481.118, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.113, HS 481.1161, HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; and 13 more
 
 Open questions these results assume an answer to:
 
@@ -196,7 +196,7 @@ date 2006 1 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15)` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 15)` | `floor` on the day of the offense. |
 
-**Amended since 2006-01-01** (the offense was committed (representative day)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 76 more
+**Amended since 2006-01-01** (the offense was committed (representative day)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 78 more
 
 Open questions these results assume an answer to:
 

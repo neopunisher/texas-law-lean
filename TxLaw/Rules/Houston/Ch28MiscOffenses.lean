@@ -67,7 +67,8 @@ namespace TxLaw.Rules.Houston.Ch28MiscOffenses
 open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state authority for the fines (§ 54.001), the Penal Code sections
-§§ 28-7, 28-41 and 28-45 borrow, and the annexation notice § 28-34(e) cites. -/
+§§ 28-7, 28-41 and 28-45 borrow, and the annexation notice § 28-34(e) cites
+(LG § 43.052, which the page's note says was repealed in 2019 by H.B. 347). -/
 def cites : List (Code × String) :=
   [(.LG, "54.001"), (.PE, "43.24"), (.PE, "1.07"), (.LG, "43.052"), (.PE, "43.02")]
 

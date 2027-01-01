@@ -12,29 +12,45 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Count I: aggravated sexual assault by penetration, first degree  
   `offense22021On committed penetration = some true ∧ grade22021On committed penetration = some Grade.first`
-  — dated rule: checked against the text in force on 2000-01-01; the 101 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; and 54 more
+  — dated rule: checked against the text in force on 2000-01-01; the 103 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; and 56 more
 - ✓ proved: Count II: aggravated sexual assault by contact  
   `offense22021On committed contact = some true`
-  — dated rule: checked against the text in force on 2000-01-01; the 101 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; and 54 more
+  — dated rule: checked against the text in force on 2000-01-01; the 103 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; and 56 more
 - ✓ proved: The exposure taken alone is indecency with a child by exposure  
   `offense2111On committed exposure = some true ∧ grade2111On committed exposure = some Grade.third`
-  — dated rule: checked against the text in force on 2000-01-01; the 101 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; and 54 more
+  — dated rule: checked against the text in force on 2000-01-01; the 103 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; and 56 more
 - ◌ stale, holds under today's text: The exposure was subsumed by the aggravated sexual assault  
   `separateOffenses exposed penetrated = some false`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: PE 22.021; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; and 12 more
-  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 56 more
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 58 more
 - ◌ stale, holds under today's text: Penetration required contact: the contact is not a second offense  
   `separateOffenses penetrated touched = some false`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: PE 22.021; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; and 12 more
-  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 56 more
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 58 more
 - ◌ stale, holds under today's text: State: the exposure was a distinct offense  
   `separateOffenses exposed penetrated = some true`
   — the rules give `some false`; the rejected result was `some true`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 6: PE 22.011; 2007-09-01 H.B. 8: PE 22.021; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; and 12 more
-  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 56 more
+  — other cited sections amended since: 2001-09-01 (act): PE 21.01; 2003-09-01 (act): PE 1.07, PE 20A.02; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 58 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 21.11 on 2000-01-01
+
+Unavailable: 77R ch. 739 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PE 22.011 on 2000-01-01
+
+Unavailable: 86R/HB00667F (eff. 2019-09-01, SECTION 2): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PE 22.021 on 2000-01-01
+
+Unavailable: 78R ch. 896 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -202,7 +218,7 @@ date 2000 1 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2000-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; and 58 more
+**Amended since 2000-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; and 60 more
 
 Open questions these results assume an answer to:
 
@@ -389,7 +405,7 @@ date 2000 1 1
 | `SexualOffenses.offense2111On` | `some true` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `some (Grade.third)` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2000-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; and 58 more
+**Amended since 2000-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; and 60 more
 
 Open questions these results assume an answer to:
 

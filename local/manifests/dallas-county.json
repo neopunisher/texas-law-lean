@@ -1,0 +1,164 @@
+{
+ "id": "dallas-county",
+ "name": "Dallas County",
+ "url": "https://www.dallascounty.org/government/comcrt/countycode.php",
+ "edition": "Dallas County Code chapter PDFs as posted 2026-12-23; newest chapter revision date in a file name: 08/11/2026 (Chapter 70)",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/dallas-county/Chapter-01-General-Provisions-112117.pdf",
+   "bytes": 542561,
+   "sha256": "3a207842b9a087a99b9d48ca77bd253341ca88533e53987277f3763f22ee7702"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-02-Administration-112117.pdf",
+   "bytes": 1030944,
+   "sha256": "605b4003207f25e96b85fd265d2d6b352ae089471030495daca5b0d34824e8e8"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-06-Animals-110717.pdf",
+   "bytes": 767254,
+   "sha256": "d309eb71b355c145556eff0e16dfd57cdbfedc171b3b2625f0ab657062ce8388"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-10-Businesses-110717.pdf",
+   "bytes": 753533,
+   "sha256": "eee7c1dc79824aabb681b29f2587612a49472e22e6fc6e7d382edb75be2f4e42"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-102-Road-and-Bridge-District-110717.pdf",
+   "bytes": 760534,
+   "sha256": "012c8561eddfbeecc312f0b03b4e5981f53bc716905f6b6128c146a3f3d071c5"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-106-Security-and-Emergencies-on-County-Property-091818.pdf",
+   "bytes": 362041,
+   "sha256": "c855bfda7dd6fa7cb408238943b3db902ba856c3556532257a81cd1bb0261077"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-110-Street-Rights-of-Way-and-Other-Real-Property-Acquisitions-110717.pdf",
+   "bytes": 1054788,
+   "sha256": "d262a2a20312a4bc0c6de5a5d06bf05122e927d4e6f6b7ddf8ceed161fd43ce0"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-114-Telecommunications-110717.pdf",
+   "bytes": 626718,
+   "sha256": "35c6c83816be53822f9bb6f36d2568c9e4ea363629481b97a27e2ba912ede00d"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-14-Civil-Emergencies-110717.pdf",
+   "bytes": 985124,
+   "sha256": "48b95876aa171424b1873356d1b8b9a989e6bb4fafea416010f50f22fb37e101"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-18-Community-Development-04012025.pdf",
+   "bytes": 457191,
+   "sha256": "c04873e1a6e4264f23594c25e68b9df910b925d2f27fa159ba809deb1781c056"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-22-Courts-110717.pdf",
+   "bytes": 499393,
+   "sha256": "d147964f19cfea6dafa21d7dcbd41629b13fc196fc4a335d8ad3f166f9b3e7fc"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-26-Economic-Development-112117.pdf",
+   "bytes": 766027,
+   "sha256": "d233bbbe45ff58fdd0d24a3ddbd21196ed2bf9948d9bb2ac4dec3bcb0b192a31"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-30-Elections-110717.pdf",
+   "bytes": 488962,
+   "sha256": "9a429ecd737325790bf3d1f079b836d5ab6aaf523070ea5cd46f9201725c405e"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-34-Environment-110717.pdf",
+   "bytes": 498839,
+   "sha256": "d7e5443064635ec7d30492ac4cef141845a953536509c99c52d1b085e508e42e"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-38-Fire-Prevention-and-Protection-10012025.pdf",
+   "bytes": 398837,
+   "sha256": "92798eb9ad0f0f6ee15e0e2bcbce8fabc3d166bd866c49cd06dc0ff78b542d64"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-42-Floods-031919.pdf",
+   "bytes": 525108,
+   "sha256": "1978864c8d758ad87a217a11199377778b936cbcdd89928331877ec24216e781"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-46-Law-Enforcement-110717.pdf",
+   "bytes": 487750,
+   "sha256": "b3177b9727fe095e0414f96a7a745559f4afce35621b99be0c226f33668a7ba4"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-50-Parks-and-Open-Space-110717.pdf",
+   "bytes": 543663,
+   "sha256": "d1a4c0f4612082ba47e0bfb8a0fd3276df03f1aacb68107c15dc0523fdae1821"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-54-Social-Services.pdf",
+   "bytes": 824111,
+   "sha256": "87a8bd5de9529da0ca9d85066fe7ce5924ee56568ce90284b37f4ddb79f2532f"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-58-Subdivision-110717.pdf",
+   "bytes": 316882,
+   "sha256": "cd307bb47e3a7089128f2d62148b46e3cb25e5c1dd8d00cf4d866329f73d646a"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-62-Taxation-120418.pdf",
+   "bytes": 248774,
+   "sha256": "313684d5143902f0c4768d33b1291865e86a198dfa437c0ecdd2a4d554a92de9"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-68-Traffic-and-Vehicles-110717.pdf",
+   "bytes": 472742,
+   "sha256": "5482a2a5ff727ea65022de4ffb2252b438652fdcdce3704b416797bea5c40358"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-70-Financial-Matters_08112026.pdf",
+   "bytes": 632984,
+   "sha256": "025e1ee0ce29642f279e74e150108ef0e6b57b3213d4998e32393bb7c9cf5c05"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-71-Transparency-and-Code-of-Ethics-070319.pdf",
+   "bytes": 340650,
+   "sha256": "331083fad3904a7fc19c556b0eac87de453764d1fcaeb956ddd88d25a7352500"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-74-General-Government-and-Operations-Policy_5122023.pdf",
+   "bytes": 1477217,
+   "sha256": "b740062fabe307c101691199f2628d31d82b84abe129a0d88ea81dac73b45985"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-78-Hospital-District-110717.pdf",
+   "bytes": 632305,
+   "sha256": "4ffd30868d35ee4d0f744dc6d8a0d7c22a19da7ff0d8d2842c3b7d82e2bbbc83"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-82-Personnel-Benefits-Payroll-and-Compensation-04012025.pdf",
+   "bytes": 1359205,
+   "sha256": "5e93034d4d94586b835dc6e334f7cc34a07289f43a8ee95276c6ab0754058d94"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-86-Personnel-and-Employment-03172026.pdf",
+   "bytes": 1639373,
+   "sha256": "78e6abb8f5e95f450b9391a23370fa0d20c833301aaa38589789cd4fc16bd58a"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-90-Property-Management-01212025.pdf",
+   "bytes": 624900,
+   "sha256": "8b553e57bfcbed0d9f2643f13bbf202eca9343e2bffd5df68c56ac9ea4dd28da"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-94-Purchasing-and-Contract-Management-110717.pdf",
+   "bytes": 625706,
+   "sha256": "e0060930cdd886f5246151afefad5ef087950f384ed744a3985226712b822b7b"
+  },
+  {
+   "file": "data/raw/local/dallas-county/Chapter-98-Records-Management-Program-110717.pdf",
+   "bytes": 688645,
+   "sha256": "c12b9505c334369ff529337bccd923b2087265e78d899e63f47240a3325e0814"
+  }
+ ]
+}

@@ -44,6 +44,74 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2019-07-01 and not accounted for: 2019-09-01 S.B. 944: GV 552.301; 2023-09-01 H.B. 3033: GV 552.308; 2025-09-01 H.B. 4219: GV 552.221, GV 552.301
   — other cited sections amended since: 2019-09-01 S.B. 494: GV 552.2325; 2019-09-01 S.B. 944: GV 552.234; 2020-01-01 S.B. 943: GV 552.371; 2021-09-01 S.B. 1225: GV 552.2211, GV 552.2325; and 5 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### GV 552.221 on 2019-07-01
+
+Text: current text with 89R/HB04219F (eff. 2025-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 5 of 89R/HB04219F: The changes in law made by this Act apply only to a request for information that is received by a governmental body or an officer for public information on or after the effective date of this Act.
+
+```text
+Sec. 552.221. APPLICATION FOR PUBLIC INFORMATION; PRODUCTION OF PUBLIC INFORMATION. (a) An officer for public information of a governmental body shall promptly produce public information for inspection, duplication, or both on application by any person to the officer. In this subsection, "promptly" means as soon as possible under the circumstances, that is, within a reasonable time, without delay.
+(b) An officer for public information complies with Subsection (a) by:
+(1) providing the public information for inspection or duplication in the offices of the governmental body; or
+(2) sending copies of the public information by first class United States mail if the person requesting the information requests that copies be provided and pays the postage and any other applicable charges that the requestor has accrued under Subchapter F.
+(b-1) In addition to the methods of production described by Subsection (b), an officer for public information for a governmental body complies with Subsection (a) by referring a requestor to an exact Internet location or uniform resource locator (URL) address on a website maintained by the governmental body and accessible to the public if the requested information is identifiable and readily available on that website. If the person requesting the information prefers a manner other than access through the URL, the governmental body must supply the information in the manner required by Subsection (b).
+(b-2) If an officer for public information for a governmental body provides by e-mail an Internet location or uniform resource locator (URL) address as permitted by Subsection (b-1), the e-mail must contain a statement in a conspicuous font clearly indicating that the requestor may nonetheless access the requested information by inspection or duplication or by receipt through United States mail, as provided by Subsection (b).
+(c) If the requested information is unavailable at the time of the request to examine because it is in active use or in storage, the officer for public information shall certify this fact in writing to the requestor and set a date and hour within a reasonable time when the information will be available for inspection or duplication.
+(d) If an officer for public information cannot produce public information for inspection or duplication within 10 business days after the date the information is requested under Subsection (a), the officer shall certify that fact in writing to the requestor and set a date and hour within a reasonable time when the information will be available for inspection or duplication.
+(e) A request is considered to have been withdrawn if the requestor fails to inspect or duplicate the public information in the offices of the governmental body on or before the 60th day after the date the information is made available or fails to pay the postage and any other applicable charges accrued under Subchapter F on or before the 60th day after the date the requestor is informed of the charges.
+```
+
+### GV 552.301 on 2019-07-01
+
+Text: current text with 89R/HB04219F (eff. 2025-09-01, SECTION 2), 86R/SB00944F (eff. 2019-09-01, SECTION 7) undone; each step matched the text; INCOMPLETE: the former text of (c), since repealed, is left out.
+
+> Transition, SECTION 8 of 86R/SB00944F: The changes in law made by this Act apply only to a request for public information received on or after the effective date of this Act. A request for public information received before the effective date of this Act is governed by the law in effect when the request was received, and the former law is continued in effect for that purpose.
+
+```text
+Sec. 552.301. REQUEST FOR ATTORNEY GENERAL DECISION. (a) A governmental body that receives a written request for information that it wishes to withhold from public disclosure and that it considers to be within one of the exceptions under Subchapter C must ask for a decision from the attorney general about whether the information is within that exception if there has not been a previous determination about whether the information falls within one of the exceptions.
+(a-1) For the purposes of this subchapter, if a governmental body receives a written request by United States mail and cannot adequately establish the actual date on which the governmental body received the request, the written request is considered to have been received by the governmental body on the third business day after the date of the postmark on a properly addressed request.
+(b) The governmental body must ask for the attorney general's decision and state the exceptions that apply within a reasonable time but not later than the 10th business day after the date of receiving the written request.
+(c) [former text not printed: repealed by 86R/SB00944F]
+(d) A governmental body that requests an attorney general decision under Subsection (a) must provide to the requestor within a reasonable time but not later than the 10th business day after the date of receiving the requestor's written request:
+(1) a written statement that the governmental body wishes to withhold the requested information and has asked for a decision from the attorney general about whether the information is within an exception to public disclosure; and
+(2) a copy of the governmental body's written communication to the attorney general asking for the decision or, if the governmental body's written communication to the attorney general discloses the requested information, a redacted copy of that written communication.
+(e) A governmental body that requests an attorney general decision under Subsection (a) must within a reasonable time but not later than the 15th business day after the date of receiving the written request:
+(1) submit to the attorney general:
+(A) written comments stating the reasons why the stated exceptions apply that would allow the information to be withheld;
+(B) a copy of the written request for information;
+(C) a signed statement as to the date on which the written request for information was received by the governmental body or evidence sufficient to establish that date; and
+(D) a copy of the specific information requested, or submit representative samples of the information if a voluminous amount of information was requested; and
+(2) label that copy of the specific information, or of the representative samples, to indicate which exceptions apply to which parts of the copy.
+(e-1) A governmental body that submits written comments to the attorney general under Subsection (e)(1)(A) shall send a copy of those comments to the person who requested the information from the governmental body not later than the 15th business day after the date of receiving the written request. If the written comments disclose or contain the substance of the information requested, the copy of the comments provided to the person must be a redacted copy.
+(f) A governmental body must release the requested information and is prohibited from asking for a decision from the attorney general about whether information requested under this chapter is within an exception under Subchapter C if:
+(1) the governmental body has previously requested and received a determination from the attorney general concerning the precise information at issue in a pending request; and
+(2) the attorney general or a court determined that the information is public information under this chapter that is not excepted by Subchapter C.
+(g) A governmental body may ask for another decision from the attorney general concerning the precise information that was at issue in a prior decision made by the attorney general under this subchapter if:
+(1
+```
+
+Cut at 4000 of 4366 characters; all of it: `python3 -I tools/session_laws.py . text GV 552.301 2019-07-01`
+
+### GV 552.308 on 2019-07-01
+
+Text: current text with 88R/HB03033F (eff. 2023-09-01, SECTION 11) undone; each step matched the text.
+
+> Transition, SECTION 13 of 88R/HB03033F: The changes in law made by this Act to Sections 552.103, 552.271, 552.272, and 552.275, Government Code, apply only to a request for information that is received by a governmental body or an officer for public information on or after the effective date of this Act. A request for information that was received before the effective date of this Act is governed by the law in effect on the date the req …
+
+```text
+Sec. 552.308. TIMELINESS OF ACTION BY UNITED STATES MAIL, INTERAGENCY MAIL, OR COMMON OR CONTRACT CARRIER. (a) When this subchapter requires a request, notice, or other document to be submitted or otherwise given to a person within a specified period, the requirement is met in a timely fashion if the document is sent to the person by first class United States mail or common or contract carrier properly addressed with postage or handling charges prepaid and:
+(1) it bears a post office cancellation mark or a receipt mark of a common or contract carrier indicating a time within that period; or
+(2) the person required to submit or otherwise give the document furnishes satisfactory proof that it was deposited in the mail or with a common or contract carrier within that period.
+(b) When this subchapter requires an agency of this state to submit or otherwise give to the attorney general within a specified period a request, notice, or other writing, the requirement is met in a timely fashion if:
+(1) the request, notice, or other writing is sent to the attorney general by interagency mail; and
+(2) the agency provides evidence sufficient to establish that the request, notice, or other writing was deposited in the interagency mail within that period.
+```
+
 ## TxLaw.Rules.GV.PublicInformationDeadlines
 
 Facts as formalized:

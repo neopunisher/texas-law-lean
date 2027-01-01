@@ -1,0 +1,14 @@
+{
+ "id": "blue-ridge-city",
+ "name": "Blue Ridge city",
+ "url": "https://www.blueridgecity.com/documents/156/Blue_Ridge_Code_of_Ordinances_2019.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/blue-ridge-city/Blue_Ridge_Code_of_Ordinances_2019.pdf",
+   "bytes": 921732,
+   "sha256": "93ea499e838c2f1516a3137a5ebbdc7e3346c13beee3829e5e378a93d4406254"
+  }
+ ]
+}

@@ -20,6 +20,54 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `0 < interestDays payment`
   — amended since 1998-02-26 and not accounted for: 2017-09-01 S.B. 1965: NR 91.402; 2021-05-24 S.B. 1259: NR 91.402
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### NR 91.402 on 1998-02-26
+
+Text: current text with 87R/SB01259F (eff. 2021-05-24, SECTION 1), 85R/SB01965F (eff. 2017-09-01, SECTION 4) undone; each step matched the text.
+
+> Transition, SECTION 5 of 85R/SB01965F: The change in law made by this Act to Section 157.317, Family Code, applies only to a child support lien notice issued on or after the effective date of this Act. A child support lien notice issued before the effective date of this Act is governed by the law in effect on the date the lien notice was issued, and the former law is continued in effect for that purpose.
+
+```text
+Sec. 91.402. TIME FOR PAYMENT OF PROCEEDS. (a) The proceeds derived from the sale of oil or gas production from an oil or gas well located in this state must be paid to each payee by payor on or before 120 days after the end of the month of first sale of production from the well. After that time, payments must be made to each payee on a timely basis according to the frequency of payment specified in a lease or other written agreement between payee and payor. If the lease or other agreement does not specify the time for payment, subsequent proceeds must be paid no later than:
+(1) 60 days after the end of the calendar month in which subsequent oil production is sold; or
+(2) 90 days after the end of the calendar month in which subsequent gas production is sold.
+(b) Payments may be withheld without interest beyond the time limits set out in Subsection (a) of this section when there is:
+(1) a dispute concerning title that would affect distribution of payments;
+(2) a reasonable doubt that the payee:
+(A) has sold or authorized the sale of its share of the oil or gas to the purchaser of such production; or
+(B) has clear title to the interest in the proceeds of production;
+(3) a requirement in a title opinion that places in issue the title, identity, or whereabouts of the payee and that has not been satisfied by the payee after a reasonable request for curative information has been made by the payor.
+(c)(1) As a condition for the payment of proceeds from the sale of oil and gas production to payee, a payor shall be entitled to receive a signed division order from payee containing only the following provisions:
+(A) the effective date of the division order, transfer order, or other instrument;
+(B) a description of the property from which the oil or gas is being produced and the type of production;
+(C) the fractional and/or decimal interest in production claimed by payee, the type of interest, the certification of title to the share of production claimed, and, unless otherwise agreed to by the parties, an agreement to notify payor at least one month in advance of the effective date of any change in the interest in production owned by payee and an agreement to indemnify the payor and reimburse the payor for payments made if the payee does not have merchantable title to the production sold;
+(D) the authorization to suspend payment to payee for production until the resolution of any title dispute or adverse claim asserted regarding the interest in production claimed by payee;
+(E) the name, address, and taxpayer identification number of payee;
+(F) provisions for the valuation and timing of settlements of oil and gas production to the payee; and
+(G) a notification to the payee that other statutory rights may be available to a payee with regard to payments.
+(2) Such a division order does not amend any lease or operating agreement between the interest owner and the lessee or operator or any other contracts for the purchase of oil or gas.
+(d) In the alternative, the provisions of Subsection (c) of this section may be satisfied by a division order for oil payments in substantially the following form and content:
+DIVISION ORDER
+TO: (Payor)Property No.
+Effective
+(Date)
+The undersigned severally and not jointly certifies it is the legal owner of the interest set out below of all the oil and related liquid hydrocarbons produced from the property described below:
+OPERATOR:
+Property name:
+County: State:
+Legal Description:
+OWNER NO. TAX I.D./SOC. SEC. NO. PAYEE
+DIVISION OF INTEREST
+THIS AGREEMENT DOES NOT AMEND ANY LEASE OR OPERATING AGREEMENT BETWEEN THE INTEREST OWNERS AND THE LESSEE OR OPERATOR OR ANY OTHER CONTRACTS FOR THE PURCHASE OF OIL OR GAS.
+The following provisions apply to each interest owner ("owner") who executes this agreement:
+TERMS OF SALE: The undersigned will be paid in accordance with the division of interests set out above. The payor shall pay all parties at the price agreed to by the operator for oil to be sold pursuant to this divi
+```
+
+Cut at 4000 of 9678 characters; all of it: `python3 -I tools/session_laws.py . text NR 91.402 1998-02-26`
+
 ## TxLaw.Rules.NR.OilGasProceedsTiming
 
 Facts as formalized:

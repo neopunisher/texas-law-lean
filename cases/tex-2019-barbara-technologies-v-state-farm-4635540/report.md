@@ -30,6 +30,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2013-10-17 and not accounted for: 2017-09-01 H.B. 1774: IN 542.060
   — other cited sections amended since: 2017-09-01 H.B. 1774: IN 542A.001, IN 542A.002
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### IN 542.060 on 2013-10-17
+
+Text: current text with 85R/HB01774F (eff. 2017-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 4 of 85R/HB01774F: (a) Section 541.156, Insurance Code, as amended by this Act, and Chapter 542A, Insurance Code, as added by this Act, apply only to an action filed on or after the effective date of this Act. An action that is filed before the effective date of this Act is governed by the law as it existed immediately before the effective date of this Act, and that law is continued in effect for that purpose. (b) S …
+
+```text
+Sec. 542.060. LIABILITY FOR VIOLATION OF SUBCHAPTER. (a) If an insurer that is liable for a claim under an insurance policy is not in compliance with this subchapter, the insurer is liable to pay the holder of the policy or the beneficiary making the claim under the policy, in addition to the amount of the claim, interest on the amount of the claim at the rate of 18 percent a year as damages, together with reasonable attorney's fees.
+(b) If a suit is filed, the attorney's fees shall be taxed as part of the costs in the case.
+```
+
 ## TxLaw.Rules.IN.InsurancePromptPayment
 
 Facts as formalized:

@@ -23,6 +23,26 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2015-01-21 and not accounted for: 2015-09-01 H.B. 4175: SD 7937.051; 2019-09-01 S.B. 241: GV 2206.101
   — other cited sections amended since: 2015-09-01 H.B. 4175: SD 7937.001, SD 7940.051, SD 8002.057, SD 8112.103, SD 8119.103, SD 8161.102, SD 9066.051; 2025-09-01 H.B. 1620: SD 8002.057
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### GV 2206.101 on 2015-01-21
+
+Text: current text with 86R/SB00241F (eff. 2019-09-01, SECTION 3.01) undone; each step matched the text; INCOMPLETE: the former text of (d), since repealed, is left out; WARNING: it lacks words that 82R/SB00018F (eff. 2011-09-01, SECTION 2) put in, so check it against the bills.
+
+```text
+Sec. 2206.101. REPORT OF EMINENT DOMAIN AUTHORITY; EXPIRATION OF AUTHORITY. (a) This section does not apply to an entity that was created or that acquired the power of eminent domain on or after December 31, 2012.
+(b) Not later than December 31, 2012, an entity, including a private entity, authorized by the state by a general or special law to exercise the power of eminent domain shall submit to the comptroller a letter stating that the entity is authorized by the state to exercise the power of eminent domain and identifying each provision of law that grants the entity that authority. The entity must send the letter by certified mail, return receipt requested.
+(c) The authority of an entity to exercise the power of eminent domain expires on September 1, 2013, unless the entity submits a letter in accordance with Subsection (b).
+(d) [former text not printed: repealed by 86R/SB00241F]
+(e) The Texas Legislative Council shall prepare for consideration by the 84th Legislature, Regular Session, a nonsubstantive revision of the statutes of this state as necessary to reflect the state of the law after the expiration of an entity's eminent domain authority effective under Subsection (c).
+```
+
+### SD 7937.051 on 2015-01-21
+
+Not in force: added by 84R/HB04175F (eff. 2015-09-01, SECTION 1).
+
 ## TxLaw.Rules.SD.EminentDomainLetterTemplate
 
 Facts as formalized:

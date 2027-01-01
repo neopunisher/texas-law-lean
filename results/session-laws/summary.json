@@ -1,0 +1,1293 @@
+{
+ "parse": {
+  "bills": 12997,
+  "bills_with_sections": 12997,
+  "bills_with_records": 12988,
+  "bills_without_records": [
+   "80R/HB01344F",
+   "80R/SB00082F",
+   "80R/SB00853F",
+   "80R/SB01041F",
+   "80R/SB01315F",
+   "80R/SB01832F",
+   "80R/SB01965F",
+   "82R/HB00254F",
+   "82R/HB00600F"
+  ],
+  "bills_without_records_count": 9,
+  "act_sections": {
+   "uncodified": 7538,
+   "directive": 64935,
+   "effective": 13334,
+   "transition": 5041
+  },
+  "records": 141161,
+  "records_by_action": {
+   "repealed": 9750,
+   "amended-part": 34553,
+   "amended": 17083,
+   "added": 69377,
+   "heading": 1538,
+   "redesignated": 5852,
+   "repealed-part": 3008
+  },
+  "records_by_code": {
+   "AG": 1185,
+   "AL": 1196,
+   "BC": 1808,
+   "BO": 2132,
+   "CN": 1,
+   "CP": 1187,
+   "CR": 3891,
+   "CV": 899,
+   "ED": 8298,
+   "EL": 1733,
+   "ES": 2834,
+   "FA": 3657,
+   "FI": 2532,
+   "GV": 19464,
+   "HR": 3040,
+   "HS": 9807,
+   "I1": 36,
+   "IN": 6980,
+   "LA": 1437,
+   "LG": 4025,
+   "NR": 985,
+   "OC": 9243,
+   "PB": 1264,
+   "PE": 1169,
+   "PR": 1466,
+   "PW": 730,
+   "SD": 34250,
+   "SL": 3661,
+   "TN": 6091,
+   "TX": 2852,
+   "UT": 1070,
+   "WA": 2238
+  },
+  "sections_with_records": 94354,
+  "effective_basis": {
+   "act's effective clause": 24593,
+   "source notes of the same act": 5837,
+   "source note, this act section": 110495,
+   "source note of this section": 124,
+   "not stated: immediate or 91st day": 111,
+   "act's fallback date (vote not checked)": 1
+  },
+  "effective_clause_vs_source_note": {
+   "agree": 71582,
+   "differ": 1576
+  },
+  "parse_failures": {
+   "count": 172,
+   "by_reason": {
+    "directive not understood": 154,
+    "amending language not recognised": 18
+   },
+   "examples": [
+    {
+     "section": "6.54",
+     "why": "directive not understood",
+     "directive": "Chapter 248 is repealed.",
+     "bill": "73R/HB00947F"
+    },
+    {
+     "section": "6.54",
+     "why": "directive not understood",
+     "directive": "Chapter 379 is repealed.",
+     "bill": "73R/HB00947F"
+    },
+    {
+     "section": "6.54",
+     "why": "directive not understood",
+     "directive": "Chapter 566 is repealed.",
+     "bill": "73R/HB00947F"
+    },
+    {
+     "section": "6.54",
+     "why": "directive not understood",
+     "directive": "Sections 1-7, Chapter 567 is repealed.",
+     "bill": "73R/HB00947F"
+    },
+    {
+     "section": "6.54",
+     "why": "directive not understood",
+     "directive": "Chapter 569 is repealed.",
+     "bill": "73R/HB00947F"
+    },
+    {
+     "section": "6.54",
+     "why": "directive not understood",
+     "directive": "Chapter 596 is repealed.",
+     "bill": "73R/HB00947F"
+    },
+    {
+     "section": "6.54",
+     "why": "directive not understood",
+     "directive": "Section 24, Chapter 599 is repealed.",
+     "bill": "73R/HB00947F"
+    },
+    {
+     "section": "6.54",
+     "why": "directive not understood",
+     "directive": "Chapter 619 is repealed.",
+     "bill": "73R/HB00947F"
+    },
+    {
+     "section": "6.54",
+     "why": "directive not understood",
+     "directive": "Section 6, Chapter 627 is repealed.",
+     "bill": "73R/HB00947F"
+    },
+    {
+     "section": "46",
+     "why": "directive not understood",
+     "directive": "the following articles and acts, as compiled in Vernon's Texas Civil Statutes: 1f; 12; 13; 14; 16; 16a; 16b; 17; 18; 19; 19a; 20; 21; 22; 23a; 25; 26; 27; 28a; 28a-1; 29; 29a; 29b; 29c; 29d; 29e; 601e; 601f; 601g; 601h; 664-4; 689a-1; 689a-2; 689a-4; 689a-4a; 689a-4b; 689a-4c; 689a-6; 689a-8; 689a-8",
+     "bill": "73R/SB00248F"
+    },
+    {
+     "section": "1.01",
+     "why": "directive not understood",
+     "directive": "The Penal Code is amended to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "8.05",
+     "why": "amending language not recognised",
+     "directive": "PREVENTING FRAUD THROUGH CERTIFICATE OF TITLE. The Certificate of Title Act (Article 6687-1, Vernon's Texas Civil Statutes) is amended by adding Section 27a to read as follows:",
+     "bill": "74R/HB01863F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Section 7, Chapter 1 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Section 4, Chapter 144 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Sections 1-11, Chapter 161 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Section 1, Chapter 188 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Section 1, Chapter 238 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Sections 1-3, Chapter 429 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Section 2, Chapter 478 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Sections 1 and 2, Chapter 480 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Section 3, Chapter 665 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Sections 6 and 7, Chapter 668 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Sections 1-3, Chapter 670 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Section 1, Chapter 836 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "10.39",
+     "why": "directive not understood",
+     "directive": "Section 6, Chapter 1430 is repealed.",
+     "bill": "76R/SB01368F"
+    },
+    {
+     "section": "4",
+     "why": "amending language not recognised",
+     "directive": "CONFORMING AMENDMENT. The Texas Non-Profit Corporation Act (Article 1396-1.01 et seq., Vernon's Texas Civil Statutes) is amended by adding Article 11.02 to read as follows:",
+     "bill": "78R/HB01156F"
+    },
+    {
+     "section": "5",
+     "why": "amending language not recognised",
+     "directive": "CONFORMING AMENDMENT. The Cooperative Association Act (Article 1396-50.01, Vernon's Texas Civil Statutes) is amended by adding Section 47 to read as follows:",
+     "bill": "78R/HB01156F"
+    },
+    {
+     "section": "6",
+     "why": "amending language not recognised",
+     "directive": "CONFORMING AMENDMENT. The Texas Uniform Unincorporated Nonprofit Association Act (Article 1396-70.01, Vernon's Texas Civil Statutes) is amended by adding Section 19 to read as follows:",
+     "bill": "78R/HB01156F"
+    },
+    {
+     "section": "7",
+     "why": "amending language not recognised",
+     "directive": "CONFORMING AMENDMENT. The Texas Professional Corporation Act (Article 1528e, Vernon's Texas Civil Statutes) is amended by adding Section 21 to read as follows:",
+     "bill": "78R/HB01156F"
+    },
+    {
+     "section": "8",
+     "why": "amending language not recognised",
+     "directive": "CONFORMING AMENDMENT. The Texas Professional Association Act (Article 1528f, Vernon's Texas Civil Statutes) is amended by adding Section 27 to read as follows:",
+     "bill": "78R/HB01156F"
+    },
+    {
+     "section": "12",
+     "why": "amending language not recognised",
+     "directive": "CONFORMING AMENDMENT. The Texas Real Estate Investment Trust Act (Article 6138A, Vernon's Texas Civil Statutes) is amended by adding Section 29.10 to read as follows:",
+     "bill": "78R/HB01156F"
+    },
+    {
+     "section": "16",
+     "why": "directive not understood",
+     "directive": "(a) The following Acts and articles as compiled in Vernon's Texas Civil Statutes are repealed: Articles 1525, 1526, 1527, 1527a, 1528, 1528a, and 1528h.",
+     "bill": "78R/HB01156F"
+    },
+    {
+     "section": "16",
+     "why": "directive not understood",
+     "directive": "(b) The following Acts and articles as compiled in Vernon's Texas Civil Statutes are repealed on January 1, 2010: Articles 1399, 1400, 1401, 1402, 1403, 1404, 1405, 1406, 1407, 1407a, and 1528g.",
+     "bill": "78R/HB01156F"
+    },
+    {
+     "section": "18",
+     "why": "directive not understood",
+     "directive": "The comptroller shall adopt rules to administer this section is repealed.",
+     "bill": "793/HB00003F"
+    },
+    {
+     "section": "1",
+     "why": "amending language not recognised",
+     "directive": "The heading for Section 604.151, Occupations Code, is amended to read as follows:",
+     "bill": "79R/HB00102F"
+    },
+    {
+     "section": "6",
+     "why": "directive not understood",
+     "directive": "60.10 is repealed.",
+     "bill": "79R/HB00967F"
+    },
+    {
+     "section": "6",
+     "why": "directive not understood",
+     "directive": "60.11 is repealed.",
+     "bill": "79R/HB00967F"
+    },
+    {
+     "section": "6",
+     "why": "directive not understood",
+     "directive": "60.13 is repealed.",
+     "bill": "79R/HB00967F"
+    },
+    {
+     "section": "6",
+     "why": "directive not understood",
+     "directive": "60.15 is repealed.",
+     "bill": "79R/HB00967F"
+    },
+    {
+     "section": "6",
+     "why": "directive not understood",
+     "directive": "60.16 is repealed.",
+     "bill": "79R/HB00967F"
+    }
+   ]
+  },
+  "parse_warnings": {
+   "count": 288,
+   "by_reason": {
+    "text with no target": 3,
+    "no text found for CR 42.04": 1,
+    "no text found for CR 42.05": 1,
+    "no text found for CR 42.06": 1,
+    "no text found for CR 42.07": 1,
+    "no text found for CR 42.10": 1,
+    "no text found for CR 42.11": 1,
+    "no text found for CR 42.12": 1,
+    "no text found for CR 42.13": 1,
+    "no text found for CR 42.14": 1,
+    "no text found for CR 42.15": 1,
+    "no text found for CR 42.16": 1,
+    "no text found for CR 42.17": 1,
+    "no text found for CR 42.18": 1,
+    "no text found for CR 42.19": 1,
+    "no text found for CR 42.21": 1,
+    "no text found for CR 42.22": 1,
+    "no text found for CR 42.23": 1,
+    "no text found for CR 42.24": 1,
+    "no text found for CR 42.25": 1,
+    "no text found for CR 42.26": 1,
+    "no text found for CR 42.27": 1,
+    "no text found for CR 42.28": 1,
+    "no text found for CR 42.29": 1,
+    "no text found for CR 42.30": 1,
+    "no text found for CR 42.31": 1,
+    "no text found for CR 42.32": 1,
+    "no text found for CR 42.33": 1,
+    "no text found for CR 42.34": 1,
+    "no text found for CR 42.35": 1,
+    "no text found for HR 36.007": 1,
+    "no text found for HR 36.008": 1,
+    "no text found for HR 36.009": 2,
+    "no text found for HR 36.010": 1,
+    "no text found for HR 36.011": 1,
+    "no text found for HR 36.012": 1,
+    "no text found for HR 36.003": 1,
+    "no text found for HR 36.004": 1,
+    "no text found for HR 36.005": 1,
+    "no text found for HR 36.006": 1,
+    "no text found for HR 36.051": 1,
+    "no text found for HR 36.052": 1,
+    "no text found for HR 36.053": 1,
+    "no text found for HR 36.054": 1,
+    "text without section headers for 2 targets": 136,
+    "text without section headers for 3 targets": 10,
+    "no text found for CV 1302-2.09A": 1,
+    "no text found for LG 81.027": 1,
+    "no text found for LG 376.140": 1,
+    "no text found for CV 1302-7.01": 1,
+    "no text found for CV 1528n": 2,
+    "no text found for GV 2177.0001": 2,
+    "no text found for OC 18.002": 1,
+    "no text found for OC 23.001": 1,
+    "no text found for OC 26.081": 1,
+    "no text found for GV 436.003": 2,
+    "no text found for GV 3": 2,
+    "no text found for OC 5": 1,
+    "text without section headers for 4 targets": 3,
+    "text without section headers for 6 targets": 2,
+    "no text found for GV 104": 1,
+    "no text found for SL 1": 5,
+    "no text found for IN 21A.0135": 2,
+    "no text found for IN 21A.057": 2,
+    "no text found for IN 21A.058": 2,
+    "no text found for IN 21A.104": 2,
+    "no text found for IN 21A.254": 2,
+    "no text found for IN 21A.258": 2,
+    "no text found for IN 21A.301": 2,
+    "no text found for IN 21A.352": 2,
+    "no text found for IN 442.801": 2,
+    "no text found for IN 442.803": 2,
+    "no text found for IN 442.804": 2,
+    "no text found for IN 2": 4,
+    "no text found for IN 1": 4,
+    "no text found for LA 406A.001": 2,
+    "no text found for LA 406A.008": 2,
+    "no text found for WA 221.010": 1,
+    "no text found for WA 222.015": 1,
+    "no text found for WA 222.022": 1,
+    "no text found for WA 222.028": 1,
+    "no text found for WA 222.031": 1,
+    "no text found for OC 1305.15l": 1,
+    "text without section headers for 8 targets": 1,
+    "no text found for GV 531.455": 1,
+    "no text found for IN 1215.003": 1,
+    "no text found for SD 8208.003": 1,
+    "no text found for SD 8208.054": 1,
+    "no text found for SD 8208.056": 1,
+    "no text found for SD 8208.151": 1,
+    "no text found for SD 8208.201": 1,
+    "no text found for SD 8269.003": 1,
+    "no text found for SD 8269.024": 1,
+    "no text found for SD 8269.025": 1,
+    "no text found for SD 9009.051": 1,
+    "no text found for SD 9009.254": 1,
+    "text without section headers for 5 targets": 1,
+    "no text found for SD 3.01": 1,
+    "text without section headers for 11 targets": 3,
+    "no text found for PR 209.00594": 1,
+    "no text found for TN 502.451": 2,
+    "no text found for ED 17": 2,
+    "no text found for HR 22.012": 1,
+    "no text found for ED 61.051": 1,
+    "no text found for GV 411.081": 1,
+    "no text found for TN 663.001": 1,
+    "no text found for PR 5.0207": 1
+   },
+   "examples": [
+    {
+     "section": "6",
+     "why": "text with no target: Chapter 56, Code of Criminal Procedure, is amended by designating Sections 56.01 through 56.10 as \"SUBCHAPTER A. CRIME VICTIMS' RIGHTS,\" and by adding Subchapter B to read as follows:",
+     "bill": "73R/SB00248F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.04: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.05: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.06: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.07: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.10: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.11: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.12: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.13: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.14: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.15: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.16: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.17: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.18: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.19: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.21: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.22: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.23: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.24: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    },
+    {
+     "section": "5.03",
+     "why": "no text found for CR 42.25: Chapter 42, Code of Criminal Procedure, is amended by amending Articles 42.01-42.036, 42.08, and 42.09 and adding Articles 42.023 and 42.20 to read as follows:",
+     "bill": "73R/SB01067F"
+    }
+   ]
+  }
+ },
+ "compared_with_current_text": {
+  "current_as_of": "2026-12-10",
+  "sections_compared": 81600,
+  "exact": 78956,
+  "exact_share": 0.9676,
+  "exact_or_punctuation": 79029,
+  "exact_or_punctuation_share": 0.9685,
+  "mismatch_by_difference": {
+   "text differs": 812,
+   "small wording difference": 876,
+   "some paragraphs differ": 760,
+   "relettered or renumbered paragraphs": 21,
+   "punctuation or case only": 73,
+   "parsed text is only part of the current text": 102
+  },
+  "mismatch_by_cause": {
+   "repealed or partly repealed by a later act": 316,
+   "another act of the same session prevails": 386,
+   "two or more acts of one session": 1022,
+   "unexplained": 328,
+   "later act named in the source note has no parsed text for this section (parser miss)": 71,
+   "source note does not name this act (mistargeted, or a later rewrite without a note)": 33,
+   "later amendment by an act not on disk": 475,
+   "not yet in effect": 2,
+   "the act's conditional alternative (no two-thirds vote) is what the statute prints": 11
+  },
+  "by_code": {
+   "AG": {
+    "compared": 694,
+    "exact": 672
+   },
+   "AL": {
+    "compared": 534,
+    "exact": 522
+   },
+   "BC": {
+    "compared": 1194,
+    "exact": 1168
+   },
+   "BO": {
+    "compared": 1359,
+    "exact": 631
+   },
+   "CN": {
+    "compared": 1,
+    "exact": 1
+   },
+   "CP": {
+    "compared": 680,
+    "exact": 658
+   },
+   "CR": {
+    "compared": 1573,
+    "exact": 1539
+   },
+   "CV": {
+    "compared": 26,
+    "exact": 23
+   },
+   "ED": {
+    "compared": 3264,
+    "exact": 3120
+   },
+   "EL": {
+    "compared": 857,
+    "exact": 837
+   },
+   "ES": {
+    "compared": 1858,
+    "exact": 1844
+   },
+   "FA": {
+    "compared": 1556,
+    "exact": 1501
+   },
+   "FI": {
+    "compared": 1479,
+    "exact": 1391
+   },
+   "GV": {
+    "compared": 9382,
+    "exact": 8717
+   },
+   "HR": {
+    "compared": 1250,
+    "exact": 1217
+   },
+   "HS": {
+    "compared": 5402,
+    "exact": 5296
+   },
+   "I1": {
+    "compared": 9,
+    "exact": 6
+   },
+   "IN": {
+    "compared": 4350,
+    "exact": 4266
+   },
+   "LA": {
+    "compared": 922,
+    "exact": 907
+   },
+   "LG": {
+    "compared": 2177,
+    "exact": 2126
+   },
+   "NR": {
+    "compared": 592,
+    "exact": 583
+   },
+   "OC": {
+    "compared": 4298,
+    "exact": 4237
+   },
+   "PE": {
+    "compared": 316,
+    "exact": 303
+   },
+   "PR": {
+    "compared": 878,
+    "exact": 856
+   },
+   "PW": {
+    "compared": 497,
+    "exact": 489
+   },
+   "SD": {
+    "compared": 30791,
+    "exact": 30588
+   },
+   "TN": {
+    "compared": 2799,
+    "exact": 2686
+   },
+   "TX": {
+    "compared": 1041,
+    "exact": 1006
+   },
+   "UT": {
+    "compared": 679,
+    "exact": 647
+   },
+   "WA": {
+    "compared": 1142,
+    "exact": 1119
+   }
+  },
+  "source_note_recall": {
+   "act_section_pairs_named_by_notes_with_bill_on_disk": 109246,
+   "with_a_parsed_record": 107712,
+   "share": 0.986,
+   "missing_examples": [
+    {
+     "code": "AG",
+     "section": "103.017",
+     "bill": "81R/SB01016F",
+     "note": "Acts 2009, 81st Leg., R.S., Ch. 506 (S.B. 1016), Sec. 4.09(2), eff. September 1, 2009"
+    },
+    {
+     "code": "AG",
+     "section": "58.032",
+     "bill": "81R/SB01016F",
+     "note": "Acts 2009, 81st Leg., R.S., Ch. 506 (S.B. 1016), Sec. 1.15, eff. September 1, 2009"
+    },
+    {
+     "code": "AG",
+     "section": "74.1135",
+     "bill": "83R/SB00818F",
+     "note": "Acts 2013, 83rd Leg., R.S., Ch. 577 (S.B. 818), Sec. 8, eff. June 14, 2013"
+    },
+    {
+     "code": "AL",
+     "section": "58.001",
+     "bill": "86R/HB03222F",
+     "note": "Acts 2019, 86th Leg., R.S., Ch. 1161 (H.B. 3222), Sec. 2(b), eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "AL",
+     "section": "58.002",
+     "bill": "86R/HB03222F",
+     "note": "Acts 2019, 86th Leg., R.S., Ch. 1161 (H.B. 3222), Sec. 2(b), eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "AL",
+     "section": "58.003",
+     "bill": "86R/HB03222F",
+     "note": "Acts 2019, 86th Leg., R.S., Ch. 1161 (H.B. 3222), Sec. 2(b), eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "AL",
+     "section": "58.004",
+     "bill": "86R/HB03222F",
+     "note": "Acts 2019, 86th Leg., R.S., Ch. 1161 (H.B. 3222), Sec. 2(b), eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "AL",
+     "section": "58.005",
+     "bill": "86R/HB03222F",
+     "note": "Acts 2019, 86th Leg., R.S., Ch. 1161 (H.B. 3222), Sec. 2(b), eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "BC",
+     "section": "102.051",
+     "bill": "81R/SB01969F",
+     "note": "Acts 2009, 81st Leg., R.S., Ch. 87 (S.B. 1969), Sec. 4.004, eff. September 1, 2009"
+    },
+    {
+     "code": "BC",
+     "section": "102.052",
+     "bill": "81R/SB01969F",
+     "note": "Acts 2009, 81st Leg., R.S., Ch. 87 (S.B. 1969), Sec. 4.004, eff. September 1, 2009. Amended by:"
+    },
+    {
+     "code": "BC",
+     "section": "102.053",
+     "bill": "81R/SB01969F",
+     "note": "Acts 2009, 81st Leg., R.S., Ch. 87 (S.B. 1969), Sec. 4.004, eff. September 1, 2009. Amended by:"
+    },
+    {
+     "code": "BC",
+     "section": "102.054",
+     "bill": "81R/SB01969F",
+     "note": "Acts 2009, 81st Leg., R.S., Ch. 87 (S.B. 1969), Sec. 4.004, eff. September 1, 2009. Amended by:"
+    },
+    {
+     "code": "BC",
+     "section": "102.056",
+     "bill": "81R/SB01969F",
+     "note": "Acts 2009, 81st Leg., R.S., Ch. 87 (S.B. 1969), Sec. 4.004, eff. September 1, 2009"
+    },
+    {
+     "code": "BC",
+     "section": "107.001",
+     "bill": "82R/HB02468F",
+     "note": "Acts 2011, 82nd Leg., R.S., Ch. 164 (H.B. 2468), Sec. 1, eff. September 1, 2011. Redesignated from Business and Commerce Code, Chapter 106 by"
+    },
+    {
+     "code": "BC",
+     "section": "107.002",
+     "bill": "82R/HB02468F",
+     "note": "Acts 2011, 82nd Leg., R.S., Ch. 164 (H.B. 2468), Sec. 1, eff. September 1, 2011. Redesignated from Business and Commerce Code, Chapter 106 by"
+    },
+    {
+     "code": "BC",
+     "section": "107.003",
+     "bill": "82R/HB02468F",
+     "note": "Acts 2011, 82nd Leg., R.S., Ch. 164 (H.B. 2468), Sec. 1, eff. September 1, 2011. Redesignated from Business and Commerce Code, Chapter 106 by"
+    },
+    {
+     "code": "BC",
+     "section": "107.004",
+     "bill": "82R/HB02468F",
+     "note": "Acts 2011, 82nd Leg., R.S., Ch. 164 (H.B. 2468), Sec. 1, eff. September 1, 2011. Redesignated from Business and Commerce Code, Chapter 106 by"
+    },
+    {
+     "code": "BC",
+     "section": "107.005",
+     "bill": "82R/HB02468F",
+     "note": "Acts 2011, 82nd Leg., R.S., Ch. 164 (H.B. 2468), Sec. 1, eff. September 1, 2011. Assigned by"
+    },
+    {
+     "code": "BC",
+     "section": "107.005",
+     "bill": "83R/SB00060F",
+     "note": "Acts 2013, 83rd Leg., R.S., Ch. 64 (S.B. 60), Sec. 5, eff. January 1, 2014. Redesignated from Business and Commerce Code, Chapter 106 by"
+    },
+    {
+     "code": "BC",
+     "section": "108.001",
+     "bill": "82R/HB03487F",
+     "note": "Acts 2011, 82nd Leg., R.S., Ch. 579 (H.B. 3487), Sec. 1, eff. September 1, 2011. Redesignated from Business and Commerce Code, Chapter 106 by"
+    },
+    {
+     "code": "BC",
+     "section": "108.002",
+     "bill": "82R/HB03487F",
+     "note": "Acts 2011, 82nd Leg., R.S., Ch. 579 (H.B. 3487), Sec. 1, eff. September 1, 2011. Redesignated from Business and Commerce Code, Chapter 106 by"
+    },
+    {
+     "code": "BC",
+     "section": "108.003",
+     "bill": "82R/HB03487F",
+     "note": "Acts 2011, 82nd Leg., R.S., Ch. 579 (H.B. 3487), Sec. 1, eff. September 1, 2011. Redesignated from Business and Commerce Code, Chapter 106 by"
+    },
+    {
+     "code": "BC",
+     "section": "108.004",
+     "bill": "82R/HB03487F",
+     "note": "Acts 2011, 82nd Leg., R.S., Ch. 579 (H.B. 3487), Sec. 1, eff. September 1, 2011. Redesignated from Business and Commerce Code, Chapter 106 by"
+    },
+    {
+     "code": "BC",
+     "section": "115.001",
+     "bill": "87R/SB00398F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 561 (S.B. 398), Sec. 1, eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "BC",
+     "section": "115.002",
+     "bill": "87R/SB00398F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 561 (S.B. 398), Sec. 1, eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "BC",
+     "section": "115.003",
+     "bill": "87R/SB00398F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 561 (S.B. 398), Sec. 1, eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "BC",
+     "section": "115.004",
+     "bill": "87R/SB00398F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 561 (S.B. 398), Sec. 1, eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "BC",
+     "section": "115.005",
+     "bill": "87R/SB00398F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 561 (S.B. 398), Sec. 1, eff. September 1, 2021. Redesignated by"
+    },
+    {
+     "code": "BC",
+     "section": "117.001",
+     "bill": "87R/SB02116F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 975 (S.B. 2116), Sec. 2, eff. June 18, 2021. Amended by:"
+    },
+    {
+     "code": "BC",
+     "section": "117.001",
+     "bill": "88R/SB02013F",
+     "note": "Acts 2023, 88th Leg., R.S., Ch. 464 (S.B. 2013), Sec. 1, eff. June 9, 2023. Redesignated from Business and Commerce Code, Chapter 113 by"
+    },
+    {
+     "code": "BC",
+     "section": "117.002",
+     "bill": "87R/SB02116F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 975 (S.B. 2116), Sec. 2, eff. June 18, 2021. Redesignated from Business and Commerce Code, Chapter 113 by"
+    },
+    {
+     "code": "BC",
+     "section": "117.003",
+     "bill": "87R/SB02116F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 975 (S.B. 2116), Sec. 2, eff. June 18, 2021. Redesignated from Business and Commerce Code, Chapter 113 by"
+    },
+    {
+     "code": "BC",
+     "section": "118.0001",
+     "bill": "87R/SB00911F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 305 (S.B. 911), Sec. 6, eff. January 1, 2022. Redesignated from Business and Commerce Code, Chapter 114 by"
+    },
+    {
+     "code": "BC",
+     "section": "118.0002",
+     "bill": "87R/SB00911F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 305 (S.B. 911), Sec. 6, eff. January 1, 2022. Redesignated from Business and Commerce Code, Chapter 114 by"
+    },
+    {
+     "code": "BC",
+     "section": "118.0003",
+     "bill": "87R/SB00911F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 305 (S.B. 911), Sec. 6, eff. January 1, 2022. Redesignated from Business and Commerce Code, Chapter 114 by"
+    },
+    {
+     "code": "BC",
+     "section": "118.0004",
+     "bill": "87R/SB00911F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 305 (S.B. 911), Sec. 6, eff. January 1, 2022. Redesignated from Business and Commerce Code, Chapter 114 by"
+    },
+    {
+     "code": "BC",
+     "section": "118.0005",
+     "bill": "87R/SB00911F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 305 (S.B. 911), Sec. 6, eff. January 1, 2022. Redesignated from Business and Commerce Code, Chapter 114 by"
+    },
+    {
+     "code": "BC",
+     "section": "119.0001",
+     "bill": "87R/SB00291F",
+     "note": "Acts 2021, 87th Leg., R.S., Ch. 512 (S.B. 291), Sec. 1, eff. September 1, 2021. Redesignated from Business and Commerce Code, Chapter 116 by"
+    },
+    {
+     "code": "BC",
+     "section": "20.01",
+     "bill": "83R/SB00060F",
+     "note": "Acts 2013, 83rd Leg., R.S., Ch. 64 (S.B. 60), Sec. 2, eff. January 1, 2014"
+    },
+    {
+     "code": "BC",
+     "section": "20.02",
+     "bill": "83R/SB00060F",
+     "note": "Acts 2013, 83rd Leg., R.S., Ch. 64 (S.B. 60), Sec. 2, eff. January 1, 2014"
+    }
+   ]
+  },
+  "consecutive_versions": {
+   "what_one_act_left_vs_what_the_next_struck_from": {
+    "identical": 4265,
+    "different": 396,
+    "punctuation or case only": 27
+   },
+   "different_examples": [
+    {
+     "code": "AL",
+     "section": "11.72",
+     "after": "83R/SB01090F",
+     "before": "84R/SB01296F"
+    },
+    {
+     "code": "AL",
+     "section": "48.03",
+     "after": "82R/SB01303F",
+     "before": "86R/HB01545F"
+    },
+    {
+     "code": "AL",
+     "section": "48.04",
+     "after": "84R/HB01905F",
+     "before": "86R/HB01545F"
+    },
+    {
+     "code": "BO",
+     "section": "1.006",
+     "after": "78R/HB01156F",
+     "before": "79R/HB01319F"
+    },
+    {
+     "code": "BO",
+     "section": "1.007",
+     "after": "78R/HB01156F",
+     "before": "79R/HB01319F"
+    },
+    {
+     "code": "BO",
+     "section": "10.002",
+     "after": "78R/HB01156F",
+     "before": "82R/SB00748F"
+    },
+    {
+     "code": "BO",
+     "section": "10.004",
+     "after": "78R/HB01156F",
+     "before": "84R/SB00860F"
+    },
+    {
+     "code": "BO",
+     "section": "10.005",
+     "after": "78R/HB01156F",
+     "before": "79R/HB01319F"
+    },
+    {
+     "code": "BO",
+     "section": "10.010",
+     "after": "78R/HB01156F",
+     "before": "85R/SB01518F"
+    },
+    {
+     "code": "BO",
+     "section": "10.053",
+     "after": "78R/HB01156F",
+     "before": "89R/SB02411F"
+    },
+    {
+     "code": "BO",
+     "section": "10.055",
+     "after": "78R/HB01156F",
+     "before": "80R/HB01737F"
+    },
+    {
+     "code": "BO",
+     "section": "10.104",
+     "after": "78R/HB01156F",
+     "before": "89R/SB02411F"
+    },
+    {
+     "code": "BO",
+     "section": "10.202",
+     "after": "78R/HB01156F",
+     "before": "79R/HB01319F"
+    },
+    {
+     "code": "BO",
+     "section": "10.368",
+     "after": "78R/HB01156F",
+     "before": "80R/HB01737F"
+    },
+    {
+     "code": "BO",
+     "section": "101.051",
+     "after": "78R/HB01156F",
+     "before": "88R/SB01514F"
+    },
+    {
+     "code": "BO",
+     "section": "101.103",
+     "after": "78R/HB01156F",
+     "before": "79R/HB01319F"
+    },
+    {
+     "code": "BO",
+     "section": "101.112",
+     "after": "78R/HB01156F",
+     "before": "80R/HB01737F"
+    },
+    {
+     "code": "BO",
+     "section": "101.201",
+     "after": "78R/HB01156F",
+     "before": "79R/HB01319F"
+    },
+    {
+     "code": "BO",
+     "section": "101.252",
+     "after": "78R/HB01156F",
+     "before": "88R/SB01514F"
+    },
+    {
+     "code": "BO",
+     "section": "101.305",
+     "after": "78R/HB01156F",
+     "before": "85R/SB01517F"
+    },
+    {
+     "code": "BO",
+     "section": "101.401",
+     "after": "78R/HB01156F",
+     "before": "89R/SB00029F"
+    },
+    {
+     "code": "BO",
+     "section": "101.452",
+     "after": "78R/HB01156F",
+     "before": "86R/HB03603F"
+    },
+    {
+     "code": "BO",
+     "section": "101.454",
+     "after": "78R/HB01156F",
+     "before": "86R/HB03603F"
+    },
+    {
+     "code": "BO",
+     "section": "101.455",
+     "after": "78R/HB01156F",
+     "before": "86R/HB03603F"
+    },
+    {
+     "code": "BO",
+     "section": "101.456",
+     "after": "78R/HB01156F",
+     "before": "86R/HB03603F"
+    }
+   ]
+  }
+ },
+ "compared_with_section_amendments_csv": {
+  "counts": {
+   "rows": 204717,
+   "no bill number in the source note": 95046,
+   "matched by a parsed record": 106629,
+   "bill on disk, no record for this section": 2849,
+   "bill not on disk": 193,
+   "parsed (section, bill) pairs that no row of the csv names": 23832
+  },
+  "missing_examples": [
+   {
+    "code": "AG",
+    "section": "103.017",
+    "effective": "2009-09-01",
+    "bill": "S.B. 1016"
+   },
+   {
+    "code": "AG",
+    "section": "12.040",
+    "effective": "2005-09-01",
+    "bill": "H.B. 1982"
+   },
+   {
+    "code": "AG",
+    "section": "58.032",
+    "effective": "2009-09-01",
+    "bill": "S.B. 1016"
+   },
+   {
+    "code": "AG",
+    "section": "74.1135",
+    "effective": "2013-06-14",
+    "bill": "S.B. 818"
+   },
+   {
+    "code": "AL",
+    "section": "105.082",
+    "effective": "2013-06-14",
+    "bill": "S.B. 518"
+   },
+   {
+    "code": "AL",
+    "section": "105.09",
+    "effective": "2005-09-01",
+    "bill": "H.B. 168"
+   },
+   {
+    "code": "AL",
+    "section": "14.06",
+    "effective": "2013-09-01",
+    "bill": "S.B. 642"
+   },
+   {
+    "code": "AL",
+    "section": "14.071",
+    "effective": "2021-09-01",
+    "bill": "H.B. 1545"
+   },
+   {
+    "code": "AL",
+    "section": "25.16",
+    "effective": "2021-09-01",
+    "bill": "H.B. 1545"
+   },
+   {
+    "code": "AL",
+    "section": "251.726",
+    "effective": "2015-09-01",
+    "bill": "S.B. 680"
+   },
+   {
+    "code": "AL",
+    "section": "28.21",
+    "effective": "2023-09-01",
+    "bill": "S.B. 998"
+   },
+   {
+    "code": "AL",
+    "section": "58.001",
+    "effective": "2021-09-01",
+    "bill": "H.B. 3222"
+   },
+   {
+    "code": "AL",
+    "section": "58.002",
+    "effective": "2021-09-01",
+    "bill": "H.B. 3222"
+   },
+   {
+    "code": "AL",
+    "section": "58.003",
+    "effective": "2021-09-01",
+    "bill": "H.B. 3222"
+   },
+   {
+    "code": "AL",
+    "section": "58.004",
+    "effective": "2021-09-01",
+    "bill": "H.B. 3222"
+   },
+   {
+    "code": "AL",
+    "section": "58.005",
+    "effective": "2021-09-01",
+    "bill": "H.B. 3222"
+   },
+   {
+    "code": "BC",
+    "section": "102.051",
+    "effective": "2008-01-01",
+    "bill": "H.B. 1751"
+   },
+   {
+    "code": "BC",
+    "section": "102.051",
+    "effective": "2009-09-01",
+    "bill": "S.B. 1969"
+   },
+   {
+    "code": "BC",
+    "section": "102.052",
+    "effective": "2008-01-01",
+    "bill": "H.B. 1751"
+   },
+   {
+    "code": "BC",
+    "section": "102.052",
+    "effective": "2009-09-01",
+    "bill": "S.B. 1969"
+   },
+   {
+    "code": "BC",
+    "section": "102.053",
+    "effective": "2008-01-01",
+    "bill": "H.B. 1751"
+   },
+   {
+    "code": "BC",
+    "section": "102.053",
+    "effective": "2009-09-01",
+    "bill": "S.B. 1969"
+   },
+   {
+    "code": "BC",
+    "section": "102.054",
+    "effective": "2008-01-01",
+    "bill": "H.B. 1751"
+   },
+   {
+    "code": "BC",
+    "section": "102.054",
+    "effective": "2009-09-01",
+    "bill": "S.B. 1969"
+   },
+   {
+    "code": "BC",
+    "section": "102.056",
+    "effective": "2008-01-01",
+    "bill": "H.B. 1751"
+   },
+   {
+    "code": "BC",
+    "section": "102.056",
+    "effective": "2009-09-01",
+    "bill": "S.B. 1969"
+   },
+   {
+    "code": "BC",
+    "section": "107.001",
+    "effective": "2011-09-01",
+    "bill": "H.B. 2468"
+   },
+   {
+    "code": "BC",
+    "section": "107.002",
+    "effective": "2011-09-01",
+    "bill": "H.B. 2468"
+   },
+   {
+    "code": "BC",
+    "section": "107.003",
+    "effective": "2011-09-01",
+    "bill": "H.B. 2468"
+   },
+   {
+    "code": "BC",
+    "section": "107.004",
+    "effective": "2011-09-01",
+    "bill": "H.B. 2468"
+   }
+  ],
+  "note": "the csv lists only sections now in force, and source notes name a bill only for recent sessions"
+ }
+}

@@ -20,6 +20,30 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2002-09-10 and not accounted for: 2005-04-01 (act): IN 542.055, IN 542.056, IN 542.057, IN 542.058, IN 542.060; 2009-06-19 S.B. 1812: IN 542.058; 2017-09-01 H.B. 1774: IN 542.060
   — other cited sections amended since: 2003-06-01 (act): IN 30.002; 2003-06-20 (act): FI 304.003; 2003-09-01 (act): FI 304.003; 2005-04-01 (act): IN 30.002, IN 542.051, IN 542.053, IN 542.054, IN 542.059; and 6 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### IN 542.055 on 2002-09-10
+
+Unavailable: 78R ch. 1274 (eff. 2005-04-01): not on disk or not parsed for this section.
+
+### IN 542.056 on 2002-09-10
+
+Unavailable: 78R ch. 1274 (eff. 2005-04-01): not on disk or not parsed for this section.
+
+### IN 542.057 on 2002-09-10
+
+Unavailable: 78R ch. 1274 (eff. 2005-04-01): not on disk or not parsed for this section.
+
+### IN 542.058 on 2002-09-10
+
+Unavailable: 78R ch. 1274 (eff. 2005-04-01): not on disk or not parsed for this section.
+
+### IN 542.060 on 2002-09-10
+
+Unavailable: 78R ch. 1274 (eff. 2005-04-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.IN.InsurancePromptPayment
 
 Facts as formalized:

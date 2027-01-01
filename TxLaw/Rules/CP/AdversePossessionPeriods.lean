@@ -611,7 +611,21 @@ def exclusionReach : OpenQuestion where
 
 theorem exclusionReach_settled : Settled exclusionReach := sorry
 theorem honestyQualifierReach_settled : Settled honestyQualifierReach := sorry
-theorem constructiveReach_settled : Settled constructiveReach := sorry
+def constructiveReach_ruling : Ruling constructiveReach where
+  citation := "W. T. Carter & Bro. v. Wells, 130 Tex. 189, 106 S.W.2d 1050 (Tex. Comm'n App. 1937, opinion adopted)"
+  opinion := 3933543
+  court := .highest
+  words := "We are therefore in accord with the holding of the Court of Civil Appeals that the \
+    survey made by Mrs. Bailey some two years before the completion of the ten-year period \
+    did not constitute a suspension or abandonment of her claim to have set apart to ... her \
+    160 acres including her improvements"
+  holding := "A naked possessor who for ten years actually possesses less than 160 acres of a \
+    larger tract, claiming an undesignated 160 acres, acquires 160 acres including the \
+    improvements, to be set apart out of the tract."
+  changed := false
+  currency := "Construed art. 5510, R.S. 1925, the predecessor of § 16.026. The current § \
+    16.026(b) keeps the limit of 160 acres including improvements unless more is actually \
+    enclosed; the text of the 1989 amendment to the section (ch. 764) was not read."
 theorem registeredReach_settled : Settled registeredReach := sorry
 theorem titleInstrumentMeaning_settled : Settled titleInstrumentMeaning := sorry
 

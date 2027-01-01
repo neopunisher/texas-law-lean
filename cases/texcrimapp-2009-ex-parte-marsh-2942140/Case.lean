@@ -21,15 +21,17 @@ def timeCredit (filed : Day) : Application :=
     claim := { attacks := .sentenceAdministration, ground := .constitutional } }
 
 /-- Grounds 2 and 3: mandatory-supervision eligibility and good time after the
-2005 revocation. -/
+2005 revocation. The facts did not exist before it (stand-in day). -/
 def supervision (filed : Day) : Application :=
   { filed := filed, priors := [earlier],
-    claim := { attacks := .sentenceAdministration, ground := .constitutional } }
+    claim := { attacks := .sentenceAdministration, ground := .constitutional,
+               factAscertainable := some (date 2005 6 1) } }
 
 #rules (timeCredit filed)
 #rules (supervision filed)
 
-#claim "Ground 1 (time credit) is open to a decision on the merits" :
+#disputed "Ground 1 (time credit) is open to a decision on the merits"
+  "Ex parte Whiteside (2000) applies § 4 to a later time-credit claim once an application challenging the conviction has been decided. The opinion does not describe the earlier application and does not discuss § 4 for this ground." :
   screen1107 (timeCredit filed) = .merits
 
 #claim "Grounds 2 and 3 (mandatory supervision, good time) are open to a decision on the merits" :

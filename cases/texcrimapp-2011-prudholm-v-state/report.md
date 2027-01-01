@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: CCA: the mandatory life sentence of § 12.42(c)(2) does not apply  
   `punishmentOn committed prudholm ≠ some Punishment.life`
-  — dated rule: checked against the text in force on 2006-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2006-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 - ✓ rejected by the court; the rules agree: Trial court (reversed): automatic life under § 12.42(c)(2)  
   `punishmentOn committed prudholm = some Punishment.life`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.life)`
-  — dated rule: checked against the text in force on 2006-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2006-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 - ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 1997 (version v1997)  
   `versionOn committed = some Version.v1997`
-  — dated rule: checked against the text in force on 2006-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2006-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -77,7 +77,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 5` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2006-01-01** (the offense was committed (not in the opinion; before the 2008 court of appeals opinion)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 76 more
+**Amended since 2006-01-01** (the offense was committed (not in the opinion; before the 2008 court of appeals opinion)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 78 more
 
 Open questions these results assume an answer to:
 

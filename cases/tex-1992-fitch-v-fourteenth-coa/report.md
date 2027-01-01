@@ -27,6 +27,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1992-01-02 and not accounted for: 2003-09-01 (act): EL 172.024; 2005-09-01 H.B. 1163: EL 172.024; 2005-09-01 H.B. 964: EL 172.024; 2009-05-19 H.B. 328: EL 172.024; 2009-09-01 S.B. 1016: EL 172.024; 2011-09-01 H.B. 2702: EL 172.024; and 1 more
   — other cited sections amended since: 1993-09-01 (act): EL 172.021; 1997-09-01 (act): EL 172.021, EL 52.092; 1999-09-01 (act): EL 172.021; 2001-09-01 (act): EL 52.092; and 17 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### EL 172.024 on 1992-01-02
+
+Unavailable: 81R/SB01016F (eff. 2009-09-01, SECTION 5.33): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
 ## TxLaw.Rules.EL.PrimaryFilingFeeAndPetition
 
 Facts as formalized:

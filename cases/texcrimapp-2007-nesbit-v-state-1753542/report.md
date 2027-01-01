@@ -22,6 +22,31 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1994-04-29 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1997-05-23 (act): GV 311.016; 1997-06-19 (act): GV 662.001, GV 662.005; 1999-09-01 (act): GV 662.003, GV 662.004; 2001-09-01 (act): GV 662.005; and 8 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### GV 311.005 on 1994-04-29
+
+Text: current text with 89R/HB00229F (eff. 2025-09-01, SECTION 2) undone; each step matched the text.
+
+```text
+Sec. 311.005. GENERAL DEFINITIONS. The following definitions apply unless the statute or context in which the word or phrase is used requires a different definition:
+(1) "Oath" includes affirmation.
+(2) "Person" includes corporation, organization, government or governmental subdivision or agency, business trust, estate, trust, partnership, association, and any other legal entity.
+(3) "Population" means the population shown by the most recent federal decennial census.
+(4) "Property" means real and personal property.
+(5) "Rule" includes regulation.
+(6) "Signed" includes any symbol executed or adopted by a person with present intention to authenticate a writing.
+(7) "State," when referring to a part of the United States, includes any state, district, commonwealth, territory, and insular possession of the United States and any area subject to the legislative authority of the United States of America.
+(8) "Swear" includes affirm.
+(9) "United States" includes a department, bureau, or other agency of the United States of America.
+(10) "Week" means seven consecutive days.
+(11) "Written" includes any representation of words, letters, symbols, or figures.
+(12) "Year" means 12 consecutive months.
+(13) "Includes" and "including" are terms of enlargement and not of limitation or exclusive enumeration, and use of the terms does not create a presumption that components not expressed are excluded.
+```
+
 ## TxLaw.Rules.GV.ComputationOfTime
 
 Facts as formalized:

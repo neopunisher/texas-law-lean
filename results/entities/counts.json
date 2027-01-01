@@ -1,194 +1,1022 @@
 {
  "tx-governor": {
   "mentions": 3975,
-  "places": 2313
+  "places": 2313,
+  "standing": "constituted",
+  "defined_by": [
+   "CN 4.1",
+   "CN 4.2",
+   "CN 4.4",
+   "CN 4.7",
+   "CR 51.13",
+   "FA 159.801"
+  ],
+  "covered": {
+   "texas": 2279,
+   "defined": 0,
+   "classified": 0,
+   "other": 34
+  }
  },
  "federal": {
-  "mentions": 3639,
-  "places": 2680
+  "mentions": 3642,
+  "places": 2682,
+  "standing": "outside",
+  "defined_by": [
+   "CN 1.1",
+   "CN 4.10",
+   "GV 311.005",
+   "GV 2306.004",
+   "LG 374.003",
+   "LG 392.002",
+   "LG 393.003",
+   "AG 201.002",
+   "LG 601.021",
+   "WA 12.051",
+   "WA 15.001",
+   "FI 201.002",
+   "TX 171.1011"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 45,
+   "classified": 2636,
+   "other": 1
+  }
  },
  "harris": {
-  "mentions": 3184,
-  "places": 1499
+  "mentions": 3185,
+  "places": 1500,
+  "standing": "recognized",
+  "defined_by": [
+   "CN 11.1",
+   "LG 71.001",
+   "CN 5.18",
+   "GV 24.112",
+   "Harris Code Sec_2_Definitions_And_Rules_Of_Construction"
+  ],
+  "covered": {
+   "texas": 1500,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
  },
  "tx-supreme": {
   "mentions": 1322,
-  "places": 599
+  "places": 610,
+  "standing": "constituted",
+  "defined_by": [
+   "CN 5.1",
+   "CN 5.2",
+   "CN 5.3",
+   "GV 831.001",
+   "GV 836.001"
+  ],
+  "covered": {
+   "texas": 583,
+   "defined": 0,
+   "classified": 0,
+   "other": 27
+  }
  },
  "TX": {
-  "mentions": 1183,
-  "places": 812
+  "mentions": 1207,
+  "places": 829,
+  "standing": "constituted",
+  "defined_by": [
+   "CN 1.1",
+   "CN 2.1",
+   "NR 11.012"
+  ],
+  "covered": {
+   "texas": 829,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
  },
  "tx-house": {
   "mentions": 714,
-  "places": 534
+  "places": 534,
+  "standing": "constituted",
+  "defined_by": [
+   "CN 3.1",
+   "CN 3.2",
+   "CN 3.4",
+   "CN 3.7",
+   "CN 3.9"
+  ],
+  "covered": {
+   "texas": 533,
+   "defined": 0,
+   "classified": 0,
+   "other": 1
+  }
  },
  "houston": {
   "mentions": 649,
-  "places": 360
+  "places": 360,
+  "standing": "constituted",
+  "defined_by": [
+   "Houston Charter I\u00a71",
+   "Houston Charter II\u00a71",
+   "Houston Code 1-2",
+   "Houston Code 47-803",
+   "LG 5.004"
+  ],
+  "covered": {
+   "texas": 360,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
  },
  "tx-senate": {
   "mentions": 492,
-  "places": 368
+  "places": 368,
+  "standing": "constituted",
+  "defined_by": [
+   "CN 3.1",
+   "CN 3.2",
+   "CN 3.3",
+   "CN 3.6",
+   "CN 4.16"
+  ],
+  "covered": {
+   "texas": 367,
+   "defined": 0,
+   "classified": 0,
+   "other": 1
+  }
  },
  "tx-cca": {
-  "mentions": 481,
-  "places": 262
+  "mentions": 472,
+  "places": 264,
+  "standing": "constituted",
+  "defined_by": [
+   "CN 5.1",
+   "CN 5.4",
+   "CN 5.5"
+  ],
+  "covered": {
+   "texas": 264,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
  },
  "MX": {
   "mentions": 300,
-  "places": 173
+  "places": 173,
+  "standing": "outside",
+  "defined_by": [
+   "LG 370.001",
+   "GV 2204.301"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 173,
+   "other": 0
+  }
  },
  "OK": {
-  "mentions": 149,
-  "places": 37
+  "mentions": 153,
+  "places": 37,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "NR 12.002"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 37,
+   "other": 0
+  }
  },
  "NM": {
-  "mentions": 120,
-  "places": 21
- },
- "us-congress": {
-  "mentions": 90,
-  "places": 66
+  "mentions": 123,
+  "places": 21,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "WA 42.010",
+   "NR 11.015"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 21,
+   "other": 0
+  }
  },
  "LA": {
-  "mentions": 90,
-  "places": 30
+  "mentions": 101,
+  "places": 30,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "WA 44.010",
+   "WA 46.013"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 29,
+   "other": 1
+  }
+ },
+ "us-congress": {
+  "mentions": 92,
+  "places": 67,
+  "standing": "outside",
+  "defined_by": [
+   "EL 3.003",
+   "CN 16.12",
+   "GV 393.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 67,
+   "other": 0
+  }
  },
  "DC": {
   "mentions": 83,
-  "places": 61
+  "places": 61,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "FA 101.030"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 61,
+   "other": 0
+  }
+ },
+ "AR": {
+  "mentions": 58,
+  "places": 19,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "WA 46.013"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 19,
+   "other": 0
+  }
  },
  "CO": {
   "mentions": 57,
-  "places": 23
- },
- "AR": {
-  "mentions": 56,
-  "places": 19
+  "places": 23,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "WA 41.009"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 21
+  }
  },
  "tx-legislature": {
   "mentions": 49,
-  "places": 37
+  "places": 37,
+  "standing": "constituted",
+  "defined_by": [
+   "CN 3.1",
+   "CN 3.5",
+   "GV 301.001"
+  ],
+  "covered": {
+   "texas": 37,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
  },
  "neighbor-of-TX:AR|LA|NM|OK": {
   "mentions": 36,
-  "places": 21
+  "places": 21,
+  "standing": "outside",
+  "defined_by": [
+   "WA 46.013",
+   "NR 11.015",
+   "NR 12.002"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 21,
+   "other": 0
+  }
  },
  "AL": {
-  "mentions": 14,
-  "places": 7
+  "mentions": 15,
+  "places": 7,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 6,
+   "other": 1
+  }
  },
  "FL": {
-  "mentions": 13,
-  "places": 6
+  "mentions": 14,
+  "places": 6,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 5,
+   "other": 1
+  }
  },
  "MS": {
-  "mentions": 13,
-  "places": 8
+  "mentions": 14,
+  "places": 8,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 7,
+   "other": 1
+  }
  },
  "AK": {
   "mentions": 9,
-  "places": 7
+  "places": 7,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 4,
+   "other": 3
+  }
+ },
+ "MO": {
+  "mentions": 9,
+  "places": 4,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 3,
+   "other": 1
+  }
  },
  "VA": {
   "mentions": 9,
-  "places": 7
- },
- "MO": {
-  "mentions": 8,
-  "places": 3
+  "places": 7,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 5
+  }
  },
  "CA": {
   "mentions": 8,
-  "places": 8
- },
- "NC": {
-  "mentions": 6,
-  "places": 4
+  "places": 8,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "NR 90.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 5,
+   "other": 3
+  }
  },
  "MN": {
   "mentions": 6,
-  "places": 3
+  "places": 3,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 1,
+   "other": 2
+  }
+ },
+ "NC": {
+  "mentions": 6,
+  "places": 4,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 3,
+   "other": 1
+  }
  },
  "UT": {
   "mentions": 5,
-  "places": 2
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 552.115"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 1,
+   "other": 1
+  }
  },
  "KY": {
   "mentions": 4,
-  "places": 4
- },
- "MD": {
-  "mentions": 4,
-  "places": 2
- },
- "VT": {
-  "mentions": 4,
-  "places": 2
+  "places": 4,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 2
+  }
  },
  "ME": {
   "mentions": 4,
-  "places": 2
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "HS 403.006"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 1,
+   "other": 1
+  }
  },
- "IN": {
-  "mentions": 3,
-  "places": 2
+ "MD": {
+  "mentions": 4,
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 0
+  }
  },
- "TN": {
-  "mentions": 3,
-  "places": 3
+ "VT": {
+  "mentions": 4,
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "HS 403.006"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 0
+  }
  },
  "DE": {
   "mentions": 3,
-  "places": 2
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 0
+  }
  },
- "WV": {
+ "IN": {
   "mentions": 3,
-  "places": 2
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "CP 15.0181"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 1,
+   "other": 1
+  }
  },
  "MA": {
   "mentions": 3,
-  "places": 2
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 2
+  }
  },
- "MX-COA": {
-  "mentions": 2,
-  "places": 2
+ "TN": {
+  "mentions": 3,
+  "places": 3,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 3,
+   "other": 0
+  }
  },
- "MX-NLE": {
-  "mentions": 2,
-  "places": 2
- },
- "MX-TAM": {
-  "mentions": 2,
-  "places": 2
+ "WV": {
+  "mentions": 3,
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 0
+  }
  },
  "KS": {
   "mentions": 2,
-  "places": 2
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "NR 90.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 0
+  }
  },
- "IL": {
-  "mentions": 1,
-  "places": 1
+ "MX-COA": {
+  "mentions": 2,
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 490B.002",
+   "GV 490B.004"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 0
+  }
  },
- "IA": {
-  "mentions": 1,
-  "places": 1
+ "MX-NLE": {
+  "mentions": 2,
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 490B.002",
+   "GV 490B.004"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 0
+  }
  },
- "SC": {
-  "mentions": 1,
-  "places": 1
+ "MX-TAM": {
+  "mentions": 2,
+  "places": 2,
+  "standing": "outside",
+  "defined_by": [
+   "GV 490B.002",
+   "GV 490B.004"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 2,
+   "other": 0
+  }
  },
  "GA": {
   "mentions": 1,
-  "places": 1
+  "places": 1,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 1,
+   "other": 0
+  }
+ },
+ "IL": {
+  "mentions": 1,
+  "places": 1,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "CP 15.0181"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 1,
+   "other": 0
+  }
+ },
+ "IA": {
+  "mentions": 1,
+  "places": 1,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 1
+  }
  },
  "NY": {
   "mentions": 1,
-  "places": 1
+  "places": 1,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "WA 51.038"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 1,
+   "other": 0
+  }
+ },
+ "SC": {
+  "mentions": 1,
+  "places": 1,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "GV 761.001"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 1,
+   "other": 0
+  }
  },
  "WI": {
   "mentions": 1,
-  "places": 1
+  "places": 1,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005",
+   "Harris Code Equity_Opportunities_And_Resources"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 1,
+   "other": 0
+  }
+ },
+ "AZ": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "CT": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "HI": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "ID": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "MI": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "MT": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "NE": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "NV": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "NH": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "NJ": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "ND": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "OH": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "OR": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "PA": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "RI": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "SD": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "WA": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "WY": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 311.005"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
+ },
+ "MX-CHH": {
+  "mentions": 0,
+  "places": 0,
+  "standing": "outside",
+  "defined_by": [
+   "GV 490B.002",
+   "GV 490B.004"
+  ],
+  "covered": {
+   "texas": 0,
+   "defined": 0,
+   "classified": 0,
+   "other": 0
+  }
  }
 }

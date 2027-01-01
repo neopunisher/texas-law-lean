@@ -13,12 +13,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The jury assesses punishment  
   `juryAssesses election = true`
   — amended since 1969-09-08 and not accounted for: 1973-06-14 (act): CR 37.07; 1974-01-01 (act): CR 37.07, CR 37.09; 1975-09-01 (act): CR 36.14; 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; and 21 more
-  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 74 more
+  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 76 more
 - ◌ stale, holds under today's text: Appellant: the court should have assessed punishment on his request  
   `juryAssesses election = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 1969-09-08 and not accounted for: 1973-06-14 (act): CR 37.07; 1974-01-01 (act): CR 37.07, CR 37.09; 1975-09-01 (act): CR 36.14; 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; and 21 more
-  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 74 more
+  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 76 more
 - ◌ stale, holds under today's text: With the State's consent the election could have been changed  
   `juryAssesses
     (let __src := election;
@@ -28,7 +28,23 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       justiceOrMunicipalMisdemeanor := __src.justiceOrMunicipalMisdemeanor }) =
   false`
   — amended since 1969-09-08 and not accounted for: 1973-06-14 (act): CR 37.07; 1974-01-01 (act): CR 37.07, CR 37.09; 1975-09-01 (act): CR 36.14; 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; and 21 more
-  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 74 more
+  — other cited sections amended since: 1973-06-14 (act): CR 37.071; 1974-01-01 (act): CR 37.08, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; and 76 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 36.14 on 1969-09-08
+
+Unavailable: 67R ch. 537 (eff. 1981-06-12): not on disk or not parsed for this section.
+
+### CR 37.07 on 1969-09-08
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### CR 37.09 on 1969-09-08
+
+Unavailable: 63R ch. 399 (eff. 1974-01-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -47,7 +63,7 @@ Facts as formalized:
 |---|---|---|
 | `JuryChargeAndPunishment.juryAssesses` | `true` | § 2(b): does the jury (`true`) or the judge (`false`) assess punishment? Not for capital cases under art. 37.071 or 37.072, nor for a plea of guilty (`s2614`). In a justice or municipal court misdemeanor tried to a jury, the jury assesses without any election: § 1(b), "they shall assess the punishment in all cases where the same is not absolutely fixed by law", "except as provided in Section 2". **A choice:** § 2(b) is read with § 2(a), which leaves those cases out. |
 
-**Amended since 1969-09-08** (the trial began); rows that take no date read today's text: 1973-06-14 (act): CR 37.07, CR 37.071; 1974-01-01 (act): CR 37.07, CR 37.08, CR 37.09, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; and 75 more
+**Amended since 1969-09-08** (the trial began); rows that take no date read today's text: 1973-06-14 (act): CR 37.07, CR 37.071; 1974-01-01 (act): CR 37.07, CR 37.08, CR 37.09, PE 12.42, PE 15.01, PE 6.02, PE 8.07; 1975-09-01 (act): CR 36.14, PE 15.01, PE 8.07; 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; and 77 more
 
 Open questions these results assume an answer to:
 

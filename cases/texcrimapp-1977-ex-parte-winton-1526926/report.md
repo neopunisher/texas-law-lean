@@ -19,6 +19,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 1975-01-01; the 53 later amendments to its sections are accounted for
   — other cited sections amended since: 1977-06-16 (act): CR 27.14; 1977-08-29 S.B. 334: CR 44.02; 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; and 18 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 6.03 on 1975-01-01
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 7.01 on 1975-01-01
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.PE.CulpabilityAndParties
 
 Facts as formalized:

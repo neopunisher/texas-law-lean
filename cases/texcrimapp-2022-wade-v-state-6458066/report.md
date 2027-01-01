@@ -13,11 +13,36 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Assault is a lesser included offense of this aggravated assault (art. 37.09(2))  
   `s3709_2 assault aggravatedAssault = true`
   — amended since 2016-07-17 and not accounted for: 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2017-01-01 H.B. 2299: CR 42A.054, PE 12.35, PE 12.42, PE 71.023; 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 S.B. 719: CR 37.071; and 19 more
+  — other cited sections amended since: 2017-01-01 H.B. 2299: CR 42A.054, PE 12.35, PE 12.42, PE 71.023; 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 S.B. 719: CR 37.071; and 21 more
 - ◌ stale, holds under today's text: Wade was entitled to the instruction on assault  
   `defenseEntitled true assault aggravatedAssault [notSerious] = true`
   — amended since 2016-07-17 and not accounted for: 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2017-01-01 H.B. 2299: CR 42A.054, PE 12.35, PE 12.42, PE 71.023; 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 S.B. 719: CR 37.071; and 19 more
+  — other cited sections amended since: 2017-01-01 H.B. 2299: CR 42A.054, PE 12.35, PE 12.42, PE 71.023; 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 S.B. 719: CR 37.071; and 21 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 2016-07-17
+
+Text: current text with 86R/HB02894F (eff. 2019-09-01, SECTION 2), 86R/HB01279F (eff. 2019-09-01, SECTION 1), 84R/HB02299F (eff. 2017-01-01, SECTION 2.07) undone; each step matched the text.
+
+```text
+Sec. 1. (a) The verdict in every criminal action must be general. When there are special pleas on which a jury is to find they must say in their verdict that the allegations in such pleas are true or untrue.
+(b) If the plea is not guilty, they must find that the defendant is either guilty or not guilty, and, except as provided in Section 2, they shall assess the punishment in all cases where the same is not absolutely fixed by law to some particular penalty.
+(c) If the charging instrument contains more than one count or if two or more offenses are consolidated for trial pursuant to Chapter 3 of the Penal Code, the jury shall be instructed to return a finding of guilty or not guilty in a separate verdict as to each count and offense submitted to them.
+Sec. 2. (a) In all criminal cases, other than misdemeanor cases of which the justice court or municipal court has jurisdiction, which are tried before a jury on a plea of not guilty, the judge shall, before argument begins, first submit to the jury the issue of guilt or innocence of the defendant of the offense or offenses charged, without authorizing the jury to pass upon the punishment to be imposed. If the jury fails to agree on the issue of guilt or innocence, the judge shall declare a mistrial and discharge the jury, and jeopardy does not attach in the case.
+(b) Except as provided by Article 37.071 or 37.072, if a finding of guilty is returned, it shall then be the responsibility of the judge to assess the punishment applicable to the offense; provided, however, that (1) in any criminal action where the jury may recommend community supervision and the defendant filed his sworn motion for community supervision before the trial began, and (2) in other cases where the defendant so elects in writing before the commencement of the voir dire examination of the jury panel, the punishment shall be assessed by the same jury, except as provided in Section 3(c) of this article and in Article 44.29. If a finding of guilty is returned, the defendant may, with the consent of the attorney for the state, change his election of one who assesses the punishment.
+(c) Punishment shall be assessed on each count on which a finding of guilty has been returned.
+Sec. 3. Evidence of prior criminal record in all criminal cases after a finding of guilty.
+(a)(1) Regardless of the plea and whether the punishment be assessed by the judge or the jury, evidence may be offered by the state and the defendant as to any matter the court deems relevant to sentencing, including but not limited to the prior criminal record of the defendant, his general reputation, his character, an opinion regarding his character, the circumstances of the offense for which he is being tried, and, notwithstanding Rules 404 and 405, Texas Rules of Evidence, any other evidence of an extraneous crime or bad act that is shown beyond a reasonable doubt by evidence to have been committed by the defendant or for which he could be held criminally responsible, regardless of whether he has previously been charged with or finally convicted of the crime or act. A court may consider as a factor in mitigating punishment the conduct of a defendant while participating in a program under Chapter 17 as a condition of release on bail. Additionally, notwithstanding Rule 609(d), Texas Rules of Evidence, and subject to Subsection (h), evidence may be offered by the state and the defendant of an adjudication of delinquency based on a violation by the defendant of a penal law of the grade of:
+(A) a felony; or
+(B) a misdemeanor punishable by confinement in jail.
+(2) Notwithstanding Subdivision (1), evidence may not be offered by the state to establish that the race or ethnicity of the defendant makes it likely that the defendant will engage in future criminal conduct.
+(3) Regardless of the plea and whether the punishment is assessed by the judge or the jury, during the punishment phase of the trial of an offense under Section 35A.02, Penal Code, subject to t
+```
+
+Cut at 4000 of 15121 characters; all of it: `python3 -I tools/session_laws.py . text CR 37.07 2016-07-17`
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -59,7 +84,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
 | `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 
-**Amended since 2016-07-17** (the offense was committed); rows that take no date read today's text: 2017-01-01 H.B. 2299: CR 37.07, CR 42A.054, PE 12.35, PE 12.42, PE 71.023; 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07; 2019-09-01 S.B. 719: CR 37.071; 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 H.B. 869: PE 71.02; 2021-09-01 S.B. 768: CR 42A.054, PE 71.023; 2021-09-01 H.B. 375: PE 21.02, PE 71.02; 2023-05-29 S.B. 224: PE 71.02; 2023-09-01 H.B. 1227: CR 42A.054; and 13 more
+**Amended since 2016-07-17** (the offense was committed); rows that take no date read today's text: 2017-01-01 H.B. 2299: CR 37.07, CR 42A.054, PE 12.35, PE 12.42, PE 71.023; 2017-09-01 H.B. 1808: PE 21.02, PE 22.021; 2017-09-01 H.B. 29: PE 21.02, PE 22.021; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07; 2019-09-01 S.B. 719: CR 37.071; 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 H.B. 869: PE 71.02; 2021-09-01 S.B. 768: CR 42A.054, PE 71.023; 2021-09-01 H.B. 375: PE 21.02, PE 71.02; 2023-05-29 S.B. 224: PE 71.02; 2023-09-01 H.B. 1227: CR 42A.054; and 15 more
 
 Open questions these results assume an answer to:
 

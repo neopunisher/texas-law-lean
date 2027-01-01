@@ -1,0 +1,14 @@
+{
+ "id": "lake-tanglewood-village",
+ "name": "Lake Tanglewood village",
+ "url": "https://laketanglewood.org/CODE_OF_ORDINANCES_4-10.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/lake-tanglewood-village/CODE_OF_ORDINANCES_4-10.pdf",
+   "bytes": 805876,
+   "sha256": "1aafc9602c303fc5aa6025c538e33eda20f664ae37022b38fa554b4c81a54374"
+  }
+ ]
+}

@@ -24,6 +24,82 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1999-01-01 and not accounted for: 2008-01-01 H.B. 3101: PR 92.056; 2010-01-01 S.B. 1448: PR 92.0563; 2016-01-01 S.B. 1367: PR 92.056; 2023-09-01 H.B. 3474: PR 92.0563; 2023-09-01 S.B. 1259: PR 92.0563; 2025-09-01 H.B. 2037: PR 92.0561
   — other cited sections amended since: 2006-01-01 S.B. 1186: PR 92.006; 2007-09-01 H.B. 177: PR 92.052; 2011-09-01 H.B. 1168: PR 92.006; 2016-01-01 S.B. 1367: PR 92.006
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PR 92.056 on 1999-01-01
+
+Text: current text with 84R/SB01367F (eff. 2016-01-01, SECTION 4), 80R/HB03101F (eff. 2008-01-01, SECTION 5) undone; each step matched the text.
+
+> Transition, SECTION 11 of 80R/HB03101F: This Act applies only to a lease agreement or a renewal of a lease agreement entered into, or a rental application received by an applicant, on or after the effective date of this Act. A lease agreement or a renewal of a lease agreement entered into, or a rental application received by an applicant, before the effective date of this Act is covered by the law in effect at the time the lease agreeme …
+
+```text
+Sec. 92.056. LANDLORD LIABILITY AND TENANT REMEDIES; NOTICE AND TIME FOR REPAIR. (a) A landlord's liability under this section is subject to Section 92.052(b) regarding conditions that are caused by a tenant and Section 92.054 regarding conditions that are insured casualties.
+(b) A landlord is liable to a tenant as provided by this subchapter if:
+(1) the tenant has given the landlord notice to repair or remedy a condition by giving that notice to the person to whom or to the place where the tenant's rent is normally paid;
+(2) the condition materially affects the physical health or safety of an ordinary tenant;
+(3) the tenant has given the landlord a subsequent written notice to repair or remedy the condition after a reasonable time to repair or remedy the condition following the notice given under Subdivision (1) or the tenant has given the notice under Subdivision (1) by sending that notice by certified mail, return receipt requested, or by registered mail;
+(4) the landlord has had a reasonable time to repair or remedy the condition after the landlord received the tenant's notice under Subdivision (1) and, if applicable, the tenant's subsequent notice under Subdivision (3);
+(5) the landlord has not made a diligent effort to repair or remedy the condition after the landlord received the tenant's notice under Subdivision (1) and, if applicable, the tenant's notice under Subdivision (3); and
+(6) the tenant was not delinquent in the payment of rent at the time any notice required by this subsection was given.
+(c) For purposes of Subsection (b)(4) or (5), a landlord is considered to have received the tenant's notice when the landlord or the landlord's agent or employee has actually received the notice or when the United States Postal Service has attempted to deliver the notice to the landlord.
+(d) For purposes of Subsection (b)(3) or (4), in determining whether a period of time is a reasonable time to repair or remedy a condition, there is a rebuttable presumption that seven days is a reasonable time. To rebut that presumption, the date on which the landlord received the tenant's notice, the severity and nature of the condition, and the reasonable availability of materials and labor and of utilities from a utility company must be considered.
+(e) Except as provided in Subsection (f), a tenant to whom a landlord is liable under Subsection (b) of this section may:
+(1) terminate the lease;
+(2) have the condition repaired or remedied according to Section 92.0561;
+(3) deduct from the tenant's rent, without necessity of judicial action, the cost of the repair or remedy according to Section 92.0561; and
+(4) obtain judicial remedies according to Section 92.0563.
+(f) A tenant who elects to terminate the lease under Subsection (e) is:
+(1) entitled to a pro rata refund of rent from the date of termination or the date the tenant moves out, whichever is later;
+(2) entitled to deduct the tenant's security deposit from the tenant's rent without necessity of lawsuit or obtain a refund of the tenant's security deposit according to law; and
+(3) not entitled to the other repair and deduct remedies under Section 92.0561 or the judicial remedies under Subdivisions (1) and (2) of Subsection (a) of Section 92.0563.
+```
+
+### PR 92.0561 on 1999-01-01
+
+Text: current text with 89R/HB02037F (eff. 2025-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 5 of 89R/HB02037F: The changes in law made by this Act apply only to a lease entered into or renewed on or after the effective date of this Act. A lease entered into or renewed before the effective date of this Act is governed by the law in effect immediately before the effective date of this Act, and that law is continued in effect for that purpose.
+
+```text
+Sec. 92.0561. TENANT'S REPAIR AND DEDUCT REMEDIES. (a) If the landlord is liable to the tenant under Section 92.056(b), the tenant may have the condition repaired or remedied and may deduct the cost from a subsequent rent payment as provided in this section.
+(b) The tenant's deduction for the cost of the repair or remedy may not exceed the amount of one month's rent under the lease or $500, whichever is greater. However, if the tenant's rent is subsidized in whole or in part by a governmental agency, the deduction limitation of one month's rent shall mean the fair market rent for the dwelling and not the rent that the tenant pays. The fair market rent shall be determined by the governmental agency subsidizing the rent, or in the absence of such a determination, it shall be a reasonable amount of rent under the circumstances.
+(c) Repairs and deductions under this section may be made as often as necessary so long as the total repairs and deductions in any one month do not exceed one month's rent or $500, whichever is greater.
+(d) Repairs under this section may be made only if all of the following requirements are met:
+(1) The landlord has a duty to repair or remedy the condition under Section 92.052, and the duty has not been waived in a written lease by the tenant under Subsection (e) or (f) of Section 92.006.
+(2) The tenant has given notice to the landlord as required by Section 92.056(b)(1), and, if required, a subsequent notice under Section 92.056(b)(3), and at least one of those notices states that the tenant intends to repair or remedy the condition. The notice shall also contain a reasonable description of the intended repair or remedy.
+(3) Any one of the following events has occurred:
+(A) The landlord has failed to remedy the backup or overflow of raw sewage inside the tenant's dwelling or the flooding from broken pipes or natural drainage inside the dwelling.
+(B) The landlord has expressly or impliedly agreed in the lease to furnish potable water to the tenant's dwelling and the water service to the dwelling has totally ceased.
+(C) The landlord has expressly or impliedly agreed in the lease to furnish heating or cooling equipment; the equipment is producing inadequate heat or cooled air; and the landlord has been notified in writing by the appropriate local housing, building, or health official or other official having jurisdiction that the lack of heat or cooling materially affects the health or safety of an ordinary tenant.
+(D) The landlord has been notified in writing by the appropriate local housing, building, or health official or other official having jurisdiction that the condition materially affects the health or safety of an ordinary tenant.
+(e) If the requirements of Subsection (d) of this section are met, a tenant may:
+(1) have the condition repaired or remedied immediately following the tenant's notice of intent to repair if the condition involves sewage or flooding as referred to in Paragraph (A) of Subdivision (3) of Subsection (d) of this section;
+(2) have the condition repaired or remedied if the condition involves a cessation of potable water as referred to in Paragraph (A) of Subdivision (3) of Subsection (d) of this section and if the landlord has failed to repair or remedy the condition within three days following the tenant's delivery of notice of intent to repair;
+(3) have the condition repaired or remedied if the condition involves inadequate heat or cooled air as referred to in Paragraph (C) of Subdivision (3) of Subsection (d) of this section and if the landlord has failed to repair the condition within three days after delivery of the tenant's notice of intent to repair; or
+(4) have the condition repaired or remedied if the condition is not covered by Paragraph (A), (B), or (C) of Subdivision (3) of Subsection (d) of this section and involves a condition affecting the physical health or safety of the ordinary tenant as referred to in Paragraph (D) of Subdivision (3) of Subsection (d) of this s
+```
+
+Cut at 4000 of 6484 characters; all of it: `python3 -I tools/session_laws.py . text PR 92.0561 1999-01-01`
+
+### PR 92.0563 on 1999-01-01
+
+Text: current text with 88R/HB03474F (eff. 2023-09-01, SECTION 3.003), 88R/SB01259F (eff. 2023-09-01, SECTION 1), 81R/SB01448F (eff. 2010-01-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 3 of 81R/SB01448F: Section 92.0563, Property Code, as amended by this Act, applies only to an action filed on or after the effective date of this Act. An action filed before the effective date of this Act is governed by the law in effect immediately before that date, and that law is continued in effect for that purpose.
+
+```text
+Sec. 92.0563. TENANT'S JUDICIAL REMEDIES. (a) A tenant's judicial remedies under Section 92.056 shall include:
+(1) an order directing the landlord to take reasonable action to repair or remedy the condition;
+(2) an order reducing the tenant's rent, from the date of the first repair notice, in proportion to the reduced rental value resulting from the condition until the condition is repaired or remedied;
+(3) a judgment against the landlord for a civil penalty of one month's rent plus $500;
+(4) a judgment against the landlord for the amount of the tenant's actual damages; and
+(5) court costs and attorney's fees, excluding any attorney's fees for a cause of action for damages relating to a personal injury.
+(b) A landlord who knowingly violates Section 92.006 by contracting orally or in writing with a tenant to waive the landlord's duty to repair under this subchapter shall be liable to the tenant for actual damages, a civil penalty of one month's rent plus $2,000, and reasonable attorney's fees. For purposes of this subsection, there shall be a rebuttable presumption that the landlord acted without knowledge of the violation. The tenant shall have the burden of pleading and proving a knowing violation. If the lease is in writing and is not in violation of Section 92.006, the tenant's proof of a knowing violation must be clear and convincing. A mutual agreement for tenant repair under Subsection (g) of Section 92.0561 is not a violation of Section 92.006.
+(c) The justice, county, and district courts have concurrent jurisdiction of an action under Subsection (a) of this section except that the justice court may not order repairs under Subdivision (1) of Subsection (a) of this section.
+```
+
 ## TxLaw.Rules.PR.RepairAndDeductRemedies
 
 Facts as formalized:

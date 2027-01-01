@@ -1,0 +1,14 @@
+{
+ "id": "palisades-village",
+ "name": "Palisades village",
+ "url": "https://www.villageofpalisades.com/uploads/2/7/0/4/27048163/code_of_ordinances_7-13-2023.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/palisades-village/code_of_ordinances_7-13-2023.pdf",
+   "bytes": 742553,
+   "sha256": "f7b3eafae6edbc9b1531f761a78e8181b3f121fd5d3446022447773aa3734cde"
+  }
+ ]
+}

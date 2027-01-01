@@ -23,6 +23,30 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2020-11-22 and not accounted for: 2025-09-01 S.B. 1610: CR 17.151
   — other cited sections amended since: 2021-09-01 H.B. 375: CR 17.03; 2021-12-02 S.B. 6: CR 17.03; 2023-09-01 S.B. 2479: CR 17.03; 2023-09-01 H.B. 165: PE 1.07; and 5 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 17.151 on 2020-11-22
+
+Text: current text with 89R/SB01610F (eff. 2025-09-01, SECTION 13) undone; each step matched the text.
+
+> Transition, SECTION 37 of 89R/SB01610F: The changes in law made by this Act in amending Sections 12.42, 21.08, 22.01, 22.012, 22.02, 22.11, and 36.06, Penal Code, and in amending Article 42.08, Code of Criminal Procedure, apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the  …
+
+```text
+Sec. 1. A defendant who is detained in jail pending trial of an accusation against him must be released either on personal bond or by reducing the amount of bail required, if the state is not ready for trial of the criminal action for which he is being detained within:
+(1) 90 days from the commencement of his detention if he is accused of a felony;
+(2) 30 days from the commencement of his detention if he is accused of a misdemeanor punishable by a sentence of imprisonment in jail for more than 180 days;
+(3) 15 days from the commencement of his detention if he is accused of a misdemeanor punishable by a sentence of imprisonment for 180 days or less; or
+(4) five days from the commencement of his detention if he is accused of a misdemeanor punishable by a fine only.
+Sec. 2. The provisions of this article do not apply to a defendant who is:
+(1) serving a sentence of imprisonment for another offense while the defendant is serving that sentence;
+(2) being detained pending trial of another accusation against the defendant as to which the applicable period has not yet elapsed;
+(3) incompetent to stand trial, during the period of the defendant's incompetence; or
+(4) being detained for a violation of the conditions of a previous release related to the safety of a victim of the alleged offense or to the safety of the community under this article.
+Sec. 3. Repealed by Acts 2005, 79th Leg., Ch. 110, Sec. 2, eff. September 1, 2005.
+```
+
 ## TxLaw.Rules.CR.ReleaseBecauseOfDelay
 
 Facts as formalized:

@@ -34,15 +34,83 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: No objection: some harm is not enough to reverse  
   `JuryChargeAndPunishment.s3619 false JuryChargeAndPunishment.Degree.some = false`
   — amended since 2007-01-03 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 45 more
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 47 more
 - ◌ stale, holds under today's text: No objection: egregious harm would reverse  
   `JuryChargeAndPunishment.s3619 false JuryChargeAndPunishment.Degree.egregious = true`
   — amended since 2007-01-03 and not accounted for: 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; 2017-01-01 H.B. 2299: CR 37.07; 2019-09-01 H.B. 1279: CR 37.07; 2019-09-01 H.B. 2894: CR 37.07
-  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 45 more
+  — other cited sections amended since: 2007-09-01 H.B. 8: CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; 2009-09-01 S.B. 1969: CR 37.071, PE 12.42; and 47 more
 - ◌ stale, holds under today's text: Possession of less than one gram of cocaine is a state jail felony  
   `HS.ControlledSubstancePossession.grade HS.ControlledSubstancePossession.Group.pg1 500 = Grade.stateJail`
   — amended since 2007-01-03 and not accounted for: 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.115, HS 481.116, HS 481.117
-  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 H.B. 2467: HS 481.134; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 S.B. 331: HS 481.134; and 18 more
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 H.B. 2467: HS 481.134; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 S.B. 331: HS 481.134; and 19 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 2007-01-03
+
+Text: current text with 86R/HB02894F (eff. 2019-09-01, SECTION 2), 86R/HB01279F (eff. 2019-09-01, SECTION 1), 84R/HB02299F (eff. 2017-01-01, SECTION 2.07), 83R/SB00549F (eff. 2013-09-01, SECTION 1), 82R/SB00688F (eff. 2011-09-01, SECTION 3), 80R/HB00008F (eff. 2007-09-01, SECTION 3.14) undone; each step matched the text.
+
+```text
+Sec. 1. (a) The verdict in every criminal action must be general. When there are special pleas on which a jury is to find they must say in their verdict that the allegations in such pleas are true or untrue.
+(b) If the plea is not guilty, they must find that the defendant is either guilty or not guilty, and, except as provided in Section 2, they shall assess the punishment in all cases where the same is not absolutely fixed by law to some particular penalty.
+(c) If the charging instrument contains more than one count or if two or more offenses are consolidated for trial pursuant to Chapter 3 of the Penal Code, the jury shall be instructed to return a finding of guilty or not guilty in a separate verdict as to each count and offense submitted to them.
+Sec. 2. (a) In all criminal cases, other than misdemeanor cases of which the justice court or municipal court has jurisdiction, which are tried before a jury on a plea of not guilty, the judge shall, before argument begins, first submit to the jury the issue of guilt or innocence of the defendant of the offense or offenses charged, without authorizing the jury to pass upon the punishment to be imposed. If the jury fails to agree on the issue of guilt or innocence, the judge shall declare a mistrial and discharge the jury, and jeopardy does not attach in the case.
+(b) Except as provided in Article 37.071, if a finding of guilty is returned, it shall then be the responsibility of the judge to assess the punishment applicable to the offense; provided, however, that (1) in any criminal action where the jury may recommend community supervision and the defendant filed his sworn motion for community supervision before the trial began, and (2) in other cases where the defendant so elects in writing before the commencement of the voir dire examination of the jury panel, the punishment shall be assessed by the same jury, except as provided in Section 3(c) of this article and in Article 44.29. If a finding of guilty is returned, the defendant may, with the consent of the attorney for the state, change his election of one who assesses the punishment.
+(c) Punishment shall be assessed on each count on which a finding of guilty has been returned.
+Sec. 3. Evidence of prior criminal record in all criminal cases after a finding of guilty.
+(a)(1) Regardless of the plea and whether the punishment be assessed by the judge or the jury, evidence may be offered by the state and the defendant as to any matter the court deems relevant to sentencing, including but not limited to the prior criminal record of the defendant, his general reputation, his character, an opinion regarding his character, the circumstances of the offense for which he is being tried, and, notwithstanding Rules 404 and 405, Texas Rules of Evidence, any other evidence of an extraneous crime or bad act that is shown beyond a reasonable doubt by evidence to have been committed by the defendant or for which he could be held criminally responsible, regardless of whether he has previously been charged with or finally convicted of the crime or act. A court may consider as a factor in mitigating punishment the conduct of a defendant while participating in a program under Chapter 17 as a condition of release on bail. Additionally, notwithstanding Rule 609(d), Texas Rules of Evidence, and subject to Subsection (h), evidence may be offered by the state and the defendant of an adjudication of delinquency based on a violation by the defendant of a penal law of the grade of:
+(A) a felony; or
+(B) a misdemeanor punishable by confinement in jail.
+(2) Notwithstanding Subdivision (1), evidence may not be offered by the state to establish that the race or ethnicity of the defendant makes it likely that the defendant will engage in future criminal conduct.
+(b) After the introduction of such evidence has been concluded, and if the jury has the responsibility of assessing the punishment, the court shall give such additional written instructions as may be nec
+```
+
+Cut at 4000 of 13586 characters; all of it: `python3 -I tools/session_laws.py . text CR 37.07 2007-01-03`
+
+### CR 38.22 on 2007-01-03
+
+Unavailable: 83R/HB02090F (eff. 2013-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 2 of 83R/HB02090F: This Act applies only to a statement made by an accused on or after the effective date of this Act. A statement made by an accused before the effective date of this Act is governed by the law in effect when the statement was made, and the former law is continued in effect for that purpose.
+
+### HS 481.115 on 2007-01-03
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 9), 87R/HB01694F (eff. 2021-09-01, SECTION 2), 87R/SB00768F (eff. 2021-09-01, SECTION 6), 81R/SB01969F (eff. 2009-09-01, SECTION 25.099) undone; each step matched the text.
+
+```text
+Sec. 481.115. OFFENSE: POSSESSION OF SUBSTANCE IN PENALTY GROUP 1. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a controlled substance listed in Penalty Group 1, unless the person obtained the substance directly from or under a valid prescription or order of a practitioner acting in the course of professional practice.
+(b) An offense under Subsection (a) is a state jail felony if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, less than one gram.
+(c) An offense under Subsection (a) is a felony of the third degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, one gram or more but less than four grams.
+(d) An offense under Subsection (a) is a felony of the second degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, four grams or more but less than 200 grams.
+(e) An offense under Subsection (a) is a felony of the first degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 200 grams or more but less than 400 grams.
+(f) An offense under Subsection (a) is punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than 10 years, and a fine not to exceed $100,000, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 400 grams or more.
+```
+
+### HS 481.116 on 2007-01-03
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 11), 87R/HB01694F (eff. 2021-09-01, SECTION 4), 81R/SB01969F (eff. 2009-09-01, SECTION 25.101) undone; each step matched the text.
+
+```text
+Sec. 481.116. OFFENSE: POSSESSION OF SUBSTANCE IN PENALTY GROUP 2. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a controlled substance listed in Penalty Group 2, unless the person obtained the substance directly from or under a valid prescription or order of a practitioner acting in the course of professional practice.
+(b) An offense under Subsection (a) is a state jail felony if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, less than one gram.
+(c) An offense under Subsection (a) is a felony of the third degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, one gram or more but less than four grams.
+(d) An offense under Subsection (a) is a felony of the second degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, four grams or more but less than 400 grams.
+(e) An offense under Subsection (a) is punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than five years, and a fine not to exceed $50,000, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 400 grams or more.
+```
+
+### HS 481.117 on 2007-01-03
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 13), 87R/HB01694F (eff. 2021-09-01, SECTION 6), 81R/SB01969F (eff. 2009-09-01, SECTION 25.102) undone; each step matched the text.
+
+```text
+Sec. 481.117. OFFENSE: POSSESSION OF SUBSTANCE IN PENALTY GROUP 3. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a controlled substance listed in Penalty Group 3, unless the person obtains the substance directly from or under a valid prescription or order of a practitioner acting in the course of professional practice.
+(b) An offense under Subsection (a) is a Class A misdemeanor if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, less than 28 grams.
+(c) An offense under Subsection (a) is a felony of the third degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 28 grams or more but less than 200 grams.
+(d) An offense under Subsection (a) is a felony of the second degree, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 200 grams or more but less than 400 grams.
+(e) An offense under Subsection (a) is punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than five years, and a fine not to exceed $50,000, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 400 grams or more.
+```
 
 ## TxLaw.Rules.CR.StatementsAndSuppression
 

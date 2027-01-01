@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The enhanced state jail prior counts: habitual range under § 12.42(d)  
   `punishmentOn committed organized = some (Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 2007-10-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2007-10-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ proved: For an offense on 1 September 2011 the prior could not be used  
   `punishmentOn (date 2011 9 1) organized = some (Punishment.forGrade Grade.first)`
-  — dated rule: checked against the text in force on 2007-10-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2007-10-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ rejected by the court; the rules agree: The state jail prior is excluded, leaving only § 12.42(b)  
   `punishmentOn committed organized = some (Punishment.forGrade Grade.first)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first))`
-  — dated rule: checked against the text in force on 2007-10-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2007-10-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -99,7 +99,7 @@ date 2007 10 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 25)` | `floor` on the day of the offense. |
 
-**Amended since 2007-10-01** (the offense was committed); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 68 more
+**Amended since 2007-10-01** (the offense was committed); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 70 more
 
 Open questions these results assume an answer to:
 

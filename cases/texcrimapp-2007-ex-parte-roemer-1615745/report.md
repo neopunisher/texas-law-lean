@@ -12,27 +12,47 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: One prior that is not under § 49.08: Class A misdemeanor under § 49.09(a)  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
-  — dated rule: checked against the text in force on 2003-05-08; the 92 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
+  — dated rule: checked against the text in force on 2003-05-08; the 97 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 47 more
 - ✓ proved: It is § 49.09(a) that applies, and not (b)(2), which needs two  
   `PE.DwiGrading.s4909aOn committed dwi = some true ∧ PE.DwiGrading.s4909b2On committed dwi = some false`
-  — dated rule: checked against the text in force on 2003-05-08; the 92 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
+  — dated rule: checked against the text in force on 2003-05-08; the 97 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 47 more
 - ◌ stale, holds under today's text: The § 49.09(a) minimum term is 30 days  
   `PE.DwiGrading.minHours dwi = 720`
-  — amended since 2003-05-08 and not accounted for: 2003-09-01 (act): PE 49.09; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 1212: PE 49.09; 2011-09-01 H.B. 1199: PE 49.04, PE 49.09; 2015-09-01 H.B. 2246: PE 49.09; and 8 more
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 45 more
+  — amended since 2003-05-08 and not accounted for: 2003-09-01 (act): PE 49.09; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 1212: PE 49.09; 2011-09-01 H.B. 1199: PE 49.04, PE 49.09; 2015-09-01 H.B. 2246: PE 49.09; and 10 more
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 48 more
 - ✓ proved: Class A carries at most one year, so the four-year sentence is illegal  
   `maxConfinement Grade.classA = Term.years 1`
 - ✓ proved: Had the prior been one intoxication manslaughter conviction, § 49.09(b)(1) would make a felony  
   `PE.DwiGrading.gradeOn committed dwiAfter4908 = some Grade.third`
-  — dated rule: checked against the text in force on 2003-05-08; the 92 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
+  — dated rule: checked against the text in force on 2003-05-08; the 97 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 47 more
 - ✓ rejected by the court; the rules agree: The plea and sentence set aside: felony DWI on the one 1990 prior  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.third`
   — the rules give `some (Grade.classA)`; the rejected result was `some (Grade.third)`
-  — dated rule: checked against the text in force on 2003-05-08; the 92 later amendments to its sections are accounted for
-  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 44 more
+  — dated rule: checked against the text in force on 2003-05-08; the 97 later amendments to its sections are accounted for
+  — other cited sections amended since: 2003-09-01 (act): PE 1.07, PE 12.42, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; and 47 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 49.04 on 2003-05-08
+
+Text: current text with 89R/SB00826F (eff. 2025-09-01, SECTION 1), 82R/HB01199F (eff. 2011-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 4 of 82R/HB01199F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act if any e …
+
+```text
+Sec. 49.04. DRIVING WHILE INTOXICATED. (a) A person commits an offense if the person is intoxicated while operating a motor vehicle in a public place.
+(b) Except as provided by Subsection (c) and Section 49.09, an offense under this section is a Class B misdemeanor, with a minimum term of confinement of 72 hours.
+(c) If it is shown on the trial of an offense under this section that at the time of the offense the person operating the motor vehicle had an open container of alcohol in the person's immediate possession, the offense is a Class B misdemeanor, with a minimum term of confinement of six days.
+```
+
+### PE 49.09 on 2003-05-08
+
+Unavailable: 84R/HB02299F (eff. 2017-01-01, SECTION 2.84): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -120,7 +140,7 @@ date 2003 5 8
 | `DwiGrading.s4909aOn` | `some true` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some false` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2003-05-08** (the offense was committed (the day Roemer was charged with DWI; see case.md)); rows that take no date read today's text: 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, PE 49.09, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; 2007-09-01 S.B. 877: GV 508.145; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 1212: PE 49.07, PE 49.08, PE 49.09; 2009-09-01 H.B. 221: GV 508.145; 2009-09-01 S.B. 1832: GV 508.145; 2009-09-01 S.B. 839: GV 508.145; and 45 more
+**Amended since 2003-05-08** (the offense was committed (the day Roemer was charged with DWI; see case.md)); rows that take no date read today's text: 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, PE 49.09, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; 2007-09-01 H.B. 8: GV 508.145, PE 12.35, PE 12.42; 2007-09-01 S.B. 877: GV 508.145; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 1212: PE 49.07, PE 49.08, PE 49.09; 2009-09-01 H.B. 221: GV 508.145; 2009-09-01 S.B. 1832: GV 508.145; 2009-09-01 S.B. 839: GV 508.145; and 50 more
 
 Open questions these results assume an answer to:
 

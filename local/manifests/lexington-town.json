@@ -1,0 +1,14 @@
+{
+ "id": "lexington-town",
+ "name": "Lexington town",
+ "url": "https://cityoflexingtontx.com/documents/294/Lexington_-_Code_of_Ordinances__7_23_19_Update_.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/lexington-town/Lexington_-_Code_of_Ordinances__7_23_19_Update_.pdf",
+   "bytes": 3034960,
+   "sha256": "6b46eea11dbbb89cb3cd11da50c95e07afe241ab359f7dcd8f84e0e877cd2ca3"
+  }
+ ]
+}

@@ -28,6 +28,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1997-02-28 and not accounted for: 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; 2005-09-01 S.B. 15: CP 16.003
   — other cited sections amended since: 1997-05-01 (act): CP 16.010; 1997-09-01 (act): PE 22.011, TX 33.54, TX 33.94, TX 33.95; 1999-09-01 (act): PE 22.011; 2001-09-01 (act): PE 22.011; and 22 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 16.003 on 1997-02-28
+
+Unavailable: 75R ch. 26 (eff. 1997-05-01): not on disk or not parsed for this section.
+
+### CP 16.004 on 1997-02-28
+
+Unavailable: 76R ch. 950 (eff. 1999-08-30): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CP.CivilLimitations
 
 Facts as formalized:

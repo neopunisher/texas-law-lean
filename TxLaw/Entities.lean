@@ -25,8 +25,11 @@ facts about that map that can be checked against an atlas
 (`texas_neighbors`, `most_neighbors`, `borders_count`).
 
 `tools/entities.py refs` lists every place the corpus names one of these
-entities (`results/entities/refs.csv`): that is the reference tracking. A
-reference to a stub is a place where a definition is still owed.
+entities (`results/entities/refs.csv`): that is the reference tracking.
+`TxLaw/Entities/Meanings.lean` says, with citations, what Texas law makes of
+each stub. For what Texas law creates that is a definition; for what is outside
+it (the United States, other states, Mexico) it is only a classification, and
+the witness is still all that attests the rest.
 -/
 
 namespace TxLaw.Entities

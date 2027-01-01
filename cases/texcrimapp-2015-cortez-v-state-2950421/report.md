@@ -19,6 +19,74 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2010-11-25 and not accounted for: 2011-09-01 H.B. 1529: PE 32.51; 2013-09-01 S.B. 821: PE 32.41; 2013-09-01 H.B. 2637: PE 32.51; 2019-09-01 H.B. 2697: PE 32.51
   — other cited sections amended since: 2011-09-01 (act): PE 22.04; 2011-09-01 S.B. 688: PE 22.04; 2013-09-01 H.B. 2637: CR 62.102; 2015-09-01 H.B. 1286: PE 22.04; and 3 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 32.41 on 2010-11-25
+
+Text: current text with 83R/SB00821F (eff. 2013-09-01, SECTION 3) undone; each step matched the text.
+
+> Transition, SECTION 13 of 83R/SB00821F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 32.41. ISSUANCE OF BAD CHECK. (a) A person commits an offense if he issues or passes a check or similar sight order for the payment of money knowing that the issuer does not have sufficient funds in or on deposit with the bank or other drawee for the payment in full of the check or order as well as all other checks or orders outstanding at the time of issuance.
+(b) This section does not prevent the prosecution from establishing the required knowledge by direct evidence; however, for purposes of this section, the issuer's knowledge of insufficient funds is presumed (except in the case of a postdated check or order) if:
+(1) he had no account with the bank or other drawee at the time he issued the check or order; or
+(2) payment was refused by the bank or other drawee for lack of funds or insufficient funds on presentation within 30 days after issue and the issuer failed to pay the holder in full within 10 days after receiving notice of that refusal.
+(c) Notice for purposes of Subsection (b)(2) may be actual notice or notice in writing that:
+(1) is sent by:
+(A) first class mail, evidenced by an affidavit of service; or
+(B) registered or certified mail with return receipt requested;
+(2) is addressed to the issuer at the issuer's address shown on:
+(A) the check or order;
+(B) the records of the bank or other drawee; or
+(C) the records of the person to whom the check or order has been issued or passed; and
+(3) contains the following statement:
+"This is a demand for payment in full for a check or order not paid because of a lack of funds or insufficient funds. If you fail to make payment in full within 10 days after the date of receipt of this notice, the failure to pay creates a presumption for committing an offense, and this matter may be referred for criminal prosecution."
+(d) If notice is given in accordance with Subsection (c), it is presumed that the notice was received no later than five days after it was sent.
+(e) A person charged with an offense under this section may make restitution for the bad checks. Restitution shall be made through the prosecutor's office if collection and processing were initiated through that office. In other cases restitution may be, with the approval of the court in which the offense is filed:
+(1) made through the court; or
+(2) collected by a law enforcement agency if a peace officer of that agency executes a warrant against the person charged with the offense.
+(f) Except as otherwise provided by this subsection, an offense under this section is a Class C misdemeanor. If the check or similar sight order that was issued or passed was for a child support payment the obligation for which is established under a court order, the offense is a Class B misdemeanor.
+(g) An offense under this section is not a lesser included offense of an offense under Section 31.03 or 31.04.
+```
+
+### PE 32.51 on 2010-11-25
+
+Text: current text with 86R/HB02697F (eff. 2019-09-01, SECTION 2), 83R/HB02637F (eff. 2013-09-01, SECTION 2), 82R/HB01529F (eff. 2011-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 82R/HB01529F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 32.51. FRAUDULENT USE OR POSSESSION OF IDENTIFYING INFORMATION. (a) In this section:
+(1) "Identifying information" means information that alone or in conjunction with other information identifies a person, including a person's:
+(A) name and social security number, date of birth, or government-issued identification number;
+(B) unique biometric data, including the person's fingerprint, voice print, or retina or iris image;
+(C) unique electronic identification number, address, routing code, or financial institution account number; and
+(D) telecommunication identifying information or access device.
+(2) "Telecommunication access device" means a card, plate, code, account number, personal identification number, electronic serial number, mobile identification number, or other telecommunications service, equipment, or instrument identifier or means of account access that alone or in conjunction with another telecommunication access device may be used to:
+(A) obtain money, goods, services, or other thing of value; or
+(B) initiate a transfer of funds other than a transfer originated solely by paper instrument.
+(b) A person commits an offense if the person, with the intent to harm or defraud another, obtains, possesses, transfers, or uses an item of:
+(1) identifying information of another person without the other person's consent;
+(2) information concerning a deceased natural person, including a stillborn infant or fetus, that would be identifying information of that person were that person alive, if the item of information is obtained, possessed, transferred, or used without legal authorization; or
+(3) identifying information of a child younger than 18 years of age.
+(b-1) For the purposes of Subsection (b), the actor is presumed to have the intent to harm or defraud another if the actor possesses:
+(1) the identifying information of three or more other persons;
+(2) information described by Subsection (b)(2) concerning three or more deceased persons; or
+(3) information described by Subdivision (1) or (2) concerning three or more persons or deceased persons.
+(b-2) The presumption established under Subsection (b-1) does not apply to a business or other commercial entity or a government agency that is engaged in a business activity or governmental function that does not violate a penal law of this state.
+(c) An offense under this section is:
+(1) a state jail felony if the number of items obtained, possessed, transferred, or used is less than five;
+(2) a felony of the third degree if the number of items obtained, possessed, transferred, or used is five or more but less than 10;
+(3) a felony of the second degree if the number of items obtained, possessed, transferred, or used is 10 or more but less than 50; or
+(4) a felony of the first degree if the number of items obtained, possessed, transferred, or used is 50 or more.
+(c-1) An offense described for purposes of punishment by Subsections (c)(1)-(3) is increased to the next higher category of offense if it is shown on the trial of the offense that the offense was committed against an elderly individual as defined by Section 22.04.
+(d) If a court orders a defendant convicted of an offense under this section to make restitution to the victim of the offense, the court may order the defendant to reimburse the victim for lost income or other expenses, other than attorney's fees, incurred as a result of the offense.
+(e) If conduct that constitutes an offense under this section also constitutes an offense under any other law, the actor may be prosecuted under this section, the other law, or both.
+```
+
 ## TxLaw.Rules.PE.IdentityAndCardFraud
 
 Facts as formalized:

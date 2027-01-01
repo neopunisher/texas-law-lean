@@ -64,6 +64,11 @@ def main(root, dump=True):
     d = json.load(open(root / "data/derived/caselaw/rulings.json"))
     cands = json.load(open(root / "data/raw/caselaw/candidates/candidates.json"))
     court_of = {c["opinion"]: c["court"] for q in cands for c in q["candidates"]}
+    wide = root / "data/raw/caselaw/packets-wide/candidates.json"
+    if wide.exists():
+        for q in json.load(open(wide)):
+            for c in q["candidates"]:
+                court_of.setdefault(str(c["opinion"]), c["court"])
     stubbed = {s["question"] for s in d["stubs"]}
     odir = root / "data/raw/caselaw/candidates/opinions"
     rows, bad = [], 0

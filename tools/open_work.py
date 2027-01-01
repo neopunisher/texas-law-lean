@@ -58,6 +58,24 @@ def choices(root):
     return out
 
 
+def reading_leads(folder):
+    """{"Module.question": why a lead was not recorded} from the readers' notes."""
+    out = {}
+    for f in sorted(folder.glob("*.json")):
+        mods = json.load(open(f)).get("modules", [])
+        if isinstance(mods, dict):
+            mods = [{"module": k, **v} for k, v in mods.items()]
+        for m in mods:
+            qs = m.get("questions", [])
+            if isinstance(qs, dict):
+                qs = [{"question": k, **v} for k, v in qs.items()]
+            for q in qs:
+                if "lead" in q.get("outcome", ""):
+                    why = q.get("why") or q.get("reason") or q.get("note") or q.get("leads") or ""
+                    out[f"{m['module']}.{q['question']}"] = why if isinstance(why, str) else json.dumps(why)
+    return out
+
+
 def main(root):
     res = root / "results"
     qs = json.load(open(root / "data/derived/caselaw/questions.json"))
@@ -70,6 +88,12 @@ def main(root):
     with_cands = set()
     if cand_path.exists():
         with_cands = {q["name"] for q in json.load(open(cand_path)) if q["candidates"]}
+
+    wide_path = res / "caselaw-wide.json"
+    wide_all = json.load(open(wide_path)) if wide_path.exists() else {}
+    wide = {x["question"]: x for x in wide_all.get("questions", [])}
+    top3 = set(wide_all.get("reading", {}).get("excerpts_read", []))
+    leads = reading_leads(res / "caselaw-reading")
 
     houston = lambda m: ".Houston." in m
     open_qs = [q for q in qs if q["name"] in stubbed]
@@ -96,7 +120,6 @@ def main(root):
     missing_bills = [m for m in manifest if m["status"] not in ("fetched", "already here")]
     dup = rows(res / "duplicate-sections.csv")
     dup_kinds = collections.Counter(d["kind"] for d in dup)
-    entity_counts = json.load(open(res / "entities/counts.json")) if (res / "entities/counts.json").exists() else {}
 
     not_applied = [x for x in search.values() if x["outcome"] == "decided, not applied"]
     changed = [r for r in rulings if r["changed"]]
@@ -180,7 +203,9 @@ def main(root):
     add("Questions the text leaves open and no Texas court in the CourtListener slice has "
         "answered. Each block computes with the reading under **Assumed**; the stub "
         "`theorem …_settled : Settled … := sorry` marks it. **Search** says why the "
-        "2026-12-11 case-law search left it open. Criminal grading and punishment (PE, "
+        "2026-12-11 case-law search left it open, and **Wider search** what the 2026-12-23 "
+        "one turned up. Readers saw short excerpts, so \"none found to decide it\" does not "
+        "mean no opinion does. Criminal grading and punishment (PE, "
         "HS, CR), limitation periods, damages caps and deadlines carry the most weight.\n\n")
     by = collections.defaultdict(list)
     for q in state_open:
@@ -200,6 +225,20 @@ def main(root):
             add(f"- **{q['name'].split('.CaseLaw.')[-1]}** ({secs}): {one_line(q['question'], 600)}\n"
                 f"  - Assumed: {one_line(q['assumed'], 400)}\n"
                 f"  - Search: {why}\n")
+            w = wide.get(q["name"])
+            short_name = short(q["name"]).replace(".CaseLaw.", ".")
+            if w is None:
+                add("  - Wider search: not run (question added since)\n")
+            elif not w.get("new_candidates"):
+                add("  - Wider search: no further candidate\n")
+            elif short_name in leads:
+                add(f"  - Wider search: {w['new_candidates']} more candidates, a lead not recorded: "
+                    f"{one_line(leads[short_name], 400)}\n")
+            else:
+                read = ("the top 3 read" if q["module"].replace("TxLaw.Rules.", "") in top3
+                        and w["new_candidates"] > 3 else "read")
+                add(f"  - Wider search: {w['new_candidates']} more candidates, {read} in excerpts, "
+                    "none found to decide it\n")
             if q["name"] in ag:
                 a = ag[q["name"]]
                 add(f"  - Attorney General ({'agrees' if a['agrees'] else 'disagrees'}): "
@@ -245,38 +284,104 @@ def main(root):
 
     # 2. Missing sources
     add("## 2. Sources missing or incomplete\n\n")
-    add("- **Texas Administrative Code**: not fetched. Agency rules carry much of the "
-        "detail statutes leave to them.\n")
-    add(f"- **Session laws**: {n(len(manifest) - len(missing_bills))} of {n(len(manifest))} "
-        "enrolled bills linked from source notes are on disk (`data/raw/session-laws/`); "
-        "not yet parsed or used. Missing: "
-        + "; ".join(f"{m['session']} {m['document']} ({m['status']})" for m in missing_bills) + ".\n")
-    weak = [f"{k} ({v.get('rules')} rules)" for k, v in court.items()
-            if isinstance(v, dict) and (v.get("rules") or 0) < 5]
-    faults = sum((v.get("not_found") or 0) for v in court.values() if isinstance(v, dict))
-    add(f"- **Court rules**: split into rules by `tools/court_rules.py`; the splitter fails "
-        f"on {', '.join(weak)}. {faults} statute citations in the rules name no section. "
-        "Not formalized.\n")
-    nocand = len([q for q in state_open if q["name"] not in with_cands])
+    tac = json.load(open(res / "tac.json")) if (res / "tac.json").exists() else {}
+    titles = [v for k, v in tac.items() if k.isdigit()]
+    index = root / "data/raw/tac/index/chapters.csv"
+    total = f" of {n(len(rows(index)))}" if index.exists() else ""
+    lii = sum(v.get("rules_from_lii", 0) for v in titles)
+    add(f"- **Texas Administrative Code**: {n(sum(v['rules'] for v in titles))} rules in "
+        f"{n(sum(v['chapters'] for v in titles))}{total} chapters are on disk "
+        f"(`data/derived/text/TAC-<title>.jsonl`), {n(lii)} of them from Cornell LII's copy, which "
+        "is not official and can trail the Secretary of State. The other chapters are not fetched: "
+        "`tools/fetch_tac_lii.py` takes one page every 10 seconds (LII's `Crawl-delay`), and the "
+        "Secretary of State sends one chapter per emailed request. Agency rules are not "
+        "formalized.\n")
+    wrong = [m for m in missing_bills if m["status"].startswith("link wrong")]
+    absent = [m for m in missing_bills if m not in wrong]
+    line = (f"- **Session laws**: {n(len(manifest) - len(missing_bills))} of {n(len(manifest))} "
+            "documents linked from source notes are on disk (`data/raw/session-laws/`)")
+    if wrong:
+        line += (f"; the other {len(wrong)} links are wrong in the statute HTML and the bills the "
+                 "notes name are on disk")
+    if absent:
+        line += "; missing: " + "; ".join(f"{m['session']} {m['document']} ({m['status']})" for m in absent)
+    laws = res / "session-laws" / "summary.json"
+    laws = json.load(open(laws)) if laws.exists() else {}
+    if "parse" in laws and "compared_with_current_text" in laws:
+        p, c = laws["parse"], laws["compared_with_current_text"]
+        line += (f". `tools/session_laws.py` parses them ({n(p['records'])} dated records for "
+                 f"{n(p['sections_with_records'])} sections; {n(p['parse_failures']['count'])} directives "
+                 "not understood), answers what a section said on a day, and `tools/case.py` quotes "
+                 f"that for stale claims. Of {n(c['sections_compared'])} sections, the newest parsed act "
+                 f"matches today's text exactly for {c['exact_share']:.1%}; the rest "
+                 "(`results/session-laws/summary.json`) are not all explained. Still missing: the bills "
+                 "of acts that source notes cite only by session and chapter, with no link (mostly older "
+                 "acts), so the text before them often cannot be given; dated Lean rules are still "
+                 "written by hand")
+    else:
+        line += "; not yet parsed (`tools/session_laws.py`)"
+    add(line + ".\n")
+    court_sets = [v for v in court.values() if isinstance(v, dict)]
+    court_rules = sum(v["rules"] for v in court_sets)
+    court_blocks = [r for r in rules
+                    if r["file"].startswith("TxLaw/Rules/Court/") and r["passes"] == "1"]
+    court_read = {c for r in court_blocks for c in r["court_cites"].split()}
+    add(f"- **Court rules**: {n(court_rules)} rules in {len(court_sets)} sets, split by "
+        "`tools/court_rules.py` and held as data with their cross-references checked "
+        f"(`TxLaw/CourtRulesData/`). {len(court['citation_faults'])} citations of statutes and "
+        f"{len(court['missing_rule_refs'])} citations of rules name nothing: stale citations, "
+        "misprints, history and defects in the rules' own words, each explained in "
+        f"`results/court-rules.json`. {len(court_blocks)} blocks (`TxLaw/Rules/Court/`) read "
+        f"{len(court_read)} rules and formalize their deadlines and other computable parts; "
+        f"**no block reads the other {n(court_rules - len(court_read))}**, and there is none for "
+        "the rules of professional or judicial conduct.\n")
+    summ = wide_all.get("summary", {})
+    searched = [wide[q["name"]] for q in open_qs if q["name"] in wide]
+    nocite = sum(1 for w in searched if not w.get("considered"))
+    with_new = [q for q in open_qs if wide.get(q["name"], {}).get("new_candidates")]
+    partly = sum(1 for q in with_new if q["module"].replace("TxLaw.Rules.", "") in top3
+                 and wide[q["name"]]["new_candidates"] > 3)
     add(f"- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's "
-        f"Caselaw Access Project is excluded by its robots.txt). {nocand} open questions have "
-        "no opinion citing their sections at all; the search read only the best 15 "
-        "candidates per question, so a deciding opinion that cites a section without the "
-        "question's words nearby could be missed.\n")
-    if entity_counts:
-        tot = sum(v["places"] for v in entity_counts.values())
-        add(f"- **Outside entities**: {n(tot)} places name a stub entity (the federal "
-            "government, the Governor, other states, ...) whose meaning is not defined "
-            "here (`results/entities/refs.csv`).\n")
+        f"Caselaw Access Project is excluded by its robots.txt). The wider search of "
+        f"{summ.get('run', '?')} ranked every citing opinion, not only the best 15. Of the "
+        f"{n(len(open_qs))} questions still open, {n(len(with_new))} have new candidates, all "
+        f"read only in short excerpts ({n(partly)} of them only the top 3); "
+        f"{n(len(searched) - len(with_new))} have none beyond those first read; no opinion was "
+        f"found for {n(nocite)} by citation, earlier article number or phrase; "
+        f"{n(len(open_qs) - len(searched))} were added after the search and are not searched.\n")
+    if (res / "entities/coverage.json").exists():
+        ec = json.load(open(res / "entities/coverage.json"))
+        t = ec["stub_places_by_tier"]
+        add(f"- **Outside entities**: {n(ec['stub_places'])} places name one of {ec['stubs']} stub "
+            "entities. Each stub now has a meaning cited to provisions on disk "
+            "(`TxLaw/Entities/Meanings.lean`), but not every place is defined by it: "
+            f"{n(t['texas'])} name something Texas law creates or recognizes (the Governor, the "
+            f"courts, the houses, the State, Houston, Harris County); {n(t['defined'])} are reached "
+            f"by a provision that defines the words; **{n(t['classified'])} name something outside "
+            "Texas law that it only classifies** (the federal government and federal law, other "
+            "states, Mexico, any neighboring state), whose own content is not here; and "
+            f"{n(t['other'])} use the words for something else (the U.S. Supreme Court, another "
+            "state's governor or, in a compact, each party state's; Colorado County), which has "
+            "no meaning recorded. Which case a "
+            "mention falls in is decided by patterns in `tools/entities.py`, not proved, and has "
+            "not been read place by place. The Administrative Code is not scanned "
+            "(`results/entities/refs.csv`, `counts.json`, `coverage.json`).\n")
     lp = root / "results/local/counts.json"
     if lp.exists():
         lc = json.load(open(lp))
         inn = sum(lc["by_stage"][k] for k in ("parsed", "checked", "rules"))
+        with open(root / "local/jurisdictions.csv", encoding="utf-8") as f:
+            js = list(csv.DictReader(f))
+        names = sorted(j["name"] for j in js if j["stage"] in ("parsed", "checked", "rules"))
+        walled = sum(j["stage"] == "located" and j["publisher"] in ("municode", "amlegal", "ecode360", "franklin", "codepublishing")
+                     for j in js)
         add(f"- **Counties and cities**: {inn} of {n(lc['counties'] + lc['places'])} Texas counties and "
-            f"incorporated places are in Lean (Houston, Harris County); {n(lc['by_stage']['listed'])} have no "
-            "recorded source yet. Most codes are on Municode, American Legal or eCode360, which close "
-            "their sites to Claude, so people save them in a browser (`local/README.md`, "
-            "`local/jurisdictions.csv`).\n")
+            f"incorporated places are in Lean ({', '.join(names)}); {n(lc['by_stage']['listed'])} have no "
+            f"recorded source yet. {n(walled)} of the located codes are with publishers that close their sites "
+            "to Claude (Municode, American Legal, eCode360, Code Publishing, and Franklin Legal, whose address "
+            "now redirects to General Code), so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`). What an "
+            "automated pass over the jurisdictions' own websites found, and which sites refused it, is in "
+            "`results/local/website-pass.csv`.\n")
     add("\n")
 
     # 3. Engineering work
@@ -312,12 +417,14 @@ def main(root):
 
     add("### 3.3 Other\n\n")
     add("- Apply the court readings in § 1.2 to their blocks, with a `Ruling` each.\n")
-    add("- Extend the case-law search past the top 15 candidates per question, and to "
-        "the questions added since (Houston).\n")
-    add("- Court rules: fix the splitter for the sets in § 2; formalize deadlines in "
-        "TRCP and TRAP the way the statute blocks do.\n")
-    add("- Session laws: parse the enrolled bills into dated section texts, so dated rules "
-        "can be checked against the bill rather than written by hand.\n")
+    add("- Read the case-law candidates the wider search found and nobody has read "
+        "(`results/caselaw-wide.json`, `results/caselaw-reading/`).\n")
+    add("- Court rules: formalize the deadlines in the rules no block in "
+        "`TxLaw/Rules/Court/` reads (§ 2), such as those of the ancillary writs and of "
+        "execution.\n")
+    add("- Session laws: map the acts that source notes cite only by chapter number to their "
+        "bills, so the dated lookup (`tools/session_laws.py . text`) can answer for them, and "
+        "read the unexplained mismatches (§ 2).\n")
     passing = sum(1 for r in rules if r.get("passes") == "1")
     add(f"- Keep `tools/check_rules.py` green: {passing} of {len(rules)} rules files pass now.\n\n")
 

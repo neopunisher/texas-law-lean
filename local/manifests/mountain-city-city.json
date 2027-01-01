@@ -1,0 +1,14 @@
+{
+ "id": "mountain-city-city",
+ "name": "Mountain City city",
+ "url": "https://www.mountaincitytx.gov/DocumentCenter/View/717",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/mountain-city-city/717.pdf",
+   "bytes": 1281430,
+   "sha256": "34faaf98762dacd3c11d09240019dc10f16897e2c5b3aa782411592403f6cc56"
+  }
+ ]
+}

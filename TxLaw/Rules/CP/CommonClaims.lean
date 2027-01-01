@@ -1371,7 +1371,19 @@ def preReportDepositions : OpenQuestion where
     section, allow oral depositions that the stay of (s) does not?"
   assumed := "No: (u) limits number and adds no kind of deposition."
 
-theorem preReportDepositions_settled : Settled preReportDepositions := sorry
+def preReportDepositions_ruling : Ruling preReportDepositions where
+  citation := "In re Huag, 175 S.W.3d 449, 456 (Tex. App.—Houston [1st Dist.] 2005, orig. proceeding)"
+  opinion := 1369661
+  court := .appeals
+  words := "accordingly, we hold that subsection 74.351(s) of the TMLA defines the types of permissible \
+    discovery excepted from the stay imposed prior to service of the expert's report and that \
+    subsection 74.351(u) restricts all claimants collectively to taking not more than two \
+    depositions of the types permitted by subsection 74.351(s) during the stay."
+  holding := "No. Subsection (u) caps the number of depositions of the kinds (s) already permits; it does \
+    not allow an oral deposition that the stay forbids."
+  changed := false
+  currency := "§ 74.351(s) and (u) read today as the opinion quotes them; the amendments to § 74.351 since \
+    2005 did not change them."
 
 def oldCorporation : OpenQuestion where
   sections := [(.CP, "38.001")]
@@ -1381,7 +1393,22 @@ def oldCorporation : OpenQuestion where
     S.W.2d 543 (Tex. 1998), affirmed a § 38.001(8) award against a law firm \
     partnership without discussing the point."
 
-theorem oldCorporation_settled : Settled oldCorporation := sorry
+def oldCorporation_ruling : Ruling oldCorporation where
+  citation := "Alta Mesa Holdings, L.P. v. Ives, 488 S.W.3d 438, 452-55 (Tex. App.—Houston [14th Dist.] \
+    2016, pet. denied)"
+  opinion := 3195052
+  court := .appeals
+  words := "Appellants contend that as limited liability companies, TMRX and Acquisition Sub are \
+    excluded from the entities against which attorney’s fees may be recovered under section \
+    38.001: individuals and corporations. We agree."
+  holding := "No. Before September 1, 2021, § 38.001 did not allow fees against a limited liability \
+    company; the court had already held the same for a limited liability partnership (Fleming & \
+    Assocs. v. Barton, 425 S.W.3d 560) and says so. Bohatch v. Butler & Binion, 977 S.W.2d 543 \
+    (Tex. 1998), affirmed an award against a law firm partnership without discussing the point."
+  changed := false
+  currency := "The question is about the words in force before H.B. 1578 (2021), which the opinion \
+    construed; that Act added other kinds of organizations for actions commenced on or after \
+    September 1, 2021."
 
 def singleActEndangers : OpenQuestion where
   sections := [(.FA, "161.001")]

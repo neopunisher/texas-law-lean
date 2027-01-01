@@ -469,11 +469,35 @@ def lateDenialReview : OpenQuestion where
   assumed := "All three (`l`); `lIncompetencyReviewable` leaves a finding of incompetency \
     reviewable."
 
-theorem expertsOwnChange_settled : Settled expertsOwnChange := sorry
+def expertsOwnChange_ruling : Ruling expertsOwnChange where
+  citation := "Ex parte Robbins, 478 S.W.3d 678, 690-92 (Tex. Crim. App. 2014), reh'g dism'd as \
+    improvidently granted, 560 S.W.3d 130 (Tex. Crim. App. 2016)"
+  opinion := 9812321
+  court := .highest
+  words := "Moore’s opinion labeling cause of death as “undetermined” was not available at the time of \
+    trial because her scientific knowledge has changed since the applicable trial date."
+  holding := "Yes. A change in one testifying expert's own scientific knowledge is a change in \
+    \"scientific knowledge\" under the 2013 words of art. 11.073(d). Five judges to four."
+  changed := false
+  currency := "H.B. 3724 (2015) added \"a testifying expert's scientific knowledge\" to art. 11.073(d), \
+    writing the answer into the text; art. 11.073 has not been amended since."
 theorem pendingIn2015_settled : Settled pendingIn2015 := sorry
 theorem measuredFrom_settled : Settled measuredFrom := sorry
 theorem eitherLimb_settled : Settled eitherLimb := sorry
-theorem rationalUnderstandingRequired_settled : Settled rationalUnderstandingRequired := sorry
+def rationalUnderstandingRequired_ruling : Ruling rationalUnderstandingRequired where
+  citation := "Battaglia v. State, 537 S.W.3d 57 (Tex. Crim. App. 2017)"
+  opinion := 5288473
+  court := .highest
+  words := "we hold that a prisoner is competent to be executed under Article 46.05 if he knows he is to \
+    be executed by the State, he knows the reason he is to be executed, he knows that the \
+    execution is imminent, and, despite any delusional beliefs or other mental illness he may \
+    have, and despite the fact that he may deny having committed the’ capital offense, he \
+    comprehends that there is a “causal link” between his capital offense and his imminent \
+    execution, beyond merely identifying the State’s articulated rationale for the execution."
+  holding := "A rational understanding: the prisoner must comprehend the causal link between the offense \
+    and the execution, beyond being able to identify the State's stated reason."
+  changed := false
+  currency := "Art. 46.05 was last amended in 2007 (H.B. 1545), before the opinion."
 theorem lateDenialReview_settled : Settled lateDenialReview := sorry
 
 end CaseLaw

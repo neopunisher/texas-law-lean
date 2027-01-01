@@ -1,0 +1,414 @@
+{
+ "id": "travis-county",
+ "name": "Travis County",
+ "url": "https://www.traviscountytx.gov/commissioners-court/county-code",
+ "edition": "Travis County Code chapter PDFs as posted 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/travis-county/116_Family_Medical.pdf",
+   "bytes": 284686,
+   "sha256": "c7cf66cc72db465a2cb26ee6ff87205d0d667474fe349a7c9cc050a4ea9f3b7a"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch-110_Employee-Policies_all-employees.pdf",
+   "bytes": 455699,
+   "sha256": "be9b2bf4dcf4d89ebdb5d10bc70aeb711cae7c0ed32559e7d96381b25a5fb9b3"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch.-268_Alarm_System_Rules.pdf",
+   "bytes": 144128,
+   "sha256": "682384b7625c4a38f62a272524456b493e539b43895da57b6b78710c74de2a3f"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch.482_Development_Regulations.pdf",
+   "bytes": 4962500,
+   "sha256": "0c1913e753019aaa513dd174da9ee17590b03ae937f80fb71062fe22f38f5ea4"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._112_Affirmative_Action.pdf",
+   "bytes": 1481748,
+   "sha256": "cdfba052e177a5bb301c40d00500d08632f008cf77396ae48f1b7525ffb16fa8"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._113_ADA_Grievance_Procedures.pdf",
+   "bytes": 123200,
+   "sha256": "0898b3ec6001b377f553903291839c56cb35c2b112134063d12d015286dcc8ba"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._115_Drug_and_Alcohol_Policy.pdf",
+   "bytes": 319989,
+   "sha256": "c5309d0ecd64bc1a03d2d7422580ce06958a32ec95549c81e09ea107211227a6"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._117_Employee_Health_Benefit_Fund.pdf",
+   "bytes": 279819,
+   "sha256": "136020d53853eba5e8ce832ea27aab23f73334f599d0d46718f5d5d98bf398fd"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._120_HIPAA_Compliance_Program.pdf",
+   "bytes": 178648,
+   "sha256": "ea912a58827dcdc8ce856e2963890b6f8fc7ba25992b445432f91ec9e8758b73"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._130_Vehicle__Equipment_Safety_Policy.pdf",
+   "bytes": 198185,
+   "sha256": "0452c803e35f9a7cae14e4186786dd614372b7b6f8d6cd8871da3a3e6fe3f07e"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._139_Mobile_Electronic_Devices.pdf",
+   "bytes": 201570,
+   "sha256": "746c638e338f268d50d1bb97ced65b23c653306636a1510639c8338c0c7a2545"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._140_Use_of_County-Owned_Passenger_While_Off-Duty.pdf",
+   "bytes": 220151,
+   "sha256": "59e7be2e473b83b8f491ef8da9baea90f8a507f7f9d7c1c573fba1a13b4250ec"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._161_Parking.pdf",
+   "bytes": 107516,
+   "sha256": "c9b6fb20931ccd1030edb8bc4106d442489c3ad8b71084f80ddfe5ed960f0a95"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._171_Speech_Activities_on_Travis_County_Premises.pdf",
+   "bytes": 143736,
+   "sha256": "d44c1decbb7895737c5c277f90b10ff3848e4c6deab5f7e83a37340b883f48c9"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._173_Service_Animals_at_County_Facilities.pdf",
+   "bytes": 126469,
+   "sha256": "ff850bbfebd89ee5dc98998e42893ebee8fcf4edfc144129986c12ab987a2c3e"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._1_Commissioners_Court_Rules_of_Procedure.pdf",
+   "bytes": 184801,
+   "sha256": "7e4fb41eb9df5b5ed2ac675b397a1a489c2cf008ab23ffb001fab4c6050098f7"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._238_Law_Library.pdf",
+   "bytes": 180195,
+   "sha256": "a96a38e7d8dc63e9f8a23506398b18e87bd76a9d833a9dc1b883f9f8300d1c77"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._23_Investment_Policies_and_Procedure.pdf",
+   "bytes": 325259,
+   "sha256": "fa06004f3e2ba0bad6520dba80f86f5ded30ba3b457e9ba82e88d989568ce418"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._249_Junkyards_Automotive_Wrecking_and_Salvage_Yard.pdf",
+   "bytes": 190144,
+   "sha256": "6b7286504a7616ba783b3822bd8f955d3b66769b7bf85b3992a999c988b9d2a1"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._250_Sexually_Oriented_Businesses.pdf",
+   "bytes": 319211,
+   "sha256": "d1141c0075fbcd5690813d5e6ac6601f2722ca22f52fa7ec447fb2f1d366e34a"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._253_Vector_Control.pdf",
+   "bytes": 144159,
+   "sha256": "da5cc8b4ae0bc223c0abf1cb13d5fd2b37e58ac319185e44cec4beb40c16cb6c"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._260_Public_Swimming_Pools.pdf",
+   "bytes": 165346,
+   "sha256": "39d1d4362abe4c9750c5aecedc4c4c556efaf9c51b413675939a7931e14dec91"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._261_Abatement_of_Nuisances_1.pdf",
+   "bytes": 184240,
+   "sha256": "53f62c02ae25cfbcabb7d3405fcc7e8e5d0dddc53c79f74c839e08f3c7ac6a6e"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._269_TCSO_Non-Consent_Towing.pdf",
+   "bytes": 157178,
+   "sha256": "24021d4690f278467533f93d4a92229a7f1321eadfe51fd31c857008f7492768"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._272_Basic_Needs_Assistance_Policy.pdf",
+   "bytes": 154389,
+   "sha256": "c83a3531bcc3b22c653a4284e498536cedcf2965eff9acf9111d01e58b940f77"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._273_Indigent_Funeral_Services_Policy.pdf",
+   "bytes": 167118,
+   "sha256": "2c2bc41c7a94fbcab5d75b903c1563778f16e5279d5fcbcde11fc1805d2b506b"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._277_Affordable_and_Fair_Housing.pdf",
+   "bytes": 213979,
+   "sha256": "bab096b34893f84de554312ab0ff37f9ad398e046edf613dadad0eee80fa2f0c"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._278_CARES_Act_and_Rental_and_Mortgage_Assistance.pdf",
+   "bytes": 150959,
+   "sha256": "c1835c2d491e8d25b3ab62e652dba981740cdfd8621df26206128973f8513b1a"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._279_Home_Repair_and_Rehabilitation_Services.pdf",
+   "bytes": 143976,
+   "sha256": "8d70478e6b5cbb0895d75f0f49b2d587ab5363d0396c7bb8071c7eb8c38a8e13"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._28_Economic_Development_Incentives.pdf",
+   "bytes": 309361,
+   "sha256": "3d85f0638a51ae2ee3b686f100fd714bcf68e8ea3829ae7031c94915fd73a457"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._2_Code_Interpretation_Amendment_and_Publication.pdf",
+   "bytes": 247899,
+   "sha256": "12e09fbf334455d038aade4cba3a7a6e9ff54b790aef1f8953067d6ceddbc806"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._304_Prohibited_Discharge.pdf",
+   "bytes": 136271,
+   "sha256": "7a339ed3f4180df0b8c789585b121a824faa0dd215a37362a3d75c8e023ebcf0"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._33_Ethics_Policy.pdf",
+   "bytes": 589525,
+   "sha256": "a2c61fbd1cc6665a6ca6abae6157d265643be16e7c7123ac781d7459157bd588"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._383_Road_District.pdf",
+   "bytes": 336383,
+   "sha256": "951bd3349de9bbbe54b2d28bb38367371362d2a4b762b07ca8558b66b4c32f65"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._384_Substandard_Roads.pdf",
+   "bytes": 196869,
+   "sha256": "8223f2f4aac794ec09f4b227ba322113c4730fb9af1da5744e32b7f04f7db86e"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._3_Financial_Disclosure_Reporting.pdf",
+   "bytes": 189392,
+   "sha256": "ecb982150eb119e2b048157ee83caa5542fabd7e3e5f220f6ccdbe347699342e"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._43_Television.pdf",
+   "bytes": 205908,
+   "sha256": "7d5614ec63c53d773cc6596bce30074127e30fc8c783a2657e4515ee01212094"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._46_Printing.pdf",
+   "bytes": 177019,
+   "sha256": "e2692ef4f83700d48039bbbccd7a5ab9fa6bc5c09906fe49d20be2b1fb7ce493"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch._481_Public_Improvement_District.pdf",
+   "bytes": 280496,
+   "sha256": "c55c71c3dbd08a7d16e13e663f0fafd4916069ecf8c572948f8f287db60eafc9"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch252_Animal_Control.pdf",
+   "bytes": 172856,
+   "sha256": "c0c73417fcde64390c197fe85136bf39460b0460632cb3b5d99c1ee792ac7dc3"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch31_Risk_Management.pdf",
+   "bytes": 440527,
+   "sha256": "4238c366ff106d06f64c98771c0bcc8f1a357f22560e10e0bdb330411cd188bd"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch448_Rules_On-Site_Sewage_Facilities.pdf",
+   "bytes": 260970,
+   "sha256": "09fe69d50c2c478786329c0cde0921d4ed0a22f2b0e4dc21efb91863b6401651"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch_136_Acceptable_Use_of_Information_Technology.pdf",
+   "bytes": 229406,
+   "sha256": "39a75b676b921d26f426ab146fc3b0aa73805770959ff563abadc50a082b8db5"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch_22_Debt_Policy.pdf",
+   "bytes": 162836,
+   "sha256": "e48c9baeb554f54d7ec8547be27c22af4412891508a3edb143f792e2a0aa12db"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch_232_County_Parks.pdf",
+   "bytes": 205768,
+   "sha256": "d4337dca7d424877d897f2c8618628e6fb8603d5cdb21b336e2592dba9a7a427"
+  },
+  {
+   "file": "data/raw/local/travis-county/Ch_464_Floodplain_Management.pdf",
+   "bytes": 411612,
+   "sha256": "bb112d2ca93a32a96c05185bbcf585596067ce59722b12f0ed621ed1953bac6a"
+  },
+  {
+   "file": "data/raw/local/travis-county/Employees_Who.pdf",
+   "bytes": 491673,
+   "sha256": "2948ee9514cc4a3d34c9a8b4606811dd202f1cef100f38ea1145f505dd38ef82"
+  },
+  {
+   "file": "data/raw/local/travis-county/Grants_Administration_Policy.pdf",
+   "bytes": 192724,
+   "sha256": "c3c8948cdcd914bf91d57b36525d0436845b6753abdee1f32c9117ccecd74b9a"
+  },
+  {
+   "file": "data/raw/local/travis-county/Reserves_and_Fund_Balance.pdf",
+   "bytes": 152510,
+   "sha256": "ec4681732767d2108e338cb3037eb5a3b7906a4d7c710416ca92945431b0fba4"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap-114.pdf",
+   "bytes": 354689,
+   "sha256": "2db10670c6b20e9e019c050b9ff58bed7c6e147520bc139071650fcffb165673"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap134.pdf",
+   "bytes": 368103,
+   "sha256": "a7d4d173e53e9cf954946341f28c0a599add543543135b92d0aa8fa123e515cb"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap135.pdf",
+   "bytes": 169844,
+   "sha256": "9bbe16e01a278f052dd7b86b086e56c3a0692a6ba9baf58ae87d9a1d648ae141"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap157.pdf",
+   "bytes": 114234,
+   "sha256": "4b45c3841266d6104284ab4e8d81e83d677811b8a8950ff695f89f6cd22416dc"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap201.pdf",
+   "bytes": 321979,
+   "sha256": "6a4c2d686bc0632a8cfc3cc35bc955a61f1231918efc57304c825c4076526679"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap230.pdf",
+   "bytes": 117829,
+   "sha256": "e30ee8ba35d07d4797b3f7e46eb5a18781b2b847a4d5561a50a5e38e6a248990"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap244.pdf",
+   "bytes": 98883,
+   "sha256": "35c606213ac1d0118e71b2b199e3f07b2d3bc938b4cb4a96eb4e5291c1ab667b"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap245.pdf",
+   "bytes": 204432,
+   "sha256": "e96cc8e8c43216503d218fc6579216ab3dbab082d1ed31f493def5143d1a9e1a"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap247.pdf",
+   "bytes": 124458,
+   "sha256": "13a636028c7f8470db8f9d028f20381148d0e18a22951fa3ee09fc782fcec0da"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap251.pdf",
+   "bytes": 112071,
+   "sha256": "e53a6f7e67e351e1288f85ee30fdae3921a0b8762db6a316162d23f6fa3040b8"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap258.pdf",
+   "bytes": 92841,
+   "sha256": "eebd43f22f6c5dacee889086aaefec8a5146a902977e15691cf178832f6a6b83"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap267.pdf",
+   "bytes": 97566,
+   "sha256": "27d8d85249436cc61d992b338c26e49b938c4ef9e43273b54e211588fdf1a6a4"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap27.pdf",
+   "bytes": 250961,
+   "sha256": "93a2e7bbc01faf194ac49fbdcfee7f08336fe2ab835763dfd52351f13ae6d3b9"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap274.pdf",
+   "bytes": 65474,
+   "sha256": "e13995a15f4ff28d0df9672b8f1cede0c2fdb20f03bd51cf6caef5a8b4365191"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap275.pdf",
+   "bytes": 109853,
+   "sha256": "45b83207aadec7628e305a27b8629d0cd9a9657d43ba6dac14509163a38944be"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap29.pdf",
+   "bytes": 95499,
+   "sha256": "c2f859de2c2c2caa79964e3db7098138ee7173a19b5e6070a87a6a9b09c03bcd"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap30.pdf",
+   "bytes": 163353,
+   "sha256": "e583c51981a05b4bda2e1289db44f38d07cfcbab00663ef35f1850d81d845a86"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap305.pdf",
+   "bytes": 27799,
+   "sha256": "b10bc78b4fb14864a519e423b6ad14f3d7982895033202aa865041749b1c050a"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap306.pdf",
+   "bytes": 29153,
+   "sha256": "71036d1ea9245c6cabd3a78f62f514e9fa5299040b3d6fe8f0bd10e68885ea5f"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap307.pdf",
+   "bytes": 34661,
+   "sha256": "4a5f9a6a4f2569d6489bfe82f713c3ddd85a66460e57643df76fc7899986c3c6"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap311.pdf",
+   "bytes": 156308,
+   "sha256": "80cee86feabaee9ce8f3cc3f106b53095987d7d97d26903bff6e09d23a1966e6"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap312.pdf",
+   "bytes": 72459,
+   "sha256": "dccbc0356eefb45f04dd32dc89756b2f894ba2ce519be61270862bf092061478"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap32.pdf",
+   "bytes": 303310,
+   "sha256": "4fbb6d1fa9ec7fc55e9c85a2ef7c833a64cd7134141ca1c919f51204bb73d555"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap360.pdf",
+   "bytes": 98280,
+   "sha256": "c1ff22c0677291227e6d49928f405d9b99ae2f0a8b6833c81d294cf95b9aa402"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap38.pdf",
+   "bytes": 31684,
+   "sha256": "137484548d2e5926013a18aea2f44f8aab05e3eef7b7dfac5a5a918f9b167dff"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap386.pdf",
+   "bytes": 281588,
+   "sha256": "dc45d1a714298fb60e0a58b06a0699c1f08302940f7b4d66d913d63c566c340a"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap387.pdf",
+   "bytes": 204363,
+   "sha256": "cf36e5540e5f75bed7787070b260c600f503a6242eddfabcff98f0eeb33c4acf"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap40.pdf",
+   "bytes": 77229,
+   "sha256": "e518cbdfc729d3d1dffb7946884eb7b633c09a77f7951061ce8bd5938dd039f8"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap41.pdf",
+   "bytes": 54186,
+   "sha256": "f633c75431ab3a037872ecf28fc87329f1dd239d784e5d46264247a622ce5b13"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap42.pdf",
+   "bytes": 180721,
+   "sha256": "0408c7ec7f503d5819f9e3f6fca9fc1235faadda26613a94f4f2479300c15002"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap480.pdf",
+   "bytes": 131567,
+   "sha256": "6ab70217f9742e90c09e979a811ba694676d81d2ea6c30b9e4497b2f15980f7f"
+  },
+  {
+   "file": "data/raw/local/travis-county/chap56.pdf",
+   "bytes": 100782,
+   "sha256": "c8a6c5c74c39d434558f0ce33d8dd1213fd1a799c96ec72e875af87bb02136a4"
+  }
+ ]
+}

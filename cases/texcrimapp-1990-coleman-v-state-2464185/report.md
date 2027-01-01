@@ -12,13 +12,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The parole instruction under art. 37.07, § 4 as then enacted was not lawfully owed  
   `paroleCharge offense trialDay aggravatedRobberyCount = ParoleCharge.notOwed`
-  — dated rule: checked against the text in force on 1986-06-01; the 139 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 64 more
+  — dated rule: checked against the text in force on 1986-06-01; the 141 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 66 more
 - ✓ rejected by the court; the rules agree: Court of appeals: the § 4 instruction was one the court could give  
   `paroleCharge offense trialDay aggravatedRobberyCount = ParoleCharge.halfOrThirty`
   — the rules give `CR.JuryChargeAndPunishment.ParoleCharge.notOwed`; the rejected result was `CR.JuryChargeAndPunishment.ParoleCharge.halfOrThirty`
-  — dated rule: checked against the text in force on 1986-06-01; the 139 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 64 more
+  — dated rule: checked against the text in force on 1986-06-01; the 141 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 66 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -55,7 +55,7 @@ date 1986 6 1
 | `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.quarterOrFifteenNoCredit` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
 | `JuryChargeAndPunishment.paroleCharge` | `CR.JuryChargeAndPunishment.ParoleCharge.notOwed` | The instruction lawfully owed at a trial held on `trial`. § 4 as first enacted (1985) violated the Texas Constitution (*Rose v. State*, 752 S.W.2d 529); after art. IV, § 11(a) was amended it was reenacted effective 7 November 1989. Error under the struck statute was reviewed for harm beyond a reasonable doubt, not under art. 36.19. |
 
-**Amended since 1986-06-01** (the trial (stand-in: between the offense and the 1987 appeal)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; and 64 more
+**Amended since 1986-06-01** (the trial (stand-in: between the offense and the 1987 appeal)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; and 66 more
 
 Open questions these results assume an answer to:
 

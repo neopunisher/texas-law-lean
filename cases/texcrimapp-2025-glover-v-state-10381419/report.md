@@ -28,6 +28,35 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 2022-01-10; the 4 later amendments to its sections are accounted for
   — other cited sections amended since: 2023-09-01 H.B. 165: PE 1.07; 2024-02-06 S.B. 4: PE 20.05; 2025-01-01 H.B. 4504: PE 1.07
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 30.02 on 2022-01-10
+
+Text: current text with 883/SB00004F (eff. 2024-02-06, SECTION 8) undone; each step matched the text.
+
+> Transition, SECTION 12 of 883/SB00004F: The changes in law made by this Act apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act i …
+
+```text
+Sec. 30.02. BURGLARY. (a) A person commits an offense if, without the effective consent of the owner, the person:
+(1) enters a habitation, or a building (or any portion of a building) not then open to the public, with intent to commit a felony, theft, or an assault; or
+(2) remains concealed, with intent to commit a felony, theft, or an assault, in a building or habitation; or
+(3) enters a building or habitation and commits or attempts to commit a felony, theft, or an assault.
+(b) For purposes of this section, "enter" means to intrude:
+(1) any part of the body; or
+(2) any physical object connected with the body.
+(c) Except as provided in Subsection (c-1) or (d), an offense under this section is a:
+(1) state jail felony if committed in a building other than a habitation; or
+(2) felony of the second degree if committed in a habitation.
+(c-1) An offense under this section is a felony of the third degree if:
+(1) the premises are a commercial building in which a controlled substance is generally stored, including a pharmacy, clinic, hospital, nursing facility, or warehouse; and
+(2) the person entered or remained concealed in that building with intent to commit a theft of a controlled substance.
+(d) An offense under this section is a felony of the first degree if:
+(1) the premises are a habitation; and
+(2) any party to the offense entered the habitation with intent to commit a felony other than felony theft or committed or attempted to commit a felony other than felony theft.
+```
+
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
 Facts as formalized:

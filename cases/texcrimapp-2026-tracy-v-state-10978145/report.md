@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Attempted sexual performance of a child is a lesser included offense of the completed one  
   `lesserIncluded attempted performance = true`
-  — other cited sections amended since: 2021-09-01 S.B. 768: CR 42A.054, PE 71.023; 2021-09-01 H.B. 375: PE 21.02, PE 71.02; 2023-05-29 S.B. 224: PE 71.02; 2023-09-01 H.B. 1227: CR 42A.054; and 13 more
+  — other cited sections amended since: 2021-09-01 S.B. 768: CR 42A.054, PE 71.023; 2021-09-01 H.B. 375: PE 21.02, PE 71.02; 2023-05-29 S.B. 224: PE 71.02; 2023-09-01 H.B. 1227: CR 42A.054; and 15 more
 - ✓ proved: The attempt is a third degree felony  
   `CulpabilityAndParties.s15_01d committed Grade.second = some Grade.third`
   — dated rule: checked against the text in force on 2020-05-15; the 5 later amendments to its sections are accounted for
@@ -58,7 +58,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.s3709_4` | `true` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
 | `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 
-**Amended since 2020-05-15** (the offense was committed); rows that take no date read today's text: 2021-09-01 S.B. 768: CR 42A.054, PE 71.023; 2021-09-01 H.B. 375: PE 21.02, PE 71.02; 2023-05-29 S.B. 224: PE 71.02; 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 4595: PE 12.35; 2023-09-01 H.B. 1442: PE 71.02; 2023-09-01 H.B. 4635: PE 71.02; 2023-09-01 H.B. 6: PE 71.02; 2023-09-01 S.B. 1900: PE 71.02, PE 71.023; 2023-09-01 H.B. 1819: PE 8.07; 2025-05-30 S.B. 1646: PE 71.02; 2025-09-01 H.B. 1422: CR 42A.054, PE 12.35, PE 12.42, PE 22.021; and 5 more
+**Amended since 2020-05-15** (the offense was committed); rows that take no date read today's text: 2021-09-01 S.B. 768: CR 42A.054, PE 71.023; 2021-09-01 H.B. 375: PE 21.02, PE 71.02; 2023-05-29 S.B. 224: PE 71.02; 2023-09-01 H.B. 1227: CR 42A.054; 2023-09-01 H.B. 4595: PE 12.35; 2023-09-01 H.B. 1442: PE 71.02; 2023-09-01 H.B. 4635: PE 71.02; 2023-09-01 H.B. 6: PE 71.02; 2023-09-01 S.B. 1900: PE 71.02, PE 71.023; 2023-09-01 H.B. 1819: PE 8.07; 2025 S.B. 1646: PE 71.02; 2025 S.B. 20: PE 71.02; and 7 more
 
 Open questions these results assume an answer to:
 

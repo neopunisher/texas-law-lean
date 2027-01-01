@@ -29,9 +29,6 @@ witness and a `CaseLaw` entry at the end:
   can put the ruling deadline arbitrarily late (`start_reading_leaves_ruling_unbounded`).
 * § 27.003(c) suspends discovery "until the court has ruled"; if the motion is
   denied by operation of law, the court never rules (`literal_stay_never_ends`).
-* § 27.009(a) opens "Except as provided by Subsection (c)"; whether that
-  removes all of (a) or only its fee award for a compulsory counterclaim is
-  open (`counterclaim_readings_differ`).
 * § 27.004 says "in no event" after 90 or 120 days; whether § 311.014(b) still
   carries such a last day past a weekend or holiday (`s004ab`, `s004c`).
 * § 27.003(d) and (e) count back from the hearing; whether § 311.014(b) moves a
@@ -43,6 +40,11 @@ deadline is not void and displaces the denial by operation of law under
 § 27.008(a); a late grant is error, but harmless if made within the 20 days in
 which the movant could have appealed the denial (`disposition`,
 `lateGrantHarmless`, `late_ruling_displaces_denial`).
+
+§ 27.009(a) opens "Except as provided by Subsection (c)". A court of appeals
+has held that this removes only the fee award for a dismissed compulsory
+counterclaim: court costs stay mandatory and sanctions discretionary
+(`CaseLaw.counterclaimException_ruling`, `compulsory_counterclaim_table`).
 
 Two points that look open are settled by the printed text and are recorded as
 such, not as questions: § 27.004(a)'s "must be set" limits the hearing date
@@ -370,16 +372,21 @@ def s003c (t : Timeline) (allowed : Bool) (day : Nat) : Bool :=
     | none => true
     | some r => day < r
 
-/-- § 27.009(a)(1): on dismissal the court "shall award to the moving party
-court costs and reasonable attorney's fees", "Except as provided by Subsection
-(c)". **A choice:** that exception takes the whole of (a) away from a dismissed
-compulsory counterclaim (`counterclaim_readings_differ`). -/
+/-- § 27.009(a)(1), the **attorney's fees**: on dismissal the court "shall award
+to the moving party ... reasonable attorney's fees", "Except as provided by
+Subsection (c)", which gives a dismissed compulsory counterclaim its own fee
+rule. -/
 def s009a1 (dismissed : Bool) (f : FeeFacts) : Award :=
   if dismissed && !f.compulsoryCounterclaim then .mandatory else .unavailable
 
-/-- § 27.009(a)(2): the court "may award ... sanctions", same exception. -/
-def s009a2 (dismissed : Bool) (f : FeeFacts) : Award :=
-  if dismissed && !f.compulsoryCounterclaim then .discretionary else .unavailable
+/-- § 27.009(a)(1), the **court costs**: mandatory on every dismissal. The
+exception for (c) speaks only to fees (*Doe v. Cruz*). -/
+def s009a1Costs (dismissed : Bool) : Award := if dismissed then .mandatory else .unavailable
+
+/-- § 27.009(a)(2): the court "may award ... sanctions"; the exception for (c)
+does not reach them (*Doe v. Cruz*). -/
+def s009a2 (dismissed : Bool) (_ : FeeFacts) : Award :=
+  if dismissed then .discretionary else .unavailable
 
 /-- § 27.009(b): if the motion "is frivolous or solely intended to delay, the
 court may award court costs and reasonable attorney's fees to the responding
@@ -397,11 +404,6 @@ def movantFees (dismissed : Bool) (f : FeeFacts) : Award :=
   match s009a1 dismissed f with
   | .mandatory => .mandatory
   | _ => s009c dismissed f
-
-/-- The other reading: "Except as provided by Subsection (c)" displaces only the fee
-award; court costs stay mandatory on any dismissal. -/
-def movantCostsFeeOnlyException (dismissed : Bool) : Award :=
-  if dismissed then .mandatory else .unavailable
 
 /-! ## 3. Statements and proofs -/
 
@@ -745,13 +747,14 @@ example : let f : FeeFacts := { motionFrivolous := true }
     movantFees true f = .mandatory ∧ s009b f = .discretionary := by
   decide
 
-/-- **The scope of "Except as provided by Subsection (c)" matters.** For a
-dismissed compulsory counterclaim, court costs are unavailable under § 27.009
-if the exception removes all of (a), and mandatory if it removes only the fee
-award. -/
-theorem counterclaim_readings_differ :
-    s009a1 true { compulsoryCounterclaim := true } = .unavailable ∧
-    movantCostsFeeOnlyException true = .mandatory := by decide
+/-- **A dismissed compulsory counterclaim.** Court costs stay mandatory and
+sanctions discretionary; the movant's fees are discretionary under (c) only if
+the counterclaim is frivolous or solely for delay. -/
+theorem compulsory_counterclaim_table (frivolous : Bool) :
+    let f : FeeFacts := { compulsoryCounterclaim := true, counterclaimFrivolous := frivolous }
+    s009a1Costs true = .mandatory ∧ s009a2 true f = .discretionary ∧
+    movantFees true f = if frivolous then .discretionary else .unavailable := by
+  cases frivolous <;> exact ⟨rfl, rfl, rfl⟩
 
 /-! ### Questions for case law
 
@@ -782,12 +785,13 @@ def stayAfterDeemedDenial : OpenQuestion where
     discovery stay of § 27.003(c), which lasts 'until the court has ruled', end?"
   assumed := "Yes, on the day after the § 27.005(a) deadline (`s003c`)."
 
-/-- `s009a1`, `s009a2`, `movantFees`; see `counterclaim_readings_differ`. -/
+/-- `s009a1`, `s009a1Costs`, `s009a2`, `movantFees`; see `compulsory_counterclaim_table`. -/
 def counterclaimException : OpenQuestion where
   sections := [(.CP, "27.009")]
   question := "Does 'Except as provided by Subsection (c)' in § 27.009(a) remove all of (a) \
     (costs, fees and sanctions) when a compulsory counterclaim is dismissed, or only the fee award?"
-  assumed := "All of (a) (`s009a1`, `s009a2`)."
+  assumed := "Only the fee award (`s009a1Costs`, `s009a2`), following Doe v. Cruz; first \
+    written as all of (a)."
 
 /-- `s004ab`, `s004c`. -/
 def capsPastWeekend : OpenQuestion where
@@ -829,7 +833,21 @@ def lateRuling_ruling : Ruling lateRuling where
     current 'hearing on the motion concludes' form. No amendment to either section since; the \
     answer applies to the current text."
 theorem stayAfterDeemedDenial_settled : Settled stayAfterDeemedDenial := sorry
-theorem counterclaimException_settled : Settled counterclaimException := sorry
+def counterclaimException_ruling : Ruling counterclaimException where
+  citation := "John Doe v. Cruz, 683 S.W.3d 475 (Tex. App.—San Antonio 2023, no pet.) (op. on reh'g)"
+  opinion := 9906855
+  court := .appeals
+  words := "Here, the clause “Except as provided by Subsection (c)” and the cross-reference to \
+    subsection (c) indicates that subsection (a) applies, unless there is any conflict with \
+    subsection (c), in which case subsection (c) applies. Because the only such conflict \
+    concerns attorney’s fees related to compulsory counterclaims, subsection (a) applies in all \
+    other respects."
+  holding := "Only the fee award. When a compulsory counterclaim is dismissed, court costs are still \
+    mandatory under § 27.009(a)(1) and sanctions still discretionary under (a)(2); attorney's \
+    fees are available only under (c)."
+  changed := true
+  currency := "The opinion construed the words H.B. 2730 put in § 27.009 effective September 1, 2019; the \
+    section has not been amended since."
 theorem capsPastWeekend_settled : Settled capsPastWeekend := sorry
 theorem backwardDaysPastWeekend_settled : Settled backwardDaysPastWeekend := sorry
 

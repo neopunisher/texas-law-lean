@@ -13,21 +13,47 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The State's proof of aggravated robbery also proved aggravated assault (art. 37.09(1))  
   `lesserIncluded aggravatedAssault aggravatedRobbery = true`
   — amended since 1977-02-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
-  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 71 more
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 73 more
 - ◌ stale, holds under today's text: No error in refusing the requested charge on aggravated assault  
   `defenseEntitled true aggravatedAssault aggravatedRobbery [stateEvidence] = false`
   — amended since 1977-02-01 and not accounted for: 1981-06-12 (act): CR 36.14; 1981-09-01 (act): CR 37.07; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; and 18 more
-  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 71 more
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 73 more
 - ◌ stale, holds under today's text: With the prior found true the jury could assess life or 15 to 99 years (§ 12.42(c))  
   `PE.RepeatFelonyOffenders.punishment watson = PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15`
   — amended since 1977-02-01 and not accounted for: 1983-09-01 (act): PE 12.42; 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; and 16 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; and 109 more
+  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; and 111 more
 - ◌ stale, holds under today's text: The 40 years assessed is within that range  
   `PE.RepeatFelonyOffenders.noShorter (Term.years 40)
     (PE.RepeatFelonyOffenders.minimum (PE.RepeatFelonyOffenders.punishment watson)) =
   true`
   — amended since 1977-02-01 and not accounted for: 1983-09-01 (act): PE 12.42; 1985-09-01 (act): PE 12.42; 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; and 16 more
-  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; and 109 more
+  — other cited sections amended since: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; and 111 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 36.14 on 1977-02-01
+
+Unavailable: 67R ch. 537 (eff. 1981-06-12): not on disk or not parsed for this section.
+
+### CR 37.07 on 1977-02-01
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PE 12.35 on 1977-02-01
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 12.42 on 1977-02-01
+
+Unavailable: 82R/HB00003F (eff. 2011-09-01, SECTION 3): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PE 12.425 on 1977-02-01
+
+Not in force: added by 82R/HB03384F (eff. 2011-09-01, SECTION 5).
+
+> Transition, SECTION 7 of 82R/HB03384F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -77,7 +103,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 | `JuryChargeAndPunishment.defeats` | `false` | On this version the defendant is not guilty of `c`. |
 
-**Amended since 1977-02-01** (the offense was committed (about 12:30 a.m., 1 February 1977)); rows that take no date read today's text: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; and 72 more
+**Amended since 1977-02-01** (the offense was committed (about 12:30 a.m., 1 February 1977)); rows that take no date read today's text: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; and 74 more
 
 Open questions these results assume an answer to:
 
@@ -145,7 +171,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 15` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 1977-02-01** (the offense was committed (about 12:30 a.m., 1 February 1977)); rows that take no date read today's text: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; 1979-09-01 (act): PE 1.07, PE 12.32, PE 43.25; 1981-08-31 (act): FA 54.04; 1981-09-01 (act): PE 21.11; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.021, GV 311.024, GV 311.026, PE 12.42, PE 22.011, PE 43.25; 1987-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): FA 54.04, PE 1.07; and 106 more
+**Amended since 1977-02-01** (the offense was committed (about 12:30 a.m., 1 February 1977)); rows that take no date read today's text: 1977-06-10 (act): PE 43.25; 1977-08-29 (act): PE 1.07; 1979-06-07 (act): PE 12.46; 1979-08-27 (act): FA 54.03, FA 54.05, PE 1.07; 1979-09-01 (act): PE 1.07, PE 12.32, PE 43.25; 1981-08-31 (act): FA 54.04; 1981-09-01 (act): PE 21.11; 1983-04-26 (act): FA 54.04, FA 54.05; 1983-09-01 (act): FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1985-09-01 (act): FA 54.03, FA 54.05, GV 311.021, GV 311.024, GV 311.026, PE 12.42, PE 22.011, PE 43.25; 1987-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): FA 54.04, PE 1.07; and 108 more
 
 Open questions these results assume an answer to:
 

@@ -21,6 +21,34 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1986-07-18 and not accounted for: 1993-09-01 (act): AL 105.03, AL 105.04, AL 105.05; 2003-09-01 (act): AL 105.03, AL 105.05; 2005-05-17 S.B. 571: AL 105.01; 2005-06-17 H.B. 833: AL 105.03, AL 105.05; 2021-09-01 H.B. 1518: AL 105.01, AL 105.04, AL 105.05; 2021-09-01 H.B. 1545: AL 105.03, AL 105.04, AL 105.05
   — other cited sections amended since: 1989-06-14 (act): AL 1.04; 1989-08-28 (act): AL 1.04; 1993-09-01 (act): AL 1.04, AL 105.02, AL 105.051, AL 105.06, AL 25.01, GV 662.003; 1999-09-01 (act): AL 25.01, GV 662.003; and 22 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### AL 105.01 on 1986-07-18
+
+Text: current text with 87R/HB01518F (eff. 2021-09-01, SECTION 2), 79R/SB00571F (eff. 2005-05-17, SECTION 1) undone; each step matched the text.
+
+```text
+Sec. 105.01. HOURS OF SALE: LIQUOR. (a) Except as provided in Sections 105.02, 105.03, and 105.04 of this code, no person may sell, offer for sale, or deliver any liquor:
+(1) on New Year's Day, Thanksgiving Day, or Christmas Day;
+(2) on Sunday; or
+(3) before 10 a.m. or after 9 p.m. on any other day.
+(b) When Christmas Day or New Year's Day falls on a Sunday, Subsection (a) of this section applies to the following Monday.
+```
+
+### AL 105.03 on 1986-07-18
+
+Unavailable: 78R ch. 685 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### AL 105.04 on 1986-07-18
+
+Unavailable: 73R ch. 934 (eff. 1993-09-01): not on disk or not parsed for this section.
+
+### AL 105.05 on 1986-07-18
+
+Unavailable: 78R ch. 685 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.AL.AlcoholHoursOfSale
 
 Facts as formalized:

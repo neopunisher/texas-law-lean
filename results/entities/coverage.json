@@ -1,0 +1,34 @@
+{
+ "stubs": 66,
+ "stubs_by_standing": {
+  "outside": 57,
+  "constituted": 8,
+  "recognized": 1
+ },
+ "stubs_with_no_provision": [],
+ "mentions": 16850,
+ "mentions_by_tier": {
+  "texas": 11907,
+  "defined": 87,
+  "classified": 4618,
+  "other": 238
+ },
+ "stub_places": 10040,
+ "stub_places_by_tier": {
+  "texas": 6752,
+  "defined": 45,
+  "classified": 3131,
+  "other": 112
+ },
+ "distinct_places": 8296,
+ "mentions_of_something_else": {
+  "other-state-office": 64,
+  "proper-name": 54,
+  "party-state-office": 51,
+  "us-supreme-court": 43,
+  "county-river-or-street": 21,
+  "foreign-bank-agency": 4,
+  "New-Mexico": 1
+ },
+ "mentions_not_refound_in_text": 0
+}

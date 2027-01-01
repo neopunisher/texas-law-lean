@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Court (relief granted): habitual-offender range under § 12.42(d) was improper  
   `punishmentOn committed davis ≠ some (Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 2011-09-01; the 98 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 52 more
+  — dated rule: checked against the text in force on 2011-09-01; the 100 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 54 more
 - ✓ rejected by the court; the rules agree: Trial court and the dissent: habitual range, 25 to 99 years or life  
   `punishmentOn committed davis = some (Punishment.lifeOrTerm 25)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 2011-09-01; the 98 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 52 more
+  — dated rule: checked against the text in force on 2011-09-01; the 100 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 54 more
 - ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2011 (version v2011)  
   `versionOn committed = some Version.v2011`
-  — dated rule: checked against the text in force on 2011-09-01; the 98 later amendments to its sections are accounted for
-  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 52 more
+  — dated rule: checked against the text in force on 2011-09-01; the 100 later amendments to its sections are accounted for
+  — other cited sections amended since: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05; and 54 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -87,7 +87,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 2` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2011-09-01** (the offenses were committed (not in the opinion; plea 7 May 2012; the relief granted rests on the 2011 text)); rows that take no date read today's text: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015, PE 12.42; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-09-01 S.B. 1093: PE 12.42; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05, PE 12.42; 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; 2015-09-01 S.B. 1630: FA 54.04; 2015-09-01 (act): FA 54.05; 2015-09-01 H.B. 2589: PE 22.021; and 46 more
+**Amended since 2011-09-01** (the offenses were committed (not in the opinion; plea 7 May 2012; the relief granted rests on the 2011 text)); rows that take no date read today's text: 2013-07-22 (act): PE 12.31; 2013-09-01 H.B. 1302: CR 42.015, PE 12.42; 2013-09-01 H.B. 2862: FA 51.13, FA 54.04, FA 54.05; 2013-09-01 S.B. 1093: PE 12.42; 2013-12-01 S.B. 511: FA 51.13, FA 54.04, FA 54.05, PE 12.42; 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; 2015-09-01 S.B. 1630: FA 54.04; 2015-09-01 (act): FA 54.05; 2015-09-01 H.B. 2589: PE 22.021; and 48 more
 
 Open questions these results assume an answer to:
 

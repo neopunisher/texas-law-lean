@@ -117,10 +117,6 @@
    "name":
    "TxLaw.Rules.Houston.Ch12ConventionFacilities.CaseLaw.eventPeriodGap_settled",
    "module": "TxLaw.Rules.Houston.Ch12ConventionFacilities"},
-  {"question": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.charterPeriod",
-   "name":
-   "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.charterPeriod_settled",
-   "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps"},
   {"question": "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.subsequentSameDay",
    "name":
    "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.subsequentSameDay_settled",
@@ -129,11 +125,6 @@
    "name":
    "TxLaw.Rules.PW.OysterLocationLeases.CaseLaw.latePenaltyDueDate_settled",
    "module": "TxLaw.Rules.PW.OysterLocationLeases"},
-  {"question":
-   "TxLaw.Rules.GV.OpenMeetingsNotice.CaseLaw.identifyingTheEmergencyIsCondition",
-   "name":
-   "TxLaw.Rules.GV.OpenMeetingsNotice.CaseLaw.identifyingTheEmergencyIsCondition_settled",
-   "module": "TxLaw.Rules.GV.OpenMeetingsNotice"},
   {"question": "TxLaw.Rules.BC.BreachNotice.CaseLaw.oneOfNameOrItemEncrypted",
    "name":
    "TxLaw.Rules.BC.BreachNotice.CaseLaw.oneOfNameOrItemEncrypted_settled",
@@ -499,9 +490,6 @@
    "name":
    "TxLaw.Rules.TX.ResidenceHomesteadExemption.CaseLaw.cAtFormerChapterEntity_settled",
    "module": "TxLaw.Rules.TX.ResidenceHomesteadExemption"},
-  {"question": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.unitOfBurglary",
-   "name": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.unitOfBurglary_settled",
-   "module": "TxLaw.Rules.PE.RobberyAndBurglary"},
   {"question": "TxLaw.Rules.Houston.Ch26General.CaseLaw.disabilityPenalty",
    "name": "TxLaw.Rules.Houston.Ch26General.CaseLaw.disabilityPenalty_settled",
    "module": "TxLaw.Rules.Houston.Ch26General"},
@@ -526,6 +514,9 @@
    "name":
    "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.attemptOverMisdemeanor_settled",
    "module": "TxLaw.Rules.CR.CriminalLimitations"},
+  {"question": "TxLaw.Rules.Court.PostJudgment.CaseLaw.seventyFiveDaysRoll",
+   "name": "TxLaw.Rules.Court.PostJudgment.CaseLaw.seventyFiveDaysRoll_settled",
+   "module": "TxLaw.Rules.Court.PostJudgment"},
   {"question": "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.policeHold",
    "name":
    "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.policeHold_settled",
@@ -680,11 +671,6 @@
    "TxLaw.Rules.CN.LegislativeVoteThresholds.CaseLaw.adjournmentOnTenthDay",
    "name":
    "TxLaw.Rules.CN.LegislativeVoteThresholds.CaseLaw.adjournmentOnTenthDay_settled",
-   "module": "TxLaw.Rules.CN.LegislativeVoteThresholds"},
-  {"question":
-   "TxLaw.Rules.CN.LegislativeVoteThresholds.CaseLaw.firstDayInForce",
-   "name":
-   "TxLaw.Rules.CN.LegislativeVoteThresholds.CaseLaw.firstDayInForce_settled",
    "module": "TxLaw.Rules.CN.LegislativeVoteThresholds"},
   {"question": "TxLaw.Rules.TX.DelinquentTaxPenalty.CaseLaw.centRounding",
    "name": "TxLaw.Rules.TX.DelinquentTaxPenalty.CaseLaw.centRounding_settled",
@@ -934,11 +920,6 @@
   {"question": "TxLaw.Rules.TX.MotorVehicleSalesTax.CaseLaw.whichWeight",
    "name": "TxLaw.Rules.TX.MotorVehicleSalesTax.CaseLaw.whichWeight_settled",
    "module": "TxLaw.Rules.TX.MotorVehicleSalesTax"},
-  {"question":
-   "TxLaw.Rules.PE.SexualOffenses.CaseLaw.throughClothingBefore2001",
-   "name":
-   "TxLaw.Rules.PE.SexualOffenses.CaseLaw.throughClothingBefore2001_settled",
-   "module": "TxLaw.Rules.PE.SexualOffenses"},
   {"question": "TxLaw.Rules.Houston.Ch21Health.CaseLaw.lateApprovalFinality",
    "name":
    "TxLaw.Rules.Houston.Ch21Health.CaseLaw.lateApprovalFinality_settled",
@@ -978,10 +959,6 @@
    "name":
    "TxLaw.Rules.Houston.Ch14ExamsAndAppointments.CaseLaw.shiftBetween_settled",
    "module": "TxLaw.Rules.Houston.Ch14ExamsAndAppointments"},
-  {"question": "TxLaw.Rules.CR.AppealsArrestAndStrikes.weekendExtends",
-   "name":
-   "TxLaw.Rules.CR.AppealsArrestAndStrikes.CaseLaw.weekendExtends_settled",
-   "module": "TxLaw.Rules.CR.AppealsArrestAndStrikes"},
   {"question":
    "TxLaw.Rules.IN.InsurancePromptPayment.CaseLaw.lifeInterpleaderAndInvalidity",
    "name":
@@ -1053,6 +1030,10 @@
   {"question": "TxLaw.Rules.GV.PromptPaymentAct.CaseLaw.b1EffectiveDate",
    "name": "TxLaw.Rules.GV.PromptPaymentAct.CaseLaw.b1EffectiveDate_settled",
    "module": "TxLaw.Rules.GV.PromptPaymentAct"},
+  {"question": "TxLaw.Rules.Court.EvidenceNotice.CaseLaw.countingBackFromTrial",
+   "name":
+   "TxLaw.Rules.Court.EvidenceNotice.CaseLaw.countingBackFromTrial_settled",
+   "module": "TxLaw.Rules.Court.EvidenceNotice"},
   {"question":
    "TxLaw.Rules.FA.StandardPossessionSchedule.CaseLaw.separatePeriods",
    "name":
@@ -1645,6 +1626,9 @@
    "name":
    "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.fiduciaryTheftTenYears_settled",
    "module": "TxLaw.Rules.CR.CriminalLimitations"},
+  {"question": "TxLaw.Rules.Court.CivilTime.CaseLaw.noticeByMail",
+   "name": "TxLaw.Rules.Court.CivilTime.CaseLaw.noticeByMail_settled",
+   "module": "TxLaw.Rules.Court.CivilTime"},
   {"question": "TxLaw.Rules.Houston.Ch28MiscOffenses.CaseLaw.ditchCategory",
    "name": "TxLaw.Rules.Houston.Ch28MiscOffenses.CaseLaw.ditchCategory_settled",
    "module": "TxLaw.Rules.Houston.Ch28MiscOffenses"},
@@ -1975,6 +1959,9 @@
    "name":
    "TxLaw.Rules.Houston.Ch47WaterCharges.CaseLaw.untreatedInTreated_settled",
    "module": "TxLaw.Rules.Houston.Ch47WaterCharges"},
+  {"question": "TxLaw.Rules.Court.CivilTime.CaseLaw.shortPeriodPlusMail",
+   "name": "TxLaw.Rules.Court.CivilTime.CaseLaw.shortPeriodPlusMail_settled",
+   "module": "TxLaw.Rules.Court.CivilTime"},
   {"question": "TxLaw.Rules.CP.CommonClaims.CaseLaw.schoolDistrictMotorVehicle",
    "name":
    "TxLaw.Rules.CP.CommonClaims.CaseLaw.schoolDistrictMotorVehicle_settled",
@@ -2136,9 +2123,6 @@
   {"question": "TxLaw.Rules.CP.AgeVerification.CaseLaw.toolForCreating",
    "name": "TxLaw.Rules.CP.AgeVerification.CaseLaw.toolForCreating_settled",
    "module": "TxLaw.Rules.CP.AgeVerification"},
-  {"question": "TxLaw.Rules.CR.HabeasCorpus.legalBasisOr",
-   "name": "TxLaw.Rules.CR.HabeasCorpus.CaseLaw.legalBasisOr_settled",
-   "module": "TxLaw.Rules.CR.HabeasCorpus"},
   {"question": "TxLaw.Rules.EL.IllegalVoting.CaseLaw.retroactiveCorroboration",
    "name":
    "TxLaw.Rules.EL.IllegalVoting.CaseLaw.retroactiveCorroboration_settled",
@@ -2964,9 +2948,6 @@
    "name":
    "TxLaw.Rules.PE.PunishmentIncreases.CaseLaw.smugglingFirstDegree_settled",
    "module": "TxLaw.Rules.PE.PunishmentIncreases"},
-  {"question": "TxLaw.Rules.CR.DnaTesting.CaseLaw.testingForPunishment",
-   "name": "TxLaw.Rules.CR.DnaTesting.CaseLaw.testingForPunishment_settled",
-   "module": "TxLaw.Rules.CR.DnaTesting"},
   {"question":
    "TxLaw.Rules.IN.PremiumTaxRatesAndPrepayment.CaseLaw.previousQuarters",
    "name":
@@ -3515,9 +3496,6 @@
    "name":
    "TxLaw.Rules.CN.BillOfRightsAndProperty.CaseLaw.disclaimerRuleSurvives_settled",
    "module": "TxLaw.Rules.CN.BillOfRightsAndProperty"},
-  {"question": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.usesOrExhibits",
-   "name": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.usesOrExhibits_settled",
-   "module": "TxLaw.Rules.PE.RobberyAndBurglary"},
   {"question": "TxLaw.Rules.PE.Escape.CaseLaw.highestGradeGoverns",
    "name": "TxLaw.Rules.PE.Escape.CaseLaw.highestGradeGoverns_settled",
    "module": "TxLaw.Rules.PE.Escape"},
@@ -3579,6 +3557,9 @@
    "name":
    "TxLaw.Rules.CV.ExcursionTrainLiability.CaseLaw.incompleteApplication_settled",
    "module": "TxLaw.Rules.CV.ExcursionTrainLiability"},
+  {"question": "TxLaw.Rules.Court.JusticeCourt.CaseLaw.denialOnAWeekend",
+   "name": "TxLaw.Rules.Court.JusticeCourt.CaseLaw.denialOnAWeekend_settled",
+   "module": "TxLaw.Rules.Court.JusticeCourt"},
   {"question":
    "TxLaw.Rules.SD.ManagementDistrictDissolutionTemplate.CaseLaw.contractForEachFunction",
    "name":
@@ -3634,10 +3615,6 @@
    "name":
    "TxLaw.Rules.SD.HospitalDistrictLimits.CaseLaw.leapDayAnniversary_settled",
    "module": "TxLaw.Rules.SD.HospitalDistrictLimits"},
-  {"question": "TxLaw.Rules.FA.SpousalMaintenance.CaseLaw.marriageMeasuredWhen",
-   "name":
-   "TxLaw.Rules.FA.SpousalMaintenance.CaseLaw.marriageMeasuredWhen_settled",
-   "module": "TxLaw.Rules.FA.SpousalMaintenance"},
   {"question":
    "TxLaw.Rules.HS.LocalProviderParticipationTemplate.CaseLaw.adminCapBase",
    "name":
@@ -3755,10 +3732,6 @@
    "name":
    "TxLaw.Rules.AL.AlcoholHoursOfSale.CaseLaw.largeCountyReachesSmallCity_settled",
    "module": "TxLaw.Rules.AL.AlcoholHoursOfSale"},
-  {"question": "TxLaw.Rules.CR.HabeasCorpus.laterAdministrationClaim",
-   "name":
-   "TxLaw.Rules.CR.HabeasCorpus.CaseLaw.laterAdministrationClaim_settled",
-   "module": "TxLaw.Rules.CR.HabeasCorpus"},
   {"question":
    "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.capitalFelonyOnTrial",
    "name":
@@ -3780,6 +3753,10 @@
   {"question": "TxLaw.Rules.LG.PublicPurchasingThresholds.CaseLaw.b1Scope",
    "name": "TxLaw.Rules.LG.PublicPurchasingThresholds.CaseLaw.b1Scope_settled",
    "module": "TxLaw.Rules.LG.PublicPurchasingThresholds"},
+  {"question": "TxLaw.Rules.Court.JudicialConduct.CaseLaw.sevenYearsFromWhich",
+   "name":
+   "TxLaw.Rules.Court.JudicialConduct.CaseLaw.sevenYearsFromWhich_settled",
+   "module": "TxLaw.Rules.Court.JudicialConduct"},
   {"question":
    "TxLaw.Rules.BO.TerminatedEntityClaims.CaseLaw.mayBeExtinguished",
    "name":
@@ -3814,9 +3791,6 @@
    "name":
    "TxLaw.Rules.TN.SchoolBusAndMoveOver.CaseLaw.holidayExtension_settled",
    "module": "TxLaw.Rules.TN.SchoolBusAndMoveOver"},
-  {"question": "TxLaw.Rules.PE.InsanityDefense.CaseLaw.meaningOfWrong",
-   "name": "TxLaw.Rules.PE.InsanityDefense.CaseLaw.meaningOfWrong_settled",
-   "module": "TxLaw.Rules.PE.InsanityDefense"},
   {"question":
    "TxLaw.Rules.Houston.Ch10DeedAdjudication.CaseLaw.deedRestrictionDefinition",
    "name":
@@ -3937,18 +3911,10 @@
    "name":
    "TxLaw.Rules.SD.DistrictBondPreconditionsTemplate.CaseLaw.interestFirstTwoYears_settled",
    "module": "TxLaw.Rules.SD.DistrictBondPreconditionsTemplate"},
-  {"question": "TxLaw.Rules.WA.GroundwaterOwnership.CaseLaw.cAndE",
-   "name": "TxLaw.Rules.WA.GroundwaterOwnership.CaseLaw.cAndE_settled",
-   "module": "TxLaw.Rules.WA.GroundwaterOwnership"},
   {"question": "TxLaw.Rules.Houston.Ch47ImpactFees.CaseLaw.tenPercentRefund",
    "name":
    "TxLaw.Rules.Houston.Ch47ImpactFees.CaseLaw.tenPercentRefund_settled",
    "module": "TxLaw.Rules.Houston.Ch47ImpactFees"},
-  {"question":
-   "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.rationalUnderstandingRequired",
-   "name":
-   "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.rationalUnderstandingRequired_settled",
-   "module": "TxLaw.Rules.CR.NewScienceAndCompetency"},
   {"question":
    "TxLaw.Rules.TX.MotorVehicleSalesTax.CaseLaw.evenExchangeWhichTaxes",
    "name":
@@ -4068,6 +4034,9 @@
    "name":
    "TxLaw.Rules.FA.ParentagePresumptionAndLimits.CaseLaw.a2NeedsMarriageBeforeBirth_settled",
    "module": "TxLaw.Rules.FA.ParentagePresumptionAndLimits"},
+  {"question": "TxLaw.Rules.Court.Discovery.CaseLaw.expertsHoursCounted",
+   "name": "TxLaw.Rules.Court.Discovery.CaseLaw.expertsHoursCounted_settled",
+   "module": "TxLaw.Rules.Court.Discovery"},
   {"question": "TxLaw.Rules.CP.CivilLimitations.CaseLaw.deathActionUnder0045",
    "name":
    "TxLaw.Rules.CP.CivilLimitations.CaseLaw.deathActionUnder0045_settled",
@@ -4230,6 +4199,11 @@
    "name":
    "TxLaw.Rules.TX.HomesteadAppraisalCap.CaseLaw.appraisedIsCeiling_settled",
    "module": "TxLaw.Rules.TX.HomesteadAppraisalCap"},
+  {"question":
+   "TxLaw.Rules.Court.JudicialConduct.CaseLaw.judicialDaysOnWeekends",
+   "name":
+   "TxLaw.Rules.Court.JudicialConduct.CaseLaw.judicialDaysOnWeekends_settled",
+   "module": "TxLaw.Rules.Court.JudicialConduct"},
   {"question": "TxLaw.Rules.CV.ExcursionTrainLiability.CaseLaw.maintainsWhen",
    "name":
    "TxLaw.Rules.CV.ExcursionTrainLiability.CaseLaw.maintainsWhen_settled",
@@ -4322,11 +4296,6 @@
   {"question": "TxLaw.Rules.TX.MotorVehicleSalesTax.CaseLaw.rounding",
    "name": "TxLaw.Rules.TX.MotorVehicleSalesTax.CaseLaw.rounding_settled",
    "module": "TxLaw.Rules.TX.MotorVehicleSalesTax"},
-  {"question":
-   "TxLaw.Rules.CP.AdversePossessionPeriods.CaseLaw.constructiveReach",
-   "name":
-   "TxLaw.Rules.CP.AdversePossessionPeriods.CaseLaw.constructiveReach_settled",
-   "module": "TxLaw.Rules.CP.AdversePossessionPeriods"},
   {"question": "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.minorSellers",
    "name":
    "TxLaw.Rules.Houston.Ch07SecondhandDealers.CaseLaw.minorSellers_settled",
@@ -4367,9 +4336,6 @@
    "name":
    "TxLaw.Rules.SD.EminentDomainLetterTemplate.CaseLaw.whenSubmitted_settled",
    "module": "TxLaw.Rules.SD.EminentDomainLetterTemplate"},
-  {"question": "TxLaw.Rules.CP.CommonClaims.CaseLaw.preReportDepositions",
-   "name": "TxLaw.Rules.CP.CommonClaims.CaseLaw.preReportDepositions_settled",
-   "module": "TxLaw.Rules.CP.CommonClaims"},
   {"question": "TxLaw.Rules.Houston.Ch47General.CaseLaw.reservoirCap",
    "name": "TxLaw.Rules.Houston.Ch47General.CaseLaw.reservoirCap_settled",
    "module": "TxLaw.Rules.Houston.Ch47General"},
@@ -4396,11 +4362,6 @@
    "name":
    "TxLaw.Rules.CR.JuryChargeAndPunishment.CaseLaw.attemptOfRecklessResult_settled",
    "module": "TxLaw.Rules.CR.JuryChargeAndPunishment"},
-  {"question":
-   "TxLaw.Rules.CP.TcpaMotionTimeline.CaseLaw.counterclaimException",
-   "name":
-   "TxLaw.Rules.CP.TcpaMotionTimeline.CaseLaw.counterclaimException_settled",
-   "module": "TxLaw.Rules.CP.TcpaMotionTimeline"},
   {"question":
    "TxLaw.Rules.TN.FinancialResponsibilityMinimums.CaseLaw.allocationOf500",
    "name":
@@ -4652,6 +4613,9 @@
    "name":
    "TxLaw.Rules.CR.StatementsAndSuppression.CaseLaw.inventoryContainers_settled",
    "module": "TxLaw.Rules.CR.StatementsAndSuppression"},
+  {"question": "TxLaw.Rules.Court.SummaryJudgment.CaseLaw.thirtyFifthDay",
+   "name": "TxLaw.Rules.Court.SummaryJudgment.CaseLaw.thirtyFifthDay_settled",
+   "module": "TxLaw.Rules.Court.SummaryJudgment"},
   {"question":
    "TxLaw.Rules.TN.PrimaFacieSpeedLimits.CaseLaw.doesAlleyLimitNeedUrbanDistrict",
    "name":
@@ -4673,11 +4637,6 @@
   {"question": "TxLaw.Rules.Houston.Ch26PermitAreas.CaseLaw.halfPermit",
    "name": "TxLaw.Rules.Houston.Ch26PermitAreas.CaseLaw.halfPermit_settled",
    "module": "TxLaw.Rules.Houston.Ch26PermitAreas"},
-  {"question":
-   "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.expertsOwnChange",
-   "name":
-   "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.expertsOwnChange_settled",
-   "module": "TxLaw.Rules.CR.NewScienceAndCompetency"},
   {"question":
    "TxLaw.Rules.CP.AdversePossessionPeriods.CaseLaw.titleInstrumentMeaning",
    "name":
@@ -4872,6 +4831,9 @@
   {"question": "TxLaw.Rules.TX.MotorVehicleSalesTax.CaseLaw.rentalPartDays",
    "name": "TxLaw.Rules.TX.MotorVehicleSalesTax.CaseLaw.rentalPartDays_settled",
    "module": "TxLaw.Rules.TX.MotorVehicleSalesTax"},
+  {"question": "TxLaw.Rules.Court.Eviction.CaseLaw.fourthDayTrial",
+   "name": "TxLaw.Rules.Court.Eviction.CaseLaw.fourthDayTrial_settled",
+   "module": "TxLaw.Rules.Court.Eviction"},
   {"question": "TxLaw.Rules.BO.EntityFilingFees.CaseLaw.residualItemsAndS151",
    "name":
    "TxLaw.Rules.BO.EntityFilingFees.CaseLaw.residualItemsAndS151_settled",
@@ -4880,6 +4842,10 @@
    "name":
    "TxLaw.Rules.AG.AquacultureTheftGrading.CaseLaw.takingVsControl_settled",
    "module": "TxLaw.Rules.AG.AquacultureTheftGrading"},
+  {"question": "TxLaw.Rules.Court.LawyerDiscipline.CaseLaw.fourYearsOnAWeekend",
+   "name":
+   "TxLaw.Rules.Court.LawyerDiscipline.CaseLaw.fourYearsOnAWeekend_settled",
+   "module": "TxLaw.Rules.Court.LawyerDiscipline"},
   {"question":
    "TxLaw.Rules.BC.PyramidPromotionalScheme.CaseLaw.retailSalesInComparison",
    "name":
@@ -4916,11 +4882,6 @@
   {"question": "TxLaw.Rules.SD.MudTaxesAndBonds.CaseLaw.roadVoteReach",
    "name": "TxLaw.Rules.SD.MudTaxesAndBonds.CaseLaw.roadVoteReach_settled",
    "module": "TxLaw.Rules.SD.MudTaxesAndBonds"},
-  {"question":
-   "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryIntoxication",
-   "name":
-   "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryIntoxication_settled",
-   "module": "TxLaw.Rules.PE.VoluntaryIntoxication"},
   {"question": "TxLaw.Rules.HR.TanfTimeLimits.CaseLaw.threeYears",
    "name": "TxLaw.Rules.HR.TanfTimeLimits.CaseLaw.threeYears_settled",
    "module": "TxLaw.Rules.HR.TanfTimeLimits"},
@@ -5174,9 +5135,6 @@
    "name":
    "TxLaw.Rules.CP.AdversePossessionPeriods.CaseLaw.exclusionReach_settled",
    "module": "TxLaw.Rules.CP.AdversePossessionPeriods"},
-  {"question": "TxLaw.Rules.CN.MarriageAndSchoolFinance.CaseLaw.efficient",
-   "name": "TxLaw.Rules.CN.MarriageAndSchoolFinance.CaseLaw.efficient_settled",
-   "module": "TxLaw.Rules.CN.MarriageAndSchoolFinance"},
   {"question":
    "TxLaw.Rules.UT.UtilityPenaltyCaps.CaseLaw.designChangeBeforeReview",
    "name":
@@ -5323,9 +5281,6 @@
    "name":
    "TxLaw.Rules.IN.LifePolicyRequiredProvisions.CaseLaw.monthInDays_settled",
    "module": "TxLaw.Rules.IN.LifePolicyRequiredProvisions"},
-  {"question": "TxLaw.Rules.CP.CommonClaims.CaseLaw.oldCorporation",
-   "name": "TxLaw.Rules.CP.CommonClaims.CaseLaw.oldCorporation_settled",
-   "module": "TxLaw.Rules.CP.CommonClaims"},
   {"question":
    "TxLaw.Rules.PW.HunterEducation.CaseLaw.accompaniedNeedsNoCertificate",
    "name":
@@ -5410,9 +5365,6 @@
   {"question": "TxLaw.Rules.CR.FineDischargeCredits.CaseLaw.extraDayValue",
    "name": "TxLaw.Rules.CR.FineDischargeCredits.CaseLaw.extraDayValue_settled",
    "module": "TxLaw.Rules.CR.FineDischargeCredits"},
-  {"question": "TxLaw.Rules.CR.HabeasCorpus.filingDateOnAWeekend",
-   "name": "TxLaw.Rules.CR.HabeasCorpus.CaseLaw.filingDateOnAWeekend_settled",
-   "module": "TxLaw.Rules.CR.HabeasCorpus"},
   {"question": "TxLaw.Rules.EL.VoterEligibility.CaseLaw.countingTenMonths",
    "name": "TxLaw.Rules.EL.VoterEligibility.CaseLaw.countingTenMonths_settled",
    "module": "TxLaw.Rules.EL.VoterEligibility"},
@@ -5535,10 +5487,6 @@
    "name":
    "TxLaw.Rules.FA.ProtectiveOrderDuration.CaseLaw.a2WithoutDecree_settled",
    "module": "TxLaw.Rules.FA.ProtectiveOrderDuration"},
-  {"question": "TxLaw.Rules.WA.GroundwaterOwnership.CaseLaw.inPlaceAtCommonLaw",
-   "name":
-   "TxLaw.Rules.WA.GroundwaterOwnership.CaseLaw.inPlaceAtCommonLaw_settled",
-   "module": "TxLaw.Rules.WA.GroundwaterOwnership"},
   {"question":
    "TxLaw.Rules.TX.FranchiseTaxThresholds.CaseLaw.groupFiftyEightBothSides",
    "name":
@@ -5805,9 +5753,6 @@
    "name":
    "TxLaw.Rules.CP.ExemplaryDamagesCap.CaseLaw.juryMeansTrierOfFact_settled",
    "module": "TxLaw.Rules.CP.ExemplaryDamagesCap"},
-  {"question": "TxLaw.Rules.NR.OpenBeaches.CaseLaw.rollingEasement",
-   "name": "TxLaw.Rules.NR.OpenBeaches.CaseLaw.rollingEasement_settled",
-   "module": "TxLaw.Rules.NR.OpenBeaches"},
   {"question":
    "TxLaw.Rules.FI.ConsumerLoanRateBrackets.CaseLaw.revisionInForceUntilNext",
    "name":
@@ -5999,11 +5944,6 @@
    "TxLaw.Rules.TN.RefusalLicenseSuspension.CaseLaw.unlicensedNonresident_settled",
    "module": "TxLaw.Rules.TN.RefusalLicenseSuspension"},
   {"question":
-   "TxLaw.Rules.CN.BillOfRightsAndProperty.CaseLaw.timeAfterDisability",
-   "name":
-   "TxLaw.Rules.CN.BillOfRightsAndProperty.CaseLaw.timeAfterDisability_settled",
-   "module": "TxLaw.Rules.CN.BillOfRightsAndProperty"},
-  {"question":
    "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.extensionCountsFromMonday",
    "name":
    "TxLaw.Rules.FA.DfpsDismissalDeadline.CaseLaw.extensionCountsFromMonday_settled",
@@ -6094,6 +6034,19 @@
    "module": "TxLaw.Rules.HS.AdministrativePenaltyResponseTemplate"}],
  "rulings":
  [{"words":
+   "This focus upon appellant's morality is misplaced. The question of insanity should focus on whether a defendant understood the nature and quality of his action and whether it was an act he ought to do. ... By accepting and acknowledging his action was \"illegal\" by societal standards, he understood that others believed his conduct was \"wrong.\"",
+   "question": "TxLaw.Rules.PE.InsanityDefense.CaseLaw.meaningOfWrong",
+   "opinion": 1768830,
+   "name": "TxLaw.Rules.PE.InsanityDefense.CaseLaw.meaningOfWrong_ruling",
+   "module": "TxLaw.Rules.PE.InsanityDefense",
+   "holding":
+   "Against the law. One who knew that his act was illegal by society's standards knew it was wrong, whatever his own moral code said of it.",
+   "currency":
+   "§ 8.01(a) reads as it has since 1983; the 1994 recodification did not change the word. The same court repeats that \"wrong\" means \"illegal\" in Ruffin v. State, 270 S.W.3d 586 (Tex. Crim. App. 2008).",
+   "court": "highest",
+   "citation": "Bigby v. State, 892 S.W.2d 864, 878 (Tex. Crim. App. 1994)",
+   "changed": false},
+  {"words":
    "The use of a prior conviction to prove an essential element of an offense bars the subsequent use of that prior conviction in the same indictment for enhancement purposes.",
    "question":
    "TxLaw.Rules.PE.RepeatFelonyOffenders.CaseLaw.oneConvictionTwoUses",
@@ -6123,6 +6076,51 @@
    "citation": "Earls v. State, 707 S.W.2d 82, 86-87 (Tex. Crim. App. 1986)",
    "changed": true},
   {"words":
+   "It is now an affirmative defense to prosecution that, at the time of the alleged offense, the defendant, as a result of a severe mental defect caused by involuntary intoxication, did not know that his conduct was wrong. It is no longer an affirmative defense to prosecution that, at the time of the alleged offense, the defendant, as a result of a mental defect caused by involuntary intoxication, was incapable of conforming his conduct to the requirements of the law he allegedly violated.",
+   "question":
+   "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryIntoxication",
+   "opinion": 2099891,
+   "name":
+   "TxLaw.Rules.PE.VoluntaryIntoxication.CaseLaw.involuntaryIntoxication_ruling",
+   "module": "TxLaw.Rules.PE.VoluntaryIntoxication",
+   "holding":
+   "Yes, as a form of insanity under § 8.01(a): as a result of a severe mental defect caused by involuntary intoxication, the actor did not know that his conduct was wrong. Intoxication is involuntary if the actor exercised no independent judgment or volition in taking the intoxicant. The defense is not available to one who was unconscious or semi-conscious, whose answer lies in the absence of a culpable mental state or of a voluntary act.",
+   "currency":
+   "§ 8.01(a) was last amended in substance in 1983 and recodified in 1994, and § 8.04 in 1994, all before the opinion. The Court of Criminal Appeals applies the same test in Farmer v. State (2013).",
+   "court": "highest",
+   "citation":
+   "Mendenhall v. State, 77 S.W.3d 815, 817-18 (Tex. Crim. App. 2002)",
+   "changed": true},
+  {"words":
+   "Chapter 64 deals only with testing evidence that could establish, by a preponderance of the evidence, that the person \"would not have been convicted if exculpatory results\" were obtained ... The statute does not authorize testing when exculpatory testing results might affect only the punishment or sentence that he received.",
+   "question": "TxLaw.Rules.CR.DnaTesting.CaseLaw.testingForPunishment",
+   "opinion": 2273093,
+   "name": "TxLaw.Rules.CR.DnaTesting.CaseLaw.testingForPunishment_ruling",
+   "module": "TxLaw.Rules.CR.DnaTesting",
+   "holding":
+   "No. Testing may not be ordered to show only that the person would have received a lesser punishment.",
+   "currency":
+   "Art. 64.03(a)(2)(A) still reads that the person would not have been convicted if exculpatory results had been obtained; the 2015 and 2017 amendments to the article changed other parts.",
+   "court": "highest",
+   "citation": "Ex parte Gutierrez, 337 S.W.3d 883 (Tex. Crim. App. 2011)",
+   "changed": false},
+  {"words":
+   "the day of adjournment of the Legislature and the day that the law shall take effect would be likewise excluded in the computation of time prescribed by the constitution; that is, ninety full days must expire between the adjournment of the Legislature and the taking effect of the law.",
+   "question":
+   "TxLaw.Rules.CN.LegislativeVoteThresholds.CaseLaw.firstDayInForce",
+   "opinion": 3956367,
+   "name":
+   "TxLaw.Rules.CN.LegislativeVoteThresholds.CaseLaw.firstDayInForce_ruling",
+   "module": "TxLaw.Rules.CN.LegislativeVoteThresholds",
+   "holding":
+   "A law waiting out art. III § 39 is first in force on the ninety-first day after adjournment: ninety full days must pass, neither the day of adjournment nor the day of taking effect counted among them.",
+   "currency":
+   "§ 39 was amended on 2 November 1999, after the opinion, which quoted the 1876 text with its emergency exception. The words construed, \"shall take effect or go into force until ninety days after the adjournment of the session at which it was enacted\", are unchanged.",
+   "court": "highest",
+   "citation":
+   "Halbert v. San Saba Springs Land & Live Stock Ass'n, 34 S.W. 639 (Tex. 1896)",
+   "changed": false},
+  {"words":
    "Because 2020 was a leap year, there was an extra day in the two-year period in this case, meaning the two-year period was 731 days instead of the usual 730 ... the last day on which an indictment may be filed for an offense committed on July 7th is July 8th two years later.",
    "question": "TxLaw.Rules.CR.CriminalLimitations.CaseLaw.calendarYears",
    "opinion": 9881356,
@@ -6148,6 +6146,22 @@
    "S.B. 15 (eff. 1 January 1996) wrote \"other than a state jail felony punishable under Section 12.35(a)\" into (d). The ruling decides only offenses committed from 1 September 1994 to 31 December 1995 (`v1994`, `v1995`).",
    "court": "highest",
    "citation": "State v. Mancuso, 919 S.W.2d 86, 89-90 (Tex. Crim. App. 1996)",
+   "changed": false},
+  {"words":
+   "It is a matter of the commonest knowledge that the interposition of a layer of fabric between a person's hand and an object upon which the hand is placed will not prevent that person from feeling the object thus concealed. ... We hold that the evidence is sufficient to show an act of sexual contact and therefore is sufficient to sustain the conviction.",
+   "question":
+   "TxLaw.Rules.PE.SexualOffenses.CaseLaw.throughClothingBefore2001",
+   "opinion": 1569110,
+   "name":
+   "TxLaw.Rules.PE.SexualOffenses.CaseLaw.throughClothingBefore2001_ruling",
+   "module": "TxLaw.Rules.PE.SexualOffenses",
+   "holding":
+   "Yes. A touching through clothing is a touching under § 21.01(2).",
+   "currency":
+   "Resnick construed the words \"any touching\" of § 21.01(2), which the definition kept until 2001; the 1979 amendment changed whose breast it reached, not those words. The question concerns only the law before September 1, 2001.",
+   "court": "highest",
+   "citation":
+   "Resnick v. State, 574 S.W.2d 558, 559-60 (Tex. Crim. App. 1978)",
    "changed": false},
   {"words":
    "Under the statute, all three conditions must be met for the conviction to be unavailable for enhancement. Otherwise, the conviction is available for enhancement. In this case, all three conditions are met: (1) The 1984 conviction is a final conviction. ... Because all three conditions are met, the 1984 conviction is unavailable for enhancement.",
@@ -6179,6 +6193,20 @@
    "THI of Tex. at Lubbock I, LLC v. Perea, 329 S.W.3d 548, 587 (Tex. App.—Amarillo 2010)",
    "changed": false},
   {"words":
+   "Another point that deserves emphasis is that lack of recognition is not enough to render a legal basis unavailable. If the legal basis could have been reasonably formulated from a decision issued by a requisite court, then the exception is not met.",
+   "question": "TxLaw.Rules.CR.HabeasCorpus.legalBasisOr",
+   "opinion": 1790672,
+   "name": "TxLaw.Rules.CR.HabeasCorpus.CaseLaw.legalBasisOr_ruling",
+   "module": "TxLaw.Rules.CR.HabeasCorpus",
+   "holding":
+   "No. A legal basis that could have been reasonably formulated from a decision of a listed court is available, although no court had yet recognized it. The same opinion adds that a basis the Court had specifically rejected in the applicant's own direct appeal could not have been reasonably formulated until the law changed.",
+   "currency":
+   "§ 5(d) of art. 11.071 reads as the opinion quotes it. On rehearing in 2010 the Court reconsidered in light of later Supreme Court decisions and of its own later cases treating them as new law, and granted relief; it did not disavow this reading of § 5(d), which the dissent repeats.",
+   "court": "highest",
+   "citation":
+   "Ex parte Hood, 211 S.W.3d 767, 775 (Tex. Crim. App. 2007), disposition changed on reh'g, 304 S.W.3d 397 (Tex. Crim. App. 2010)",
+   "changed": false},
+  {"words":
    "The State may accomplish this either by announcing within the allotted time that it is ready, or by announcing retrospectively that it had been ready within the allotted time ... It is not enough that the State appear in open court after the running of the applicable period and declare itself at that time ready for trial ... this announcement, in isolation, does not exclude the possibility that the State did not become ready until some time anterior to April 10, 1989, but after the lapse of the 90 day period required by Article 17.151, Sec. 1(1), supra.",
    "question": "TxLaw.Rules.CR.ReleaseBecauseOfDelay.CaseLaw.lateReadiness",
    "opinion": 1718219,
@@ -6190,6 +6218,35 @@
    "Amended since 1991 by Acts 2005, S.B. 599 (eff. Sept. 1, 2005; Sec. 2 exclusions, Sec. 3 repealed) and Acts 2025, S.B. 1610 (eff. Sept. 1, 2025; Sec. 2). Neither changed the Sec. 1 words Jones read: the current text still says the defendant must be released 'if the state is not ready for trial of the criminal action for which he is being detained within ... 90 days from the commencement of his detention', so the answer still applies.",
    "court": "highest",
    "citation": "Jones v. State, 803 S.W.2d 712, 717 (Tex. Crim. App. 1991)",
+   "changed": false},
+  {"words":
+   "The plain language of article 44.01(d) does not preclude the application of rule 4.1 in calculating whether the State’s notice of appeal was filed timely ... Applying rule 4.1(b), the State’s notice of appeal was timely filed on January 18, 2007.",
+   "question": "TxLaw.Rules.CR.AppealsArrestAndStrikes.weekendExtends",
+   "opinion": 1382619,
+   "name":
+   "TxLaw.Rules.CR.AppealsArrestAndStrikes.CaseLaw.weekendExtends_ruling",
+   "module": "TxLaw.Rules.CR.AppealsArrestAndStrikes",
+   "holding":
+   "Yes. Tex. R. App. P. 4.1 applies to the time art. 44.01(d) allows, so a notice filed on the next day that is not a Saturday, Sunday or legal holiday is timely. The court also held that this does not move the day by which the elected prosecutor must personally make the decision to appeal.",
+   "currency":
+   "H.B. 1801 (2007) lengthened the period in art. 44.01(d) from 15 to 20 days and left the form of the limit (\"may not make an appeal ... later than\") as it was; the 2017 and 2025 amendments changed other parts of the article.",
+   "court": "appeals",
+   "citation":
+   "State v. White, 248 S.W.3d 310, 312-13 (Tex. App.—Austin 2007, no pet.)",
+   "changed": false},
+  {"words":
+   "We decide in this case whether land ownership includes an interest in groundwater in place that cannot be taken for public use without adequate compensation guaranteed by article I, section 17(a) of the Texas Constitution ... We hold that it does ... We now hold that this correctly states the common law regarding the ownership of groundwater in place.",
+   "question": "TxLaw.Rules.WA.GroundwaterOwnership.CaseLaw.inPlaceAtCommonLaw",
+   "opinion": 895390,
+   "name":
+   "TxLaw.Rules.WA.GroundwaterOwnership.CaseLaw.inPlaceAtCommonLaw_ruling",
+   "module": "TxLaw.Rules.WA.GroundwaterOwnership",
+   "holding":
+   "Yes. At common law a landowner owns the groundwater in place, by the rule stated for oil and gas in Elliff, and that interest cannot be taken for public use without adequate compensation under art. I, § 17(a). `protectedByTextOn` answers from the statute's words alone and so stays `none` before 2011; the answer for those days is this ruling.",
+   "currency":
+   "H.B. 4112 (2015) amended § 36.002 after the opinion, adding in (b)(2) 'any other right recognized under common law' and moving the two limits to (b-1); it takes nothing from the common-law ownership Day held. Art. I, § 17 was last amended in 2009, before the opinion.",
+   "court": "highest",
+   "citation": "Edwards Aquifer Authority v. Day, 369 S.W.3d 814 (Tex. 2012)",
    "changed": false},
   {"words":
    "we hold that Article 12.05(a) operates to toll the statutory limitations period only when the citizen has been effectively accused of an offense.",
@@ -6221,6 +6278,120 @@
    "court": "appeals",
    "citation": "Olibas v. Gomez, 242 S.W.3d 527, 533 (Tex. App.—El Paso 2007)",
    "changed": false},
+  {"words":
+   "If applicant had been prepared to file his application on or before the original due date of Saturday, April 9, 2005, then both of the above provisions mandate that an application filed on Monday, April 11, would be considered timely ... we hold that Section 311.014 and Rule 4.1 do not apply to the calculation of an original due date under Article 11.071 § 4(b) when an extension has been granted under that provision.",
+   "question": "TxLaw.Rules.CR.HabeasCorpus.filingDateOnAWeekend",
+   "opinion": 1587799,
+   "name": "TxLaw.Rules.CR.HabeasCorpus.CaseLaw.filingDateOnAWeekend_ruling",
+   "module": "TxLaw.Rules.CR.HabeasCorpus",
+   "holding":
+   "An application filed on the next business day after a due date that falls on a Saturday, Sunday or legal holiday is timely. An extension under § 4(b), however, is counted from the day § 4(a) names, not from the day the weekend rule would carry it to. The opinion does not address a § 4A date.",
+   "currency":
+   "§ 4(a) and (b) of art. 11.071 read today as the opinion quotes them. Gov't Code § 311.014 has not been amended.",
+   "court": "highest",
+   "citation":
+   "Ex parte Reynoso, 257 S.W.3d 715, 721-22 (Tex. Crim. App. 2008)",
+   "changed": false},
+  {"words":
+   "Spouses are still married during a divorce trial; a divorce does not become final until the trial court renders judgment. ... At the time the trial court rendered its judgment in this case, Hank and Tina had been married for thirty years, and she was therefore eligible for ... maintenance remaining in effect for up to ten years after the date of the order.",
+   "question": "TxLaw.Rules.FA.SpousalMaintenance.CaseLaw.marriageMeasuredWhen",
+   "opinion": 11280666,
+   "name":
+   "TxLaw.Rules.FA.SpousalMaintenance.CaseLaw.marriageMeasuredWhen_ruling",
+   "module": "TxLaw.Rules.FA.SpousalMaintenance",
+   "holding":
+   "The length of the marriage under § 8.054(a)(1) is measured when the court renders judgment on the divorce and orders maintenance, not at the trial. For eligibility under § 8.051(2), Hipolito v. Hipolito, 200 S.W.3d 805, 806–07 (Tex. App.—Dallas 2006, pet. denied) (opinion 1381808), already refused to measure it at the filing of the petition or at separation.",
+   "currency":
+   "§ 8.054 was last amended by H.B. 2070 (eff. June 9, 2023), before the decree and the opinion. § 8.051 was last amended by H.B. 389 (eff. Sept. 1, 2013). Hipolito read the older wording of § 8.051(2), \"the duration of the marriage was 10 years or longer\"; the present \"has been married ... for 10 years or longer\" asks the same thing.",
+   "court": "appeals",
+   "citation":
+   "Hutcherson v. Hutcherson, No. 03-24-00297-CV, slip op. at 34–37 (Tex. App.—Austin Mar. 19, 2026)",
+   "changed": false},
+  {"words":
+   "Thus, the complainant is not the appropriate allowable unit of prosecution in a burglary, rather, the allowable unit of prosecution in a burglary is the unlawful entry. Applicant's convictions violate double jeopardy because he was punished multiple times for a single unlawful entry.",
+   "question": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.unitOfBurglary",
+   "opinion": 1630968,
+   "name": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.unitOfBurglary_ruling",
+   "module": "TxLaw.Rules.PE.RobberyAndBurglary",
+   "holding":
+   "One for each unlawful entry, however many people are inside; the complainant is not the unit.",
+   "currency":
+   "Cavazos construed § 30.02(a) as it stood before assault was added to the intended or committed offenses; that and the later changes to the grades in (c) and (d) leave the offense defined by the entry or concealment.",
+   "court": "highest",
+   "citation":
+   "Ex parte Cavazos, 203 S.W.3d 333, 336-37 (Tex. Crim. App. 2006)",
+   "changed": false},
+  {"words":
+   "gave proper notice under the two hour emergency exception. In order to meet this burden, the State was required to prove that the commissioners clearly identified the emergency in the posted notice ... citing to the exceptions, without more, does not clearly identify an emergency.",
+   "question":
+   "TxLaw.Rules.GV.OpenMeetingsNotice.CaseLaw.identifyingTheEmergencyIsCondition",
+   "opinion": 3084591,
+   "name":
+   "TxLaw.Rules.GV.OpenMeetingsNotice.CaseLaw.identifyingTheEmergencyIsCondition_ruling",
+   "module": "TxLaw.Rules.GV.OpenMeetingsNotice",
+   "holding":
+   "A notice that does not clearly identify the emergency or urgent public necessity does not get the emergency posting period of § 551.045(a). As Piazza v. City of Granger, 909 S.W.2d 529, 533 (Tex. App.—Austin 1995, no writ) (opinion 2452199) held under the former article.",
+   "currency":
+   "S.B. 494 (2019), after the opinion, shortened the period of (a) from two hours to one, confined it to meetings on the emergency and added (a-1), which refers to the emergency identified \"as provided by Subsection (c)\". The duty of (c) to identify it, on which the holding turns, was not removed.",
+   "court": "appeals",
+   "citation":
+   "Cooksey v. State, 377 S.W.3d 901, 906–07 (Tex. App.—Eastland 2012)",
+   "changed": true},
+  {"words":
+   "accordingly, we hold that subsection 74.351(s) of the TMLA defines the types of permissible discovery excepted from the stay imposed prior to service of the expert's report and that subsection 74.351(u) restricts all claimants collectively to taking not more than two depositions of the types permitted by subsection 74.351(s) during the stay.",
+   "question": "TxLaw.Rules.CP.CommonClaims.CaseLaw.preReportDepositions",
+   "opinion": 1369661,
+   "name": "TxLaw.Rules.CP.CommonClaims.CaseLaw.preReportDepositions_ruling",
+   "module": "TxLaw.Rules.CP.CommonClaims",
+   "holding":
+   "No. Subsection (u) caps the number of depositions of the kinds (s) already permits; it does not allow an oral deposition that the stay forbids.",
+   "currency":
+   "§ 74.351(s) and (u) read today as the opinion quotes them; the amendments to § 74.351 since 2005 did not change them.",
+   "court": "appeals",
+   "citation":
+   "In re Huag, 175 S.W.3d 449, 456 (Tex. App.—Houston [1st Dist.] 2005, orig. proceeding)",
+   "changed": false},
+  {"words":
+   "The Court of Appeals' holding that unless a complainant sees or feels the deadly weapon in question, an admission of possession and a threat to kill are legally insufficient to establish use of a deadly weapon is not supported by our case law.",
+   "question": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.usesOrExhibits",
+   "opinion": 1672847,
+   "name": "TxLaw.Rules.PE.RobberyAndBurglary.CaseLaw.usesOrExhibits_ruling",
+   "module": "TxLaw.Rules.PE.RobberyAndBurglary",
+   "holding":
+   "Yes. A weapon never seen or felt is \"used\" when its possession facilitates the offense, as where the actor threatens to kill and takes the money while he has it.",
+   "currency": "§§ 29.02 and 29.03 have not been amended since 1994.",
+   "court": "highest",
+   "citation": "Herring v. State, 202 S.W.3d 764, 766 (Tex. Crim. App. 2006)",
+   "changed": false},
+  {"words":
+   "Our basic framework for deciding this issue has not changed since Edgewood I, where we held that “districts must have substantially equal access to similar revenues per pupil at similar levels of tax effort.” ... Exact equality of funding among districts has never been required ... The State’s duty to provide equal access to funding applies only to the amounts necessary to provide for a general diffusion of knowledge.",
+   "question": "TxLaw.Rules.CN.MarriageAndSchoolFinance.CaseLaw.efficient",
+   "opinion": 9823237,
+   "name": "TxLaw.Rules.CN.MarriageAndSchoolFinance.CaseLaw.efficient_ruling",
+   "module": "TxLaw.Rules.CN.MarriageAndSchoolFinance",
+   "holding":
+   "Financial efficiency: districts must have substantially equal access to similar revenues per pupil at similar levels of tax effort. The equality is owed only for the money needed to provide a general diffusion of knowledge; above that, districts may supplement with local tax, and exact equality has never been required. The Court found the system then in force financially efficient and said no single ratio or number settles the question, so the definitions still compute no pass or fail: `noInversion` compares spending and is only a symptom.",
+   "currency":
+   "Art. VII, § 1 has not been amended since it was adopted in 1876. The school finance statutes have been rewritten since the opinion (H.B. 3 (2019) among others), which changes what the standard is applied to, not the standard.",
+   "court": "highest",
+   "citation":
+   "Morath v. Texas Taxpayer & Student Fairness Coalition, 490 S.W.3d 826, 870 (Tex. 2016)",
+   "changed": false},
+  {"words":
+   "The question we confront is whether applicant may nevertheless avoid the § 4 bar because of the nature of his subsequent application, i.e., because it does not \"challenge the conviction.\" We hold that he cannot. ... Under the plain language of the statute, once an applicant files an application challenging the conviction, all subsequent applications regarding the same conviction must meet one of the two conditions set forth in § 4(a)(1) & (2).",
+   "question": "TxLaw.Rules.CR.HabeasCorpus.laterAdministrationClaim",
+   "opinion": 1586879,
+   "name":
+   "TxLaw.Rules.CR.HabeasCorpus.CaseLaw.laterAdministrationClaim_ruling",
+   "module": "TxLaw.Rules.CR.HabeasCorpus",
+   "holding":
+   "Yes. Once an application challenging the conviction has been finally disposed of, every later application about the same conviction is subject to § 4, including one that attacks only the administration of the sentence, such as a time-credit claim. (The reverse order does not trigger the bar: an earlier application that did not challenge the conviction, Ex parte Evans, 964 S.W.2d 643.)",
+   "currency":
+   "§ 4(a) of art. 11.07 reads today as the opinion quotes it; the amendments to art. 11.07 since 2000 did not change it. The Court of Criminal Appeals quotes the rule again in Ex parte Valdez (2016).",
+   "court": "highest",
+   "citation":
+   "Ex parte Whiteside, 12 S.W.3d 819, 821-22 (Tex. Crim. App. 2000) (en banc) (on reh'g)",
+   "changed": true},
   {"words":
    "Consistent with Panchakarla, we conclude that the court of appeals erred by declaring void the trial court’s order granting Sabrepoint’s TCPA motion to dismiss. ... We hold that, while a trial court errs by granting a TCPA motion after the expiration of Section 27.005(a)’s thirty-day window, the error is harmless and does not warrant reversal if made within the twenty-day period in which the movant could have filed a notice of appeal from the motion’s denial by operation of law.",
    "question": "TxLaw.Rules.CP.TcpaMotionTimeline.CaseLaw.lateRuling",
@@ -6267,6 +6438,20 @@
    "citation": "Zorrilla v. Aypco Constr. II, LLC, 469 S.W.3d 143 (Tex. 2015)",
    "changed": false},
   {"words":
+   "Easements for public use of private dry beach property change size and shape along with the gradual and imperceptible erosion or accretion ... in the coastal landscape. But, avulsive events such as storms and hurricanes that drastically alter pre-existing littoral boundaries do not have the effect of allowing a public use easement to migrate onto previously unencumbered property.",
+   "question": "TxLaw.Rules.NR.OpenBeaches.CaseLaw.rollingEasement",
+   "opinion": 5110067,
+   "name": "TxLaw.Rules.NR.OpenBeaches.CaseLaw.rollingEasement_ruling",
+   "module": "TxLaw.Rules.NR.OpenBeaches",
+   "holding":
+   "Only with gradual movement. A public easement over private dry beach follows the vegetation line as it moves by gradual erosion or accretion. After an avulsive event it does not move onto previously unencumbered ground; the State must prove a new easement there.",
+   "currency":
+   "Since the 2012 opinion § 61.001 has been amended only by H.B. 2623 and H.B. 3459 (2013), which left subdivision (8) alone, and § 61.011 by later acts that left subsection (a) alone. The answer is one of common law. The opinion noted Tex. Const. art. I, § 33 (2009) as not at issue in the case.",
+   "court": "highest",
+   "citation":
+   "Severance v. Patterson, 370 S.W.3d 705 (Tex. 2012) (on rehearing; certified questions)",
+   "changed": false},
+  {"words":
    "Under the Code Construction Act, a year is defined as twelve consecutive months. ... Thus, in accordance with the above, two years, or twenty-four months, from February 25, 2002 is February 25, 2004.",
    "question": "TxLaw.Rules.GV.ComputationOfTime.CaseLaw.yearsCountedAsMonths",
    "opinion": 9643224,
@@ -6280,6 +6465,20 @@
    "court": "appeals",
    "citation":
    "Salahat v. Kincaid, 195 S.W.3d 342, 343-44 (Tex. App.—Fort Worth 2006, no pet.)",
+   "changed": false},
+  {"words":
+   "Appellants contend that as limited liability companies, TMRX and Acquisition Sub are excluded from the entities against which attorney’s fees may be recovered under section 38.001: individuals and corporations. We agree.",
+   "question": "TxLaw.Rules.CP.CommonClaims.CaseLaw.oldCorporation",
+   "opinion": 3195052,
+   "name": "TxLaw.Rules.CP.CommonClaims.CaseLaw.oldCorporation_ruling",
+   "module": "TxLaw.Rules.CP.CommonClaims",
+   "holding":
+   "No. Before September 1, 2021, § 38.001 did not allow fees against a limited liability company; the court had already held the same for a limited liability partnership (Fleming & Assocs. v. Barton, 425 S.W.3d 560) and says so. Bohatch v. Butler & Binion, 977 S.W.2d 543 (Tex. 1998), affirmed an award against a law firm partnership without discussing the point.",
+   "currency":
+   "The question is about the words in force before H.B. 1578 (2021), which the opinion construed; that Act added other kinds of organizations for actions commenced on or after September 1, 2021.",
+   "court": "appeals",
+   "citation":
+   "Alta Mesa Holdings, L.P. v. Ives, 488 S.W.3d 438, 452-55 (Tex. App.—Houston [14th Dist.] 2016, pet. denied)",
    "changed": false},
   {"words":
    "we have rejected an interpretation of actual notice that would \"require[ ] only that a governmental unit have knowledge of a death, an injury, or property damage,\" ... Instead, we held that the governmental unit had to know of its \"alleged fault producing or contributing to the death, injury, or property damage.\"",
@@ -6312,6 +6511,51 @@
    "citation": "Campbell v. State, 49 S.W.3d 874, 878 (Tex. Crim. App. 2001)",
    "changed": false},
   {"words":
+   "Moore’s opinion labeling cause of death as “undetermined” was not available at the time of trial because her scientific knowledge has changed since the applicable trial date.",
+   "question":
+   "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.expertsOwnChange",
+   "opinion": 9812321,
+   "name":
+   "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.expertsOwnChange_ruling",
+   "module": "TxLaw.Rules.CR.NewScienceAndCompetency",
+   "holding":
+   "Yes. A change in one testifying expert's own scientific knowledge is a change in \"scientific knowledge\" under the 2013 words of art. 11.073(d). Five judges to four.",
+   "currency":
+   "H.B. 3724 (2015) added \"a testifying expert's scientific knowledge\" to art. 11.073(d), writing the answer into the text; art. 11.073 has not been amended since.",
+   "court": "highest",
+   "citation":
+   "Ex parte Robbins, 478 S.W.3d 678, 690-92 (Tex. Crim. App. 2014), reh'g dism'd as improvidently granted, 560 S.W.3d 130 (Tex. Crim. App. 2016)",
+   "changed": false},
+  {"words":
+   "We are therefore in accord with the holding of the Court of Civil Appeals that the survey made by Mrs. Bailey some two years before the completion of the ten-year period did not constitute a suspension or abandonment of her claim to have set apart to ... her 160 acres including her improvements",
+   "question":
+   "TxLaw.Rules.CP.AdversePossessionPeriods.CaseLaw.constructiveReach",
+   "opinion": 3933543,
+   "name":
+   "TxLaw.Rules.CP.AdversePossessionPeriods.CaseLaw.constructiveReach_ruling",
+   "module": "TxLaw.Rules.CP.AdversePossessionPeriods",
+   "holding":
+   "A naked possessor who for ten years actually possesses less than 160 acres of a larger tract, claiming an undesignated 160 acres, acquires 160 acres including the improvements, to be set apart out of the tract.",
+   "currency":
+   "Construed art. 5510, R.S. 1925, the predecessor of § 16.026. The current § 16.026(b) keeps the limit of 160 acres including improvements unless more is actually enclosed; the text of the 1989 amendment to the section (ch. 764) was not read.",
+   "court": "highest",
+   "citation":
+   "W. T. Carter & Bro. v. Wells, 130 Tex. 189, 106 S.W.2d 1050 (Tex. Comm'n App. 1937, opinion adopted)",
+   "changed": false},
+  {"words":
+   "If prohibiting all groundwater use except for domestic and livestock purposes does not divest a landowner of groundwater ownership, then either the groundwater rights recognized by section 36.002 are extremely limited, or else by “deprive” and “divest” subsection (c) does not include a taking of property rights for which adequate compensation is constitutionally guaranteed. We think the latter is true.",
+   "question": "TxLaw.Rules.WA.GroundwaterOwnership.CaseLaw.cAndE",
+   "opinion": 895390,
+   "name": "TxLaw.Rules.WA.GroundwaterOwnership.CaseLaw.cAndE_ruling",
+   "module": "TxLaw.Rules.WA.GroundwaterOwnership",
+   "holding":
+   "No conflict. Subsection (c) does not reach a taking for which the constitution guarantees compensation, so regulation that (e) preserves stands even where it confines an owner to domestic and livestock use; whether it takes property is a separate question under art. I, § 17(a).",
+   "currency":
+   "H.B. 4112 (2015) amended § 36.002 after the opinion, in (b) and new (b-1). Subsection (c) reads as Day quoted it, and (e) still saves regulation under the same three special laws.",
+   "court": "highest",
+   "citation": "Edwards Aquifer Authority v. Day, 369 S.W.3d 814 (Tex. 2012)",
+   "changed": false},
+  {"words":
    "The “first day” is the day from which the computation begins but it is also excluded from the computed period. So Article 12.04 does not enable Section 311.014(c) to work from the day after the day of the offense. By its plain language, the time period in Section 311.014(c) can run only from the day the computation period begins—even though that day is excluded—and the day the computation begins for limitations purposes is, under the plain language of Article 12.02, the day of the offense.",
    "question": "TxLaw.Rules.GV.ComputationOfTime.CaseLaw.whichIsTheFirstDay",
    "opinion": 9881356,
@@ -6325,6 +6569,22 @@
    "citation":
    "Ex parte Vieira, No. PD-0690-22, slip op. at 9-10 (Tex. Crim. App. Sept. 27, 2023)",
    "changed": false},
+  {"words":
+   "Here, the clause “Except as provided by Subsection (c)” and the cross-reference to subsection (c) indicates that subsection (a) applies, unless there is any conflict with subsection (c), in which case subsection (c) applies. Because the only such conflict concerns attorney’s fees related to compulsory counterclaims, subsection (a) applies in all other respects.",
+   "question":
+   "TxLaw.Rules.CP.TcpaMotionTimeline.CaseLaw.counterclaimException",
+   "opinion": 9906855,
+   "name":
+   "TxLaw.Rules.CP.TcpaMotionTimeline.CaseLaw.counterclaimException_ruling",
+   "module": "TxLaw.Rules.CP.TcpaMotionTimeline",
+   "holding":
+   "Only the fee award. When a compulsory counterclaim is dismissed, court costs are still mandatory under § 27.009(a)(1) and sanctions still discretionary under (a)(2); attorney's fees are available only under (c).",
+   "currency":
+   "The opinion construed the words H.B. 2730 put in § 27.009 effective September 1, 2019; the section has not been amended since.",
+   "court": "appeals",
+   "citation":
+   "John Doe v. Cruz, 683 S.W.3d 475 (Tex. App.—San Antonio 2023, no pet.) (op. on reh'g)",
+   "changed": true},
   {"words":
    "Moreover, the exception for a “bona fide dispute” found in section 2251.002(a)(1) applies only to political subdivisions, not state agencies.",
    "question":
@@ -6355,6 +6615,21 @@
    "citation":
    "Glattly v. Air Starter Components, Inc., 332 S.W.3d 620, 641–42 (Tex. App.—Houston [1st Dist.] 2010, pet. denied)",
    "changed": true},
+  {"words":
+   "we hold that a prisoner is competent to be executed under Article 46.05 if he knows he is to be executed by the State, he knows the reason he is to be executed, he knows that the execution is imminent, and, despite any delusional beliefs or other mental illness he may have, and despite the fact that he may deny having committed the’ capital offense, he comprehends that there is a “causal link” between his capital offense and his imminent execution, beyond merely identifying the State’s articulated rationale for the execution.",
+   "question":
+   "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.rationalUnderstandingRequired",
+   "opinion": 5288473,
+   "name":
+   "TxLaw.Rules.CR.NewScienceAndCompetency.CaseLaw.rationalUnderstandingRequired_ruling",
+   "module": "TxLaw.Rules.CR.NewScienceAndCompetency",
+   "holding":
+   "A rational understanding: the prisoner must comprehend the causal link between the offense and the execution, beyond being able to identify the State's stated reason.",
+   "currency":
+   "Art. 46.05 was last amended in 2007 (H.B. 1545), before the opinion.",
+   "court": "highest",
+   "citation": "Battaglia v. State, 537 S.W.3d 57 (Tex. Crim. App. 2017)",
+   "changed": false},
   {"words":
    "On this record, we conclude the net worth of G.M. Houser, Ltd. is a negative $333,516 and the net worth of Houser Materials, L.L.C. is $2688. ... Therefore, we order that the security for super-sedeas for G.M. Houser, Ltd. is set at $0, and the security for supersedeas for Houser Materials, L.L.C. is set at $1344, which is fifty percent of Houser Materials, L.L.C.’s net worth.",
    "question": "TxLaw.Rules.CP.SupersedeasSecurityCap.CaseLaw.negativeNetWorth",
@@ -6429,6 +6704,20 @@
    "Shamoun v. Shough, 377 S.W.3d 63, 72 (Tex. App.—Dallas 2012, pet. denied)",
    "changed": false},
   {"words":
+   "Since the evidence is undisputed that notice of the injury was not given to the City until over five months after the injury, we reverse the judgments of the lower courts and render judgment that Torres take nothing.",
+   "question": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.charterPeriod",
+   "opinion": 2375709,
+   "name":
+   "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.charterPeriod_ruling",
+   "module": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps",
+   "holding":
+   "A city charter's shorter notice period governs: notice given within six months but after the charter's 90 days bars the claim, absent actual notice.",
+   "currency":
+   "Construed § 16 of former art. 6252-19, which ratified charter notice periods as § 101.101(b) does now; § 101.101 has not been amended since the 1985 codification, and City of San Antonio v. Tenorio, 543 S.W.3d 772, 775 (Tex. 2018), applies charter periods.",
+   "court": "highest",
+   "citation": "City of Houston v. Torres, 621 S.W.2d 588 (Tex. 1981)",
+   "changed": false},
+  {"words":
    "when the property has not become a homestead at the execution of the mortgage, deed of trust or other lien, the homestead protections have no application even if the property later becomes a homestead",
    "question": "TxLaw.Rules.PR.HomesteadSize.CaseLaw.priorEncumbrance",
    "opinion": 1621057,
@@ -6485,6 +6774,21 @@
    "citation":
    "Thomas v. State, 226 S.W.3d 697, 710 (Tex. App.—Corpus Christi 2007, pet. dism'd)",
    "changed": false},
+  {"words":
+   "Weiner urges us to hold that minors have only a reasonable time after attaining age eighteen to bring suit. We decline to do so. Rather than fashioning a rule of our own making and applying it to minor plaintiffs, we think it is more appropriate to look to the general limitations provisions enacted by the Legislature ... We therefore hold that Wasson had two years after attaining age eighteen to bring suit",
+   "question":
+   "TxLaw.Rules.CN.BillOfRightsAndProperty.CaseLaw.timeAfterDisability",
+   "opinion": 1751631,
+   "name":
+   "TxLaw.Rules.CN.BillOfRightsAndProperty.CaseLaw.timeAfterDisability_ruling",
+   "module": "TxLaw.Rules.CN.BillOfRightsAndProperty",
+   "holding":
+   "Where art. I § 13 keeps a limitations statute from running against a minor, the minor is not limited to a reasonable time after turning eighteen: the general tolling and limitations statutes (Civ. Prac. & Rem. Code §§ 16.001, 16.003) apply, which give two years for personal injury.",
+   "currency":
+   "Art. I § 13 has not been amended since 1876. The health care statute struck in Weiner (art. 4590i § 10.01) was replaced in 2003 by § 74.251, which does not touch the refusal of a reasonable-time rule. § 16.003 has been amended since, and the period for personal injury is still two years.",
+   "court": "highest",
+   "citation": "Weiner v. Wasson, 900 S.W.2d 316, 321 (Tex. 1995)",
+   "changed": true},
   {"words":
    "We agree with Appellants that, under the plain language of section 134.005(a)(1), a prevailing plaintiff may recover no more than $1,000 in additional damages under the Act ... We reverse that portion of the judgment awarding additional damages of $10,000 under the Theft Liability Act and render judgment that Basham recover $1,000 in additional damages under the Act.",
    "question": "TxLaw.Rules.CP.TheftLiabilityAct.CaseLaw.excessAdditional",

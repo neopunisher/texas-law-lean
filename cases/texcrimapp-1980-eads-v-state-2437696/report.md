@@ -16,8 +16,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 1979-08-27 (act): CR 28.01, CR 33.03; 1979-09-01 (act): CR 27.14; 1983-09-01 (act): CR 27.14; 1984-01-01 (act): CR 4.05; and 16 more
 - ✓ proved: The incomplete punishment verdict required a mistrial of the whole case  
   `CR.JuryChargeAndPunishment.hungOnPunishment tried = CR.JuryChargeAndPunishment.Mistrial.wholeCase`
-  — dated rule: checked against the text in force on 1978-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 70 more
+  — dated rule: checked against the text in force on 1978-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 72 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
 

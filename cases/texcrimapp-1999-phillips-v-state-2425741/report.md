@@ -12,33 +12,33 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Felony DWI without the DWI conviction used for habitual punishment  
   `DwiGrading.gradeIn DwiGrading.Version.v2000 committed oneHeld = Grade.third`
-  — dated rule: checked against the text in force on 1996-07-04; the 116 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-05-23 (act): GV 311.025; 1997-09-01 (act): GV 508.145, GV 508.147, HS 773.003, PE 12.42, TN 521.247, TN 521.344; 1999-09-01 (act): GV 508.145, HS 773.003, PE 12.42, PE 12.43, PE 49.01, TN 521.344; 2000-01-01 (act): PE 49.01; and 50 more
+  — dated rule: checked against the text in force on 1996-07-04; the 121 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-05-23 (act): GV 311.025; 1997-09-01 (act): GV 508.145, GV 508.147, HS 773.003, PE 12.42, TN 521.247, TN 521.344; 1999-09-01 (act): GV 508.145, HS 773.003, PE 12.42, PE 12.43, PE 49.01, TN 521.344; 2000-01-01 (act): PE 49.01; and 53 more
 - ✓ proved: Felony DWI even with both the 1990 and 1991 convictions set aside  
   `DwiGrading.gradeIn DwiGrading.Version.v2000 committed bothHeld = Grade.third`
-  — dated rule: checked against the text in force on 1996-07-04; the 116 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-05-23 (act): GV 311.025; 1997-09-01 (act): GV 508.145, GV 508.147, HS 773.003, PE 12.42, TN 521.247, TN 521.344; 1999-09-01 (act): GV 508.145, HS 773.003, PE 12.42, PE 12.43, PE 49.01, TN 521.344; 2000-01-01 (act): PE 49.01; and 50 more
+  — dated rule: checked against the text in force on 1996-07-04; the 121 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-05-23 (act): GV 311.025; 1997-09-01 (act): GV 508.145, GV 508.147, HS 773.003, PE 12.42, TN 521.247, TN 521.344; 1999-09-01 (act): GV 508.145, HS 773.003, PE 12.42, PE 12.43, PE 49.01, TN 521.344; 2000-01-01 (act): PE 49.01; and 53 more
 - ✓ proved: 1983 burglary and 1990 DWI: habitual, life or 25 to 99 years  
   `RepeatFelonyOffenders.punishmentOn committed b83d90 = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
+  — dated rule: checked against the text in force on 1996-07-04; the 193 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 91 more
 - ✓ proved: 1983 burglary and 1991 DWI: habitual  
   `RepeatFelonyOffenders.punishmentOn committed b83d91 = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
+  — dated rule: checked against the text in force on 1996-07-04; the 193 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 91 more
 - ✓ proved: 1984 burglary and 1990 DWI: habitual  
   `RepeatFelonyOffenders.punishmentOn committed b84d90 = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
+  — dated rule: checked against the text in force on 1996-07-04; the 193 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 91 more
 - ✓ proved: 1984 burglary and 1991 DWI: habitual  
   `RepeatFelonyOffenders.punishmentOn committed b84d91 = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
+  — dated rule: checked against the text in force on 1996-07-04; the 193 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 91 more
 - ✓ rejected by the court; the rules agree: The two burglaries alone would make him a habitual offender  
   `RepeatFelonyOffenders.punishmentOn committed burglariesOnly = some (RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1996-07-04; the 191 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
+  — dated rule: checked against the text in force on 1996-07-04; the 193 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 91 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -115,7 +115,7 @@ date 1996 7 4
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 25)` | `floor` on the day of the offense. |
 
-**Amended since 1996-07-04** (the offense was committed); rows that take no date read today's text: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; and 86 more
+**Amended since 1996-07-04** (the offense was committed); rows that take no date read today's text: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; and 88 more
 
 Open questions these results assume an answer to:
 
@@ -218,7 +218,7 @@ Facts as formalized:
 | `DwiGrading.minHours` | `0` | The stated minimum that goes with the grade. **A choice:** a minimum attached to a grade that does not govern is dropped; see `minimum_carryover_is_open`. |
 | `DwiGrading.carriedMinHours` | `0` | The other reading: the longest misdemeanor minimum any met clause states. |
 
-**Amended since 1996-07-04** (the offense was committed); rows that take no date read today's text: 1997-05-23 (act): GV 311.025; 1997-09-01 (act): GV 508.145, GV 508.147, HS 773.003, PE 12.42, TN 521.247, TN 521.344; 1999-09-01 (act): GV 508.145, HS 773.003, PE 12.42, PE 12.43, PE 49.01, TN 521.344; 2000-01-01 (act): PE 49.01, PE 49.065, PE 49.07, PE 49.08, PE 49.09; 2000-09-01 (act): TN 521.344; 2001 (act): PE 49.09; 2001-09-01 (act): HS 773.003, PE 49.01, PE 49.09, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, PE 49.09, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; and 52 more
+**Amended since 1996-07-04** (the offense was committed); rows that take no date read today's text: 1997-05-23 (act): GV 311.025; 1997-09-01 (act): GV 508.145, GV 508.147, HS 773.003, PE 12.42, TN 521.247, TN 521.344; 1999-09-01 (act): GV 508.145, HS 773.003, PE 12.42, PE 12.43, PE 49.01, TN 521.344; 2000-01-01 (act): PE 49.01, PE 49.065, PE 49.07, PE 49.08, PE 49.09; 2000-09-01 (act): TN 521.344; 2001 (act): PE 49.09; 2001-09-01 (act): HS 773.003, PE 49.01, PE 49.09, TN 521.344; 2003-09-01 (act): PE 1.07, PE 12.42, PE 49.045, PE 49.09, TN 521.344; 2005-09-01 S.B. 60: GV 508.145; 2005-09-01 S.B. 330: HS 773.003; 2005-09-01 (act): PE 49.09; 2005-09-01 H.B. 51: PE 49.09; and 57 more
 
 Open questions these results assume an answer to:
 

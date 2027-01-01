@@ -22,6 +22,95 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2023-01-01 and not accounted for: 2023-09-01 H.B. 6: HS 481.115, HS 481.116, HS 481.117
   — other cited sections amended since: 2023-09-01 H.B. 4595: HS 481.134, PE 12.35; 2023-09-01 H.B. 6: HS 481.134; 2025-09-01 S.B. 1936: HS 481.002; 2025-09-01 H.B. 1422: PE 12.35
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### HS 481.115 on 2023-01-01
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 9) undone; each step matched the text.
+
+> Transition, SECTION 22 of 88R/HB00006F: The change in law made by this Act to Section 193.005, Health and Safety Code, applies only to a death that occurs on or after the effective date of this Act, or a death that occurs before that date but is discovered on or after the effective date of this Act.
+
+```text
+Sec. 481.115. OFFENSE: POSSESSION OF SUBSTANCE IN PENALTY GROUP 1 OR 1-B. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a controlled substance listed in Penalty Group 1 or 1-B, unless the person obtained the substance directly from or under a valid prescription or order of a practitioner acting in the course of professional practice.
+(b) An offense under Subsection (a) is a state jail felony if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, less than one gram.
+(c) An offense under Subsection (a) is a felony of the third degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, one gram or more but less than four grams.
+(d) An offense under Subsection (a) is a felony of the second degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, four grams or more but less than 200 grams.
+(e) An offense under Subsection (a) is a felony of the first degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 200 grams or more but less than 400 grams.
+(f) An offense under Subsection (a) is punishable by imprisonment in the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than 10 years, and a fine not to exceed $100,000, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 400 grams or more.
+(g) It is a defense to prosecution for an offense punishable under Subsection (b) that the actor:
+(1) was the first person to request emergency medical assistance in response to the possible overdose of another person and:
+(A) made the request for medical assistance during an ongoing medical emergency;
+(B) remained on the scene until the medical assistance arrived; and
+(C) cooperated with medical assistance and law enforcement personnel; or
+(2) was the victim of a possible overdose for which emergency medical assistance was requested, by the actor or by another person, during an ongoing medical emergency.
+(h) The defense to prosecution provided by Subsection (g) is not available if:
+(1) at the time the request for emergency medical assistance was made:
+(A) a peace officer was in the process of arresting the actor or executing a search warrant describing the actor or the place from which the request for medical assistance was made; or
+(B) the actor is committing another offense, other than an offense punishable under Section 481.1151(b)(1), 481.116(b), 481.1161(b)(1) or (2), 481.117(b), 481.118(b), or 481.121(b)(1) or (2), or an offense under Section 481.119(b), 481.125(a), 483.041(a), or 485.031(a);
+(2) the actor has been previously convicted of or placed on deferred adjudication community supervision for an offense under this chapter or Chapter 483 or 485;
+(3) the actor was acquitted in a previous proceeding in which the actor successfully established the defense under that subsection or Section 481.1151(c), 481.116(f), 481.1161(c), 481.117(f), 481.118(f), 481.119(c), 481.121(c), 481.125(g), 483.041(e), or 485.031(c); or
+(4) at any time during the 18-month period preceding the date of the commission of the instant offense, the actor requested emergency medical assistance in response to the possible overdose of the actor or another person.
+(i) The defense to prosecution provided by Subsection (g) does not preclude the admission of evidence obtained by law enforcement resulting from the request for emergency medical assistance if that evidence pertains to an offense for which the defense described by Subsection (g) is not available.
+```
+
+### HS 481.116 on 2023-01-01
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 11) undone; each step matched the text.
+
+> Transition, SECTION 22 of 88R/HB00006F: The change in law made by this Act to Section 193.005, Health and Safety Code, applies only to a death that occurs on or after the effective date of this Act, or a death that occurs before that date but is discovered on or after the effective date of this Act.
+
+```text
+Sec. 481.116. OFFENSE: POSSESSION OF SUBSTANCE IN PENALTY GROUP 2. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a controlled substance listed in Penalty Group 2, unless the person obtained the substance directly from or under a valid prescription or order of a practitioner acting in the course of professional practice.
+(b) An offense under Subsection (a) is a state jail felony if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, less than one gram.
+(c) An offense under Subsection (a) is a felony of the third degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, one gram or more but less than four grams.
+(d) An offense under Subsection (a) is a felony of the second degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, four grams or more but less than 400 grams.
+(e) An offense under Subsection (a) is punishable by imprisonment in the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than five years, and a fine not to exceed $50,000, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 400 grams or more.
+(f) It is a defense to prosecution for an offense punishable under Subsection (b) that the actor:
+(1) was the first person to request emergency medical assistance in response to the possible overdose of another person and:
+(A) made the request for medical assistance during an ongoing medical emergency;
+(B) remained on the scene until the medical assistance arrived; and
+(C) cooperated with medical assistance and law enforcement personnel; or
+(2) was the victim of a possible overdose for which emergency medical assistance was requested, by the actor or by another person, during an ongoing medical emergency.
+(g) The defense to prosecution provided by Subsection (f) is not available if:
+(1) at the time the request for emergency medical assistance was made:
+(A) a peace officer was in the process of arresting the actor or executing a search warrant describing the actor or the place from which the request for medical assistance was made; or
+(B) the actor is committing another offense, other than an offense punishable under Section 481.115(b), 481.1151(b)(1), 481.1161(b)(1) or (2), 481.117(b), 481.118(b), or 481.121(b)(1) or (2), or an offense under Section 481.119(b), 481.125(a), 483.041(a), or 485.031(a);
+(2) the actor has been previously convicted of or placed on deferred adjudication community supervision for an offense under this chapter or Chapter 483 or 485;
+(3) the actor was acquitted in a previous proceeding in which the actor successfully established the defense under that subsection or Section 481.115(g), 481.1151(c), 481.1161(c), 481.117(f), 481.118(f), 481.119(c), 481.121(c), 481.125(g), 483.041(e), or 485.031(c); or
+(4) at any time during the 18-month period preceding the date of the commission of the instant offense, the actor requested emergency medical assistance in response to the possible overdose of the actor or another person.
+(h) The defense to prosecution provided by Subsection (f) does not preclude the admission of evidence obtained by law enforcement resulting from the request for emergency medical assistance if that evidence pertains to an offense for which the defense described by Subsection (f) is not available.
+```
+
+### HS 481.117 on 2023-01-01
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 13) undone; each step matched the text.
+
+> Transition, SECTION 22 of 88R/HB00006F: The change in law made by this Act to Section 193.005, Health and Safety Code, applies only to a death that occurs on or after the effective date of this Act, or a death that occurs before that date but is discovered on or after the effective date of this Act.
+
+```text
+Sec. 481.117. OFFENSE: POSSESSION OF SUBSTANCE IN PENALTY GROUP 3. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a controlled substance listed in Penalty Group 3, unless the person obtains the substance directly from or under a valid prescription or order of a practitioner acting in the course of professional practice.
+(b) An offense under Subsection (a) is a Class A misdemeanor if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, less than 28 grams.
+(c) An offense under Subsection (a) is a felony of the third degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 28 grams or more but less than 200 grams.
+(d) An offense under Subsection (a) is a felony of the second degree, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 200 grams or more but less than 400 grams.
+(e) An offense under Subsection (a) is punishable by imprisonment in the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than five years, and a fine not to exceed $50,000, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 400 grams or more.
+(f) It is a defense to prosecution for an offense punishable under Subsection (b) that the actor:
+(1) was the first person to request emergency medical assistance in response to the possible overdose of another person and:
+(A) made the request for medical assistance during an ongoing medical emergency;
+(B) remained on the scene until the medical assistance arrived; and
+(C) cooperated with medical assistance and law enforcement personnel; or
+(2) was the victim of a possible overdose for which emergency medical assistance was requested, by the actor or by another person, during an ongoing medical emergency.
+(g) The defense to prosecution provided by Subsection (f) is not available if:
+(1) at the time the request for emergency medical assistance was made:
+(A) a peace officer was in the process of arresting the actor or executing a search warrant describing the actor or the place from which the request for medical assistance was made; or
+(B) the actor is committing another offense, other than an offense punishable under Section 481.115(b), 481.1151(b)(1), 481.116(b), 481.1161(b)(1) or (2), 481.118(b), or 481.121(b)(1) or (2), or an offense under Section 481.119(b), 481.125(a), 483.041(a), or 485.031(a);
+(2) the actor has been previously convicted of or placed on deferred adjudication community supervision for an offense under this chapter or Chapter 483 or 485;
+(3) the actor was acquitted in a previous proceeding in which the actor successfully established the defense under that subsection or Section 481.115(g), 481.1151(c), 481.116(f), 481.1161(c), 481.118(f), 481.119(c), 481.121(c), 481.125(g), 483.041(e), or 485.031(c); or
+(4) at any time during the 18-month period preceding the date of the commission of the instant offense, the actor requested emergency medical assistance in response to the possible overdose of the actor or another person.
+(h) The defense to prosecution provided by Subsection (f) does not preclude the admission of evidence obtained by law enforcement resulting from the request for emergency medical assistance if that evidence pertains to an offense for which the defense described by Subsection (f) is not available.
+```
+
 ## TxLaw.Rules.HS.ControlledSubstancePossession
 
 Facts as formalized:

@@ -23,7 +23,11 @@ enrolled bills and from opinions that quote them.
 **Case law followed.** *Ex parte McPherson*, 32 S.W.3d 860, and *Ex parte
 Torres*, 943 S.W.2d 469 (which earlier applications count); *Ex parte Brooks*,
 219 S.W.3d 396 (the innocence exception); *Ex parte Sledge*, 391 S.W.3d 104
-(the bar reaches jurisdictional claims); *Ex parte Townsend*, 137 S.W.3d 79,
+(the bar reaches jurisdictional claims); *Ex parte Whiteside*, 12 S.W.3d 819 (the
+bar reaches a later application about only the administration of the sentence);
+*Ex parte Hood*, 211 S.W.3d 767 (a legal basis that could have been formulated
+is available); *Ex parte Reynoso*, 257 S.W.3d 715 (a death-case filing date on
+a weekend); *Ex parte Townsend*, 137 S.W.3d 79,
 *Ex parte Carter* (2017), *Ex parte Rich*, 194 S.W.3d 508 (what may be raised);
 *Ex parte Renier*, 734 S.W.2d 349 (confinement before 1995).
 
@@ -315,12 +319,12 @@ def lastFiled (counts : Prior → Bool) (ps : List Prior) : Day :=
   ps.foldl (fun d p => if counts p && decide (d < p.filed) then p.filed else d) ⟨0⟩
 
 /-- Is this a "subsequent application" under art. 11.07 § 4? The section reaches
-applications filed on or after 1 September 1995 (*Rawlinson*). A later ground
-about only the administration of the sentence is not barred
-(`laterAdministrationClaim`). -/
+applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier
+application challenging the conviction counts, every later one is subsequent,
+including one about only the administration of the sentence (*Ex parte
+Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). -/
 def subsequent1107 (a : Application) : Bool :=
-  decide (date 1995 9 1 ≤ a.filed) && a.priors.any Prior.closes1107 &&
-    a.claim.attacks != .sentenceAdministration
+  decide (date 1995 9 1 ≤ a.filed) && a.priors.any Prior.closes1107
 
 /-- § 4(a): "a court may not consider the merits of or grant relief" on it unless
 (1) or (2). -/
@@ -748,7 +752,7 @@ def dismissedPrior : OpenQuestion where
 def laterAdministrationClaim : OpenQuestion where
   sections := [(.CR, "11.07")]
   question := "Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?"
-  assumed := "No."
+  assumed := "Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar."
 
 /-- *Ex parte Arreaga* (Tex. Crim. App. 2009), not designated for publication,
 said yes; *Brooks* speaks of actual innocence. -/
@@ -766,7 +770,7 @@ def representedOnNewBasis : OpenQuestion where
   question := "May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?"
   assumed := "No: a claim that has been presented is not one that \"ha[s] not been\" presented."
 
-/-- The case law has not been searched for this. -/
+/-- *Ex parte Reynoso*; see `CaseLaw.filingDateOnAWeekend_ruling`. -/
 def filingDateOnAWeekend : OpenQuestion where
   sections := [(.CR, "11.071"), (.GV, "311.014")]
   question := "When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?"
@@ -786,12 +790,61 @@ def lateUnavailableGround : OpenQuestion where
 
 namespace CaseLaw
 
-theorem legalBasisOr_settled : Settled legalBasisOr := sorry
+def legalBasisOr_ruling : Ruling legalBasisOr where
+  citation := "Ex parte Hood, 211 S.W.3d 767, 775 (Tex. Crim. App. 2007), disposition changed on reh'g, 304 \
+    S.W.3d 397 (Tex. Crim. App. 2010)"
+  opinion := 1790672
+  court := .highest
+  words := "Another point that deserves emphasis is that lack of recognition is not enough to render a \
+    legal basis unavailable. If the legal basis could have been reasonably formulated from a \
+    decision issued by a requisite court, then the exception is not met."
+  holding := "No. A legal basis that could have been reasonably formulated from a decision of a listed \
+    court is available, although no court had yet recognized it. The same opinion adds that a \
+    basis the Court had specifically rejected in the applicant's own direct appeal could not \
+    have been reasonably formulated until the law changed."
+  changed := false
+  currency := "§ 5(d) of art. 11.071 reads as the opinion quotes it. On rehearing in 2010 the Court \
+    reconsidered in light of later Supreme Court decisions and of its own later cases treating \
+    them as new law, and granted relief; it did not disavow this reading of § 5(d), which the \
+    dissent repeats."
 theorem dismissedPrior_settled : Settled dismissedPrior := sorry
-theorem laterAdministrationClaim_settled : Settled laterAdministrationClaim := sorry
+def laterAdministrationClaim_ruling : Ruling laterAdministrationClaim where
+  citation := "Ex parte Whiteside, 12 S.W.3d 819, 821-22 (Tex. Crim. App. 2000) (en banc) (on reh'g)"
+  opinion := 1586879
+  court := .highest
+  words := "The question we confront is whether applicant may nevertheless avoid the § 4 bar because of \
+    the nature of his subsequent application, i.e., because it does not \"challenge the \
+    conviction.\" We hold that he cannot. ... Under the plain language of the statute, once an \
+    applicant files an application challenging the conviction, all subsequent applications \
+    regarding the same conviction must meet one of the two conditions set forth in § 4(a)(1) & \
+    (2)."
+  holding := "Yes. Once an application challenging the conviction has been finally disposed of, every \
+    later application about the same conviction is subject to § 4, including one that attacks \
+    only the administration of the sentence, such as a time-credit claim. (The reverse order \
+    does not trigger the bar: an earlier application that did not challenge the conviction, Ex \
+    parte Evans, 964 S.W.2d 643.)"
+  changed := true
+  currency := "§ 4(a) of art. 11.07 reads today as the opinion quotes it; the amendments to art. 11.07 \
+    since 2000 did not change it. The Court of Criminal Appeals quotes the rule again in Ex \
+    parte Valdez (2016)."
 theorem innocenceOfDegree_settled : Settled innocenceOfDegree := sorry
 theorem representedOnNewBasis_settled : Settled representedOnNewBasis := sorry
-theorem filingDateOnAWeekend_settled : Settled filingDateOnAWeekend := sorry
+def filingDateOnAWeekend_ruling : Ruling filingDateOnAWeekend where
+  citation := "Ex parte Reynoso, 257 S.W.3d 715, 721-22 (Tex. Crim. App. 2008)"
+  opinion := 1587799
+  court := .highest
+  words := "If applicant had been prepared to file his application on or before the original due date of \
+    Saturday, April 9, 2005, then both of the above provisions mandate that an application filed \
+    on Monday, April 11, would be considered timely ... we hold that Section 311.014 and Rule \
+    4.1 do not apply to the calculation of an original due date under Article 11.071 § 4(b) when \
+    an extension has been granted under that provision."
+  holding := "An application filed on the next business day after a due date that falls on a Saturday, \
+    Sunday or legal holiday is timely. An extension under § 4(b), however, is counted from the \
+    day § 4(a) names, not from the day the weekend rule would carry it to. The opinion does not \
+    address a § 4A date."
+  changed := false
+  currency := "§ 4(a) and (b) of art. 11.071 read today as the opinion quotes them. Gov't Code § 311.014 \
+    has not been amended."
 theorem availableUnder4e_settled : Settled availableUnder4e := sorry
 theorem lateUnavailableGround_settled : Settled lateUnavailableGround := sorry
 

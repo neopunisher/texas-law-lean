@@ -12,24 +12,24 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The alleged state jail felony could not enhance: third degree range  
   `punishmentOn committed asAlleged = some (Punishment.forGrade Grade.third)`
-  — dated rule: checked against the text in force on 2009-06-01; the 135 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41; and 71 more
+  — dated rule: checked against the text in force on 2009-06-01; the 137 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41; and 73 more
 - ✓ proved: Third degree carries at most 10 years, less than the 15 assessed  
   `maxConfinement Grade.third = Term.years 10`
 - ✓ proved: Each of the three other felonies alone raises the range to second degree  
   `([aggravatedRobbery1982, theftByReceiving1985, arson1995].all fun p =>
     punishmentOn committed { grade := Grade.third, priors := [p] } == some (Punishment.forGrade Grade.second)) =
   true`
-  — dated rule: checked against the text in force on 2009-06-01; the 135 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41; and 71 more
+  — dated rule: checked against the text in force on 2009-06-01; the 137 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41; and 73 more
 - ✓ proved: Second degree carries up to 20 years, which covers the 15 assessed  
   `maxConfinement Grade.second = Term.years 20`
 - ✓ rejected by the court; the rules agree: The record supports only the third degree range  
   `punishmentOn committed { grade := Grade.third, priors := [stateJailPrior, theftByReceiving1985] } =
   some (Punishment.forGrade Grade.third)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))`
-  — dated rule: checked against the text in force on 2009-06-01; the 135 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41; and 71 more
+  — dated rule: checked against the text in force on 2009-06-01; the 137 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41; and 73 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -96,7 +96,7 @@ date 2009 6 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2009-06-01** (the offense was committed (assumed; not stated)); rows that take no date read today's text: 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; and 67 more
+**Amended since 2009-06-01** (the offense was committed (assumed; not stated)); rows that take no date read today's text: 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; and 69 more
 
 Open questions these results assume an answer to:
 
