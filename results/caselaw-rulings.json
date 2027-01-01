@@ -1,16 +1,31 @@
 {
  "summary": {
-  "questions": 1993,
-  "rulings": 70,
+  "questions": 2109,
+  "rulings": 85,
   "rulings_failing": 0,
-  "stubs_left": 1922,
-  "highest_court": 47,
-  "definitions_changed": 14,
+  "stubs_left": 2023,
+  "highest_court": 55,
+  "definitions_changed": 17,
   "ag_opinions": 5,
   "ag_opinions_failing": 0,
   "ag_disagree": 0
  },
  "rulings": [
+  {
+   "words": "we hold that a specific amount of court costs need not be supported by a bill of costs in the appellate record for a reviewing court to conclude that the assessed court costs are supported by facts in the record.",
+   "question": "TxLaw.Rules.CR.CourtCostsAndRestitution.CaseLaw.billInRecord",
+   "opinion": 9812446,
+   "name": "TxLaw.Rules.CR.CourtCostsAndRestitution.CaseLaw.billInRecord_ruling",
+   "module": "TxLaw.Rules.CR.CourtCostsAndRestitution",
+   "holding": "A bill of costs need not be in the appellate record to support an amount of costs.",
+   "currency": "Decided under the one-rule text of art. 103.001. S.B. 287 (2015) split it into (a) and (b) and added delivery to the person in other courts, for costs incurred from June 19, 2015; both still speak to when a cost is payable, which the Court held is a matter of collection.",
+   "court": "highest",
+   "citation": "Johnson v. State, 423 S.W.3d 385, 395 (Tex. Crim. App. 2014)",
+   "changed": false,
+   "courtlistener_court": "texcrimapp",
+   "problems": "",
+   "ok": true
+  },
   {
    "words": "By its plain language, section 153.0071 authorizes a court to refuse to enter judgment on a statutorily compliant MSA on best interest grounds only when the court also finds the family violence elements are met.",
    "question": "TxLaw.Rules.FA.AppealsAgreementsAndDivision.CaseLaw.bestInterestAlone",
@@ -53,6 +68,21 @@
    "citation": "Earls v. State, 707 S.W.2d 82, 86-87 (Tex. Crim. App. 1986)",
    "changed": true,
    "courtlistener_court": "texcrimapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "Although Leslie meets these requirements, it is within the trial court\u2019s discretion whether to follow ... the child-support guidelines in deciding whether to modify a prior order.",
+   "question": "TxLaw.Rules.FA.SupportModificationAndSuitOrders.CaseLaw.guidelinesDifferenceCompels",
+   "opinion": 5102377,
+   "name": "TxLaw.Rules.FA.SupportModificationAndSuitOrders.CaseLaw.guidelinesDifferenceCompels_ruling",
+   "module": "TxLaw.Rules.FA.SupportModificationAndSuitOrders",
+   "holding": "Meeting the three-year, 20-percent-or-$100 test does not require a modification; the trial court keeps its discretion.",
+   "currency": "\u00a7 156.401 has since been amended; (a) still says the court \"may modify\" and (a)(2) keeps the three years, 20 percent and $100. The order in D.S. was an agreed one: today (a-1), added in 2005 (H.B. 260), would not let (a)(2) reach it if it departed from the guidelines.",
+   "court": "appeals",
+   "citation": "In re D.S., 76 S.W.3d 512, 521-22 (Tex. App.\u2014Houston [14th Dist.] 2002, no pet.)",
+   "changed": false,
+   "courtlistener_court": "texapp",
    "problems": "",
    "ok": true
   },
@@ -402,6 +432,36 @@
    "ok": true
   },
   {
+   "words": "a requestor is not required to defer a suit for mandamus.",
+   "question": "TxLaw.Rules.GV.PublicInformationPolicyAndMandamus.CaseLaw.suitWhileRulingPending",
+   "opinion": 2831472,
+   "name": "TxLaw.Rules.GV.PublicInformationPolicyAndMandamus.CaseLaw.suitWhileRulingPending_ruling",
+   "module": "TxLaw.Rules.GV.PublicInformationPolicyAndMandamus",
+   "holding": "Yes. A trial court has jurisdiction over the suit before the attorney general rules; the requestor has no remedy there to exhaust. The court may, in its discretion, abate the suit to await a decision.",
+   "currency": "\u00a7 552.321(a) is quoted in the opinion in the words it still has; the amendment effective January 1, 2020 (source note) came later and concerns Subchapter J.",
+   "court": "highest",
+   "citation": "Kallinen v. City of Houston, 462 S.W.3d 25 (Tex. 2015) (per curiam)",
+   "changed": false,
+   "courtlistener_court": "",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "We held that service by publication was invalid in that case, and thus the statutory six-month deadline to challenge the termination of parental rights did not bar the parent\u2019s collateral attack.\u2026 [A] party may not challenge an invalid default judgment if, (1) after receiving actual notice of the judgment, she manifested an intention to treat the judgment as valid; and (2) granting relief would impair another person\u2019s substantial interest of reliance on the judgment.",
+   "question": "TxLaw.Rules.FA.TerminationAffidavitsAndAttacks.CaseLaw.defectiveService",
+   "opinion": 11070319,
+   "name": "TxLaw.Rules.FA.TerminationAffidavitsAndAttacks.CaseLaw.defectiveService_ruling",
+   "module": "TxLaw.Rules.FA.TerminationAffidavitsAndAttacks",
+   "holding": "The six months do not bar a parent who was not validly served; but such a parent may not attack if, after actual notice, the parent manifested an intention to treat the order as valid and relief would impair another's substantial reliance on it.",
+   "currency": "\u00a7 161.211 was last amended in 1999, before In re E.R. The Supreme Court restated the holding in In the Interest of J.D.H. (2026). The text of In re E.R. itself was not on disk and was not read.",
+   "court": "highest",
+   "citation": "Thompson v. Landry, No. 23-0875 (Tex. May 9, 2025), stating the holding of In re E.R., 385 S.W.3d 552 (Tex. 2012)",
+   "changed": true,
+   "courtlistener_court": "",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "We conclude that the statutory hearsay exception for outcry evidence applies only when the child\u2019s statements are conveyed through the testimony of the properly designated outcry witness.",
    "question": "TxLaw.Rules.CR.AbuseCaseEvidence.CaseLaw.recordingAsOutcry",
    "opinion": 9812252,
@@ -471,6 +531,21 @@
    "currency": "Art. 42.08(a) was amended in 2025 only to add (d) to its exceptions; its 'either ... or' words are unchanged.",
    "court": "highest",
    "citation": "Morris v. State, 301 S.W.3d 281, 295-96 (Tex. Crim. App. 2009)",
+   "changed": false,
+   "courtlistener_court": "texcrimapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "That jury's task was to decide if appellant, who is presumed to be competent, proved his incompetency by a preponderance of the evidence.",
+   "question": "TxLaw.Rules.CR.CompetencyToStandTrial.CaseLaw.defendantsBurden",
+   "opinion": 1637756,
+   "name": "TxLaw.Rules.CR.CompetencyToStandTrial.CaseLaw.defendantsBurden_ruling",
+   "module": "TxLaw.Rules.CR.CompetencyToStandTrial",
+   "holding": "At a competency trial the defendant is presumed competent and has to prove incompetency by a preponderance of the evidence. The claim there was the defendant's own; the passage does not speak to an issue that only the State or the court raised.",
+   "currency": "Art. 46B.003 carries only its 2003 source, so it has not been amended since the opinion.",
+   "court": "highest",
+   "citation": "Morris v. State, 301 S.W.3d 281, 285 (Tex. Crim. App. 2009)",
    "changed": false,
    "courtlistener_court": "texcrimapp",
    "problems": "",
@@ -567,6 +642,21 @@
    "ok": true
   },
   {
+   "words": "In an appeal to this court from a county court at law\u2019s judgment of eviction, a party\u2019s indigence does not relieve him of the obligation to file a supersedeas bond.",
+   "question": "TxLaw.Rules.PR.EvictionDeficiencyAndCovenants.CaseLaw.indigenceExcusesBond",
+   "opinion": 9377259,
+   "name": "TxLaw.Rules.PR.EvictionDeficiencyAndCovenants.CaseLaw.indigenceExcusesBond_ruling",
+   "module": "TxLaw.Rules.PR.EvictionDeficiencyAndCovenants",
+   "holding": "Indigence does not excuse the supersedeas bond for a stay of a county court's eviction judgment.",
+   "currency": "\u00a7 24.007 was last amended effective January 1, 2016, before the opinion.",
+   "court": "appeals",
+   "citation": "Herrera v. Inverterra Holdings, LLC, No. 04-22-00794-CV (Tex. App.\u2014San Antonio Mar. 1, 2023) (per curiam) (mem. op.)",
+   "changed": false,
+   "courtlistener_court": "txctapp4",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "Under the Code Construction Act, a year is defined as twelve consecutive months. ... Thus, in accordance with the above, two years, or twenty-four months, from February 25, 2002 is February 25, 2004.",
    "question": "TxLaw.Rules.GV.ComputationOfTime.CaseLaw.yearsCountedAsMonths",
    "opinion": 9643224,
@@ -597,6 +687,21 @@
    "ok": true
   },
   {
+   "words": "Section 106.002 does not allow for attorney\u2019s fees to be deemed as additional child support or for payment of such attorney\u2019s fees to be enforced through garnishment of wages.",
+   "question": "TxLaw.Rules.FA.SupportModificationAndSuitOrders.CaseLaw.feesAsChildSupport",
+   "opinion": 3099813,
+   "name": "TxLaw.Rules.FA.SupportModificationAndSuitOrders.CaseLaw.feesAsChildSupport_ruling",
+   "module": "TxLaw.Rules.FA.SupportModificationAndSuitOrders",
+   "holding": "Outside an enforcement proceeding under chapter 157, fees under \u00a7 106.002 cannot be made child support or withheld from wages as such.",
+   "currency": "\u00a7 106.002 was amended in 2025; (b) still reads \"any means available for the enforcement of a judgment for debt\", the words Guillory applied. Whether a suit that both modifies and enforces is different is not decided by this holding.",
+   "court": "appeals",
+   "citation": "Guillory v. Boykins, 442 S.W.3d 682 (Tex. App.\u2014Houston [1st Dist.] 2014), following Tucker v. Thomas, 419 S.W.3d 292 (Tex. 2013)",
+   "changed": false,
+   "courtlistener_court": "txctapp1",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "Therefore, a different offense means a different statutory offense. ... A change in an element of an offense changes the evidence required to prove that offense, but it is still the same offense.",
    "question": "TxLaw.Rules.CR.DiscoveryAndChargingInstruments.CaseLaw.differentOffense",
    "opinion": 2461314,
@@ -608,6 +713,21 @@
    "citation": "Flowers v. State, 815 S.W.2d 724, 728 (Tex. Crim. App. 1991)",
    "changed": false,
    "courtlistener_court": "texcrimapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "We agree with the analysis and conclusions in Segal and Sleutel that a guarantor may contractually waive his statutory rights to a fair market valuation and offset.",
+   "question": "TxLaw.Rules.PR.EvictionDeficiencyAndCovenants.CaseLaw.guarantorMayWaiveOffset",
+   "opinion": 2953105,
+   "name": "TxLaw.Rules.PR.EvictionDeficiencyAndCovenants.CaseLaw.guarantorMayWaiveOffset_ruling",
+   "module": "TxLaw.Rules.PR.EvictionDeficiencyAndCovenants",
+   "holding": "A guarantor may contractually waive the right to a fair market valuation and offset, and Kelly had; the foreclosure sale prices set the deficiency.",
+   "currency": "\u00a7 51.003 has not been amended since it was added in 1991. The opinion is a civil memorandum opinion. Moayedi v. Interstate 35/Chisam Road, L.P., 438 S.W.3d 1 (Tex. 2014), is understood to decide the same point for guarantors; its text is not on disk and was not checked.",
+   "court": "appeals",
+   "citation": "Kelly v. First State Bank Central Texas, No. 03-10-00460-CV (Tex. App.\u2014Austin Dec. 30, 2011) (mem. op.)",
+   "changed": true,
+   "courtlistener_court": "txctapp3",
    "problems": "",
    "ok": true
   },
@@ -627,6 +747,21 @@
    "ok": true
   },
   {
+   "words": "The Pension System may seek mandamus under the TPIA against either the City or its public information officer.",
+   "question": "TxLaw.Rules.GV.PublicInformationPolicyAndMandamus.CaseLaw.properRespondent",
+   "opinion": 6108934,
+   "name": "TxLaw.Rules.GV.PublicInformationPolicyAndMandamus.CaseLaw.properRespondent_ruling",
+   "module": "TxLaw.Rules.GV.PublicInformationPolicyAndMandamus",
+   "holding": "Either. The requestor may seek the writ against the governmental body (there, the city itself) or against its officer for public information.",
+   "currency": "\u00a7 552.321 was amended effective January 1, 2020, after the opinion (source note); subsection (a) still names \"a governmental body\", the words the court read.",
+   "court": "highest",
+   "citation": "City of Houston v. Houston Mun. Emps. Pension Sys., 549 S.W.3d 566, 584 (Tex. 2018)",
+   "changed": false,
+   "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "The property transferred in this case was the land, with the buildings and track built thereon. This fits the explicit language of the statute, and we have been directed to no authority showing that the language means otherwise.",
    "question": "TxLaw.Rules.BC.DeceptivePracticesAndFraud.CaseLaw.incidentalRealEstate",
    "opinion": 1449090,
@@ -642,6 +777,21 @@
    "ok": true
   },
   {
+   "words": "Conviction by the jury for a certain property-value does not restrict the restitution amount that the trial judge might find to be the justified amount.",
+   "question": "TxLaw.Rules.CR.CourtCostsAndRestitution.CaseLaw.cappedByGrade",
+   "opinion": 2192696,
+   "name": "TxLaw.Rules.CR.CourtCostsAndRestitution.CaseLaw.cappedByGrade_ruling",
+   "module": "TxLaw.Rules.CR.CourtCostsAndRestitution",
+   "holding": "The value range of the theft convicted does not cap restitution; the amount needs a factual basis in the record.",
+   "currency": "Campbell construed the predecessor of art. 42.037 and said its reading comports with the current statute. The current (b)(1)(B) states the amount as a value of the property, with no reference to the grade.",
+   "court": "highest",
+   "citation": "Campbell v. State, 5 S.W.3d 693, 698 (Tex. Crim. App. 1999)",
+   "changed": false,
+   "courtlistener_court": "texcrimapp",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "we have rejected an interpretation of actual notice that would \"require[ ] only that a governmental unit have knowledge of a death, an injury, or property damage,\" ... Instead, we held that the governmental unit had to know of its \"alleged fault producing or contributing to the death, injury, or property damage.\"",
    "question": "TxLaw.Rules.CP.TortClaimsNoticeAndCaps.CaseLaw.actualNoticeNeedsFault",
    "opinion": 895264,
@@ -652,6 +802,21 @@
    "court": "highest",
    "citation": "Univ. of Tex. Sw. Med. Ctr. at Dallas v. Estate of Arancibia, 324 S.W.3d 544, 548 & n.2 (Tex. 2010) (citing Cathey v. Booth, 900 S.W.2d 339, 341 (Tex. 1995))",
    "changed": true,
+   "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "The order, having been made without authority, is void. See Gainous, 219 S.W.3d at 108 (\u201cAccordingly, we hold that section 9.007 is jurisdictional and that orders violating its restrictions are void.\u201d)",
+   "question": "TxLaw.Rules.FA.SupportModificationAndSuitOrders.CaseLaw.alteringOrderVoid",
+   "opinion": 4290437,
+   "name": "TxLaw.Rules.FA.SupportModificationAndSuitOrders.CaseLaw.alteringOrderVoid_ruling",
+   "module": "TxLaw.Rules.FA.SupportModificationAndSuitOrders",
+   "holding": "A post-decree order that gives a former spouse more of a retirement account than the decree divided is without authority and void.",
+   "currency": "Decided in 2018, after the 2017 amendment of \u00a7 9.007; the opinion quotes (a) and (b) as they now read.",
+   "court": "highest",
+   "citation": "Dalton v. Dalton, 551 S.W.3d 126 (Tex. 2018)",
+   "changed": false,
    "courtlistener_court": "tex",
    "problems": "",
    "ok": true
@@ -687,6 +852,21 @@
    "ok": true
   },
   {
+   "words": "we hold that the statutory damages awarded constitute exemplary damages, which are available only if the claimant also is awarded more than a nominal amount of other damages for the cause of action.",
+   "question": "TxLaw.Rules.PR.EvictionDeficiencyAndCovenants.CaseLaw.civilDamagesWithoutActual",
+   "opinion": 4052178,
+   "name": "TxLaw.Rules.PR.EvictionDeficiencyAndCovenants.CaseLaw.civilDamagesWithoutActual_ruling",
+   "module": "TxLaw.Rules.PR.EvictionDeficiencyAndCovenants",
+   "holding": "Civil damages under \u00a7 202.004(c) are exemplary damages, unavailable to a claimant who is awarded no more than nominal other damages.",
+   "currency": "\u00a7 202.004 and \u00a7 41.004(a) have not been amended since the opinion. The opinion says Uptegraph v. Sandalwood Civic Club, 312 S.W.3d 918, 938 (Tex. App.\u2014Houston [1st Dist.] 2010, no pet.), held actual damages unnecessary without being asked about ch. 41. Later decisions of other courts of appeals were not searched beyond the opinions on disk, and subsequent history was not checked.",
+   "court": "appeals",
+   "citation": "KBG Investments, LLC v. Greenspoint Property Owners' Ass'n, Inc., 478 S.W.3d 111 (Tex. App.\u2014Houston [14th Dist.] 2015)",
+   "changed": true,
+   "courtlistener_court": "texapp",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "The \u201cfirst day\u201d is the day from which the computation begins but it is also excluded from the computed period. So Article 12.04 does not enable Section 311.014(c) to work from the day after the day of the offense. By its plain language, the time period in Section 311.014(c) can run only from the day the computation period begins\u2014even though that day is excluded\u2014and the day the computation begins for limitations purposes is, under the plain language of Article 12.02, the day of the offense.",
    "question": "TxLaw.Rules.GV.ComputationOfTime.CaseLaw.whichIsTheFirstDay",
    "opinion": 9881356,
@@ -698,6 +878,21 @@
    "citation": "Ex parte Vieira, No. PD-0690-22, slip op. at 9-10 (Tex. Crim. App. Sept. 27, 2023)",
    "changed": false,
    "courtlistener_court": "texcrimapp",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "the family code requires only that the witnesses be \"credible.\u201d",
+   "question": "TxLaw.Rules.FA.TerminationAffidavitsAndAttacks.CaseLaw.disinterestedWitness",
+   "opinion": 1439878,
+   "name": "TxLaw.Rules.FA.TerminationAffidavitsAndAttacks.CaseLaw.disinterestedWitness_ruling",
+   "module": "TxLaw.Rules.FA.TerminationAffidavitsAndAttacks",
+   "holding": "A witness need only be credible; that she was the affiant's mother did not, without more, disqualify her (footnote 1, an alternative ground; standing was not decided).",
+   "currency": "\u00a7 161.103 was amended in 2007 and 2015; (a)(2) still reads 'witnessed by two credible persons', the word the opinion turns on.",
+   "court": "appeals",
+   "citation": "In re Baby Boy R., 191 S.W.3d 916 (Tex. App.\u2014Dallas 2006, pet. denied)",
+   "changed": false,
+   "courtlistener_court": "txctapp5",
    "problems": "",
    "ok": true
   },
@@ -837,6 +1032,21 @@
    "ok": true
   },
   {
+   "words": "But liberal-construction objectives do not permit a construction of the Act untethered from its statutory moorings.",
+   "question": "TxLaw.Rules.GV.PublicInformationPolicyAndMandamus.CaseLaw.liberalConstructionAndText",
+   "opinion": 9808749,
+   "name": "TxLaw.Rules.GV.PublicInformationPolicyAndMandamus.CaseLaw.liberalConstructionAndText_ruling",
+   "module": "TxLaw.Rules.GV.PublicInformationPolicyAndMandamus",
+   "holding": "No. A liberal construction must stay grounded in the statute's language and cannot overwhelm contextual indicators. The court found one of two remotely possible dictionary meanings of \"supported\" (\u00a7 552.003) reasonable when the statute is read as a whole, took that narrower one, and held it faithful to \u00a7 552.001(b).",
+   "currency": "\u00a7 552.001 is unchanged since its enactment in 1993 (source note).",
+   "court": "highest",
+   "citation": "Greater Houston Partnership v. Paxton, 468 S.W.3d 51, 59 (Tex. 2015)",
+   "changed": false,
+   "courtlistener_court": "tex",
+   "problems": "",
+   "ok": true
+  },
+  {
    "words": "The plain meaning of this statute establishes \"a motivating factor\" as the plaintiff's standard of causation in a TCHRA unlawful employment practice claim, regardless of how many factors influenced the employment decision.",
    "question": "TxLaw.Rules.LA.DiscriminationAndExclusiveRemedy.CaseLaw.motivatingFactorEveryCase",
    "opinion": 1749812,
@@ -923,6 +1133,21 @@
    "citation": "Wallace v. Wallace, No. 04-22-00419-CV, slip op. at 4\u20136 (Tex. App.\u2014San Antonio Feb. 28, 2024)",
    "changed": false,
    "courtlistener_court": "txctapp4",
+   "problems": "",
+   "ok": true
+  },
+  {
+   "words": "Section 161.002(b)(1) requires only an \u201cadmission of paternity\u201d and does not require that an alleged biological father file a formal acknowledgment of paternity in accordance with Section 160.302.",
+   "question": "TxLaw.Rules.FA.TerminationAffidavitsAndAttacks.CaseLaw.admissionForm",
+   "opinion": 4317079,
+   "name": "TxLaw.Rules.FA.TerminationAffidavitsAndAttacks.CaseLaw.admissionForm_ruling",
+   "module": "TxLaw.Rules.FA.TerminationAffidavitsAndAttacks",
+   "holding": "No formal acknowledgment is needed. The admission must still be unequivocal: a service-plan note speaking of 'my kids' was not one.",
+   "currency": "\u00a7 161.002 was last amended in 2015, before the opinion.",
+   "court": "appeals",
+   "citation": "In re O.R.M., No. 08-18-00058-CV (Tex. App.\u2014El Paso Sept. 26, 2018)",
+   "changed": false,
+   "courtlistener_court": "txctapp8",
    "problems": "",
    "ok": true
   },
