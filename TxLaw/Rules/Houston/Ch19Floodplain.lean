@@ -51,10 +51,11 @@ What the text leaves open, each stated as a theorem:
   (`greater_restriction_resolves`), which also fits (d)'s preamble about
   "vacant land". On that reading new building on vacant floodway land needs
   24 inches plus offset volume while an addition needs 36 inches
-  (`vacant_land_needs_less_height`). § 19-43(f)'s appeal lists (a), (b), (c)
-  and (e) but not (d); that is no gap, since (d) has no "shall deny" clause and
-  a development that fails (d) is refused under the (a) prohibition, which (f)
-  reaches (`appeal_omits_d`).
+  (`vacant_land_needs_less_height`), leaving aside the public facilities of (b)
+  and the bridges of (e). § 19-43(f)'s appeal lists (a), (b), (c) and (e) but
+  not (d); that is no gap, since (d) has no "shall deny" clause and a
+  development that fails (d), with no other exception open to it, is refused
+  under the (a) prohibition, which (f) reaches (`appeal_omits_d`).
 * **VO zones have no elevation table.** A VO zone is in the Houston special
   flood hazard area, but § 19-33 lists A, AE, A1–30, AH, A99, X Shaded and AO,
   and § 19-52 reaches only V, VE and V1–30 (`vo_zone_no_elevation_rule`).
@@ -160,10 +161,13 @@ def substantialImprovement (cost marketValue : Cents) (alreadySubstDamaged codeC
     historicKept : Bool) : Bool :=
   (marketValue ≤ 2 * cost || alreadySubstDamaged) && !codeCorrection && !historicKept
 
-/-- § 19-2 "Conveyance means ... the flow of water during the base flood with a
-velocity that is greater than one foot per second or a depth that is greater
-than one foot." Velocity in tenths of a foot per second, depth in inches. -/
-def conveyance (velTenths depthIn : Nat) : Bool := 10 < velTenths || 12 < depthIn
+/-- § 19-2 "Conveyance means, unless otherwise determined by the city engineer,
+the flow of water during the base flood with a velocity that is greater than
+one foot per second or a depth that is greater than one foot." Velocity in
+tenths of a foot per second, depth in inches; `engineer` is the city engineer's
+own determination, if one was made, and it controls. -/
+def conveyance (velTenths depthIn : Nat) (engineer : Option Bool := none) : Bool :=
+  engineer.getD (10 < velTenths || 12 < depthIn)
 
 /-- § 19-2 "Recreational vehicle means a vehicle that is: (1) Built on a single
 chassis; (2) Four hundred square feet or less ...; (3) ... self-propelled or
@@ -179,16 +183,33 @@ professional engineer ... certifies" the two conditions. -/
 def breakawayOK (psf : Nat) (peCertified : Bool) : Bool :=
   (10 ≤ psf && psf ≤ 20) || (20 < psf && peCertified)
 
-/-- § 19-2 "Certificate of Non-Compliance ... a substantial damage determination
-[that] has not been resolved within six months from the date of the first
-notice of violation"; § 19-91(c)(3) "persists for six months or more". -/
-def nonComplianceDue (monthsUnresolved : Nat) : Bool := 6 ≤ monthsUnresolved
+/-- § 19-91(c)(3): the city engineer is authorized to file a certificate of
+non-compliance "for properties the city engineer determines to be in violation
+of the provisions of this chapter, for which a temporary damage repair permit is
+issued, or for which a substantial damage determination persists for six months
+or more". § 19-2 counts the six months "from the date of the first notice of
+violation". Only the third ground has a waiting period. -/
+def nonComplianceDue (monthsUnresolved : Nat) (inViolation tempRepairPermit : Bool := false) :
+    Bool :=
+  inViolation || tempRepairPermit || decide (6 ≤ monthsUnresolved)
+
+/-- A temporary repair permit or a violation needs no waiting period. -/
+example : nonComplianceDue 0 (tempRepairPermit := true) = true ∧
+    nonComplianceDue 0 (inViolation := true) = true ∧
+    nonComplianceDue 5 = false ∧ nonComplianceDue 6 = true := by decide
 
 /-- § 19-2 "Start of construction ... means the date the building permit was
 issued, provided the actual start ... is or was within 180 days after the
-permit date." Returns the start day. -/
-def startOfConstruction (permitDay actualDay : Nat) : Nat :=
-  if actualDay ≤ permitDay + 180 then permitDay else actualDay
+permit date." Returns the start day; `none` when the proviso fails (work begun
+before the permit date or more than 180 days after it), for which the
+definition names no date. -/
+def startOfConstruction (permitDay actualDay : Nat) : Option Nat :=
+  if permitDay ≤ actualDay ∧ actualDay ≤ permitDay + 180 then some permitDay else none
+
+/-- Work begun on day 180 dates from the permit; on day 200, or before the permit
+issued, the text gives no start date. -/
+example : startOfConstruction 0 180 = some 0 ∧ startOfConstruction 0 200 = none ∧
+    startOfConstruction 100 100 = some 100 ∧ startOfConstruction 100 99 = none := by decide
 
 /-! ### § 19-3 recreational vehicles -/
 
@@ -226,8 +247,10 @@ determine the more restrictive" elevation, as `controllingFloor` does. -/
 def siteIncluded (mappedIn boundaryInDoubt : Bool) : Bool := mappedIn || boundaryInDoubt
 
 /-- § 19-4(b)(2): "the applicant shall provide two surveys" when alternative
-elevations exist. -/
-def surveysRequired (alternativeExists : Bool) : Nat := if alternativeExists then 2 else 1
+elevations exist. Otherwise § 19-4(b) asks for no survey. -/
+def surveysRequired (alternativeExists : Bool) : Nat := if alternativeExists then 2 else 0
+
+example : surveysRequired true = 2 ∧ surveysRequired false = 0 := by decide
 
 /-! ### § 19-11 the permit gate; § 19-16 the floodplain permit -/
 
@@ -335,15 +358,52 @@ structure BoardFindings where
   conflictsWithLaw : Bool
   deriving DecidableEq, Repr
 
-/-- § 19-22(a)–(c) with § 19-20(b): the board may grant only if no bar applies,
-the lot is not a disaggregated part of a disapproved development, all three (b)
-findings are made and none of the six (c) effects follows. -/
-def boardMayGrant (f : BoardFindings) (vacantFloodway permitIssued disaggregatedLot : Bool) :
-    Bool :=
+/-- § 19-22(a): "The board may consider the granting of a variance under the
+following circumstances" (1)–(5). -/
+inductive Circumstance where
+  /-- (1) work on a historic structure; whether it keeps the designation -/
+  | historic (keepsDesignation : Bool)
+  /-- (2) improvement required to correct an existing code violation -/
+  | codeCorrection (identifiedByOfficial minimumNecessary : Bool)
+  /-- (3) the city engineer finds the variance consistent with the procedures
+  and standards for granting variances -/
+  | engineerFindsConsistent
+  /-- (4) a functionally dependent use. (4)a.'s "applicable requirements of
+  sections 19-20, 19-21 and 19-22" are the rest of `boardMayGrant` and
+  `mayFileVariance` -/
+  | functionallyDependent (protectedAt02 noNewThreat : Bool)
+  /-- (5) an appeal from a Houston special flood hazard area or 0.2 percent
+  elevation determination administered on supplemental data -/
+  | dataAppeal (shownIncorrect agencyConcurs : Bool)
+  deriving DecidableEq, Repr
+
+/-- § 19-22(a)(1)–(5): the conditions each circumstance carries. -/
+def Circumstance.met : Circumstance → Bool
+  | .historic keeps => keeps
+  | .codeCorrection identified minimum => identified && minimum
+  | .engineerFindsConsistent => true
+  | .functionallyDependent protected02 noThreat => protected02 && noThreat
+  | .dataAppeal incorrect concurs => incorrect && concurs
+
+/-- § 19-22(a)–(c) with § 19-20(b): the board may grant only if the application
+is within a circumstance of (a), no bar applies, the lot is not a disaggregated
+part of a disapproved development, all three (b) findings are made and none of
+the six (c) effects follows. `circumstances` are those the application claims. -/
+def boardMayGrant (circumstances : List Circumstance) (f : BoardFindings)
+    (vacantFloodway permitIssued disaggregatedLot : Bool) : Bool :=
+  circumstances.any Circumstance.met &&
   !varianceBarred vacantFloodway permitIssued && !disaggregatedLot &&
   f.exceptionalHardship && f.noFeasibleMethod && f.unjustified &&
   !f.raisesFloodLevel && !f.threatensSafety && !f.nuisance && !f.fraud &&
   !f.extraordinaryExpense && !f.conflictsWithLaw
+
+/-- With every finding made, an ordinary new house in none of the (a)
+circumstances still gets no variance. -/
+example : boardMayGrant [] ⟨true, true, true, false, false, false, false, false, false⟩
+      false false false = false ∧
+    boardMayGrant [.engineerFindsConsistent]
+      ⟨true, true, true, false, false, false, false, false, false⟩ false false false = true := by
+  decide
 
 /-- § 19-22(f): "The city engineer may grant a variance for reconstruction of a
 structure damaged by fire, hail, wind or other event that is not flooding, if
@@ -369,8 +429,10 @@ def revocationAppealTimely (orderDay fileDay : Nat) : Bool :=
 
 /-- § 19-31: which divisions of article III apply. (1) Houston special flood
 hazard area: division 2; (2) watercourse or floodway: divisions 2 and 3;
-(3) coastal high hazard area: divisions 2 and 4. § 19-41 and § 19-75 repeat
-that division 3 is "in addition" to division 2. -/
+(3) coastal high hazard area: divisions 2 and 4. § 19-41 repeats that
+division 3 applies "In addition to complying with the standards set out in
+division 2"; § 19-75 has a manufactured home in a floodway or coastal high
+hazard area "also specifically comply with divisions 3 and 4". -/
 def divisions (z : Zone) (floodway : Bool) : List Nat :=
   (if z.houstonSpecial || floodway then [2] else []) ++
   (if floodway then [3] else []) ++ (if z.coastal then [4] else [])
@@ -380,7 +442,9 @@ only in the special flood hazard area". -/
 def substantialRegulated (z : Zone) : Bool := z.special
 
 /-- § 19-32(a)(8): "a minimum of two openings having a total net area of not
-less than one square inch for every square foot of enclosed area". -/
+less than one square inch for every square foot of enclosed area". The count
+and area of the minimum criterion only; `floodVentsOK` adds the certification
+alternative and the height of the openings. -/
 def openingsAreaOK (count totalSqIn enclosedSqFt : Nat) : Bool :=
   2 ≤ count && enclosedSqFt ≤ totalSqIn
 
@@ -390,6 +454,20 @@ def ventTopLimitA (grade bfe : Nat) : Nat := min (grade + 12) bfe
 
 /-- The same, read as min(grade, BFE) + 1 ft. -/
 def ventTopLimitB (grade bfe : Nat) : Nat := min grade bfe + 12
+
+/-- § 19-32(a)(8): "Designs for meeting this requirement must either be
+certified by a registered architect or professional engineer licensed in the
+State of Texas or meet or exceed the following minimum criterion": two openings
+of the stated area, their tops no higher than the limit (`ventTopLimitA` or
+`ventTopLimitB`, by the reading taken). -/
+def floodVentsOK (certified : Bool) (count totalSqIn enclosedSqFt topElev topLimit : Nat) : Bool :=
+  certified || (openingsAreaOK count totalSqIn enclosedSqFt && decide (topElev ≤ topLimit))
+
+/-- A certified design with one opening passes; uncertified it does not. -/
+example : floodVentsOK true 1 500 400 100 112 = true ∧
+    floodVentsOK false 1 500 400 100 112 = false ∧
+    floodVentsOK false 2 500 400 100 112 = true ∧
+    floodVentsOK false 2 500 400 113 112 = false := by decide
 
 /-- The work proposed, for § 19-33. -/
 inductive Work where
@@ -444,10 +522,21 @@ def requiredFloor (z : Zone) (residential critical : Bool) (w : Work) (s : Site)
   else none
 
 /-- § 19-34(a): no loss of storage in a no-conveyance area, shown by (1) no net
-fill on-site, (2) off-site mitigation, (3) de minimis fill recognized by the
-engineer, or (4) fill that does not impede sheet flow. -/
-def storageShown (noNetFill offsite deMinimis noSheetFlowImpact : Bool) : Bool :=
-  noNetFill || offsite || deMinimis || noSheetFlowImpact
+fill on-site; (2) off-site mitigation; (3) "an amount of fill associated with
+elevated floor construction" that the city engineer recognizes, without
+requiring mitigation; or (4) "In the 0.2 percent chance floodplain," fill that
+does not impact or impede the 100 year overland sheet flow. **A choice:** "the
+0.2 percent chance floodplain" is the X Shaded Zone. Read as all land with at
+least that chance of flooding, it would take in the whole Houston special flood
+hazard area and limit nothing. -/
+def storageShown (z : Zone) (noNetFill offsite floorFillRecognized noSheetFlowImpact : Bool) :
+    Bool :=
+  noNetFill || offsite || floorFillRecognized || (z == .XShaded && noSheetFlowImpact)
+
+/-- Option (4) is not open in an AE zone. -/
+example : storageShown .AE false false false true = false ∧
+    storageShown .XShaded false false false true = true ∧
+    storageShown .AE true false false false = true := by decide
 
 /-- § 19-34(b): where there is (or may be) conveyance, no change in conveyance
 and no loss of storage; "except that, if the applicant submits a Conditional
@@ -466,6 +555,16 @@ county engineer ... certifies ... that the flood-carrying capacity of the
 altered watercourse will be the same as or greater than" the original. -/
 def watercourseAlterationOK (certified : Bool) (oldCapacity newCapacity : Nat) : Bool :=
   certified && decide (oldCapacity ≤ newCapacity)
+
+/-- § 19-43(b): "For those facilities necessary to protect the health, safety and
+welfare of the general public, the city engineer may issue" a permit for work
+in a floodway, if a professional engineer submits "supporting documentation or
+an engineering analysis acceptable to the city engineer" and certifies (1) no
+adverse effect on flood levels, (2) no impeding of floodwaters and (3) no
+adverse effect on conveyance. It sets no height and asks no offset volume. -/
+def floodwayB (publicNecessity analysisAccepted noAdverseLevels noImpede
+    noAdverseConveyance : Bool) : Bool :=
+  publicNecessity && analysisAccepted && noAdverseLevels && noImpede && noAdverseConveyance
 
 /-- § 19-43(c): "shall issue" for an addition, replacement or substantial
 improvement if (1) the lowest horizontal structural member is "at least three
@@ -488,10 +587,21 @@ def offsiteOffsetOK (distFt : Nat) (upstream sameWatershed : Bool) : Bool :=
 
 /-- § 19-43(e)(2): a bridge's lowest member "at least 18 inches above the base
 flood level, or at least the 0.2 percent chance flood level, whichever is
-higher"; (1) zero increase in flood levels. § 19-44 applies this to a
-boathouse or pier where a floodway is designated. -/
-def bridgeOK (memberElev bfe elev02 : Nat) (zeroIncrease : Bool) : Bool :=
-  zeroIncrease && decide (max (bfe + 18) elev02 ≤ memberElev)
+higher"; (1) zero increase in flood levels. "If the city engineer determines
+that construction to this elevation is not practical ..., the city engineer may
+approve a deviation from this standard"; the deviation is from (2)'s elevation
+only. § 19-44 applies this to a boathouse or pier where a floodway is
+designated. -/
+def bridgeOK (memberElev bfe elev02 : Nat) (zeroIncrease : Bool)
+    (notPractical deviationApproved : Bool := false) : Bool :=
+  zeroIncrease &&
+  (decide (max (bfe + 18) elev02 ≤ memberElev) || (notPractical && deviationApproved))
+
+/-- At 120 inches with the 0.2 percent level at 130, only an approved deviation
+passes, and none excuses a rise in flood levels. -/
+example : bridgeOK 120 100 130 true = false ∧ bridgeOK 120 100 130 true true true = true ∧
+    bridgeOK 120 100 130 true false true = false ∧
+    bridgeOK 120 100 130 false true true = false := by decide
 
 /-- The subsections of § 19-43 whose denial § 19-43(f) lets the general appeals
 board reach: "(a), (b), (c) or (e)". -/
@@ -507,15 +617,53 @@ def appealRelief (deniedUnder : Char) (insubstantial noIncrease noImpede othersM
 
 /-! ### § 19-52 coastal high hazard areas -/
 
-/-- § 19-52(a): landward of mean high tide (1); lowest member at MFPE (2); no
-structural fill (5); breakaway enclosures only for parking, access or storage
-(7) and never habitation (8). -/
-def coastalOK (landward : Bool) (memberElev elev02 : Nat) (structuralFill : Bool)
-    (breakawayUse : Option Bool) : Bool :=
-  landward && decide (mfpe elev02 ≤ memberElev) && !structuralFill &&
-  (match breakawayUse with
-   | some habitation => !habitation
-   | none => true)
+/-- What the space enclosed by breakaway walls is used for. -/
+inductive EnclosureUse where
+  | parking | buildingAccess | storage | habitation
+  /-- any other use: a shop, a workshop -/
+  | other
+  deriving DecidableEq, Repr
+
+/-- § 19-52(a)(7): "may be used only for parking of vehicles, building access, or
+storage"; (8): "shall not be used for human habitation". -/
+def EnclosureUse.allowed : EnclosureUse → Bool
+  | .parking | .buildingAccess | .storage => true
+  | .habitation | .other => false
+
+/-- The facts of a structure in a coastal high hazard area. -/
+structure CoastalBuild where
+  /-- (1) landward of the reach of the mean high tide -/
+  landward : Bool
+  /-- (2) bottom of the lowest horizontal structural member, in inches -/
+  memberElev : Nat
+  /-- (2), (9) the space below is open, apart from any breakaway walls -/
+  openBelow : Bool
+  /-- (3), (4) elevated on and securely anchored to adequately anchored pilings
+  or columns, themselves designed to withstand the water and wind loads -/
+  onAnchoredPilings : Bool
+  /-- (5) fill used as structural support -/
+  structuralFill : Bool
+  /-- (6) an alteration of the topography "that would increase potential flood
+  damage" -/
+  harmfulAlteration : Bool
+  /-- (7), (8) the use of a breakaway enclosure; `none` if there is none -/
+  breakawayUse : Option EnclosureUse
+
+/-- § 19-52(a)(1)–(9). (7) also says breakaway walls "are allowed below the base
+flood elevation"; how high the walls reach is not modelled. -/
+def coastalOK (b : CoastalBuild) (elev02 : Nat) : Bool :=
+  b.landward && decide (mfpe elev02 ≤ b.memberElev) && b.openBelow && b.onAnchoredPilings &&
+  !b.structuralFill && !b.harmfulAlteration && b.breakawayUse.all EnclosureUse.allowed
+
+/-- A compliant structure with a parking enclosure; then a shop in the
+enclosure, a solid perimeter wall, no pilings, and harmful grading. -/
+example :
+    let b : CoastalBuild := ⟨true, 124, true, true, false, false, some .parking⟩
+    coastalOK b 100 = true ∧
+    coastalOK { b with breakawayUse := some .other } 100 = false ∧
+    coastalOK { b with openBelow := false } 100 = false ∧
+    coastalOK { b with onAnchoredPilings := false } 100 = false ∧
+    coastalOK { b with harmfulAlteration := true } 100 = false := by decide
 
 /-! ### Article IV manufactured homes -/
 
@@ -548,20 +696,29 @@ def frameTies (lengthFt : Nat) : Option Nat :=
 
 /-- § 19-74(5)d.: "Pilings shall be placed in stable soil not more than ten feet
 apart, center to center, and shall be reinforced if they extend more than six
-feet above ground level." Inches. -/
-def pilingsOK (spacingIn heightIn : Nat) (reinforced : Bool) : Bool :=
-  decide (spacingIn ≤ 120) && (decide (heightIn ≤ 72) || reinforced)
+feet above ground level." A Texas professional engineer "must certify in writing
+that the size, strength, and treatment processes for wooden pilings and methods
+of reinforcement for those pilings are sufficient". Inches. -/
+def pilingsOK (spacingIn heightIn : Nat) (reinforced wooden peCertified : Bool) : Bool :=
+  decide (spacingIn ≤ 120) && (decide (heightIn ≤ 72) || reinforced) &&
+  (!wooden || peCertified)
 
 /-- § 19-74(5)a.: the lowest floor "at least at the minimum flood protection
 elevation". -/
 def mhFloorOK (floor elev02 : Nat) : Bool := mfpe elev02 ≤ floor
 
-/-- §§ 19-71 to 19-73: placement "reasonably safe from flooding", designed
-against flotation, flood-resistant materials and utilities. Judgment
-standards, as Bool inputs. -/
-def mhStandardsMet (reasonablySafe antiFlotation resistantMaterials utilitiesProtected : Bool) :
-    Bool :=
-  reasonablySafe && antiFlotation && resistantMaterials && utilitiesProtected
+/-- §§ 19-71 to 19-73: placement "reasonably safe from flooding" (19-71);
+designed against flotation (19-72(1)), of flood-resistant materials (19-72(2))
+and "by methods and practices that minimize flood damage" (19-72(3)); water and
+sewage systems protected (19-73). Judgment standards, as Bool inputs. -/
+def mhStandardsMet (reasonablySafe antiFlotation resistantMaterials methodsMinimizeDamage
+    utilitiesProtected : Bool) : Bool :=
+  reasonablySafe && antiFlotation && resistantMaterials && methodsMinimizeDamage &&
+  utilitiesProtected
+
+/-- Methods that do not minimize flood damage fail § 19-72(3). -/
+example : mhStandardsMet true true true false true = false ∧
+    mhStandardsMet true true true true true = true := by decide
 
 /-- § 19-61(b): a manufactured home permit in the Houston special flood hazard
 area needs a floodplain development permit application; § 19-82: a licensed
@@ -642,26 +799,35 @@ theorem greater_restriction_resolves (h : Nat) (ef fees : Bool) :
   cases ef <;> cases fees <;> simp [floodwayAddition, floodwayC, floodwayD] <;> omega
 
 /-- Read (d) as limited to vacant land (or (c) as controlling under § 1-2): new
-building there needs 24 inches and offset volume, while an addition to an
-existing building needs 36. -/
+building there, other than under (b) or (e), needs 24 inches and offset volume,
+while an addition to an existing building needs 36. -/
 theorem vacant_land_needs_less_height :
     floodwayD 24 true true true = true ∧ floodwayC 24 true true = false := by decide
 
 /-- § 19-43(f)'s appeal names denials under (a), (b), (c) and (e), not (d). This is
-no gap: (d) has no "shall deny" clause, so a development that fails (d) is
-refused under the (a) prohibition, and (f) reaches that denial. -/
+no gap: (d) has no "shall deny" clause, so a development that fails (d), with no
+other exception open to it, is refused under the (a) prohibition, and (f)
+reaches that denial. -/
 theorem appeal_omits_d : appealRelief 'd' true true true true = false ∧
     appealRelief 'c' true true true true = true ∧
     appealRelief 'a' true true true true = true := by decide
 
 /-- § 19-20(b) bars any variance for development on vacant floodway land, and
 § 19-43(d) requires the permit to issue there when its four conditions hold.
-The two fit: on vacant floodway land the only way in is to meet (d) outright. -/
+(d) is not the only way in: (b) allows public-necessity facilities and (e)
+bridges. -/
 theorem vacant_floodway_no_variance_but_permit :
-    boardMayGrant ⟨true, true, true, false, false, false, false, false, false⟩
+    boardMayGrant [.engineerFindsConsistent]
+      ⟨true, true, true, false, false, false, false, false, false⟩
       true false false = false ∧ floodwayD 24 true true true = true := by decide
 
-/-- The bridge rule's "whichever is higher" is never below either level. -/
+/-- A certified public water facility (`floodwayB`) or a bridge can be permitted
+on vacant floodway land where (d) fails. -/
+example : floodwayD 0 true false true = false ∧ floodwayB true true true true true = true ∧
+    bridgeOK 130 100 130 true = true := by decide
+
+/-- The bridge rule's "whichever is higher" is never below either level, absent
+an approved deviation. -/
 theorem bridge_never_below (m bfe e : Nat) (h : bridgeOK m bfe e true = true) :
     bfe + 18 ≤ m ∧ e ≤ m := by
   simp [bridgeOK] at h; omega
@@ -747,9 +913,12 @@ example : breakawayOK 25 false = false := by decide
 example : breakawayOK 25 true = true := by decide
 example : breakawayOK 9 true = false := by decide
 
-/-- Conveyance needs more than one foot per second or more than one foot deep. -/
+/-- Conveyance needs more than one foot per second or more than one foot deep,
+unless the city engineer determines otherwise. -/
 example : conveyance 10 12 = false := by decide
 example : conveyance 11 0 = true := by decide
+example : conveyance 20 24 (some false) = false := by decide
+example : conveyance 10 12 (some true) = true := by decide
 
 /-- Coastal high hazard areas lie within the special flood hazard area (§ 19-51). -/
 theorem coastal_within_special (z : Zone) (h : z.coastal = true) : z.special = true := by
@@ -776,9 +945,12 @@ example : engineerMayGrant false true 100 90 2000 2000 = true := by decide
 example : engineerMayGrant true true 100 90 2000 2000 = false := by decide
 example : engineerMayGrant false true 100 90 2000 2100 = false := by decide
 
-/-- § 19-74(5)d.: pilings 10 feet apart, 7 feet tall, need reinforcement. -/
-example : pilingsOK 120 84 false = false := by decide
-example : pilingsOK 120 84 true = true := by decide
+/-- § 19-74(5)d.: pilings 10 feet apart, 7 feet tall, need reinforcement; wooden
+ones need an engineer's certificate whatever their height. -/
+example : pilingsOK 120 84 false false false = false := by decide
+example : pilingsOK 120 84 true false false = true := by decide
+example : pilingsOK 120 60 false true false = false := by decide
+example : pilingsOK 120 60 false true true = true := by decide
 
 /-! ### Questions for case law -/
 
@@ -813,6 +985,13 @@ def twoSideTies : OpenQuestion where
     per side or two in all, and what counts apply to a home exactly 50 feet long?"
   assumed := "Both readings are modelled (`TieReading`); a 50-foot home has no count."
 
+def sheetFlowFloodplain : OpenQuestion where
+  sections := [(.WA, "16.315")]
+  question := "Houston Code § 19-34(a)(4): is 'the 0.2 percent chance floodplain' only the X \
+    Shaded Zone, or all land with at least that chance of flooding, A zones included?"
+  assumed := "Only the X Shaded Zone (`storageShown`)."
+
+theorem sheetFlowFloodplain_settled : Settled sheetFlowFloodplain := sorry
 theorem floodFineCeiling_settled : Settled floodFineCeiling := sorry
 theorem floodwayDScope_settled : Settled floodwayDScope := sorry
 theorem ventWhicheverLower_settled : Settled ventWhicheverLower := sorry

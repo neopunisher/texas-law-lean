@@ -46,8 +46,13 @@ What the text leaves open, each stated as a theorem:
   after a revocation upheld by council, no new permit for six months; after a
   revocation not appealed, the text sets no waiting period (`unappealed_revocation_no_bar`).
 
-Choices, each marked "**A choice:**" where made: "within N days" includes day N;
-a year is 365 days and six months 182.
+Choices, each marked "**A choice:**" where made: "within N days" includes day N.
+Years and months are calendar years and months (§ 1-2), counted by Core's
+`plusYears` and `plusMonths`.
+
+For pipelines permitted under Article IX, § 40-234(j) displaces the § 40-147
+insurance rules and makes §§ 40-143 and 40-145 inapplicable (the `pipeline`
+arguments).
 
 Not modelled: the contents of applications and permits beyond the rules above
 (§§ 40-136(b), 40-138(c), 40-195); cumulative effect of other laws (§ 40-123);
@@ -73,7 +78,7 @@ def houstonCites : List String :=
    "40-139", "40-140", "40-141", "40-142", "40-143", "40-144", "40-145", "40-146",
    "40-147", "40-148", "40-156", "40-157", "40-158", "40-159", "40-160", "40-162",
    "40-163", "40-168", "40-169", "40-170", "40-177", "40-180", "40-181", "40-193",
-   "40-194", "40-196", "40-197", "40-199"]
+   "40-194", "40-196", "40-197", "40-199", "40-234"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -127,6 +132,13 @@ def defenseReaches : DigOffense → Bool
 
 def digGuilty (o : DigOffense) (defense : Bool) : Bool := !(defenseReaches o && defense)
 
+/-- § 40-122(c): "In any prosecution under this article, it shall be presumed that
+there is no permit if the permit is not properly exhibited." A presumption, not
+a conclusive finding. -/
+def presumedNoPermit (properlyExhibited : Bool) : Bool := !properlyExhibited
+
+example : presumedNoPermit false = true ∧ presumedNoPermit true = false := by decide
+
 /-- § 40-124: "Each and every day that any violation continues shall constitute a
 separate offense", punished under § 1-6. -/
 def digMaxFine (days : Nat) : Cents := generalMaxFine days
@@ -153,12 +165,13 @@ scope or method so the drawings no longer depict the work, or extending beyond
 the permit's area. -/
 def permitStillValid (materialChange outsideArea : Bool) : Bool := !materialChange && !outsideArea
 
-/-- § 40-140, § 40-160: warranty "for two years after final completion". Days. -/
-def underWarranty (completion day : Nat) : Bool := completion ≤ day && day ≤ completion + 730
+/-- § 40-160: warranty "for a period of two years after final completion";
+§ 40-140(2): "for two years". -/
+def underWarranty (completion day : Day) : Bool := completion ≤ day && day ≤ plusYears completion 2
 
 /-- § 40-160: the notice-and-repair procedure "Whenever within the one year period". -/
-def repairProcedureApplies (completion day : Nat) : Bool :=
-  completion ≤ day && day ≤ completion + 365
+def repairProcedureApplies (completion day : Day) : Bool :=
+  completion ≤ day && day ≤ plusYears completion 1
 
 /-- § 40-160: repairs due "within five days after service of the notice"; then
 the city repairs, and the permittee pays "within 30 days following receipt". -/
@@ -185,8 +198,17 @@ def permitCovers (sameHolder sameLocation : Bool) : Bool := sameHolder && sameLo
 def siteRecordOk (permitOnSite exhibited noticePosted : Bool) : Bool :=
   permitOnSite && exhibited && noticePosted
 
-/-- § 40-143: failing to move a facility when the city instructs is unlawful. -/
-def relocationOffense (instructed moved : Bool) : Bool := instructed && !moved
+/-- § 40-143: a permittee instructed to move a facility "in order to accommodate
+the construction, repair, or relocation of city infrastructure facilities" must,
+"and failure to do so shall be unlawful". Not for an Article IX pipeline
+(§ 40-234(j)). -/
+def relocationOffense (instructed forCityInfrastructure moved : Bool) (pipeline : Bool := false) :
+    Bool :=
+  !pipeline && instructed && forCityInfrastructure && !moved
+
+#guard relocationOffense true true false
+#guard !relocationOffense true false false
+#guard !relocationOffense true true false (pipeline := true)
 
 /-- § 40-144(a): "On or before June 1 of each year", a plan for "the five-year
 period commencing on July 1 of that year". -/
@@ -197,9 +219,10 @@ def planYears (y : Nat) : Nat × Nat := (y, y + 5)
 
 /-- § 40-145(a): no permit for a way "constructed, reconstructed, repaved, or
 resurfaced in the preceding period of five years", save by (b) variance for
-repairs, emergencies, or service with no other reasonable means. Days. -/
-def newStreetBars (acceptedDay applicationDay : Nat) (variance : Bool) : Bool :=
-  applicationDay < acceptedDay + 5 * 365 && !variance
+repairs, emergencies, or service with no other reasonable means. Measured "from
+the date of acceptance". Not for an Article IX pipeline (§ 40-234(j)). -/
+def newStreetBars (accepted application : Day) (variance : Bool) (pipeline : Bool := false) : Bool :=
+  !pipeline && application < plusYears accepted 5 && !variance
 
 /-- § 40-146: no permit to one in default under a prior permit or warranty, nor
 to one debarred for unpermitted digging. -/
@@ -215,13 +238,20 @@ structure Insurance where
   cancellationNoticeDays : Nat
   deriving Repr
 
-def insuranceOk (i : Insurance) : Bool :=
-  dollars 150_000 ≤ i.propertyPerOccurrence && dollars 150_000 ≤ i.injuryPerPerson &&
-    dollars 500_000 ≤ i.injuryPerOccurrence && 10 ≤ i.cancellationNoticeDays
+/-- Whether § 40-147(a) is satisfied or stands aside: for an Article IX pipeline,
+§ 40-234(j) says § 40-234's insurance provisions "shall pre-empt" it (those are
+(p), `Ch40PipelinesPaving.pipelineInsuranceOk`). -/
+def insuranceOk (i : Insurance) (pipeline : Bool := false) : Bool :=
+  pipeline ||
+    (dollars 150_000 ≤ i.propertyPerOccurrence && dollars 150_000 ≤ i.injuryPerPerson &&
+      dollars 500_000 ≤ i.injuryPerOccurrence && 10 ≤ i.cancellationNoticeDays)
 
 /-- § 40-147(b): lapsed coverage makes the permit invalid; no work while proof
-is not on file. -/
-def mayWork (coverageMaintained proofOnFile : Bool) : Bool := coverageMaintained && proofOnFile
+is not on file. Pre-empted for an Article IX pipeline (§ 40-234(j)). -/
+def mayWork (coverageMaintained proofOnFile : Bool) (pipeline : Bool := false) : Bool :=
+  pipeline || (coverageMaintained && proofOnFile)
+
+#guard mayWork false false (pipeline := true)
 
 /-- § 40-148: an extension only "For good cause not relating to any fault of the permittee". -/
 def extensionGrantable (goodCause permitteeFault : Bool) : Bool := goodCause && !permitteeFault
@@ -266,31 +296,41 @@ def isEarth : Load → Bool
 
 /-- § 40-177: the vehicle's owner holds a permit, "only one permit ... regardless
 of the number of vehicles"; § 40-169: the owner's name and permit number shown
-"on each side". -/
-def haulingLawful (load : Load) (ownerPermit nameAndNumberBothSides : Bool) : Bool :=
-  !isEarth load || (ownerPermit && nameAndNumberBothSides)
+"on each side". Both reach only a vehicle hauling earth materials "on the public
+streets and alleys of the city". -/
+def haulingLawful (load : Load) (onPublicStreets ownerPermit nameAndNumberBothSides : Bool) : Bool :=
+  !isEarth load || !onPublicStreets || (ownerPermit && nameAndNumberBothSides)
 
 /-- Permits an owner of `n` vehicles needs. -/
 def permitsNeeded (vehicles : Nat) : Nat := if vehicles = 0 then 0 else 1
 
 /-- § 40-180: "valid for one year from the date of issuance". -/
-def haulingPermitValid (issueDay day : Nat) : Bool := issueDay ≤ day && day < issueDay + 365
+def haulingPermitValid (issued day : Day) : Bool := issued ≤ day && day < plusYears issued 1
 
 /-- § 40-181(a): suspension "not to exceed 30 days" or revocation. -/
 inductive Sanction where
   | suspension (days : Nat) | revocation
   deriving DecidableEq, Repr
 
-def sanctionOk : Sanction → Bool
-  | .suspension d => d ≤ 30
-  | .revocation => true
+/-- § 40-181(a): either sanction only "upon the finding pursuant to a public
+hearing conducted by the director that the permittee or any of his agents or
+employees has failed to comply with applicable state laws on transportation of
+loose materials", after prior notice of the hearing. -/
+def sanctionOk (looseMaterialsViolation hearingAfterNotice : Bool) (s : Sanction) : Bool :=
+  looseMaterialsViolation && hearingAfterNotice &&
+    match s with
+    | .suspension d => d ≤ 30
+    | .revocation => true
+
+#guard !sanctionOk false true .revocation
+#guard !sanctionOk true false .revocation
 
 /-- § 40-181(b): appeal "within ten days after he receives notice"; after council
 upholds a revocation, no permit "until six months have passed". -/
 def haulingAppealTimely (receivedDay appealDay : Nat) : Bool := appealDay ≤ receivedDay + 10
 
-def newPermitBarred (revokedDay today : Nat) (upheldByCouncil : Bool) : Bool :=
-  upheldByCouncil && today < revokedDay + 182
+def newPermitBarred (revoked today : Day) (upheldByCouncil : Bool) : Bool :=
+  upheldByCouncil && today < plusMonths revoked 6
 
 /-- § 40-170: "not less than $50.00 nor more than $500.00 for each offense", and
 each day a separate offense. -/
@@ -364,13 +404,15 @@ example : rulesHearingOk 1 11 = true ∧ rulesHearingOk 1 10 = false := by decid
 /-- § 40-160 against itself: a defect on day 500 after completion is under the
 two-year warranty, but outside the one-year repair procedure. -/
 theorem second_year_defect_has_no_procedure :
-    underWarranty 0 500 = true ∧ repairProcedureApplies 0 500 = false := by decide
+    underWarranty (date 2027 1 1) ((date 2027 1 1).plus 500) = true ∧
+    repairProcedureApplies (date 2027 1 1) ((date 2027 1 1).plus 500) = false := by decide
 
 /-- Every day in the procedure's year is under warranty: the gap is only the second year. -/
-theorem procedure_within_warranty (c d : Nat) (h : repairProcedureApplies c d = true) :
+theorem procedure_within_warranty (c d : Day) (h : repairProcedureApplies c d = true) :
     underWarranty c d = true := by
   simp only [repairProcedureApplies, underWarranty, Bool.and_eq_true, decide_eq_true_eq] at *
-  omega
+  have m : plusYears c 1 ≤ plusYears c 2 := plusYears_mono (by decide) (Nat.le_refl c.n)
+  exact ⟨h.1, Nat.le_trans h.2 m⟩
 
 /-- § 40-160: served on day 10, repairs undone on day 16 may be made by the city. -/
 example : cityMayRepair 10 15 false = false ∧ cityMayRepair 10 16 false = true := by decide
@@ -381,9 +423,18 @@ example : permitVoid 0 60 false false = false ∧ permitVoid 0 61 false false = 
 /-- § 40-144: a plan filed in 2026 covers mid-2026 to mid-2031. -/
 example : planYears 2026 = (2026, 2031) := by decide
 
-/-- § 40-145: four years after a repaving no permit issues without a variance. -/
-example : newStreetBars 0 (4 * 365) false = true ∧ newStreetBars 0 (5 * 365) false = false ∧
-    newStreetBars 0 10 true = false := by decide
+/-- § 40-145: within five calendar years of acceptance no permit issues without
+a variance; an Article IX pipeline is outside the section. -/
+example : newStreetBars (date 2027 1 1) (date 2031 12 31) false = true ∧
+    newStreetBars (date 2027 1 1) (date 2032 1 1) false = false ∧
+    newStreetBars (date 2027 1 1) (date 2027 1 11) true = false ∧
+    newStreetBars (date 2027 1 1) (date 2029 1 1) false (pipeline := true) = false := by decide
+
+/-- § 40-160, § 40-180: calendar years, across 29 February 2028. -/
+example : underWarranty (date 2027 3 1) (date 2029 3 1) = true ∧
+    repairProcedureApplies (date 2027 3 1) (date 2028 3 1) = true ∧
+    haulingPermitValid (date 2027 3 1) (date 2028 2 29) = true ∧
+    haulingPermitValid (date 2027 3 1) (date 2028 3 1) = false := by decide
 
 /-- § 40-147: the per-occurrence injury limit is above the per-person limit. -/
 example : insuranceOk ⟨dollars 150_000, dollars 150_000, dollars 500_000, 10⟩ = true := by decide
@@ -409,7 +460,9 @@ example : permitsNeeded 40 = 1 ∧ permitsNeeded 1 = 1 := by decide
 
 /-- § 40-169: a dump truck of sand without its number on both sides is unlawful;
 a truck of furniture is not under this article. -/
-example : haulingLawful .sand true false = false ∧ haulingLawful .other false false = true := by decide
+example : haulingLawful .sand true true false = false ∧
+    haulingLawful .other true false false = true ∧
+    haulingLawful .dirt false false false = true := by decide
 
 /-- § 40-170: three days unmarked: $150 to $1,500. -/
 example : haulingFineRange 3 = (dollars 150, dollars 1_500) := by decide
@@ -418,13 +471,16 @@ example : haulingFineRange 3 = (dollars 150, dollars 1_500) := by decide
 theorem hauling_within_general (d : Nat) : (haulingFineRange d).2 = generalMaxFine d := rfl
 
 /-- § 40-181: a 31-day suspension is beyond the power given. -/
-example : sanctionOk (.suspension 30) = true ∧ sanctionOk (.suspension 31) = false := by decide
+example : sanctionOk true true (.suspension 30) = true ∧
+    sanctionOk true true (.suspension 31) = false := by decide
 
 /-- § 40-181(b): a revocation the holder does not appeal carries no six-month
 bar; one the council upholds does. -/
 theorem unappealed_revocation_no_bar :
-    newPermitBarred 0 30 false = false ∧ newPermitBarred 0 30 true = true ∧
-    newPermitBarred 0 182 true = false := by decide
+    newPermitBarred (date 2027 3 1) (date 2027 3 31) false = false ∧
+    newPermitBarred (date 2027 3 1) (date 2027 3 31) true = true ∧
+    newPermitBarred (date 2027 3 1) (date 2027 8 31) true = true ∧
+    newPermitBarred (date 2027 3 1) (date 2027 9 1) true = false := by decide
 
 /-- § 40-197: 180 days' notice; § 40-197(3): 90 days to restore. -/
 example : takingEffective 0 179 = false ∧ takingEffective 0 180 = true := by decide

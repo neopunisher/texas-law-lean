@@ -48,8 +48,9 @@ What the text leaves open, each stated as a theorem:
 
 Not modelled: whether an act "endangers", "obstructs", "hinders or delays" or
 "adversely contributes" (§ 13-6(a)(2)–(3)), or whether an order is one the
-mayor "reasonably deems necessary" (§ 13-7(a), (c)): Bool inputs; the office
-and its duties (§§ 13-2 to 13-4). A reading aid, not legal advice.
+mayor "reasonably deems necessary" (§ 13-7(a), (c)): Bool inputs; how far the
+"constitutional freedom of the press" reaches (§ 13-6(b)): a Bool input; the
+office and its duties (§§ 13-2 to 13-4). A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch13EmergencyManagement
@@ -110,8 +111,13 @@ inductive Act where
   deriving DecidableEq, Repr
 
 /-- § 13-6(a). § 13-1 "Disaster" (widespread or severe damage, injury or loss
-"from any natural or human cause") is taken as declared or not. -/
-def unlawful : Act → Bool
+"from any natural or human cause") is taken as declared or not. § 13-6(b):
+"Subsection (a) is not to be construed so as to infringe upon the constitutional
+freedom of the press"; `wouldInfringePress` is the finding that reaching this
+act would. -/
+def unlawful (a : Act) (wouldInfringePress : Bool := false) : Bool :=
+  !wouldInfringePress &&
+  match a with
   | .disobeyOrder d l => d && l
   | .obstruct b => b
   | .worsen b => b
@@ -123,6 +129,9 @@ separate offense: Common's `generalMaxFine`. -/
 
 /-- A siren sounded with only spoken permission is still unlawful. -/
 example : unlawful (.siren false) = true := rfl
+
+/-- Protected newsgathering found to hinder emergency personnel is not reached. -/
+example : unlawful (.obstruct true) true = false ∧ unlawful (.obstruct true) = true := by decide
 
 /-! ## § 13-7: executive orders -/
 

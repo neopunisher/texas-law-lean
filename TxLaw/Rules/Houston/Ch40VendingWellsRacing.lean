@@ -51,7 +51,11 @@ What the text leaves open, each stated as a theorem:
   must reach the director by day 10 (`vending_appeal_after_receipt`).
 
 Choices, each marked "**A choice:**" where made: "within N days" includes day N;
-"between A until B" includes both ends.
+"between A until B" includes both ends; a § 1-2 calendar year is counted by
+`plusYears`.
+
+The § 40-282 offenses carry a fine of up to $2,000 and name no mental state, so
+§ 1-6(b) asks for knowledge (`knowing`).
 
 Not modelled: application contents (§§ 40-263(1), (3)–(10) beyond insurance,
 40-294(a)), fees (§§ 40-264, 40-296), referrals and regulations (§§ 40-268,
@@ -74,7 +78,7 @@ def cites : List (Code × String) := [(.LG, "54.001")]
 
 /-- The Houston sections this file reads. -/
 def houstonCites : List String :=
-  ["40-261", "40-262", "40-263", "40-265", "40-266", "40-267", "40-269", "40-270",
+  ["1-2", "1-6", "40-261", "40-262", "40-263", "40-265", "40-266", "40-267", "40-269", "40-270",
    "40-271", "40-273", "40-281", "40-282", "40-283", "40-286", "40-287", "40-288",
    "40-289", "40-290", "40-293", "40-294", "40-295", "40-297", "40-298", "40-299",
    "40-312", "40-313"]
@@ -96,8 +100,10 @@ or food on the sidewalks in the theater/entertainment district" (punished under 
 def vendingOffense (inDistrict onSidewalk permittee : Bool) : Bool :=
   inDistrict && onSidewalk && !permittee
 
-/-- § 40-261: a food vendor's unit is "propelled solely by human power". -/
-def foodUnitQualifies (humanPowered onWheels : Bool) : Bool := humanPowered && onWheels
+/-- § 40-261: a mobile food unit is "mounted on wheels, designed to be readily
+movable, and propelled solely by human power". -/
+def foodUnitQualifies (humanPowered onWheels readilyMovable : Bool) : Bool :=
+  onWheels && readilyMovable && humanPowered
 
 /-- § 40-263(2): a daytime site "between 7:00 a.m. until 5:00 p.m."; a night
 site "between 5:01 p.m. until 6:59 a.m.". **A choice:** both ends included.
@@ -106,16 +112,20 @@ def daySite (s : Nat) : Bool := inWindow (hms 7 0 0) (hms 17 0 0) s
 def nightSite (s : Nat) : Bool := inWindow (hms 17 1 0) (hms 6 59 0) s
 
 /-- § 40-263(5): "not less than $100,000.00 for death of or injury to one person
-and $300,000.00 for ... more than one person and $25,000.00 for property damage";
-ten days' notice of cancellation. Cents. -/
-def vendorInsuranceOk (onePerson manyPersons property : Cents) (noticeDays : Nat) : Bool :=
+and $300,000.00 for ... more than one person and $25,000.00 for property damage",
+a policy that "shall name the city as an additional insured", with ten days'
+notice of cancellation. Cents. -/
+def vendorInsuranceOk (onePerson manyPersons property : Cents) (noticeDays : Nat)
+    (cityAdditionalInsured : Bool) : Bool :=
   dollars 100_000 ≤ onePerson && dollars 300_000 ≤ manyPersons && dollars 25_000 ≤ property &&
-    10 ≤ noticeDays
+    10 ≤ noticeDays && cityAdditionalInsured
 
-/-- § 40-265(a): decision "Within ten days of receipt"; (c): appeal "within ten
+/-- § 40-265(a): "Within ten days of receipt of a permit application, the director
+shall grant or deny the requested permit and give written notice"; (c): appeal "within ten
 days after he is given notice"; (d): hearing "within ten days after receipt of
 the ... request", decision "within five days after the conclusion". -/
-def decisionTimely (received decided : Nat) : Bool := decided ≤ received + 10
+def decisionTimely (received decided noticeGiven : Nat) : Bool :=
+  decided ≤ received + 10 && noticeGiven ≤ received + 10
 def denialAppealTimely (noticeGiven filed : Nat) : Bool := filed ≤ noticeGiven + 10
 def hearingTimely (requestReceived held : Nat) (extensionAsked : Bool) : Bool :=
   extensionAsked || held ≤ requestReceived + 10
@@ -135,10 +145,12 @@ notice"; the order is "effective on the third day after notice". -/
 def revocationHearingOk (noticeDay hearingDay : Nat) : Bool := noticeDay + 10 ≤ hearingDay
 def revocationEffective (orderNoticeDay today : Nat) : Bool := orderNoticeDay + 3 ≤ today
 
-/-- § 40-267: the site rules with distances: (b) within 100 feet of a park during
-a park event, suspend; (d) sites "at least 20 feet apart". Feet. -/
-def mustSuspendForParkEvent (feetFromPark : Nat) (parkEvent : Bool) : Bool :=
-  parkEvent && feetFromPark ≤ 100
+/-- § 40-267: the site rules with distances: (b) with a site in or within 100 feet
+of a park holding an approved event, "upon notice by an employee of the parks and
+recreation department of that park event", suspend for its duration; (d) sites
+"at least 20 feet apart". Feet. -/
+def mustSuspendForParkEvent (feetFromPark : Nat) (parkEvent notifiedByParks : Bool) : Bool :=
+  parkEvent && notifiedByParks && feetFromPark ≤ 100
 
 def siteSpacingOk (feetApart : Nat) : Bool := 20 ≤ feetApart
 
@@ -166,16 +178,42 @@ def noticeGivenDay (byCity : Bool) (depositDay receiptDay : Nat) : Nat :=
 
 /-! ## 2. Article XII: monitoring wells and environmental test borings -/
 
-/-- § 40-281 "Facility": a monitoring well in a public street, or a device to
-obtain "a sample soil core boring from a depth of greater than one foot". Inches. -/
-def isFacility (monitoringWell : Bool) (boringDepthInches : Nat) : Bool :=
-  monitoringWell || 12 < boringDepthInches
+/-- § 40-281 "Facility": the facts its two limbs ask about. -/
+structure Installation where
+  /-- "placed within a public street" -/
+  inPublicStreet : Bool
+  /-- a "mechanical device or monitoring well and its associated apparatus" -/
+  deviceOrMonitoringWell : Bool
+  /-- "designed and constructed to measure or monitor the quality or movement of
+  foreign substances ... below the surface of the ground" -/
+  monitorsBelowSurface : Bool
+  /-- depth of the sample soil core it is designed to obtain "for environmental
+  quality testing"; 0 if none. Inches. -/
+  environmentalCoreInches : Nat
+  deriving DecidableEq, Repr
+
+/-- § 40-281 "Facility": in a public street, and either a device or monitoring well
+that monitors below the surface, or a means of taking a soil core "from a depth of
+greater than one foot". -/
+def isFacility (i : Installation) : Bool :=
+  i.inPublicStreet &&
+    ((i.deviceOrMonitoringWell && i.monitorsBelowSurface) || 12 < i.environmentalCoreInches)
 
 /-- § 40-282(a)–(b): "A separate limit [permit] is required for each facility";
-installing or keeping a facility without one is unlawful. -/
+installing or keeping a facility without one is unlawful. The offense needs
+knowledge (§ 1-6(b)). -/
 def permitsRequired (facilities : Nat) : Nat := facilities
 
-def wellOffense (facility permit : Bool) : Bool := facility && !permit
+def wellOffense (facility permit knowing : Bool) : Bool := facility && !permit && knowing
+
+/-- § 40-282(c): "It shall be unlawful to fail to remove a facility within the time
+periods provided for in this article." With knowledge (§ 1-6(b)). The fact asked
+is removal within the period: taking the facility out late does not undo the
+failure. -/
+def failToRemoveOffense (removalPeriodPassed removedWithinPeriod knowing : Bool) : Bool :=
+  removalPeriodPassed && !removedWithinPeriod && knowing
+
+#guard knowledgeRequired (dollars 2_000) false
 
 /-- § 40-282(c): the city may remove a facility "after the passage of ten days
 following the date of noncompliance"; unpaid penalties bar a new permit. -/
@@ -197,10 +235,14 @@ facility and restoring the site; assignment only with the director's written con
 def terminationEffective (noticeDay today : Nat) (removed restored : Bool) : Bool :=
   noticeDay + 30 ≤ today && removed && restored
 
-/-- § 40-288(a): temporary removal "upon five days' prior written notice";
-(b) at once in an emergency. -/
-def mustHaveRemoved (noticeDay today : Nat) (emergency : Bool) : Bool :=
-  emergency || noticeDay + 5 ≤ today
+/-- § 40-288(a): the permittee shall, "upon five days' prior written notice",
+temporarily remove the facility. -/
+def mustHaveRemoved (noticeDay today : Nat) : Bool := noticeDay + 5 ≤ today
+
+/-- § 40-288(b): in an emergency where that notice cannot be given without public
+inconvenience, or when the permittee fails to comply with one, "the city or the
+utility company may remove the facility". A power, not a duty of the permittee. -/
+def cityOrUtilityMayRemove (emergency failedToComply : Bool) : Bool := emergency || failedToComply
 
 /-- § 40-289(b): "Upon at least one hour's notice given during regular hours
 (8:00 a.m. to 5:00 p.m., Monday through Friday, holidays excepted)". Weekday
@@ -218,10 +260,23 @@ def workNoticeOk (hoursBefore : Nat) : Bool := 48 ≤ hoursBefore
 following the revocation or expiration". -/
 def deemedAbandoned (endDay today : Nat) (removed : Bool) : Bool := !removed && endDay + 10 < today
 
-/-- § 40-293(a): liability insurance, cents. -/
-def wellInsuranceOk (cglOccurrence cglAggregate professional auto : Cents) : Bool :=
-  dollars 500_000 ≤ cglOccurrence && dollars 10_000_000 ≤ cglAggregate &&
-    dollars 1_000_000 ≤ professional && dollars 1_000_000 ≤ auto
+/-- § 40-293(a): the stated liability limits, which the director of administration
+and regulatory affairs "may adjust ... as reasonably necessary". -/
+structure WellLimits where
+  cglOccurrence : Cents := dollars 500_000
+  cglAggregate : Cents := dollars 10_000_000
+  professional : Cents := dollars 1_000_000
+  auto : Cents := dollars 1_000_000
+
+/-- § 40-293(a): the coverages and amounts, workers' compensation in the
+"Statutory amount", and the city named an additional insured on "All policies
+except Professional Liability and Worker's Compensation". Cents. The carrier's
+rating, waiver of subrogation and cancellation notice are not tested. -/
+def wellInsuranceOk (cglOccurrence cglAggregate professional auto : Cents)
+    (workersCompStatutory cityAdditionalInsured : Bool) (required : WellLimits := {}) : Bool :=
+  required.cglOccurrence ≤ cglOccurrence && required.cglAggregate ≤ cglAggregate &&
+    required.professional ≤ professional && required.auto ≤ auto &&
+    workersCompStatutory && cityAdditionalInsured
 
 /-- § 40-294(e): the application fee may be waived for the city, Harris County,
 the state, or for "substantial financial hardship"; "but not other costs". -/
@@ -233,8 +288,11 @@ official finds reasonable precautions for trees. -/
 def wellPermitApproved (complete truthful compliant noInterference treesProtected : Bool) : Bool :=
   complete && truthful && compliant && noInterference && treesProtected
 
-/-- § 40-297: "one year from the date of its issuance". -/
-def wellPermitValid (issueDay day : Nat) : Bool := issueDay ≤ day && day < issueDay + 365
+/-- § 40-297: "one year from the date of its issuance"; § 1-2 "Year, month": a
+calendar year. **A choice:** `plusYears`, the anniversary excluded, so a permit
+issued on 29 February runs out before 28 February. -/
+def wellPermitValid (issueDay day : Day) : Bool :=
+  decide (issueDay ≤ day) && decide (day < plusYears issueDay 1)
 
 /-- § 40-298(a)(4): revocable if "not ... installed ... within 90 days after its
 issuance", unless extended. -/
@@ -251,8 +309,11 @@ def summaryNoticeDays : SummaryGround → Nat
   | .streetWork => 10
   | .lapsedCover => 5
 
-/-- § 40-299: appeal "within ten days after the permittee receives notice". -/
-def wellAppealTimely (receivedDay filedDay : Nat) : Bool := filedDay ≤ receivedDay + 10
+/-- § 40-299: "Except as provided in subsection (e) of section 40-298", appeal
+"within ten days after the permittee receives notice". A revocation without a
+hearing under § 40-298(e) (`under298e`) has no appeal here. -/
+def wellAppealTimely (receivedDay filedDay : Nat) (under298e : Bool := false) : Bool :=
+  !under298e && filedDay ≤ receivedDay + 10
 
 /-! ## 3. Article XIII: special racing events, § 40-313 -/
 
@@ -289,8 +350,17 @@ theorem vending_sites_gap :
     daySite (hms 6 59 30) = false ∧ nightSite (hms 6 59 30) = false := by decide
 
 /-- § 40-263(5): the per-person limit and the many-person limit. -/
-example : vendorInsuranceOk (dollars 100_000) (dollars 300_000) (dollars 25_000) 10 = true ∧
-    vendorInsuranceOk (dollars 100_000) (dollars 299_999) (dollars 25_000) 10 = false := by decide
+example : vendorInsuranceOk (dollars 100_000) (dollars 300_000) (dollars 25_000) 10 true = true ∧
+    vendorInsuranceOk (dollars 100_000) (dollars 299_999) (dollars 25_000) 10 true = false ∧
+    vendorInsuranceOk (dollars 100_000) (dollars 300_000) (dollars 25_000) 10 false = false := by
+  decide
+
+/-- § 40-261: a wheeled, human-powered unit must also be readily movable. -/
+example : foodUnitQualifies true true false = false ∧ foodUnitQualifies true true true = true := by
+  decide
+
+/-- § 40-265(a): a day-10 decision noticed on day 12 is late. -/
+example : decisionTimely 0 10 12 = false ∧ decisionTimely 0 10 10 = true := by decide
 
 /-- § 40-265, § 40-273: a denial mailed day 0 is given day 0; received day 4,
 the applicant has days 4 to 10, six days, to ask for a hearing. -/
@@ -305,14 +375,44 @@ example : temporaryPermitValid 20 23 = true ∧ temporaryPermitValid 20 24 = fal
 example : revocationHearingOk 0 9 = false ∧ revocationHearingOk 0 10 = true := by decide
 
 /-- § 40-267: 100 feet from a park during its event, suspend; 101 feet, not. -/
-example : mustSuspendForParkEvent 100 true = true ∧ mustSuspendForParkEvent 101 true = false := by
-  decide
+example : mustSuspendForParkEvent 100 true true = true ∧ mustSuspendForParkEvent 101 true true = false ∧
+    mustSuspendForParkEvent 50 true false = false := by decide
 
 /-- § 40-271: losing the medallion suspends the permit with nothing more. -/
 example : autoSuspended true false true = true ∧ autoSuspended true true true = false := by decide
 
 /-- § 40-281: a 12-inch boring is not a facility; 13 inches is. -/
-example : isFacility false 12 = false ∧ isFacility false 13 = true := by decide
+example : isFacility ⟨true, false, false, 12⟩ = false ∧
+    isFacility ⟨true, false, false, 13⟩ = true := by decide
+
+/-- A monitoring well off the public street is not a facility; a pollutant sensor
+in one is, well or not. -/
+example : isFacility ⟨false, true, true, 0⟩ = false ∧ isFacility ⟨true, true, true, 0⟩ = true := by
+  decide
+
+/-- § 40-282(b)–(d), § 1-6(b): no offense without knowledge; a well left in place
+on day 8 after five days' notice is a failure to remove. -/
+example : wellOffense true false false = false ∧ wellOffense true false true = true ∧
+    failToRemoveOffense (mustHaveRemoved 0 8) false true = true := by decide
+
+/-- § 40-288: an emergency lets the city remove; it puts no duty on the permittee
+that day. -/
+example : mustHaveRemoved 0 0 = false ∧ cityOrUtilityMayRemove true false = true := by decide
+
+/-- § 40-293(a): the four money limits without workers' compensation fail. -/
+example : wellInsuranceOk (dollars 500_000) (dollars 10_000_000) (dollars 1_000_000) (dollars 1_000_000)
+      false true = false ∧
+    wellInsuranceOk (dollars 500_000) (dollars 10_000_000) (dollars 1_000_000) (dollars 1_000_000)
+      true false = false ∧
+    wellInsuranceOk (dollars 500_000) (dollars 10_000_000) (dollars 1_000_000) (dollars 1_000_000)
+      true true = true := by decide
+
+/-- § 40-297: issued 1 June 2027, the permit is still good on 31 May 2028. -/
+example : wellPermitValid (date 2027 6 1) (date 2028 5 31) = true ∧
+    wellPermitValid (date 2027 6 1) (date 2028 6 1) = false := by decide
+
+/-- § 40-299: no appeal from a summary revocation. -/
+example : wellAppealTimely 0 3 true = false ∧ wellAppealTimely 0 3 = true := by decide
 
 /-- § 40-282(a): one permit for each facility. -/
 theorem separate_permit_per_facility (n : Nat) : permitsRequired n = n := rfl
@@ -365,6 +465,13 @@ def wellsFineCategory : OpenQuestion where
     up to $2,000 a day is within the state ceiling?"
   assumed := "Not decided; the fine is written out as the ordinance states it."
 
+def calendarYear : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 1-2, 40-297: when a calendar year runs from a 29 February, \
+    does it end on 28 February or on 1 March?"
+  assumed := "On 28 February (`plusYears`)."
+
+theorem calendarYear_settled : Settled calendarYear := sorry
 theorem wellsFineCategory_settled : Settled wellsFineCategory := sorry
 
 end CaseLaw

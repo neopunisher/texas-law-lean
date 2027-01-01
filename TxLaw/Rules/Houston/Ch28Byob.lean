@@ -29,7 +29,10 @@ What the text leaves open, each stated as a theorem:
   midnight is outside the article whatever it allows (`midnight_closer_outside`).
 
 Not modelled: application contents (§ 28-685), the criminal-history list of
-§ 1-10(b)(10), and the police official's further requirements (§ 28-700(5)).
+§ 1-10(b)(10), the duty to supplement the application (§ 28-691), display of the
+permit (§ 28-695(a)), the trespass affidavit (§ 28-702), consent to entry
+(§ 28-704), the lighting's effect on neighbors (§ 28-700(2)), and the police
+official's further requirements (§ 28-700(5)).
 A reading aid, not legal advice.
 -/
 
@@ -72,21 +75,49 @@ def permitOffense (byob permit : Bool) : Bool := byob && !permit
 
 /-! ## 2. Permits: §§ 28-687 to 28-693 -/
 
-/-- § 28-687(b): mandatory denials; (c) discretionary. -/
+/-- § 28-687(b): mandatory denials. -/
 def mustDeny (applicantAge : Nat) (complies : Bool) (monthsSinceRevocation monthsSinceTabcLoss : Option Nat) : Bool :=
   applicantAge < 21 || !complies ||
     (match monthsSinceRevocation with | some m => m < 12 | none => false) ||
     (match monthsSinceTabcLoss with | some m => m < 12 | none => false)
 
+/-- § 28-687(c): the director "may deny" if "(1) The applicant provided
+incorrect or incomplete information on the application; or (2) The owner or
+operator ... has been convicted of a criminal offense listed in section
+1-10(b)(10)". -/
+def mayDeny (incorrectOrIncomplete listedConviction : Bool) : Bool :=
+  incorrectOrIncomplete || listedConviction
+
+example : mayDeny true false = true ∧ mayDeny false false = false := by decide
+
 /-- § 28-690(b): renewal "not sooner than the 90th day and not later than the
 20th day before the permit expires"; otherwise a new application. -/
 def renewalWindow (daysBefore : Nat) : Bool := 20 ≤ daysBefore && daysBefore ≤ 90
 
-/-- § 28-692(b): selling alcohol (§ 28-706) requires revocation; (a)(1) two
-convictions in the term allow it. -/
+/-- § 28-692(b): selling alcohol (§ 28-706) requires revocation. -/
 def mustRevoke (sold : Bool) : Bool := sold
-def mayRevoke (convictionsInTerm : Nat) (noncompliant error : Bool) : Bool :=
-  2 ≤ convictionsInTerm || noncompliant || error
+
+/-- § 28-692(a)(1), second prong: convicted "within the 24-month period
+immediately preceding the date of application" (calendar months, § 1-2). -/
+def convictedBeforeApplication (conviction applied : Day) : Bool :=
+  conviction.n < applied.n && applied.n ≤ (plusMonths conviction 24).n
+
+/-- § 28-692(a): the director "may revoke" for (1) two or more convictions
+"within the term of the permit", or one in the 24 months before the
+application; (2) noncompliance; (3) "The owner does not qualify for a permit
+under this article"; (4) a permit obtained or issued by error.
+`priorConvictions`: days of convictions of violating this article. -/
+def mayRevoke (convictionsInTerm : Nat) (priorConvictions : List Day) (applied : Day)
+    (noncompliant unqualified error : Bool) : Bool :=
+  2 ≤ convictionsInTerm || priorConvictions.any (convictedBeforeApplication · applied) ||
+    noncompliant || unqualified || error
+
+/-- One conviction ten months before the application is enough, as is an
+unqualified owner; a conviction 25 months before is not. -/
+example :
+    mayRevoke 0 [date 2026 3 1] (date 2027 1 1) false false false = true ∧
+    mayRevoke 0 [] (date 2027 1 1) false true false = true ∧
+    mayRevoke 1 [date 2024 12 1] (date 2027 1 1) false false false = false := by decide
 
 /-- §§ 28-692(c), 28-693(a): hearing request "not later than the 10th business
 day"; otherwise final on the eleventh business day. -/
@@ -116,10 +147,26 @@ structure Security where
   officers : Nat
   levelII : Bool
   videoDays : Nat
+  /-- (4) "a working security video system with low light recording capabilities" -/
+  workingLowLightVideo : Bool
+  /-- (4) records open areas and all entrances and exits, inside and outside,
+  restrooms excluded -/
+  recordsAllAreasAndExits : Bool
+  /-- (4) high-resolution cameras with an overall view out to the property line -/
+  exteriorCamerasToPropertyLine : Bool
+  /-- (4) someone on site can access the system for law enforcement -/
+  onSiteAccess : Bool
+  /-- (4) cameras and footage open to city inspection at any time -/
+  cityMayInspect : Bool
 
 def securityOk (patrons : Nat) (s : Security) : Bool :=
   s.metalDetectors && 7 ≤ s.parkingFootcandlesTenths && officersRequired patrons ≤ s.officers &&
-    s.levelII && 90 ≤ s.videoDays
+    s.levelII && 90 ≤ s.videoDays && s.workingLowLightVideo && s.recordsAllAreasAndExits &&
+    s.exteriorCamerasToPropertyLine && s.onSiteAccess && s.cityMayInspect
+
+/-- Everything met for 100 patrons; without on-site access, not. -/
+example : securityOk 100 ⟨true, 7, 1, true, 90, true, true, true, true, true⟩ = true ∧
+    securityOk 100 ⟨true, 7, 1, true, 90, true, true, true, false, true⟩ = false := by decide
 
 /-- § 28-696: "A BYOB establishment is a public place." -/
 def isPublicPlace : Bool := true
@@ -134,11 +181,21 @@ structure Conduct where
   parkingSignsPosted : Bool
   alcoholSold : Bool
   staffDrankOnDutyOrSuppliedPatron : Bool
+  /-- § 28-701: an exterior or interior patron door obstructed "during the hours of operation" -/
+  patronDoorObstructed : Bool
+  /-- § 28-699(b): security provided "in accordance with the security plan" -/
+  securityPerPlan : Bool
 
 def conductOk (c : Conduct) : Bool :=
   !c.ownershipChangedWithoutApplication && c.operatorPresent && c.approvedSecurityPlan &&
     !c.patronDoorLocked && !c.parkingLoiteringOrDrinking && c.parkingSignsPosted && !c.alcoholSold &&
-    !c.staffDrankOnDutyOrSuppliedPatron
+    !c.staffDrankOnDutyOrSuppliedPatron && !c.patronDoorObstructed && c.securityPerPlan
+
+/-- All in order; a blocked but unlocked door, or a plan not followed, is not. -/
+example :
+    conductOk ⟨false, true, true, false, false, true, false, false, false, true⟩ = true ∧
+    conductOk ⟨false, true, true, false, false, true, false, false, true, true⟩ = false ∧
+    conductOk ⟨false, true, true, false, false, true, false, false, false, false⟩ = false := by decide
 
 /-- § 28-703(c): 60 days to cure after inspection. -/
 def cureTimely (days : Nat) : Bool := days ≤ 60

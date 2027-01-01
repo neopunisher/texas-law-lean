@@ -182,6 +182,21 @@ fee "has not been paid when due". Only (g) is a defense to nonpayment. -/
 def unpaidFeeOffense (feesUnpaid publicStreetsOnly : Bool) : Bool :=
   feesUnpaid && !publicStreetsOnly
 
+/-- § 9-52(b)(1), (3): operating on airport property "in violation of this
+division, any airport use permit, or any condition in an airport use permit", or
+when it or its operation "does not comply with any other regulatory approval
+required by applicable regulations ... for any part of a trip that includes
+airport property". The (e)–(g) defenses are to lack of a permit or nonpayment,
+not to these. -/
+def operatingOffense (onAirportProperty violatesDivisionOrPermit breachesOtherApproval : Bool) :
+    Bool :=
+  onAirportProperty && (violatesDivisionOrPermit || breachesOtherApproval)
+
+/-- A paid-up, permitted vehicle without its required license offends on airport
+property and not off it. -/
+example : operatingOffense true false true = true ∧ operatingOffense true true false = true ∧
+    operatingOffense false false true = false := by decide
+
 /-- § 9-52(h)(1)–(2): boarding or alighting "anywhere within 400 feet of a
 passenger terminal building" at IAH or HOU, a passenger coming from or going to
 an off-airport rental car user's premises, unless on the consolidated shuttle.
@@ -223,11 +238,13 @@ is completely and effectively filed." Days after filing. -/
 def deemedDenied (daysAfterFiling : Nat) (granted : Bool) : Bool :=
   !granted && 30 < daysAfterFiling
 
-/-- § 9-53(e)(4): a denial ground if a permit of the applicant "was revoked
+/-- § 9-53(e)(4): a denial ground if a permit or other passenger-transportation
+approval of the applicant "or to a closely-related party, was revoked
 within the 180 day period preceding the date the application is filed, and the
-revocation has become final", unless waived. -/
-def recentRevocationBars (daysSinceRevocation : Nat) (final waived : Bool) : Bool :=
-  daysSinceRevocation ≤ 180 && final && !waived
+revocation has become final, all because of a violation of a statute, rule,
+regulation or ordinance", unless waived. -/
+def recentRevocationBars (daysSinceRevocation : Nat) (final forViolation waived : Bool) : Bool :=
+  daysSinceRevocation ≤ 180 && final && forViolation && !waived
 
 /-- § 9-53(h)(2): a revocation ground if the activity "has been substantially
 abandoned or ceased for a period of 30 consecutive days or more", unless beyond
@@ -329,10 +346,18 @@ def geofenceViolation (shownInsideGeofence inWaitingArea : Bool) : Bool :=
 
 /-- § 9-61(a): trip fees "shall be assessed when entering an airport's designated
 geofenced area for the purpose of picking up a passenger"; Table 9-1 class 11:
-"$1.25 per departure from HOU, $2.75 per departure from IAH". -/
-def tncTripFee (a : Airport) : Cents :=
-  match a with
-  | .HOU => 1_25 | .IAH => 2_75 | .EFD => 0
+"(without a TNC operating agreement with the city at IAH and HOU)", "$1.25 per
+departure from HOU, $2.75 per departure from IAH"; with one, "Fees pursuant to
+TNC operating agreements" (`agreementFee`: the agreement's fee, `none` when there
+is no agreement). -/
+def tncTripFee (a : Airport) (agreementFee : Option Cents := none) : Cents :=
+  match agreementFee with
+  | some fee => fee
+  | none => match a with
+    | .HOU => 1_25 | .IAH => 2_75 | .EFD => 0
+
+/-- Without an agreement the table's $2.75 at IAH; with one, what it says. -/
+example : tncTripFee .IAH = 2_75 ∧ tncTripFee .IAH (some 2_00) = 2_00 := by decide
 
 /-- § 9-61(b): fees "are due the 15th day of every month". -/
 def tncFeeTimely (dayOfMonth : Nat) : Bool := dayOfMonth ≤ 15
@@ -511,8 +536,11 @@ example : limoLotFee 75 false = 1_50 ∧ limoLotFee 61 false = 1_50 ∧ limoLotF
 /-- A violation continuing three days: up to $1,500. -/
 example : generalMaxFine 3 = dollars 1_500 := by decide
 
-/-- § 9-53(e)(4): a revocation 181 days before filing no longer bars a permit. -/
-example : recentRevocationBars 180 true false = true ∧ recentRevocationBars 181 true false = false := by
+/-- § 9-53(e)(4): a revocation 181 days before filing no longer bars a permit,
+and one not because of a violation never does. -/
+example : recentRevocationBars 180 true true false = true ∧
+    recentRevocationBars 181 true true false = false ∧
+    recentRevocationBars 30 true false false = false := by
   decide
 
 /-- § 9-57(g): a hotel shuttle already paying under a lease may have its fees

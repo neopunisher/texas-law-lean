@@ -56,7 +56,9 @@ the headings as "Sec." and the section index lists them.
 
 Choices, each marked "**A choice:**" where made: "between the hours of 9:00
 p.m. and 8:00 a.m." includes both ends; "within N working days" counts N
-working days after receipt; a week has five working days less holidays.
+working days after receipt; a week has five working days less holidays; among
+low-income applicants the three-month preference of § 36-62(3) comes before the
+order of receipt.
 
 Not modelled: the trust law of §§ 36-2 and 36-3 (who may sue and when a trust
 fails); the general heads and powers of § 36-26 and the board's discretion in
@@ -144,17 +146,31 @@ and no pension, shall be granted to any individual". -/
 def grantAllowed (votesFor : Nat) (personalGratuity pension : Bool) : Bool :=
   decide (trustees < 2 * votesFor) && !personalGratuity && !pension
 
-/-- § 36-46: diverting income or principal from a donor's expressed wishes needs
-"the majority of such trustees, with the approval of the city council". -/
-def diversionAllowed (votesFor : Nat) (councilApproves : Bool) : Bool :=
-  decide (trustees < 2 * votesFor) && councilApproves
+/-- § 36-46: diverting income or principal from a donor's expressed wishes, when
+"it shall seem to the trustees then in office wise", needs "the majority of such
+trustees, with the approval of the city council". `inOffice` is the number then
+in office, all nine unless there are vacancies. -/
+def diversionAllowed (votesFor : Nat) (councilApproves : Bool) (inOffice : Nat := trustees) : Bool :=
+  decide (inOffice < 2 * votesFor) && councilApproves
 
-/-- § 36-47: unless the trust instrument says
-otherwise, the trustees may sell, lease, transfer or exchange foundation
-property "by unanimous vote and with the approval of the mayor and city
-council". -/
-def saleAllowed (votesFor : Nat) (mayor council instrumentOtherwise : Bool) : Bool :=
-  instrumentOtherwise || (votesFor == trustees && mayor && council)
+/-- What the instrument creating the trust says about a sale, lease, transfer
+or exchange. -/
+inductive InstrumentTerms where
+  /-- nothing "otherwise specifically provided" -/
+  | silent
+  | forbids
+  /-- it provides its own power and conditions, met or not -/
+  | ownConditions (met : Bool)
+  deriving DecidableEq, Repr
+
+/-- § 36-47: "unless otherwise specifically provided in the instrument creating
+the trust, the trustees ... shall have power, by unanimous vote and with the
+approval of the mayor and city council, to sell, lease, transfer or exchange".
+Where the instrument provides otherwise, it governs. -/
+def saleAllowed (votesFor : Nat) (mayor council : Bool) : InstrumentTerms → Bool
+  | .silent => votesFor == trustees && mayor && council
+  | .forbids => false
+  | .ownConditions met => met
 
 /-- § 36-48: real estate is conveyed on a board resolution, "a like resolution
 ... passed by the city council", and the mayor's deed. -/
@@ -223,8 +239,17 @@ def qualifies (h : Household) : Option WClass :=
 application in the order that the applications are actually received"; § 36-63:
 the utility official "shall select the recipients from those determined to be
 qualified based on the order their applications are received". Of two
-qualified applicants, does the first (received at `a`) come first? -/
+qualified applicants, does the first (received at `a`) come first? Among
+low-income applicants see `servedFirstLowIncome`. -/
 def servedFirst (a b : Nat) : Bool := a ≤ b
+
+/-- § 36-62(3), low income residents: "Preference shall be given to those who
+have met the guidelines for at least three months or more." Does the first
+applicant (received at `a`, having met them `monthsA` months) come first?
+**A choice:** the preference comes before the order of receipt, which decides
+between two applicants alike in it (`lowIncomePreference`). -/
+def servedFirstLowIncome (a b monthsA monthsB : Nat) : Bool :=
+  if decide (3 ≤ monthsA) == decide (3 ≤ monthsB) then servedFirst a b else decide (3 ≤ monthsA)
 
 /-- § 36-62: "Once a recipient has received benefits ... in the sum of $100.00 the
 recipient shall not be entitled to any further benefits ... until a period of
@@ -244,6 +269,15 @@ inductive Cert where
   | classA | classB
   deriving DecidableEq, Repr
 
+/-- How a request is communicated, for § 36-71: "limited to a solicitation
+communicated in the physical presence of any individual or by telephone call
+placed and received within the corporate limits of the city". -/
+inductive Means where
+  | inPerson | localTelephone
+  /-- mail, the internet, a call not placed and received within the city -/
+  | other
+  deriving DecidableEq, Repr
+
 /-- The facts of one act of solicitation. -/
 structure Solicitation where
   /-- minutes after midnight -/
@@ -252,7 +286,6 @@ structure Solicitation where
   certExpired : Bool
   purposeAsRegistered : Bool
   claimsCityEndorsement : Bool
-  financialStatementsFiled : Bool
   minorSoliciting : Bool
   animalHazard : Bool
   knowinglyFalse : Bool
@@ -260,6 +293,11 @@ structure Solicitation where
   fromMembers : Bool
   /-- 36-83: on premises owned or controlled, or with the owner's permission -/
   onPremises : Bool
+  /-- 36-71: an "offer of membership in any organization" -/
+  offerOfMembership : Bool
+  /-- 36-71: made "by a governmental agency or political subdivision" -/
+  byGovernment : Bool
+  means : Means
   deriving DecidableEq, Repr
 
 /-- § 36-72(3): "between the hours of 9:00 p.m. and 8:00 a.m." **A choice:** both
@@ -272,15 +310,22 @@ controlled by the person soliciting funds or with the permission of the person
 who owns or controls the premises". -/
 def excepted (s : Solicitation) : Bool := s.fromMembers || s.onPremises
 
+/-- § 36-71 "Solicit funds": "Expressly excluded ... are any offer of membership
+in any organization and any solicitation of funds for any purpose either by a
+governmental agency or political subdivision", and the means are limited
+(`Means`). -/
+def isSolicitationOfFunds (s : Solicitation) : Bool :=
+  !s.offerOfMembership && !s.byGovernment && s.means != .other
+
 /-- §§ 36-72 and 36-73: the solicitation is unlawful. (1)–(2) no certificate;
 (3) quiet hours; (4) expired; (5) other purpose; (6) claimed endorsement;
-(7) statements not filed; (8) a minor; (9) an animal in hazard; § 36-73 a
-knowingly false representation. All within § 36-83's excepted range. -/
+(8) a minor; (9) an animal in hazard; § 36-73 a knowingly false
+representation. All within § 36-83's excepted range. § 36-72(7) is not here: it
+makes the failure to file the offense, not the solicitation (`failsToFile`). -/
 def unlawful (s : Solicitation) : Bool :=
-  !excepted s &&
+  isSolicitationOfFunds s && !excepted s &&
   (!s.registered || quietHours s.minute || s.certExpired || !s.purposeAsRegistered ||
-   s.claimsCityEndorsement || !s.financialStatementsFiled || s.minorSoliciting ||
-   s.animalHazard || s.knowinglyFalse)
+   s.claimsCityEndorsement || s.minorSoliciting || s.animalHazard || s.knowinglyFalse)
 
 /-- A roadside class A solicitation, for § 36-74. Distances in feet. -/
 structure Roadside where
@@ -298,15 +343,20 @@ structure Roadside where
   firstAidPresent : Bool
   locationInCert : Bool
   premisesException : Bool
+  /-- (a) the minor's standing there is "permitted by the traffic laws of the state" -/
+  trafficLawPermits : Bool
   deriving DecidableEq, Repr
 
 /-- § 36-74(a): "Except as provided in section 36-75, it shall be unlawful for any
 person to stand in a roadway to solicit funds. It shall be unlawful for a minor
-to stand in a roadway for any purpose". § 36-75(c): a city employee or agent
-"may solicit funds while standing in a roadway as authorized by Section
-552.0071 of the Texas Transportation Code". -/
+to stand in a roadway for any purpose, including solicitation of funds, except
+as permitted by the traffic laws of the state." § 36-75(c): a city employee or
+agent "may solicit funds while standing in a roadway as authorized by Section
+552.0071 of the Texas Transportation Code". The traffic-law exception is in the
+minor sentence only, so a soliciting minor who is not a city employee or agent
+is still within the first. -/
 def sec74a (r : Roadside) : Bool :=
-  (r.inRoadway && !r.cityEmployee) || (r.inRoadway && r.minor)
+  (r.inRoadway && !r.cityEmployee) || (r.inRoadway && r.minor && !r.trafficLawPermits)
 
 /-- § 36-74(b)–(d), for anyone soliciting "pursuant to a class A certificate":
 (b)(1) vest; (2) "only within 40 feet of an intersection controlled by a traffic
@@ -330,7 +380,7 @@ roadway (and so off the shoulder) is not held against them under (b)(3)–(4). -
 def roadsideUnlawfulEmployeeReading (r : Roadside) : Bool :=
   if r.cityEmployee && r.inRoadway then
     roadsideUnlawful { r with inRoadway := false, onShoulderCurbOrSidewalk := true, onMedian := false }
-      || (r.minor && !r.premisesException)
+      || (sec74a r && !r.premisesException)
   else roadsideUnlawful r
 
 /-- § 36-75(a), (b): a city employee or agent may solicit for a nonprofit only if
@@ -356,8 +406,20 @@ def organizersToList (n : Nat) : Nat := if 20 < n then 20 else n
 list the five most populated". -/
 def citiesToList (n : Nat) : Nat := if 5 < n then 5 else n
 
-/-- § 36-76(a)(12): convictions "within the past seven years". -/
-def convictionReportable (yearsAgo : Nat) : Bool := yearsAgo ≤ 7
+/-- The kinds of offense § 36-76(a)(12) distinguishes. -/
+inductive Offense where
+  | felony | misdemeanorMoralTurpitude | otherMisdemeanor
+  deriving DecidableEq, Repr
+
+/-- § 36-76(a)(12): one "who within the past seven years has been convicted of
+(or been incarcerated for any conviction of) a felony or a misdemeanor involving
+moral turpitude". `lastIncarcerated` is the last day of any incarceration for
+it; `filing` is the day of the registration statement. -/
+def convictionReportable (o : Offense) (filing convicted : Day)
+    (lastIncarcerated : Option Day) : Bool :=
+  o != .otherMisdemeanor &&
+  (decide (minusYears filing 7 ≤ convicted) ||
+   lastIncarcerated.any fun d => decide (minusYears filing 7 ≤ d))
 
 /-- § 36-77: a fee, "provided that no fee shall be charged to a nonprofit ... that
 uses only employees or agents of the city to solicit funds pursuant to a class A
@@ -415,11 +477,13 @@ def lawfulOverall (compliesArticleV compliesOtherLaw : Bool) : Bool :=
 
 /-- § 36-81(a): class A expires "not later than 30 days from the date of issuance,
 or upon the termination of the solicitation period specified, whichever is
-less"; class B, one year (365 days). Days after issuance. -/
-def expiresAfter (c : Cert) (periodDays : Nat) : Nat :=
+less"; class B, "not later than one year from the date of issuance, or upon the
+termination ...". § 1-2: "year" is a calendar year (`plusYears`), 365 or 366
+days. Days after issuance. -/
+def expiresAfter (c : Cert) (issued : Day) (periodDays : Nat) : Nat :=
   match c with
   | .classA => min 30 periodDays
-  | .classB => min 365 periodDays
+  | .classB => min (daysBetween issued (plusYears issued 1)) periodDays
 
 /-- § 36-81(b), (c): a preliminary closing statement "no later than 30 days" and
 the closing statement "Not later than 120 days after the expiration". -/
@@ -428,6 +492,23 @@ def preliminaryDue (expiry : Nat) : Nat := expiry + 30
 /-- § 36-81(b): the closing statement "Not later than 120 days after the
 expiration of its certificate". -/
 def closingDue (expiry : Nat) : Nat := expiry + 120
+
+/-- A statement due on day `due` has not been filed on time, as of day `today`;
+`filed` is the day it was filed, if it was. -/
+def missedDue (due today : Nat) : Option Nat → Bool
+  | some d => due < d
+  | none => due < today
+
+/-- § 36-72(7): "For any person issued a certificate of registration hereunder to
+fail to file any financial statement required to be filed under this article":
+the preliminary closing statement (§ 36-81(c)) and the closing statement
+(§ 36-81(b)). An IRS information return filed in place of either (§ 36-81(d))
+counts as filing it. Days as in `preliminaryDue`. -/
+def failsToFile (issuedCertificate : Bool) (expiry today : Nat)
+    (preliminaryFiled closingFiled : Option Nat) : Bool :=
+  issuedCertificate &&
+  (missedDue (preliminaryDue expiry) today preliminaryFiled ||
+   missedDue (closingDue expiry) today closingFiled)
 
 /-- § 36-81(b): funds held "for over 30 days before disbursement" require the
 name of the financial institution. -/
@@ -462,10 +543,15 @@ theorem term_is_two_years (p y : Nat) (h : termBegins p y = true) :
 /-- A majority of nine is five; four votes cannot divert a gift. -/
 example : diversionAllowed 5 true = true := by decide
 example : diversionAllowed 4 true = false := by decide
+/-- With two vacancies, four of the seven then in office are a majority. -/
+example : diversionAllowed 4 true 7 = true ∧ diversionAllowed 3 true 7 = false := by decide
 
 /-- § 36-47's unanimity: eight of nine cannot sell foundation property. -/
-example : saleAllowed 8 true true false = false := by decide
-example : saleAllowed 9 true true false = true := by decide
+example : saleAllowed 8 true true .silent = false := by decide
+example : saleAllowed 9 true true .silent = true := by decide
+/-- An instrument that forbids a sale is not a permission to sell. -/
+example : saleAllowed 0 false false .forbids = false ∧ saleAllowed 9 true true .forbids = false := by
+  decide
 
 /-- The W.A.T.E.R. shares add up to the whole. -/
 theorem water_shares_total : waterShares.sum = 100 := by decide
@@ -491,31 +577,71 @@ theorem city_employee_bars (h : Household) (he : h.includesCityEmployee = true) 
 /-- A solicitation from members, with every other fault present, including a
 knowingly false representation, is outside §§ 36-72 and 36-73. -/
 theorem premises_exception_reaches_fraud_ban :
-    let s : Solicitation := ⟨22 * 60, false, true, false, true, false, true, true, true,
-      true, false⟩
+    let s : Solicitation := ⟨22 * 60, false, true, false, true, true, true, true,
+      true, false, false, false, .inPerson⟩
     unlawful s = false ∧ unlawful { s with fromMembers := false } = true := by decide
 
 /-- A minor standing in a roadway is outside § 36-74 when the § 36-83(2)
 premises exception applies; without it the same facts are unlawful. -/
 theorem premises_exception_reaches_roadway_rule :
-    let r : Roadside := ⟨true, true, false, false, 100, false, true, true, 6, false, false, true⟩
+    let r : Roadside := ⟨true, true, false, false, 100, false, true, true, 6, false, false, true, false⟩
     roadsideUnlawful r = false ∧ roadsideUnlawful { r with premisesException := false } = true := by
   decide
+
+/-- Outside § 36-71's "solicit funds": a government agency, a mailed letter, an
+offer of membership. A registered daytime solicitation is lawful though no
+closing statement is yet due. -/
+example :
+    let s : Solicitation := ⟨720, false, false, true, false, false, false, false, false, false,
+      false, false, .localTelephone⟩
+    unlawful s = true ∧ unlawful { s with byGovernment := true } = false ∧
+    unlawful { s with means := .other } = false ∧
+    unlawful { s with offerOfMembership := true } = false ∧
+    unlawful { s with registered := true } = false := by decide
+
+/-- § 36-72(7): nothing is overdue on day 30 after expiry; on day 31 the
+preliminary statement is. -/
+example : failsToFile true 100 130 none none = false ∧ failsToFile true 100 131 none none = true ∧
+    failsToFile true 100 200 (some 130) none = false ∧
+    failsToFile true 100 221 (some 130) none = true ∧
+    failsToFile false 100 221 none none = false := by decide
+
+/-- A minor city agent standing in a roadway as state traffic law permits is not
+within § 36-74(a); one it does not permit is. -/
+example :
+    let r : Roadside := ⟨true, true, true, true, 30, false, false, false, 0, false, true, false, true⟩
+    sec74a r = false ∧ sec74a { r with trafficLawPermits := false } = true := by decide
+
+/-- Three months on the guideline puts a later low-income applicant first. -/
+example : servedFirstLowIncome 1 2 1 6 = false ∧ servedFirstLowIncome 2 1 6 1 = true ∧
+    servedFirstLowIncome 1 2 6 3 = true := by decide
+
+/-- A class B certificate issued 1 March 2027 lasts to 1 March 2028. -/
+example : expiresAfter .classB (date 2027 3 1) 400 = 366 ∧
+    expiresAfter .classB (date 2026 3 1) 400 = 365 := by decide
+
+/-- A felony nine years old is reported if incarceration for it ran into the
+last seven years. -/
+example :
+    convictionReportable .felony (date 2026 12 23) (date 2017 12 23) (some (date 2021 12 23)) = true ∧
+    convictionReportable .felony (date 2026 12 23) (date 2017 12 23) none = false ∧
+    convictionReportable .felony (date 2026 12 23) (date 2019 12 23) none = true ∧
+    convictionReportable .otherMisdemeanor (date 2026 12 23) (date 2025 1 1) none = false := by decide
 
 /-- Quiet hours: 8:59 p.m. and 8:01 a.m. are allowed; 9:00 p.m. and 8:00 a.m. are not. -/
 example : quietHours (hm 20 59) = false ∧ quietHours (hm 8 1) = false ∧
     quietHours (hm 21 0) = true ∧ quietHours (hm 8 0) = true := by decide
 
 /-- First aid is needed with five others soliciting (six in all), not with four. -/
-example : roadsideUnlawful ⟨false, false, false, true, 30, true, false, false, 4, false, true, false⟩
+example : roadsideUnlawful ⟨false, false, false, true, 30, true, false, false, 4, false, true, false, false⟩
     = false := by decide
-example : roadsideUnlawful ⟨false, false, false, true, 30, true, false, false, 5, false, true, false⟩
+example : roadsideUnlawful ⟨false, false, false, true, 30, true, false, false, 5, false, true, false, false⟩
     = true := by decide
 
 /-- 40 feet from the signal is allowed, 41 is not. -/
-example : roadsideUnlawful ⟨false, false, false, true, 40, true, false, false, 0, false, true, false⟩
+example : roadsideUnlawful ⟨false, false, false, true, 40, true, false, false, 0, false, true, false, false⟩
     = false := by decide
-example : roadsideUnlawful ⟨false, false, false, true, 41, true, false, false, 0, false, true, false⟩
+example : roadsideUnlawful ⟨false, false, false, true, 41, true, false, false, 0, false, true, false, false⟩
     = true := by decide
 
 /-- § 36-74(a) lets a city employee stand in the roadway (through § 36-75(c)),
@@ -524,12 +650,13 @@ but § 36-74(b)(3) and (4), which bind every class A solicitor and carry no
 words the employee breaks (b); read to give § 36-75(c) (and Transportation Code
 § 552.0071(a)'s "shall grant authorization") effect, the employee does not. -/
 theorem city_employee_roadway_conflict :
-    let r : Roadside := ⟨true, false, true, true, 30, false, false, false, 0, false, true, false⟩
+    let r : Roadside := ⟨true, false, true, true, 30, false, false, false, 0, false, true, false, false⟩
     sec74a r = false ∧ sec74bcd r = true ∧ roadsideUnlawful r = true ∧
     roadsideUnlawfulEmployeeReading r = false := by decide
 
-/-- A minor may not stand in the roadway, even as a city agent, on either reading. -/
-example : let r : Roadside := ⟨true, true, true, true, 30, false, false, false, 0, false, true, false⟩
+/-- A minor whom state traffic law does not permit to stand in the roadway may
+not do so, even as a city agent, on either reading. -/
+example : let r : Roadside := ⟨true, true, true, true, 30, false, false, false, 0, false, true, false, false⟩
     roadsideUnlawful r = true ∧ roadsideUnlawfulEmployeeReading r = true := by decide
 
 /-- With up to two holidays, five working days fit within eleven calendar days
@@ -542,11 +669,16 @@ theorem class_A_answer_before_start (fileDay startDay holidays : Nat) (hh : holi
   simp [classATimelyFiled, calendarBound, actionWorkingDays] at *
   omega
 
-/-- Class A lasts at most 30 days; class B at most a year; and the preliminary
-statement always comes due before the closing one. -/
-theorem expiry_and_statements (c : Cert) (p e : Nat) :
-    expiresAfter c p ≤ 365 ∧ preliminaryDue e < closingDue e := by
-  cases c <;> simp [expiresAfter, preliminaryDue, closingDue] <;> omega
+/-- No certificate outlasts its solicitation period; class A lasts at most 30
+days, class B at most one calendar year; and the preliminary statement always
+comes due before the closing one. -/
+theorem expiry_and_statements (c : Cert) (d : Day) (p e : Nat) :
+    expiresAfter c d p ≤ p ∧ expiresAfter .classA d p ≤ 30 ∧
+    expiresAfter .classB d p ≤ daysBetween d (plusYears d 1) ∧
+    preliminaryDue e < closingDue e := by
+  refine ⟨?_, Nat.min_le_left _ _, Nat.min_le_left _ _, ?_⟩
+  · cases c <;> exact Nat.min_le_right _ _
+  · simp only [preliminaryDue, closingDue]; omega
 
 /-- Food worth $1,249 is reported as $1,200; $1,250 as $1,300. -/
 example : foodValueRounded (dollars 1249) = dollars 1200 ∧
@@ -587,6 +719,14 @@ def employeeInRoadway : OpenQuestion where
   assumed := "Both readings are modelled (`roadsideUnlawful`, \
     `roadsideUnlawfulEmployeeReading`)."
 
+def lowIncomePreference : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 36-62(3): does the preference for low-income residents who have \
+    met the guidelines three months outrank the order in which applications are received \
+    (§§ 36-62, 36-63), or only break ties in it?"
+  assumed := "It outranks the order of receipt (`servedFirstLowIncome`)."
+
+theorem lowIncomePreference_settled : Settled lowIncomePreference := sorry
 theorem exceptionsReachFraud_settled : Settled exceptionsReachFraud := sorry
 theorem employeeInRoadway_settled : Settled employeeInRoadway := sorry
 

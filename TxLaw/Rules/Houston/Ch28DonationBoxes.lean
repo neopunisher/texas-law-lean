@@ -64,6 +64,12 @@ def emergencyMax : Cents := dollars 2_000
 
 /-! ## 2. Placement: § 28-651 -/
 
+/-- § 28-651(8): where "No donation box shall be permitted". -/
+inductive Area8 where
+  | landscapeBuffer | buildingSetback | drainageEasement | floodplain | driveway | utilityEasement
+  | fireLane
+  deriving DecidableEq, Repr
+
 /-- Box facts. Distances in feet, volume in cubic feet, area in square feet. -/
 structure Box where
   contactShown : Bool
@@ -73,7 +79,8 @@ structure Box where
   parkingSpace : Bool
   paved : Bool
   feetFromRow : Nat
-  inBufferOrEasement : Bool
+  /-- the § 28-651(8) place the box is in, if any -/
+  area8 : Option Area8
   inVisibilityTriangle : Bool
   volumeCuFt : Nat
   footprintSqFt : Nat
@@ -81,12 +88,18 @@ structure Box where
   itemsOutside : Bool
   /-- insurance, in cents -/
   insurance : Cents
+  /-- § 28-651(17): "The city shall be listed as an additional insured" -/
+  cityAdditionalInsured : Bool
+  /-- § 28-651(14): an "other material that will reduce the possibility of
+  arson, degradation resulting from exposure to the elements, and vandalism" -/
+  otherMaterialReducesRisks : Bool := false
 
 /-- § 28-651(1)–(10), (14), (15), (17). -/
 def placementOk (b : Box) : Bool :=
   b.contactShown && b.decalVisible && b.itemsListed && !b.inRightOfWay && b.parkingSpace && b.paved &&
-    25 ≤ b.feetFromRow && !b.inBufferOrEasement && !b.inVisibilityTriangle && b.volumeCuFt ≤ 125 &&
-    b.footprintSqFt ≤ 50 && b.metal && !b.itemsOutside && dollars 1_000_000 ≤ b.insurance
+    25 ≤ b.feetFromRow && b.area8.isNone && !b.inVisibilityTriangle && b.volumeCuFt ≤ 125 &&
+    b.footprintSqFt ≤ 50 && (b.metal || b.otherMaterialReducesRisks) && !b.itemsOutside &&
+    dollars 1_000_000 ≤ b.insurance && b.cityAdditionalInsured
 
 /-- § 28-651(11): one box per property; two with "more than 300 feet of road
 frontage", side by side "no more than 12 inches" apart. -/
@@ -101,10 +114,16 @@ def inRowByDistance (feetFromRow : Nat) : Bool := feetFromRow == 0
 /-- § 28-641(b): changes reported "within ten days". -/
 def supplementTimely (days : Nat) : Bool := days ≤ 10
 
-/-- § 28-643(b)(4): revocable after 180 days of disuse; (e) no reissue
-"within the one-year period" after a revocation for violation. -/
+/-- § 28-643(b)(4): revocable after 180 days of disuse. -/
 def revocableForDisuse (days : Nat) : Bool := 180 ≤ days
-def reissueAllowed (daysSinceRevocation : Nat) : Bool := 365 ≤ daysSinceRevocation
+
+/-- § 28-643(e): a permit revoked "for violation of this article ... shall not
+be reissued within the one-year period following the date that the permit was
+revoked". § 1-2: a calendar year; the day of revocation is not in it, so the
+anniversary still is. **A choice:** after a revocation on 29 February the
+period ends 28 February (`plusYears`). -/
+def reissueAllowed (revoked : Day) (forViolation : Bool) (reissue : Day) : Bool :=
+  !forViolation || decide (plusYears revoked 1 < reissue)
 
 /-- § 28-643(d): request "within 20 calendar days"; decision mailed "in no event
 more than 30 calendar days" after the hearing. -/
@@ -116,11 +135,16 @@ def hearingTimelyLoose (appointmentDay _hearingDay : Nat) : Bool := appointmentD
 
 /-! ## 4. Abatement: §§ 28-656, 28-657 -/
 
-/-- § 28-656(a), (b): the city may abate after five business days; (c) at once
-for a box without the landowner's consent or blocking the right-of-way;
-§ 28-657 at once for an emergency nuisance. -/
-def cityMayAbate (businessDaysSinceNotice : Nat) (noConsentOrBlocking emergency : Bool) : Bool :=
-  noConsentOrBlocking || emergency || 5 < businessDaysSinceNotice
+/-- § 28-656(b): the city may abate if "a landowner or operator fails to remove
+or abate a violation of this article within five business days" of notice;
+(c) at once for a box without the landowner's consent or blocking the
+right-of-way; § 28-657 at once for an emergency nuisance.
+`abatedOnBusinessDay`: the business day after notice on which the landowner or
+operator removed or abated it, if they have. -/
+def cityMayAbate (businessDaysSinceNotice : Nat) (noConsentOrBlocking emergency : Bool)
+    (abatedOnBusinessDay : Option Nat) : Bool :=
+  noConsentOrBlocking || emergency ||
+    (5 < businessDaysSinceNotice && !(abatedOnBusinessDay.any (· ≤ 5)))
 
 /-- § 28-656(e), 28-657(e): unclaimed 30 days after removal, disposal. -/
 def mayDispose (daysSinceRemoval : Nat) (retrievedAndPaid : Bool) : Bool :=
@@ -151,13 +175,35 @@ example : countOk 2 301 12 = true ∧ countOk 2 300 12 = false ∧ countOk 2 400
 
 theorem three_never (f s : Nat) : countOk 3 f s = false := by simp [countOk]
 
-/-- A compliant box, and the same box 24 feet from the right-of-way. -/
+/-- A box that meets every modelled requirement. -/
+def compliantBox : Box :=
+  ⟨true, true, true, false, true, true, 25, none, false, 125, 50, true, false,
+    dollars 1_000_000, true, false⟩
+
+/-- A compliant box; 24 feet from the right-of-way, in a fire lane, or with a
+policy that does not name the city, it is not. -/
 example :
-    placementOk ⟨true, true, true, false, true, true, 25, false, false, 125, 50, true, false,
-      dollars 1_000_000⟩ = true ∧
-    placementOk ⟨true, true, true, false, true, true, 24, false, false, 125, 50, true, false,
-      dollars 1_000_000⟩ = false := by
+    placementOk compliantBox = true ∧
+    placementOk { compliantBox with feetFromRow := 24 } = false ∧
+    placementOk { compliantBox with area8 := some .fireLane } = false ∧
+    placementOk { compliantBox with cityAdditionalInsured := false } = false := by
   decide
+
+/-- § 28-651(14): a box need not be metal if its material reduces the risks. -/
+example : placementOk { compliantBox with metal := false } = false ∧
+    placementOk { compliantBox with metal := false, otherMaterialReducesRisks := true } = true := by
+  decide
+
+/-- § 28-656(b): fixed on business day 2, no abatement on day 6; unfixed, or
+fixed only on day 7, the city may abate. -/
+example : cityMayAbate 6 false false (some 2) = false ∧ cityMayAbate 6 false false none = true ∧
+    cityMayAbate 8 false false (some 7) = true ∧ cityMayAbate 5 false false none = false := by decide
+
+/-- § 28-643(e): revoked for violation on 1 March 2027, no reissue through 1
+March 2028 (366 days later); a revocation for disuse carries no bar. -/
+example : reissueAllowed (date 2027 3 1) true (date 2028 3 1) = false ∧
+    reissueAllowed (date 2027 3 1) true (date 2028 3 2) = true ∧
+    reissueAllowed (date 2027 3 1) false (date 2027 3 31) = true := by decide
 
 namespace CaseLaw
 
@@ -168,6 +214,14 @@ def hearingDeadline : OpenQuestion where
   assumed := "Both readings are modelled (`hearingTimelyStrict`, `hearingTimelyLoose`)."
 
 theorem hearingDeadline_settled : Settled hearingDeadline := sorry
+
+def leapDayReissue : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 28-643(e): after a revocation on 29 February, does the 'one-year \
+    period following' it end on 28 February or 1 March of the next year?"
+  assumed := "28 February (`plusYears`), so reissue is allowed from 1 March."
+
+theorem leapDayReissue_settled : Settled leapDayReissue := sorry
 
 end CaseLaw
 

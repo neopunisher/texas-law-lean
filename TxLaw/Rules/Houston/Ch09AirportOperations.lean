@@ -249,6 +249,16 @@ def badgeOffense (a : Area) (possessed displayedProperly validHere : Bool)
     | .landside => false
   breach && !(passenger || escorted || crew)
 
+/-- § 9-91(c): "unlawful for any person to counterfeit or imitate or attempt to
+counterfeit or imitate an identification badge ... nor shall any person use or
+exhibit, or attempt to use or exhibit, any identification badge unless he is the
+actual authorized holder thereof"; (d)'s three defenses are to a prosecution
+"under this section", so they reach (c) too. -/
+def badgeMisuseOffense (counterfeitsOrAttempts usesOrExhibitsOrAttempts actualHolder
+    passenger escorted crew : Bool) : Bool :=
+  (counterfeitsOrAttempts || (usesOrExhibitsOrAttempts && !actualHolder)) &&
+    !(passenger || escorted || crew)
+
 /-- § 9-91(d): "fined not less than $50.00 nor more than $500.00". -/
 def badgeFineRange : Cents × Cents := (dollars 50, dollars 500)
 
@@ -278,9 +288,17 @@ def groundHandlingOffense (provides permitted : Bool) : Bool := provides && !per
 
 /-- § 9-95: for those without a written city contract who access the airside:
 "$1,000,000.00 per occurrence/aggregate" general liability, "$1,000,000.00"
-combined single limit auto, workers' compensation "in statutory amounts". -/
-def airsideInsuranceOk (underContract : Bool) (cgl auto : Cents) (workersComp : Bool) : Bool :=
-  underContract || (1_000_000_00 ≤ cgl && 1_000_000_00 ≤ auto && workersComp)
+combined single limit auto, workers' compensation "in statutory amounts", and
+"(4) Such other insurance as the director may require" (`otherRequiredHeld`:
+every such insurance is held, true when none is required). -/
+def airsideInsuranceOk (underContract : Bool) (cgl auto : Cents) (workersComp : Bool)
+    (otherRequiredHeld : Bool := true) : Bool :=
+  underContract ||
+    (1_000_000_00 ≤ cgl && 1_000_000_00 ≤ auto && workersComp && otherRequiredHeld)
+
+/-- The three stated coverages do not do if the director requires a fourth. -/
+example : airsideInsuranceOk false 1_000_000_00 1_000_000_00 true = true ∧
+    airsideInsuranceOk false 1_000_000_00 1_000_000_00 true false = false := by decide
 
 /-- § 9-121: a valid driver's license in possession to operate motorized
 equipment airside; the Transportation Code ch. 521 exemptions are defenses
@@ -294,8 +312,9 @@ structure Equipment where
   permitted : Bool
   /-- (b) operator complies with § 9-91 -/
   operatorBadged : Bool
-  /-- (c) between terminal and an aircraft boarding at a hardstand -/
-  betweenTerminalAndBoarding : Bool
+  /-- (c) "between a terminal building and an aircraft from which passengers are
+  enplaning or deplaning at the hardstands" -/
+  betweenTerminalAndAircraft : Bool
   /-- (d) in the movement area -/
   inMovementArea : Bool
   radioContact : Bool
@@ -310,20 +329,32 @@ structure Equipment where
   night : Bool
   lightsOn : Bool
   reflectors : Nat
+  /-- (d) "operates in compliance with the radio instructions or other signals
+  given by the tower" -/
+  followsTower : Bool := true
+  /-- (h) has working headlights, bright enough "to assure safety while
+  operating at night" -/
+  headlights : Bool := true
+  /-- (h) the same for taillights -/
+  taillights : Bool := true
   deriving DecidableEq, Repr
 
-/-- § 9-122(a)–(h). (h): lights "shall be kept lighted between sunset and
-sunrise"; "not less than one reflector mounted on each corner", four in all.
+/-- § 9-122(a)–(h). (d): "unless the person maintains constant two-way radio
+contact with the tower and operates in compliance with the radio instructions".
+(h): no operation "without operating headlights and taillights", at any hour;
+they "shall be kept lighted between sunset and sunrise"; "not less than one
+reflector mounted on each corner", four in all.
 **A choice:** the equipment has four corners. -/
 def Equipment.violations (e : Equipment) : List String :=
   (if !e.followsSigns then ["(a)"] else []) ++
   (if !(e.permitted && e.operatorBadged) then ["(b)"] else []) ++
-  (if e.betweenTerminalAndBoarding then ["(c)"] else []) ++
-  (if e.inMovementArea && !e.radioContact then ["(d)"] else []) ++
+  (if e.betweenTerminalAndAircraft then ["(c)"] else []) ++
+  (if e.inMovementArea && !(e.radioContact && e.followsTower) then ["(d)"] else []) ++
   (if e.inHangar && !e.sparkScreens then ["(e)"] else []) ++
   (if !e.yielded then ["(f)"] else []) ++
   (if e.passedWithoutClearance then ["(g)"] else []) ++
-  (if (e.night && !e.lightsOn) || e.reflectors < 4 then ["(h)"] else [])
+  (if !(e.headlights && e.taillights) || (e.night && !e.lightsOn) || e.reflectors < 4
+   then ["(h)"] else [])
 
 /-- Where the equipment is, for § 9-123; a place may be more than one. -/
 structure Place where
@@ -410,9 +441,24 @@ def fboShare (fee : Cents) : Cents := min (fee * 25 / 100) 5_00
 which a landing fee has been incurred without first paying the charges". -/
 def removalOffense (feeIncurred paid removed : Bool) : Bool := feeIncurred && !paid && removed
 
-/-- §§ 9-165(b), 9-166(c): "an administrative fee of up to 25 percent" of the
-consideration for unleased or common-use space. -/
-def spaceChargeMax (consideration : Cents) : Cents := consideration + consideration * 25 / 100
+/-- The space §§ 9-165 and 9-166 charge for. -/
+inductive Space where
+  /-- unleased terminal and apron space at HOU -/
+  | hou
+  /-- the same at Terminal A at IAH -/
+  | iahTerminalA
+  /-- unleased space elsewhere at IAH, which § 9-165(a) opens without (b)'s fee -/
+  | iahElsewhere
+  /-- § 9-166: common use areas at Terminal D and the FIS, by non-signatory airlines -/
+  | iahTerminalDOrFis
+  deriving DecidableEq, Repr
+
+/-- § 9-165(b): "an administrative fee of up to 25 percent" of the consideration
+for unleased space "at HOU and Terminal A at IAH"; § 9-166(c): the same "at
+Terminal D and the FIS". The most payable, consideration included. -/
+def spaceChargeMax (consideration : Cents) : Space → Cents
+  | .iahElsewhere => consideration
+  | .hou | .iahTerminalA | .iahTerminalDOrFis => consideration + consideration * 25 / 100
 
 /-- §§ 9-165(c), 9-166(d): § 9-142 parking charges "shall only apply after the
 maximum gate occupancy time allocations have expired". Minutes. -/
@@ -423,11 +469,22 @@ def gateParkingApplies (minutesAtGate allocation : Nat) : Bool := allocation < m
 def councilAuthorized (councilAct groundTransportCompliant : Bool) : Bool :=
   councilAct || groundTransportCompliant
 
+/-- What an airline does with passengers, for § 9-168. -/
+inductive PassengerOp where
+  | load | discharge
+  deriving DecidableEq, Repr
+
 /-- § 9-168: an airline loads or discharges passengers only at terminal parking
-positions, designated hardstands, or fixed base operator aprons, except "In the
-case of an emergency ... as directed by the aviation official". -/
-def passengerLoadingOk (listedPosition emergencyDirected : Bool) : Bool :=
-  listedPosition || emergencyDirected
+positions, designated hardstands, or fixed base operator aprons; "In the case of
+an emergency, a scheduled or non-scheduled airline may discharge passengers
+elsewhere ... as directed by the aviation official". No such exception to load. -/
+def passengerLoadingOk (op : PassengerOp) (listedPosition emergency asDirected : Bool) : Bool :=
+  listedPosition || (op == .discharge && emergency && asDirected)
+
+/-- In an emergency, as directed: passengers may be let off elsewhere, not taken on. -/
+example : passengerLoadingOk .discharge false true true = true ∧
+    passengerLoadingOk .load false true true = false ∧
+    passengerLoadingOk .discharge false true false = false := by decide
 
 /-! ### Aircraft fuel -/
 
@@ -439,9 +496,12 @@ def fuelDeliveryOffense (delivers permission writtenAgreement : Bool) : Bool :=
 
 /-- § 9-183: the per-gallon fee does not apply to (1) scheduled airlines obliged
 to pay a landing fee, using the fuel in scheduled service, or (2) nonscheduled
-aircraft under Parts 121 and 129 obliged to pay a landing fee. -/
-def fuelFeeApplies (scheduledInService : Bool) (farPart : Nat) (landingFeeObligated : Bool) :
-    Bool :=
+aircraft under Parts 121 and 129 obliged to pay a landing fee. Nor to a delivery
+under "a written agreement with the city": § 9-181, "the provisions of this
+division shall not apply" to it. -/
+def fuelFeeApplies (scheduledInService : Bool) (farPart : Nat) (landingFeeObligated : Bool)
+    (writtenAgreement : Bool := false) : Bool :=
+  !writtenAgreement &&
   !(landingFeeObligated && (scheduledInService || farPart == 121 || farPart == 129))
 
 /-- §§ 9-184, 9-185: payment and the receiver's statement "on or before the
@@ -453,8 +513,14 @@ number of gallons ... delivered ... during the preceding month". -/
 def fuelCharge (perGallon : Cents) (gallons : Nat) : Cents := perGallon * gallons
 
 /-- § 9-186: both supplier and receiver "shall keep accurate records" and make
-them available on request. -/
-def recordsViolation (kept availableOnRequest : Bool) : Bool := !(kept && availableOnRequest)
+them available on request; not for deliveries under a written agreement with the
+city (§ 9-181's proviso). -/
+def recordsViolation (kept availableOnRequest : Bool) (writtenAgreement : Bool := false) : Bool :=
+  !writtenAgreement && !(kept && availableOnRequest)
+
+/-- Under a written agreement, neither the fee nor the records duty applies. -/
+example : fuelFeeApplies false 0 false = true ∧ fuelFeeApplies false 0 false true = false ∧
+    recordsViolation false false = true ∧ recordsViolation false false true = false := by decide
 
 /-- § 9-187(c)–(d): a permittee pays gallons uplifted times the prior month's
 highest capital-and-ground-rent rate per gallon, plus gallons times the highest
@@ -547,13 +613,36 @@ example : badgeOffense .sida true false true false false false = true := by deci
 /-- A badge in a pocket satisfies (b) in other airside areas but not (a) in the SIDA. -/
 example : badgeOffense .otherAirside true false true false false false = false := by decide
 
+/-- § 9-91(c): wearing a co-worker's valid badge is an offense; wearing one's own
+is not; a counterfeit is. -/
+example : badgeMisuseOffense false true false false false false = true ∧
+    badgeMisuseOffense false true true false false false = false ∧
+    badgeMisuseOffense true false false false false false = true := by decide
+
 /-- An animal in an airline-approved carrier is a defense under § 9-7. -/
 example : animalOffense true false true false = false ∧ animalOffense true false false false = true :=
   by decide
 
 /-- Driving at night without lights, with three reflectors, breaks § 9-122(h). -/
 example : Equipment.violations ⟨true, true, true, false, false, false, false, false, true, false,
-    true, false, 3⟩ = ["(h)"] := by decide
+    true, false, 3, true, true, true⟩ = ["(h)"] := by decide
+
+/-- § 9-122(d): in radio contact but disobeying the tower still breaks (d). -/
+example : Equipment.violations
+    { followsSigns := true, permitted := true, operatorBadged := true,
+      betweenTerminalAndAircraft := false, inMovementArea := true, radioContact := true,
+      inHangar := false, sparkScreens := false, yielded := true, passedWithoutClearance := false,
+      night := false, lightsOn := false, reflectors := 4, followsTower := false } = ["(d)"] := by
+  decide
+
+/-- § 9-122(h): no working headlights breaks it even by day; (c) covers an
+aircraft that is only deplaning. -/
+example : Equipment.violations
+    { followsSigns := true, permitted := true, operatorBadged := true,
+      betweenTerminalAndAircraft := true, inMovementArea := false, radioContact := false,
+      inHangar := false, sparkScreens := false, yielded := true, passedWithoutClearance := false,
+      night := false, lightsOn := false, reflectors := 4, headlights := false } = ["(c)", "(h)"] := by
+  decide
 
 /-- A Part 91 private flight pays no § 9-162 landing fee; a Part 135 charter does. -/
 example : landingFeeApplies false false 91 = false ∧ landingFeeApplies false false 135 = true := by
@@ -570,8 +659,9 @@ example : fuelSystemFee 10_000 [1, 3, 2] [2, 1] = 50_000 := by decide
 $1,500 under § 1-6. -/
 example : generalMaxFine 3 = dollars 1_500 := by decide
 
-/-- An administrative fee of 25 percent on $1,000 of space: $1,250. -/
-example : spaceChargeMax 1_000_00 = 1_250_00 := by decide
+/-- $1,000 of space: up to $1,250 at HOU or Terminal A; $1,000 elsewhere at IAH. -/
+example : spaceChargeMax 1_000_00 .hou = 1_250_00 ∧ spaceChargeMax 1_000_00 .iahTerminalA = 1_250_00 ∧
+    spaceChargeMax 1_000_00 .iahElsewhere = 1_000_00 := by decide
 
 /-- Every one of § 9-73's thirteen prohibitions, alone, is a violation. -/
 example : Solicitor.violates ⟨false, false, false, false, false, false, false, false, false,

@@ -23,10 +23,10 @@ What the text leaves open, each stated as a theorem:
 
 * **"Expressway" is in two lists.** § 41-22(a)(4)b. and c. both say their
   suffixes "shall be used only to designate" certain streets, and both list
-  "Expressway". Read as "all lists must be met", an Expressway must be a TxDOT
-  highway *and* a thoroughfare-type street; read as "any list will do", a
-  TxDOT highway that is not a thoroughfare qualifies
-  (`expressway_two_readings`). Every other suffix is in one list
+  "Expressway". Read as "all lists must be met", an Expressway must be a highway
+  or freeway under TxDOT jurisdiction *and* a street list b. allows (a
+  thoroughfare or collector, high-volume or divided); read as "any list will
+  do", either is enough (`expressway_two_readings`). Every other suffix is in one list
   (`only_expressway_is_listed_twice`).
 * **An extension that is non-public.** § 41-22(a)(1) requires "a new street
   that is a direct extension of an existing street" to keep its name;
@@ -57,7 +57,9 @@ percent × owners; "after" in § 41-47 counts from the day after approval
 
 Not modelled: the director's program and regulations (§ 41-21), the content
 of an addressing plan (§ 41-23(c)), posting of numbers (§ 41-25, which defers to
-chapter 10, article V), the contents of the title report and survey
+chapter 10, article V), the directional prefix and suffix condition of
+§ 41-22(a)(3), the Postal Service abbreviation rule of § 41-22(a)(4)h, the
+contents of the title report and survey
 (§ 41-38(a)(1)–(3)) beyond their being present, notice mechanics (§§ 41-46(b),
 41-47(b)). Chapter 41 states no penalty of its own; the general penalty of
 § 1-6 (a fine not exceeding $500, each day a separate offense) is used for the
@@ -87,8 +89,8 @@ def houstonCites : List String :=
 /-- § 41-22(c): street classes as chapter 42 defines them, plus state highways. -/
 inductive StreetClass where
   | majorThoroughfare | majorCollector | collector | localStreet
-  /-- a highway or freeway "subject to the jurisdiction of the state department
-  of transportation" (§ 41-22(a)(4)c.) -/
+  /-- a highway or freeway of the state department of transportation that has
+  no chapter 42 class; see also `Street.stateJurisdiction` -/
   | stateHighway
   | other
   deriving DecidableEq, Repr
@@ -106,6 +108,9 @@ structure Street where
   culDeSacOrLoop : Bool := false
   /-- (4)f. provides underground or underwater passage. -/
   underground : Bool := false
+  /-- (4)c. a highway or freeway "subject to the jurisdiction of the state
+  department of transportation", whatever its chapter 42 class. -/
+  stateJurisdiction : Bool := false
   deriving DecidableEq, Repr
 
 /-- Street name suffixes named in § 41-22(a)(4); `other` is any suffix not listed. -/
@@ -128,9 +133,11 @@ inductive SuffixList where
 
 /-- § 41-1 "To the extent of any conflict between ... this chapter and ...
 chapter 42 of this Code, the terms and provisions of chapter 42 shall control."
-Which chapter's rule governs a point both address. -/
-def controlling (inCh41 inCh42 : Bool) : Option Nat :=
-  if inCh42 then some 42 else if inCh41 then some 41 else none
+The chapters whose rules apply to a point: without a conflict, every chapter
+that addresses it. -/
+def controlling (inCh41 inCh42 conflict : Bool) : List Nat :=
+  if inCh41 && inCh42 && conflict then [42]
+  else (if inCh41 then [41] else []) ++ (if inCh42 then [42] else [])
 
 /-! ### § 41-2: non-public street -/
 
@@ -146,10 +153,23 @@ structure Land where
   usedByPublicThrough : Bool
   /-- (3) a private drive, private street or permanent access easement (chapter 42) -/
   ch42PrivateWay : Bool
-  /-- exclusions (1)–(4): service driveway, store parking, single-industry
-  roadway (closed), shared driveway -/
+  /-- exclusions (1), (2), (4): service driveway, store parking, shared driveway -/
   excluded : Bool
+  /-- exclusion (3): an entranceway or roadway between the units of a single
+  industrial establishment or of a group under common control -/
+  industrialRoadway : Bool
+  /-- (3) its entrances upon public streets -/
+  publicStreetEntrances : Nat
+  /-- (3) "at each of such entrances, gates, chains, or watchmen" keep out all
+  but employees and those with business there -/
+  everyEntranceControlled : Bool
   deriving DecidableEq, Repr
+
+/-- § 41-2 exclusion (3), the proviso: an industrial roadway "shall be considered
+a non-public street ... if it has entrances upon two or more public streets,
+unless there are, at each of such entrances, gates, chains, or watchmen". -/
+def industrialProviso (x : Land) : Bool :=
+  x.industrialRoadway && 2 ≤ x.publicStreetEntrances && !x.everyEntranceControlled
 
 /-- § 41-2 "Non-public street means: (1) Any area ... to which there is no other
 access from a public street ... and that: a. Is not a public street; and b.
@@ -158,14 +178,17 @@ dwelling units; [2] Two or more business, industrial or commercial
 establishments; or [3] One or more ... establishments and two or more dwelling
 units; or (2) [a connection between two public streets used by the general
 public]; or (3) A private drive, a private street, or a permanent access
-easement". "A non-public street does not include" the four listed exclusions. -/
+easement". "A non-public street does not include" the four listed exclusions;
+an industrial roadway is excluded by (3) unless the proviso makes it a
+non-public street. -/
 def nonPublicStreet (x : Land) : Bool :=
   !x.excluded &&
-  ((x.soleAccess && !x.isPublicStreet &&
-      (2 ≤ x.dwellingUnits || 2 ≤ x.businesses ||
-        (1 ≤ x.businesses && 2 ≤ x.dwellingUnits))) ||
-   (x.connectsTwoPublic && x.usedByPublicThrough) ||
-   x.ch42PrivateWay)
+  (if x.industrialRoadway then industrialProviso x else
+    (x.soleAccess && !x.isPublicStreet &&
+        (2 ≤ x.dwellingUnits || 2 ≤ x.businesses ||
+          (1 ≤ x.businesses && 2 ≤ x.dwellingUnits))) ||
+    (x.connectsTwoPublic && x.usedByPublicThrough) ||
+    x.ch42PrivateWay)
 
 /-! ### § 41-3: fees -/
 
@@ -201,7 +224,7 @@ def listAllows (s : Street) : SuffixList → Bool
   | .a => s.culDeSacOrLoop
   | .b => s.cls == .majorThoroughfare || s.cls == .majorCollector || s.cls == .collector ||
           s.highVolume || s.dividedTwoEachWay
-  | .c => s.cls == .stateHighway
+  | .c => s.cls == .stateHighway || s.stateJurisdiction
   | .d => s.cls == .majorThoroughfare || s.cls == .majorCollector || s.cls == .collector ||
           s.cls == .localStreet
   | .e => s.cls == .collector || s.cls == .localStreet
@@ -215,7 +238,7 @@ def suffixOkAll (x : Suffix) (s : Street) : Bool := (listsOf x).all (listAllows 
 def suffixOkAny (x : Suffix) (s : Street) : Bool :=
   (listsOf x).isEmpty || (listsOf x).any (listAllows s)
 
-/-- The facts of a proposed name, for § 41-22(a)(1), (2), (6)–(9). -/
+/-- The facts of a proposed name, for § 41-22(a)(1), (2), (4)g and (6)–(9). -/
 structure Naming where
   /-- the street is new -/
   isNew : Bool
@@ -260,7 +283,10 @@ def otherRules (n : Naming) : Bool :=
   (!(n.isNew && n.alphaNumeric) || (n.extendsExisting && n.extendsAlphaNumericNonDuplicate)) &&
   n.timesIntersectingSameStreet ≤ 1 && !n.turnsNinetyKeepingName
 
-/-- Every § 41-22(a) naming rule, both (1) and (2) applied as written. -/
+/-- § 41-22(a)(1), (2), (4)g and (6)–(9), with both (1) and (2) applied as
+written. Not the whole of § 41-22(a): the suffix uses of (4)a–f are
+`suffixOkAll` and `suffixOkAny`, the figures of (10)–(11) `figureAllowed`, and
+(3) and (4)h are not modelled. -/
 def nameOkLiteral (n : Naming) : Bool := rule1 n && rule2 n && otherRules n
 
 /-- The same, with (2) controlling (1) where both apply: the specific rule for a
@@ -369,12 +395,18 @@ structure Marker where
   showsPrivate : Bool
   /-- background colour equals that of public street markers -/
   publicColour : Bool
+  /-- (a) conforms to the Director of Houston Public Works' "standards and
+  specifications" -/
+  conformsToStandards : Bool
   deriving DecidableEq, Repr
 
-/-- § 41-31(a)–(c): approved by the Director of Houston Public Works, shows
-'PRIVATE' or 'PVT' after the suffix, and "The color of the background ... shall
-not be the same color as a street name marker used to identify a public street." -/
-def markerOk (m : Marker) : Bool := m.approvedByDirector && m.showsPrivate && !m.publicColour
+/-- § 41-31(a)–(c): the marker "shall conform to standards and specifications
+established by the Director of Houston Public Works and shall not be installed
+without the approval of" that Director; it shows 'PRIVATE' or 'PVT' after the
+suffix; and "The color of the background ... shall not be the same color as a
+street name marker used to identify a public street." -/
+def markerOk (m : Marker) : Bool :=
+  m.conformsToStandards && m.approvedByDirector && m.showsPrivate && !m.publicColour
 
 /-- § 1-6(a), applied to the § 41-31 duties: "a fine of not exceeding $500.00 ...
 Each day any violation ... shall continue shall constitute a separate offense."
@@ -430,9 +462,9 @@ def effectiveDay (approval : Day) : Day := periodEndStrict approval 90
 /-- § 41-39 "Notwithstanding any other provision of this division, the director
 may change the street name of a non-public street if the director finds that
 the change is necessary for the preservation of public safety." The finding is
-an input; with it, no petition is needed. -/
-def directorMayRename (safetyFinding : Bool) (p : Petition) : Bool :=
-  safetyFinding || namingPetitionOk p
+an input. A petition gives the director no such power: under §§ 41-38 and 41-46
+it asks city council to adopt an ordinance. -/
+def directorMayRename (safetyFinding : Bool) (_p : Petition) : Bool := safetyFinding
 
 /-- § 41-37 points to "division 2 of this article"; division 2 (§ 41-31) states
 only marker rules. The name-related part of division 2 is the 'PRIVATE'
@@ -441,14 +473,23 @@ def division2NameRequirement (m : Marker) : Bool := m.showsPrivate
 
 /-! ## 3. Statements and proofs -/
 
-/-- § 41-1: chapter 42 controls whenever it speaks. -/
-theorem ch42_controls (b : Bool) : controlling b true = some 42 := by
-  cases b <;> rfl
+/-- § 41-1: in a conflict only chapter 42's rule applies. -/
+theorem ch42_controls_conflict : controlling true true true = [42] := by decide
+
+/-- Without a conflict chapter 41's rule still applies beside chapter 42's. -/
+theorem no_conflict_both_apply : controlling true true false = [41, 42] := by decide
 
 /-- A cul-de-sac serving two homes is a non-public street; one serving a single
 home is not, unless it is a chapter 42 private way. -/
-example : nonPublicStreet ⟨false, true, 2, 0, false, false, false, false⟩ = true := by decide
-example : nonPublicStreet ⟨false, true, 1, 0, false, false, false, false⟩ = false := by decide
+example : nonPublicStreet ⟨false, true, 2, 0, false, false, false, false, false, 0, false⟩ = true := by decide
+example : nonPublicStreet ⟨false, true, 1, 0, false, false, false, false, false, 0, false⟩ = false := by decide
+/-- A single industry's roadway with entrances on two public streets is a
+non-public street unless every entrance is gated, chained or watched. -/
+example :
+    let x : Land := ⟨false, false, 0, 1, true, false, false, false, true, 2, false⟩
+    nonPublicStreet x = true ∧ nonPublicStreet { x with everyEntranceControlled := true } = false ∧
+    nonPublicStreet { x with publicStreetEntrances := 1 } = false := by decide
+
 /-- Item [3] (one business and two dwellings) adds nothing: two dwellings already qualify under [1]. -/
 theorem item3_redundant (x : Land) :
     (2 ≤ x.dwellingUnits || 2 ≤ x.businesses ||
@@ -480,10 +521,16 @@ theorem expressway_two_readings :
     suffixOkAny .expressway fwy = true ∧ suffixOkAll .expressway fwy = false ∧
     suffixOkAny .expressway mt = true ∧ suffixOkAll .expressway mt = false := by decide
 
-/-- Under the "all lists" reading, Expressway needs a TxDOT highway that is
-also high-volume or divided. -/
+/-- Under the "all lists" reading, Expressway needs a TxDOT highway that also
+meets list b., for one by being divided. -/
 example : suffixOkAll .expressway { cls := .stateHighway, dividedTwoEachWay := true } = true := by
   decide
+
+/-- A TxDOT highway designated a major thoroughfare meets b., c. and d. -/
+example :
+    let h : Street := { cls := .majorThoroughfare, stateJurisdiction := true }
+    suffixOkAll .expressway h = true ∧ suffixOkAll .highway h = true ∧
+    suffixOkAll .road h = true := by decide
 
 /-- "Freeway" may not name a city collector; "Lane" may not name a major thoroughfare. -/
 example : suffixOkAny .freeway { cls := .collector } = false := by decide
@@ -549,8 +596,10 @@ theorem someone_may_change (p : Parcel) : mayChange p ≠ [] := by
   rcases p with ⟨r, i, d⟩
   cases r <;> cases i <;> cases d <;> decide
 
-/-- A marker in public-street colours fails § 41-31(c). -/
-example : markerOk ⟨true, true, true⟩ = false ∧ markerOk ⟨true, true, false⟩ = true := by decide
+/-- A marker in public-street colours fails § 41-31(c); an approved one that
+departs from the Director's standards fails (a). -/
+example : markerOk ⟨true, true, true, true⟩ = false ∧ markerOk ⟨true, true, false, true⟩ = true ∧
+    markerOk ⟨true, true, false, false⟩ = false := by decide
 
 /-- A marker left wrong for 30 days: up to $15,000 under § 1-6. -/
 example : generalMaxFine 30 = dollars 15_000 := rfl
@@ -588,6 +637,9 @@ example : earliestCommentClose (date 2026 3 2) = date 2026 4 1 := by decide
 
 /-- § 41-39: a public-safety finding needs no petition. -/
 theorem safety_override (p : Petition) : directorMayRename true p = true := rfl
+
+/-- And without the finding no petition lets the director change the name. -/
+theorem petition_gives_director_no_power (p : Petition) : directorMayRename false p = false := rfl
 
 /-- § 41-37's reference to division 2 adds only the marker designation. -/
 theorem division_two_adds_only_marker_rules (m : Marker) :

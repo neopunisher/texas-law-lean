@@ -89,8 +89,10 @@ What the text leaves open, each stated as a theorem:
   (`cbd_bearing_differs`). The boundary follows the named centerline of
   I-45 either way, and a named monument controls a stated course, so the
   area is very likely the same; the word is still different.
-* **The fines fit state caps** only as public-health-and-sanitation rules
-  (Local Government Code § 54.001(b)) (`chapter_fines_fit_health_cap`).
+* **The $2,000 fines fit state caps** only under one of the exceptions to the
+  $500 cap in Local Government Code § 54.001(b): $2,000 for fire safety, zoning,
+  or public health and sanitation other than the dumping of refuse, $4,000 for
+  the dumping of refuse (`chapter_fines_fit_health_cap`).
 
 Choices, each marked "**A choice:**" where made.
 
@@ -163,19 +165,24 @@ weight when full." -/
 def personalContainerOk (poundsFull : Nat) (sharpEdges : Bool) : Bool :=
   poundsFull ≤ 50 && !sharpEdges
 
-/-- § 39-1 "Residential unit": a single-family structure, and "each apartment
-in an apartment project or community containing eight or fewer individual
-units"; not a hotel, motel or boarding-house unit. -/
+/-- § 39-1 "Residential unit means any occupied structure within the city limits
+of the city devoted to single-family residential use", including "each
+apartment in an apartment project or community containing eight or fewer
+individual units"; not a hotel, motel or boarding-house unit. The structure
+kinds it names must still be occupied, in the city and so devoted. -/
 inductive Structure where
   | house | duplex | condo | townhouse | manufactured
   | apartmentProject (units : Nat)
   | hotelOrBoarding
   deriving DecidableEq, Repr
 
-def residentialUnit : Structure → Bool
-  | .apartmentProject n => n ≤ 8
-  | .hotelOrBoarding => false
-  | _ => true
+def residentialUnit (s : Structure) (occupied : Bool := true) (withinCity : Bool := true)
+    (singleFamilyUse : Bool := true) : Bool :=
+  occupied && withinCity && singleFamilyUse &&
+    match s with
+    | .apartmentProject n => n ≤ 8
+    | .hotelOrBoarding => false
+    | _ => true
 
 /-- § 39-1 "Tree waste means tree limbs, branches, and trunks greater than
 three inches in diameter." -/
@@ -224,9 +231,11 @@ def scavengingOffense (f : Scavenging) : Bool :=
 
 /-- § 39-3: "Any deposit which does not conform in all respects with the
 provisions set forth in this chapter shall constitute an unlawful deposit of
-litter". -/
-def unlawfulLitter (onPublicPlace conformsInAllRespects : Bool) : Bool :=
-  onPublicPlace && !conformsInAllRespects
+litter". **A choice:** "any deposit" reaches private property too, as § 39-1
+"Litter" does ("on public or private property"); the section's first sentence
+speaks only of public places (`CaseLaw.litterOnPrivateProperty`). -/
+def unlawfulLitter (conformsInAllRespects : Bool) : Bool :=
+  !conformsInAllRespects
 
 /-- § 39-4(a): "upon first conviction by a fine of not less than $50.00 nor
 more than $2,000.00 and upon each subsequent conviction by a fine of not less
@@ -246,11 +255,31 @@ def franchiseFineRange : Cents × Cents := (dollars 150, dollars 500)
 each day that any violation continues shall constitute a separate offense". -/
 def tireFineRange : Cents × Cents := (dollars 250, dollars 2_000)
 
+/-- § 39-4(a): "To the extent that any conduct in violation of this chapter also
+constitutes a violation of state penal laws, then it shall be punishable as
+provided in the applicable state law." `none`: the state law, not this chapter,
+sets the punishment. -/
+def generalPenalty (priorConvictions : Nat) (alsoStateOffense : Bool) : Option (Cents × Cents) :=
+  if alsoStateOffense then none else some (generalFineRange priorConvictions)
+
+/-- § 39-155: "provided, however, that an offense provided in this article which
+also constitutes an offense under state law shall be punishable as provided in
+the applicable state law." `none` as above. -/
+def tirePenalty (alsoStateOffense : Bool) : Option (Cents × Cents) :=
+  if alsoStateOffense then none else some tireFineRange
+
+/-- § 39-118(b)'s franchise fine, under the same § 39-4(a) proviso, which reaches
+"any conduct in violation of this chapter". `none` as above. -/
+def franchisePenalty (alsoStateOffense : Bool) : Option (Cents × Cents) :=
+  if alsoStateOffense then none else some franchiseFineRange
+
 /-! Houston § 1-6(a)'s general $500 penalty is Common's `generalFineCap`. -/
 
-/-- Local Government Code § 54.001(b): up to $2,000 for rules on fire safety,
-zoning, or public health and sanitation; otherwise $500.
-Differs from Common's `stateCap`: two tiers only, with no $4,000 dumping-of-refuse tier. -/
+/-- Two of the three tiers of Local Government Code § 54.001(b): $2,000 for rules
+on "fire safety, zoning, or public health and sanitation, other than the dumping
+of refuse", otherwise $500. Not the whole subsection: a rule that "governs the
+dumping of refuse" may go to $4,000, the tier Common's `stateCap` has and this
+leaves out. -/
 def stateCapHealthOrOther (healthOrSanitation : Bool) : Cents :=
   if healthOrSanitation then dollars 2_000 else dollars 500
 
@@ -302,10 +331,14 @@ def reportMonths : List Nat := [1, 4, 7, 10]
 
 /-! ### Who the city serves: §§ 39-48, 39-49, 39-63 -/
 
-/-- § 39-48: service "only to eligible residential units" and "only within the
-city limits", save council-approved contracts. -/
-def cityServes (residentialEligible withinCity councilContract : Bool) : Bool :=
-  (residentialEligible && withinCity) || councilContract
+/-- § 39-48: "Except as otherwise provided in this article", service "only to
+eligible residential units"; "only within the city limits"; save
+council-approved contracts. The article otherwise provides, in § 39-49, for a
+nonresidential unit granted service under § 39-49(b) (automated and extra
+capacity service only). -/
+def cityServes (residentialEligible withinCity councilContract : Bool)
+    (nonresidentialGranted : Bool := false) : Bool :=
+  ((residentialEligible || nonresidentialGranted) && withinCity) || councilContract
 
 /-- § 39-49(b): a nonresidential unit gets service only if the officer finds
 "all of the following": (1) cost "not unduly prohibitive", (2) "immediately
@@ -375,11 +408,17 @@ structure Container where
   yardBagUnbound : Bool
   /-- combined weight of contents and container, pounds -/
   pounds : Nat
+  /-- pet feces not "wrapped separately and securely to avoid spillage" -/
   unwrappedPetFeces : Bool
+  /-- pet feces placed so that the odor is offensive to collection crews or the
+  public -/
+  offensivePetOdor : Bool := false
 
+/-- § 39-61(a)(6): pet feces are excused only if "wrapped separately and
+securely ..., and placed so that its odor is not offensive". -/
 def nonconforming (c : Container) : Bool :=
   !c.closesEffectively || !c.lidFits || c.deteriorated || c.yardBagUnbound ||
-    50 < c.pounds || c.unwrappedPetFeces
+    50 < c.pounds || c.unwrappedPetFeces || c.offensivePetOdor
 
 /-- § 39-62(a)(1a): "up to two additional automated service containers", each
 "for a minimum service period of 12 months"; with the one supplied under
@@ -393,11 +432,14 @@ def freeReplacement (damagedByCity declaredDisaster waivedFlood : Bool) : Bool :
   damagedByCity || declaredDisaster || waivedFlood
 
 /-- § 39-62(a)(3): routine-wear replacement "not more frequently than once every
-ten years", and a second within the period only for "a senior citizen over the
-age of 65" or a § 39-80 enrollee. Years since the last free replacement. -/
-def wearReplacement (yearsSinceLast age : Nat) (disabilityEnrolled : Bool) : Option String :=
+ten years", and "a second replacement within the same time period at a reduced
+cost only" for "a senior citizen over the age of 65" or a § 39-80 enrollee.
+Years since the last free replacement, and the reduced-cost replacements had
+since it. `none`: no free or reduced-cost replacement under (a)(3). -/
+def wearReplacement (yearsSinceLast age : Nat) (disabilityEnrolled : Bool)
+    (reducedSinceFree : Nat := 0) : Option String :=
   if 10 ≤ yearsSinceLast then some "free"
-  else if 65 < age || disabilityEnrolled then some "delivery fee only"
+  else if (65 < age || disabilityEnrolled) && reducedSinceFree = 0 then some "delivery fee only"
   else none
 
 /-- § 39-62(g): equipment must be stored where it is not visible from the
@@ -443,10 +485,22 @@ def tooEarlyBasic (secondsBefore : Nat) : Bool := basicWindowSeconds < secondsBe
 def tooEarlyJunk (d : Weekday) (secondsBefore : Nat) : Bool :=
   junkWindowSeconds d < secondsBefore
 
+/-- § 39-77(e): a property found in violation of (d) "shall be prima facie
+evidence that the current record owner or occupant of the property committed
+such offense". Evidence, not guilt. -/
+def junkPrimaFacie (foundInViolation recordOwnerOrOccupant : Bool) : Bool :=
+  foundInViolation && recordOwnerOrOccupant
+
+/-- § 39-77(e): "It is a defense to prosecution under subsection (d) ... that the
+property owner or occupant can name and identify the person who committed the
+offense." -/
+def junkDefense (ownerOrOccupant canIdentifyOffender : Bool) : Bool :=
+  ownerOrOccupant && canIdentifyOffender
+
 /-- § 39-65(f): alley collection needs a majority of abutting residents and an
-alley "at least 16 feet in width", no overhang "lower than a height of 13 feet
-six inches", a "minimum turning radius of 35 feet", and no obstruction.
-Lengths in inches. -/
+alley with "a paved surface at least 16 feet in width", no overhang "lower than
+a height of 13 feet six inches", a "minimum turning radius of 35 feet", and no
+obstruction. Lengths in inches. -/
 structure Alley where
   favoring : Nat
   abutting : Nat
@@ -454,10 +508,12 @@ structure Alley where
   clearanceIn : Nat
   turningRadiusIn : Nat
   obstructed : Bool
+  /-- the surface measured by `widthIn` is paved -/
+  paved : Bool := true
 
 def alleyQualifies (a : Alley) : Bool :=
   a.abutting < 2 * a.favoring && 16 * 12 ≤ a.widthIn && 13 * 12 + 6 ≤ a.clearanceIn &&
-    35 * 12 ≤ a.turningRadiusIn && !a.obstructed
+    35 * 12 ≤ a.turningRadiusIn && !a.obstructed && a.paved
 
 /-- § 39-66: extra capacity for persons not water customers is billed in advance. -/
 def billedInAdvance (waterCustomer : Bool) : Bool := !waterCustomer
@@ -515,16 +571,20 @@ def maySueUnderStateAct (councilAuthorized : Bool) : Bool := councilAuthorized
 
 /-- § 39-96(a)–(c): a solid-waste vehicle on a public street without the
 hauler's name and number; defenses: (b)(1) "two cubic yards of solid waste or
-less", (b)(2) through-traffic, (c) public vehicles and federally marked ones. -/
+less", (b)(2) through-traffic, (c)(1) a political subdivision's vehicle that "is
+marked in compliance with the law applicable to" its vehicles, (c)(2) a vehicle
+that state or federal law requires to be marked or posted differently and that
+"is marked or posted in compliance therewith". -/
 structure HaulerVehicle where
   marked : Bool
   /-- cargo in cubic feet -/
   cargoCuFt : Nat
   throughTraffic : Bool
-  publicOrOtherwiseMarked : Bool
+  /-- marked as (c)(1) or (c)(2) describes; public ownership alone is not enough -/
+  markedUnderOtherLaw : Bool
 
 def haulerOffense (v : HaulerVehicle) : Bool :=
-  !v.marked && !(v.cargoCuFt ≤ 2 * 27 || v.throughTraffic || v.publicOrOtherwiseMarked)
+  !v.marked && !(v.cargoCuFt ≤ 2 * 27 || v.throughTraffic || v.markedUnderOtherLaw)
 
 /-- § 39-96(d): letters "not less than three inches in height having a brush
 stroke not less than three-eighths inch"; § 39-97(b): on bulk containers, "not
@@ -544,11 +604,13 @@ Time runs in seconds from midnight starting the day *before* the collection
 day, so the collection day is `[secondsPerDay, 2 * secondsPerDay)`. -/
 
 /-- A downtown collection: when the receptacle went out, was collected, and
-was taken back in. -/
+was taken back in, and whether that was "immediately after collection" (the
+text does not define "immediately"). -/
 structure CbdPickup where
   placed : Nat
   collected : Nat
   removed : Nat
+  removedImmediately : Bool
 
 /-- § 39-99(3)–(4), the calendar-day reading. -/
 def cbdLawful (p : CbdPickup) : Bool :=
@@ -562,21 +624,29 @@ def cbdLawful (p : CbdPickup) : Bool :=
   -- (4)b. "for more than four hours"
   p.removed - p.placed ≤ hms 4 0 0 &&
   -- (4)b. removed "no later than 7:00 a.m." (the next morning)
-  p.removed ≤ 2 * secondsPerDay + hms 7 0 0
+  p.removed ≤ 2 * secondsPerDay + hms 7 0 0 &&
+  -- (4)a. "the receptacles shall be removed immediately after collection"
+  p.removedImmediately
 
 /-- § 39-99(1)b.: plastic bags of "a minimum film thickness of two mils";
-(2) cardboard "tied in bundles not exceeding four feet"; (4)c. "a five foot
-minimum width corridor"; (4)d. not "within five feet of any crosswalk". -/
-def cbdReceptacleOk (bagMils bundleFeet corridorFeet feetFromCrosswalk : Nat) : Bool :=
-  2 ≤ bagMils && bundleFeet ≤ 4 && 5 ≤ corridorFeet && 5 ≤ feetFromCrosswalk
+(2) cardboard "tied in bundles not exceeding four feet"; (4)c. placed "at the
+curbline of a public street in front of or adjacent to the premises", leaving "a
+five foot minimum width corridor"; (4)d. not "adjacent to or in a parking meter
+zone or a commercial vehicle loading zone or within five feet of any
+crosswalk", so exactly five feet is too close. Whole feet. -/
+def cbdReceptacleOk (bagMils bundleFeet corridorFeet feetFromCrosswalk : Nat)
+    (atCurblineByPremises atMeterOrLoadingZone : Bool) : Bool :=
+  2 ≤ bagMils && bundleFeet ≤ 4 && 5 ≤ corridorFeet && 5 < feetFromCrosswalk &&
+    atCurblineByPremises && !atMeterOrLoadingZone
 
 /-! ### Screening of bulk containers: §§ 39-101 to 39-103 -/
 
 /-- § 39-101: "new developments ... for which plans are submitted after
-February 25, 2023, other than single-family residences ... not serviced by the
-division". -/
-def newDevelopment (plansSubmitted : Day) (singleFamily servicedByCity : Bool) : Bool :=
-  date 2023 2 25 < plansSubmitted && !singleFamily && !servicedByCity
+February 25, 2023, other than single-family residences, are located within the
+city, and are not serviced by the division". -/
+def newDevelopment (plansSubmitted : Day) (singleFamily servicedByCity : Bool)
+    (withinCity : Bool := true) : Bool :=
+  date 2023 2 25 < plansSubmitted && !singleFamily && withinCity && !servicedByCity
 
 /-- § 39-101(d)–(e): an eight-foot solid fence between a service area and
 abutting residential property; six feet between a building and a public street
@@ -586,10 +656,12 @@ def requiredFenceFeet (besideResidential betweenBuildingAndStreet insideBuilding
   else max (if besideResidential then 8 else 0) (if betweenBuildingAndStreet then 6 else 0)
 
 /-- § 39-101 scope ("This article shall apply to all new developments"),
-§ 39-102(b) defenses and § 39-103 schools. -/
+its duties, the § 39-102 offenses and (b) defenses, and § 39-103 schools. -/
 structure ScreeningFacts where
   /-- a new development under § 39-101 (`newDevelopment`) -/
   newDev : Bool
+  /-- visible under § 39-101(a)–(b): a service drive or a service area behind or
+  beside a building is not -/
   visibleFromStreet : Bool
   construction : Bool
   cityCleanup : Bool
@@ -597,17 +669,50 @@ structure ScreeningFacts where
   noSpace : Bool
   wouldBreakOtherCode : Bool
   schoolProperty : Bool
+  /-- in a service area between a building and an abutting residential property -/
+  besideResidential : Bool := false
+  /-- between a building and a public street -/
+  betweenBuildingAndStreet : Bool := false
+  insideBuilding : Bool := false
+  /-- height of the solid fence or screen between the property line and the
+  container, feet -/
+  residentialFenceFeet : Nat := 0
+  /-- height of the solid fence screening it from the public street, feet -/
+  streetFenceFeet : Nat := 0
+  /-- the service area or container, with screening, is on the required site plan -/
+  onSitePlan : Bool := true
+  onPrivateProperty : Bool := true
+  /-- permission of "the owner or person in charge of the property", first obtained -/
+  ownerPermission : Bool := true
 
+/-- § 39-101: (a) not visible; (d) an eight-foot fence beside residential
+property, visible or not; (e) a six-foot fence toward the street; and the site
+plan. Failing one is failing "to comply with section 39-101" (§ 39-102(a)(1))
+or to "maintain screening" ((a)(3)). -/
+def fails39101 (f : ScreeningFacts) : Bool :=
+  f.visibleFromStreet ||
+    f.residentialFenceFeet < requiredFenceFeet f.besideResidential false f.insideBuilding ||
+    f.streetFenceFeet < requiredFenceFeet false f.betweenBuildingAndStreet f.insideBuilding ||
+    !f.onSitePlan
+
+/-- § 39-102(a)(1)–(3), with the (b) defenses and § 39-103. (a)(2) is placing a
+container "on private property without first obtaining the permission of the
+owner or person in charge". **A choice:** § 39-101's "This article shall apply
+to all new developments" limits (a)(2) too
+(`CaseLaw.screeningPermissionScope`). -/
 def screeningOffense (f : ScreeningFacts) : Bool :=
-  f.newDev && f.visibleFromStreet && !f.schoolProperty &&
+  f.newDev && !f.schoolProperty &&
+    (fails39101 f || (f.onPrivateProperty && !f.ownerPermission)) &&
     !(f.construction || f.cityCleanup || f.recyclablesOnly || f.noSpace || f.wouldBreakOtherCode)
 
 /-! ### Commercial solid waste franchise: §§ 39-111 to 39-118 -/
 
-/-- §§ 39-112, 39-113: a commercial operator hauling from commercial
-properties needs a franchise, unless municipally owned or under city contract. -/
-def franchiseOffense (commercialProperty franchised cityOwnedOrContract : Bool) : Bool :=
-  commercialProperty && !franchised && !cityOwnedOrContract
+/-- §§ 39-111 to 39-113: a "commercial solid waste operator", one who collects,
+hauls, or transports "for a fee", needs a franchise to haul from commercial
+properties in the city, unless municipally owned or under city contract. -/
+def franchiseOffense (commercialProperty franchised cityOwnedOrContract : Bool)
+    (forFee : Bool := true) : Bool :=
+  forFee && commercialProperty && !franchised && !cityOwnedOrContract
 
 /-- § 39-116: "an annual franchise fee equal to four percent of the operator's
 gross revenues". Cents. -/
@@ -626,11 +731,13 @@ def decalCitationDismissed (businessDaysToAffix : Nat) : Bool := businessDaysToA
 
 /-! ### Tires: §§ 39-151 to 39-186 -/
 
-/-- § 39-151 "Scrap tire": tread "less than one-sixteenth inch deep", or
+/-- § 39-151 "Scrap tire": "a tire that a tire generator has rendered unusable";
+or one unusable because of tread "less than one-sixteenth inch deep",
 separation, or exposed cords; not pieces "one quarter or less the size of the
-whole tire". Tread in 1/32 inch. -/
-def scrapTire (treadThirtySeconds : Nat) (separation exposedCords : Bool) : Bool :=
-  treadThirtySeconds < 2 || separation || exposedCords
+whole tire" (`shreddedExcluded`). Tread in 1/32 inch. -/
+def scrapTire (treadThirtySeconds : Nat) (separation exposedCords : Bool)
+    (renderedUnusableByGenerator : Bool := false) : Bool :=
+  renderedUnusableByGenerator || treadThirtySeconds < 2 || separation || exposedCords
 
 def shreddedExcluded (pieceNum pieceDen : Nat) : Bool := 4 * pieceNum ≤ pieceDen
 
@@ -638,19 +745,36 @@ def shreddedExcluded (pieceNum pieceDen : Nat) : Bool := 4 * pieceNum ≤ pieceD
 def tireFacility (tiresPerYear : Nat) (governmental : Bool) : Bool :=
   100 ≤ tiresPerYear && !governmental
 
-/-- § 39-152: storing a tire "exposed to the elements of nature". -/
-def openStorageOffense (exposed : Bool) : Bool := exposed
+/-- § 39-152: to "store any tire" so that it "is exposed to the elements of
+nature". By § 39-151, "Store" reaches only tires "not for sale or resale as
+tires", and a tire mounted and "in service upon or carried as a component spare
+part of a vehicle" is not a "Tire". -/
+def openStorageOffense (exposed : Bool) (forSaleAsTires : Bool := false)
+    (inServiceOrSpare : Bool := false) : Bool :=
+  exposed && !forSaleAsTires && !inServiceOrSpare
 
-/-- § 39-153(a): tires outside a lockable building or container must be
-monitored "at least once every two weeks" and chained with steel "not less than
-three-eighths of one inch"; (d) defense: an alternate use such as a swing. -/
-def outdoorTiresOk (daysBetweenChecks : Nat) (chain : Sixteenths) (alternateMethod : Bool) :
-    Bool :=
-  daysBetweenChecks ≤ 14 && (6 ≤ chain || alternateMethod)
+/-- § 39-153(a), second sentence: tires not "stored in a building or enclosed
+container that is capable of being secured" are monitored "at least once every
+two weeks" and secured by a steel bar or chain "not less than three-eighths of
+one inch" passed through the center and by "locking the bar or chain to a
+fixture" (`lockedToFixture`), unless an alternate method is permitted; (d)
+defense: an alternate use such as a swing. -/
+def outdoorTiresOk (daysBetweenChecks : Nat) (chain : Sixteenths) (alternateMethod : Bool)
+    (lockedToFixture : Bool := true) : Bool :=
+  daysBetweenChecks ≤ 14 && ((6 ≤ chain && lockedToFixture) || alternateMethod)
 
-def storageViolation (secured : Bool) (daysBetweenChecks : Nat) (chain : Sixteenths)
-    (alternateMethod alternateUse : Bool) : Bool :=
-  !(secured || outdoorTiresOk daysBetweenChecks chain alternateMethod) && !alternateUse
+/-- § 39-153(a). The first sentence binds "All persons having any tires": "keep
+tires secure at all times that" the possessor, agents and employees "are not
+physically present" (`present`, `keptSecure`). Outside a securable building or
+container the second sentence applies as well, present or not
+(`outdoorTiresOk`). (d) defends both. -/
+def storageViolation (securableStorage : Bool) (daysBetweenChecks : Nat) (chain : Sixteenths)
+    (alternateMethod alternateUse : Bool) (present : Bool := false)
+    (keptSecure : Bool := true) (lockedToFixture : Bool := true) : Bool :=
+  !alternateUse &&
+    ((!present && !keptSecure) ||
+      (!securableStorage &&
+        !outdoorTiresOk daysBetweenChecks chain alternateMethod lockedToFixture))
 
 /-- § 39-153(c): each theft reported "within five days after the theft or its
 discovery". -/
@@ -699,14 +823,20 @@ def registrationIssues (_statementBad : Bool) (_yearsSinceOffense _yearsSinceRev
     Bool := true
 
 /-- § 39-177(c): "valid for one year from the date of issuance unless sooner
-revoked". -/
-def validThrough (issued : Day) : Day := ⟨issued.n + 365⟩
+revoked". § 1-2: a "year" is a calendar year, so the last day is the
+anniversary. **A choice:** from 29 February it is 28 February (`plusYears`, the
+month-end count of Gov't Code § 311.014(c)), not 1 March
+(`CaseLaw.permitYearFromLeapDay`). -/
+def validThrough (issued : Day) : Day := plusYears issued 1
 
 /-- § 39-178(b): changes reported "within ten business days". -/
 def changeReportTimely (businessDays : Nat) : Bool := businessDays ≤ 10
 
-/-- § 39-179: a permittee's tires go only in trucks the permit designates. -/
-def truckOffense (designated : Bool) : Bool := !designated
+/-- § 39-179: a permittee's tires go only in trucks the permit designates, and
+"each truck bears the identification plates, stickers or decals"; failure to
+"properly display" one is a violation (§ 39-177(b)). -/
+def truckOffense (designated : Bool) (platesDisplayed : Bool := true) : Bool :=
+  !designated || !platesDisplayed
 
 /-- § 39-180: grounds for revocation, each a "reasonable basis to believe". -/
 def revocable (violatedArticle tireLaw penalCh37 truckUsed knownFalse : Bool) : Bool :=
@@ -722,8 +852,11 @@ def noticeMethodOk : NoticeBy → Bool
   | .personal | .fax | .certifiedMail => true
   | _ => false
 
-/-- § 39-185: no refund "of any part of the registration or permit fee". -/
-def refundCents (_feePaid : Cents) (_revokedOrSuspended : Bool) : Cents := 0
+/-- § 39-185: if a registration or permit "is revoked, suspended or revised by
+the hearing officer", no refund "of any part of the registration or permit fee".
+`none`: the section says nothing about a refund otherwise. -/
+def refundCents (_feePaid : Cents) (revokedSuspendedOrRevised : Bool) : Option Cents :=
+  if revokedSuspendedOrRevised then some 0 else none
 
 /-- § 39-186: the permit and plates, stickers or decals are returned on
 revocation or suspension. -/
@@ -736,6 +869,22 @@ def mustSurrender (revokedOrSuspended : Bool) : Bool := revokedOrSuspended
 /-- An apartment in a project of eight units is a residential unit; of nine, not. -/
 example : residentialUnit (.apartmentProject 8) = true := by decide
 example : residentialUnit (.apartmentProject 9) = false := by decide
+/-- A vacant house, a house used as an office, or one outside the city is not. -/
+example : residentialUnit .house (occupied := false) = false ∧
+    residentialUnit .house (singleFamilyUse := false) = false ∧
+    residentialUnit .house (withinCity := false) = false ∧ residentialUnit .house = true := by decide
+
+/-- Loose garbage on a private lot is an unlawful deposit: nothing turns on the
+place. -/
+example : unlawfulLitter false = true ∧ unlawfulLitter true = false := by decide
+
+/-- Conduct that is also a state offense takes the state penalty. -/
+example : generalPenalty 0 true = none ∧ tirePenalty true = none ∧ franchisePenalty true = none ∧
+    generalPenalty 0 false = some (dollars 50, dollars 2_000) := by decide
+
+/-- A nonresidential unit granted service under § 39-49 is served, in the city. -/
+example : cityServes false true false (nonresidentialGranted := true) = true ∧
+    cityServes false false false (nonresidentialGranted := true) = false := by decide
 
 /-- A one-way bag is smaller than an automated cart. -/
 example : bagMaxGallons < cartMaxGallons := by decide
@@ -764,15 +913,20 @@ theorem ranges_consistent (n : Nat) :
 /-- A violation continuing three days: up to $6,000. -/
 example : generalMaxTotal 3 = dollars 6_000 := by decide
 
-/-- The chapter's $2,000 ceilings fit Local Government Code § 54.001(b) only
-as public-health-and-sanitation rules; under the general $500 cap they would
-not, and they exceed Houston's own general penalty. The franchise fine fits
-either way. -/
+/-- The chapter's $2,000 ceilings fit Local Government Code § 54.001(b) under
+its $2,000 tier (public health and sanitation here); under the general $500 cap
+they would not, and they exceed Houston's own general penalty. The franchise
+fine fits either way. A dumping-of-refuse rule has the $4,000 tier, which
+`stateCapHealthOrOther` leaves out (next example). -/
 theorem chapter_fines_fit_health_cap :
     (generalFineRange 0).2 ≤ stateCapHealthOrOther true ∧
     ¬ (generalFineRange 0).2 ≤ stateCapHealthOrOther false ∧
     tireFineRange.2 ≤ stateCapHealthOrOther true ∧ generalFineCap < (generalFineRange 0).2 ∧
     franchiseFineRange.2 ≤ stateCapHealthOrOther false := by decide
+
+example : withinStateCap .dumpingRefuse (generalFineRange 0).2 = true ∧
+    withinStateCap .zoning (generalFineRange 0).2 = true ∧
+    withinStateCap .ordinary (generalFineRange 0).2 = false := by decide
 
 /-- § 39-77(f) dispenses with a culpable mental state, yet § 39-4 fines reach
 $2,000; Penal Code § 6.02(f) allows that only up to the Class C $500. -/
@@ -847,13 +1001,19 @@ theorem full_cart_overweight (cartPounds lbPerGallon : Nat) (h : 1 ≤ lbPerGall
   simp [nonconforming, this]
 
 /-- Exactly 50 pounds is allowed; 51 is not. -/
-example : nonconforming ⟨true, true, false, false, 50, false⟩ = false := by decide
-example : nonconforming ⟨true, true, false, false, 51, false⟩ = true := by decide
+example : nonconforming ⟨true, true, false, false, 50, false, false⟩ = false := by decide
+example : nonconforming ⟨true, true, false, false, 51, false, false⟩ = true := by decide
+/-- Wrapped pet feces whose odor offends the crew still do not conform. -/
+example : nonconforming ⟨true, true, false, false, 10, false, true⟩ = true := by decide
 
 /-- § 39-62(a)(3): a 65-year-old customer is not "over the age of 65". -/
 theorem sixty_five_not_over :
     wearReplacement 3 65 false = none ∧ wearReplacement 3 66 false = some "delivery fee only" ∧
     wearReplacement 10 30 false = some "free" := by decide
+
+/-- Only a second reduced-cost replacement: a third within the period is not
+offered. -/
+example : wearReplacement 4 70 false (reducedSinceFree := 1) = none := by decide
 
 /-- § 39-62(g): a cart at the curb for collection is not stored in view. -/
 example : storageOffense true true false = false := by decide
@@ -898,10 +1058,17 @@ example : basicWindowSeconds + collectionStarts = hms 13 0 0 := by decide
 
 /-- An alley 16 feet wide, 13 feet 6 inches clear, 35-foot radius, with 6 of
 10 abutting residents in favor, qualifies; 5 of 10 is not a majority. -/
-example : alleyQualifies ⟨6, 10, 192, 162, 420, false⟩ = true := by decide
-example : alleyQualifies ⟨5, 10, 192, 162, 420, false⟩ = false := by decide
+example : alleyQualifies ⟨6, 10, 192, 162, 420, false, true⟩ = true := by decide
+example : alleyQualifies ⟨5, 10, 192, 162, 420, false, true⟩ = false := by decide
+/-- An unpaved alley of the same size does not. -/
+example : alleyQualifies ⟨6, 10, 192, 162, 420, false, false⟩ = false := by decide
 
 /-! ### Yard waste and junk -/
+
+/-- An owner who can name who put the junk out early has a defense, although
+the violation is prima facie evidence against the owner. -/
+example : junkPrimaFacie true true = true ∧ junkDefense true true = true ∧
+    junkDefense true false = false := by decide
 
 /-- Eight cubic yards is 216 cubic feet, as § 39-77(b) says. -/
 theorem junk_cubic_feet : junkMaxCuYd * 27 = junkMaxCuFt := by decide
@@ -966,10 +1133,19 @@ theorem cbd_seven_am_redundant (p : CbdPickup)
 
 /-- A pickup out at 9 p.m. and collected at 10 p.m. is lawful; one meant for
 3 a.m. is not, under this reading. -/
-example : cbdLawful ⟨secondsPerDay + hms 21 0 0, secondsPerDay + hms 22 0 0, secondsPerDay + hms 22 5 0⟩ =
-    true := by decide
-example : cbdLawful ⟨secondsPerDay + hms 0 0 0, secondsPerDay + hms 3 0 0, secondsPerDay + hms 3 5 0⟩ =
-    false := by decide
+example : cbdLawful ⟨secondsPerDay + hms 21 0 0, secondsPerDay + hms 22 0 0, secondsPerDay + hms 22 5 0,
+    true⟩ = true := by decide
+example : cbdLawful ⟨secondsPerDay + hms 0 0 0, secondsPerDay + hms 3 0 0, secondsPerDay + hms 3 5 0,
+    true⟩ = false := by decide
+/-- Collected at 2 p.m. and left until 6 p.m.: within four hours, but not
+removed immediately. -/
+example : cbdLawful ⟨secondsPerDay + hms 14 0 0, secondsPerDay + hms 14 0 0, secondsPerDay + hms 18 0 0,
+    false⟩ = false := by decide
+
+/-- Six feet from a crosswalk will do; five feet is "within five feet". A
+parking meter zone is out. -/
+example : cbdReceptacleOk 2 4 5 6 true false = true ∧ cbdReceptacleOk 2 4 5 5 true false = false ∧
+    cbdReceptacleOk 2 4 5 10 true true = false := by decide
 
 /-! ### Screening -/
 
@@ -979,6 +1155,20 @@ example : newDevelopment (date 2023 2 25) false false = false ∧
 
 /-- A container beside homes and also facing the street needs the eight-foot fence. -/
 example : requiredFenceFeet true true false = 8 := by decide
+
+/-- Unfenced in a service area beside homes, not visible from any street: still
+an offense (§ 39-101(d)); with the eight-foot fence, none. Placing one without
+the owner's permission is its own offense. -/
+example :
+    let f : ScreeningFacts :=
+      ⟨true, false, false, false, false, false, false, false, false, false, false, 0, 0, true, true, true⟩
+    screeningOffense { f with besideResidential := true } = true ∧
+    screeningOffense { f with besideResidential := true, residentialFenceFeet := 8 } = false ∧
+    screeningOffense { f with ownerPermission := false } = true ∧
+    screeningOffense f = false := by decide
+
+/-- A development outside the city is not a "new development". -/
+example : newDevelopment (date 2024 1 1) false false (withinCity := false) = false := by decide
 
 /-- On school property the screening article never applies. -/
 theorem school_exempt (f : ScreeningFacts) (h : f.schoolProperty = true) :
@@ -999,8 +1189,10 @@ theorem franchise_due_dates :
     franchiseDue (date 2026 3 31) = date 2026 5 15 ∧
     franchiseDue (date 2026 12 31) = date 2027 2 14 := by decide
 
-/-- A city contractor needs no franchise. -/
+/-- A city contractor needs no franchise; nor does one hauling its own waste for
+no fee. -/
 example : franchiseOffense true false true = false := by decide
+example : franchiseOffense true false false (forFee := false) = false := by decide
 
 /-! ### Tires -/
 
@@ -1009,6 +1201,15 @@ example : tireFacility 99 false = false ∧ tireFacility 100 false = true := by 
 
 /-- Tread of 1/16 inch is not scrap on that ground; 1/32 is. -/
 example : scrapTire 2 false false = false ∧ scrapTire 1 false false = true := by decide
+/-- A tire a generator rendered unusable is scrap whatever its tread. -/
+example : scrapTire 8 false false (renderedUnusableByGenerator := true) = true := by decide
+
+/-- A dealer's tires for resale are not "stored"; other exposed tires are. -/
+example : openStorageOffense true (forSaleAsTires := true) = false ∧ openStorageOffense true = true := by
+  decide
+
+/-- A designated truck without its decal is a violation. -/
+example : truckOffense true (platesDisplayed := false) = true ∧ truckOffense true = false := by decide
 
 /-- A pickup with five tires needs no permit; six does. -/
 example : transportOffense false 5 100 false false = false ∧
@@ -1025,20 +1226,32 @@ theorem registration_has_no_refusal_ground :
     permitIssues false (some 2) none = false ∧ registrationIssues false (some 2) none = true ∧
     permitIssues false (some 3) none = true := by decide
 
-/-- A permit issued June 10, 2026 runs to June 10, 2027. -/
+/-- A permit issued June 10, 2026 runs to June 10, 2027; a year spanning 29
+February still ends on the anniversary. -/
 example : validThrough (date 2026 6 10) = date 2027 6 10 := by decide
+example : validThrough (date 2027 6 10) = date 2028 6 10 := by decide
+example : validThrough (date 2028 2 29) = date 2029 2 28 := by decide
 
 /-- Outdoor tires checked every 14 days on a 3/8-inch chain are lawful; every
 15 days are not, unless used as a swing. -/
 example : storageViolation false 14 6 false false = false := by decide
 example : storageViolation false 15 6 false false = true := by decide
 example : storageViolation false 15 6 false true = false := by decide
+/-- A securable building left unlocked with no one there violates (a); with the
+owner present it does not. -/
+example : storageViolation true 14 0 false false (keptSecure := false) = true ∧
+    storageViolation true 14 0 false false (present := true) (keptSecure := false) = false := by decide
+/-- Outdoors the chain must be locked to a fixture whether or not anyone is
+there. -/
+example : storageViolation false 14 6 false false (present := true) (lockedToFixture := false) =
+    true := by decide
 
 /-- Regular mail is not a § 39-181 method of notice. -/
 example : noticeMethodOk .regularMail = false := by decide
 
 /-- No refund after revocation, whatever was paid. -/
-theorem no_refund (fee : Cents) : refundCents fee true = 0 := rfl
+theorem no_refund (fee : Cents) : refundCents fee true = some 0 := rfl
+example : refundCents 100_00 false = none := by decide
 
 /-! ### Questions for case law -/
 
@@ -1081,6 +1294,29 @@ def strictLiabilityJunk : OpenQuestion where
   assumed := "Not as to a fine above $500 (`strict_liability_over_class_c`); Houston \
     § 1-6(b) would then require knowledge."
 
+def litterOnPrivateProperty : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 39-3: is a nonconforming deposit on private property an \
+    'unlawful deposit of litter', or does the sentence reach only the public places the \
+    section's first sentence names?"
+  assumed := "Private property too: 'any deposit', and § 39-1 'Litter' (`unlawfulLitter`)."
+
+def screeningPermissionScope : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 39-102(a)(2): does the ban on placing a bulk container on \
+    private property without permission reach only the new developments to which § 39-101 \
+    says the article applies?"
+  assumed := "Only new developments (`screeningOffense`)."
+
+def permitYearFromLeapDay : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 1-2, 39-177(c): does a one-year permit issued on 29 February \
+    run to 28 February or to 1 March?"
+  assumed := "To 28 February (`validThrough`)."
+
+theorem litterOnPrivateProperty_settled : Settled litterOnPrivateProperty := sorry
+theorem screeningPermissionScope_settled : Settled screeningPermissionScope := sorry
+theorem permitYearFromLeapDay_settled : Settled permitYearFromLeapDay := sorry
 theorem cbdDayOfCollection_settled : Settled cbdDayOfCollection := sorry
 theorem emptyContainerIsMaterial_settled : Settled emptyContainerIsMaterial := sorry
 theorem fiftyPoundsAndCarts_settled : Settled fiftyPoundsAndCarts := sorry

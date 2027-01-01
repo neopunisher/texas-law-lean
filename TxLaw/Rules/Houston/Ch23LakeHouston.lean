@@ -71,7 +71,7 @@ What the text leaves open, each stated as a theorem:
   means to remove material from below the stated normal conservation pool
   elevations of the lake"; no conservation pool elevation is stated. The
   nearest is the "normal water level" of 45 feet; § 23-1 also defines a
-  "spillway elevation" of 44 feet, a foot below it, and uses it nowhere.
+  "spillway elevation" of 44½ feet, half a foot below it, and uses it nowhere.
   Modelled with the elevation as a parameter (`dredge_depends_on_pool`).
 * **The knowledge requirement turns on the article.** § 1-6(b) requires
   knowledge where a fine may exceed $500 and no culpable mental state is
@@ -100,11 +100,11 @@ open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- State sections the chapter cites or rests on: public duty (Penal Code § 9.21,
 applied by § 1-2(b)), trespass (§ 23-10), the Water
-Safety Act's mirror and incident-report rules (§§ 23-202, 23-205) and local
-boating rules, and the cap on municipal fines (§ 23-16). -/
+Safety Act's mirror, accident-duty and incident-report rules (§§ 23-202, 23-205)
+and local boating rules, and the cap on municipal fines (§ 23-16). -/
 def cites : List (Code × String) :=
   [(.LG, "54.001"), (.PE, "9.21"), (.PE, "30.05"), (.PW, "31.071"), (.PW, "31.092"),
-   (.PW, "31.105")]
+   (.PW, "31.104"), (.PW, "31.105")]
 
 #guard citesExist cites
 
@@ -132,9 +132,10 @@ def houstonCites : List String :=
 Lake Houston when it is at an elevation of 45 feet above mean sea level". -/
 def normalWaterLevelFt : Nat := 45
 
-/-- § 23-1 "Spillway elevation means 44 feet above mean sea level." Defined and
-used nowhere in the chapter. -/
-def spillwayElevationFt : Nat := 44
+/-- § 23-1 "Spillway elevation means 44½ feet above mean sea level." In tenths of
+a foot. Defined and used nowhere in the chapter. (The text extraction garbles the
+fraction; printed PDF p. 1055.) -/
+def spillwayElevationTenthsFt : Nat := 445
 
 /-- § 23-1 "Water supply protection area means the area of land within 1,000
 feet of Lake Houston measured horizontally from the shoreline." -/
@@ -170,9 +171,10 @@ def Vessel.requiresLicense (v : Vessel) : Bool :=
 
 /-- § 23-1 "Dredge means to remove material from below the stated normal
 conservation pool elevations of the lake." No such elevation is stated; it is
-a parameter here. -/
-def isDredging (poolElevationFt removalElevationFt : Nat) : Bool :=
-  removalElevationFt < poolElevationFt
+a parameter here. Both elevations are in the same unit (feet, or tenths of a
+foot). -/
+def isDredging (poolElevation removalElevation : Nat) : Bool :=
+  removalElevation < poolElevation
 
 /-! ## 2. Article I: general rules -/
 
@@ -308,9 +310,11 @@ def containerOffense (onLake mechanicallyAttached : Bool) : Bool :=
 which is nearer than 1,000 feet from the normal water's edge of Lake Houston or
 any of its drains, streams or tributaries. In addition, no well shall be drilled
 within such control area at an elevation of less than 48 feet above mean sea
-level." -/
-def wellProhibited (inControlArea : Bool) (feetFromWater elevationFt : Nat) : Bool :=
-  inControlArea && (feetFromWater < 1000 || elevationFt < 48)
+level." § 23-1 "Well": "well includes injection wells, but shall not include
+monitor wells". -/
+def wellProhibited (inControlArea : Bool) (feetFromWater elevationFt : Nat)
+    (monitorWell : Bool := false) : Bool :=
+  !monitorWell && inControlArea && (feetFromWater < 1000 || elevationFt < 48)
 
 /-- § 23-33: no "privy, portable toilet, outhouse, or any other open-type
 toilet in the water supply protection area". -/
@@ -352,11 +356,100 @@ storm water pollution prevention plan". -/
 def swppOffense (feetFromShoreline : Nat) (constructionSite planOnSite : Bool) : Bool :=
   inWSPA feetFromShoreline && constructionSite && !planOnSite
 
+/-- Where waste goes, for §§ 23-38(a) and 23-39(a). -/
+inductive Receiver where
+  | canal | ditch | stormDrain | lake | elsewhere
+  deriving DecidableEq, Repr
+
+/-- § 23-38(a): "Except as may otherwise be provided in this Code, it shall be
+unlawful for any person to dispose of any waste into any canal, ditch, or storm
+drain in the water supply protection area." -/
+def drainDisposalOffense (feetFromShoreline : Nat) (into : Receiver)
+    (otherwiseProvided : Bool) : Bool :=
+  inWSPA feetFromShoreline &&
+  (into == .canal || into == .ditch || into == .stormDrain) && !otherwiseProvided
+
+/-- § 23-38(b): "No person shall maintain waste in a nonpermitted condition in
+the water supply protection area." -/
+def maintainedWasteOffense (feetFromShoreline : Nat) (maintainsWaste permittedCondition : Bool) :
+    Bool :=
+  inWSPA feetFromShoreline && maintainsWaste && !permittedCondition
+
+/-- § 23-38(d): "Any owner of property in the water supply protection area shall
+maintain said property so as to prevent waste, or any other pollutant from
+reaching the lake." (§ 23-1 "Owner": lawful possession by title or lease.) -/
+def propertyUpkeepViolation (feetFromShoreline : Nat) (owner maintainedSoAsToPrevent : Bool) :
+    Bool :=
+  inWSPA feetFromShoreline && owner && !maintainedSoAsToPrevent
+
+/-- § 23-39(a): unlawful for "any commercial operation ... located in the water
+supply protection area, to dispose of waste into the lake"; (b) an affirmative
+defense that "(1) The operator has a current permit, and (2) Any release is in
+compliance with the permit". -/
+def commercialDisposalOffense (feetFromShoreline : Nat) (commercialOperation : Bool)
+    (into : Receiver) (currentPermit compliant : Bool) : Bool :=
+  inWSPA feetFromShoreline && commercialOperation && into == .lake &&
+  !(currentPermit && compliant)
+
+/-- § 23-40(b): "Any construction on the lake or in the water supply protection
+area shall utilize best management practices for pollution prevention in
+accordance with the most protective of federal, state, county, or city
+regulations governing such construction." `bmpUnderMostProtective`: practices
+that meet that most protective rule; meeting only a weaker one is not enough. -/
+def constructionBmpViolation (onLake : Bool) (feetFromShoreline : Nat)
+    (construction bmpUnderMostProtective : Bool) : Bool :=
+  (onLake || inWSPA feetFromShoreline) && construction && !bmpUnderMostProtective
+
+/-- Waste into a storm drain 500 feet out; a car wash dumping into the lake with
+no permit, and with a permit it complies with. -/
+example : drainDisposalOffense 500 .stormDrain false = true ∧
+    drainDisposalOffense 1001 .stormDrain false = false ∧
+    commercialDisposalOffense 500 true .lake false false = true ∧
+    commercialDisposalOffense 500 true .lake true true = false := by decide
+example : maintainedWasteOffense 500 true false = true ∧
+    propertyUpkeepViolation 500 true false = true ∧
+    constructionBmpViolation true 2000 true false = true ∧
+    constructionBmpViolation false 2000 true false = false := by decide
+
 /-! ### Article III: dredging, excavating and mining -/
 
-/-- §§ 23-56, 23-57, 23-60, 23-178(a): what must be in hand before a dredging,
-excavating or mining permit issues. -/
+/-- § 23-56: unlawful "to perform or cause to be performed any dredging,
+excavating or mining in the control area without first having obtained a permit
+issued under this chapter". -/
+def unpermittedDredgeOffense (inControlArea performs causesToBePerformed
+    permitFirstObtained : Bool) : Bool :=
+  inControlArea && (performs || causesToBePerformed) && !permitFirstObtained
+
+/-- § 23-57: "All waste from dredging, excavating and mining activities shall be
+properly deposited outside the control area in compliance with the applicant's
+state or federal permits and applicable law." -/
+def spoilDepositViolation (wasteFromDredgingOrMining depositedOutsideControlArea properly
+    compliesWithPermitsAndLaw : Bool) : Bool :=
+  wasteFromDredgingOrMining &&
+  !(depositedOutsideControlArea && properly && compliesWithPermitsAndLaw)
+
+/-- Dredging with no permit; spoil left inside the control area. -/
+example : unpermittedDredgeOffense true false true false = true ∧
+    unpermittedDredgeOffense true true false true = false ∧
+    spoilDepositViolation true false true true = true ∧
+    spoilDepositViolation true true true true = false := by decide
+
+/-- §§ 23-56, 23-57, 23-60, 23-178(a), (b): what must be in hand before a
+dredging, excavating or mining permit issues. -/
 structure DredgeApplication where
+  /-- § 23-178(a)(1) "A complete application" -/
+  completeApplication : Bool
+  /-- (a)(2) "Proof of insurance, if required" -/
+  insuranceRequired : Bool
+  insuranceProof : Bool
+  /-- (a)(6) "Plans, specifications and such other documents" requested -/
+  plansAndDocuments : Bool
+  /-- (a)(7) parks director and city council approvals, "if required" -/
+  approvalsRequired : Bool
+  approvalsCopy : Bool
+  /-- (b) "any required inspection" -/
+  inspectionRequired : Bool
+  inspectionConducted : Bool
   stateFederalPermits : Bool
   plat : Bool
   sitePlan : Bool
@@ -364,17 +457,41 @@ structure DredgeApplication where
   volumeEstimate : Bool
   financialAssurance : Bool
   indemnity : Bool
+  /-- § 23-60 the certification that all waste "will be properly deposited outside
+  the control area and in compliance with the applicant's state or federal permits
+  and applicable law" -/
+  wasteDepositCertified : Bool
   feesPaid : Bool
   deriving DecidableEq, Repr
 
 /-- § 23-56 "will not be processed or issued until the applicant demonstrates
 that it has obtained all required state and federal permits"; § 23-57 "must
 include a plat ..., a site plan ..., the proposed methods ..., and an estimate of
-the amount of material to be removed"; § 23-60 financial assurance and
-indemnity; § 23-15 fees "a condition of the processing". -/
+the amount of material to be removed"; § 23-60 financial assurance and the
+certifications of indemnity and of waste deposit; § 23-15 fees "a condition of the processing"; § 23-178(a)(1), (2),
+(6), (7) the complete application, insurance proof, plans and approvals; (b) no
+permit "until any required inspection has been conducted". -/
 def DredgeApplication.issuable (a : DredgeApplication) : Bool :=
   a.stateFederalPermits && a.plat && a.sitePlan && a.methods && a.volumeEstimate &&
-  a.financialAssurance && a.indemnity && a.feesPaid
+  a.financialAssurance && a.indemnity && a.wasteDepositCertified && a.feesPaid &&
+  a.completeApplication && (!a.insuranceRequired || a.insuranceProof) && a.plansAndDocuments &&
+  (!a.approvalsRequired || a.approvalsCopy) &&
+  (!a.inspectionRequired || a.inspectionConducted)
+
+/-- Everything in, insurance and inspection required. -/
+def fullDredgeApplication : DredgeApplication :=
+  { completeApplication := true, insuranceRequired := true, insuranceProof := true,
+    plansAndDocuments := true, approvalsRequired := false, approvalsCopy := false,
+    inspectionRequired := true, inspectionConducted := true, stateFederalPermits := true,
+    plat := true, sitePlan := true, methods := true, volumeEstimate := true,
+    financialAssurance := true, indemnity := true, wasteDepositCertified := true,
+    feesPaid := true }
+
+example : fullDredgeApplication.issuable = true ∧
+    { fullDredgeApplication with insuranceProof := false }.issuable = false ∧
+    { fullDredgeApplication with inspectionConducted := false }.issuable = false ∧
+    { fullDredgeApplication with wasteDepositCertified := false }.issuable = false ∧
+    { fullDredgeApplication with approvalsRequired := true }.issuable = false := by decide
 
 /-- § 23-59: participating in an operation is unlawful "unless the person in
 charge of the operation at the site thereof is in possession of a permit ... and
@@ -509,9 +626,20 @@ def Tag.proper (k : LicenseKind) (t : Tag) : Bool :=
 
 /-- § 23-146 "A shoreline license shall be required for any shoreline at which a
 sanitary vessel shall be moored"; § 23-150(a) the owner must display the tag or
-a pier license; § 23-147 a commercial shoreline always needs a license. -/
-def shorelineOffense (commercial sanitaryMoored licensed tagDisplayed : Bool) : Bool :=
-  (commercial || sanitaryMoored) && !(licensed && tagDisplayed)
+a pier license; § 23-147 a commercial shoreline always needs a license;
+§ 23-150(a), (b) "It shall be unlawful to display an illegible" shoreline or
+commercial shoreline license tag. `tagDisplayed` is what the shoreline's own
+limb asks for: under (b) a commercial shoreline needs the "commercial shoreline
+license tag", and a pier license does not stand in for it. -/
+def shorelineOffense (commercial sanitaryMoored licensed tagDisplayed tagLegible : Bool) : Bool :=
+  ((commercial || sanitaryMoored) && !(licensed && tagDisplayed)) || (tagDisplayed && !tagLegible)
+
+/-- A licensed shoreline with an illegible tag, with or without a vessel moored;
+the same with a legible one. -/
+example : shorelineOffense false true true true false = true ∧
+    shorelineOffense true false true true false = true ∧
+    shorelineOffense false false true true false = true ∧
+    shorelineOffense false true true true true = false := by decide
 
 /-- § 23-152: operating "a vessel equipped with a toilet, sewage holding tank or
 cabin upon the lake unless a vessel license has been issued"; § 23-157 the tag
@@ -547,9 +675,17 @@ def openWaterOffense (unattended gangplank : Bool) (hours : Nat) : Bool :=
 or in a waterlogged or sunken condition, shall be deemed to be abandoned"; (b)
 "vessels may be temporarily anchored or beached while the owner or operator is
 engaged in recreational activity". **A choice:** the proviso, printed in (b),
-is read as qualifying the (a) 72-hour rule. -/
-def abandoned (unattended waterlogged recreating : Bool) (hours : Nat) : Bool :=
-  waterlogged || (unattended && !recreating && 72 < hours)
+is read as qualifying the (a) 72-hour rule. "At anchorage" is undefined, a Bool
+finding. -/
+def abandoned (unattended atAnchorage waterlogged recreating : Bool) (hours : Nat) : Bool :=
+  waterlogged || (unattended && atAnchorage && !recreating && 72 < hours)
+
+/-- § 23-161(c): "unlawful for any person to abandon any property on or in the
+lake". -/
+def abandonPropertyOffense (onOrInLake abandons : Bool) : Bool := onOrInLake && abandons
+
+example : abandonPropertyOffense true true = true ∧ abandonPropertyOffense false true = false := by
+  decide
 
 /-- § 23-162: a vessel with a cabin must have "a sealed sanitary toilet, sewage
 holding tank, or other marine sanitation device that has been certified by the
@@ -592,9 +728,94 @@ conducted"; § 23-176 nothing is done without it. -/
 def permitMustIssue (items : List Bool) (inspectionDone : Bool) : Bool :=
   items.all id && inspectionDone
 
+/-- What a license application carries, § 23-180(a)-(e). -/
+structure LicenseApplication where
+  kind : LicenseKind
+  /-- (a)(1)-(8), one entry each: type, year, names, addresses, telephones -/
+  general : List Bool
+  /-- (b)(1)-(7) for a pier or shoreline, (c)(1)-(12) for a vessel -/
+  particular : List Bool
+  /-- (a)(9) "The payment of the fee" -/
+  feePaid : Bool
+  /-- (a)(9) the statement, "signed by the owner" -/
+  signedByOwnerWithStatement : Bool
+  /-- (d) "any required federal or state permits, licenses or authorizations" -/
+  permitProofRequired : Bool
+  permitProof : Bool
+  /-- (d) parks director and city council approvals, "if required" -/
+  approvalsRequired : Bool
+  approvalsProof : Bool
+  /-- (e) "any required inspection" -/
+  inspectionRequired : Bool
+  inspectionConducted : Bool
+  /-- (b), pier or shoreline: the official "may require" copies of the owner's
+  deed and of any lease -/
+  deedCopiesRequired : Bool
+  deedCopiesFurnished : Bool
+  /-- § 23-97, pier: the official "may require that the pier be altered", occupy
+  less space, or comply with another ordinance -/
+  alterationRequired : Bool
+  alterationMade : Bool
+  /-- § 23-154, vessel: identity; statements correct; every sanitation device
+  state-certified; sanitarian-designed; in good working order -/
+  vesselVerifications : List Bool
+  deriving DecidableEq, Repr
+
+/-- The number of items in § 23-180(b) or (c). -/
+def particularItems : LicenseKind → Nat
+  | .pier | .shoreline => 7
+  | .vessel => 12
+
+/-- § 23-180(a): the official "shall issue ... a license ... after the applicant
+has submitted all of the following"; (b)-(d) add to it, including any deed and
+lease copies the official requires; (e) no license "until any required
+inspection has been conducted". Two other sections set conditions of their own:
+§ 23-97 "As a condition for the issuance of any pier license" any required
+alteration, and § 23-154 "As a condition for issuance of a vessel license" an
+inspection that verifies the vessel and its sanitation devices
+(`vesselLicenseIssuable`). The filing date is `fileableFor`. -/
+def licenseMustIssue (a : LicenseApplication) : Bool :=
+  a.general.length == 8 && a.general.all id &&
+  a.particular.length == particularItems a.kind && a.particular.all id &&
+  a.feePaid && a.signedByOwnerWithStatement &&
+  (!a.permitProofRequired || a.permitProof) && (!a.approvalsRequired || a.approvalsProof) &&
+  (!a.inspectionRequired || a.inspectionConducted) &&
+  (a.kind == .vessel || !a.deedCopiesRequired || a.deedCopiesFurnished) &&
+  (a.kind != .pier || !a.alterationRequired || a.alterationMade) &&
+  (a.kind != .vessel || (a.inspectionConducted && a.vesselVerifications.length == 5 &&
+    a.vesselVerifications.all id))
+
+/-- A complete vessel license application, inspection required. -/
+def fullVesselApplication : LicenseApplication :=
+  { kind := .vessel, general := List.replicate 8 true, particular := List.replicate 12 true,
+    feePaid := true, signedByOwnerWithStatement := true, permitProofRequired := false,
+    permitProof := false, approvalsRequired := false, approvalsProof := false,
+    inspectionRequired := true, inspectionConducted := true, deedCopiesRequired := false,
+    deedCopiesFurnished := false, alterationRequired := false, alterationMade := false,
+    vesselVerifications := List.replicate 5 true }
+
+example : licenseMustIssue fullVesselApplication = true ∧
+    licenseMustIssue { fullVesselApplication with feePaid := false } = false ∧
+    licenseMustIssue { fullVesselApplication with inspectionConducted := false } = false ∧
+    licenseMustIssue { fullVesselApplication with particular := List.replicate 7 true } = false := by
+  decide
+
+/-- A vessel inspected and found with an uncertified device gets no license; a
+pier with a required alteration not made, or a required deed not furnished, gets
+none either. -/
+example :
+    licenseMustIssue { fullVesselApplication with
+      vesselVerifications := [true, true, false, true, true] } = false ∧
+    let pier := { fullVesselApplication with
+      kind := .pier, particular := List.replicate 7 true, vesselVerifications := [] }
+    licenseMustIssue pier = true ∧
+    licenseMustIssue { pier with alterationRequired := true } = false ∧
+    licenseMustIssue { pier with deedCopiesRequired := true } = false := by decide
+
 /-- § 23-178(c): approved plans retained "for a period of not less than 90 days
-from the date of completion of the work". -/
-def mayDiscardPlans (completionDay today : Nat) : Bool := completionDay + 90 ≤ today
+from the date of completion of the work". **A choice:** the day of completion is
+not counted (§ 1-2), so the 90th day after it is still a day of retention. -/
+def mayDiscardPlans (completionDay today : Nat) : Bool := completionDay + 90 < today
 
 /-- § 23-178(e), § 23-180(h): suspension or revocation needs "written notice and
 an opportunity to appear"; (e) says "prior". -/
@@ -631,14 +852,24 @@ carries all equipment required". -/
 def liveryOffense (departs fullyEquipped : Bool) : Bool := departs && !fullyEquipped
 
 /-- § 23-201: no siren on a vessel on the lake, except vessels operated by
-persons authorized to enforce the chapter acting in their duties. -/
-def sirenOffense (p : Person) (usesSiren onDuty : Bool) : Bool :=
-  usesSiren && !(p.enforcer && onDuty)
+persons authorized to enforce the chapter "to the extent such persons are
+authorized to use sirens for the performance of their duties". -/
+def sirenOffense (p : Person) (usesSiren authorizedToUseSirenForDuties performingDuties : Bool) :
+    Bool :=
+  usesSiren && !(p.enforcer && authorizedToUseSirenForDuties && performingDuties)
+
+/-- A health officer on duty but not authorized to use a siren for it commits
+the offense; one so authorized does not. -/
+example : sirenOffense .healthOfficer true false true = true ∧
+    sirenOffense .healthOfficer true true true = false := by decide
 
 /-- § 23-202(a): a mirror "not less than four inches ... from bottom to top and
-across", or "A person 13 years of age or older observes". Inches; age in years. -/
-def towEquipped (mirrorHeightIn mirrorWidthIn : Nat) (observerAge : Option Nat) : Bool :=
-  (4 ≤ mirrorHeightIn && 4 ≤ mirrorWidthIn) ||
+across", "mounted firmly so as to give the boat operator a full and complete view
+beyond the rear of the boat at all times", or "A person 13 years of age or older
+observes". Inches; age in years. -/
+def towEquipped (mirrorHeightIn mirrorWidthIn : Nat) (mountedFirmly fullRearView : Bool)
+    (observerAge : Option Nat) : Bool :=
+  (4 ≤ mirrorHeightIn && 4 ≤ mirrorWidthIn && mountedFirmly && fullRearView) ||
   (match observerAge with | some a => 13 ≤ a | none => false)
 
 /-- § 23-202(b): no towing "during the period from one-half hour after sunset to
@@ -653,10 +884,28 @@ bridge, pier, anchored vessel, or person". -/
 def skiTooClose (feet : Nat) : Bool := feet < 200
 
 /-- § 23-202(a), (b), (e), (f) together. -/
-def towOffense (mirrorH mirrorW : Nat) (observerAge : Option Nat) (sunset sunrise t feet : Nat)
-    (inBuoyedRestricted : Bool) : Bool :=
-  !towEquipped mirrorH mirrorW observerAge || darkTowWindow sunset sunrise t ||
-  skiTooClose feet || inBuoyedRestricted
+def towOffense (mirrorH mirrorW : Nat) (mountedFirmly fullRearView : Bool)
+    (observerAge : Option Nat) (sunset sunrise t feet : Nat) (inBuoyedRestricted : Bool) : Bool :=
+  !towEquipped mirrorH mirrorW mountedFirmly fullRearView observerAge ||
+  darkTowWindow sunset sunrise t || skiTooClose feet || inBuoyedRestricted
+
+/-- What a skier, or the skier's gear, is made to strike, for § 23-202(d). -/
+inductive Struck where
+  | person | skiJump | marker | likeSkiingObject | otherObject
+  deriving DecidableEq, Repr
+
+/-- § 23-202(d): no one may operate or manipulate a vessel, tow rope or other
+device so "as to cause them, or any person on them, to collide with or strike
+against any person or object other than ski jumps, markers and like objects
+normally used in competitive or recreational skiing". `causes`: what the
+operation causes to be struck, if anything. -/
+def skiCollisionOffense (causes : Option Struck) : Bool :=
+  match causes with
+  | some .person | some .otherObject => true
+  | _ => false
+
+example : skiCollisionOffense (some .person) = true ∧ skiCollisionOffense (some .skiJump) = false ∧
+    skiCollisionOffense none = false := by decide
 
 /-- § 23-203: no airboat; a defense for "a person designated by the Director of
 Houston Public Works, or by section 23-9 of this chapter, engaged in official
@@ -667,6 +916,43 @@ def airboatOffense (p : Person) (operatesAirboat designated officialBusiness : B
 /-- § 23-204(b): the event application "at least 15 days prior thereto". Days
 numbered. -/
 def eventApplicationTimely (filedDay eventDay : Nat) : Bool := filedDay + 15 ≤ eventDay
+
+/-- § 23-204(a): "Public events such as regattas ... are prohibited unless
+authorized by an event permit"; "unlawful to erect or permit the erection of race
+or course markers, ski jumps or any similar recreation item in the lake unless
+authorized". -/
+def eventOffense (holdsPublicEvent erectsOrPermitsItemInLake eventPermitAuthorizes : Bool) : Bool :=
+  (holdsPublicEvent || erectsOrPermitsItemInLake) && !eventPermitAuthorizes
+
+example : eventOffense true false false = true ∧ eventOffense false true false = true ∧
+    eventOffense true true true = false := by decide
+
+/-- § 23-205(a): the operator of a vessel involved in a collision, "so far as is
+possible without serious danger to himself or his own vessel, crew and
+passengers", must render the assistance "as may be practicable and as may be
+necessary". -/
+def renderAidViolation (involvedOperator possibleWithoutSeriousDanger practicable necessary
+    rendered : Bool) : Bool :=
+  involvedOperator && possibleWithoutSeriousDanger && practicable && necessary && !rendered
+
+/-- § 23-205(a), "and also to give his name, address and identification of his
+vessel in writing to any person injured and to the owner of any property
+damaged". **A choice:** the opening "so far as is possible without serious
+danger" stands before both infinitives of the one duty and is read as
+qualifying both. Parks and Wildlife Code § 31.104, which § 23-196 makes
+operators on the lake comply with, attaches those words to the assistance duty
+(1) only. -/
+def identifyViolation (involvedOperator possibleWithoutSeriousDanger personInjured
+    gaveInjuredInWriting propertyDamaged gaveOwnerInWriting : Bool) : Bool :=
+  involvedOperator && possibleWithoutSeriousDanger &&
+  ((personInjured && !gaveInjuredInWriting) || (propertyDamaged && !gaveOwnerInWriting))
+
+/-- Leaving a collision without giving needed aid, or a name to the owner of a
+damaged boat. -/
+example : renderAidViolation true true true true false = true ∧
+    renderAidViolation true false true true false = false ∧
+    identifyViolation true true false false true false = true ∧
+    identifyViolation true true true true true true = false := by decide
 
 /-- § 23-204(c): the permit "shall" be granted on full payment unless one of
 grounds (1)–(6). -/
@@ -888,28 +1174,33 @@ example : maxFineForDays ⟨56, false⟩ 10 = dollars 20_000 := by decide
 each day. -/
 example : maxFineForDays ⟨36, false⟩ 3 = 3 * stateCap .dumpingRefuse := by decide
 
-/-- "Dredge" depends on the unstated pool elevation: removing material at 44.5
-feet (in tenths, 445) is dredging if the pool is the 45-foot normal level and
-not if it is the 44-foot spillway elevation. -/
+/-- "Dredge" depends on the unstated pool elevation: removing material at 44.7
+feet (in tenths, 447) is dredging if the pool is the 45-foot normal level and
+not if it is the 44½-foot spillway elevation. -/
 theorem dredge_depends_on_pool :
-    isDredging (normalWaterLevelFt * 10) 445 = true ∧
-    isDredging (spillwayElevationFt * 10) 445 = false ∧
-    spillwayElevationFt < normalWaterLevelFt := by decide
+    isDredging (normalWaterLevelFt * 10) 447 = true ∧
+    isDredging spillwayElevationTenthsFt 447 = false ∧
+    spillwayElevationTenthsFt < normalWaterLevelFt * 10 := by decide
+
+/-- Below the spillway elevation, at 44.2 feet, removal is dredging on either. -/
+example : isDredging spillwayElevationTenthsFt 442 = true := by decide
 
 /-- A well 1,200 feet from the water's edge but at 47 feet of elevation is
 barred; one at 48 feet is not; outside the control area neither rule applies. -/
 example : wellProhibited true 1200 47 = true := by decide
 example : wellProhibited true 1200 48 = false := by decide
 example : wellProhibited false 10 0 = false := by decide
+/-- A monitor well is not a "well" (§ 23-1), even at the water's edge. -/
+example : wellProhibited true 10 50 = true ∧ wellProhibited true 10 50 true = false := by decide
 
 /-- The 48-foot floor for wells is 3 feet above the normal water level. -/
 theorem well_floor_above_water : normalWaterLevelFt + 3 = 48 := rfl
 
 /-- §§ 23-160 and 23-161 share one threshold: an unattended vessel at 72 hours is
-neither moored too long nor abandoned; at 73 hours, both. -/
+neither moored too long nor abandoned (at anchorage); at 73 hours, both. -/
 theorem seventy_two_hours :
-    openWaterOffense true false 72 = false ∧ abandoned true false false 72 = false ∧
-    openWaterOffense true false 73 = true ∧ abandoned true false false 73 = true ∧
+    openWaterOffense true false 72 = false ∧ abandoned true true false false 72 = false ∧
+    openWaterOffense true false 73 = true ∧ abandoned true true false false 73 = true ∧
     openWaterOffense true true 1000 = false := by
   decide
 
@@ -918,7 +1209,11 @@ theorem seventy_two_hours :
 clause. Whether a vessel tied by gangplank is "at anchorage" is not decided here;
 one that is, unattended for 100 hours, is abandoned. -/
 theorem gangplank_only_in_160 :
-    openWaterOffense true true 100 = false ∧ abandoned true false false 100 = true := by decide
+    openWaterOffense true true 100 = false ∧ abandoned true true false false 100 = true := by decide
+
+/-- A sound vessel not at anchorage (stored out of the water) is not abandoned by
+time alone. -/
+example : abandoned true false false false 100 = false := by decide
 
 /-- Repairs ordered by a notice received on day 10 must be done by day 40. -/
 example : repairLate 10 40 = false ∧ repairLate 10 41 = true := by decide
@@ -930,17 +1225,36 @@ theorem jetty_never (p : Papers) : mayBuild .jetty p = false := rfl
 
 /-- The skier rule: a 4-by-4-inch mirror or a 13-year-old observer suffices, a
 12-year-old does not. -/
-example : towEquipped 4 4 none = true ∧ towEquipped 3 6 (some 13) = true ∧
-    towEquipped 3 6 (some 12) = false := by decide
+example : towEquipped 4 4 true true none = true ∧ towEquipped 3 6 true true (some 13) = true ∧
+    towEquipped 3 6 true true (some 12) = false := by decide
+/-- A big enough mirror lying loose, or giving no full view, does not count. -/
+example : towEquipped 6 6 false false none = false ∧ towEquipped 6 6 true false none = false ∧
+    towOffense 6 6 false false none (hm 20 15) (hm 6 40) (hm 12 0) 500 false = true := by decide
 
-/-- The city's mirror rule and the state's (§ 31.071) agree except that the state
-excuses tournaments, competitions and exhibitions and the city does not. -/
-def stateTowEquipped (mirrorH mirrorW : Nat) (observerAge : Option Nat) (tournament : Bool) :
-    Bool :=
-  towEquipped mirrorH mirrorW observerAge || tournament
+/-- The state's mirror rule (Parks and Wildlife Code § 31.071): the same mirror
+and mounting; (b) excuses "water ski tournaments, competitions, or exhibitions",
+which the city does not, and a vessel that, "in addition to its operator, has on
+board a person 13 years of age or older observing", where the city says neither
+that the observer is on board nor that the observer is not the operator. -/
+def stateTowEquipped (mirrorH mirrorW : Nat) (mountedFirmly fullRearView : Bool)
+    (observerAge : Option Nat) (observerOnBoard tournament : Bool)
+    (observerIsOperator : Bool := false) : Bool :=
+  towEquipped mirrorH mirrorW mountedFirmly fullRearView
+    (if observerOnBoard && !observerIsOperator then observerAge else none) || tournament
 
 theorem city_mirror_stricter_for_tournaments :
-    stateTowEquipped 0 0 none true = true ∧ towEquipped 0 0 none = false := by decide
+    stateTowEquipped 0 0 false false none false true = true ∧
+    towEquipped 0 0 false false none = false := by decide
+
+/-- An observer watching from a dock satisfies the city's words but not the
+state's. -/
+theorem state_observer_must_be_on_board :
+    towEquipped 0 0 false false (some 14) = true ∧
+    stateTowEquipped 0 0 false false (some 14) false false = false := by decide
+
+/-- The operator cannot be the state's observer. -/
+example : stateTowEquipped 0 0 false false (some 30) true false true = false ∧
+    stateTowEquipped 0 0 false false (some 30) true false = true := by decide
 
 /-- Sunset 8:15 p.m. (1215), sunrise 6:40 a.m. (400): towing at 8:44 p.m. is
 lawful, at 8:45 p.m. it is not; at 6:09 a.m. it is not, at 6:11 a.m. it is. -/
@@ -971,10 +1285,12 @@ theorem state_report_implies_city (d i : Bool) (n : Cents) (h : stateReportRequi
   simp only [Cents] at *
   exact decide_eq_true (by omega)
 
-/-- § 23-198's 80 dB on the lake is above every Chapter 30 limit (65, 58 and 68
-dB(A)); at the lake's boundary Chapter 30 "should" govern, which is not a
-command. -/
-theorem lake_noise_above_shore_limits : 68 < 80 ∧ boatNoiseOffense 80 100 false false = false ∧
+/-- § 23-198's 80 dB on the lake is above the § 30-5 limits (65, 58 and 68 dB(A))
+and the § 30-9 permit limit of 75, but below the 85 dB(A) up to which
+§ 30-16(5), (7) defend daytime construction and power tools. At the lake's
+boundary Chapter 30 "should" govern, which is not a command. -/
+theorem lake_noise_above_shore_limits :
+    68 < 80 ∧ 75 < 80 ∧ 80 < 85 ∧ boatNoiseOffense 80 100 false false = false ∧
     boatNoiseOffense 81 100 false false = true ∧ boatNoiseOffense 90 101 false false = false := by
   decide
 
@@ -987,8 +1303,8 @@ theorem variance_limits (a b c d e : Bool) :
 /-- A permit holder whose required insurance lapses holds no permit. -/
 example : permitInForce true true false = false := by decide
 
-/-- Plans may go after 90 days, not before. -/
-example : mayDiscardPlans 100 189 = false ∧ mayDiscardPlans 100 190 = true := by decide
+/-- Plans are kept through the 90th day and may go after it. -/
+example : mayDiscardPlans 100 190 = false ∧ mayDiscardPlans 100 191 = true := by decide
 
 /-- A tag is proper only with its own inscription. -/
 example : Tag.proper .pier ⟨true, "City of Houston Pier License", some 2026, some 17⟩ = true ∧
@@ -1031,10 +1347,19 @@ def fourThousandCap : OpenQuestion where
   assumed := "Disposal of waste is dumping of refuse; the § 23-39(c) duty is not \
     (`spill_plan_fine_passes_state_cap`)."
 
+def collisionIdentifyDanger : OpenQuestion where
+  sections := [(.PW, "31.104")]
+  question := "Houston Code § 23-205(a): does 'so far as is possible without serious \
+    danger' qualify the duty to give name, address and vessel identification in writing, \
+    or only the duty to render assistance?"
+  assumed := "Both duties (`identifyViolation`); Parks and Wildlife Code § 31.104 limits \
+    the words to assistance."
+
 theorem section23_18_settled : Settled section23_18 := sorry
 theorem commercialPierUse_settled : Settled commercialPierUse := sorry
 theorem licenseTerm_settled : Settled licenseTerm := sorry
 theorem fourThousandCap_settled : Settled fourThousandCap := sorry
+theorem collisionIdentifyDanger_settled : Settled collisionIdentifyDanger := sorry
 
 end CaseLaw
 

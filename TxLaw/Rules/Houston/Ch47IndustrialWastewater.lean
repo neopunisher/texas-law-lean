@@ -20,7 +20,8 @@ Written from the printed code (Supplement No. 92), Article V (§§ 47-186 to
 3. **Statements and proofs.**
 
 Temperatures in °F, pH in tenths, concentrations in thousandths of a mg/L,
-money in cents, durations in days unless named.
+money in cents, durations in days unless named; months and years are calendar
+ones (§ 1-2).
 
 What the text leaves open, each stated as a theorem:
 
@@ -32,8 +33,8 @@ What the text leaves open, each stated as a theorem:
   into the POTW which causes personal injury or property damage shall, upon
   conviction, be guilty of a misdemeanor and be subject to a penalty of not
   more than $2,000.00" (§ 47-197(c)(3)). Same conduct, two ceilings
-  (`injury_two_ceilings`). § 47-196(f)(2) repeats the $4,000 form inside the
-  *administrative* fines. Read with lenity, the lower ceiling governs; the
+  (`injury_two_ceilings`). § 47-196(f)(2) repeats the $4,000 form, without the
+  word "knowingly", inside the *administrative* fines. Read with lenity, the lower ceiling governs; the
   $4,000 figure also exceeds LG § 54.001(b)'s $2,000 cap unless introducing a
   substance into a sewer is "the dumping of refuse". The *civil* penalties of
   (b)(1) and (c)(2) ($2,000 and $4,000 a day) raise no such question: LG
@@ -42,22 +43,29 @@ What the text leaves open, each stated as a theorem:
 * **A second conviction costs no more.** § 47-197(c)(6): "In the event of a
   second conviction, a user shall be punished by a fine of not more than
   $2,000 per violation" – the same ceiling as a first conviction under (c)(1),
-  (4) and (5), and it drops their $300 and $500 floors (`second_conviction_no_harsher`).
-* **A deadline that is a floor.** § 47-192: "At least 90 days after
+  (4) and (5). **A choice:** their $300 and $500 floors, which apply "upon
+  conviction", still apply (`second_conviction_no_harsher`).
+* **A deadline printed as a floor.** § 47-192(g): "At least 90 days after
   commencement of their discharge, new sources ... that become dental
-  dischargers ... shall submit ... a report" – "at least 90 days after" sets
-  no last day (`dental_report_no_deadline`); the federal rule it follows (40
-  C.F.R. § 441.50(a)(2)) reads "no later than 90 days after". Read so, the
-  report is due by day 90.
+  dischargers ... shall submit ... a report" – by itself, "at least 90 days
+  after" sets no last day (`dental_report_no_deadline`). The federal rule (40
+  C.F.R. § 441.50(a)(2), "no later than 90 days after") is incorporated by
+  § 47-186(b), and § 47-187(b) applies the more protective rule on conflict, so
+  the report is due by day 90 (`dentalNewDeadline`).
 * **A slug-load definition that points at the definitions.** § 47-187 defines
   a slug load by "the prohibited discharge standards in section 47-187"; the
   prohibited discharge standards are in § 47-188(a) (`slug_definition_points_home`).
 * **"Chapter 10 of this article".** § 47-198(e) subjects a nuisance to "the
   provisions of the chapter 10 of this article"; there is no chapter in an
   article; read as Chapter 10 of the Code.
-* **The oil-and-grease schedule has run.** § 47-188(d)(2)e. gave existing
-  permittees 300 mg/L by two years and 200 mg/L by three years from December
-  2, 2020; both dates have passed, so today every user is at 200 mg/L
+* **An oil-and-grease step dated after the end of its schedule.**
+  § 47-188(d)(2)e. gives existing permittees "a 3-year schedule": 300 mg/L "No
+  later than two years from December 2, 2023" and 200 mg/L "No later than
+  three years from December 2, 2020". As printed, the 300 mg/L date (December
+  2025) follows the 200 mg/L date (December 2023) and the step never binds
+  (`grease_300_step_never_binds`). **A choice:** "2023" is read as a misprint
+  for "2020", which puts the step inside the three years; the printed date is
+  `greaseLimitAsPrinted`. Both readings give 200 mg/L today
   (`grease_schedule_over`).
 * **The permit windows meet exactly.** A new user applies "at least 90 days
   prior" to discharge and the director decides "Within 90 days of receipt";
@@ -69,8 +77,9 @@ What the text leaves open, each stated as a theorem:
 Choices, each marked "**A choice:**" where made: "greater than", "more than",
 "exceed" are strict; "within" includes its last day.
 
-Not modelled: the purposes and the incorporation of federal and state
-standards (§ 47-186), equivalent mass limits beyond their 20-percent trigger
+Not modelled: the purposes (§ 47-186(a)), the federal and state standards
+that § 47-186(b) incorporates (beyond the dental report's last day), equivalent
+mass limits beyond their 20-percent trigger
 (§ 47-188(b)(4)–(7)), the contents of permit applications and reports, the
 show-cause and order procedures (§ 47-196(a)–(e)), indemnity and fees
 (§ 47-202), electronic reporting (§ 47-203). A reading aid, not legal advice.
@@ -91,7 +100,7 @@ def cites : List (Code × String) :=
 
 /-- The Houston sections this file writes out. -/
 def houstonCites : List String :=
-  ["47-187", "47-188", "47-189", "47-190", "47-191", "47-192", "47-193", "47-194",
+  ["47-186", "47-187", "47-188", "47-189", "47-190", "47-191", "47-192", "47-193", "47-194",
    "47-195", "47-196", "47-197", "47-198", "47-199", "47-200", "47-201",
    "47-221", "47-222", "47-223", "47-224", "47-225"]
 
@@ -178,18 +187,29 @@ def localLimit (p : Pollutant) (oneMgdOrMore : Bool) : Nat :=
 def overLocalLimit (p : Pollutant) (oneMgdOrMore : Bool) (micrograms : Nat) : Bool :=
   localLimit p oneMgdOrMore < micrograms
 
-/-- § 47-188(d)(2)b., e.: the oil-and-grease limit an existing permittee (one
-holding a permit on December 2, 2020) must meet, by days since that date:
-none stated before two years, 300 mg/L from two years, 200 from three years. -/
--- unlike Common.plusYears (§ 1-2 calendar years), a year here is 365 days.
-def greaseLimitExisting (daysSince : Nat) : Option Nat :=
-  if 3 * 365 ≤ daysSince then some 200
-  else if 2 * 365 ≤ daysSince then some 300
-  else none
-
 /-- December 2, 2020, and the days since it. -/
 def scheduleStart : Day := date 2020 12 2
 def daysSinceStart (d : Day) : Nat := daysBetween scheduleStart d
+
+/-- § 47-188(d)(2)b., e.: the oil-and-grease limit an existing permittee (one
+holding a permit on December 2, 2020) must meet, by days since that date:
+none stated before two years, 300 mg/L from two years, 200 from three years.
+Calendar years (§ 1-2). `none`: no step is due yet. **A choice:** the 300 mg/L
+step is printed "No later than two years from December 2, 2023", which would
+fall after the 200 mg/L step ("No later than three years from December 2,
+2020") and outside the "3-year schedule" that (b) and e. give; "2023" is read
+as "2020". -/
+def greaseLimitExisting (daysSince : Nat) : Option Nat :=
+  if daysSinceStart (plusYears scheduleStart 3) ≤ daysSince then some 200
+  else if daysSinceStart (plusYears scheduleStart 2) ≤ daysSince then some 300
+  else none
+
+/-- The other reading: the dates exactly as printed, the 300 mg/L step two years
+from December 2, 2023. -/
+def greaseLimitAsPrinted (daysSince : Nat) : Option Nat :=
+  if daysSinceStart (plusYears scheduleStart 3) ≤ daysSince then some 200
+  else if daysSinceStart (plusYears (date 2023 12 2) 2) ≤ daysSince then some 300
+  else none
 
 /-- § 47-188(b)(8): a user with equivalent limits must give notice "within two
 business days" when production "will change by 20 percent or more from its
@@ -209,12 +229,20 @@ structure Deadline where
 
 /-- § 47-189(a) "Within 90 days after the completion of the wastewater
 pretreatment facility, the permittee shall submit as-built drawings";
-(c) the slug-plan evaluation "within one year after a user is designated". -/
+(c) the slug-plan evaluation "within one year after a user is designated", a
+calendar year (§ 1-2). -/
 def asBuiltDays : Nat := 90
-def slugEvaluationDays : Nat := 365
+def slugEvaluationDue (designated : Day) : Day := plusYears designated 1
 
-/-- § 47-189(d): flow and quality devices "calibrated at least annually". -/
-def calibrationOverdue (daysSince : Nat) : Bool := 365 < daysSince
+/-- § 47-189(d): flow and quality devices "calibrated at least annually": not
+more than a calendar year (§ 1-2) after the last calibration. -/
+def calibrationOverdue (lastCalibrated asOf : Day) : Bool :=
+  decide (plusYears lastCalibrated 1 < asOf)
+
+/-- 366 days that span 29 February 2028 are still one year. -/
+example : slugEvaluationDue (date 2027 3 1) = date 2028 3 1 ∧
+    calibrationOverdue (date 2027 3 1) (date 2028 3 1) = false ∧
+    calibrationOverdue (date 2027 3 1) (date 2028 3 2) = true := by decide +kernel
 
 /-- § 47-190: a new user applies "at least 90 days prior to the date upon which
 any discharge will begin"; the director decides "Within 90 days of receipt of a
@@ -252,26 +280,49 @@ def significantChange (before after : Nat) : Bool :=
   100 * after ≥ 120 * before || 100 * after ≤ 80 * before
 
 /-- § 47-192: a violation found by the user's own sampling: notice "within 24
-hours", repeat results "within 30 days"; a slug discharge: notice
-"immediately", a written report "Within five days". -/
+hours", repeat results, where resampling is required (`userMustRepeat`),
+"within 30 days"; a slug discharge: notice "immediately", a written report,
+unless waived (`slugReportRequired`), "Within five days". -/
 def selfSampleNoticeHours : Nat := 24
 def repeatSampleDays : Nat := 30
 def slugReportDays : Nat := 5
+
+/-- § 47-192(i): "Resampling by the user is not required if the city performs
+sampling at the user's facility at least once a month, or ... between the time
+the initial sampling was conducted and the time when the user or the city
+receives the results ..., or if the city has performed the sampling and analysis
+in lieu of the user"; in the last case the city repeats it "unless it notifies
+the user of the violation and requires the user to perform the repeat". -/
+def userMustRepeat (cityMonthly citySampledBeforeResults cityInLieu cityRequiresUser : Bool) :
+    Bool :=
+  if cityInLieu then cityRequiresUser else !(cityMonthly || citySampledBeforeResults)
+
+/-- § 47-192(f)(2): the written report is due "unless waived by the director". -/
+def slugReportRequired (waived : Bool) : Bool := !waived
+
+example : userMustRepeat false false false false = true ∧ userMustRepeat true false false false = false ∧
+    userMustRepeat false true false false = false ∧ userMustRepeat false false true false = false ∧
+    userMustRepeat false false true true = true ∧ slugReportRequired true = false := by decide
 
 /-- § 47-192: hazardous waste: the extra details are due when "more than 100
 kilograms of such waste per calendar month"; notification "no later than 180
 days after the discharge commences". -/
 def hazardDetailsRequired (kgPerMonth : Nat) : Bool := 100 < kgPerMonth
 
-/-- § 47-192, dental dischargers: existing ones report "Within three years and
-90 days after the effective date"; new ones "At least 90 days after
-commencement of their discharge". As printed, a deadline is a last day
-(`some d`) or none. -/
--- unlike Common.plusYears, three years counted as 3 × 365 days.
-def dentalExistingDeadline : Option Nat := some (3 * 365 + 90)
+/-- § 47-192(g), dental dischargers: existing ones report "Within three years
+and 90 days after the effective date" of the categorical standard (calendar
+years, § 1-2); new ones "At least 90 days after commencement of their
+discharge". A deadline is a last day (`some d`) or none. -/
+def dentalExistingDeadline (effective : Day) : Day := (plusYears effective 3).plus 90
+/-- That sentence by itself sets no last day. -/
 def dentalNewDeadlineAsPrinted : Option Nat := none
-/-- Read as the federal rule: "no later than 90 days after". -/
+/-- The federal rule: "no later than 90 days after". -/
 def dentalNewDeadlineFederal : Option Nat := some 90
+/-- § 47-186(b) incorporates the EPA's rules, 40 C.F.R. § 441.50(a)(2) among
+them, and § 47-187(b) applies the standard "more protective of human health and
+the environment" on conflict. **A choice:** day 90 is the last day, and an
+earlier report is timely. -/
+def dentalNewDeadline : Option Nat := dentalNewDeadlineFederal
 
 /-- § 47-192: a dental report filed `day` days after commencement is on time. -/
 def dentalTimely (deadline : Option Nat) (earliest : Nat) (day : Nat) : Bool :=
@@ -326,49 +377,73 @@ def reportSnc (daysLate : Nat) : Bool := 45 < daysLate
 
 /-! ## 5. Fines and penalties: §§ 47-196, 47-197 -/
 
-/-- A fine range in cents (`lo` none: no floor). -/
+/-- A fine range in cents (`lo` zero: no floor); `perDay`: each day of a
+continuing violation is a separate offense. -/
 structure Fine where
   lo : Cents
   hi : Cents
   perDay : Bool
   deriving DecidableEq, Repr
 
-/-- § 47-196(f)(1): administrative fine "not to exceed $2,000". -/
-def adminFine : Fine := ⟨0, 2_000_00, false⟩
-/-- § 47-197(b)(1): civil penalty "$2,000.00 per violation". -/
-def civilPenalty : Fine := ⟨0, 2_000_00, false⟩
-/-- § 47-197(b)(2) (and § 47-196(f)(2)): knowing injurious introduction,
-"upon conviction ... not more than $4,000.00", each day. -/
+/-- § 47-196(f)(1): administrative fine "not to exceed $2,000"; "Each day of
+violation shall constitute a separate offense." -/
+def adminFine : Fine := ⟨0, 2_000_00, true⟩
+/-- § 47-197(b)(1): civil penalty "$2,000.00 per violation. Each day that said
+violation shall continue shall constitute a separate offense." -/
+def civilPenalty : Fine := ⟨0, 2_000_00, true⟩
+/-- § 47-197(b)(2): knowing injurious introduction, "upon conviction ... not
+more than $4,000.00", each day. § 47-196(f)(2) has the same ceiling without the
+word "knowingly". -/
 def injuryCriminalB : Fine := ⟨0, 4_000_00, true⟩
 /-- § 47-197(c)(1): knowing or criminal violation, "not less than $300.00, nor
-more than $2,000". -/
-def criminalGeneral : Fine := ⟨300_00, 2_000_00, false⟩
+more than $2,000", each day. -/
+def criminalGeneral : Fine := ⟨300_00, 2_000_00, true⟩
 /-- § 47-197(c)(2): injurious introduction, "civil penalty of $4,000.00", each day. -/
 def injuryCivil : Fine := ⟨0, 4_000_00, true⟩
 /-- § 47-197(c)(3): knowing injurious introduction, "upon conviction ... not
 more than $2,000.00", each day. -/
 def injuryCriminalC : Fine := ⟨0, 2_000_00, true⟩
 /-- § 47-197(c)(4), (5): false statements; tampering with monitoring:
-"not less than $500.00, nor more than $2,000". -/
-def falseStatement : Fine := ⟨500_00, 2_000_00, false⟩
+"not less than $500.00, nor more than $2,000", each day. -/
+def falseStatement : Fine := ⟨500_00, 2_000_00, true⟩
 /-- § 47-197(c)(6): "In the event of a second conviction ... not more than
-$2,000 per violation". -/
-def secondConviction : Fine := ⟨0, 2_000_00, false⟩
+$2,000 per violation", each day. `first` is the provision the user is convicted
+under. **A choice:** (c)(6) limits the ceiling only; a floor that applies "upon
+conviction" under (c)(1), (4) or (5) still applies. -/
+def secondConviction (first : Fine) : Fine := ⟨first.lo, min first.hi 2_000_00, true⟩
+
+/-- Every one of them is counted by the day. -/
+example : ([adminFine, civilPenalty, injuryCriminalB, criminalGeneral, injuryCivil,
+    injuryCriminalC, falseStatement, secondConviction falseStatement].all (·.perDay)) = true := by
+  decide
+
+/-- A second conviction for a false statement keeps the $500 floor; one under
+(b)(2) is capped at $2,000, not $4,000. -/
+example : (secondConviction falseStatement).lo = 500_00 ∧
+    (secondConviction injuryCriminalB).hi = 2_000_00 := by decide
 
 /-- LG § 54.017(b): a civil penalty "may not exceed $5,000 a day for a violation
 of an ordinance relating to ... the discharge of a pollutant ... into a sewer
 system". -/
 def stateSewerCivilCap : Cents := 5_000_00
 
+/-- Whole calendar months (§ 1-2 "Year, month") from `start` to `asOf`. -/
+def wholeMonths (start asOf : Day) : Nat :=
+  let (y, m, _) := start.ymd
+  let (y', m', _) := asOf.ymd
+  let k := (y' * 12 + m') - (y * 12 + m)
+  if asOf < plusMonths start k then k - 1 else k
+
 /-- § 47-196(f)(3): unpaid amounts "after 30 calendar days" draw "an additional
 penalty of ten percent of the unpaid balance, and interest ... thereafter at
 a rate of five percent per month"; disconnection after "90 calendar days".
-Owed after `days` days, simple interest by whole 30-day months. -/
-def owedAfter (unpaid : Cents) (days : Nat) : Cents :=
-  if days ≤ 30 then unpaid
+Owed on `asOf` for an amount due on `due`. **A choice:** simple interest on the
+balance with the ten percent added, by whole calendar months (§ 1-2). -/
+def owedAfter (unpaid : Cents) (due asOf : Day) : Cents :=
+  if daysBetween due asOf ≤ 30 then unpaid
   else
     let withPenalty := unpaid + unpaid / 10
-    withPenalty + withPenalty * 5 * ((days - 30) / 30) / 100
+    withPenalty + withPenalty * 5 * wholeMonths (due.plus 30) asOf / 100
 
 def mayDisconnectForFines (daysPastDue : Nat) : Bool := 90 < daysPastDue
 
@@ -377,10 +452,17 @@ def terminationAppealTimely (days : Nat) : Bool := days ≤ 10
 
 /-! ## 6. Defenses and the rest: §§ 47-198 to 47-201, 47-221 to 47-225 -/
 
-/-- § 47-198(a)–(c): the director may decline a permit to a past violator unless
-it files a bond or proof of insurance; and to one with unpaid fees or fines. -/
-def mayDeclinePermit (pastViolation bondOrInsurance unpaidFines : Bool) : Bool :=
-  (pastViolation && !bondOrInsurance) || unpaidFines
+/-- § 47-198(a)–(c): the director may decline a permit to a user who has failed
+to comply "unless such user first files a satisfactory bond" (a), and,
+separately, "unless the user first submits proof" of financial assurances such
+as liability insurance (b); and to one with unpaid "fees, fines or penalties"
+(c). -/
+def mayDeclinePermit (pastViolation bondFiled assuranceProven unpaidFines : Bool) : Bool :=
+  (pastViolation && !bondFiled) || (pastViolation && !assuranceProven) || unpaidFines
+
+/-- A bond alone does not answer (b). -/
+example : mayDeclinePermit true true false false = true ∧
+    mayDeclinePermit true true true false = false := by decide
 
 /-- § 47-198(e): every violation "is hereby declared a public nuisance". -/
 def publicNuisance (violation : Bool) : Bool := violation
@@ -392,15 +474,16 @@ def actOfGod (soleCause : Bool) (noticeHours : Nat) (oral : Bool) (writtenDays :
 
 /-- § 47-199(b)(4)a.: a bypass is excused only if unavoidable to prevent loss of
 life, injury or severe property damage, without feasible alternatives, and
-noticed under (3): "at least ten days before" if anticipated, or verbally
-"within 24 hours" and in writing "within five days" if not. -/
+noticed under (3): "at least ten days before the date of the bypass, if
+possible" if anticipated, or verbally "within 24 hours" and in writing "within
+five days" if not. -/
 inductive BypassNotice where
-  | anticipated (daysBefore : Nat)
+  | anticipated (daysBefore : Nat) (tenDaysPossible : Bool)
   | unanticipated (verbalHours writtenDays : Nat) (writtenWaived : Bool)
   deriving DecidableEq, Repr
 
 def noticeOk : BypassNotice → Bool
-  | .anticipated d => 10 ≤ d
+  | .anticipated d possible => 10 ≤ d || !possible
   | .unanticipated v w waived => v ≤ 24 && (waived || w ≤ 5)
 
 def bypassExcused (unavoidable noAlternative : Bool) (n : BypassNotice) : Bool :=
@@ -415,9 +498,14 @@ def bypassAllowed (violatesStandards essentialMaintenance : Bool) (excused : Boo
 termination of utility service". -/
 def selfMonitoringTerminable (representative : Bool) : Bool := !representative
 
-/-- § 47-201: the waste delivered "will be presumed to be substantially the same
-as the quantity of water delivered". -/
-def presumedWaste (waterDelivered : Nat) : Nat := waterDelivered
+/-- § 47-201: "Except as may otherwise be provided in article III of this
+chapter", the waste delivered "will be presumed to be substantially the same as
+the quantity of water delivered". `articleIII`: the quantity article III
+provides instead, where it does. -/
+def presumedWaste (waterDelivered : Nat) (articleIII : Option Nat := none) : Nat :=
+  articleIII.getD waterDelivered
+
+example : presumedWaste 1_000 = 1_000 ∧ presumedWaste 1_000 (some 400) = 400 := by decide
 
 /-- § 47-221: a drain-laying licence, except for "anyone holding a master
 plumbers license"; a licence issued after January costs the "proportionate
@@ -429,11 +517,18 @@ def proratedLicenseFee (annual : Cents) (month : Nat) : Cents :=
 /-- § 47-222: transferring or lending the licence is unlawful. -/
 def transferUnlawful (lentOrTransferred : Bool) : Bool := lentOrTransferred
 
-/-- § 47-223(1)–(5): issue on familiarity, the four undertakings, and "at least
-three references". -/
-def licenseIssued (familiar agreesSpecs agreesPermits agreesSupervise : Bool)
-    (references : Nat) : Bool :=
-  familiar && agreesSpecs && agreesPermits && agreesSupervise && 3 ≤ references
+/-- § 47-223(1)–(5): issue to one who satisfies the official of his familiarity
+(1), agrees to the three undertakings of (2)–(4), and "is experienced in the
+work of drain laying by submitting a summary of his working experience in this
+area together with at least three references" (5). -/
+def licenseIssued (familiar agreesSpecs agreesPermits agreesSupervise experienced
+    summarySubmitted : Bool) (references : Nat) : Bool :=
+  familiar && agreesSpecs && agreesPermits && agreesSupervise && experienced &&
+    summarySubmitted && 3 ≤ references
+
+/-- Three references do not make up for no experience. -/
+example : licenseIssued true true true true false true 3 = false ∧
+    licenseIssued true true true true true true 3 = true := by decide
 
 /-- § 47-224: "Bad faith or unreasonable delay" suffices to suspend (judgment
 inputs). -/
@@ -464,17 +559,22 @@ daily cap for sewer discharges. -/
 theorem civil_within_state_cap :
     civilPenalty.hi ≤ stateSewerCivilCap ∧ injuryCivil.hi ≤ stateSewerCivilCap := by decide
 
-/-- § 47-197(c)(6) is no harsher than a first conviction: same ceiling, and no
-floor where (c)(1), (4), (5) had one. -/
+/-- § 47-197(c)(6) read with (c)(1), (4), (5): a second conviction has the same
+floor and ceiling as a first, so it is no harsher. -/
 theorem second_conviction_no_harsher :
-    secondConviction.hi = criminalGeneral.hi ∧ secondConviction.hi = falseStatement.hi ∧
-    secondConviction.lo < criminalGeneral.lo ∧ secondConviction.lo < falseStatement.lo := by decide
+    secondConviction criminalGeneral = criminalGeneral ∧
+    secondConviction falseStatement = falseStatement := by decide
 
-/-- § 47-192 as printed: a dental report filed a year late is still timely;
-read as the federal rule it is not. -/
+/-- § 47-192(g)'s sentence by itself: a dental report filed a year late is still
+timely; under the federal rule it is not. -/
 theorem dental_report_no_deadline :
     dentalTimely dentalNewDeadlineAsPrinted 90 455 = true ∧
     dentalTimely dentalNewDeadlineFederal 0 455 = false := by decide
+
+/-- With the incorporated federal rule, the last day is day 90. -/
+theorem dental_new_report_has_deadline :
+    dentalTimely dentalNewDeadline 0 90 = true ∧
+    dentalTimely dentalNewDeadline 0 455 = false := by decide
 
 /-- As printed, the report may not be filed before day 90 at all. -/
 example : dentalTimely dentalNewDeadlineAsPrinted 90 30 = false := by decide
@@ -488,14 +588,32 @@ theorem slug_definition_points_home :
       s.label == "47-188" && s.heading == "General sewer use requirements") = true := by
   constructor <;> decide +kernel
 
-/-- Today (December 11, 2026) the grease schedule is over: every existing
-permittee is at 200 mg/L. -/
-theorem grease_schedule_over : greaseLimitExisting (daysSinceStart (date 2026 12 11)) = some 200 := by
-  decide
+/-- Today (December 11, 2026) the grease schedule is over on both readings:
+every existing permittee is at 200 mg/L. -/
+theorem grease_schedule_over :
+    greaseLimitExisting (daysSinceStart (date 2026 12 11)) = some 200 ∧
+    greaseLimitAsPrinted (daysSinceStart (date 2026 12 11)) = some 200 := by
+  constructor <;> decide +kernel
+
+/-- As printed, the 300 mg/L step falls due after the 200 mg/L one, so it is
+never the limit in force. -/
+theorem grease_300_step_never_binds (n : Nat) : greaseLimitAsPrinted n ≠ some 300 := by
+  have h3 : daysSinceStart (plusYears scheduleStart 3) = 1_095 := by decide +kernel
+  have h5 : daysSinceStart (plusYears (date 2023 12 2) 2) = 1_826 := by decide +kernel
+  simp only [greaseLimitAsPrinted, h3, h5]
+  split
+  · simp
+  · split
+    · omega
+    · simp
 
 /-- The schedule's steps: none for two years, then 300, then 200. -/
 example : greaseLimitExisting 729 = none ∧ greaseLimitExisting 730 = some 300 ∧
-    greaseLimitExisting 1_095 = some 200 := by decide
+    greaseLimitExisting 1_095 = some 200 := by decide +kernel
+
+/-- As printed: nothing is due before three years. -/
+example : greaseLimitAsPrinted 800 = none ∧ greaseLimitAsPrinted 1_094 = none ∧
+    greaseLimitAsPrinted 1_095 = some 200 := by decide +kernel
 
 /-- The permit windows meet: a decision by the director's last day comes no
 later than the day the discharge starts (or the permit ends). -/
@@ -539,9 +657,13 @@ does not; pH never does. -/
 example : overTrc .bodTssFog 100 140 = true ∧ overTrc .bodTssFog 100 139 = false ∧
     overTrc .pH 7 100 = false := by decide
 
-/-- § 47-196(f)(3): $1,000 unpaid for 90 days: $1,100 after the penalty, plus
-two months at 5% – $1,210. -/
-example : owedAfter 1_000_00 90 = 1_210_00 ∧ owedAfter 1_000_00 30 = 1_000_00 := by decide
+/-- § 47-196(f)(3): $1,000 due January 1, 2027, unpaid for 90 days: $1,100 after
+the penalty, plus two months at 5% – $1,210. -/
+example : owedAfter 1_000_00 (date 2027 1 1) (date 2027 4 1) = 1_210_00 ∧
+    owedAfter 1_000_00 (date 2027 1 1) (date 2027 1 31) = 1_000_00 := by decide +kernel
+
+/-- February 28 is one calendar month after January 31. -/
+example : owedAfter 1_000_00 (date 2027 1 1) (date 2027 2 28) = 1_155_00 := by decide +kernel
 
 /-- § 47-193: an 11-minute wait at the gate is a violation; 10 minutes is not. -/
 example : accessViolation 10 = false ∧ accessViolation 11 = true := by decide
@@ -550,6 +672,11 @@ example : accessViolation 10 = false ∧ accessViolation 11 = true := by decide
 excused, however unavoidable. -/
 example : bypassExcused true true (.unanticipated 25 1 false) = false := by decide
 example : bypassExcused true true (.unanticipated 24 9 true) = true := by decide
+
+/-- Three days' notice of an anticipated bypass is enough only where ten were
+not possible. -/
+example : bypassExcused true true (.anticipated 3 false) = true ∧
+    bypassExcused true true (.anticipated 3 true) = false := by decide
 
 /-- The essential-maintenance allowance does not swallow the bypass
 prohibition: a bypass that violates a standard needs the (4) excuse. -/
@@ -582,11 +709,33 @@ def dentalAtLeast : OpenQuestion where
   sections := [(.LG, "54.001")]
   question := "Houston Code § 47-192: is 'At least 90 days after commencement of their \
     discharge' a deadline of 90 days (as in 40 C.F.R. § 441.50(a)(2)) or a waiting period?"
-  assumed := "Both readings are modelled (`dentalNewDeadlineAsPrinted`, \
-    `dentalNewDeadlineFederal`)."
+  assumed := "A deadline of 90 days (`dentalNewDeadline`), through §§ 47-186(b) and \
+    47-187(b); the sentence's own words are `dentalNewDeadlineAsPrinted`."
 
+def secondConvictionFloor : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-197(c)(6): does 'not more than $2,000' on a second \
+    conviction leave the $300 and $500 floors of (c)(1), (4) and (5) in place?"
+  assumed := "Yes: (c)(6) speaks only to the ceiling (`secondConviction`)."
+
+def greaseStepDate : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-188(d)(2)e: is 'two years from December 2, 2023' a \
+    misprint for December 2, 2020?"
+  assumed := "Yes (`greaseLimitExisting`); the printed date is \
+    `greaseLimitAsPrinted`."
+
+def lateInterest : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-196(f)(3): does the five percent a month run on the \
+    unpaid balance alone or with the ten percent penalty added, and does it compound?"
+  assumed := "On the balance with the penalty, not compounded (`owedAfter`)."
+
+theorem lateInterest_settled : Settled lateInterest := sorry
 theorem injuryCeiling_settled : Settled injuryCeiling := sorry
 theorem dentalAtLeast_settled : Settled dentalAtLeast := sorry
+theorem secondConvictionFloor_settled : Settled secondConvictionFloor := sorry
+theorem greaseStepDate_settled : Settled greaseStepDate := sorry
 
 end CaseLaw
 

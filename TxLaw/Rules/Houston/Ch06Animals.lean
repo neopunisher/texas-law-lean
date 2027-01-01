@@ -73,7 +73,9 @@ What the text leaves open, each stated as a theorem:
   issues registrations "subject to" § 6-94's defenses, one being age under four
   months; § 6-89(a)(1) ends a registration when "the current rabies
   vaccination that was evidenced" expires, and there is none
-  (`puppy_registration_never_expires`).
+  (`puppy_registration_never_expires`). This assumes that Health and Safety Code
+  § 826.021(c), which bars registering "an animal that has not been vaccinated
+  in accordance with this section", does not reach a puppy not yet due.
 * **"Fails to obtain both".** § 6-89(a)(6) puts a late fee on an applicant
   who "fails to obtain both" a vaccination and a renewal: missing both, or
   missing either (`late_fee_readings_differ`). It is also listed as an
@@ -118,7 +120,13 @@ What the text leaves open, each stated as a theorem:
 
 Choices, each marked "**A choice:**" where made: "within N feet" includes N;
 "over 18 years of age" is 19 or older; business days are Monday to Friday,
-holidays not counted; a registration's day counts are whole days.
+holidays not counted; a registration's day counts are whole days; "having direct
+physical control" qualifies the owner too; § 6-33's daily cleaning is a duty of
+its own; § 6-96 overrides only the registration exception to sterilization; a
+revoked licensee is still barred on the first anniversary, and a breeder's permit
+has expired on it; § 6-58's two defenses need no lawful possession; § 6-33 does not
+by itself require a commercial keeper far from homes to keep birds inside buildings.
+A year is a calendar year (§ 1-2).
 
 Not modelled: the director's rules and the city fee schedule's amounts
 (§§ 6-2.1, 6-56, 6-87(b), 6-123); the BARC Foundation's purposes and finances
@@ -184,42 +192,54 @@ example : plusBusinessDays noHolidays (date 2026 12 11) 10 = date 2026 12 25 := 
 
 /-- Where an animal is, for "running at large". -/
 structure Outing where
-  /-- its owner or "a person having direct physical control" is with it -/
+  /-- someone, the owner or another, has "direct physical control" of it: "the use
+  of a tether or other bodily restraint by a person capable of controlling the
+  animal" (§ 6-1). The owner's presence alone is not control. **A choice:** in
+  § 6-1's "without its owner or a person having direct physical control",
+  "having ..." qualifies the owner too, as § 6-101(a) says outright -/
   directControl : Bool
   /-- it is on its owner's property -/
   onOwnersProperty : Bool
-  /-- the property gives it access to a sidewalk, street, or common area
-  (§ 6-101(a)), or it is staked so it can reach one (§ 6-1) -/
+  /-- it is on, or the property it is on gives it access to, a sidewalk, street,
+  or common area (§ 6-101(a)) -/
   reachesStreet : Bool
   /-- § 6-4(b)(1), § 6-101(b): a dog in an off-leash site under § 32-11 -/
   offLeashSite : Bool
   /-- § 6-4(b)(2): a feral cat in a trap, neuter, and return program -/
   tnrCat : Bool
+  /-- § 6-1: "staked, tied or hobbled in any manner as to allow the animal to
+  access public streets or sidewalks" -/
+  stakedToStreet : Bool := false
+  /-- § 6-1: a community cat, "any unowned, socialized, or feral free-roaming
+  domestic cat"; community cats "shall not be subject to provisions of this
+  chapter that are directed at owned animals" -/
+  communityCat : Bool := false
   deriving DecidableEq, Repr
 
 /-- § 6-1, as written: "an animal that is allowed to go on public or private
 property without its owner or a person having direct physical control over the
 animal; the terms include any animal that is staked, tied or hobbled in any manner
 as to allow the animal to access public streets or sidewalks". -/
-def atLargeLiteral (o : Outing) : Bool := !o.directControl || o.reachesStreet
+def atLargeLiteral (o : Outing) : Bool := !o.directControl || o.stakedToStreet
 
 /-- § 6-1, reading "private property" as another's property: an animal on its
 owner's own property, with no way to the street, is not at large. -/
 def atLargeNarrow (o : Outing) : Bool :=
-  (!o.directControl && !o.onOwnersProperty) || o.reachesStreet
+  (!o.directControl && (!o.onOwnersProperty || o.reachesStreet)) || o.stakedToStreet
 
 /-- § 6-4(a) "It is unlawful for an owner to permit any animal or fowl to run at
 large", less the (b) defenses. § 6-3: the owner is liable "without regard to
-whether the person was acting with a culpable mental state", so no knowledge input. -/
+whether the person was acting with a culpable mental state", so no knowledge input.
+It is directed at owners, so § 6-1 takes community cats out of it. -/
 def section6_4 (atLarge : Outing → Bool) (o : Outing) : Bool :=
-  atLarge o && !o.offLeashSite && !o.tnrCat
+  atLarge o && !o.offLeashSite && !o.tnrCat && !o.communityCat
 
 /-- § 6-101(a): it is unlawful "to allow the dog to be at large without the owner or
 person in charge having direct physical control"; but the dog may be at large "on
 property that does not provide the animal with access to a sidewalk, street, or
 common areas". (b): the off-leash defense. -/
 def section6_101a (o : Outing) : Bool :=
-  !o.directControl && o.reachesStreet && !o.offLeashSite
+  !o.directControl && (o.reachesStreet || o.stakedToStreet) && !o.offLeashSite
 
 /-- A dog alone in its owner's fenced back yard. -/
 def fencedYard : Outing :=
@@ -234,12 +254,30 @@ theorem fenced_yard_readings :
     section6_101a fencedYard = false ∧
     section6_4 atLargeNarrow fencedYard = false := by decide
 
+/-- A dog walked on a leash on a public sidewalk is not at large on either reading;
+the same dog walking unleashed beside its owner is. -/
+example :
+    let walk : Outing :=
+      { directControl := true, onOwnersProperty := false, reachesStreet := true,
+        offLeashSite := false, tnrCat := false }
+    section6_4 atLargeLiteral walk = false ∧ section6_4 atLargeNarrow walk = false ∧
+    section6_101a walk = false ∧
+    section6_101a { walk with directControl := false } = true ∧
+    section6_4 atLargeLiteral { walk with stakedToStreet := true } = true := by decide
+
+/-- A roaming community cat is outside § 6-4. -/
+example : section6_4 atLargeLiteral
+    { directControl := false, onOwnersProperty := false, reachesStreet := true,
+      offLeashSite := false, tnrCat := false, communityCat := true } = false := by decide
+
 /-- Under the narrow reading, whenever § 6-4 does not reach a dog, neither does
 § 6-101(a). (For dogs, the specific § 6-101(a) would likely control the general § 6-4
 anyway, by the specific-over-general canon.) -/
 theorem narrow_reading_consistent (o : Outing) (h : section6_4 atLargeNarrow o = false)
-    (hc : o.tnrCat = false) : section6_101a o = false := by
-  cases o; simp_all [section6_4, atLargeNarrow, section6_101a]
+    (hc : o.tnrCat = false) (hcc : o.communityCat = false) : section6_101a o = false := by
+  obtain ⟨d, own, street, off, tnr, staked, cc⟩ := o
+  cases d <;> cases own <;> cases street <;> cases off <;> cases staked <;>
+    simp_all [section6_4, atLargeNarrow, section6_101a]
 
 /-- § 6-101(c)–(e): allowing a dangerous, aggressive or public nuisance dog to be
 at large, a fine for each day. -/
@@ -333,10 +371,17 @@ example :
 
 /-- § 6-7(14): a tether may not be "less than ten feet in length or five times the
 length of the dog measured from nose to the base of the tail, whichever is longer";
-nor hurt the dog, nor be unattached to a fitted collar or harness, nor "a chain".
-Lengths in inches. -/
-def tetherOk (tetherIn dogIn : Nat) (causesInjury fittedCollar isChain : Bool) : Bool :=
-  decide (max 120 (5 * dogIn) ≤ tetherIn) && !causesInjury && fittedCollar && !isChain
+nor, by its weight or construction, cause "injury or visible discomfort to the
+dog", nor be unattached to a fitted collar or harness, nor "a chain". Lengths in
+inches. -/
+def tetherOk (tetherIn dogIn : Nat) (causesInjury fittedCollar isChain : Bool)
+    (visibleDiscomfort : Bool := false) : Bool :=
+  decide (max 120 (5 * dogIn) ≤ tetherIn) && !causesInjury && !visibleDiscomfort &&
+  fittedCollar && !isChain
+
+/-- A 12-foot tether that visibly distresses a 24-inch dog is not allowed. -/
+example : tetherOk 144 24 false true false = true ∧
+    tetherOk 144 24 false true false (visibleDiscomfort := true) = false := by decide
 
 /-- For a dog 24 inches or longer, the five-times rule governs; shorter, ten feet. -/
 theorem tether_minimum (dogIn : Nat) :
@@ -356,13 +401,35 @@ def stableSizeOk (weightLb horseLenIn shortestWallIn areaSqIn : Nat) : Bool :=
   if weightLb ≤ 1000 then decide (14_400 ≤ areaSqIn)
   else decide (3 * horseLenIn ≤ 2 * shortestWallIn)
 
+/-- § 6-7(2)d.: what stands above the walls or partitions. -/
+inductive Grille where
+  | solid
+  | bars (gapIn : Nat) (toCeiling : Bool)
+  | mesh (openingIn : Nat) (toCeiling : Bool)
+  deriving DecidableEq, Repr
+
+/-- § 6-7(2)d.: "metal bars or heavygauge wire mesh extending to the ceiling to allow
+the horses to see each other"; bars "no more than three inches apart", mesh "openings
+of no more than two inches". -/
+def Grille.ok : Grille → Bool
+  | .solid => false
+  | .bars gap toCeiling => toCeiling && decide (gap ≤ 3)
+  | .mesh opening toCeiling => toCeiling && decide (opening ≤ 2)
+
 /-- § 6-7(2)b., d., e.: ceiling "at least ten feet, with a minimum clearance of three
-feet and six inches above the horse's head"; walls "at least eight feet tall"; mesh
-"openings of no more than two inches"; bars "no more than three inches apart"; doors
+feet and six inches above the horse's head"; walls "at least eight feet tall"; "For
+stables containing multiple horses", bars or mesh to the ceiling (`Grille.ok`); doors
 "at least seven feet in height and 45 inches wide". -/
-def stableBuildOk (ceilingIn headIn wallIn meshIn barGapIn doorHIn doorWIn : Nat) : Bool :=
+def stableBuildOk (ceilingIn headIn wallIn : Nat) (multipleHorses : Bool) (grille : Grille)
+    (doorHIn doorWIn : Nat) : Bool :=
   decide (120 ≤ ceilingIn) && decide (headIn + 42 ≤ ceilingIn) && decide (96 ≤ wallIn) &&
-  decide (meshIn ≤ 2) && decide (barGapIn ≤ 3) && decide (84 ≤ doorHIn) && decide (45 ≤ doorWIn)
+  (!multipleHorses || grille.ok) && decide (84 ≤ doorHIn) && decide (45 ≤ doorWIn)
+
+/-- Solid partitions fail a multiple-horse barn; a single-horse stall needs no bars
+or mesh, so the size of a window's mesh does not matter there. -/
+example : stableBuildOk 120 60 96 true .solid 84 45 = false ∧
+    stableBuildOk 120 60 96 true (.bars 3 true) 84 45 = true ∧
+    stableBuildOk 120 60 96 false (.mesh 4 false) 84 45 = true := by decide
 
 /-- Finding: a 1,001-pound horse 78 inches long may have a 117-by-117-inch stall,
 95 square feet; a 1,000-pound horse needs 100. The gap needs a horse over 1,000 pounds
@@ -482,12 +549,16 @@ after the date of the incident". An incident at hour `h` (below 24) of day 0 end
 theorem quarantine_fits_ten_days (h : Nat) (hh : h < 24) : h + quarantineHours ≤ 11 * 24 := by
   simp only [quarantineHours]; omega
 
-/-- § 6-17(b)(4): home quarantine needs the director's approval, "a current rabies
-vaccination at the time of the incident", and one of: confined in a building or secure
-enclosure; restrained without access to sidewalks, streets and common areas; under
-the owner's direct physical control. -/
-def homeQuarantineEligible (approved vaccinated confined restrained direct : Bool) : Bool :=
-  approved && vaccinated && (confined || restrained || direct)
+/-- § 6-17(b)(4): "The following dogs and cats may be quarantined" at home: with the
+director's approval, "a current rabies vaccination at the time of the incident", and
+one of: confined in a building or secure enclosure; restrained without access to
+sidewalks, streets and common areas; under the owner's direct physical control. -/
+def homeQuarantineEligible (dogOrCat approved vaccinated confined restrained direct : Bool) :
+    Bool :=
+  dogOrCat && approved && vaccinated && (confined || restrained || direct)
+
+/-- A vaccinated ferret confined indoors may not be quarantined at home. -/
+example : homeQuarantineEligible false true true true false false = false := by decide
 
 /-- § 6-17(b)(5): a private veterinarian's report "within 24 hours after the
 examination". -/
@@ -496,12 +567,15 @@ def vetReportOnTime (hoursAfterExam : Nat) : Bool := decide (hoursAfterExam ≤ 
 /-- § 6-17(b)(6): "fined not less than $100.00 nor more than $2,000.00". -/
 def quarantineFine : FineRange := ⟨dollars 100, dollars 2_000⟩
 
-/-- § 6-18.1: an animal quarantined at the BARC shelter "shall be sterilized"; one
-quarantined at home or at an approved private facility is exempt. § 6-18: a dog may not
-be released until microchipped and registered. -/
-def mustSterilize : QuarantinePlace → Bool
-  | .barcShelter => true
+/-- § 6-18.1: "any dog or cat that is quarantined at the BARC animal shelter ... shall
+be sterilized"; one quarantined at home or at an approved private facility is exempt.
+§ 6-18: a dog may not be released until microchipped and registered. -/
+def mustSterilize (dogOrCat : Bool) : QuarantinePlace → Bool
+  | .barcShelter => dogOrCat
   | _ => false
+
+example : mustSterilize true .barcShelter = true ∧ mustSterilize false .barcShelter = false := by
+  decide
 
 def mayRelease (microchipped registered : Bool) : Bool := microchipped && registered
 
@@ -564,6 +638,8 @@ inductive Kind where
   | chicken | turkey | goose | duck | peafowl | guinea | rabbit | guineaPig
   /-- parakeets, canaries, parrots, cockatoos, macaws "or similar birds" -/
   | cageBird
+  /-- § 6-31(a) "any other bird or fowl" (pigeons, quail and the like) -/
+  | otherBird
   deriving DecidableEq, Repr
 
 def Kind.isFowl : Kind → Bool
@@ -580,6 +656,8 @@ structure Keeping where
   distanceFt : Nat
   /-- § 6-33: kept for sale "in batteries or coops arranged inside of buildings" -/
   commercialInBuildings : Bool
+  /-- § 6-33: those buildings, batteries or coops are "in a sanitary condition" -/
+  commercialSanitary : Bool := true
   /-- § 6-34: "for purely public exhibition" -/
   publicShow : Bool
   /-- § 6-32(b): rabbits or guinea pigs "kept inside the residence ... at all times",
@@ -592,10 +670,40 @@ def within100 (ft : Nat) : Bool := decide (ft ≤ 100)
 
 /-- §§ 6-31(a), 6-32(a): keeping fowl (other than cage birds), rabbits or guinea pigs
 within 100 feet, "except as provided in sections 6-33 and 6-34" (for rabbits, 6-33 only,
-but § 6-34 applies "notwithstanding anything in this article"); § 6-32(b) indoors. -/
+but § 6-34 applies "notwithstanding anything in this article"); § 6-32(b) indoors.
+§ 6-34 does not name "any other bird or fowl", so showing does not excuse one. -/
 def locationOffense (k : Keeping) : Bool :=
-  k.kind != .cageBird && within100 k.distanceFt && !k.commercialInBuildings &&
-  !k.publicShow && !(!k.kind.isFowl && k.indoorsSanitary)
+  k.kind != .cageBird && within100 k.distanceFt &&
+  !(k.commercialInBuildings && k.commercialSanitary) &&
+  !(k.publicShow && k.kind != .otherBird) && !(!k.kind.isFowl && k.indoorsSanitary)
+
+/-- Pigeons penned 20 feet from a neighbor are banned, shown or not; so are chickens
+there, kept for sale in unsanitary coops. -/
+example :
+    let k : Keeping :=
+      { kind := .otherBird, male := false, distanceFt := 20,
+        commercialInBuildings := false, publicShow := false, indoorsSanitary := false }
+    locationOffense k = true ∧ locationOffense { k with publicShow := true } = true ∧
+    locationOffense { k with kind := .chicken, commercialInBuildings := true,
+                             commercialSanitary := false } = true := by decide
+
+/-- § 6-33: a commercial keeper of domestic fowl, rabbits or guinea pigs may not "allow
+the fowl or animals to roam in open pens on the ground", at any distance, and "shall
+remove all droppings" and "disinfect and deodorize" the buildings, batteries or coops
+"at least once each day". **A choice:** the daily cleaning is a duty of its own ("and he
+shall"), not a further condition of the § 6-31 exception. **A choice:** keeping "in
+batteries or coops arranged inside of buildings" is read only as the condition of that
+exception (`locationOffense`), so closed outdoor coops far from homes are not an offense
+here, though "may keep ... provided" can be read to require buildings everywhere
+(`CaseLaw.commercialOutdoorCoops`). -/
+def commercialOffense (commercial roamsOpenPens droppingsRemovedDaily disinfectedDaily : Bool) :
+    Bool :=
+  commercial && (roamsOpenPens || !droppingsRemovedDaily || !disinfectedDaily)
+
+/-- Chickens for sale loose in open ground pens, far from any home. -/
+example : commercialOffense true true true true = true ∧
+    commercialOffense true false true true = false ∧
+    commercialOffense false true false false = false := by decide
 
 /-- § 6-35: applies to those keeping "at least 100 feet from" homes and the like. -/
 def capApplies (k : Keeping) : Bool := decide (100 ≤ k.distanceFt)
@@ -622,11 +730,25 @@ def lotCap (areaSqFt : Nat) : Nat := 40 * max areaSqFt baseLot / baseLot
 example : keeperCap 8_125 = 30 ∧ lotCap 8_125 = 40 ∧ keeperCap 16_250 = 60 ∧
     lotCap 16_250 = 80 ∧ lotCap 1_000 = 40 := by decide
 
-/-- A keeping over the § 6-35 caps; `count` of this keeper, `lotCount` on the lot. The
-first sentence (30) reaches only keepers "at least 100 feet" away; the second
-("Additionally, no more than 40 ... shall be kept upon any lot") is not so limited. -/
+/-- § 6-35 lists "chickens, turkeys, geese, ducks, pea-fowls, rabbits, or guinea
+pigs": no cage birds, guineas or other birds. -/
+def Kind.capped : Kind → Bool
+  | .guinea | .cageBird | .otherBird => false
+  | _ => true
+
+/-- A keeping over the § 6-35 caps; `count` of this keeper, `lotCount` on the lot, both
+counting only the listed animals. The first sentence (30) reaches only keepers "at least
+100 feet" away; the second ("Additionally, no more than 40 ... shall be kept upon any
+lot") is not so limited. -/
 def overCap (k : Keeping) (count lotCount areaSqFt : Nat) : Bool :=
-  (capApplies k && decide (keeperCap areaSqFt < count)) || decide (lotCap areaSqFt < lotCount)
+  k.kind.capped &&
+  ((capApplies k && decide (keeperCap areaSqFt < count)) || decide (lotCap areaSqFt < lotCount))
+
+/-- Fifty canaries are not limited by § 6-35. -/
+example : overCap
+    { kind := .cageBird, male := false, distanceFt := 200,
+      commercialInBuildings := false, publicShow := false, indoorsSanitary := false }
+    50 50 8_125 = false := by decide
 
 /-- Finding: a commercial keeper 50 feet from a home, lawful under § 6-33, may keep 40
 birds on a base lot; at 150 feet, the same keeper is held to 30. Both are held to the
@@ -686,8 +808,16 @@ def dyeOffense (dyed petPurpose : Bool) : Bool := dyed && petPurpose
 
 /-! ## 4. Article III: wild animals -/
 
+/-- The classes in § 6-51's opening sentence, and everything else (arachnids, fish,
+insects). -/
+inductive AnimalClass where
+  | mammal | amphibian | reptile | fowl | other
+  deriving DecidableEq, Repr
+
 /-- Facts that decide whether § 6-51 makes an animal "wild". -/
 structure Creature where
+  /-- "any mammal, amphibian, reptile or fowl" -/
+  animalClass : AnimalClass
   /-- named in § 6-51's list (lions, tigers, bears, wolves, raccoons, ...) -/
   named : Bool
   /-- a monkey species' average adult weight, pounds -/
@@ -711,17 +841,23 @@ is 20 pounds or more", "any snake that will grow to a length greater than eight 
 "hybrids up to the third generation", "fowl larger than a macaw". -/
 def wildLiteral (c : Creature) : Bool :=
   !c.excluded &&
-  (c.wildByNature || c.named || (c.monkeyLb.map fun x => decide (20 ≤ x)).getD false ||
+  ((c.wildByNature && c.animalClass != .other) || c.named ||
+   (c.monkeyLb.map fun x => decide (20 ≤ x)).getD false ||
    (c.snakeIn.map fun x => decide (96 < x)).getD false || c.venomousReptile ||
    (c.catHybridGen.map fun x => decide (x ≤ 3)).getD false || c.fowlLargerThanMacaw ||
    c.endangeredOrMigratory)
 
-/-- § 6-51, its list read through the lead-in "a species that is wild by nature". -/
-def wildLeadIn (c : Creature) : Bool := wildLiteral c && c.wildByNature
+/-- § 6-51, its list read through the lead-in "a species that is wild by nature". The
+lead-in does not limit the separate sentence "The term shall also include any animal
+listed as an 'endangered species' ... or any fowl protected by the Federal Migratory
+Bird Treaty Act". -/
+def wildLeadIn (c : Creature) : Bool :=
+  wildLiteral c && (c.wildByNature || c.endangeredOrMigratory)
 
 /-- A domestic turkey. -/
 def turkey : Creature :=
-  { named := false, monkeyLb := none, snakeIn := none, venomousReptile := false,
+  { animalClass := .fowl, named := false, monkeyLb := none, snakeIn := none,
+    venomousReptile := false,
     catHybridGen := none, fowlLargerThanMacaw := true, endangeredOrMigratory := false,
     excluded := false, wildByNature := false }
 
@@ -730,12 +866,20 @@ forbids, though Article II regulates keeping it; through the lead-in it is not. 
 theorem turkey_is_wild_on_the_list : wildLiteral turkey = true ∧ wildLeadIn turkey = false := by
   decide
 
+/-- A dangerous scorpion is outside the definition; a protected songbird is inside it
+on either reading. -/
+example : wildLiteral { turkey with animalClass := .other, fowlLargerThanMacaw := false,
+                                    wildByNature := true } = false ∧
+    wildLeadIn { turkey with fowlLargerThanMacaw := false,
+                             endangeredOrMigratory := true } = true := by decide
+
 /-- An eight-foot snake is not on the list; 97 inches is. -/
 example : wildLiteral { turkey with fowlLargerThanMacaw := false, snakeIn := some 96 } = false ∧
     wildLiteral { turkey with fowlLargerThanMacaw := false, snakeIn := some 97 } = true := by decide
 
-/-- § 6-52(d): the affirmative defenses, each requiring possession "in accordance with
-all applicable state and federal laws". -/
+/-- The affirmative defenses to § 6-52: those of § 6-52(d), each requiring possession
+"in accordance with all applicable state and federal laws", and those of § 6-58(a) and
+(b). -/
 structure WildDefense where
   lawfulUnderStateFederal : Bool
   vetHospital : Bool
@@ -746,17 +890,50 @@ structure WildDefense where
   carrierCaged : Bool
   /-- (6) a § 6-54 permit or registration -/
   productionPermit : Bool
-  /-- (7) transport under § 6-58 -/
+  /-- (7), and § 6-58(b) on its own: the production-site defense (`filmDefense`) -/
   film6_58 : Bool
+  /-- § 6-58(a): the vehicle-transport defense (`vehicleDefense`) -/
+  vehicle6_58a : Bool := false
   deriving DecidableEq, Repr
 
+/-- The § 6-52(d) defenses need lawful possession. Those of § 6-58(a) and (b) are each
+stated as "an affirmative defense to prosecution under section 6-52" with no such
+condition. **A choice:** they stand on their own words, although § 6-52(d)(7) also lists
+transport "for use in film making and other productions, under section 6-58" among the
+defenses that need lawful possession, which can be read to carry that condition, and the
+production purpose, into § 6-58. -/
 def WildDefense.applies (d : WildDefense) : Bool :=
-  d.lawfulUnderStateFederal &&
-  (d.vetHospital || d.accreditedZoo || d.humaneShelterForTransfer || d.researchTeaching ||
-   d.carrierCaged || d.productionPermit || d.film6_58)
+  (d.lawfulUnderStateFederal &&
+   (d.vetHospital || d.accreditedZoo || d.humaneShelterForTransfer || d.researchTeaching ||
+    d.carrierCaged || d.productionPermit)) || d.film6_58 || d.vehicle6_58a
 
 /-- § 6-52(a). -/
 def wildOffense (isWild : Bool) (d : WildDefense) : Bool := isWild && !d.applies
+
+/-- § 6-52(b): the owner or person in control of property may not "knowingly permit any
+other person to be in possession of a wild animal" on it. `d`: the defenses open to the
+person cited. -/
+def permitOffense (controlsPremises knowinglyPermits otherPossessesWild : Bool)
+    (d : WildDefense) : Bool :=
+  controlsPremises && knowinglyPermits && otherPossessesWild && !d.applies
+
+/-- § 6-58(a): transported "by vehicle upon the public streets" and so secured that it
+could not escape, could not touch "any person who was not also within or upon the
+vehicle", nor the driver while the vehicle was in motion. -/
+def vehicleDefense (onPublicStreets noEscape noOutsideContact noDriverContact : Bool) : Bool :=
+  onPublicStreets && noEscape && noOutsideContact && noDriverContact
+
+/-- With no § 6-52(d) ground: a landlord who knowingly lets a tenant keep a cougar
+offends, and a caged tiger driven through the city has the § 6-58(a) defense. -/
+example :
+    let d : WildDefense :=
+      { lawfulUnderStateFederal := false, vetHospital := false, accreditedZoo := false,
+        humaneShelterForTransfer := false, researchTeaching := false, carrierCaged := false,
+        productionPermit := false, film6_58 := false }
+    permitOffense true true true d = true ∧ permitOffense true false true d = false ∧
+    wildOffense true d = true ∧
+    wildOffense true { d with vehicle6_58a := vehicleDefense true true true true } = false ∧
+    wildOffense true { d with film6_58 := true } = false := by decide
 
 /-- § 6-53: "not less than $500.00, nor more than $2,000.00. Each wild animal ... and
 each day ... shall constitute ... a separate offense." -/
@@ -820,8 +997,13 @@ days". -/
 def wildRedeemable (impoundments days : Nat) (licensed healthy affidavit : Bool) : Bool :=
   impoundments == 1 && decide (days ≤ 7) && licensed && healthy && affidavit
 
-def mayDestroyWild (daysSinceImpound : Nat) (placementPracticable : Bool) : Bool :=
-  !placementPracticable && decide (30 < daysSinceImpound)
+def mayDestroyWild (daysSinceImpound : Nat) (placementPracticable : Bool)
+    (destructionProhibited : Bool := false) : Bool :=
+  !placementPracticable && decide (30 < daysSinceImpound) && !destructionProhibited
+
+/-- "if destruction is not prohibited by state or federal law". -/
+example : mayDestroyWild 31 false = true ∧
+    mayDestroyWild 31 false (destructionProhibited := true) = false := by decide
 
 example : wildRedeemable 2 1 true true true = false := by decide
 
@@ -857,18 +1039,57 @@ example : tooManyPets 3 3 true 50 combinationTotal = false := by decide
 
 /-- § 6-85 microchip and § 6-94(a) rabies vaccination: required from "four months of
 age or older". § 6-94(b): the defendant may show the animal is under four months,
-vaccinated, or that vaccination is "medically inadvisable". Age in months. -/
-def microchipOffense (ageMonths : Nat) (chipped : Bool) : Bool :=
-  decide (4 ≤ ageMonths) && !chipped
+vaccinated, or that vaccination is "medically inadvisable". Age in months. Both reach
+those who "own, possess or have control", so not a community cat (§ 6-1). -/
+def microchipOffense (ageMonths : Nat) (chipped : Bool) (communityCat : Bool := false) : Bool :=
+  decide (4 ≤ ageMonths) && !chipped && !communityCat
 
-def vaccinationOffense (ageMonths : Nat) (current inadvisable : Bool) : Bool :=
-  decide (4 ≤ ageMonths) && !current && !inadvisable
+def vaccinationOffense (ageMonths : Nat) (current inadvisable : Bool)
+    (communityCat : Bool := false) : Bool :=
+  decide (4 ≤ ageMonths) && !current && !inadvisable && !communityCat
+
+/-- The facts § 6-86(b)'s three defenses turn on. -/
+structure Registrant where
+  resident : Bool
+  /-- days a nonresident has been "keeping the subject animal in the city" -/
+  daysKeptInCity : Nat
+  /-- days the owner has been "a resident of this city" -/
+  daysResident : Nat
+  /-- "the animal had been abandoned or lost" and the holder is its temporary owner -/
+  abandonedOrLost : Bool
+  /-- days the temporary owner "has had the dog or cat" -/
+  daysHeld : Nat
+  deriving DecidableEq, Repr
+
+/-- § 6-86(b)(1)–(3). -/
+def registrationDefense (r : Registrant) : Bool :=
+  (!r.resident && decide (r.daysKeptInCity < 30)) ||
+  (r.resident && decide (r.daysResident < 30)) ||
+  (r.abandonedOrLost && decide (r.daysHeld < 30))
 
 /-- § 6-86(a): register "before the animal attains four months of age"; update contact
-or ownership "within 30 days"; (b) defenses: a nonresident here "fewer than 30 days", a
-resident "for fewer than 30 days", a found animal held "fewer than 30 days". -/
-def registrationOffense (ageMonths : Nat) (registered : Bool) (daysInCity : Nat) : Bool :=
-  decide (4 ≤ ageMonths) && !registered && !decide (daysInCity < 30)
+or ownership "within 30 days"; (b) the defenses. It reaches the "owner or custodian", so
+not a community cat (§ 6-1). -/
+def registrationOffense (ageMonths : Nat) (registered : Bool) (r : Registrant)
+    (communityCat : Bool := false) : Bool :=
+  decide (4 ≤ ageMonths) && !registered && !registrationDefense r && !communityCat
+
+/-- A ten-year resident who brought a new dog home 10 days ago has no defense; a
+newcomer of 10 days does. -/
+example :
+    let r : Registrant :=
+      { resident := true, daysKeptInCity := 10, daysResident := 3_650,
+        abandonedOrLost := false, daysHeld := 10 }
+    registrationOffense 5 false r = true ∧
+    registrationOffense 5 false { r with daysResident := 10 } = false ∧
+    registrationOffense 5 false { r with abandonedOrLost := true } = false := by decide
+
+/-- A community cat needs no chip, vaccination or registration from its caretaker. -/
+example : microchipOffense 24 false (communityCat := true) = false ∧
+    vaccinationOffense 24 false false (communityCat := true) = false ∧
+    registrationOffense 24 false
+      { resident := true, daysKeptInCity := 400, daysResident := 400,
+        abandonedOrLost := false, daysHeld := 400 } (communityCat := true) = false := by decide
 
 /-- § 6-87(a): which registration, and whether the initial fee is waived. (a)(3)
 seniors "60 years of age or older shall obtain a sterilized pet registration for each
@@ -893,7 +1114,7 @@ structure RegHistory where
   /-- (4) a change of the owner's address -/
   addressChange : Option Nat
   addressAmended : Bool
-  /-- (5) issuance day, if vaccination is "medically inadvisable" -/
+  /-- (5) issuance day (`Day.n`), if vaccination is "medically inadvisable" -/
   inadvisableIssued : Option Nat
   deriving DecidableEq, Repr
 
@@ -903,13 +1124,13 @@ def optMin : Option Nat → Option Nat → Option Nat
   | none, b => b
 
 /-- § 6-89(a): a registration expires "upon the first occurrence" of the events; (3)
-and (4) on "the 30th calendar day following" a change, "unless ... amended". **A
-choice:** (5) "the anniversary" is 365 days. -/
+and (4) on "the 30th calendar day following" a change, "unless ... amended"; (5) on
+"the anniversary of the issuance", a calendar year later. -/
 def expiry (r : RegHistory) : Option Nat :=
   [r.vaccinationExpires, r.death,
    if r.ownerAmended then none else r.ownerChange.map (· + 30),
    if r.addressAmended then none else r.addressChange.map (· + 30),
-   r.inadvisableIssued.map (· + 365)].foldl optMin none
+   r.inadvisableIssued.map fun x => (anniversary ⟨x⟩ 1).n].foldl optMin none
 
 /-- § 6-90(a): a registration issues on a vaccination certificate, "subject to the
 affirmative defenses provided in section 6-94", one of which is age under four months. -/
@@ -922,7 +1143,10 @@ def noEvents : RegHistory :=
     addressChange := none, addressAmended := false, inadvisableIssued := none }
 
 /-- Finding: a three-month-old puppy may be registered with no vaccination evidenced,
-and with no death or change its registration has no expiry date. -/
+and with no death or change its registration has no expiry date. **A choice:** Health
+and Safety Code § 826.021(c) ("may not register ... an animal that has not been
+vaccinated in accordance with this section") is read not to reach a puppy that
+§ 826.021(a) does not yet require to be vaccinated. -/
 theorem puppy_registration_never_expires :
     mayIssue 3 false false = true ∧ expiry noEvents = none := by decide
 
@@ -930,6 +1154,11 @@ theorem puppy_registration_never_expires :
 first and is not amended. -/
 example : expiry { noEvents with vaccinationExpires := some 400, addressChange := some 100 } =
     some 130 := by decide
+
+/-- Issued 1 June 2027 with vaccination inadvisable: expires 1 June 2028, although 29
+February falls between. -/
+example : expiry { noEvents with inadvisableIssued := some (date 2027 6 1).n } =
+    some (date 2028 6 1).n := by decide
 
 /-- § 6-89(a)(6): a late fee "if the applicant fails to obtain both a current rabies
 vaccination and a renewed registration". Reading 1: fails at both. Reading 2: fails to
@@ -959,36 +1188,68 @@ structure Tags where
   microchip : Bool
   idTag : Bool
   vetTagCurrent : Bool
-  /-- days a city license tag is past expiration (`some 0`: current); none: no tag -/
-  cityTagPastDays : Option Nat
+  /-- a city license tag's expiration date (one still to come: current); none: no tag -/
+  cityTagExpires : Option Day
+  /-- age in months -/
+  ageMonths : Nat := 12
   deriving DecidableEq, Repr
+
+/-- "a city license tag more than one year past the expiration date", a calendar year
+(§ 1-2): `today` is after the first anniversary of the expiration. -/
+def cityTagStale (t : Tags) (today : Day) : Bool :=
+  (t.cityTagExpires.map fun e => decide ((anniversary e 1).n < today.n)).getD false
 
 /-- § 6-102(b): the owner is notified if the dog "has a microchip or is wearing a city
 license tag not more than one year past the expiration date, a current local
 veterinarian's vaccination tag, or an identification tag". -/
-def noticeRequired (t : Tags) : Bool :=
-  t.microchip || t.idTag || t.vetTagCurrent || (t.cityTagPastDays.map fun x => decide (x ≤ 365)).getD false
+def noticeRequired (t : Tags) (today : Day) : Bool :=
+  t.microchip || t.idTag || t.vetTagCurrent || (t.cityTagExpires.isSome && !cityTagStale t today)
 
-/-- § 6-102(b): chipped or tagged dogs "shall be held ... for six calendar days". -/
-def sixDayHold (t : Tags) : Bool := t.microchip || t.idTag || t.vetTagCurrent
+/-- § 6-138(6): "Notwithstanding any other provisions of this chapter", an animal
+"under four months of age" surrendered or picked up becomes BARC's property "upon
+delivery". -/
+def immediateTitle (ageMonths : Nat) : Bool := decide (ageMonths < 4)
 
-/-- § 6-102(c): "any dog without an identification tag, a microchip, or a current local
-veterinarian's vaccination tag, or any dog with a city license tag more than one year
-past the expiration date shall be held ... for a period of 48 hours". -/
-def fortyEightHourHold (t : Tags) : Bool :=
-  !sixDayHold t || (t.cityTagPastDays.map fun x => decide (365 < x)).getD false
+/-- § 6-102(b): a microchip, identification tag or current veterinarian's tag. -/
+def identified (t : Tags) : Bool := t.microchip || t.idTag || t.vetTagCurrent
+
+/-- § 6-102(b): chipped or tagged dogs "shall be held ... for six calendar days", unless
+title has already passed under § 6-138(6). -/
+def sixDayHold (t : Tags) : Bool := !immediateTitle t.ageMonths && identified t
+
+/-- § 6-102(c): "Except as provided in section 6-138(6) of this Code, any dog without
+an identification tag, a microchip, or a current local veterinarian's vaccination tag, or
+any dog with a city license tag more than one year past the expiration date shall be held
+... for a period of 48 hours". -/
+def fortyEightHourHold (t : Tags) (today : Day) : Bool :=
+  !immediateTitle t.ageMonths && (!identified t || cityTagStale t today)
 
 /-- Finding: a chipped dog wearing a two-year-stale city tag falls under both holds. -/
 theorem holding_periods_overlap :
     let t : Tags :=
       { microchip := true, idTag := false, vetTagCurrent := false,
-        cityTagPastDays := some 730 }
-    sixDayHold t = true ∧ fortyEightHourHold t = true := by decide
+        cityTagExpires := some (date 2024 12 23) }
+    sixDayHold t = true ∧ fortyEightHourHold t (date 2026 12 23) = true := by decide
 
-/-- Every dog falls under at least one hold. -/
-theorem every_dog_held (t : Tags) : sixDayHold t || fortyEightHourHold t := by
-  rcases t with ⟨m, i, v, c⟩
-  cases m <;> cases i <;> cases v <;> simp [sixDayHold, fortyEightHourHold]
+/-- A tag that expired 1 June 2027 is not yet "more than one year past" on 1 June 2028,
+366 days later. -/
+example :
+    let t : Tags :=
+      { microchip := true, idTag := false, vetTagCurrent := false,
+        cityTagExpires := some (date 2027 6 1) }
+    fortyEightHourHold t (date 2028 6 1) = false ∧
+    fortyEightHourHold t (date 2028 6 2) = true := by decide
+
+/-- Every dog four months old or older falls under at least one hold. -/
+theorem every_dog_held (t : Tags) (today : Day) (h : immediateTitle t.ageMonths = false) :
+    sixDayHold t || fortyEightHourHold t today := by
+  rcases t with ⟨m, i, v, c, a⟩
+  cases m <;> cases i <;> cases v <;> simp_all [sixDayHold, fortyEightHourHold, identified]
+
+/-- A dog under four months old falls under neither. -/
+theorem puppy_not_held (t : Tags) (today : Day) (h : immediateTitle t.ageMonths = true) :
+    sixDayHold t = false ∧ fortyEightHourHold t today = false := by
+  simp [sixDayHold, fortyEightHourHold, h]
 
 /-- § 6-102(b): mailed notice is "deemed to be received on the earlier of the date it is
 actually received, or the third day following the date upon which the notice was
@@ -1006,9 +1267,9 @@ would give it the six-day hold, but (b) names the two separately. -/
 theorem mailed_notice_after_title_passes :
     let t : Tags :=
       { microchip := false, idTag := false, vetTagCurrent := false,
-        cityTagPastDays := some 0 }
-    noticeRequired t = true ∧ sixDayHold t = false ∧ fortyEightHourHold t = true ∧
-    2 < deemedReceived 0 10 := by decide
+        cityTagExpires := some (date 2027 6 1) }
+    noticeRequired t (date 2026 12 23) = true ∧ sixDayHold t = false ∧
+    fortyEightHourHold t (date 2026 12 23) = true ∧ 2 < deemedReceived 0 10 := by decide
 
 /-! ### Division 4: breeders and sales -/
 
@@ -1017,9 +1278,15 @@ inductive Breeder where
   deriving DecidableEq, Repr
 
 /-- § 6-111: a breeder of any kind needs "a valid breeder's permit". § 6-114: it
-"shall expire one year from the date of issuance". Days since issuance. -/
-def breederOffense (isBreeder : Bool) (daysSinceIssue : Option Nat) : Bool :=
-  isBreeder && !((daysSinceIssue.map fun x => decide (x < 365)).getD false)
+"shall expire one year from the date of issuance", a calendar year (§ 1-2). `issued`:
+the permit's date of issuance, if any. **A choice:** the permit has expired on the first
+anniversary itself (`CaseLaw.firstAnniversary`). -/
+def breederOffense (isBreeder : Bool) (issued : Option Day) (today : Day) : Bool :=
+  isBreeder && !((issued.map fun i => decide (today.n < (anniversary i 1).n)).getD false)
+
+/-- A permit of 1 June 2027 is still good on 31 May 2028, 365 days later. -/
+example : breederOffense true (some (date 2027 6 1)) (date 2028 5 31) = false ∧
+    breederOffense true (some (date 2027 6 1)) (date 2028 6 1) = true := by decide
 
 /-- § 6-112(d): the director "shall deny" a permit if the applicant fails to complete
 the application, restrain or care for the animals, meet the permit's requirements, or pay;
@@ -1073,9 +1340,28 @@ theorem store_defense_dates_meet (d : Day) (h : date 2022 1 19 ≤ d) :
   · simp [h', hd]; omega
   · simp [h', hd]; omega
 
+/-- § 6-118(c): no pet store, feed store "or other related retail establishment" may
+"sell or offer for sale" any canine or feline "not sourced from a municipal or county
+animal shelter, or a humane organization". (c)(2) the defense for a store "fully
+permitted under this division and in operation prior to January 19, 2022", lost if its
+permit lapses or it no longer complies with § 6-111. -/
+def retailSourcingOffense (retail canineOrFeline fromShelterOrHumane : Bool)
+    (permittedAndOperatingBefore lapsedOrNoncompliant : Bool) (sold : Day) : Bool :=
+  retail && canineOrFeline && !fromShelterOrHumane &&
+  !(permittedAndOperatingBefore && !lapsedOrNoncompliant && storeDefenseOpen sold)
+
+/-- A breeder's puppy offered by a pet store today; in 2022 an established store had
+the defense. -/
+example : retailSourcingOffense true true false true false (date 2026 12 23) = true ∧
+    retailSourcingOffense true true false true false (date 2022 6 1) = false ∧
+    retailSourcingOffense true true true false false (date 2026 12 23) = false := by decide
+
 /-- § 6-118(c)(1): sourcing records kept "for a minimum of one year from the date of
 the sale". -/
-def recordsKept (daysKept : Nat) : Bool := decide (365 ≤ daysKept)
+def recordsKept (sold discarded : Day) : Bool := decide ((anniversary sold 1).n ≤ discarded.n)
+
+example : recordsKept (date 2027 6 1) (date 2028 5 31) = false ∧
+    recordsKept (date 2027 6 1) (date 2028 6 1) = true := by decide
 
 /-- § 6-119: "A violation of this division shall constitute a Class C misdemeanor." -/
 def breederPenalty : FineRange := ⟨0, dollars (maxFine .classC)⟩
@@ -1089,10 +1375,6 @@ before January first of each year"; (c) a humane organization's shelter pays no 
 needs the license. No proration: a facility opened December 31 pays the full year. -/
 def facilityFeeDue (operatesThisYear humaneShelter : Bool) : Bool :=
   operatesThisYear && !humaneShelter
-
-/-- § 6-122(b): "Upon submission of a complete application and payment of the license
-fee, an applicant shall be entitled to receive a license." -/
-def entitledToLicense (complete paid : Bool) : Bool := complete && paid
 
 /-- § 6-124(b): notice "within ten calendar days" of a change in name, address,
 management, or "ten percent or more of the outstanding shares". -/
@@ -1119,12 +1401,54 @@ def mayDowngrade (warnedOccasions suspensions : Nat) (cruelty employsCruel : Boo
   !(decide (2 ≤ warnedOccasions) || decide (2 ≤ suspensions) || cruelty || employsCruel)
 
 /-- § 6-126 deadlines in days: hearing "not later than seven business days" after notice;
-animals removed "no later than ten calendar days" after the order; reinspection "no
-event later than three business days"; no new license "within one year" of revocation. -/
+(e), (j) animals removed "no later than ten calendar days after receipt by the
+licensee, his agent or his employee" of the order; reinspection "no event later than three
+business days"; (l) no new license "within one year of the date a license has been
+revoked". **A choice:** the first anniversary is still "within one year"
+(`CaseLaw.firstAnniversary`). -/
 def suspensionHearingDue (notice : Day) : Day := plusBusinessDays noHolidays notice 7
-def removalDue (order : Day) : Day := Day.plus order 10
+def removalDue (received : Day) : Day := Day.plus received 10
 def reinspectionDue (request : Day) : Day := plusBusinessDays noHolidays request 3
-def relicenseBarred (revoked today : Day) : Bool := decide (today.n < revoked.n + 365)
+def relicenseBarred (revoked today : Day) : Bool := decide (today.n ≤ (anniversary revoked 1).n)
+
+/-- An order received 8 June allows until 18 June. -/
+example : removalDue (received := date 2027 6 8) = date 2027 6 18 := by decide
+
+/-- A license revoked 1 June 2027 is still within one year on 31 May 2028. -/
+example : relicenseBarred (date 2027 6 1) (date 2028 5 31) = true ∧
+    relicenseBarred (date 2027 6 1) (date 2028 6 2) = false := by decide
+
+/-- The facts § 6-126(l) asks about when a license has been revoked. -/
+structure PriorRevocation where
+  /-- the applicant is "the same licensee" -/
+  sameLicensee : Bool
+  /-- "convicted of any offense involving cruelty to animals" -/
+  crueltyConviction : Bool
+  revoked : Day
+  today : Day
+  sameLocation : Bool
+  /-- "adequate precautions have been taken" -/
+  precautionsShown : Bool
+  deriving DecidableEq, Repr
+
+/-- § 6-126(l): "no license shall be issued to the same licensee" after a cruelty
+conviction or within one year of revocation, "and no license shall be issued for the same
+location unless" precautions are shown. -/
+def PriorRevocation.bars (p : PriorRevocation) : Bool :=
+  (p.sameLicensee && (p.crueltyConviction || relicenseBarred p.revoked p.today)) ||
+  (p.sameLocation && !p.precautionsShown)
+
+/-- § 6-122(b): "Upon submission of a complete application and payment of the license
+fee, an applicant shall be entitled to receive a license", subject to § 6-126(l). -/
+def entitledToLicense (complete paid : Bool) (prior : Option PriorRevocation := none) : Bool :=
+  complete && paid && !((prior.map PriorRevocation.bars).getD false)
+
+/-- A former licensee convicted of cruelty pays for a complete application in vain. -/
+example : entitledToLicense true true = true ∧
+    entitledToLicense true true (some
+      { sameLicensee := true, crueltyConviction := true, revoked := date 2020 1 1,
+        today := date 2026 12 23, sameLocation := false, precautionsShown := false }) = false := by
+  decide
 
 /-- A third noise conviction in twelve months is a ground; two are not. -/
 example : suspensionGround false false false 2 = false ∧
@@ -1149,23 +1473,51 @@ Article III wild animals. -/
 def articleVApplies (estray wild : Bool) : Bool := !estray && !wild
 
 /-- § 6-137(a)(1)d.: "Records from a veterinarian showing vaccinations administered within
-the previous 12 months" prove ownership. Days since the vaccination. -/
-def vetRecordProvesOwnership (daysSince : Nat) : Bool := decide (daysSince ≤ 365)
+the previous 12 months" prove ownership: 12 calendar months (§ 1-2). -/
+def vetRecordProvesOwnership (vaccinated today : Day) : Bool :=
+  decide (today.n ≤ (plusMonths vaccinated 12).n)
+
+/-- 1 June 2027 to 1 June 2028 is 366 days and still 12 months. -/
+example : vetRecordProvesOwnership (date 2027 6 1) (date 2028 6 1) = true ∧
+    vetRecordProvesOwnership (date 2027 6 1) (date 2028 6 2) = false := by decide
 
 /-- § 6-137(a)(4), (6): an animal "implanted with a registered microchip" pays no
-impoundment fee and no boarding "for the first six days". Days boarded and the days
-charged. -/
-def boardingDaysCharged (registeredChip : Bool) (days : Nat) : Nat :=
-  if registeredChip then days - 6 else days
+impoundment fee and no boarding "for the first six days"; and for a claim "on the first
+business day after a holiday", "no boarding fee shall be charged for the immediately
+preceding holiday unless the holiday was within the period of quarantine". `holidayDay`:
+which day of boarding (1 the first) that holiday was, when the claim is so made. Days
+boarded and the days charged. -/
+def boardingDaysCharged (registeredChip : Bool) (days : Nat)
+    (holidayDay : Option Nat := none) (holidayInQuarantine : Bool := false) : Nat :=
+  let charged := if registeredChip then days - 6 else days
+  let free := if registeredChip then 6 else 0
+  let waived := (holidayDay.map fun k => decide (free < k) && decide (k ≤ days)).getD false
+  if waived && !holidayInQuarantine then charged - 1 else charged
+
+/-- An unchipped dog boarded three days, one a holiday, is charged two. A holiday within
+a chipped dog's six free days takes nothing more off. -/
+example : boardingDaysCharged false 3 (holidayDay := some 3) = 2 ∧
+    boardingDaysCharged false 3 (holidayDay := some 3) (holidayInQuarantine := true) = 3 ∧
+    boardingDaysCharged true 9 (holidayDay := some 4) = 3 := by decide
 
 example : boardingDaysCharged true 6 = 0 ∧ boardingDaysCharged true 9 = 3 ∧
     boardingDaysCharged false 9 = 9 := by decide
 
 /-- § 6-137(a)(5): an unsterilized dog or cat is sterilized before redemption unless it has
 a valid unsterilized registration, is found sterilized, is too young, or a veterinarian
-certifies sterilization or a serious medical condition. -/
-def sterilizeOnRedemption (sterilized unsterilizedReg tooYoung certificate : Bool) : Bool :=
-  !sterilized && !unsterilizedReg && !tooYoung && !certificate
+certifies sterilization or a serious medical condition. § 6-96 revokes that registration
+of an animal impounded at large "two or more times" (`atLargeImpounds`, this one counted)
+and requires sterilization. **A choice:** § 6-96 removes only the registration exception;
+those for age and medical condition stay. -/
+def sterilizeOnRedemption (sterilized unsterilizedReg tooYoung certificate : Bool)
+    (atLargeImpounds : Nat := 0) : Bool :=
+  !sterilized && !(unsterilizedReg && !revokeUnsterilized atLargeImpounds) && !tooYoung &&
+  !certificate
+
+/-- A registered, unsterilized dog is spared on its first at-large impoundment, not on its
+second. -/
+example : sterilizeOnRedemption false true false false 1 = false ∧
+    sterilizeOnRedemption false true false false 2 = true := by decide
 
 /-- The subsections of § 6-137. -/
 inductive Sub6_137 where
@@ -1192,10 +1544,6 @@ unexpired vaccination, age "less than four months", a certificate that vaccinati
 "medically inadvisable", or illness. -/
 def mayLeaveUnvaccinated (proof : Bool) (ageMonths : Nat) (inadvisable ill : Bool) : Bool :=
   proof || decide (ageMonths < 4) || inadvisable || ill
-
-/-- § 6-138(6): an animal "under four months of age" surrendered or picked up becomes
-BARC's property "upon delivery". -/
-def immediateTitle (ageMonths : Nat) : Bool := decide (ageMonths < 4)
 
 /-- § 6-140(b): failing the terms of a sterilization agreement, including proof "within
 the timeframe specified". -/
@@ -1304,12 +1652,23 @@ example : biteException false true false false true 10 false false false = true 
     biteException true true false false true 10 false false false = false := by decide
 
 /-- § 6-154(a): by "the 30th calendar day" the owner of a dangerous dog must chip, license
-and tag it, muzzle and leash it ("no longer than six feet") outside a secure enclosure,
-sterilize it, and insure "at least $100,000.00". (b) or deliver the dog by the same day. -/
-def dangerousDogCompliant (chipped licensed muzzled : Bool) (leashIn : Nat)
-    (enclosed sterilized : Bool) (insurance : Cents) : Bool :=
-  chipped && licensed && muzzled && decide (leashIn ≤ 72) && enclosed && sterilized &&
-  decide (dollars 100_000 ≤ insurance)
+and tag it; (4) "at any time the dog is not in a secure enclosure", muzzle it and restrain
+it on a leash "no longer than six feet", "of sufficient strength to control the dog", and
+"in the direct physical control of a person capable of controlling the dog"; (6) sterilize
+it; (7) insure "at least $100,000.00". (b) or deliver the dog by the same day.
+`inEnclosure`: the dog is now in a `secureEnclosure`; the leash facts count only if not. -/
+def dangerousDogCompliant (chipped licensed inEnclosure muzzled : Bool) (leashIn : Nat)
+    (leashStrong inDirectControl sterilized : Bool) (insurance : Cents) : Bool :=
+  chipped && licensed &&
+  (inEnclosure || (muzzled && decide (leashIn ≤ 72) && leashStrong && inDirectControl)) &&
+  sterilized && decide (dollars 100_000 ≤ insurance)
+
+/-- A muzzled dog tied to a post on a six-foot leash, nobody holding it, is not
+compliant. -/
+example : dangerousDogCompliant true true false true 72 true false true (dollars 100_000) = false ∧
+    dangerousDogCompliant true true false true 72 true true true (dollars 100_000) = true ∧
+    dangerousDogCompliant true true true false 0 false false true (dollars 100_000) = true := by
+  decide
 
 def dangerousDogDeadline (learned : Day) : Day := Day.plus learned 30
 
@@ -1362,19 +1721,38 @@ theorem dangerous_dog_at_large_two_penalties :
     dangerousAtLargeFine = ⟨dollars 500, dollars 2_000⟩ ∧ articleVIFine 1 = ⟨0, dollars 500⟩ ∧
     dangerousAtLargeFine.lo = (articleVIFine 1).hi := by decide
 
-/-- § 6-165(a): by "the 30th calendar day", an aggressive dog is chipped, licensed and
-tagged, leashed ("no longer than six feet") outside a fenced area "At least six feet in
-height", and sterilized. -/
-def aggressiveDogCompliant (chipped licensed : Bool) (leashIn fenceIn : Nat) (sterilized : Bool) :
+/-- § 6-165(a)(4): "a fenced area or a structure" that is a. "At least six feet in
+height"; b. large enough "to allow the dog to move freely"; c. "Locked"; d., e. able to
+keep the public out and the dog in; f. "Clearly marked as containing an aggressive dog". -/
+def aggressiveEnclosure (heightIn : Nat) (roomy locked keepsOut escapeProof marked : Bool) :
     Bool :=
-  chipped && licensed && decide (leashIn ≤ 72) && decide (72 ≤ fenceIn) && sterilized
+  decide (72 ≤ heightIn) && roomy && locked && keepsOut && escapeProof && marked
 
-/-- §§ 6-166, 6-169: appeal "not later than five calendar days" after the order; hearing
-"within ten calendar days" of the appeal's receipt; the hearing officer's order "in no event
-more than five business days" after. -/
-def aggressiveAppealDue (order : Day) : Day := Day.plus order 5
+/-- § 6-165(a): by "the 30th calendar day", an aggressive dog is chipped, licensed and
+tagged, and sterilized; (3) "at any time the dog is not in" such an area or structure
+(`inEnclosure`: it is now in one meeting `aggressiveEnclosure`), it is on a leash "of
+sufficient strength to control the dog, no longer than six feet in length and in the
+immediate control of a person capable of controlling the dog". -/
+def aggressiveDogCompliant (chipped licensed inEnclosure : Bool) (leashIn : Nat)
+    (leashStrong inImmediateControl sterilized : Bool) : Bool :=
+  chipped && licensed &&
+  (inEnclosure || (decide (leashIn ≤ 72) && leashStrong && inImmediateControl)) && sterilized
+
+/-- A six-foot fence that is unlocked and unmarked does not do. -/
+example : aggressiveDogCompliant true true (aggressiveEnclosure 72 true false true true false)
+      0 false false true = false ∧
+    aggressiveDogCompliant true true (aggressiveEnclosure 72 true true true true true)
+      0 false false true = true := by decide
+
+/-- §§ 6-166, 6-169: appeal "not later than five calendar days after the date the
+registrant or owner receives an order"; hearing "within ten calendar days" of the appeal's
+receipt; the hearing officer's order "in no event more than five business days" after. -/
+def aggressiveAppealDue (received : Day) : Day := Day.plus received 5
 def aggressiveHearingDue (appeal : Day) : Day := Day.plus appeal 10
 def aggressiveOrderDue (hearing : Day) : Day := plusBusinessDays noHolidays hearing 5
+
+/-- An order dated 1 June and received 5 June may be appealed until 10 June. -/
+example : aggressiveAppealDue (received := date 2027 6 5) = date 2027 6 10 := by decide
 
 /-- § 6-168: abate the nuisance "Not later than the 30th calendar day". -/
 def nuisanceAbateDue (learned : Day) : Day := Day.plus learned 30
@@ -1395,6 +1773,16 @@ shall hold the hearing within ten calendar days of the director's receipt of the
 appeal". -/
 def removalAppealFiledWith : Office := .municipalCourt
 def removalClockStartsAt : Office := .director
+
+/-- § 6-170(b): the removal is final unless appealed "not later than five calendar days
+after the date the licensee, registrant or owner received notice"; the judge's written
+order goes out "in no event more than five business days" after the hearing. -/
+def removalAppealDue (received : Day) : Day := Day.plus received 5
+def removalOrderDue (hearing : Day) : Day := plusBusinessDays noHolidays hearing 5
+
+/-- Notice received 1 June: an appeal filed 20 June is late. -/
+example : removalAppealDue (date 2027 6 1) = date 2027 6 6 ∧
+    (removalAppealDue (date 2027 6 1)).n < (date 2027 6 20).n := by decide
 
 /-- Finding: the clock starts with an office that the appeal is not filed with. -/
 theorem removal_hearing_clock : removalAppealFiledWith ≠ removalClockStartsAt := by decide
@@ -1448,7 +1836,66 @@ def overEighteen : OpenQuestion where
     who is 18?"
   assumed := "No: 19 or older (`filmDefense`)."
 
+def atLargeOwnerPresent : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 6-1: is an animal that its owner accompanies without any \
+    bodily restraint 'running at large' ('without its owner or a person having direct \
+    physical control over the animal')?"
+  assumed := "Yes: 'having direct physical control' qualifies the owner too \
+    (`Outing.directControl`)."
+
+def commercialCleaningCondition : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 6-31, 6-33: does a commercial keeper who skips the daily \
+    cleaning lose the exception from the 100-foot rule?"
+  assumed := "No: the cleaning is a separate duty (`commercialOffense`); only keeping \
+    inside buildings in a sanitary condition conditions the exception (`locationOffense`)."
+
+def revocationSterilizationExceptions : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 6-96, 6-137(a)(5): after a second at-large impoundment, do \
+    the age and medical exceptions to sterilization before redemption still apply?"
+  assumed := "Yes: § 6-96 removes only the registration exception (`sterilizeOnRedemption`)."
+
+def unvaccinatedPuppyRegistration : OpenQuestion where
+  sections := [(.HS, "826.021")]
+  question := "Health and Safety Code § 826.021(c): may Houston register a puppy under \
+    four months old that has had no rabies vaccination (Houston Code §§ 6-90(a), 6-94)?"
+  assumed := "Yes: a puppy not yet due is not one 'not vaccinated in accordance with this \
+    section' (`mayIssue`)."
+
+def commercialOutdoorCoops : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 6-33: may a commercial keeper at least 100 feet from homes keep \
+    fowl, rabbits or guinea pigs in closed coops outdoors, or must they be 'inside of \
+    buildings'?"
+  assumed := "He may: the offense stated is letting them 'roam in open pens on the ground' \
+    (`commercialOffense`)."
+
+def wildTransportDefenses : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 6-52(d)(7), 6-58(a), (b): do the transport and production-site \
+    defenses of § 6-58 also need possession 'in accordance with all applicable state and \
+    federal laws', and is § 6-58(a) limited to transport for a production?"
+  assumed := "No to both: each is stated as its own affirmative defense to § 6-52 \
+    (`WildDefense.applies`)."
+
+def firstAnniversary : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 6-114, 6-126(l): on the first anniversary itself, is a revoked \
+    licensee still 'within one year of the date a license has been revoked', and has a \
+    breeder's permit that expires 'one year from the date of issuance' already expired?"
+  assumed := "Yes to both (`relicenseBarred`, `breederOffense`)."
+
 theorem atLargeOwnYard_settled : Settled atLargeOwnYard := sorry
+theorem commercialOutdoorCoops_settled : Settled commercialOutdoorCoops := sorry
+theorem wildTransportDefenses_settled : Settled wildTransportDefenses := sorry
+theorem firstAnniversary_settled : Settled firstAnniversary := sorry
+theorem atLargeOwnerPresent_settled : Settled atLargeOwnerPresent := sorry
+theorem commercialCleaningCondition_settled : Settled commercialCleaningCondition := sorry
+theorem revocationSterilizationExceptions_settled :
+    Settled revocationSterilizationExceptions := sorry
+theorem unvaccinatedPuppyRegistration_settled : Settled unvaccinatedPuppyRegistration := sorry
 theorem fowlLargerThanMacaw_settled : Settled fowlLargerThanMacaw := sorry
 theorem showVersusBans_settled : Settled showVersusBans := sorry
 theorem lateFeeBoth_settled : Settled lateFeeBoth := sorry

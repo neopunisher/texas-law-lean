@@ -65,8 +65,12 @@ Findings, each stated as a theorem:
   statutes.** Local Government Code § 271.9051, which § 15-181(c) invokes, lets
   a city prefer a local bidder within five percent for construction under
   $100,000 and other purchases under $500,000; § 271.905 allows three percent
-  on purchases of real or personal property of any size. So § 15-177(a)'s
-  three percent on goods of $100,000 or more is covered by § 271.905, but
+  on purchases of real or personal property of any size. Both let the local
+  bidder win only if the governing body determines in writing that it offers
+  the best combination of price and economic development, which §§ 15-177 and
+  15-178 do not ask for. So § 15-177(a)'s three percent on goods of $100,000 or
+  more is within § 271.905's margin and subject matter (with that
+  determination), but
   § 15-178(a)(2)'s three percent on construction services of $100,000 or more,
   and other services of $500,000 or more, is covered by neither
   (`hhf_beyond_271_9051`). Other authority may support it; this file does not
@@ -151,16 +155,24 @@ theorem goal_and_regulated_gap :
     goalOriented .construction 500_000_00 true false true = false ∧
     regulated true false true = false := by decide
 
-/-- § 15-82 MBE and WBE: a sole proprietor, or "at least 51 percent of the stock
-or ... assets ... owned, controlled and managed" by minority persons or women, or
+/-- § 15-82 MBE and WBE: "A sole proprietorship in which the owner is a minority
+person [a woman] who owns, controls and manages the business"
+(`soleOwnerQualifies`); for any other form, "at least 51 percent of the stock or
+... assets ... owned, controlled and managed" by minority persons or women; or
 certified elsewhere; and the majority owner's net worth within the OBO threshold.
 Shares in hundredths of a percent. -/
-def ownershipTest (soleProprietor : Bool) (qualifyingShareBp : Nat) (certifiedElsewhere : Bool)
-    (netWorthOk : Bool) : Bool :=
-  (soleProprietor || 5_100 ≤ qualifyingShareBp || certifiedElsewhere) && netWorthOk
+def ownershipTest (soleProprietor soleOwnerQualifies : Bool) (qualifyingShareBp : Nat)
+    (certifiedElsewhere netWorthOk : Bool) : Bool :=
+  ((if soleProprietor then soleOwnerQualifies else decide (5_100 ≤ qualifyingShareBp)) ||
+    certifiedElsewhere) && netWorthOk
 
-example : ownershipTest false 5_100 false true = true ∧ ownershipTest false 5_099 false true = false := by
-  decide
+example : ownershipTest false false 5_100 false true = true ∧
+    ownershipTest false false 5_099 false true = false := by decide
+
+/-- Being a sole proprietorship is not enough: the owner must be a minority
+person (or a woman) who owns, controls and manages it. -/
+example : ownershipTest true false 0 false true = false ∧
+    ownershipTest true true 10_000 false true = true := by decide
 
 /-- § 15-82 "Commercially useful function": "MWSBEs shall be responsible for
 performing more than 50 percent of the task or group of tasks being counted
@@ -179,15 +191,30 @@ theorem exactly_half :
 
 /-- § 15-83(c)(1): MWSBE provisions need not apply if "a. A public or
 administrative emergency exists"; "b." the work is specialized; "c." an
-unwarranted burden; "d." negligible participation; and the director "shall
-certify that determination in writing prior to the award". -/
-def provisionsMayBeSkipped (emergency specialized burden negligible certifiedBeforeAward : Bool) : Bool :=
-  (emergency || specialized || burden || negligible) && certifiedBeforeAward
+unwarranted burden or risk, undue delay, or not in the city's best interest;
+"d." negligible participation; and the department director "shall certify that
+determination in writing prior to the award ..., and submit the determination to
+the OBO director for review and approval". -/
+def provisionsMayBeSkipped (emergency specialized burden negligible certifiedBeforeAward
+    oboApproved : Bool) : Bool :=
+  (emergency || specialized || burden || negligible) && certifiedBeforeAward && oboApproved
+
+/-- An emergency certified in time is not enough if the OBO director refuses. -/
+example : provisionsMayBeSkipped true false false false true false = false ∧
+    provisionsMayBeSkipped true false false false true true = true := by decide
 
 /-- § 15-84(c): certification "valid for a period of three years from the date of
 certification", reviewed "on an annual basis"; § 15-94(a) the same for PDBEs.
-Days; **A choice:** a year is 365 days. -/
-def certificationValid (certifiedDay day : Nat) : Bool := certifiedDay ≤ day && day < certifiedDay + 3 * 365
+§ 1-2: "year" is "a calendar year" (`plusYears`), here and in § 15-89.
+**A choice:** from 29 February a year ends on 28 February (`plusYears`), not 1
+March. -/
+def certificationValid (certifiedDay day : Day) : Bool :=
+  decide (certifiedDay ≤ day ∧ day < plusYears certifiedDay 3)
+
+/-- Certified 1 March 2027: still valid on 28 February 2030, across the leap day
+of 2028. -/
+example : certificationValid (date 2027 3 1) (date 2030 2 28) = true ∧
+    certificationValid (date 2027 3 1) (date 2030 3 1) = false := by decide
 
 /-- § 15-84(c): reviews "on an annual basis" during the three-year term. -/
 def annualReviewsDuringTerm : Nat := 3
@@ -205,12 +232,24 @@ def planTimely (filed : Nat × Nat) : Bool := filed.1 < 6 || (filed.1 = 6 && fil
 /-- § 15-84.1(e): amendments to council "not less than 30 days prior to the proposed date of implementation". -/
 def amendmentTimely (submittedDay implementDay : Nat) : Bool := submittedDay + 30 ≤ implementDay
 
-/-- The year measured ends June 30 of the year before the plan is due, so it
-ends a full year before the plan year begins on July 1. -/
-theorem measured_year_lags (planYear : Nat) :
-    let measuredYearEnds := planYear - 1
-    planYear - measuredYearEnds = 1 ∨ planYear = 0 := by
-  by_cases h : planYear = 0 <;> simp [h]; omega
+/-- § 15-84.1(b): "the fiscal year ending on June 30th of the preceding calendar
+year", for a plan due by June 15 of `planYear`. -/
+def measuredFiscalYearEnd (planYear : Nat) : Date := ⟨planYear - 1, 6, 30⟩
+
+/-- § 15-84.1(b): the plan is for the fiscal year "commencing on July 1st" of the
+year it is due. -/
+def planFiscalYearStart (planYear : Nat) : Date := ⟨planYear, 7, 1⟩
+
+/-- A whole fiscal year lies between the year measured and the year planned: the
+plan year begins one year after the day following the measured year. -/
+theorem measured_year_lags (planYear : Nat) (h : 1 ≤ planYear) :
+    (measuredFiscalYearEnd planYear).next.plusYears 1 = planFiscalYearStart planYear := by
+  simp [measuredFiscalYearEnd, planFiscalYearStart, Date.next, Date.plusYears, daysInMonth]
+  omega
+
+/-- The first plans, due June 15, 2014, measure the year ended June 30, 2013. -/
+example : measuredFiscalYearEnd 2014 = ⟨2013, 6, 30⟩ ∧ planFiscalYearStart 2014 = ⟨2014, 7, 1⟩ := by
+  decide
 
 /-- § 15-85: "Before execution of any contract ... for which a MWSBE goal has
 been established, a bidder ... shall submit a plan ... or documentation
@@ -240,13 +279,21 @@ def established (avgReceipts sbaStandard : Nat) : Bool := sbaStandard ≤ avgRec
 example : established (averageReceipts 9 10 11) 10 = true := by decide
 
 /-- § 15-87(c): documents "not later than 20 business days following the date of
-mailing of the request". Monday to Friday; holidays are not skipped. -/
-def documentsTimely (mailedDay producedDay : Day) : Bool :=
-  mailedDay ≤ producedDay && businessDaysBetween noHolidays mailedDay producedDay ≤ 20
+mailing of the request". **A choice:** "business day", which the Code does not
+define here, is Monday to Friday and not a legal holiday; the case supplies the
+holidays. -/
+def documentsTimely (mailedDay producedDay : Day) (holiday : Holidays := noHolidays) : Bool :=
+  mailedDay ≤ producedDay && businessDaysBetween holiday mailedDay producedDay ≤ 20
 
 /-- Mailed Monday, March 2, 2026, the 20th business day is Monday, March 30, four weeks on. -/
 example : documentsTimely (date 2026 3 2) (date 2026 3 30) = true ∧
     documentsTimely (date 2026 3 2) (date 2026 3 31) = false := by decide
+
+/-- Mailed Friday, November 20, 2026, with November 26 and 27 holidays, December
+22 is the 20th business day. -/
+example : documentsTimely (date 2026 11 20) (date 2026 12 22)
+      (fun d => d == date 2026 11 26 || d == date 2026 11 27) = true ∧
+    documentsTimely (date 2026 11 20) (date 2026 12 22) = false := by decide
 
 /-- § 15-88(c)–(d): an appeal or waiver request "no later than 60 days following
 the date of mailing of the notice"; after a notice that the classification
@@ -286,23 +333,36 @@ example : waiverJustified ⟨true, 5_500, false, false⟩ = true ∧
 /-- The fastest statutory path through § 15-88 ends within a year of the notice,
 before § 15-89(a)'s ineligibility: 60 days to appeal, 10 to ask for a hearing, 30
 to hold it. The director's own decision times and extensions are not bounded. -/
-theorem appeal_path_fits_in_year : 60 + 10 + 30 < 365 := by decide
+theorem appeal_path_fits_in_year (notice : Day) : notice.plus (60 + 10 + 30) < plusYears notice 1 := by
+  have h : (notice.plus 365).n ≤ (plusMonths notice 12).n := (plusMonths_bounds notice).2.2.2.1.1
+  show notice.n + 100 < (plusMonths notice 12).n
+  simp only [Day.plus] at h; omega
 
 /-- § 15-89(a): "Upon the expiration of one year following the notice of
 classification ..., and in the absence of any withdrawal ..., each certified
-MWSBE so classified shall be ineligible". Days. -/
-def ineligible (noticeDay day : Nat) (withdrawn : Bool) : Bool := !withdrawn && noticeDay + 365 ≤ day
+MWSBE so classified shall be ineligible". A calendar year (§ 1-2). -/
+def ineligible (noticeDay day : Day) (withdrawn : Bool) : Bool :=
+  !withdrawn && decide (plusYears noticeDay 1 ≤ day)
+
+/-- Notice on 1 March 2027: on 29 February 2028 the year has not expired. -/
+example : ineligible (date 2027 3 1) (date 2028 2 29) false = false ∧
+    ineligible (date 2027 3 1) (date 2028 3 1) false = true := by decide
 
 /-- § 15-89(d): reinstatement "No sooner than one year following the date of
 program ineligibility", on one of four grounds; (f): decided "Within 30 days",
 a denial set for hearing "within 30 days"; (h): notice "within ten days" after
 the hearing; no new application "until the expiration of one year from the date
 of the denial". -/
-def reinstatementMayApply (ineligibleDay day : Nat) (lastDenial : Option Nat) : Bool :=
-  ineligibleDay + 365 ≤ day &&
+def reinstatementMayApply (ineligibleDay day : Day) (lastDenial : Option Day) : Bool :=
+  decide (plusYears ineligibleDay 1 ≤ day) &&
   match lastDenial with
-  | some d => d + 365 ≤ day
+  | some d => decide (plusYears d 1 ≤ day)
   | none => true
+
+/-- Both one-year waits are calendar years, not 365 days. -/
+example : reinstatementMayApply (date 2027 3 1) (date 2028 2 29) none = false ∧
+    reinstatementMayApply (date 2027 3 1) (date 2028 3 1) none = true ∧
+    reinstatementMayApply (date 2025 1 1) (date 2028 2 29) (some (date 2027 3 1)) = false := by decide
 
 /-- The paragraphs of § 15-89 and their items. -/
 def items15_89 : List (Char × Nat) := [('d', 1), ('d', 2), ('d', 3), ('d', 4)]
@@ -319,29 +379,40 @@ mental impairment of a chronic or permanent character which substantially limits
 one or more of his or her major life activities", not currently using illegal
 drugs or abusing alcohol. -/
 structure Applicant where
-  disabledVeteranWithRating : Bool
+  disabledVeteran : Bool
   citizenOrResident : Bool
   medicallyDetermined : Bool
   chronic : Bool
   substantiallyLimits : Bool
   currentAbuse : Bool
 
-/-- § 15-91 "Person with a disability", with § 15-93(b)'s route for disabled veterans. -/
+/-- § 15-91 "Person with a disability". **A choice:** "who has ... [an]
+impairment ... which substantially limits" governs the disabled veteran as well
+as the citizen or alien. § 15-93(b) excepts a veteran with a VA rating letter or
+DoD determination from the listed criteria for determining the impairment (the
+diagnostic study and the rest), not from the definition. -/
 def personWithDisability (a : Applicant) : Bool :=
-  !a.currentAbuse &&
-  (a.disabledVeteranWithRating ||
-   (a.citizenOrResident && a.medicallyDetermined && a.chronic && a.substantiallyLimits))
+  !a.currentAbuse && (a.disabledVeteran || a.citizenOrResident) &&
+  a.medicallyDetermined && a.chronic && a.substantiallyLimits
 
-/-- § 15-93(b): a disabled veteran with a VA rating or DoD determination skips the
-diagnostic criteria; (b)(3): "The existence of a physical or mental impairment
-alone, without substantial and continuing functional limitations ..., does not
-satisfy the requirements". -/
+/-- § 15-93(b)(3): "The existence of a physical or mental impairment alone,
+without substantial and continuing functional limitations ..., does not satisfy
+the requirements". -/
 example : personWithDisability ⟨false, true, true, true, false, false⟩ = false := by decide
 
-/-- § 15-91 PDBE: the same 51 percent test as § 15-82 (without certification
-elsewhere). -/
-def pdbe (soleProprietor : Bool) (shareBp : Nat) (netWorthOk : Bool) : Bool :=
-  ownershipTest soleProprietor shareBp false netWorthOk
+/-- A disabled veteran with no substantially limiting impairment is not within
+the definition; with one, is, citizen or not. -/
+example : personWithDisability ⟨true, false, false, false, false, false⟩ = false ∧
+    personWithDisability ⟨true, false, true, true, true, false⟩ = true := by decide
+
+/-- § 15-91 PDBE: "A sole proprietorship in which the owner is a person with a
+disability who owns, controls and manages the business", or the same 51 percent
+test as § 15-82 (without certification elsewhere). -/
+def pdbe (soleProprietor soleOwnerQualifies : Bool) (shareBp : Nat) (netWorthOk : Bool) : Bool :=
+  ownershipTest soleProprietor soleOwnerQualifies shareBp false netWorthOk
+
+/-- A sole proprietor without a disability is not a PDBE. -/
+example : pdbe true false 0 true = false ∧ pdbe true true 10_000 true = true := by decide
 
 /-- § 15-92(c): "Percentage goals for PDBEs shall be separate and apart from
 percentage goals ... with MWSBEs"; § 15-94(c): a dual-certified firm "shall not
@@ -366,11 +437,20 @@ def disclosureOk (statute courtOrder : Bool) : Bool := statute || courtOrder
 
 /-- § 15-176 "Principal place of business": headquartered in the city (or local
 area), or "an established place or places of business ... from which 20% or more
-of the entity's workforce are regularly based" and with a substantial role; not
-a mail drop. Workforce shares in hundredths of a percent. -/
-def principalPlace (headquartered : Bool) (workforceBp : Nat) (substantialRole mailDropOnly : Bool) :
-    Bool :=
-  !mailDropOnly && (headquartered || (2_000 ≤ workforceBp && substantialRole))
+of the entity's workforce are regularly based, and from which a substantial role
+in the entity's performance of a commercially useful function or a substantial
+part of its operations is conducted"; not a mail drop. Workforce shares in
+hundredths of a percent. -/
+def principalPlace (headquartered : Bool) (workforceBp : Nat) (substantialRole mailDropOnly : Bool)
+    (substantialOperations : Bool := false) : Bool :=
+  !mailDropOnly &&
+    (headquartered || (2_000 ≤ workforceBp && (substantialRole || substantialOperations)))
+
+/-- A substantial part of operations serves in place of the substantial role;
+neither does without the 20 percent. -/
+example : principalPlace false 2_500 false false true = true ∧
+    principalPlace false 2_500 false false false = false ∧
+    principalPlace false 1_999 false false true = false := by decide
 
 /-- Where a business is, for the preferences. -/
 inductive Locale where
@@ -418,17 +498,25 @@ def hhfPoints : Locale → Nat
 
 /-- § 15-181(a): no preference where "the federal government participates ... or
 the city acts as a conduit for federal money"; (b): none where the department
-determines it would "unduly interfere", in writing and approved "In cases of
-purchases over $100,000.00"; (c): none for telecommunications or information
-services. -/
-def hhfApplies (federal unduly writtenAndApproved telecom : Bool) (value : Cents) : Bool :=
-  !federal && !telecom && !(unduly && (value ≤ 100_000_00 || writtenAndApproved))
+determines it would "unduly interfere"; "In cases of purchases over $100,000.00,
+such determination shall be made in writing, expressly approved by the department
+director, and furnished in advance to the MOBO"; (c): none for
+telecommunications or information services. -/
+def hhfApplies (federal unduly writtenAndApproved furnishedInAdvance telecom : Bool) (value : Cents) :
+    Bool :=
+  !federal && !telecom &&
+    !(unduly && (value ≤ 100_000_00 || (writtenAndApproved && furnishedInAdvance)))
+
+/-- Over $100,000, a written and approved determination never furnished to the
+MOBO does not take the purchase out. -/
+example : hhfApplies false true true false false 200_000_00 = true ∧
+    hhfApplies false true true true false 200_000_00 = false := by decide
 
 /-- **Finding.** At exactly $100,000 the three-percent tier applies, yet an
 opt-out needs no writing. -/
 theorem hundred_thousand_seam :
-    marginPct 100_000_00 = 3 ∧ hhfApplies false true false false 100_000_00 = false ∧
-    hhfApplies false true false false 100_000_01 = true := by decide
+    marginPct 100_000_00 = 3 ∧ hhfApplies false true false false false 100_000_00 = false ∧
+    hhfApplies false true false false false 100_000_01 = true := by decide
 
 /-- § 15-182: "effective as to solicitations for procurements published on or
 after September 1, 2011". -/
@@ -437,28 +525,41 @@ def hhfInForce (published : Day) : Bool := decide (date 2011 9 1 ≤ published)
 /-- Local Government Code § 271.9051(b): a city may prefer a bidder whose
 principal place of business is in the city "within five percent of the lowest
 bid" for "a contract for construction services in an amount of less than
-$100,000 or a contract for other purchases in an amount of less than $500,000". -/
+$100,000 or a contract for other purchases in an amount of less than $500,000".
+Only the amounts: (b)(2) also asks for the governing body's written
+determination before the local bidder may win. -/
 def statuteAllowsLocalPreference (construction : Bool) (value : Cents) : Bool :=
   if construction then value < 100_000_00 else value < 500_000_00
 
 /-- Local Government Code § 271.905(b): for "real property or personal property
 that is not affixed to real property", a local bidder "within three percent of
-the lowest bid", in any amount; services are not covered. -/
-def statute905Allows (propertyPurchase : Bool) (bid lowest : Cents) : Bool :=
-  propertyPurchase && within 3 bid lowest
+the lowest bid", in any amount; services are not covered. May the contract go to
+that local bidder? Only "if the governing body of the local government
+determines, in writing, that the local bidder offers the local government the
+best combination of contract price and additional economic development
+opportunities" ((b)(2)). -/
+def statute905Allows (propertyPurchase : Bool) (bid lowest : Cents) (writtenDetermination : Bool) :
+    Bool :=
+  propertyPurchase && within 3 bid lowest && writtenDetermination
+
+/-- Within three percent but with no written determination: the statute does not
+let the local bidder win, though § 15-177 offers it. -/
+example : statute905Allows true 103_00 100_00 false = false ∧
+    goodsChoices 600_000_00 100_00 103_00 false = ["lowest", "city business"] := by decide
 
 /-- **Finding.** Hire Houston First prefers within three percent on a $2,000,000
 construction contract and a $600,000 services contract, beyond § 271.9051(b)
 and outside § 271.905; a $600,000 purchase of goods within three percent is
-beyond § 271.9051(b) but within § 271.905(b). -/
+beyond § 271.9051(b) but within § 271.905(b), if the written determination is
+made. -/
 theorem hhf_beyond_271_9051 :
     servicesMayPreferLocal 2_000_000_00 100_00 103_00 = true ∧
     statuteAllowsLocalPreference true 2_000_000_00 = false ∧
     servicesMayPreferLocal 600_000_00 100_00 103_00 = true ∧
     statuteAllowsLocalPreference false 600_000_00 = false ∧
-    statute905Allows false 103_00 100_00 = false ∧
+    statute905Allows false 103_00 100_00 true = false ∧
     goodsChoices 600_000_00 100_00 103_00 false = ["lowest", "city business"] ∧
-    statute905Allows true 103_00 100_00 = true := by decide
+    statute905Allows true 103_00 100_00 true = true := by decide
 
 /-! ## Article XII: veteran-owned businesses -/
 
@@ -478,10 +579,22 @@ theorem rating_range_exclusive_reading :
     ratingStrictlyBetween 100 = false ∧ ratingStrictlyBetween 0 = false ∧
     ratingStrictlyBetween 50 = true := by decide
 
-/-- § 15-184 VOSB and SDVOSB: an SBE "not less than fifty-one (51) percent owned,
+/-- § 15-184 VOSB: an SBE "not less than fifty-one (51) percent owned,
 controlled and managed by one or more veterans", or for a public company 51
 percent of the stock. -/
 def vosb (isSBE : Bool) (veteranShareBp : Nat) : Bool := isSBE && 5_100 ≤ veteranShareBp
+
+/-- § 15-184 SDVOSB: an SBE "not less than fifty-one (51) percent owned,
+controlled and managed by one or more service-owned veterans", or for a public
+company 51 percent of the stock "owned by one or more service-disabled
+veterans". **A choice:** "service-owned veterans", defined nowhere, is read as
+service-disabled veterans. -/
+def sdvosb (isSBE : Bool) (serviceDisabledShareBp : Nat) : Bool :=
+  isSBE && 5_100 ≤ serviceDisabledShareBp
+
+/-- A firm wholly owned by veterans, none service-disabled, is a VOSB and not an
+SDVOSB. -/
+example : vosb true 10_000 = true ∧ sdvosb true 0 = false := by decide
 
 /-- § 15-185(a): the Article V program applies to VOSBs "in the same manner as to
 MWSBEs"; § 15-186(a): the city "may rely on a party's inclusion in the dataset
@@ -497,20 +610,43 @@ def isReserved (n : Nat) : Bool := 96 ≤ n && n ≤ 99
 15-98", a reserved number; the exceptions are § 15-191. -/
 theorem veteran_exceptions_in_15_191 : isReserved 98 = true ∧ isReserved 191 = false := by decide
 
-/-- §§ 15-187, 15-188: the same three and five percent margins for a VOSB or
-SDVOSB; § 15-189: under $50,000, within five percent. -/
-def veteranChoices (value lowest vetBid : Cents) (lowestIsVet : Bool) : List String :=
-  if !lowestIsVet && within (marginPct value) vetBid lowest then ["lowest", "veteran business"]
+/-- § 15-189: under $50,000, not on a blanket order, the city "shall ... select
+VOSB or SDVOSB provided that any such vendor's bid is no more than five percent
+greater than the lowest bid", when the lowest is from neither. -/
+def smallPurchaseMustPreferVet (value lowest vetBid : Cents) (blanket lowestIsVet : Bool) : Bool :=
+  value < 50_000_00 && !blanket && !lowestIsVet && within 5 vetBid lowest
+
+/-- The bidders the city may choose: §§ 15-187, 15-188 give the same three and
+five percent margins for a VOSB or SDVOSB; where § 15-189 applies it leaves only
+the veteran business. -/
+def veteranChoices (value lowest vetBid : Cents) (lowestIsVet blanket : Bool) : List String :=
+  if smallPurchaseMustPreferVet value lowest vetBid blanket lowestIsVet then ["veteran business"]
+  else if !lowestIsVet && within (marginPct value) vetBid lowest then ["lowest", "veteran business"]
   else ["lowest"]
+
+/-- $40,000, veteran bid four percent over: the veteran business must be
+selected; on a blanket order, or at $50,000, the city may still take the
+lowest. -/
+example : veteranChoices 40_000_00 100_00 104_00 false false = ["veteran business"] ∧
+    veteranChoices 40_000_00 100_00 104_00 false true = ["lowest", "veteran business"] ∧
+    veteranChoices 50_000_00 100_00 104_00 false false = ["lowest", "veteran business"] ∧
+    veteranChoices 40_000_00 100_00 106_00 false false = ["lowest"] := by decide
 
 /-- § 15-190(d): "the highest number of points to a VOSB or SDVOSB and no points
 to a business that is not". -/
 def vetPoints (isVet : Bool) : Nat := if isVet then 1 else 0
 
 /-- § 15-191: the federal and "unduly interfere" exceptions of § 15-181, without
-the telecommunications exception. -/
-def vetApplies (federal unduly writtenAndApproved : Bool) (value : Cents) : Bool :=
-  !federal && !(unduly && (value ≤ 100_000_00 || writtenAndApproved))
+the telecommunications exception; over $100,000 the determination is "made in
+writing, expressly approved by the department director, and furnished in advance
+to the OBO". -/
+def vetApplies (federal unduly writtenAndApproved furnishedInAdvance : Bool) (value : Cents) : Bool :=
+  !federal && !(unduly && (value ≤ 100_000_00 || (writtenAndApproved && furnishedInAdvance)))
+
+/-- Not furnished to the OBO, the determination does not take a $200,000 purchase
+out. -/
+example : vetApplies false true true false 200_000_00 = true ∧
+    vetApplies false true true true 200_000_00 = false := by decide
 
 /-- § 15-192: "effective as to solicitations for procurements published on or
 after July 1, 2025". -/
@@ -574,8 +710,38 @@ def exactlyHalf : OpenQuestion where
   assumed := "No for counting toward a goal (§ 15-82, 'more than 50 percent'); yes for the \
     subcontracting limit (§ 15-84)."
 
+def leapDayYear : OpenQuestion where
+  sections := [(.LG, "252.0215")]
+  question := "Houston Code §§ 1-2, 15-84(c), 15-89: does a 'calendar year' running from \
+    29 February end on 28 February or on 1 March?"
+  assumed := "On 28 February (`plusYears`)."
+
+def businessDayHolidays : OpenQuestion where
+  sections := [(.LG, "252.0215")]
+  question := "Houston Code § 15-87(c): is a legal holiday on which city offices are closed \
+    one of the '20 business days'?"
+  assumed := "No: a business day is Monday to Friday and not a holiday (`documentsTimely`)."
+
+def disabledVeteranElements : OpenQuestion where
+  sections := [(.LG, "252.0215")]
+  question := "Houston Code §§ 15-91, 15-93(b): must a disabled veteran with a VA rating \
+    letter or DoD determination also have a chronic impairment that substantially limits a \
+    major life activity, or does the letter alone qualify the veteran?"
+  assumed := "The definition's elements apply to the veteran too; the letter only excuses \
+    § 15-93(b)'s criteria of proof (`personWithDisability`)."
+
+def serviceOwnedVeterans : OpenQuestion where
+  sections := [(.LG, "252.0215")]
+  question := "Houston Code § 15-184: what are the 'service-owned veterans' who must own, \
+    control and manage 51 percent of an SDVOSB?"
+  assumed := "Service-disabled veterans (`sdvosb`)."
+
 theorem preferenceOrder_settled : Settled preferenceOrder := sorry
 theorem exactlyHalf_settled : Settled exactlyHalf := sorry
+theorem leapDayYear_settled : Settled leapDayYear := sorry
+theorem businessDayHolidays_settled : Settled businessDayHolidays := sorry
+theorem disabledVeteranElements_settled : Settled disabledVeteranElements := sorry
+theorem serviceOwnedVeterans_settled : Settled serviceOwnedVeterans := sorry
 
 end CaseLaw
 

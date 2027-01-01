@@ -25,13 +25,18 @@ What the text leaves open, each stated as a theorem:
 * **The March deadlines meet exactly.** An employee hired on March 1 must be
   trained within 30 days, by March 31, the day the certificate covering
   everyone "hired by March 1" is due (`march_deadlines_meet`).
+* **"In each direction".** A residential street is one where 30 percent of the
+  frontage "consists, in each direction along the blockface," of residential
+  yards. **A choice:** each direction must reach 30 percent; pooling both
+  gives a different answer (`residential_street_readings_differ`).
 * **The residential test area exists only where (a)(5) needs it.** Its radius
   is set for hotels of 75 or fewer units, and (a)(5) applies only to them
   (`test_area_covers_a5`).
 
 Not modelled: the central business district's boundaries and the parking
 management area beyond their square-footage test; variance hardship findings
-(§ 28-209(a), Bool inputs); appeals by § 42-87 (§ 28-206); training content.
+(§ 28-209(a), Bool inputs); appeals by § 42-87 (§ 28-206); training content;
+that primary entrances open onto the § 28-202(a)(1) street.
 A reading aid, not legal advice.
 -/
 
@@ -54,8 +59,11 @@ def houstonCites : List String :=
 
 /-! ## 1. Definitions: § 28-201 -/
 
-/-- "Bed and breakfast facility": "no more than ten sleeping rooms for rent". -/
-def isBedAndBreakfast (rooms : Nat) (residentManager : Bool) : Bool := residentManager && rooms ≤ 10
+/-- "Bed and breakfast facility": "A building on residential property with rooms
+for rent on a daily basis, with a resident owner, occupant or manager and no
+more than ten sleeping rooms for rent." -/
+def isBedAndBreakfast (rooms : Nat) (onResidentialProperty rentsDaily residentManager : Bool) : Bool :=
+  onResidentialProperty && rentsDaily && residentManager && rooms ≤ 10
 
 /-- "Parking management area": "a minimum of 3,500,000 square feet of gross
 floor area and a minimum floor area ratio of one". FAR in hundredths. -/
@@ -92,18 +100,50 @@ def residentialArea (ts : List Tract) : Bool :=
 
 /-- "Residential street": "30 percent or more of the frontage ... within a
 distance of 250 feet or the distance to the nearest four-way public street
-intersection, whichever is greater". Frontage in feet. -/
+intersection, whichever is greater, from the tract ... consists, in each
+direction along the blockface, of front, side or rear yards of residential
+uses". Frontage in feet. -/
 def measuredLength (distToIntersection : Nat) : Nat := max 250 distToIntersection
 
-def residentialStreet (residentialFrontage totalFrontage : Nat) : Bool :=
-  0 < totalFrontage && 3 * totalFrontage ≤ 10 * residentialFrontage
+/-- `directions`: for each direction along the blockface from the tract, the
+residential and the total frontage, both sides of the street. **A choice:**
+every direction must reach 30 percent. -/
+def residentialStreet (directions : List (Nat × Nat)) : Bool :=
+  !directions.isEmpty && directions.all fun (res, tot) => 0 < tot && 3 * tot ≤ 10 * res
 
-/-- "Suites hotel": at least 75 units, a kitchen in each, at least 75 percent
-suites, no rental under 24 hours, no restaurant or lounge. -/
-def isSuitesHotel (units suites : Nat) (kitchens noRestaurant minimum24h : Bool) : Bool :=
-  75 ≤ units && 3 * units ≤ 4 * suites && kitchens && noRestaurant && minimum24h
+/-- "Suites hotel": at least 75 units "with service facilities; provided that the
+service facilities may not include a restaurant or cocktail lounge", a kitchen
+in each, at least 75 percent suites, no rental under 24 hours. -/
+def isSuitesHotel (units suites : Nat) (serviceFacilities kitchens noRestaurant minimum24h : Bool) : Bool :=
+  75 ≤ units && serviceFacilities && 3 * units ≤ 4 * suites && kitchens && noRestaurant && minimum24h
 
 /-! ## 2. Location: § 28-202 -/
+
+/-- § 28-202(a)(1): the street the tract has direct frontage on and takes
+primary access from. -/
+structure FrontStreet where
+  majorThoroughfare : Bool
+  residential : Bool
+  limitedAccessHighway : Bool
+  movingLanes : Nat
+  connectsToNonresidentialMajor : Bool
+
+/-- § 28-202(a)(1): a. "At least one major thoroughfare that is not a
+residential street"; b. a limited-access highway; or c. a street "not a
+residential street" with "at least four lanes of moving traffic" that connects
+to such a thoroughfare, which may be residential for "the conversion of an
+existing apartment complex of 75 or more units to a suites hotel".
+`aptUnitsToSuites`: the units of an apartment complex being so converted. -/
+def frontageOk (s : FrontStreet) (aptUnitsToSuites : Option Nat) : Bool :=
+  (s.majorThoroughfare && !s.residential) || s.limitedAccessHighway ||
+    (4 ≤ s.movingLanes && s.connectsToNonresidentialMajor &&
+      (!s.residential || aptUnitsToSuites.any (75 ≤ ·)))
+
+/-- § 28-202(a)(4): "No premises located on a residential street shall be
+converted to a suites hotel other than an apartment complex with 75 or more
+units." `aptUnits`: `none` if the premises is not an apartment complex. -/
+def suitesConversionOk (onResidentialStreet : Bool) (aptUnits : Option Nat) : Bool :=
+  !onResidentialStreet || aptUnits.any (75 ≤ ·)
 
 /-- § 28-202(a)(1): an entrance, in feet. -/
 structure Entrances where
@@ -132,23 +172,57 @@ structure Buffer where
   ornamentalTrees : Nat
   shrubs : Nat
   fenceFt : Nat
+  solidWoodOrMasonry : Bool
 
 /-- Counts "per 100 lineal feet", rounded up. -/
 def per100 (n lineFt : Nat) : Nat := (n * lineFt + 99) / 100
 
-def bufferOk (lineFt : Nat) (b : Buffer) : Bool :=
-  10 ≤ b.setbackFt && per100 1 lineFt ≤ b.canopyTrees && per100 2 lineFt ≤ b.ornamentalTrees &&
-  per100 16 lineFt ≤ b.shrubs && 8 ≤ b.fenceFt
+/-- The buffer requirements, § 28-202(a)(3)a.–e. -/
+inductive BufferItem where
+  | setback | canopyTrees | ornamentalTrees | shrubs | fence
+  deriving DecidableEq, Repr
+
+def bufferItems : List BufferItem := [.setback, .canopyTrees, .ornamentalTrees, .shrubs, .fence]
+
+/-- e.: "Solid wood or masonry fence at least eight feet in height." -/
+def BufferItem.met (lineFt : Nat) (b : Buffer) : BufferItem → Bool
+  | .setback => 10 ≤ b.setbackFt
+  | .canopyTrees => per100 1 lineFt ≤ b.canopyTrees
+  | .ornamentalTrees => per100 2 lineFt ≤ b.ornamentalTrees
+  | .shrubs => per100 16 lineFt ≤ b.shrubs
+  | .fence => b.solidWoodOrMasonry && 8 ≤ b.fenceFt
+
+def bufferOk (lineFt : Nat) (b : Buffer) : Bool := bufferItems.all (·.met lineFt b)
+
+/-- A waiver: "Upon request by the applicant in writing, the director may waive
+any of the buffer requirements ... upon finding the following: (i) the project
+is a conversion of another premises to a suites hotel", (ii) not contrary to the
+public interest, health, safety or welfare, and (iii) no other violation. -/
+structure Waiver where
+  requestedInWriting : Bool
+  conversionToSuites : Bool
+  notContraryToPublicInterest : Bool
+  noOtherViolation : Bool
+  waived : List BufferItem
+
+def Waiver.covers (w : Waiver) (i : BufferItem) : Bool :=
+  w.requestedInWriting && w.conversionToSuites && w.notContraryToPublicInterest &&
+    w.noOtherViolation && w.waived.contains i
 
 /-- § 28-202(a)(3): a hotel of "50 or fewer" units may not abut residential;
-larger ones need the buffer (or a waiver). -/
-def abuttingOk (units : Nat) (abutsResidential : Bool) (lineFt : Nat) (b : Buffer) (waived : Bool) : Bool :=
-  !abutsResidential || (50 < units && (bufferOk lineFt b || waived))
+larger ones need each buffer requirement, unless it is waived. -/
+def abuttingOk (units : Nat) (abutsResidential : Bool) (lineFt : Nat) (b : Buffer)
+    (waiver : Option Waiver) : Bool :=
+  !abutsResidential ||
+    (50 < units && bufferItems.all fun i => i.met lineFt b || waiver.any (·.covers i))
 
 /-- § 28-202(a)(5): a hotel with "75 or fewer" units may not be in a residential
-area, unless on a limited-access highway taking access from its frontage road. -/
-def residentialAreaOk (units : Nat) (inResidentialArea highwayFrontage : Bool) : Bool :=
-  75 < units || !inResidentialArea || highwayFrontage
+area, unless on a limited-access highway taking access from its frontage road,
+"provided that the hotel may not take secondary access from any residential
+street". -/
+def residentialAreaOk (units : Nat)
+    (inResidentialArea highwayFrontage secondaryFromResidentialStreet : Bool) : Bool :=
+  75 < units || !inResidentialArea || (highwayFrontage && !secondaryFromResidentialStreet)
 
 /-- § 28-205: defenses for a bed and breakfast, a central business district or
 parking management area, or a permit filed "on or before June 16, 1992". -/
@@ -210,9 +284,12 @@ def signLanguageRequired (speakers employees : Nat) : Bool := 10 * speakers ≥ 
 def retaliation (adverseAction goodFaithReport becauseOfReport : Bool) : Bool :=
   adverseAction && goodFaithReport && becauseOfReport
 
-/-- § 28-215(a): 30 days to cure after notice; (b) "$100.00" for the first
-violation, "$500.00" for later ones, each day separate. -/
-def penaltyApplies (daysSinceNotice : Nat) (cured : Bool) : Bool := 30 < daysSinceNotice && !cured
+/-- § 28-215(a): after notice the operator "must within 30 days either cure the
+violation or demonstrate to the director that the finding of non-compliance was
+incorrect" (`cured`, `shownIncorrect`: did so in that time); (b) "$100.00" for
+the first violation, "$500.00" for later ones, each day separate. -/
+def penaltyApplies (daysSinceNotice : Nat) (cured shownIncorrect : Bool) : Bool :=
+  30 < daysSinceNotice && !cured && !shownIncorrect
 
 def trainingFine (priorViolations : Nat) : Cents :=
   if priorViolations = 0 then dollars 100 else dollars 500
@@ -267,7 +344,8 @@ theorem one_primary_width_reading :
 example : testRadius 50 = some 1_500 ∧ testRadius 51 = some 1_000 ∧ testRadius 76 = none := by decide
 
 /-- A 50-unit hotel may never abut a residential tract; a 51-unit one may with a buffer. -/
-theorem fifty_cannot_abut (l : Nat) (b : Buffer) (w : Bool) : abuttingOk 50 true l b w = false := by
+theorem fifty_cannot_abut (l : Nat) (b : Buffer) (w : Option Waiver) :
+    abuttingOk 50 true l b w = false := by
   simp [abuttingOk]
 
 /-- A 250-foot line needs 3 canopy trees, 5 ornamental trees and 40 shrubs. -/
@@ -286,12 +364,82 @@ owes up to $300; a repeat one $1,500. -/
 example : perDay (trainingFine 0) 3 = dollars 300 ∧ perDay (trainingFine 1) 3 = dollars 1_500 := by
   decide
 
-/-- A 74-unit suites hotel is not one; 75 with 57 suites is (75 percent is 56.25). -/
-example : isSuitesHotel 74 74 true true true = false ∧ isSuitesHotel 75 57 true true true = true ∧
-    isSuitesHotel 75 56 true true true = false := by decide
+/-- A 74-unit suites hotel is not one; 75 with 57 suites is (75 percent is 56.25),
+if it has service facilities. -/
+example : isSuitesHotel 74 74 true true true true = false ∧
+    isSuitesHotel 75 57 true true true true = true ∧
+    isSuitesHotel 75 56 true true true true = false ∧
+    isSuitesHotel 80 80 false true true true = false := by decide
+
+/-- An eight-room inn on commercial property is not a bed and breakfast. -/
+example : isBedAndBreakfast 8 true true true = true ∧ isBedAndBreakfast 8 false true true = false ∧
+    isBedAndBreakfast 8 true false true = false ∧ isBedAndBreakfast 11 true true true = false := by decide
+
+/-- The other reading of "Residential street": 30 percent of both directions
+taken together. -/
+def residentialStreetPooled (directions : List (Nat × Nat)) : Bool :=
+  let res := (directions.map Prod.fst).sum
+  let tot := (directions.map Prod.snd).sum
+  0 < tot && 3 * tot ≤ 10 * res
+
+/-- One direction 60 percent residential, the other not at all: not a
+residential street, though pooled it is 30 percent. -/
+theorem residential_street_readings_differ :
+    residentialStreet [(300, 500), (0, 500)] = false ∧
+    residentialStreetPooled [(300, 500), (0, 500)] = true := by decide
+
+example : residentialStreet [(150, 500), (150, 500)] = true := by decide
+
+/-- § 28-202(a)(1): a two-lane residential street will not do; a residential
+four-lane connector serves only a suites conversion of 75 or more apartments. -/
+example :
+    frontageOk ⟨false, true, false, 2, false⟩ none = false ∧
+    frontageOk ⟨true, false, false, 2, false⟩ none = true ∧
+    frontageOk ⟨true, true, false, 2, false⟩ none = false ∧
+    frontageOk ⟨false, false, false, 4, true⟩ none = true ∧
+    frontageOk ⟨false, true, false, 4, true⟩ none = false ∧
+    frontageOk ⟨false, true, false, 4, true⟩ (some 75) = true ∧
+    frontageOk ⟨false, true, false, 4, true⟩ (some 74) = false := by decide
+
+/-- § 28-202(a)(4): on a residential street, only an apartment complex of 75 or
+more units may become a suites hotel. -/
+example : suitesConversionOk true none = false ∧ suitesConversionOk true (some 50) = false ∧
+    suitesConversionOk true (some 75) = true ∧ suitesConversionOk false none = true := by decide
+
+/-- § 28-202(a)(3)e.: an eight-foot chain-link fence is not enough, and only a
+suites conversion can have it waived. -/
+example :
+    let b : Buffer := ⟨10, 3, 5, 40, 8, false⟩
+    bufferOk 250 b = false ∧ bufferOk 250 { b with solidWoodOrMasonry := true } = true ∧
+    abuttingOk 100 true 250 b (some ⟨true, false, true, true, [.fence]⟩) = false ∧
+    abuttingOk 100 true 250 b (some ⟨true, true, true, true, [.fence]⟩) = true ∧
+    abuttingOk 100 true 250 b (some ⟨true, true, true, true, [.shrubs]⟩) = false := by decide
+
+/-- § 28-202(a)(5): the highway exception is lost by secondary access from a
+residential street. -/
+example : residentialAreaOk 60 true true false = true ∧ residentialAreaOk 60 true true true = false ∧
+    residentialAreaOk 76 true false true = true := by decide
+
+/-- § 28-215(a): showing the finding was wrong avoids the penalty too. -/
+example : penaltyApplies 31 false false = true ∧ penaltyApplies 31 false true = false ∧
+    penaltyApplies 31 true false = false ∧ penaltyApplies 30 false false = false := by decide
 
 /-- The variance vote: 3 of 5 voting passes; 2 of 4 does not. -/
 example : varianceGranted 3 5 true true true true = true ∧ varianceGranted 2 4 true true true true = false := by
   decide
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+def residentialStreetDirections : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 28-201 'Residential street': must 30 percent of the frontage be \
+    residential yards in each direction along the blockface, or of both directions taken together?"
+  assumed := "In each direction (`residential_street_readings_differ`)."
+
+theorem residentialStreetDirections_settled : Settled residentialStreetDirections := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.Houston.Ch28Hotels

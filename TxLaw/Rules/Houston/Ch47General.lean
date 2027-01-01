@@ -11,6 +11,7 @@ in three passes:
 1. **Types** – a meter, a fire line, a property near a sewer main or a city well.
 2. **The text, clause by clause** – meters and connections (§§ 47-3 to 47-23),
    fire hydrants and fire lines (§§ 47-27, 47-30, 47-31, 47-37(c), 47-38),
+   misuse of water (§§ 47-37(a)–(b), 47-38(a)),
    pollution and drains (§§ 47-32, 47-35, 47-36, 47-50), notices and deadlines
    (§§ 47-11, 47-16, 47-21, 47-39, 47-46 to 47-48), liens (§ 47-45), refunds
    (§ 47-49) and penalties (§§ 47-7, 47-9, 47-11, 47-32, 47-50).
@@ -34,9 +35,10 @@ What the text leaves open, each stated as a theorem:
   refund the balance". Whether "thereof" is ten percent of the fee or of the
   $25, a fee just over $25 leaves the city keeping more than the fee
   (`refund_negative_fee_reading`, `refund_negative_base_reading`); the two
-  readings differ for every fee above $25 except $25 itself
-  (`refund_readings_differ`). Read with a floor of zero, nothing is refunded
-  on fees up to $27.76 or $27.50.
+  readings agree on fees from $25.01 to $25.09 (`refund_readings_agree_low`)
+  and differ on every fee above $25.09 (`refund_readings_differ`). Read with a
+  floor of zero, nothing is refunded on fees up to $27.77 (ten percent of the
+  fee) or $27.50 (ten percent of the $25).
 * **A fine above the state ceiling.** § 47-32 sets a fine "of not more than
   $4,000.00" for putting filth in, or bathing in, a city reservoir. Local
   Government Code § 54.001(b) allows $4,000 only for rules governing "the
@@ -45,9 +47,9 @@ What the text leaves open, each stated as a theorem:
   (`bathing_fine_above_state_cap`). The state cap controls; read so, the
   bathing fine is at most $2,000.
 * **Two fine floors.** § 47-9 sets "not less than $50.00 and no more than
-  $500.00 unless otherwise specified"; § 47-7 says "a fine not to exceed
-  $500.00" and names no floor. Whether the $50 floor still applies to § 47-7
-  is open (`CaseLaw.tamperFloor`); both readings are modelled.
+  $500.00 unless otherwise specified"; §§ 47-7, 47-11 and 47-32 each state a
+  ceiling and name no floor. Whether the $50 floor still applies to them is
+  open (`CaseLaw.tamperFloor`); both readings are modelled.
 * **Installment plans whose length depends on the month.** § 47-18.1(d): the
   17 later installments fall "on the last day of each even-numbered month
   thereafter", so a plan's length depends on when it begins
@@ -57,6 +59,9 @@ What the text leaves open, each stated as a theorem:
 
 Choices, each marked "**A choice:**" where made: "within N feet" includes N;
 "at least N days" is N or more whole days.
+
+The §§ 47-11, 47-32 and 47-50 offenses carry fines over $500 and name no mental
+state, so § 1-6(b) asks for knowledge (`knowing`).
 
 Not modelled: the drinking-water program (§ 47-6), the application forms
 (§§ 47-8, 47-12, 47-14(c)), the department's general duty of an accurate bill
@@ -77,7 +82,8 @@ def cites : List (Code × String) := [(.LG, "54.001")]
 
 /-- The Houston sections this file writes out. -/
 def houstonCites : List String :=
-  ["47-3", "47-4", "47-5", "47-7", "47-9", "47-10", "47-11", "47-12", "47-13", "47-14",
+  ["1-2", "1-6", "47-3", "47-4", "47-5", "47-7", "47-9", "47-10", "47-11", "47-12",
+   "47-13", "47-14",
    "47-16", "47-18", "47-18.1", "47-20", "47-21", "47-22", "47-23", "47-24", "47-27",
    "47-30", "47-31", "47-32", "47-35", "47-36", "47-37", "47-38", "47-39", "47-43",
    "47-45", "47-46", "47-47", "47-48", "47-49", "47-50"]
@@ -100,11 +106,19 @@ def tamperFineNoFloor : FineRange := ⟨0, 500_00⟩
 def tamperFineWithFloor : FineRange := ⟨50_00, 500_00⟩
 
 /-- § 47-11 "a fine not to exceed $2,000.00. Each day the violation continues
-shall constitute a separate offense." -/
+shall constitute a separate offense." **A choice:** no floor, as in
+`tamperFineNoFloor`. -/
 def sewerConnectFine : FineRange := ⟨0, 2_000_00⟩
 
-/-- § 47-32 "a fine of not more than $4,000.00". -/
+/-- § 47-11 read as keeping § 47-9's $50 floor. -/
+def sewerConnectFineWithFloor : FineRange := ⟨50_00, 2_000_00⟩
+
+/-- § 47-32 "a fine of not more than $4,000.00". **A choice:** no floor, as in
+`tamperFineNoFloor`. -/
 def reservoirFine : FineRange := ⟨0, 4_000_00⟩
+
+/-- § 47-32 read as keeping § 47-9's $50 floor. -/
+def reservoirFineWithFloor : FineRange := ⟨50_00, 4_000_00⟩
 
 /-- § 47-50(c) "a fine of not less than $500.00 nor more than $2,000.00 for
 each violation. Each day in which a violation occurs shall constitute a
@@ -134,11 +148,12 @@ def ReservoirAct.subject : ReservoirAct → PenaltySubject
   | .bathe => .publicHealthSanitation
 
 /-- § 47-32's second sentence: recreation on Lake Houston, where authorized,
-is not barred. -/
-def reservoirOffense (act : ReservoirAct) (onLakeHouston authorizedThere : Bool) : Bool :=
-  match act with
-  | .deposit => true
-  | .bathe => !(onLakeHouston && authorizedThere)
+is not barred. The offense needs knowledge (§ 1-6(b)). -/
+def reservoirOffense (act : ReservoirAct) (onLakeHouston authorizedThere knowing : Bool) : Bool :=
+  knowing &&
+    match act with
+    | .deposit => true
+    | .bathe => !(onLakeHouston && authorizedThere)
 
 /-! ## 2. Meters and connections: §§ 47-3 to 47-23 -/
 
@@ -197,36 +212,61 @@ damages to meters resulting from hot water backing up into them." -/
 def ownerOwesMeterDamage (hotWaterBackup : Bool) (damageCents : Cents) : Cents :=
   if hotWaterBackup then damageCents else 0
 
-/-- § 47-11: facts about a property with a building on it. -/
+/-- § 47-11: the facts it asks about. `none`: not done. -/
 structure SewerProperty where
+  /-- "real property having a building or structure thereon" -/
+  hasBuilding : Bool
   /-- feet to the nearest city sewer main -/
   feetToMain : Nat
-  /-- days from the department's notice to the permit application (`none`: not applied) -/
-  daysToApply : Option Nat
-  /-- days from the application to the completed connection (`none`: not done) -/
-  daysToConnect : Option Nat
+  /-- the day of the department's notice -/
+  noticeDay : Option Day
+  /-- the day of the application for the sewer tap permit -/
+  appliedDay : Option Day
+  /-- the day "any fee due the city for the permit" was paid (the application
+  day if none is due) -/
+  feePaidDay : Option Day
+  /-- the day the connection was completed -/
+  connectedDay : Option Day
+  hasSepticTanks : Bool
+  /-- the day every septic tank had been removed, or emptied and filled with
+  sand or dirt -/
+  septicDoneDay : Option Day
   /-- extra days granted "because of extraordinary circumstances" -/
   extraDays : Nat
+  /-- § 1-6(b) -/
+  knowing : Bool
   deriving DecidableEq, Repr
 
-/-- § 47-11 "within 300 feet of a city sewer main". **A choice:** 300 included. -/
-def mustConnect (p : SewerProperty) : Bool := p.feetToMain ≤ 300
+/-- § 47-11 "having a building or structure thereon" and "within 300 feet of a
+city sewer main". **A choice:** 300 included. -/
+def mustConnect (p : SewerProperty) : Bool := p.hasBuilding && p.feetToMain ≤ 300
 
-/-- § 47-11 "six months after the date of the application". **A choice:** six
-months is 182 days, half of 365 rounded down. -/
--- unlike Common.plusMonths (§ 1-2 calendar months), a fixed day count: the inputs here are day counts, not dates.
-def sixMonths : Nat := 182
+/-- § 47-11 "six months after the date of the application", plus any extension.
+§ 1-2 "Year, month": a calendar month. -/
+def connectDeadline (applied : Day) (extraDays : Nat) : Day := (plusMonths applied 6).plus extraDays
 
-/-- § 47-11: "within 60 days of notice" apply, and complete the connection
-within six months (plus any extension). -/
-def sewerConnectOffense (p : SewerProperty) : Bool :=
-  mustConnect p &&
-    (match p.daysToApply with
-     | none => true
-     | some d => 60 < d ||
-       match p.daysToConnect with
-       | none => true
-       | some c => sixMonths + p.extraDays < c)
+/-- A step is late when it was done after `deadline`, or is still not done and
+`deadline` has passed. -/
+def stepMissed (done : Option Day) (deadline today : Day) : Bool := decide (deadline < done.getD today)
+
+/-- § 47-11: "within 60 days of notice" apply and pay the fee; complete the
+connection, and remove or fill any septic tanks, within six months of applying.
+An owner "who after notice from the department fails" to do so offends; `today`
+is the day the facts are judged. Knowledge is needed (§ 1-6(b)). **A choice:**
+additional time granted for the connection also extends the septic tank work,
+which is due "During the same six-month time period". -/
+def sewerConnectOffense (p : SewerProperty) (today : Day) : Bool :=
+  mustConnect p && p.knowing &&
+    match p.noticeDay with
+    | none => false
+    | some notice =>
+      stepMissed p.appliedDay (notice.plus 60) today || stepMissed p.feePaidDay (notice.plus 60) today ||
+        match p.appliedDay with
+        | none => false
+        | some applied =>
+          let deadline := connectDeadline applied p.extraDays
+          stepMissed p.connectedDay deadline today ||
+            (p.hasSepticTanks && stepMissed p.septicDoneDay deadline today)
 
 /-- § 47-12: "Upon obtaining a permit ..., and upon making the deposit required
 by section 47-126 ..., and executing a form of agreement", a person "shall ...
@@ -265,7 +305,9 @@ def outsideApprovable (a : OutsideApp) : Bool :=
 def outsideServiceListSection : String := "47-42"
 
 /-- § 47-16(b): the utility official may disconnect a nonconforming private
-sewer "after five days' notice to the owner". **A choice:** after the fifth day. -/
+sewer "after five days' notice to the owner". **A choice:** the fifth day after
+the notice is enough, counting as § 1-2 "Computation of time" does (the day of
+notice not counted, the day of the act counted). -/
 def mayDisconnectPrivateSewer (daysSinceNotice : Nat) : Bool := 5 ≤ daysSinceNotice
 
 /-- § 47-18(a): an application "for the purchase of a water meter" is accepted
@@ -279,6 +321,10 @@ cost of the original meter and the new larger meter plus the inspection fee". -/
 def exchangeCharge (oldCost newCost inspection : Cents) : Cents :=
   newCost - oldCost + inspection
 
+/-- § 47-18(b): "Any person turning on the water without written approval of the
+department shall be guilty of an offense." -/
+def turnOnOffense (writtenApproval : Bool) : Bool := !writtenApproval
+
 /-- § 47-18(d): a missed inspection appointment costs the extra fee unless "at
 least one hour's notice" was given. Minutes of notice. -/
 def missedAppointmentFee (kept : Bool) (minutesNotice : Nat) : Bool :=
@@ -286,10 +332,13 @@ def missedAppointmentFee (kept : Bool) (minutesNotice : Nat) : Bool :=
 
 /-- § 47-18.1(c): "a $50.00 reduction in the amount of any meter charge" for an
 acquired customer whose premises were served by the private utility's meter
-"in the six months preceding acquisition"; and an exchange "for a meter of like
-size with no meter charge" where that meter is still in use. -/
-def acquiredMeterCharge (charge : Cents) (servedInSixMonths likeSizeExchange : Bool) : Cents :=
-  if likeSizeExchange then 0
+"in the six months preceding acquisition or decertification"; and, for a customer of a utility
+"which has been acquired by the city" (not one whose certificate was only
+revoked or amended), an exchange "for a meter of like size with no meter charge"
+where that meter is still in use. -/
+def acquiredMeterCharge (charge : Cents) (servedInSixMonths likeSizeExchange utilityAcquired : Bool) :
+    Cents :=
+  if likeSizeExchange && utilityAcquired then 0
   else if servedInSixMonths then charge - 50_00 else charge
 
 /-- § 47-18.1(d): "Each such installment shall be 1/18 of the total payment." -/
@@ -322,9 +371,12 @@ or adjustment to a city water meter ... without authorization". -/
 def meterWorkOffense (authorized : Bool) : Bool := !authorized
 
 /-- § 47-21: the customer must uncover an obstructed meter "within 30 days of
-the notice"; after that the city may remove it and charge its cost. -/
-def cityMayClearMeter (daysSinceNotice : Nat) (cleared : Bool) : Bool :=
-  !cleared && 30 < daysSinceNotice
+the notice"; after that the city may remove it and charge its cost. Where it "is
+obstructed by persons not controlled by the customer or owner, or by conditions
+beyond control of the customer" (`beyondControl`), the city may clear it without
+that wait. -/
+def cityMayClearMeter (daysSinceNotice : Nat) (cleared : Bool) (beyondControl : Bool := false) : Bool :=
+  !cleared && (beyondControl || 30 < daysSinceNotice)
 
 /-- § 47-22(a): "Transient Water Meter Size (Inches) Deposit 1 $500.00
 2 $1,000.00 3 $1,500.00". `none` for any other size. -/
@@ -344,8 +396,9 @@ def depositForfeited (size : Nat) (movedByUnauthorized : Bool) : Cents :=
 hydrant or spigot placed in the parking section of the street", "With the
 exception of temporary service for building construction purposes and
 similar circumstances". -/
-def streetSpigotServiceBarred (onlyStreetSpigot temporaryConstruction : Bool) : Bool :=
-  onlyStreetSpigot && !temporaryConstruction
+def streetSpigotServiceBarred (onlyStreetSpigot temporaryConstruction : Bool)
+    (similarCircumstance : Bool := false) : Bool :=
+  onlyStreetSpigot && !(temporaryConstruction || similarCircumstance)
 
 /-- § 47-24(b): "the city shall never be liable for any direct, indirect,
 special, incidental or consequential damages arising out of or relating to
@@ -381,9 +434,11 @@ def hydrantObstructionOffense (obstructs : Bool) : Bool := obstructs
 /-- § 47-37(c): a pre-2002 unmetered sprinkler line, or one with a backflow
 device and bypass meter, used for other than fire protection "in excess of
 1,000 gallons per month for each fire system, except for permitted
-construction, remodeling or expansion", must be metered. -/
-def fireLineMustBeMetered (otherUseGallons systems : Nat) (permittedWork : Bool) : Bool :=
-  !permittedWork && 1_000 * systems < otherUseGallons
+construction, remodeling or expansion", must be metered. Asked of one fire
+system and one month: all its use other than fire protection, and the part of
+that used for the permitted work. -/
+def fireLineMustBeMetered (otherUseGallons permittedWorkGallons : Nat) : Bool :=
+  1_000 < otherUseGallons - permittedWorkGallons
 
 /-- § 47-38(b): after notice the line "must be metered with a fire rated meter
 within 120 days"; if not, "service to all other service accounts except fire
@@ -401,7 +456,7 @@ def noticeSuspendable (yearsSincePriorViolation : Option Nat)
    | none => true
    | some y => 5 ≤ y) && !intentional && effectiveSteps && agreesToReimburse
 
-/-! ## 4. Misuse, drains and wellheads: §§ 47-35 to 47-37, 47-50 -/
+/-! ## 4. Misuse, drains and wellheads: §§ 47-35 to 47-37, 47-38(a), 47-50 -/
 
 /-- § 47-35: pumping percolating water into streets, storm sewers, ditches or
 waterways, "except as a temporary measure where required as an incident to
@@ -427,13 +482,59 @@ def drainConforms (d : Drain) : Bool :=
 
 /-- § 47-36(b): "failure for five days ... after receiving such notice, shall
 constitute an offense, and each day ... shall constitute a separate offense".
-Offenses after `days` days from notice. -/
+Offenses after `days` full days of nonconformity from notice. **A choice:** the
+completed five-day failure is one offense and each later day another; the days
+within the five are not counted apart. -/
 def drainOffenses (days : Nat) (conforms : Bool) : Nat :=
-  if conforms then 0 else days - 5
+  if conforms then 0 else days - 4
 
-/-- § 47-37(a)(1)–(5): prima facie evidence of misuse against the customer or
-owner. -/
+/-- § 47-37(a): the uses of city water it forbids. "Any waste or misuse of water
+shall be an offense." -/
+inductive WaterMisuse where
+  /-- applied "to any use different from that named in the application or contract" -/
+  | differentUse
+  /-- a customer supplying "other persons or ... other families", or permitting them to take it -/
+  | suppliesOthers
+  /-- a tap or connection made to furnish water "to other families on such property" -/
+  | connectionForOtherFamilies
+  | theft
+  | unauthorizedConnection
+  | meterBypass
+  /-- "any other device or arrangement" keeping the meter from measuring correctly -/
+  | meterDefeatingDevice
+  | waste
+  deriving DecidableEq, Repr
+
+/-- § 47-37(a). Supplying others is forbidden to "any customer"; the rest to any
+person. -/
+def misuseOffense (act : WaterMisuse) (isCustomer : Bool) : Bool :=
+  match act with
+  | .suppliesOthers => isCustomer
+  | _ => true
+
+/-- § 47-37(b): an offense to use city water "(i) from a connection to a city
+water main except through meter properly measuring the flow, (ii) for any
+property that does not have a separate meter to measure water for the family or
+business receiving the water, or (iii) for any purpose not specified in the
+application, contract or permit". § 47-37(c) lets an unmetered sprinkler line
+installed before October 2, 2002, or one with an approved backflow device and
+bypass meter (`sprinklerLine`), be "used only for fire protection", and § 47-4(b)
+continues the unmetered service; (i) and (ii) are read not to reach that use. -/
+def waterUseOffense (throughProperMeter separateMeter purposeSpecified : Bool)
+    (sprinklerLine : Bool := false) (forFireProtection : Bool := false) : Bool :=
+  (!(sprinklerLine && forFireProtection) && (!throughProperMeter || !separateMeter)) ||
+    !purposeSpecified
+
+/-- § 47-38(a): a customer who "causes or permits any waste or misuse of city
+water" may be cut off after notice, and "Violation of this subsection shall be
+an offense." -/
+def customerMisuseOffense (isCustomer causesOrPermitsMisuse : Bool) : Bool :=
+  isCustomer && causesOrPermitsMisuse
+
+/-- § 47-37(a)(1)–(5): prima facie evidence of misuse "if the person is the
+customer or owner of the property and" one of them holds. -/
 structure MeterFacts where
+  customerOrOwner : Bool
   bypassesMeter : Bool
   /-- (2) meter prevented from registering correctly -/
   misregisters : Bool
@@ -445,8 +546,9 @@ structure MeterFacts where
   deriving DecidableEq, Repr
 
 def primaFacieMisuse (m : MeterFacts) : Bool :=
-  m.bypassesMeter || (m.misregisters && !m.dueToWear) || m.diverted || m.meterRemoved ||
-    m.wastewaterDiverted
+  m.customerOrOwner &&
+    (m.bypassesMeter || (m.misregisters && !m.dueToWear) || m.diverted || m.meterRemoved ||
+      m.wastewaterDiverted)
 
 /-- § 47-50(a): what is near a city water well. -/
 inductive NearWell where
@@ -487,10 +589,11 @@ def sewerDefense (feet psi : Nat) (pipeOk pressureJoints : Bool) : Bool :=
   10 ≤ feet && 150 ≤ psi && pipeOk && pressureJoints
 
 /-- § 47-50(a): the offense, "within" the distance. **A choice:** the distance
-itself is within. `isSewer` marks a sanitary or storm sewer under (1). -/
+itself is within. `isSewer` marks a sanitary or storm sewer under (1). The
+offense needs knowledge (§ 1-6(b)). -/
 def wellheadOffense (k : NearWell) (feet : Nat) (isSewer : Bool) (psi : Nat)
-    (pipeOk pressureJoints : Bool) : Bool :=
-  decide (feet ≤ wellDistance k) &&
+    (pipeOk pressureJoints knowing : Bool) : Bool :=
+  knowing && decide (feet ≤ wellDistance k) &&
     !(k == .sewerOrCemetery && isSewer && sewerDefense feet psi pipeOk pressureJoints)
 
 /-! ## 5. Notices, liens, refunds: §§ 47-39, 47-43, 47-45 to 47-49 -/
@@ -528,14 +631,29 @@ def commercialMayTerminate (daysSincePosting : Nat) : Bool := 6 < daysSincePosti
 more units", and service may end after "an additional six calendar days". -/
 def multifamilyNoticeRequired (units : Nat) : Bool := 5 ≤ units
 
-def multifamilyMayTerminate (units daysSincePosting : Nat) : Bool :=
-  !multifamilyNoticeRequired units || 6 < daysSincePosting
+/-- § 47-48: why service is being ended. The posting rule covers termination "for
+failure to make an application for service, make a payment or pay a required
+deposit when required"; `other` is any other ground (misuse, say). -/
+inductive TerminationGround where
+  | noApplication
+  | noPayment
+  | noDeposit
+  | other
+  deriving DecidableEq, Repr
+
+/-- § 47-48: whether the department may terminate so far as that section's
+posting and six days go. -/
+def multifamilyMayTerminate (units daysSincePosting : Nat) (ground : TerminationGround := .noPayment) :
+    Bool :=
+  !multifamilyNoticeRequired units || ground == .other || 6 < daysSincePosting
 
 /-- § 47-48: removing the notice is unlawful until the earliest of payment, the
-stated termination date, or cancellation; "a tenant ... may remove the
-termination notice from his or her door". -/
-def noticeRemovalOffense (paid datePassed cancelled tenantOwnDoor : Bool) : Bool :=
-  !(paid || datePassed || cancelled || tenantOwnDoor)
+stated termination date, or the termination "is cancelled by the utility official
+or prohibited by a court of competent jurisdiction"; "a tenant ... may remove
+the termination notice from his or her door". -/
+def noticeRemovalOffense (paid datePassed cancelled tenantOwnDoor : Bool)
+    (courtProhibited : Bool := false) : Bool :=
+  !(paid || datePassed || cancelled || courtProhibited || tenantOwnDoor)
 
 /-- § 47-49(1)–(3), reading "ten percent thereof" as ten percent of the fee.
 Refund in cents, with no floor; `none` when no refund is made. -/
@@ -558,8 +676,9 @@ example : minTotal wellheadFine 10 = 5_000_00 ∧ maxTotal wellheadFine 10 = 20_
 
 /-- Every stated range in Article I has its floor at or below its ceiling. -/
 theorem ranges_consistent :
-    [defaultFine, tamperFineNoFloor, tamperFineWithFloor, sewerConnectFine, reservoirFine,
-      wellheadFine].all (fun r => decide (r.lo ≤ r.hi)) = true := by decide
+    [defaultFine, tamperFineNoFloor, tamperFineWithFloor, sewerConnectFine, sewerConnectFineWithFloor,
+      reservoirFine, reservoirFineWithFloor, wellheadFine].all (fun r => decide (r.lo ≤ r.hi)) = true := by
+  decide
 
 /-- § 47-32's $4,000 ceiling is above LG § 54.001(b)'s $2,000 cap for bathing,
 and within the $4,000 cap for dumping. -/
@@ -569,8 +688,16 @@ theorem bathing_fine_above_state_cap :
 
 /-- The Lake Houston exception reaches only bathing and recreation, never
 depositing filth. -/
-theorem lake_houston_exception_narrow (l a : Bool) :
-    reservoirOffense .deposit l a = true := rfl
+theorem lake_houston_exception_narrow (l a k : Bool) :
+    reservoirOffense .deposit l a k = k := by cases k <;> rfl
+
+/-- § 47-32, § 1-6(b): something falling in unknown to the person is no offense. -/
+example : reservoirOffense .deposit false false false = false ∧
+    reservoirOffense .deposit false false true = true := by decide
+
+/-- A $25 fine under § 47-11 or § 47-32 is lawful on one reading and not the other. -/
+example : sewerConnectFine.contains 25_00 = true ∧ sewerConnectFineWithFloor.contains 25_00 = false ∧
+    reservoirFine.contains 25_00 = true ∧ reservoirFineWithFloor.contains 25_00 = false := by decide
 
 /-- The two readings of § 47-7 differ only at the floor: a $25 fine is lawful
 under one and not the other. -/
@@ -597,19 +724,42 @@ theorem unmetered_exception_ends (f : FireLine)
 example : installedBefore (date 2002 10 1) = true ∧ installedBefore (date 2002 10 2) = false := by
   decide
 
-/-- § 47-11 at its edges: 300 feet must connect, 301 need not; applying on day
-60 is on time, day 61 is not. -/
-example : sewerConnectOffense ⟨300, some 61, some 10, 0⟩ = true := by decide
-example : sewerConnectOffense ⟨300, some 60, some 182, 0⟩ = false := by decide
-example : sewerConnectOffense ⟨301, none, none, 0⟩ = false := by decide
+/-- An owner at 100 feet with a septic tank, noticed 1 January 2027 and applying
+and paying on `applied`, with the connection and the tank done on the days given. -/
+private def sewerCase (applied connected septic : Option Day) (feet : Nat := 100) : SewerProperty :=
+  ⟨true, feet, some (date 2027 1 1), applied, applied, connected, true, septic, 0, true⟩
 
-/-- An owner who connects on time never offends, whatever the distance. -/
-theorem on_time_no_offense (feet a c x : Nat) (ha : a ≤ 60) (hc : c ≤ sixMonths + x) :
-    sewerConnectOffense ⟨feet, some a, some c, x⟩ = false := by
-  simp only [sewerConnectOffense, mustConnect]
-  have h1 : (60 < a) = False := by simp; omega
-  have h2 : (sixMonths + x < c) = False := by simp; omega
-  simp [h1, h2]
+/-- § 47-11 at its edges: 300 feet must connect, 301 need not; applying 60 days
+after notice (2 March) is on time, 61 is not. -/
+example :
+    let c := date 2027 4 1
+    sewerConnectOffense (sewerCase (date 2027 3 2) c c 300) c = false ∧
+    sewerConnectOffense (sewerCase (date 2027 3 3) c c 300) c = true ∧
+    sewerConnectOffense (sewerCase none none none 301) (date 2028 1 1) = false := by decide
+
+/-- Six calendar months from 1 March run to 1 September, 184 days; leaving the
+septic tank in use past then is an offense though the connection was on time. -/
+example :
+    let a := date 2027 3 1
+    let t := date 2027 10 1
+    sewerConnectOffense (sewerCase a (date 2027 9 1) (date 2027 9 1)) t = false ∧
+    sewerConnectOffense (sewerCase a (date 2027 9 2) (date 2027 9 1)) t = true ∧
+    sewerConnectOffense (sewerCase a (date 2027 6 9) none) t = true := by decide
+
+/-- No offense while the 60 days, or the six months, are still running. -/
+example : sewerConnectOffense (sewerCase none none none) (date 2027 1 31) = false ∧
+    sewerConnectOffense (sewerCase (date 2027 1 11) none none) (date 2027 2 10) = false := by decide
+
+/-- An owner who does everything on time never offends, whatever the distance. -/
+theorem on_time_no_offense (p : SewerProperty) (today n a f c s : Day)
+    (hn : p.noticeDay = some n) (ha : p.appliedDay = some a) (hf : p.feePaidDay = some f)
+    (hc : p.connectedDay = some c) (hs : p.septicDoneDay = some s)
+    (h1 : a ≤ n.plus 60) (h2 : f ≤ n.plus 60)
+    (h3 : c ≤ connectDeadline a p.extraDays) (h4 : s ≤ connectDeadline a p.extraDays) :
+    sewerConnectOffense p today = false := by
+  have on : ∀ d deadline : Day, d ≤ deadline → stepMissed (some d) deadline today = false :=
+    fun d deadline h => decide_eq_false (Nat.not_lt.mpr h)
+  simp [sewerConnectOffense, hn, ha, hf, hc, hs, on _ _ h1, on _ _ h2, on _ _ h3, on _ _ h4]
 
 /-- § 47-14(d)(1) points to § 47-42, and § 47-42 is in Chapter 47 only inside
 the reserved range "47-40—47-42" (labelled 47-40); no section labelled 47-42
@@ -655,7 +805,12 @@ example : subsequentOwes 900_00 [50_00, 50_00, 50_00] = 750_00 := by decide
 
 /-- § 47-18.1(c): a $40 meter charge less the $50 reduction is zero, not a
 credit (subtraction floors at zero). -/
-example : acquiredMeterCharge 40_00 true false = 0 := by decide
+example : acquiredMeterCharge 40_00 true false true = 0 := by decide
+
+/-- No free exchange where the utility's certificate was revoked but the city did
+not acquire it. -/
+example : acquiredMeterCharge 200_00 false true false = 200_00 ∧
+    acquiredMeterCharge 200_00 false true true = 0 := by decide
 
 /-- The § 47-22 table is $500 an inch. -/
 theorem transient_deposit_per_inch (n : Nat) (h1 : 1 ≤ n) (h3 : n ≤ 3) :
@@ -669,10 +824,32 @@ example : transientDeposit 4 = none := rfl
 /-- § 47-27: a 10-inch fire connection needs approval; an 8-inch one does not. -/
 example : fireConnectionAllowed 8 false = true ∧ fireConnectionAllowed 10 false = false := by decide
 
-/-- § 47-37(c) counts per system: 1,500 gallons a month of other use on two
-systems needs no meter; on one it does. -/
-example : fireLineMustBeMetered 1_500 2 false = false ∧ fireLineMustBeMetered 1_500 1 false = true := by
-  decide
+/-- § 47-37(c) counts each system on its own: 1,500 gallons a month of other use
+on one needs a meter whatever another uses, and permitted work excuses only the
+water it took. -/
+example : fireLineMustBeMetered 1_500 0 = true ∧ fireLineMustBeMetered 1_000 0 = false ∧
+    fireLineMustBeMetered 50_000 0 = true ∧ fireLineMustBeMetered 50_000 49_000 = false := by decide
+
+/-- § 47-21: an obstruction beyond the customer's control may be cleared at once. -/
+example : cityMayClearMeter 1 false true = true ∧ cityMayClearMeter 1 false = false ∧
+    cityMayClearMeter 31 false = true := by decide
+
+/-- § 47-23: similar temporary service is excepted too. -/
+example : streetSpigotServiceBarred true false true = false ∧
+    streetSpigotServiceBarred true false = true := by decide
+
+/-- § 47-16(b): the fifth day after notice is enough, the fourth is not. -/
+example : mayDisconnectPrivateSewer 4 = false ∧ mayDisconnectPrivateSewer 5 = true := by decide
+
+/-- §§ 47-18(b), 47-37(a)–(b), 47-38(a): each forbids something. -/
+example : turnOnOffense false = true ∧ misuseOffense .differentUse false = true ∧
+    misuseOffense .suppliesOthers false = false ∧ waterUseOffense true true false = true ∧
+    waterUseOffense true true true = false ∧ customerMisuseOffense true true = true := by decide
+
+/-- §§ 47-37(b)–(c): fighting a fire through an unmetered sprinkler line is no
+offense; drawing other water from it is. -/
+example : waterUseOffense false false true true true = false ∧
+    waterUseOffense false false true true false = true := by decide
 
 /-- § 47-38(b)(1): a prior violation four years ago bars suspension; five years
 ago does not. -/
@@ -681,7 +858,12 @@ example : noticeSuspendable (some 5) false true true = true := by decide
 
 /-- § 47-37(a)(2): a meter that under-registers from wear alone is not prima
 facie misuse. -/
-example : primaFacieMisuse ⟨false, true, true, false, false, false⟩ = false := by decide
+example : primaFacieMisuse ⟨true, false, true, true, false, false, false⟩ = false := by decide
+
+/-- § 47-37(a): a bypassed meter is no prima facie evidence against someone who is
+neither customer nor owner. -/
+example : primaFacieMisuse ⟨false, true, false, false, false, false, false⟩ = false ∧
+    primaFacieMisuse ⟨true, true, false, false, false, false, false⟩ = true := by decide
 
 /-- § 47-50(a): the distances rise with the hazard, from 50 to 500 feet. -/
 theorem well_distances_bounded (k : NearWell) : 50 ≤ wellDistance k ∧ wellDistance k ≤ 500 := by
@@ -689,20 +871,23 @@ theorem well_distances_bounded (k : NearWell) : 50 ≤ wellDistance k ∧ wellDi
 
 /-- The § 47-50(a)(1) defense does not swallow the rule: a cemetery 20 feet
 from a well is still an offense, and a sewer 9 feet away has no defense. -/
-example : wellheadOffense .sewerOrCemetery 20 false 200 true true = true := by decide
-example : wellheadOffense .sewerOrCemetery 9 true 200 true true = true := by decide
-example : wellheadOffense .sewerOrCemetery 10 true 150 true true = false := by decide
+example : wellheadOffense .sewerOrCemetery 20 false 200 true true true = true := by decide
+example : wellheadOffense .sewerOrCemetery 9 true 200 true true true = true := by decide
+example : wellheadOffense .sewerOrCemetery 10 true 150 true true true = false := by decide
+/-- § 1-6(b): no offense without knowledge. -/
+example : wellheadOffense .sewerOrCemetery 20 false 200 true true false = false := by decide
 
 /-- The defense's 10-foot floor sits inside the 50-foot zone: a compliant sewer
 may be built anywhere from 10 to 50 feet, never closer. -/
 theorem sewer_defense_window (feet : Nat) (h : feet ≤ 50) :
-    wellheadOffense .sewerOrCemetery feet true 150 true true = !decide (10 ≤ feet) := by
+    wellheadOffense .sewerOrCemetery feet true 150 true true true = !decide (10 ≤ feet) := by
   simp only [wellheadOffense, wellDistance, sewerDefense]
   by_cases h10 : 10 ≤ feet <;> simp [h, h10]
 
-/-- § 47-36(b): five days after notice there is no offense yet; on the eighth
-day there are three. -/
-example : drainOffenses 5 false = 0 ∧ drainOffenses 8 false = 3 := by decide
+/-- § 47-36(b): after four days there is no offense yet; the fifth completes one,
+and by the eighth day there are four. -/
+example : drainOffenses 4 false = 0 ∧ drainOffenses 5 false = 1 ∧ drainOffenses 8 false = 4 := by
+  decide
 
 /-- A drain crossing a concrete walk under one inch of concrete does not conform. -/
 example : drainConforms ⟨1, true, 10, false⟩ = false := by decide
@@ -711,6 +896,14 @@ example : drainConforms ⟨1, true, 10, false⟩ = false := by decide
 without the posted notice. -/
 example : multifamilyMayTerminate 4 0 = true ∧ multifamilyMayTerminate 5 6 = false ∧
     multifamilyMayTerminate 5 7 = true := by decide
+
+/-- § 47-48 does not delay a termination on another ground. -/
+example : multifamilyMayTerminate 5 0 .other = true ∧ multifamilyMayTerminate 5 0 .noDeposit = false := by
+  decide
+
+/-- § 47-48(3): once a court prohibits the termination the notice may come down. -/
+example : noticeRemovalOffense false false false false true = false ∧
+    noticeRemovalOffense false false false false = true := by decide
 
 /-- § 47-49, ten percent of the fee: a $26 fee leaves a refund of -$1.60, the
 city keeping more than it took. -/
@@ -738,6 +931,16 @@ theorem refund_readings_differ (fee : Nat) (h : 25_09 < fee) :
   injection h with h
   omega
 
+/-- From $25.01 to $25.09 the two readings give the same refund. -/
+theorem refund_readings_agree_low (fee : Nat) (h1 : 25_00 < fee) (h2 : fee ≤ 25_09) :
+    refundFeeReading fee false = refundBaseReading fee false := by
+  have hn : ¬ fee ≤ 25_00 := by omega
+  have hd : (fee : Int) / 10 = 250 := by omega
+  simp [refundFeeReading, refundBaseReading, hn, hd]
+
+/-- $27.77 still gets nothing back on the fee reading; $27.78 gets a cent. -/
+example : refundFeeReading 27_77 false = some 0 ∧ refundFeeReading 27_78 false = some 1 := by decide
+
 /-- A $100 permit fee: $65 back on one reading, $72.50 on the other. -/
 example : refundFeeReading 100_00 false = some 65_00 ∧ refundBaseReading 100_00 false = some 72_50 := by
   decide
@@ -752,9 +955,23 @@ namespace CaseLaw
 
 def tamperFloor : OpenQuestion where
   sections := [(.LG, "54.001")]
-  question := "Houston Code §§ 47-7, 47-9: does § 47-7's 'fine not to exceed $500.00' \
-    displace § 47-9's $50.00 minimum, or only restate its ceiling?"
-  assumed := "Both readings are modelled (`tamperFineNoFloor`, `tamperFineWithFloor`)."
+  question := "Houston Code §§ 47-7, 47-9, 47-11, 47-32: does a section stating only a \
+    ceiling (§ 47-7's 'fine not to exceed $500.00') displace § 47-9's $50.00 minimum?"
+  assumed := "Both readings are modelled for each (`tamperFineNoFloor`, `tamperFineWithFloor`, \
+    and the like for §§ 47-11 and 47-32)."
+
+def septicExtension : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-11: when the utility official grants additional time to \
+    complete the connection, does it also extend the septic tank removal due 'During the \
+    same six-month time period'?"
+  assumed := "Yes."
+
+def drainCount : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 47-36(b): after five days' failure, how many offenses are there: \
+    one for the five-day failure and one for each later day, or one for each day since notice?"
+  assumed := "One for the completed five-day failure and one for each later day."
 
 def refundThereof : OpenQuestion where
   sections := [(.LG, "54.001")]
@@ -771,6 +988,8 @@ def reservoirCap : OpenQuestion where
   assumed := "Public health and sanitation: the fine for bathing is capped at $2,000."
 
 theorem tamperFloor_settled : Settled tamperFloor := sorry
+theorem septicExtension_settled : Settled septicExtension := sorry
+theorem drainCount_settled : Settled drainCount := sorry
 theorem refundThereof_settled : Settled refundThereof := sorry
 theorem reservoirCap_settled : Settled reservoirCap := sorry
 

@@ -50,6 +50,9 @@ What the text leaves open, each stated as a theorem:
   not otherwise prohibited by law". Read as reaching a lawfully carried
   handgun, the display clause is outside every exception
   (`display_clause_meets_preemption`); recorded as an open question.
+  § 229.001(c) takes (b)(5) away for sporting-event carry and for handgun
+  license holders, while (b)(8) still lets the city regulate a minor's carrying
+  of an air gun (`stateLeavesRoom`).
 * **§ 32-65 alternatives.** The director must suggest other areas when a park
   use permit is denied under items b, d, e, f, g or h, but not under a., "The
   proposed designated area has been previously reserved"
@@ -87,7 +90,8 @@ inside park hours (`vendor_hours_within_park_hours`); a hearing request under
 § 32-232(b) is possible after any mailed notice (`mailed_notice_leaves_time`).
 
 Choices, each marked "**A choice:**" where made: "between the hours of A and B"
-includes both ends; "within N days" includes day N.
+includes both ends; "within N days" includes day N, and "within 20 feet"
+includes 20 feet. Choices a court could answer also have a stub in `CaseLaw`.
 
 Not modelled: the director's rules (§§ 32-5, 32-25, 32-241), which are not in
 the Code; the purposes and duties of offices and boards (§§ 32-2 to 32-6,
@@ -121,7 +125,7 @@ def houstonCites : List String :=
    "32-223", "32-226", "32-227", "32-228", "32-230", "32-231", "32-232", "32-240", "32-243",
    "32-244", "32-246", "32-247", "32-252", "32-261", "32-262", "32-263", "32-264", "32-271",
    "32-272", "32-273", "32-275", "32-276", "32-281", "32-284", "32-285", "32-291", "32-292",
-   "32-300", "32-301", "32-302", "32-311", "32-312"]
+   "32-300", "32-301", "32-302", "32-311", "32-312", "26-91"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -190,18 +194,31 @@ performance of their duties". -/
 def memberOfPublic (cityMaintenance govOnDuty : Bool) : Bool := !cityMaintenance && !govOnDuty
 
 /-- § 32-41(a): parks are open to members of the public "between the hours of
-6:00 a.m. and 11:00 p.m." unless other hours are posted or permitted.
-**A choice:** both ends included. -/
+6:00 a.m. and 11:00 p.m." unless other hours are posted or permitted. These are
+the general hours: (a) excepts "overnight camping areas designated by the
+director" (`afterHoursOffense`). **A choice:** both ends included. -/
 def parkOpen (minute : Nat) : Bool := inWindow (hm 6 0) (hm 23 0) minute
 
 /-- § 32-41(b): unlawful "to remain within any park ... outside the hours
 designated or permitted for its use who fails to leave immediately after being
-requested to do so"; (c) traffic on sidewalks, roadways and trails is not
-prohibited. Only members of the public are bound by the hours (a). -/
+requested to do so". (a) takes "overnight camping areas designated by the
+director" out of the hours. (c) does not prohibit traffic on sidewalks,
+roadways and trails "unless such use is prohibited pursuant to section 26-91"
+(`prohibited2691`: a vehicle on posted restricted city property without written
+permission). § 32-39: the article does not apply to "workmen of the city and its
+agents and contractors in the lawful discharge of their respective duties"
+(`cityWorkman`). **A choice:** (b) says "any person", but the hours it refers to
+are those (a) sets for "members of the public", so those § 32-1 leaves out of
+that term are not reached (`CaseLaw.afterHoursAnyPerson`). (a)'s general hours
+give way where "other public use or visitation hours have been posted":
+`otherHoursPermit` says posted or permitted hours cover this minute,
+`outsidePostedHours` that hours posted for this park leave it out. -/
 def afterHoursOffense (minute : Nat) (otherHoursPermit cityMaintenance govOnDuty requested
-    leftImmediately passingThrough : Bool) : Bool :=
-  memberOfPublic cityMaintenance govOnDuty && !parkOpen minute && !otherHoursPermit &&
-  requested && !leftImmediately && !passingThrough
+    leftImmediately passingThrough : Bool)
+    (inDesignatedCampArea prohibited2691 cityWorkman outsidePostedHours : Bool := false) : Bool :=
+  memberOfPublic cityMaintenance govOnDuty && !cityWorkman && !inDesignatedCampArea &&
+  (!parkOpen minute || outsidePostedHours) && !otherHoursPermit && requested && !leftImmediately &&
+  !(passingThrough && !prohibited2691)
 
 /-- What a person does in a park, for §§ 32-26 to 32-40. Judgment standards and
 director designations are Bool inputs. -/
@@ -221,7 +238,14 @@ structure ParkUse where
   parksOutsideDesignatedArea : Bool := false
   drivesOffParkRoad : Bool := false
   heavyOrCommercialVehicle : Bool := false
-  golfCartOrMobilityDevice : Bool := false
+  /-- § 32-29(b): "golf carts operated upon golf course cart paths" -/
+  golfCart : Bool := false
+  onGolfCartPath : Bool := false
+  /-- § 32-29(b): a bike, or a powered "personal assistance mobility device ...
+  used by an individual with mobility impairment", "operated upon designated
+  park roads authorized for such use by the director" -/
+  bikeOrMobilityDevice : Bool := false
+  onAuthorizedParkRoad : Bool := false
   /-- § 32-30 -/
   ridesAnimalOffBridlePath : Bool := false
   /-- § 32-31 -/
@@ -245,14 +269,20 @@ structure ParkUse where
 
 /-- §§ 32-26 to 32-37 (other than 32-34 and 32-35) and § 32-40: an offense under
 article II. § 32-39: "The provisions of this article shall not be construed to
-apply to workmen of the city and its agents and contractors". -/
+apply to workmen of the city and its agents and contractors". § 32-29(b): "This
+section shall not apply to golf carts operated upon golf course cart paths or
+bikes and personal assistance mobility devices operated upon designated park
+roads authorized for such use by the director". **A choice:** "This section" is
+taken at its word, so the exemption, though printed in (b), reaches (a)'s parking
+ban too, and a cart or bike parked on its path or road counts as "operated upon"
+it (`CaseLaw.golfCartParking`). -/
 def articleIIOffense (u : ParkUse) : Bool :=
   !u.cityWorkman &&
   ((u.musicViolatingCh30 && !u.directorPermission && !u.ownEnjoymentNoEncroach) ||
    (u.glass && !u.glassExcepted && !u.directorPermission) ||
    (u.camps && !u.inDesignatedCampArea) ||
-   u.parksOutsideDesignatedArea ||
-   ((u.drivesOffParkRoad || u.heavyOrCommercialVehicle) && !u.golfCartOrMobilityDevice) ||
+   (!((u.golfCart && u.onGolfCartPath) || (u.bikeOrMobilityDevice && u.onAuthorizedParkRoad)) &&
+     (u.parksOutsideDesignatedArea || u.drivesOffParkRoad || u.heavyOrCommercialVehicle)) ||
    u.ridesAnimalOffBridlePath || u.harmsAnimal ||
    (u.postsStructureOrSign && !u.authorizedByRule) ||
    u.onBorderOrBed || u.ballGameOutsideGrounds ||
@@ -272,18 +302,36 @@ inductive WeaponAct where
 or discharge any air-gun, paint-ball gun, pistol, shotgun, rifle, or other
 firearm or archery arrow in, on, along or across the parks"; except hunting the
 director authorizes in Lake Houston Wilderness Park, and "designated target
-ranges and other areas of the parks approved for such use". -/
-def weaponOffense (a : WeaponAct) (authorizedHuntLHWP onTargetRange : Bool) : Bool :=
-  !onTargetRange && !(a == .hunt && authorizedHuntLHWP)
+ranges and other areas of the parks approved for such use". `authorizedHuntLHWP`:
+the act is part of hunting "for wildlife management purposes in Lake Houston
+Wilderness Park during designated seasons and times" that the director has
+authorized. § 32-39: not city workmen, agents or contractors in the lawful
+discharge of duty (`cityWorkman`). **A choice:** authorizing the hunt authorizes
+the shooting, firing, discharging and displaying that the hunt consists of, not
+only the word "hunt" (`CaseLaw.huntingProviso`); every act the section names is
+treated alike, so the act does not change the answer. -/
+def weaponOffense (_a : WeaponAct) (authorizedHuntLHWP onTargetRange : Bool)
+    (cityWorkman : Bool := false) : Bool :=
+  !cityWorkman && !onTargetRange && !authorizedHuntLHWP
 
-/-- Local Government Code § 229.001(b)(2), (5): a city may regulate the discharge
-of firearms, and the carrying of firearms in a public park "other than a handgun
-carried by a person not otherwise prohibited by law from carrying a handgun".
-Whether the state leaves the city room to reach this act. -/
-def stateLeavesRoom (a : WeaponAct) (handgunLawfullyCarried : Bool) : Bool :=
+/-- Local Government Code § 229.001(b)(2), (5), (8): a city may regulate the
+discharge of firearms, the carrying of firearms in a public park "other than a
+handgun carried by a person not otherwise prohibited by law from carrying a
+handgun", and "the carrying of an air gun by a minor on ... public property"
+(`minorWithAirGun`), which (c) does not touch.
+§ 229.001(c): the (b)(5) park authority "does not apply" (1) to a weapon "in or
+... carried to or from an area designated for use in a lawful hunting, fishing,
+or other sporting event" and "of the type commonly used in the activity"
+(`sportingEventCarry`), or (2) "to a person licensed to carry a handgun"
+(`licensedCarrier`). Whether the state leaves the city room to reach this act.
+**A choice:** (b)(6), firearm carry by a license holder "in accordance with
+Section 411.209, Government Code", is read as giving no room for this ban. -/
+def stateLeavesRoom (a : WeaponAct) (handgunLawfullyCarried : Bool)
+    (licensedCarrier sportingEventCarry minorWithAirGun : Bool := false) : Bool :=
   match a with
   | .shoot | .fire | .discharge | .hunt => true
-  | .display => !handgunLawfullyCarried
+  | .display => minorWithAirGun ||
+      (!handgunLawfullyCarried && !licensedCarrier && !sportingEventCarry)
 
 /-- § 32-35: "It shall be unlawful for any person to catch fish within the parks"
 with the affirmative defense of (1) a permitted area of the named parks, or
@@ -300,8 +348,10 @@ def fishingParks : List String :=
 def canoeParks : List String := ["Cullinan Park", "Lake Houston Wilderness Park", "Keith Wiess Park"]
 
 /-- § 32-38(b): failing to depart after notice from the director, department
-staff or police of a failure to comply with law or departmental rules. -/
-def failsToDepart (noticeGiven departed : Bool) : Bool := noticeGiven && !departed
+staff or police of a failure to comply with law or departmental rules. § 32-39:
+not city workmen, agents or contractors in the lawful discharge of duty. -/
+def failsToDepart (noticeGiven departed : Bool) (cityWorkman : Bool := false) : Bool :=
+  !cityWorkman && noticeGiven && !departed
 
 /-! ### Article III: park events -/
 
@@ -311,11 +361,17 @@ the reservation or temporary exclusive use of a designated area". -/
 def parkEvent (people : Nat) (reservesArea : Bool) : Bool := 75 < people || reservesArea
 
 /-- § 32-61(a): unlawful "to conduct a park event without first having secured a
-park use permit"; (b) a special event permit under chapter 25 instead when city
-services are significantly needed. § 32-59(b): lawful assembly without a permit
-is not prevented. -/
-def eventUnlawful (people : Nat) (reservesArea hasPermit : Bool) : Bool :=
-  parkEvent people reservesArea && !hasPermit
+park use permit", "Except as otherwise specifically authorized in this Code"
+(`authorizedElsewhere`); (b) a special event permit under chapter 25 instead
+when city services are significantly needed. § 32-59(b): "nothing in this
+article shall be construed to prevent members of the public from assembling in
+parks for the purpose of engaging in lawful activities without holding a
+permit". **A choice:** (b) protects assembly that is not a park event; a lawful
+gathering that meets § 32-60 is still unlawful to conduct without a permit
+(`CaseLaw.assemblyWithoutPermit`). -/
+def eventUnlawful (people : Nat) (reservesArea hasPermit : Bool)
+    (authorizedElsewhere : Bool := false) : Bool :=
+  parkEvent people reservesArea && !hasPermit && !authorizedElsewhere
 
 /-- § 32-62(b): "The first in time shall be the first in right, provided that if
 two or more conflicting applications are received simultaneously, then the
@@ -340,8 +396,15 @@ def permitIssues (grounds : List DenialGround) : Bool := grounds.isEmpty
 
 /-- § 32-66: the director "shall require traffic or security precautions" if the
 event "may reasonably be expected to result in injury ... or create a riot or
-disturbance"; "shall not consider the content of expression". -/
-def securityProposalRequired (riskFound contentConsidered : Bool) : Bool :=
+disturbance". -/
+def securityPrecautionsRequired (riskFound : Bool) : Bool := riskFound
+
+/-- § 32-66: "In such case, the director may issue the park use permit upon
+condition that the applicant must submit a written traffic or security
+proposal". The director "shall not consider the content of expression ... in
+determining whether the provision of any traffic or security proposal shall be
+required". Whether the director may impose that condition. -/
+def proposalConditionAllowed (riskFound contentConsidered : Bool) : Bool :=
   riskFound && !contentConsidered
 
 /-- What § 32-67 appeals from. -/
@@ -386,11 +449,15 @@ def feeOwed (baseFee grossRevenue : Cents) (pctBasisPoints : Nat) (citySponsored
 
 /-! ### Article V: nature preserves -/
 
-/-- § 32-117: the article does not bind department and county staff on approved
-management plans, city or county employees on duty, authorized rescue, medical
-or veterinary workers, or authorized vendors. -/
-def preserveRulesApply (staffOnPlan employeeOnDuty rescueOrVet authorizedVendor : Bool) : Bool :=
-  !(staffOnPlan || employeeOnDuty || rescueOrVet || authorizedVendor)
+/-- § 32-117: the article does not bind "Department staff, county staff, and
+other authorized persons working under staff supervision" on director approved
+management plans (`staffOrSupervisedOnPlan`), city or county employees on duty,
+others authorized to do rescue, medical or veterinary services, or "vendors or
+others on preserve related business, when authorized by the director"
+(`authorizedOnBusiness`). -/
+def preserveRulesApply (staffOrSupervisedOnPlan employeeOnDuty rescueOrVet
+    authorizedOnBusiness : Bool) : Bool :=
+  !(staffOrSupervisedOnPlan || employeeOnDuty || rescueOrVet || authorizedOnBusiness)
 
 /-- § 32-118: "A Service Animal does not include emotional support animals,
 comfort animals, and therapy dogs." -/
@@ -410,14 +477,18 @@ def existingImprovementAllowed (built : Day) : Bool := decide (built < date 2022
 
 /-- § 32-121(a): development "including and limited to designated trails,
 noninvasive benches, signage, bird-friendly lighting, trash cans, and
-constructed stormwater wetlands". -/
+constructed stormwater wetlands built as required by section 32-125". -/
 inductive Amenity where
   | trail | bench | signage | birdFriendlyLighting | trashCan | stormwaterWetland | other
   deriving DecidableEq, Repr
 
-/-- § 32-121(a): whether an amenity may be developed. -/
-def amenityAllowed : Amenity → Bool
+/-- § 32-121(a): whether an amenity may be developed. A stormwater wetland only
+if "built as required by section 32-125" (`wetlandBuiltAsRequired`: its
+approvals, hearing and design requirements were met). -/
+def amenityAllowed (a : Amenity) (wetlandBuiltAsRequired : Bool := false) : Bool :=
+  match a with
   | .other => false
+  | .stormwaterWetland => wetlandBuiltAsRequired
   | _ => true
 
 /-- § 32-122: boundary markers "at intervals of approximately 330 feet if
@@ -426,16 +497,41 @@ def boundaryMarkers (perimeterFt : Nat) : Nat := (perimeterFt + 329) / 330
 
 /-- The uses § 32-123(b) restricts. -/
 structure PreserveUse where
+  /-- (1) constructs a structure or building, or develops the natural habitat -/
   builds : Bool := false
+  /-- (1) "except as provided by section 32-121 and section 32-125": what is
+  being built, if it is one of § 32-121(a)'s amenities -/
+  amenity : Option Amenity := none
+  wetlandBuiltAsRequired : Bool := false
+  /-- (1), § 32-121(c): the construction is what an existing agreement or easement
+  provides for: "Existing agreements and easements are allowed under this
+  article, including Harris County Flood Control District and utility
+  easements" -/
+  underExistingAgreement : Bool := false
+  /-- (2) the person, or an animal the person allows, enters the waters -/
   entersWater : Bool := false
+  /-- (2) "except as provided by section 32-37": such as canoeing or kayaking
+  § 32-37 allows, in compliance with the director's rules -/
+  waterUseUnder3237 : Bool := false
   offTrail : Bool := false
   dog : Option DogKind := none
   dogOffTrail : Bool := false
   mountainBikeOutsideEisenhower : Bool := false
   bikesOffTrail : Bool := false
+  /-- (5) the dog's owner or custodian does not immediately pick up its
+  droppings (§ 6-24) -/
+  leavesDogDroppings : Bool := false
   newUtilityOutsideCorridor : Bool := false
+  /-- (6) installs or removes lines within an existing utility corridor,
+  easement or right-of-way, and whether the director approved in writing -/
+  changesExistingLines : Bool := false
+  directorWrittenApproval : Bool := false
   defaces : Bool := false
   removesWildlife : Bool := false
+  /-- (8) releases, abandons, places, buries or otherwise disposes of a live
+  animal, carcass or remains -/
+  disposesOfAnimal : Bool := false
+  /-- (8) "except as provided by section 32-35" -/
   lawfulFishing : Bool := false
   feedsWildlife : Bool := false
   removesArtifacts : Bool := false
@@ -445,13 +541,20 @@ structure PreserveUse where
   permitted : Bool := false
   deriving DecidableEq, Repr
 
-/-- § 32-123(b)(1)–(12): a nature preserve offense. -/
+/-- § 32-123(b)(1)–(12): a nature preserve offense. (1) excepts what §§ 32-121
+and 32-125 provide: (a)'s amenities and (c)'s existing agreements and easements.
+**A choice:** § 32-121(a) names kinds of development, not who may build them, so
+an amenity of a listed kind is excepted whoever builds it
+(`CaseLaw.preserveAmenityBuilder`). -/
 def preserveOffense (u : PreserveUse) : Bool :=
   !u.permitted &&
-  (u.builds || u.entersWater || u.offTrail ||
+  ((u.builds && !u.underExistingAgreement &&
+     !(match u.amenity with | some k => amenityAllowed k u.wetlandBuiltAsRequired | none => false)) ||
+   (u.entersWater && !u.waterUseUnder3237) || u.offTrail ||
    (u.dogOffTrail && !(match u.dog with | some k => dogMayLeaveTrail k | none => false)) ||
-   u.mountainBikeOutsideEisenhower || u.bikesOffTrail || u.newUtilityOutsideCorridor ||
-   u.defaces || (u.removesWildlife && !u.lawfulFishing) || u.feedsWildlife ||
+   u.mountainBikeOutsideEisenhower || u.bikesOffTrail || u.leavesDogDroppings ||
+   u.newUtilityOutsideCorridor || (u.changesExistingLines && !u.directorWrittenApproval) ||
+   u.defaces || ((u.removesWildlife || u.disposesOfAnimal) && !u.lawfulFishing) || u.feedsWildlife ||
    u.removesArtifacts || u.depositsMaterial || u.grazesLivestock)
 
 /-- § 32-124, as printed: "The provisions of this section shall not apply to
@@ -459,13 +562,15 @@ persons or groups which have been issued a permit". The section's own
 provisions, other than this sentence and its examples: none. -/
 def section124OwnRules : List String := []
 
-/-- § 32-125(a): wetlands "will only be considered ... if there is no feasible and
-prudent alternative ... and if there is no existing restrictions", with director
-and council approval after a § 32-126 hearing; (b) plans, design, vegetation
+/-- § 32-125(a): preserves that "encompass existing tributaries or channels may
+be considered" (`encompassesTributary`); wetlands "will only be considered ...
+if there is no feasible and prudent alternative ... and if there is no existing
+restrictions", with director and council approval after a § 32-126 hearing; (b) plans, design, vegetation
 from Appendix A and vendors approved by the director. -/
-def wetlandMayBeApproved (noAlternative noRestrictions directorOK councilOK hearingHeld
-    appendixAPlants : Bool) : Bool :=
-  noAlternative && noRestrictions && directorOK && councilOK && hearingHeld && appendixAPlants
+def wetlandMayBeApproved (encompassesTributary noAlternative noRestrictions directorOK
+    councilOK hearingHeld appendixAPlants : Bool) : Bool :=
+  encompassesTributary && noAlternative && noRestrictions && directorOK && councilOK &&
+  hearingHeld && appendixAPlants
 
 /-- § 32-126: notice "published in a local daily newspaper ... not later than the
 seventh day before the date of the hearing". -/
@@ -539,11 +644,19 @@ been elected and qualified". -/
 def officerTermYears : Nat := 1
 
 /-- § 32-207(d): removal of a trustee "upon at least 90 days written notice
-(unless waived by the trustee)"; the successor must be a bank or trust company
-in the city "with a combined capital and surplus of at least $20,000,000.00". -/
+(unless waived by the trustee)"; the notice "must be actually received by the
+trustee being removed and must contain the appointment of a successor trustee
+and the acceptance of the successor trustee endorsed on it"; the successor must
+be "a bank with trust powers or a trust company" in the city "with a combined
+capital and surplus of at least $20,000,000.00". **A choice:** the trustee's
+waiver is of the notice, so it lifts the notice's receipt and contents as well
+as the 90 days, and no requirement on the successor
+(`CaseLaw.trusteeWaiver`). -/
 def trusteeRemovalOK (noticeDays : Nat) (waived : Bool) (successorCapital : Cents)
-    (inCity directorApproves : Bool) : Bool :=
-  directorApproves && (waived || 90 ≤ noticeDays) && dollars 20_000_000 ≤ successorCapital && inCity
+    (inCity directorApproves received appointsSuccessor acceptanceEndorsed
+    bankOrTrustCompany : Bool) : Bool :=
+  directorApproves && (waived || (90 ≤ noticeDays && received && appointsSuccessor &&
+    acceptanceEndorsed)) && bankOrTrustCompany && dollars 20_000_000 ≤ successorCapital && inCity
 
 /-- § 32-210: "a fidelity bond in the amount of $10,000.00". -/
 def fidelityBond : Cents := dollars 10_000
@@ -596,7 +709,9 @@ def qualified (meetsArticle ch20Compliant noTrafficInterference noObstruction no
   meetsArticle && ch20Compliant && noTrafficInterference && noObstruction && noLitter && appropriate
 
 /-- § 32-227: "The applicant receiving the highest overall rating shall be the
-applicant selected". Index of the first highest rating. -/
+applicant selected". Index of the highest rating. **A choice:** the section
+gives no tie-break; the first of tied applicants is returned
+(`CaseLaw.vendorTie`). -/
 def selected (ratings : List Nat) : Option Nat :=
   let best := ratings.foldl max 0
   ratings.findIdx? (· == best)
@@ -616,9 +731,13 @@ structure Vending where
   soundCarriesFt : Nat
   /-- radius kept clean, in feet -/
   cleanRadiusFt : Nat
+  /-- amount of the bond, or of the "cash deposit or comprehensive public
+  liability insurance for property damage" § 32-231(a)(26) lets the vendor
+  substitute -/
   bond : Cents
   indemnityAgreed : Bool
-  /-- mobile food unit: feet from the nearest entrance, hydrant, curb, etc. -/
+  /-- mobile food unit: feet (whole, rounded up) from the nearest entrance,
+  exit, hydrant, curb, other listed facility or other mobile food unit -/
   clearanceFt : Nat
   /-- percent of sidewalk width occupied -/
   sidewalkPct : Nat
@@ -632,16 +751,18 @@ def vendorClosedHour (minute : Nat) : Bool := inWindow (hm 23 0) (hm 7 0) minute
 /-- § 32-231(a)(5), (12), (13), (24), (26), § 32-230, and for a mobile food unit
 § 32-231(b)(4), (5): not over 0.5 foot-candles beyond the park; closed 11 p.m.
 to 7 a.m.; no sound "beyond 20 feet"; litter-free "within 25 feet"; a $2,500
-bond; indemnity; 20 feet from listed facilities; no more than 40 percent of a
-sidewalk. Each failure is a ground to suspend or revoke. -/
+bond; indemnity; not "within 20 feet" of listed facilities or another unit, so
+more than 20 feet away; no more than 40 percent of a sidewalk. Each failure is a
+ground to suspend or revoke. **A choice:** "within 20 feet" includes 20 feet. -/
 def vendingCompliant (v : Vending) (mobile : Bool) : Bool :=
   v.spillFcHundredths ≤ 50 && !vendorClosedHour v.minute && v.withinPermitHours &&
   v.soundCarriesFt ≤ 20 && 25 ≤ v.cleanRadiusFt && dollars 2_500 ≤ v.bond && v.indemnityAgreed &&
-  (!mobile || (20 ≤ v.clearanceFt && v.sidewalkPct ≤ 40))
+  (!mobile || (20 < v.clearanceFt && v.sidewalkPct ≤ 40))
 
 /-- § 32-231(a)(26): after nonrenewal or cancellation of insurance "the vendor
 shall then have five days to replace the coverage or the vendor's permit shall
-be deemed revoked". Days after notice of cancellation. -/
+be deemed revoked". Days without coverage, counted from the nonrenewal or
+cancellation itself; the insurer notifies the city "ten days prior" to it. -/
 def deemedRevoked (daysWithoutCoverage : Nat) : Bool := 5 < daysWithoutCoverage
 
 /-- § 32-232(c): notices "shall be deemed delivered upon email notification,
@@ -708,11 +829,11 @@ def afterSchoolInspections (months : Nat) : Nat := months
 months". -/
 def afterSchoolDrills (months : Nat) : Nat := months / 3
 
-/-- § 32-264: the registration form holds (1) name, age, address, phone;
-(2) emergency contacts; (3) doctor; (4) a liability waiver. § 32-285(a): no
-transport without a signed registration/waiver form. -/
-def mayEnroll (identity emergency doctor waiver : Bool) : Bool :=
-  identity && emergency && doctor && waiver
+/-- § 32-264: "a parent must sign a registration form that contains" (1) name,
+age, address, phone; (2) emergency contacts; (3) doctor; (4) a liability waiver.
+§ 32-285(a): no transport without a signed registration/waiver form. -/
+def mayEnroll (parentSigned identity emergency doctor waiver : Bool) : Bool :=
+  parentSigned && identity && emergency && doctor && waiver
 
 /-- § 32-285: transport needs the signed form on file; seatbelts "if provided". -/
 def mayTransport (formFiled seatbeltsProvided wearing : Bool) : Bool :=
@@ -954,16 +1075,24 @@ example : articleIIOffense { musicViolatingCh30 := true } = true ∧
     articleIIOffense { musicViolatingCh30 := true, ownEnjoymentNoEncroach := true } = false := by
   decide
 
-/-- § 32-227: with ratings 7, 9, 9, 4 the first 9 is selected. -/
+/-- With ratings 7, 9, 9, 4 the two 9s tie; § 32-227 does not choose, and the
+file's choice takes the first. -/
 example : selected [7, 9, 9, 4] = some 1 := by decide
 
 /-- A compliant mobile food unit at noon, and the same one at 11:30 p.m. -/
-example : vendingCompliant ⟨hm 12 0, true, 50, 20, 25, dollars 2_500, true, 20, 40⟩ true = true ∧
-    vendingCompliant ⟨hm 23 30, true, 50, 20, 25, dollars 2_500, true, 20, 40⟩ true = false := by decide
+example : vendingCompliant ⟨hm 12 0, true, 50, 20, 25, dollars 2_500, true, 21, 40⟩ true = true ∧
+    vendingCompliant ⟨hm 23 30, true, 50, 20, 25, dollars 2_500, true, 21, 40⟩ true = false := by decide
+
+/-- § 32-231(b)(4): exactly 20 feet from a hydrant is "within 20 feet". -/
+example : vendingCompliant ⟨hm 12 0, true, 50, 20, 25, dollars 2_500, true, 20, 40⟩ true = false := by
+  decide
 
 /-- 0.51 foot-candles beyond the park breaks § 32-231(a)(5). -/
-example : vendingCompliant ⟨hm 12 0, true, 51, 20, 25, dollars 2_500, true, 20, 40⟩ false = false := by
+example : vendingCompliant ⟨hm 12 0, true, 51, 20, 25, dollars 2_500, true, 21, 40⟩ false = false := by
   decide
+
+/-- § 32-231(a)(26): five days without coverage are allowed, six are not. -/
+example : deemedRevoked 5 = false ∧ deemedRevoked 6 = true := by decide
 
 /-- Miller board stagger: with four-year terms, the 4-, 3- and 2-year initial
 groups end in years 2, 3, 4, 6, 7, 8, ...; year 5 sees no expiration. -/
@@ -1006,8 +1135,16 @@ example : removable 0 false false true false = false ∧ removable 0 false false
   by decide
 
 /-- § 32-207(d): 89 days' notice is too short unless waived. -/
-example : trusteeRemovalOK 89 false (dollars 20_000_000) true true = false ∧
-    trusteeRemovalOK 89 true (dollars 20_000_000) true true = true := by decide
+example : trusteeRemovalOK 89 false (dollars 20_000_000) true true true true true true = false ∧
+    trusteeRemovalOK 89 true (dollars 20_000_000) true true true true true true = true := by decide
+
+/-- § 32-207(d): a notice never received, or naming no successor, or lacking the
+endorsed acceptance, does not do; nor does a successor that is no bank or trust
+company, waiver or not. -/
+example : trusteeRemovalOK 90 false (dollars 20_000_000) true true false true true true = false ∧
+    trusteeRemovalOK 90 false (dollars 20_000_000) true true true false true true = false ∧
+    trusteeRemovalOK 90 false (dollars 20_000_000) true true true true false true = false ∧
+    trusteeRemovalOK 90 true (dollars 20_000_000) true true true true true false = false := by decide
 
 /-- Meter revenue of $100,000 against $30,000 debt service leaves $70,000 for the
 park; revenue below debt service leaves nothing. -/
@@ -1019,6 +1156,94 @@ example : meterSplit (dollars 100_000) (dollars 30_000) = (dollars 30_000, dolla
 swimming never is. -/
 example : bayouOffense true true false = false ∧ bayouOffense true false false = true ∧
     bayouOffense false false true = true := by decide
+
+/-- § 32-34: shooting, firing or discharging on an authorized Lake Houston
+Wilderness Park hunt is no offense; without the authorization it is. -/
+example : weaponOffense .shoot true false = false ∧ weaponOffense .fire true false = false ∧
+    weaponOffense .discharge true false = false ∧ weaponOffense .shoot false false = true := by decide
+
+/-- § 32-39: a city contractor in the lawful discharge of duty is outside
+§§ 32-34, 32-38 and 32-41. -/
+example : weaponOffense .discharge false false true = false ∧
+    failsToDepart true false true = false ∧
+    afterHoursOffense (hm 23 30) false false false true false false false false true = false := by
+  decide
+
+/-- § 32-41: no offense in a designated overnight camping area; traffic through a
+park at midnight is excused unless § 26-91 prohibits it. -/
+example : afterHoursOffense (hm 23 30) false false false true false false true = false ∧
+    afterHoursOffense 0 false false false true false true = false ∧
+    afterHoursOffense 0 false false false true false true false true = true := by decide
+
+/-- § 32-41(a), (b): where a park is posted to close at 8 p.m., staying at 9 p.m.
+after being asked to leave is an offense. -/
+example : afterHoursOffense (hm 21 0) false false false true false false = false ∧
+    afterHoursOffense (hm 21 0) false false false true false false false false false true = true := by
+  decide
+
+/-- § 32-29(b): a golf cart is excused on a golf course cart path, not on a lawn
+or hauling merchandise along a park road; a bike is excused on an authorized
+park road. -/
+example :
+    articleIIOffense { drivesOffParkRoad := true, golfCart := true, onGolfCartPath := true } = false ∧
+    articleIIOffense { drivesOffParkRoad := true, golfCart := true } = true ∧
+    articleIIOffense
+      { parksOutsideDesignatedArea := true, golfCart := true, onGolfCartPath := true } = false ∧
+    articleIIOffense { heavyOrCommercialVehicle := true, golfCart := true } = true ∧
+    articleIIOffense
+      { heavyOrCommercialVehicle := true, bikeOrMobilityDevice := true, onAuthorizedParkRoad := true }
+      = false := by decide
+
+/-- § 32-123(b)(1), (2): what §§ 32-121, 32-125 and 32-37 provide is excepted. -/
+example : preserveOffense { builds := true } = true ∧
+    preserveOffense { builds := true, amenity := some .trail } = false ∧
+    preserveOffense { builds := true, amenity := some .stormwaterWetland } = true ∧
+    preserveOffense
+      { builds := true, amenity := some .stormwaterWetland, wetlandBuiltAsRequired := true }
+      = false ∧
+    preserveOffense { builds := true, underExistingAgreement := true } = false ∧
+    preserveOffense { entersWater := true } = true ∧
+    preserveOffense { entersWater := true, waterUseUnder3237 := true } = false := by decide
+
+/-- § 32-123(b)(5), (6), (8): droppings left, lines changed without written
+approval, and an animal released or a carcass dumped. -/
+example : preserveOffense { leavesDogDroppings := true } = true ∧
+    preserveOffense { changesExistingLines := true } = true ∧
+    preserveOffense { changesExistingLines := true, directorWrittenApproval := true } = false ∧
+    preserveOffense { disposesOfAnimal := true } = true ∧
+    preserveOffense { disposesOfAnimal := true, lawfulFishing := true } = false := by decide
+
+/-- § 32-117: a volunteer under staff supervision on an approved plan is exempt. -/
+example : preserveRulesApply (staffOrSupervisedOnPlan := true) false false false = false := by decide
+
+/-- § 32-121(a): a wetland not built as § 32-125 requires is not allowed. -/
+example : amenityAllowed .stormwaterWetland = false ∧
+    amenityAllowed .stormwaterWetland true = true ∧ amenityAllowed .bench = true := by decide
+
+/-- § 32-125(a): a preserve with no tributary or channel is not considered. -/
+example : wetlandMayBeApproved false true true true true true true = false ∧
+    wetlandMayBeApproved true true true true true true true = true := by decide
+
+/-- Local Government Code § 229.001(c): the park exception does not reach a
+license holder, or carry to a designated sporting area; (b)(8) still reaches a
+minor's air gun carried there. -/
+example : stateLeavesRoom .display false = true ∧ stateLeavesRoom .display false true = false ∧
+    stateLeavesRoom .display false false true = false ∧
+    stateLeavesRoom .display false false true true = true := by decide
+
+/-- § 32-61(a): 100 people need a permit on the file's reading of § 32-59(b),
+unless the Code authorizes the event otherwise. -/
+example : eventUnlawful 100 false false = true ∧ eventUnlawful 100 false false true = false := by
+  decide
+
+/-- § 32-66: a risk finding requires precautions; weighing content bars the
+proposal condition, not the precautions. -/
+example : securityPrecautionsRequired true = true ∧ proposalConditionAllowed true true = false ∧
+    proposalConditionAllowed true false = true := by decide
+
+/-- § 32-264: a filled-in form no parent signed does not enroll the child. -/
+example : mayEnroll false true true true true = false ∧ mayEnroll true true true true true = true := by
+  decide
 
 /-- § 32-126: notice published on day 3 for a hearing on day 10 is timely; on
 day 4 it is not. -/
@@ -1037,9 +1262,13 @@ def firearmDisplay : OpenQuestion where
     in a park. Local Government Code § 229.001(a) bars city regulation of carrying and \
     possessing firearms, and (b)(5) allows regulating carrying in a public park only for \
     firearms other than a handgun carried by a person not otherwise prohibited. Is the \
-    display clause void under § 229.001(a-1) as applied to a lawfully carried handgun?"
+    display clause void under § 229.001(a-1) as applied to a lawfully carried handgun? \
+    And, since § 229.001(c) takes (b)(5) away for sporting-event carry and for handgun \
+    license holders, does (b)(6) still let the city ban a license holder's display of \
+    another firearm?"
   assumed := "The ordinance's words and the state's exceptions are both modelled \
-    (`weaponOffense`, `stateLeavesRoom`); the outcome is not decided."
+    (`weaponOffense`, `stateLeavesRoom`); the handgun outcome is not decided. \
+    (b)(6) is read as giving no room for the ban."
 
 def shouldPossess : OpenQuestion where
   sections := [(.HR, "42.041")]
@@ -1049,8 +1278,67 @@ def shouldPossess : OpenQuestion where
   assumed := "The qualifications are recorded (`qualification`) without deciding whether \
     they bind."
 
+def golfCartParking : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 32-29(b) says 'This section shall not apply to golf carts \
+    operated upon golf course cart paths or bikes and personal assistance mobility devices \
+    operated upon designated park roads authorized for such use'. Does that also excuse \
+    parking one there outside a designated parking area, which (a) forbids?"
+  assumed := "Yes (`articleIIOffense`)."
+
+def huntingProviso : OpenQuestion where
+  sections := [(.LG, "229.001")]
+  question := "Houston Code § 32-34 lets the director authorize 'hunting' in Lake Houston \
+    Wilderness Park, but separately bans shooting, firing, displaying and discharging a \
+    weapon in the parks. Does the authorization lift those bans for the hunt too?"
+  assumed := "Yes: the acts an authorized hunt consists of are no offense (`weaponOffense`)."
+
+def afterHoursAnyPerson : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 32-41(a) sets park hours for 'members of the public', which \
+    § 32-1 defines to leave out government officers on duty; (b) reaches 'any person' who \
+    remains outside 'the hours designated or permitted for its use'. Does (b) reach a \
+    person who is not a member of the public?"
+  assumed := "No (`afterHoursOffense`)."
+
+def assemblyWithoutPermit : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 32-59(b) says nothing in article III prevents members of the \
+    public from assembling in parks for lawful activities without a permit; § 32-61(a) \
+    makes it unlawful to conduct a park event without one. May a lawful gathering of more \
+    than 75 people be held without a permit?"
+  assumed := "No: (b) protects only assembly that is not a park event (`eventUnlawful`)."
+
+def trusteeWaiver : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 32-207(d) requires 90 days written notice '(unless waived by \
+    the trustee)', actually received and carrying the successor's appointment and \
+    acceptance. Does a waiver lift only the 90 days, or the notice with its contents?"
+  assumed := "The notice with its receipt and contents (`trusteeRemovalOK`)."
+
+def preserveAmenityBuilder : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 32-123(b)(1) forbids constructing any structure in a nature \
+    preserve 'except as provided by section 32-121 and section 32-125', and § 32-121(a) \
+    limits development to listed amenities without saying who may build them. May a user \
+    without a permit or other authority install one, such as a bench?"
+  assumed := "Yes: a listed amenity is excepted whoever builds it (`preserveOffense`)."
+
+def vendorTie : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 32-227 selects the applicant with the highest overall rating \
+    and states no tie-break. Who is selected when two tie?"
+  assumed := "The first of the tied applicants in the list (`selected`)."
+
 theorem firearmDisplay_settled : Settled firearmDisplay := sorry
 theorem shouldPossess_settled : Settled shouldPossess := sorry
+theorem golfCartParking_settled : Settled golfCartParking := sorry
+theorem huntingProviso_settled : Settled huntingProviso := sorry
+theorem afterHoursAnyPerson_settled : Settled afterHoursAnyPerson := sorry
+theorem assemblyWithoutPermit_settled : Settled assemblyWithoutPermit := sorry
+theorem trusteeWaiver_settled : Settled trusteeWaiver := sorry
+theorem vendorTie_settled : Settled vendorTie := sorry
+theorem preserveAmenityBuilder_settled : Settled preserveAmenityBuilder := sorry
 
 end CaseLaw
 

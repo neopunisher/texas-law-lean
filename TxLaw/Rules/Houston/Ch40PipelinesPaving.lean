@@ -27,15 +27,17 @@ What the text leaves open, each stated as a theorem:
   council's; as written, the release can be read to follow a director's consent
   the council never gave.
 * **A $1,000 daily fine against a $500 ceiling.** § 40-229(b) allows "a fine of
-  not more than $1,000.00" a day. Local Government Code § 54.001(b) caps a
-  criminal fine for an ordinance violation at $500, or $2,000 for an ordinance
-  that "governs fire safety, zoning, or public health and sanitation". If the
-  § 40-229(b) fine is a criminal fine, it is valid at $1,000 only if a pipeline
-  ordinance governs fire safety or public health (`pipeline_fine_needs_category`).
-  The section does not call the violation a misdemeanor, and its fine runs only
-  after the director's notice and 15 business days, so it may instead be read as
-  a civil penalty, recovered by suit under the city's civil-enforcement power,
-  where § 54.001(b) does not apply. Both points are open, recorded below.
+  not more than $1,000.00" a day. Local Government Code § 54.001(b) caps a "fine
+  or penalty" for an ordinance violation at $500, or $2,000 for an ordinance that
+  "governs fire safety, zoning, or public health and sanitation". Under that
+  subsection $1,000 is valid only if a pipeline ordinance governs fire safety or
+  public health (`pipeline_fine_needs_category`). The section does not call the
+  violation a misdemeanor, and its fine runs only after the director's notice and
+  15 business days, so it may instead be meant as a civil penalty under
+  §§ 54.012 and 54.017, which allow up to $1,000 a day, but only in a suit
+  against an owner or representative with control of the premises, after actual
+  notice, and § 54.012 lists the kinds of ordinance a civil action may enforce.
+  Both points are open, recorded below.
 * **Termination for not accepting, before there is anything to terminate.** A
   permit ordinance takes effect only "upon the filing of such written acceptance"
   (§ 40-234(m)), yet failure to file it is an event of termination (q)(7) with a
@@ -47,8 +49,8 @@ What the text leaves open, each stated as a theorem:
   left (`ten_years_cancel_excess`), and the balance only falls
   (`excess_balance_falls`). The table adds up; no defect.
 
-Choices, each marked "**A choice:**" where made: "within N days" includes day N;
-a year is 365 days.
+Choices, each marked "**A choice:**" where made: "within N days" includes day N.
+A year is a calendar year (§ 1-2), counted by Core's `plusYears`.
 
 Not modelled: the shelter permit's legal descriptions and recording (§ 40-200(e)(1)a.–c.);
 the contents of a pipeline application beyond who applies (§ 40-232(a)); the form
@@ -63,8 +65,10 @@ namespace TxLaw.Rules.Houston.Ch40PipelinesPaving
 open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- § 40-230 and § 40-234(f) reserve the city's charge under Tax Code § 182.025;
-§ 40-229's fine is bounded by Local Government Code § 54.001. -/
-def cites : List (Code × String) := [(.TX, "182.025"), (.LG, "54.001")]
+§ 40-229's fine is bounded by Local Government Code § 54.001, or, as a civil
+penalty, by § 54.017 for the ordinances § 54.012 lists. -/
+def cites : List (Code × String) :=
+  [(.TX, "182.025"), (.LG, "54.001"), (.LG, "54.012"), (.LG, "54.017")]
 
 #guard citesExist cites
 
@@ -98,12 +102,20 @@ by certified mail", else the permit "will be revoked". -/
 def shelterRevoked (receiptDay today : Nat) (repaired : Bool) : Bool :=
   !repaired && receiptDay + 10 < today
 
-/-- § 40-200(d)(2): appeal "within ten days of the date of such revocation";
-removal only "after the expiration of the ten-day appeal period". -/
+/-- § 40-200(d)(2): appeal "within ten days of the date of such revocation". -/
 def shelterAppealTimely (revokedDay appealDay : Nat) : Bool := appealDay ≤ revokedDay + 10
 
-def cityMayRemoveShelter (revokedDay today : Nat) (appealed : Bool) : Bool :=
-  !appealed && revokedDay + 10 < today
+/-- § 40-200(d)(2): "The decision of the city council on the revocation appeal
+shall be final. The city shall have the right to remove such public
+transportation structure ... after the expiration of the ten-day appeal period".
+`appealed`: a timely appeal; `councilUpheld`: council has upheld the revocation.
+**A choice:** no removal while a timely appeal is undecided. -/
+def cityMayRemoveShelter (revokedDay today : Nat) (appealed : Bool)
+    (councilUpheld : Bool := false) : Bool :=
+  (!appealed || councilUpheld) && revokedDay + 10 < today
+
+#guard cityMayRemoveShelter 0 100 true (councilUpheld := true)
+#guard !cityMayRemoveShelter 0 100 true
 
 /-- § 40-200(f)(1): "not less than $300,000.00 per accident for property damage
 and $300,000.00 for public liability". -/
@@ -114,19 +126,24 @@ def shelterInsuranceOk (property liability : Cents) : Bool :=
 def shelterNoticeRun (noticeDay today : Nat) : Bool := noticeDay + 30 ≤ today
 
 /-- § 40-200(f)(4): "a period not to exceed ten years", ending sooner with the
-franchise. Days of the permit's life, years as 365 days. -/
-def shelterPermitInForce (issueDay franchiseEnd today : Nat) (isFranchisee : Bool) : Bool :=
-  issueDay ≤ today && today < issueDay + 10 * 365 && (!isFranchisee || today < franchiseEnd)
+franchise. Calendar years (§ 1-2). -/
+def shelterPermitInForce (issued franchiseEnd today : Day) (isFranchisee : Bool) : Bool :=
+  issued ≤ today && today < plusYears issued 10 && (!isFranchisee || today < franchiseEnd)
 
 /-- § 40-200(f)(4): restoration "within 30 days after such termination";
 § 40-200(e)(1)g.: street repair begun within 30 days of notice. -/
 def cityMayRestoreShelterSite (terminationDay today : Nat) (restored : Bool) : Bool :=
   !restored && terminationDay + 30 < today
 
-/-- § 40-200(f)(8): no advertising on a shelter, except incidental advertising by
-a permittee whose franchise grants it. -/
-def advertisingLawful (advertising franchisePrivilege : Bool) : Bool :=
-  !advertising || franchisePrivilege
+/-- § 40-200(f)(8): no permittee "shall knowingly cause, permit or allow any
+advertising materials"; but "an incidental use of a structure for advertising
+purposes" is lawful if the permittee holds a franchise granting it. -/
+def advertisingLawful (advertising knowingly incidentalUse franchisePrivilege : Bool) : Bool :=
+  !advertising || !knowingly || (incidentalUse && franchisePrivilege)
+
+#guard !advertisingLawful true true false true
+#guard advertisingLawful true false false false
+#guard advertisingLawful true true true true
 
 /-- § 40-200(g): cancellation "upon 20 days' written notice", unless the breach
 has ceased or is being remedied diligently. -/
@@ -138,8 +155,12 @@ def shelterTransferOk (councilApproved : Bool) : Bool := councilApproved
 
 /-! ## 2. Article IX: pipelines in streets -/
 
-/-- § 40-228 "Emergency", items (i)–(vi); (v) is "damage to private or public
-property not owned by the permittee in excess of $5,000.00 in combined values". -/
+/-- § 40-228 "Emergency": "an incident that may cause an immediate threat to
+public health, safety, or welfare, including an incident in which" (i)–(vi) has
+occurred, is occurring or is imminent. (i) is "fire or explosion not initiated by
+the permittee as part of its operations, in accordance with accepted safety
+practices"; (v) is "damage to private or public property not owned by the
+permittee in excess of $5,000.00 in combined values". -/
 structure Incident where
   fireOrExplosion : Bool := false
   release : Bool := false
@@ -147,11 +168,19 @@ structure Incident where
   seriousInjury : Bool := false
   thirdPartyDamage : Cents := 0
   reroutingOrEvacuation : Bool := false
+  /-- the general words: the incident may cause an immediate threat -/
+  mayThreatenPublic : Bool := false
+  /-- the fire or explosion was initiated by the permittee as part of its
+  operations, in accordance with accepted safety practices -/
+  permittedOperationalFire : Bool := false
   deriving Repr
 
 def isEmergency (i : Incident) : Bool :=
-  i.fireOrExplosion || i.release || i.death || i.seriousInjury ||
-    dollars 5_000 < i.thirdPartyDamage || i.reroutingOrEvacuation
+  i.mayThreatenPublic || (i.fireOrExplosion && !i.permittedOperationalFire) || i.release ||
+    i.death || i.seriousInjury || dollars 5_000 < i.thirdPartyDamage || i.reroutingOrEvacuation
+
+#guard isEmergency { mayThreatenPublic := true }
+#guard !isEmergency { fireOrExplosion := true, permittedOperationalFire := true }
 
 /-- § 40-228: "Each gathering system shall be treated as one pipeline". -/
 def pipelinesCounted (gatheringSystems otherLines : Nat) : Nat := gatheringSystems + otherLines
@@ -160,10 +189,13 @@ def pipelinesCounted (gatheringSystems otherLines : Nat) : Nat := gatheringSyste
 def pipelineLawful (permitOrdinance : Bool) : Bool := permitOrdinance
 
 /-- § 40-229(b): "a fine of not more than $1,000.00, which shall be assessed per
-day following any failure to comply within 15 business days after notice".
-Business days since notice; the fine counts the days after the 15th. -/
-def pipelineMaxFine (businessDaysSinceNotice : Nat) (materialAndWillful : Bool) : Cents :=
-  if materialAndWillful then perDay (dollars 1_000) (businessDaysSinceNotice - 15) else 0
+day following any failure to comply within 15 business days after notice". The
+grace is counted in business days; the fine "per day", every day after it.
+`lastDay` is the last day of noncompliance. -/
+def pipelineMaxFine (holiday : Holidays) (notice lastDay : Day) (materialAndWillful : Bool) : Cents :=
+  if materialAndWillful then
+    perDay (dollars 1_000) (daysBetween (plusBusinessDays holiday notice 15) lastDay)
+  else 0
 
 /-! Local Government Code § 54.001(b), the ceiling on a fine for an ordinance
 violation by what the ordinance governs, is Common's `stateCap`. -/
@@ -184,10 +216,14 @@ def termOk (years : Nat) : Bool := years ≤ 30
 
 /-- § 40-234(c)(1): no new pipeline "within and parallel to the right of way ...
 for a distance of 5,000 or more consecutive feet, unless expressly authorized by
-the city council"; replacement pipelines excepted. -/
-def directorMayApproveNewLine (replacement : Bool) (parallelFeet : Nat) (councilAuthorized : Bool) :
-    Bool :=
-  replacement || parallelFeet < 5_000 || councilAuthorized
+the city council"; replacement pipelines excepted. (c)(2): the director permits
+it on determining it "will not unduly interfere with the construction,
+maintenance, or use of any existing or planned public work or utility". -/
+def directorMayApproveNewLine (replacement : Bool) (parallelFeet : Nat) (councilAuthorized : Bool)
+    (undulyInterferes : Bool) : Bool :=
+  (replacement || parallelFeet < 5_000 || councilAuthorized) && !undulyInterferes
+
+#guard !directorMayApproveNewLine false 100 false true
 
 /-- § 40-234(d): updates "within 30 days after changes occur"; notice "ten days or
 more prior" to a change of material, pressure above maximum, or a disabled valve. -/
@@ -210,13 +246,19 @@ def permitEffective (accepted : Bool) : Bool := accepted
 def acceptanceTimely (passageDay filedDay : Nat) : Bool := filedDay ≤ passageDay + 30
 
 /-- § 40-234(o): no indemnity where the claims arise from complying with the
-city's directives "and additionally" a final judgment finds the city "51
-percent or more at fault". -/
-def mustIndemnify (fromCityDirective : Bool) (cityFaultPct : Nat) : Bool :=
-  !(fromCityDirective && 51 ≤ cityFaultPct)
+city's directives "(other than those ordering compliance with applicable laws,
+ordinances, rules, or regulations)" "and additionally" a final, nonappealable
+judgment finds the city "51 percent or more at fault". -/
+def mustIndemnify (fromCityDirective : Bool) (cityFaultPct : Nat)
+    (directiveOrdersLawCompliance : Bool := false) : Bool :=
+  !(fromCityDirective && !directiveOrdersLawCompliance && 51 ≤ cityFaultPct)
 
-/-- § 40-234(p): minimum insurance. -/
+#guard mustIndemnify true 60 (directiveOrdersLawCompliance := true)
+
+/-- § 40-234(p)(1)–(4): minimum insurance. -/
 structure PipelineInsurance where
+  /-- (1) "Worker's compensation at statutory limits" -/
+  workersCompAtStatutoryLimits : Bool
   employerPerOccurrence : Cents
   employerAggregate : Cents
   cglPerOccurrence : Cents
@@ -224,10 +266,23 @@ structure PipelineInsurance where
   auto : Cents
   deriving Repr
 
-def pipelineInsuranceOk (i : PipelineInsurance) : Bool :=
-  dollars 500_000 ≤ i.employerPerOccurrence && dollars 1_000_000 ≤ i.employerAggregate &&
-    dollars 5_000_000 ≤ i.cglPerOccurrence && dollars 10_000_000 ≤ i.cglAggregate &&
-    dollars 2_000_000 ≤ i.auto
+/-- The (p)(2)–(4) limits as printed. The director of administration and regulatory
+affairs "shall adjust the above minimum liability limits every five years" for
+inflation. -/
+def printedPipelineMinimums : PipelineInsurance :=
+  ⟨true, dollars 500_000, dollars 1_000_000, dollars 5_000_000, dollars 10_000_000,
+    dollars 2_000_000⟩
+
+/-- § 40-234(p): all four coverages, at the limits then in force (`minimum`). -/
+def pipelineInsuranceOk (i : PipelineInsurance)
+    (minimum : PipelineInsurance := printedPipelineMinimums) : Bool :=
+  i.workersCompAtStatutoryLimits && minimum.employerPerOccurrence ≤ i.employerPerOccurrence &&
+    minimum.employerAggregate ≤ i.employerAggregate &&
+    minimum.cglPerOccurrence ≤ i.cglPerOccurrence && minimum.cglAggregate ≤ i.cglAggregate &&
+    minimum.auto ≤ i.auto
+
+#guard pipelineInsuranceOk printedPipelineMinimums
+#guard !pipelineInsuranceOk { printedPipelineMinimums with workersCompAtStatutoryLimits := false }
 
 /-- § 40-234(p): "No deductible shall exceed ten percent of the minimum limits of
 liability or one percent of the consolidated net worth ..., whichever is greater." -/
@@ -267,36 +322,60 @@ def partialOnly : Event → Bool
   | _ => false
 
 /-- § 40-234(q): council may terminate after a curable event if the 30 days pass
-without cure and without diligent efforts begun within them. -/
-def councilMayTerminate (e : Event) (noticeDay today : Nat) (cured effortsBegun : Bool) : Bool :=
-  !curable e || (noticeDay + 30 < today && !cured && !effortsBegun)
+without cure, unless the permittee "commences efforts to cure ... within 30 days"
+"and thereafter prosecutes such efforts with reasonable diligence in the sole
+determination of city council until such event of termination is cured". -/
+def councilMayTerminate (e : Event) (noticeDay today : Nat)
+    (cured effortsBegun diligentSince : Bool) : Bool :=
+  !curable e || (noticeDay + 30 < today && !cured && !(effortsBegun && diligentSince))
+
+#guard councilMayTerminate .unpaidFees 0 200 false true false
 
 /-- § 40-234(q)(1): termination for hazard takes effect "after permittee has been
 given 180 days' notice", unless an emergency warrants sooner. -/
 def hazardTerminationEffective (noticeDay today : Nat) (emergency : Bool) : Bool :=
   emergency || noticeDay + 180 ≤ today
 
-/-- § 40-234(r)(1): a buyer may own before being permitted if the permittee
-notifies "within ten days of the transfer". -/
-def preApprovalOwnershipOk (transferDay noticeDay : Nat) : Bool := noticeDay ≤ transferDay + 10
+/-- § 40-234(r)(1): a buyer may own before being permitted if (i) the permittee
+notifies "within ten days of the transfer of ownership, and (ii) permittee
+retains all responsibilities associated with the permit until the city approves
+the transfer". -/
+def preApprovalOwnershipOk (transferDay noticeDay : Nat) (permitteeRetains : Bool) : Bool :=
+  noticeDay ≤ transferDay + 10 && permitteeRetains
+
+#guard !preApprovalOwnershipOk 0 3 false
 
 /-- § 40-234(r)(2), (5): council consent, unless to a permitted affiliate, a
-co-owner the permittee still manages for, or a current permit holder. -/
+co-owner the permittee still manages for, or a current permit holder.
+`lenderPledge`: "A mortgage or other pledge of assets in a bona fide lending
+transaction shall not be considered an assignment". -/
 inductive Assignee where
-  | affiliate | managedCoOwner | currentHolder | other
+  | affiliate | managedCoOwner | currentHolder | lenderPledge | other
   deriving DecidableEq, Repr
 
 def councilConsentNeeded : Assignee → Bool
   | .other => true
   | _ => false
 
-/-- § 40-234(r)(6): "Upon receiving the director's consent", the assignor is released. -/
-def assignorReleasedLiteral (directorConsent _councilConsent : Bool) (a : Assignee) : Bool :=
-  if councilConsentNeeded a then directorConsent else true
+/-- § 40-234(r)(6): "Upon receiving the director's consent to an assignment or, in
+the event of an assignment qualifying under subsection (r)(5), upon giving notice
+under subsection (r)(5)", the assignor is released. A pledge is no assignment, so
+releases nothing. -/
+def assignorReleasedLiteral (directorConsent _councilConsent noticeGiven : Bool) :
+    Assignee → Bool
+  | .other => directorConsent
+  | .lenderPledge => false
+  | _ => noticeGiven
 
 /-- The reading that ties (r)(6) to (r)(2). -/
-def assignorReleasedCouncil (directorConsent councilConsent : Bool) (a : Assignee) : Bool :=
-  if councilConsentNeeded a then directorConsent && councilConsent else true
+def assignorReleasedCouncil (directorConsent councilConsent noticeGiven : Bool) : Assignee → Bool
+  | .other => directorConsent && councilConsent
+  | .lenderPledge => false
+  | _ => noticeGiven
+
+#guard !assignorReleasedLiteral false false false .affiliate
+#guard !assignorReleasedCouncil false false false .affiliate
+#guard !councilConsentNeeded .lenderPledge
 
 /-! ## 3. Article X: paving assessments on unrestricted homesteads -/
 
@@ -311,10 +390,16 @@ year of occupancy in which the owner has received an exemption". Balance after
 the excess, rounded down to the cent, so that ten years cancel all of it. -/
 def excessBalance (ex : Cents) (years : Nat) : Cents := ex - ex * min years 10 / 10
 
-/-- § 40-253: eligibility: occupied by the owner when the initiation ordinance
-passed, exempt that year, and proof each year. -/
-def eligibleForReduction (occupiedAtInitiation exemptThatYear annualProof : Bool) : Bool :=
-  occupiedAtInitiation && exemptThatYear && annualProof
+/-- § 40-251(1), § 40-253: a property is "eligible" only if "the ordinance closing
+the hearing and assessing the benefits has not been adopted at the time of the
+effective date of this article"; then occupied by the owner when the initiation
+ordinance passed, exempt that year, and proof each year. -/
+def eligibleForReduction (assessedByEffectiveDate occupiedAtInitiation exemptThatYear
+    annualProof : Bool) : Bool :=
+  !assessedByEffectiveDate && occupiedAtInitiation && exemptThatYear && annualProof
+
+#guard !eligibleForReduction true true true true
+#guard eligibleForReduction false true true true
 
 /-- § 40-254: the equivalent assessment is owed regardless; if the exemption ends
 first, the remaining excess becomes a personal obligation. -/
@@ -338,16 +423,21 @@ example : cityMayRemoveShelter 0 10 false = false ∧ cityMayRemoveShelter 0 11 
 
 /-- § 40-200(f)(4): a franchisee's permit ends with a franchise that ends in year
 three, though the ten years have not run. -/
-example : shelterPermitInForce 0 (3 * 365) (4 * 365) true = false ∧
-    shelterPermitInForce 0 (3 * 365) (4 * 365) false = true := by decide
+example : shelterPermitInForce (date 2027 1 1) (date 2030 1 1) (date 2031 1 1) true = false ∧
+    shelterPermitInForce (date 2027 1 1) (date 2030 1 1) (date 2031 1 1) false = true := by decide
+
+/-- Ten calendar years, not 3,650 days. -/
+example : shelterPermitInForce (date 2027 1 1) (date 2027 1 1) (date 2036 12 31) false = true ∧
+    shelterPermitInForce (date 2027 1 1) (date 2027 1 1) (date 2037 1 1) false = false := by decide
 
 /-- § 40-228: $5,000 of damage is not an emergency; $5,001 is. -/
 example : isEmergency { thirdPartyDamage := dollars 5_000 } = false ∧
     isEmergency { thirdPartyDamage := dollars 5_001 } = true := by decide
 
-/-- § 40-229(b): within the 15 business days, no fine; 20 business days after
-notice, up to $5,000. -/
-example : pipelineMaxFine 15 true = 0 ∧ pipelineMaxFine 20 true = dollars 5_000 := by decide
+/-- § 40-229(b): notice on Monday 1 March 2027; the 15th business day is 22 March.
+No fine through it; 14 days later (10 of them business days), up to $14,000. -/
+example : pipelineMaxFine noHolidays (date 2027 3 1) (date 2027 3 22) true = 0 ∧
+    pipelineMaxFine noHolidays (date 2027 3 1) (date 2027 4 5) true = dollars 14_000 := by decide
 
 /-- § 40-229(b) against Local Government Code § 54.001(b): $1,000 is over the
 general ceiling and within the fire-safety-or-health ceiling. -/
@@ -361,8 +451,8 @@ example : pipelineCharge 1_000_00 (some 600_00) = 600_00 ∧ pipelineCharge 1_00
 
 /-- § 40-234(c)(1): 4,999 parallel feet the director may approve; 5,000 he may not
 without council. -/
-example : directorMayApproveNewLine false 4_999 false = true ∧
-    directorMayApproveNewLine false 5_000 false = false := by decide
+example : directorMayApproveNewLine false 4_999 false false = true ∧
+    directorMayApproveNewLine false 5_000 false false = false := by decide
 
 /-- § 40-234(o): the carve-out needs both conditions; 50 percent city fault is not enough. -/
 example : mustIndemnify true 50 = true ∧ mustIndemnify true 51 = false ∧
@@ -381,9 +471,9 @@ example : mayselfInsure 0 (dollars 130_000_000) (dollars 13_000_000) = false ∧
 
 /-- § 40-234(q): a hazard finding cannot be cured; unpaid fees can, within 30 days. -/
 theorem hazard_not_curable : curable .hazard = false ∧ curable .unpaidFees = true ∧
-    councilMayTerminate .unpaidFees 0 30 false false = false ∧
-    councilMayTerminate .unpaidFees 0 31 false false = true ∧
-    councilMayTerminate .unpaidFees 0 31 false true = false := by decide
+    councilMayTerminate .unpaidFees 0 30 false false false = false ∧
+    councilMayTerminate .unpaidFees 0 31 false false false = true ∧
+    councilMayTerminate .unpaidFees 0 31 false true true = false := by decide
 
 /-- § 40-234(q)(1): the hazard termination waits 180 days, absent an emergency. -/
 example : hazardTerminationEffective 0 179 false = false ∧
@@ -398,9 +488,9 @@ theorem unaccepted_permit_never_effective :
 /-- § 40-234(r)(2) and (r)(6): read literally, a director's consent without the
 council's releases the assignor; read with (r)(2), it does not. -/
 theorem assignment_consent_two_bodies :
-    assignorReleasedLiteral true false .other = true ∧
-    assignorReleasedCouncil true false .other = false ∧
-    assignorReleasedLiteral false false .affiliate = true := by decide
+    assignorReleasedLiteral true false false .other = true ∧
+    assignorReleasedCouncil true false false .other = false ∧
+    assignorReleasedLiteral false false true .affiliate = true := by decide
 
 /-- § 40-252: a $3,000 excess falls by $300 a year: $1,500 after five years,
 nothing after ten, and still nothing after twelve. -/
@@ -430,13 +520,20 @@ example : owed 2_000_00 3_000_00 4 true = 3_800_00 ∧ owed 2_000_00 3_000_00 4 
 namespace CaseLaw
 
 def pipelineFineCategory : OpenQuestion where
-  sections := [(.LG, "54.001")]
+  sections := [(.LG, "54.001"), (.LG, "54.012"), (.LG, "54.017")]
   question := "Houston Code § 40-229(b): does an ordinance regulating pipelines in streets \
     govern 'fire safety' or 'public health and sanitation' under Local Government Code \
-    § 54.001(b)(1), so that a fine of up to $1,000 a day is within the state ceiling; \
-    or is the § 40-229(b) fine a civil penalty to which § 54.001(b) does not apply?"
-  assumed := "Not decided; `pipeline_fine_needs_category` shows the fine is valid only \
-    under the $2,000 category."
+    § 54.001(b)(1), so that a fine of up to $1,000 a day is within the ceiling on a \
+    'fine or penalty'; or may it be recovered as a civil penalty under §§ 54.012 and \
+    54.017, which allow $1,000 a day?"
+  assumed := "Not decided; `pipeline_fine_needs_category` shows that under § 54.001(b) \
+    the fine is valid only in the $2,000 category."
+
+def shelterRemovalPendingAppeal : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 40-200(d)(2): may the city remove a shelter after the \
+    ten-day appeal period while a timely revocation appeal is still undecided?"
+  assumed := "No: removal waits for the council to uphold the revocation."
 
 def assignmentConsent : OpenQuestion where
   sections := [(.TX, "182.025")]
@@ -447,6 +544,7 @@ def assignmentConsent : OpenQuestion where
 
 theorem pipelineFineCategory_settled : Settled pipelineFineCategory := sorry
 theorem assignmentConsent_settled : Settled assignmentConsent := sorry
+theorem shelterRemovalPendingAppeal_settled : Settled shelterRemovalPendingAppeal := sorry
 
 end CaseLaw
 

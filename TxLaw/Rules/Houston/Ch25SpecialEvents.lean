@@ -21,18 +21,24 @@ Ord. No. 2022-958), in three passes:
    major/minor line (§ 25-50), the permit (§§ 25-51, 25-52), police and traffic
    control and their deposits (§§ 25-53 to 25-56), indemnity and insurance
    (§§ 25-58, 25-59), the filing windows, review and hearing deadlines
-   (§ 25-60), denial, revocation and appeal (§§ 25-61 to 25-63).
+   (§ 25-60), denial, revocation and appeal (§§ 25-61 to 25-63); and from
+   Article III only the parade exemption (§ 25-114), as it bears on § 25-4.
 3. **Statements and proofs.**
 
 What the text leaves open, each stated as a theorem:
 
-* **§ 25-1(b) and (c) collide.** (b) declares parks and streets "open to any
-  person ... for any lawful use"; (c) prohibits "the use of parks, streets or
-  other city property" "except as otherwise expressly permitted in this Code".
-  Read literally, a lawful walk in a park is both open and prohibited
-  (`policy_b_and_c_collide`). Read with (b) as itself an express permission
-  (it is in "this Code"), (c) only reaches property (b) does not open
-  (`policy_reconciled`).
+* **§ 25-1(b) and (c) each defer to the other.** (b) declares parks and streets
+  open "Except as otherwise provided in this chapter or other applicable
+  provisions of this Code"; (c) prohibits their use "Except as otherwise
+  expressly permitted in this Code". If (c) is something "otherwise provided",
+  a lawful walk in a park is prohibited; if (b) is an express permission, it is
+  open (`policy_b_and_c_each_yields`). The second reading is modelled: (c) then
+  only reaches property (b) does not open (`policy_reconciled`).
+* **"Shall approve" and "may also deny".** § 25-52(a): the director "shall
+  approve" a street function application unless one of two things is found;
+  § 25-61(b) lets the director "also deny" it on others, such as a past failure
+  (`approval_duty_and_denial_power_collide`). Read with § 25-61 as a further
+  exception.
 * **The § 25-3 area list does no work in § 25-4.** A permit is needed in a
   § 25-3 area "or any other area of any park, street, or other city property",
   and every special event uses city property by definition; so the permit duty
@@ -55,16 +61,18 @@ What the text leaves open, each stated as a theorem:
   $1,000,000 of sponsorship costs $100,000.10; no admission costs nothing
   (`one_dollar_admission_cliff`). Both readings are modelled.
 * **The insurance waiver has two sentences.** § 25-14(c) bars decreasing or
-  waiving insurance for events selling alcohol, then lets the director
-  "increase, decrease, or waive" on the listed criteria without that exception
-  (`waiver_sentences_differ`); read together, the specific bar would govern.
+  waiving insurance for events selling alcohol, and allows it otherwise on a
+  written request; then it lets the director "increase, decrease, or waive" on
+  the listed criteria with neither condition (`waiver_sentences_differ`); read
+  together, the specific bar would govern.
 * **§ 25-19 has nothing to adjust.** It raises "the fees set out herein" each
   year by the PPI; Articles I to V set out no fee amount (every fee is in "the
   city fee schedule" or set "by motion"; the only number is the ten percent
   share, a rate) (`no_fees_set_out_herein`). The ratchet itself never lowers a
   fee (`ppi_never_lowers`).
 * **Penalties differ by article.** § 25-21 fines up to $2,000 for an offense
-  "under this article" (Article I). Article II makes an unpermitted street
+  "under this article" (Article I), with no mental state stated, so § 1-6(b)
+  requires knowledge. Article II makes an unpermitted street
   function "unlawful" (§ 25-51) but sets no penalty, so § 1-6(a) applies, up to
   $500 a day (`street_function_penalty_is_general`). The same unpermitted
   block party is a $2,000 offense if it is part of a larger special event, $500
@@ -110,7 +118,7 @@ def houstonCites : List String :=
   ["25-1", "25-2", "25-3", "25-4", "25-5", "25-6", "25-7", "25-8", "25-9", "25-10",
    "25-11", "25-12", "25-13", "25-14", "25-15", "25-16", "25-17", "25-19", "25-21",
    "25-50", "25-51", "25-52", "25-53", "25-54", "25-55", "25-56", "25-58", "25-59",
-   "25-60", "25-61", "25-62", "25-63"]
+   "25-60", "25-61", "25-62", "25-63", "25-114"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -130,6 +138,9 @@ structure Use where
   lawful : Bool
   /-- some provision of the Code other than § 25-1(b) expressly permits it -/
   expresslyPermittedElsewhere : Bool
+  /-- some provision of this chapter or of the Code, other than § 25-1(c),
+  provides otherwise than § 25-1(b) -/
+  otherwiseProvided : Bool
   deriving DecidableEq, Repr
 
 /-- The facts of a gathering, for the § 25-2 definition. -/
@@ -160,17 +171,25 @@ structure Event where
 
 /-! ### § 25-1: policy -/
 
-/-- § 25-1(b): "all park areas and streets generally accessible to the public are
-declared to be open to any person or group of persons for any lawful use". -/
+/-- § 25-1(b): "Except as otherwise provided in this chapter or other applicable
+provisions of this Code, all park areas and streets generally accessible to the
+public are declared to be open to any person or group of persons for any lawful
+use". § 25-1(c) is taken up by the two readings below. -/
 def openUnderB (u : Use) : Bool :=
-  (u.place == .park || u.place == .street) && u.generallyAccessible && u.lawful
+  (u.place == .park || u.place == .street) && u.generallyAccessible && u.lawful &&
+    !u.otherwiseProvided
 
-/-- § 25-1(c), literally: "Except as otherwise expressly permitted in this Code,
-the use of parks, streets or other city property is prohibited." Literal reading:
-only a permission elsewhere counts. -/
+/-- § 25-1(c): "Except as otherwise expressly permitted in this Code, the use of
+parks, streets or other city property is prohibited." Read with (b) as no
+express permission: only a permission elsewhere counts. -/
 def prohibitedLiteral (u : Use) : Bool := !u.expresslyPermittedElsewhere
 
-/-- § 25-1(c), read with (b) as itself an express permission in "this Code". -/
+/-- (b) on that reading: (c) is in "this chapter" and so is something "otherwise
+provided", to which (b) yields. -/
+def openUnderBYieldingToC (u : Use) : Bool := openUnderB u && !prohibitedLiteral u
+
+/-- § 25-1(c), read with (b) as itself an express permission in "this Code".
+**A choice:** this reading, so that (b) opens something. -/
 def prohibitedReconciled (u : Use) : Bool :=
   !(u.expresslyPermittedElsewhere || openUnderB u)
 
@@ -192,17 +211,24 @@ def excludedDemonstration (e : Event) : Bool := e.demonstration && !e.reservesCi
 
 /-! ### §§ 25-3, 25-4: where a permit is needed -/
 
-/-- § 25-4(a): "It shall be unlawful for any person to conduct a special event
-... in any of the areas designated in subsection (a) of section 25-3 of this
-Code or any other area of any park, street, or other city property without first
-having secured a permit". -/
-def permitRequired (e : Event) : Bool :=
-  isSpecialEvent e && (e.inDesignatedArea || e.onCityProperty)
-
 /-- § 25-4(b): "any special event consisting solely of a street function or a
 parade ... shall be governed exclusively under the provisions of such articles". -/
 def governedByArticleI (e : Event) (otherParts : Bool) : Bool :=
   isSpecialEvent e && (otherParts || !(e.streetFunction || e.parade))
+
+/-- A parade standing alone that Article III exempts: § 25-4(b) sends it there,
+and § 25-114(a) says "no permit shall be required". `exempt25_114` is that
+section's test (`Ch25ParadesMusicEvents.exempt`). -/
+def exemptLoneParade (e : Event) (otherParts exempt25_114 : Bool) : Bool :=
+  e.parade && !e.streetFunction && !otherParts && exempt25_114
+
+/-- § 25-4(a): "It shall be unlawful for any person to conduct a special event
+... in any of the areas designated in subsection (a) of section 25-3 of this
+Code or any other area of any park, street, or other city property without first
+having secured a permit"; not for a lone parade exempt under § 25-114. -/
+def permitRequired (e : Event) (otherParts exempt25_114 : Bool) : Bool :=
+  isSpecialEvent e && (e.inDesignatedArea || e.onCityProperty) &&
+    !exemptLoneParade e otherParts exempt25_114
 
 /-! ### §§ 25-5(c), 25-6(b): when an application may be filed -/
 
@@ -330,8 +356,8 @@ def tenPercentAdmissions (admissionCharged rsa : Bool) (admissionReceipts : Cent
 /-- § 25-13(d): the director, with the appropriate director's concurrence, "may
 waive fees for city produced or city sponsored special events or any special
 event designated by the mayor ... provided funds are available". -/
-def mayWaiveFees (cityProduced mayorDesignated fundsAvailable : Bool) : Bool :=
-  (cityProduced || mayorDesignated) && fundsAvailable
+def mayWaiveFees (cityProduced mayorDesignated fundsAvailable directorConcurs : Bool) : Bool :=
+  (cityProduced || mayorDesignated) && fundsAvailable && directorConcurs
 
 /-! ### §§ 25-14, 25-15, 25-59: insurance and indemnity -/
 
@@ -362,8 +388,9 @@ def policyMeets (p : Policy) : Bool :=
 
 /-- § 25-14(c), first sentence: "Except for special events in which the sale of
 alcoholic beverages is authorized, the MOSE director may decrease or waive
-insurance requirements". -/
-def mayWaiveFirst (alcoholSales : Bool) : Bool := !alcoholSales
+insurance requirements after receipt of a written request from the special event
+organizer". -/
+def mayWaiveFirst (alcoholSales writtenRequest : Bool) : Bool := !alcoholSales && writtenRequest
 
 /-- § 25-14(c), second sentence: "The MOSE director may increase, decrease, or
 waive the amount of insurance required ... utilizing the following criteria"
@@ -417,14 +444,18 @@ def feesSetOutHerein : List Cents := []
 
 /-! ### § 25-21 and § 1-6: penalties -/
 
-/-- § 25-21(a): conducting a special event "(1) Without an approved special
-event permit; (2) After the approved special event permit is suspended or
-revoked; or (3) In violation of an approved permit provisions". -/
-def offense25_21 (hasPermit suspendedOrRevoked violatesPermit : Bool) : Bool :=
-  !hasPermit || suspendedOrRevoked || violatesPermit
-
 /-- § 25-21(b): "a fine not to exceed $2,000.00". -/
 def maxFineArticleI : Cents := dollars 2_000
+
+/-- § 25-21(a): conducting a special event "(1) Without an approved special
+event permit; (2) After the approved special event permit is suspended or
+revoked; or (3) In violation of an approved permit provisions". No mental state
+is prescribed and the fine exceeds $500, so § 1-6(b) requires that "he acted
+with knowledge with respect to the nature of his conduct or to circumstances
+surrounding his conduct": `knowing` is that finding. -/
+def offense25_21 (hasPermit suspendedOrRevoked violatesPermit knowing : Bool) : Bool :=
+  (!hasPermit || suspendedOrRevoked || violatesPermit) &&
+  (!knowledgeRequired maxFineArticleI false || knowing)
 
 -- § 1-6(a): where "no specific penalty is provided", "a fine of not exceeding
 -- $500.00" (`Common.generalFineCap`); "Each day any violation ... shall continue
@@ -432,9 +463,11 @@ def maxFineArticleI : Cents := dollars 2_000
 
 /-- The fine that applies to conducting a function without a permit: § 25-21
 if the function is part of a larger Article I special event, § 1-6 if it is a
-street function or parade alone (§ 25-4(b)). -/
-def fineForUnpermitted (e : Event) (otherParts : Bool) : Cents :=
-  if governedByArticleI e otherParts then maxFineArticleI else generalFineCap
+street function or parade alone (§ 25-4(b)); none for a parade § 25-114
+exempts. -/
+def fineForUnpermitted (e : Event) (otherParts exempt25_114 : Bool) : Cents :=
+  if exemptLoneParade e otherParts exempt25_114 then 0
+  else if governedByArticleI e otherParts then maxFineArticleI else generalFineCap
 
 /-! ### Article II: street functions -/
 
@@ -447,19 +480,29 @@ structure Function where
   /-- within the central business district (with the named stretches of Allen
   Parkway and Memorial Drive) -/
   inCBD : Bool
-  /-- the closure, in minutes of the day (start, end) -/
+  /-- the closure, in minutes of the day (start, end); an end before the start
+  means it runs past midnight into the next day. A closure of a day or more is
+  given piece by piece, and the function is major if any piece is. -/
   closureStart : Nat
   closureEnd : Nat
-  /-- the day is a Saturday, Sunday or a holiday on which city offices close -/
+  /-- the day it starts is a Saturday, Sunday or a holiday on which city offices
+  close -/
   weekendOrHoliday : Bool
+  /-- the same for the next day; read only when the closure runs past midnight -/
+  nextDayWeekendOrHoliday : Bool
   deriving DecidableEq, Repr
 
 /-- § 25-50 exception (2): no closure "during the hours of 7:00 a.m. through 6:00
 p.m. on any day that is not a Saturday, Sunday or holiday". **A choice:**
 "through" includes both ends, and a closure meets the window if they share a
-minute. -/
+minute. Past midnight, the first day is closed from the start to midnight and
+the second from midnight to the end. -/
 def closesInWeekdayDay (f : Function) : Bool :=
-  !f.weekendOrHoliday && decide (f.closureStart ≤ hm 18 0 ∧ hm 7 0 ≤ f.closureEnd)
+  if f.closureStart ≤ f.closureEnd then
+    !f.weekendOrHoliday && decide (f.closureStart ≤ hm 18 0 ∧ hm 7 0 ≤ f.closureEnd)
+  else
+    (!f.weekendOrHoliday && decide (f.closureStart ≤ hm 18 0)) ||
+    (!f.nextDayWeekendOrHoliday && decide (hm 7 0 ≤ f.closureEnd))
 
 /-- § 25-50 "Major function ... means any function that will involve the closure
 of any portion of a major thoroughfare or major collector street, except" (1) a
@@ -471,11 +514,19 @@ def isMajor (f : Function) : Bool :=
 closing of the street or a portion thereof to normal vehicular traffic". -/
 def streetPermitRequired (closesStreet : Bool) : Bool := closesStreet
 
-/-- § 25-52(a): the director "shall approve the application ... unless" the
-function "will unreasonably interfere" (a judgment, weighed on the (b)
+/-- § 25-52(a) by itself: the director "shall approve the application ... unless"
+the function "will unreasonably interfere" (a judgment, weighed on the (b)
 criteria) or the organizer "fails to demonstrate that it will comply". -/
-def mustApproveStreet (unreasonableInterference failsToDemonstrate : Bool) : Bool :=
+def mustApproveStreetAlone (unreasonableInterference failsToDemonstrate : Bool) : Bool :=
   !unreasonableInterference && !failsToDemonstrate
+
+/-- § 25-52(a) with § 25-61, under which the director "may deny" (a), and "may
+also deny" (b), on further grounds. **A choice:** those grounds
+(`mayDenyStreet`) are a further exception to "shall approve"; otherwise they
+would do nothing where neither § 25-52(a) ground exists. -/
+def mustApproveStreet (unreasonableInterference failsToDemonstrate groundUnder25_61 : Bool) :
+    Bool :=
+  mustApproveStreetAlone unreasonableInterference failsToDemonstrate && !groundUnder25_61
 
 /-- § 25-53: the organizer either (1) pays for police, with "a deposit
 sufficient to cover the cost ... not less than 10 business days prior to the
@@ -498,9 +549,10 @@ def policeOk : PoliceOption → Bool
 
 /-- § 25-54: "at least one lane ... capable of being opened at all times", "a
 person on-site ... to coordinate", and a public address system "if the police
-chief determines that the system is necessary". -/
-def emergencyOk (laneOpenable coordinatorOnSite paRequired paProvided : Bool) : Bool :=
-  laneOpenable && coordinatorOnSite && (!paRequired || paProvided)
+chief determines that the system is necessary or desirable to facilitate
+emergency responses". -/
+def emergencyOk (laneOpenable coordinatorOnSite paNecessary paDesirable paProvided : Bool) : Bool :=
+  laneOpenable && coordinatorOnSite && (!(paNecessary || paDesirable) || paProvided)
 
 /-- §§ 25-55, 25-56: Houston Public Works either deploys the devices itself (and
 the organizer pays "not less than ten business days prior"), or requires the
@@ -579,10 +631,21 @@ def appealPath (councilRight : Bool) : AppealPath :=
 
 /-! ## 3. Statements and proofs -/
 
-/-- Read literally, § 25-1(b) opens and (c) prohibits the same lawful use of a park. -/
-theorem policy_b_and_c_collide :
-    let u : Use := ⟨.park, true, true, false⟩
-    openUnderB u = true ∧ prohibitedLiteral u = true := by decide
+/-- The same lawful walk in a park: prohibited if (b) yields to (c), open if (b)
+is (c)'s express permission. -/
+theorem policy_b_and_c_each_yields :
+    let u : Use := ⟨.park, true, true, false, false⟩
+    (prohibitedLiteral u = true ∧ openUnderBYieldingToC u = false) ∧
+    (openUnderB u = true ∧ prohibitedReconciled u = false) := by decide
+
+/-- With (b) yielding to (c), no use is both open and prohibited. -/
+theorem yielding_never_open_and_prohibited (u : Use) (h : openUnderBYieldingToC u = true) :
+    prohibitedLiteral u = false := by
+  simp only [openUnderBYieldingToC, Bool.and_eq_true, Bool.not_eq_true'] at h
+  exact h.2
+
+/-- A provision elsewhere that provides otherwise takes a park out of (b). -/
+example : openUnderB ⟨.park, true, true, false, true⟩ = false := by decide
 
 /-- Read with (b) as an express permission, no use (b) opens is prohibited;
 (c) still reaches other city property. -/
@@ -590,15 +653,24 @@ theorem policy_reconciled (u : Use) (h : openUnderB u = true) :
     prohibitedReconciled u = false := by
   simp [prohibitedReconciled, h]
 
-example : prohibitedReconciled ⟨.otherCityProperty, true, true, false⟩ = true := by decide
+example : prohibitedReconciled ⟨.otherCityProperty, true, true, false, false⟩ = true := by decide
 
 /-- Every special event that is not a street function or parade reserves city
 property, so it is on city property, and § 25-4's duty does not depend on the
 § 25-3 list: with `onCityProperty` following from the reservation, adding or
 removing the designated area changes nothing. -/
-theorem area_list_is_vacuous (e : Event) (h : e.onCityProperty = true) :
-    permitRequired e = permitRequired { e with inDesignatedArea := false } := by
-  cases e; simp_all [permitRequired, isSpecialEvent]
+theorem area_list_is_vacuous (e : Event) (o x : Bool) (h : e.onCityProperty = true) :
+    permitRequired e o x = permitRequired { e with inDesignatedArea := false } o x := by
+  cases e; simp_all [permitRequired, exemptLoneParade, isSpecialEvent]
+
+/-- A small parade that meets § 25-114 needs no permit and draws no fine; one
+that does not meet it needs a permit, $500; the exemption does not reach a parade
+that is part of a larger event. -/
+example :
+    let p : Event := ⟨false, false, false, false, true, false, false, true⟩
+    permitRequired p false true = false ∧ fineForUnpermitted p false true = 0 ∧
+    permitRequired p false false = true ∧ fineForUnpermitted p false false = dollars 500 ∧
+    permitRequired p true true = true ∧ fineForUnpermitted p true true = dollars 2_000 := by decide
 
 /-- An unreserved protest march on a street is a parade, so a special event,
 and also a demonstration that § 25-2 says is not one. -/
@@ -657,11 +729,11 @@ theorem admissions_reading_le (adm rsa : Bool) (a g : Cents) (h : a ≤ g) :
 /-- The aggregate minimum is twice the per-occurrence minimum. -/
 theorem aggregate_is_two_occurrences : minAggregate = 2 * minPerOccurrence := by decide
 
-/-- § 25-14(c)'s two sentences differ only for an event selling alcohol. -/
-theorem waiver_sentences_differ :
-    mayWaiveFirst true = false ∧ mayWaiveSecond true = true ∧
-    ∀ a, a = false → mayWaiveFirst a = mayWaiveSecond a := by
-  refine ⟨rfl, rfl, ?_⟩; intro a h; subst h; rfl
+/-- § 25-14(c)'s two sentences agree only for an event not selling alcohol whose
+organizer has asked in writing. -/
+theorem waiver_sentences_differ (a r : Bool) :
+    mayWaiveFirst a r = mayWaiveSecond a ↔ a = false ∧ r = true := by
+  cases a <;> cases r <;> decide
 
 /-- A policy of exactly the minimums meets § 25-14; a dollar less per occurrence does not. -/
 example : policyMeets ⟨dollars 500_000, dollars 1_000_000, 15, true, true, true⟩ = true ∧
@@ -694,14 +766,34 @@ example : ppiAdjust 1_000_00 100 103 = 1_030_00 ∧ ppiAdjust 1_000_00 103 100 =
 /-- § 25-19 adjusts "the fees set out herein", and there are none. -/
 theorem no_fees_set_out_herein : (feesSetOutHerein.map fun f => ppiAdjust f 100 103) = [] := rfl
 
-/-- Holding the event after revocation is an offense even with a permit in hand. -/
-example : offense25_21 true true false = true ∧ offense25_21 true false false = false := by decide
+/-- Holding the event after revocation is an offense even with a permit in hand,
+if done knowingly (§ 1-6(b)). -/
+example : offense25_21 true true false true = true ∧ offense25_21 true true false false = false ∧
+    offense25_21 true false false true = false := by decide
+
+/-- § 25-13(d): without the appropriate director's concurrence, no waiver. -/
+example : mayWaiveFees true false true false = false ∧ mayWaiveFees true false true true = true := by
+  decide
+
+/-- § 25-14(c), first sentence: no written request, no waiver. -/
+example : mayWaiveFirst false false = false ∧ mayWaiveFirst false true = true := by decide
+
+/-- A past failure: § 25-52(a) alone says "shall approve", § 25-61(b)(3) says
+"may also deny". -/
+theorem approval_duty_and_denial_power_collide :
+    mustApproveStreetAlone false false = true ∧
+    mayDenyStreet false false false true false false = true := by decide
+
+example : mustApproveStreet false false (mayDenyStreet false false false true false false) = false ∧
+    mustApproveStreet false false (mayDenyStreet false false false false false false) = true := by
+  decide
 
 /-- A block party on its own, unpermitted: § 1-6, $500 a day; the same block
 party as part of a festival: § 25-21, $2,000. -/
 theorem street_function_penalty_is_general :
     let bp : Event := ⟨true, true, false, true, false, false, false, true⟩
-    fineForUnpermitted bp false = dollars 500 ∧ fineForUnpermitted bp true = dollars 2_000 := by decide
+    fineForUnpermitted bp false false = dollars 500 ∧
+    fineForUnpermitted bp true false = dollars 2_000 := by decide
 
 /-- Three days of an unpermitted street function: up to $1,500. -/
 example : perDay generalFineCap 3 = dollars 1_500 := by decide
@@ -709,11 +801,18 @@ example : perDay generalFineCap 3 = dollars 1_500 := by decide
 /-- A downtown closure of a major street from 7 p.m. to 11 p.m. on a weekday is
 a minor function; from 5 p.m. it is major. -/
 theorem cbd_evening_is_minor :
-    isMajor ⟨true, false, true, hm 19 0, hm 23 0, false⟩ = false ∧
-    isMajor ⟨true, false, true, hm 17 0, hm 23 0, false⟩ = true := by decide
+    isMajor ⟨true, false, true, hm 19 0, hm 23 0, false, false⟩ = false ∧
+    isMajor ⟨true, false, true, hm 17 0, hm 23 0, false, false⟩ = true := by decide
 
 /-- On a Saturday the same downtown closure is minor at any hour. -/
-example : isMajor ⟨true, false, true, hm 9 0, hm 17 0, true⟩ = false := by decide
+example : isMajor ⟨true, false, true, hm 9 0, hm 17 0, true, true⟩ = false := by decide
+
+/-- Past midnight: a weekday closure from 5 p.m. to 2 a.m. is major, and so is
+one from 8 p.m. to 10 a.m. into another weekday; into a Saturday it is minor. -/
+example : isMajor ⟨true, false, true, hm 17 0, hm 2 0, false, false⟩ = true ∧
+    isMajor ⟨true, false, true, hm 20 0, hm 10 0, false, false⟩ = true ∧
+    isMajor ⟨true, false, true, hm 20 0, hm 10 0, false, true⟩ = false ∧
+    isMajor ⟨true, false, true, hm 20 0, hm 2 0, false, false⟩ = false := by decide
 
 /-- A rolling fun run on a thoroughfare is never major. -/
 theorem rolling_race_never_major (f : Function) (h : f.rollingRace = true) :
@@ -792,8 +891,11 @@ example : firstInRight 5 9 = some true ∧ firstInRight 9 5 = some false ∧ fir
 example : withinBD appealFileBD 10 = true ∧ withinBD appealFileBD 11 = false := by decide
 
 /-- A function with one lane always openable and an on-site coordinator, where
-the chief requires no public address system, meets § 25-54. -/
-example : emergencyOk true true false false = true ∧ emergencyOk true true true false = false := by
+the chief finds a public address system neither necessary nor desirable, meets
+§ 25-54; a finding of either requires one. -/
+example : emergencyOk true true false false false = true ∧
+    emergencyOk true true true false false = false ∧
+    emergencyOk true true false true false = false := by
   decide
 
 /-- Traffic control paid nine business days out fails § 25-56(1). -/
@@ -817,7 +919,15 @@ def policyExpressPermission : OpenQuestion where
   sections := [(.LG, "54.001")]
   question := "Houston Code § 25-1: is the opening of parks and streets in (b) an \
     'express permission' that takes those uses outside the prohibition in (c)?"
-  assumed := "Yes (`prohibitedReconciled`); the literal reading is shown to collide."
+  assumed := "Yes (`prohibitedReconciled`); on the other reading (b) gives way and the use \
+    is prohibited (`openUnderBYieldingToC`)."
+
+def streetDenialException : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 25-52(a), 25-61: when neither § 25-52(a) ground exists but a \
+    § 25-61 ground does, must the MOSE director approve the street function permit, or may \
+    the director deny it?"
+  assumed := "May deny: § 25-61 is a further exception to 'shall approve' (`mustApproveStreet`)."
 
 def majorFunctionAppeal : OpenQuestion where
   sections := [(.LG, "54.001")]
@@ -831,6 +941,7 @@ def majorFunctionAppeal : OpenQuestion where
 theorem tenPercentBase_settled : Settled tenPercentBase := sorry
 theorem policyExpressPermission_settled : Settled policyExpressPermission := sorry
 theorem majorFunctionAppeal_settled : Settled majorFunctionAppeal := sorry
+theorem streetDenialException_settled : Settled streetDenialException := sorry
 
 end CaseLaw
 

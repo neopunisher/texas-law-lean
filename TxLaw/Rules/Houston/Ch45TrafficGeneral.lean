@@ -33,7 +33,10 @@ What the text leaves open, each stated as a theorem:
   which only makes sense if the rural limits operate, and § 1-2's
   greater-restriction rule speaks of a provision stricter than "the general
   provisions", not of a general limit overriding a specific one. A drafting
-  overlap, recorded as an open question.
+  overlap, recorded as an open question. On an unposted alley (a)(1)'s 15 is
+  taken as specific because it is the one limit that names alleys, although
+  § 45-91(c)(5) makes an alley "a street" within the rural limits' words
+  (`CaseLaw.ruralAlley`).
 * **A 4,500-pound house trailer.** § 45-91(b)(1) covers house trailers
   "exceeding 4,500 pounds", (b)(2) those of "less than 4,500 pounds"; one of
   exactly 4,500 pounds is in neither clause, but (b)(2)'s "any vehicle towing
@@ -71,7 +74,9 @@ gets is no higher than a passenger car's in the same place
 (`heavy_never_faster_outside_urban`); the § 45-13 fine range sits inside the
 § 45-22 range's top (`highway_fine_within_chapter_cap`).
 
-Choices, each marked "**A choice:**" where made: "between" includes both ends.
+Choices, each marked "**A choice:**" where made: "between" includes both ends;
+an unposted alley outside any urban district keeps (a)(1)'s 15
+(`limitSpecific`).
 
 Not modelled: whether a speed is "reasonable and prudent" (§ 45-91(a), (d),
 (e); a Bool input); the traffic engineer's powers to designate signs, lanes
@@ -110,8 +115,15 @@ def isBicycle (humanPowered twoTandemWheels : Bool) (largerWheelInches : Nat) : 
   humanPowered && twoTandemWheels && 14 ≤ largerWheelInches
 
 /-- § 45-2 "Alley means any street ... of 20 feet or less in width having no
-legal or official name other than 'alley'." -/
+legal or official name other than 'alley'." Not the alley of the speed limits:
+see `isSpeedAlley`. -/
 def isAlley (widthFeet : Nat) (onlyNamedAlley : Bool) : Bool := widthFeet ≤ 20 && onlyNamedAlley
+
+/-- § 45-91(c)(5), "For the purposes of this section": an alley is a street that
+"(1) Is not used primarily for through traffic; and (2) Gives access to rear
+entrances of buildings or lots along the street". -/
+def isSpeedAlley (usedPrimarilyForThroughTraffic givesRearAccess : Bool) : Bool :=
+  !usedPrimarilyForThroughTraffic && givesRearAccess
 
 /-- § 45-2 "Business district": within 600 feet along a roadway, business
 buildings "occupy 300 feet of frontage on one side or 300 feet collectively on
@@ -191,18 +203,23 @@ def coasterOffense (onRoadway lawfullyCrossing rollerSkates : Bool) : Bool :=
 
 /-! ### § 45-18: minors on neighborhood electric and off-highway vehicles -/
 
-/-- § 45-18(a), (b): a minor may not operate a neighborhood electric vehicle or
+/-- § 45-18(a): a minor may not operate a neighborhood electric vehicle or
 off-highway vehicle "on a public roadway, street, alley, sidewalk, trails, or city
-park", nor may a parent allow it; (c) it is a defense if the minor is "a
-qualified individual with a disability" under the ADA. -/
+park"; (c) it is a defense if the minor is "a qualified individual with a
+disability" under the ADA. -/
 def nevOffense (age : Nat) (onPublicWay adaQualified : Bool) : Bool :=
   isMinor age && onPublicWay && !adaQualified
 
-/-- § 45-502(a), for comparison: a parent may not permit "a child younger than
-18 years of age" to ride a minimotorbike on a roadway, street, alley, sidewalk
-or park. -/
-def minimotorbikeParentOffense (age : Nat) (onPublicWay : Bool) : Bool :=
-  age < 18 && onPublicWay
+/-- § 45-18(b): nor may the parent or guardian "allow or permit the minor" to,
+with the same (c) defense. -/
+def nevParentOffense (age : Nat) (onPublicWay adaQualified allowed : Bool) : Bool :=
+  allowed && nevOffense age onPublicWay adaQualified
+
+/-- § 45-502(a), for comparison: a parent or guardian who "permits" "a child
+younger than 18 years of age" to ride or operate a minimotorbike on a roadway,
+street, alley, sidewalk or park. -/
+def minimotorbikeParentOffense (age : Nat) (onPublicWay permitted : Bool) : Bool :=
+  permitted && age < 18 && onPublicWay
 
 /-! ### § 45-21 -/
 
@@ -218,14 +235,14 @@ def spillOffense (dropped detrimental removedImmediately : Bool) : Bool :=
 indications" (turning markers placed by the traffic engineer). -/
 def markerOffense (markerPlaced disobeyed : Bool) : Bool := markerPlaced && disobeyed
 
-/-- § 45-37(a): a turn barred by a sign, during the hours the sign states. A sign
-with no hours bars the turn at all times. **A choice:** the hours include both
-ends. Unlike `Common.inWindow`, hours whose end is before their start do not wrap past
-midnight. -/
+/-- § 45-37(a): a turn barred by a sign, during the hours the sign states
+("between certain hours of any day", which may run past midnight). A sign with
+no hours bars the turn at all times. **A choice:** the hours include both
+ends. -/
 def turnBarred (signed : Bool) (hours : Option (Nat × Nat)) (minute : Nat) : Bool :=
   signed && (match hours with
     | none => true
-    | some (a, b) => decide (a ≤ minute ∧ minute ≤ b))
+    | some (a, b) => inWindow a b minute)
 
 /-- § 45-37(b): a U-turn is lawful only if not prohibited by sign or marking,
 "made in safety and without interfering with other traffic", and "only where a
@@ -256,6 +273,11 @@ def oneWayEntryOffense (turnsAgainstFlow : Bool) : Bool := turnsAgainstFlow
 intersection where movement in the opposite direction is prohibited". -/
 def wrongWayOffense (signedAtEveryIntersection againstFlow : Bool) : Bool :=
   signedAtEveryIntersection && againstFlow
+
+/-- § 45-41(b): reversible and temporary lane designations; operating "in
+violation of such markings, signs, barriers, or other devices so placed". No
+every-intersection condition. -/
+def laneDesignationOffense (devicesPlaced violated : Bool) : Bool := devicesPlaced && violated
 
 /-- § 45-42: no driving or riding on fresh pavement "unless all barriers or
 signal lights have been lawfully removed". -/
@@ -326,8 +348,9 @@ inductive Hazmat where
   deriving DecidableEq, Repr
 
 /-- § 45-56(6): a flammable liquid gives off flammable vapors "at or below a
-temperature of 140 degrees Fahrenheit". -/
-def flammableLiquid (flashPointF : Nat) : Bool := flashPointF ≤ 140
+temperature of 140 degrees Fahrenheit"; "Pyroforic liquids that become
+self-igniting when exposed to air are flammable liquids." -/
+def flammableLiquid (flashPointF : Nat) (pyroforic : Bool) : Bool := flashPointF ≤ 140 || pyroforic
 
 /-- § 45-56(2)f.: "diluted solutions of hydrocyanic acid of not exceeding five
 percent strength are not class 'A' poisons" (strength in tenths of a percent). -/
@@ -380,6 +403,7 @@ inductive VClass where
 
 /-- A place and time. -/
 structure Where where
+  /-- an alley as § 45-91(c)(5) defines it (`isSpeedAlley`) -/
   alley : Bool
   urbanDistrict : Bool
   numberedHighway : Bool
@@ -423,11 +447,15 @@ def limitStrict (v : VClass) (w : Where) : Option Nat :=
     ls.foldl (fun acc l => some (match acc with | some a => min a l | none => l)) none
 
 /-- Reading 2: outside an urban district (a)(2), (a)(3) and (b) are the specific
-rule and displace (a)(1); a posted limit displaces both. -/
+rule and displace (a)(1); a posted limit displaces both. **A choice:** on an
+alley (a)(1)'s 15 is taken as specific because it is the one limit that names
+alleys, although (c)(5) makes an alley "a street" within the rural limits'
+words. (b) applies "notwithstanding" (a), so the text also allows the rural
+limit (`CaseLaw.ruralAlley`). -/
 def limitSpecific (v : VClass) (w : Where) : Option Nat :=
   match w.posted with
   | some p => some p
-  | none => if w.urbanDistrict then unpostedLimit w else ruralLimit v w
+  | none => if w.urbanDistrict || w.alley then unpostedLimit w else ruralLimit v w
 
 /-- § 45-91(a): a speed over the limit is "prima facie evidence that the speed is
 not reasonable or prudent"; under it, the speed is still unlawful if not
@@ -486,7 +514,22 @@ example : highwayOffense .pedestrian true = false ∧ highwayOffense .pedestrian
 /-- A parent who lets a 17-year-old ride an off-highway vehicle on a street breaks
 no rule of § 45-18; letting the same child ride a minimotorbike breaks § 45-502. -/
 theorem seventeen_year_old_gap :
-    nevOffense 17 true false = false ∧ minimotorbikeParentOffense 17 true = true := by decide
+    nevParentOffense 17 true false true = false ∧
+    minimotorbikeParentOffense 17 true true = true := by decide
+
+/-- A parent who did not permit it commits neither offense, though the
+16-year-old does. -/
+example : minimotorbikeParentOffense 17 true false = false ∧
+    nevParentOffense 16 true false false = false ∧ nevOffense 16 true false = true := by decide
+
+/-- Driving against a reversible-lane signal, with no one-way signs anywhere. -/
+example : wrongWayOffense false true = false ∧ laneDesignationOffense true true = true := by decide
+
+/-- An unposted alley outside any urban district: 15. A 30-foot rear-access lane
+is not a § 45-2 alley but is a § 45-91 one. -/
+example : limitSpecific .passengerLike ⟨true, false, false, true, none⟩ = some 15 ∧
+    limitStrict .passengerLike ⟨true, false, false, true, none⟩ = some 15 ∧
+    isAlley 30 true = false ∧ isSpeedAlley false true = true := by decide
 
 /-- A 16-year-old is a minor for § 45-18; the ADA defense excuses. -/
 example : nevOffense 16 true false = true ∧ nevOffense 16 true true = false := by decide
@@ -498,6 +541,10 @@ example : uTurnLawful false true false false = false ∧ uTurnLawful false true 
 /-- A no-left sign for 7:00–9:00 a.m. (minutes 420–540): barred at 8, not at 10. -/
 example : turnBarred true (some (hm 7 0, hm 9 0)) (hm 8 0) = true ∧
     turnBarred true (some (hm 7 0, hm 9 0)) (hm 10 0) = false := by decide
+
+/-- A 10 p.m. to 6 a.m. sign bars the turn at 11 p.m., not at noon. -/
+example : turnBarred true (some (hm 22 0, hm 6 0)) (hm 23 0) = true ∧
+    turnBarred true (some (hm 22 0, hm 6 0)) (hm 12 0) = false := by decide
 
 /-- Turning left out of a driveway onto a two-way street outside a business
 district: lawful on the narrow reading, unlawful on the wide one. -/
@@ -548,7 +595,8 @@ example : loopOffense true false false false 4 = false ∧
 /-- § 45-56: a 5% hydrocyanic solution is not class A; 5.1% is; gasoline (flash
 point well under 140°F) is a flammable liquid. -/
 example : hydrocyanicIsClassA 50 = false ∧ hydrocyanicIsClassA 51 = true ∧
-    flammableLiquid 140 = true ∧ flammableLiquid 141 = false := by decide
+    flammableLiquid 140 false = true ∧ flammableLiquid 141 false = false ∧
+    flammableLiquid 200 true = true := by decide
 
 /-- A numbered highway outside any urban district, nothing posted, by day, a
 passenger car: 30 on the strict reading, 70 on the specific one. -/
@@ -641,7 +689,17 @@ def vruDefenseScope : OpenQuestion where
     bear on the incident, or does any violation excuse every § 45-44 offense?"
   assumed := "As written: any violation excuses (`defense_excuses_all`)."
 
+def ruralAlley : OpenQuestion where
+  sections := [(.TN, "541.201")]
+  question := "Houston Code § 45-91: on an unposted alley outside any urban district, does \
+    (a)(1)'s 15 m.p.h. alley limit govern, or the rural limits of (a)(2), (a)(3) and (b), \
+    declared for streets and highways (and, in (b), 'notwithstanding' the above)?"
+  assumed := "The alley limit, on both readings (`limitStrict`, `limitSpecific`): (a)(1) is \
+    the one limit that names alleys, although (c)(5) makes an alley 'a street' within the \
+    rural limits' words."
+
 theorem unpostedRural_settled : Settled unpostedRural := sorry
+theorem ruralAlley_settled : Settled ruralAlley := sorry
 theorem businessDistrictScope_settled : Settled businessDistrictScope := sorry
 theorem vruDefenseScope_settled : Settled vruDefenseScope := sorry
 

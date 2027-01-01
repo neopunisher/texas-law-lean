@@ -46,16 +46,23 @@ What the text leaves open, each stated as a theorem:
   ordinance"; neither changes the rule.
 * **Two homestead percentages for 1987 agree.** §§ 44-4(b) and 44-22(a) both
   grant 30 percent for 1987 (`homestead_1987_agrees`).
+* **The controller can report a breach where there is none.** § 44-28 leaves
+  annexed property out of "the calculation described in section 44-25", and says
+  nothing of § 44-26's verification (`verification_can_disagree_with_limit`).
+  This takes § 44-28 at its words; read as one scheme with § 44-25, the
+  verification would leave annexed property out too (a choice, see
+  `withinLimit`). Without annexed revenue the two are exact complements
+  (`verification_is_complement`).
 
-Checked and found consistent: § 44-25's limit and § 44-26's verification are
-exact complements (`verification_is_complement`); the coin machine proration
+Checked and found consistent: the coin machine proration
 never exceeds the annual tax (`proration_le_annual`); the partial-payment rule of
 § 44-16 applies every cent to the oldest year first and loses none
-(`oldest_first_conserves`); the hotel tax earmark of one percent of the cost of
-occupancy is within the seven percent collected (`earmark_within_tax`).
+(`oldest_first_conserves`); the hotel tax earmark of at least one percent of the
+cost of occupancy is within the seven percent collected on any consideration of
+15 cents or more (`earmark_within_tax`).
 
 Choices, each marked "**A choice:**" where made: percentages of money in whole
-cents, rounded down unless the text says up; "within three years after the
+cents, rounded down unless the text says up (or "at least"); "within three years after the
 date of the payment" ends on the same calendar date three years later.
 
 Not modelled: the lists and forms of §§ 44-8, 44-9 beyond their conditions;
@@ -71,9 +78,9 @@ open TxLaw.Rules TxLaw.Rules.Houston.Common
 /-- § 44-86 sets the release fee at "the maximum amount permitted under
 § 2153.453 of the Texas Occupations Code"; §§ 44-4(b) and 44-22(b) administer
 the homestead exemption under the Property Tax Code, whose residence homestead
-section is Tax Code § 11.13; § 44-30 takes child-care facilities "as defined
-under Chapter 11 of the Texas Tax Code". -/
-def cites : List (Code × String) := [(.OC, "2153.453"), (.TX, "11.13"), (.TX, "11.36")]
+section is Tax Code § 11.13; § 44-30 takes qualifying child-care facilities "as
+defined under Chapter 11 of the Texas Tax Code", now Tax Code § 11.37. -/
+def cites : List (Code × String) := [(.OC, "2153.453"), (.TX, "11.13"), (.TX, "11.37")]
 
 #guard citesExist cites
 
@@ -125,9 +132,13 @@ def homesteadExemption (year : Nat) (market : Cents) : Cents :=
 
 /-- § 44-5(b): eligible work costs "at least 25 percent of the 'base value'", is
 "performed not earlier than five years before the application", and under a
-certificate of appropriateness. Cents, years. -/
-def historicEligible (baseValue eligibleCost : Cents) (yearsBefore : Nat) (underCOA : Bool) : Bool :=
-  decide (baseValue ≤ 4 * eligibleCost ∧ yearsBefore ≤ 5) && underCOA
+certificate of appropriateness; (l): a site "for which an exemption has expired
+or has been withdrawn, revoked, or terminated may not requalify". Cents; the
+days of the work and of the application. -/
+def historicEligible (baseValue eligibleCost : Cents) (performedOn appliedOn : Day)
+    (underCOA priorExemptionEnded : Bool) : Bool :=
+  decide (baseValue ≤ 4 * eligibleCost ∧ minusYears appliedOn 5 ≤ performedOn) && underCOA &&
+    !priorExemptionEnded
 
 /-- § 44-5(h) "qualifying census tract": poverty rate "at least 20 percent" or
 median family income not over "80 percent of the metropolitan area median". -/
@@ -153,13 +164,28 @@ def historicTerm (hotFunded : Bool) : Nat := if hotFunded then 10 else 15
 the date of passage", or the exemption expires. -/
 def recordedInTime (days : Nat) : Bool := days ≤ 90
 
-/-- § 44-5(k): "The additional tax shall be equal to the total amount of tax
-relief granted under this section over the life of the structure." -/
-def recapture44_5 (reliefByYear : List Cents) : Cents := reliefByYear.sum
+/-- §§ 44-5(k), 44-29(f) "Force majeure means: fires, floods, ... and the acts of
+superior governmental or military authority, and which the affected party is
+unable to prevent by the exercise of reasonable diligence." -/
+def forceMajeure (listedEvent unableToPrevent : Bool) : Bool := listedEvent && unableToPrevent
 
-/-- § 44-5(m): a landmark owned by the state or a political subdivision is
-exempt from January 1 of the year granted if granted before the rate is
-adopted, else from January 1 of the next year. -/
+/-- § 44-5(k): "The additional tax shall be equal to the total amount of tax
+relief granted under this section over the life of the structure." "An
+obligation to pay recaptured taxes is extinguished by operation of force
+majeure." -/
+def recapture44_5 (reliefByYear : List Cents) (byForceMajeure : Bool := false) : Cents :=
+  if byForceMajeure then 0 else reliefByYear.sum
+
+/-- § 44-5(m): "a structure that has been designated as a landmark or as a
+contributing structure in a historic district ... and that is owned by the State
+of Texas or a political subdivision thereof is entitled to an exemption equal to
+100 percent". -/
+def publicStructureExempt (landmark contributing publiclyOwned : Bool) : Bool :=
+  (landmark || contributing) && publiclyOwned
+
+/-- § 44-5(m): the exemption of such a structure (landmark or contributing) runs
+from January 1 of the year granted if granted before the rate is adopted, else
+from January 1 of the next year. -/
 def publicLandmarkStartYear (grantYear : Nat) (beforeRateAdopted : Bool) : Nat :=
   if beforeRateAdopted then grantYear else grantYear + 1
 
@@ -280,9 +306,13 @@ def exceedsLimit (prevRevenue expectedRevenue annexedRevenue : Cents) : Bool :=
   100 * (expectedRevenue - annexedRevenue) > 105 * prevRevenue
 
 /-- § 44-26: the controller verifies "whether the ... rate proposed is expected to
-produce ... no more than five percent more". -/
-def withinLimit (prevRevenue expectedRevenue annexedRevenue : Cents) : Bool :=
-  100 * (expectedRevenue - annexedRevenue) ≤ 105 * prevRevenue
+produce ... no more than five percent more than the ... revenues collected" the
+year before. **A choice:** annexed property is counted, since § 44-28 excludes
+it only from "the calculation described in section 44-25". The other reading,
+that the controller verifies that same calculation and so leaves annexed property
+out too, is open (`CaseLaw.verificationAnnexed`). -/
+def withinLimit (prevRevenue expectedRevenue : Cents) : Bool :=
+  100 * expectedRevenue ≤ 105 * prevRevenue
 
 /-- § 44-25: "two-thirds of the full city council": votes needed of `n` members. -/
 def twoThirdsOfFull (n : Nat) : Nat := (2 * n + 2) / 3
@@ -291,21 +321,46 @@ def twoThirdsOfFull (n : Nat) : Nat := (2 * n + 2) / 3
 of passage". -/
 def hearingTimely (daysBeforePassage : Nat) : Bool := daysBeforePassage ≤ 7
 
-/-- May council levy at this rate with these votes of `n` members? -/
-def mayLevy (prev expected annexed : Cents) (votes n : Nat) (hearingDaysBefore : Nat) : Bool :=
-  withinLimit prev expected annexed ||
-    (decide (twoThirdsOfFull n ≤ votes) && hearingTimely hearingDaysBefore)
+/-- § 44-27(1): "Have published in the major Houston newspaper an analysis of
+anticipated increased revenues in any form required by the Texas Tax Code, if
+applicable". **A choice:** "if applicable", set off by a comma, is read to reach
+the whole publication step, so none is needed where it does not apply
+(`applicable`). Read to reach only the form, the analysis would always be
+required (`CaseLaw.analysisIfApplicable`). -/
+def analysisOk (applicable published : Bool) : Bool := !applicable || published
+
+/-- May council levy at this rate with these votes of `n` members? Within
+§ 44-25's limit, or by two-thirds after both steps of § 44-27. -/
+def mayLevy (prev expected annexed : Cents) (votes n : Nat) (hearingDaysBefore : Nat)
+    (analysisApplicable analysisPublished : Bool) : Bool :=
+  !exceedsLimit prev expected annexed ||
+    (decide (twoThirdsOfFull n ≤ votes) && analysisOk analysisApplicable analysisPublished &&
+      hearingTimely hearingDaysBefore)
 
 /-! ### § 44-29: significant historic structures -/
 
+/-- § 44-29(g): what a structure must not have been "acquired or improved in whole
+or in part by". -/
+inductive Assistance where
+  /-- "a city funded economic development grant or loan" -/
+  | cityGrantOrLoan
+  /-- "tax increment reinvestment zone financing or funding" -/
+  | reinvestmentZone
+  /-- "tax abatement agreement" -/
+  | taxAbatement
+  /-- "as the subrecipient of a federally funded economic development grant or
+  loan agreement" -/
+  | federalSubrecipient
+  deriving DecidableEq, Repr
+
 /-- § 44-29(a): at least 50 years old; a residence only if built and used for
 non-residential purposes and now with "more than four residential units"; a
-protected landmark; and a state, national or survey listing. (g): not if city
-or federal economic development money went into it. -/
+protected landmark; and a state, national or survey listing. (g): not if
+acquired or improved with any `Assistance`. -/
 def significantHistoric (age : Nat) (residence originallyNonRes : Bool) (units : Nat)
-    (protectedLandmark listed cityFunded : Bool) : Bool :=
+    (protectedLandmark listed : Bool) (assisted : Option Assistance) : Bool :=
   decide (50 ≤ age) && (!residence || (originallyNonRes && decide (4 < units))) &&
-  protectedLandmark && listed && !cityFunded
+  protectedLandmark && listed && assisted.isNone
 
 /-- § 44-29(b): "a 75 percent approval of the members of the Houston
 Archeological and Historical Commission present". -/
@@ -323,17 +378,28 @@ def revocationNoticeOk (daysNotice : Nat) : Bool := 90 ≤ daysNotice
 
 /-- § 44-29(f), literally: "the amount of the tax payable for the preceding
 fifteen years had the property not been granted tax relief" — the full tax of
-the last fifteen years (newest first). -/
-def recapture44_29Literal (fullTaxNewestFirst : List Cents) : Cents :=
-  (fullTaxNewestFirst.take 15).sum
+the last fifteen years (newest first). Nothing if force majeure extinguishes the
+obligation (`forceMajeure`). -/
+def recapture44_29Literal (fullTaxNewestFirst : List Cents) (byForceMajeure : Bool := false) :
+    Cents :=
+  if byForceMajeure then 0 else (fullTaxNewestFirst.take 15).sum
 
 /-- Read as the relief actually given in those fifteen years. -/
-def recapture44_29Relief (reliefNewestFirst : List Cents) : Cents :=
-  (reliefNewestFirst.take 15).sum
+def recapture44_29Relief (reliefNewestFirst : List Cents) (byForceMajeure : Bool := false) :
+    Cents :=
+  if byForceMajeure then 0 else (reliefNewestFirst.take 15).sum
 
-/-- § 44-30: child-care facilities, "100 percent of the appraised value ... for
-the tax year 2024 and for each year thereafter". Percent. -/
-def childCarePercent (year : Nat) : Nat := if 2024 ≤ year then 100 else 0
+/-- Tax Code § 11.37(a), which § 44-30 adopts: a licensed child-care facility whose
+owner or operator participates in the Texas Rising Star Program for it, and at
+which "at least 20 percent of the total number of children enrolled" receive
+subsidized child-care services. -/
+def qualifyingChildCare (licensed risingStar : Bool) (enrolled subsidized : Nat) : Bool :=
+  licensed && risingStar && decide (20 * enrolled ≤ 100 * subsidized)
+
+/-- § 44-30: "qualifying child-care facilities", "100 percent of the appraised
+value ... for the tax year 2024 and for each year thereafter". Percent. -/
+def childCarePercent (year : Nat) (qualifying : Bool) : Nat :=
+  if qualifying && decide (2024 ≤ year) then 100 else 0
 
 /-! ## 2. Article II, Division 2: coin-operated machines -/
 
@@ -363,14 +429,17 @@ structure Machine where
   /-- remanufactured not to accept coins -/
   noCoins : Bool
   feeOperated : Bool
+  /-- "operated solely in a private residence" -/
   privateResidence : Bool
   commercialDisplay : Bool
+  /-- "available to the general public" -/
+  availableToPublic : Bool
   deriving DecidableEq, Repr
 
 /-- § 44-90(a)–(c): exempt machines. -/
 def exempt44_90 (m : Machine) : Bool :=
   m.kind == .service || m.kind == .merchandise || m.otherTaxed || m.childrenOnly ||
-  (m.noCoins && !m.feeOperated) || m.privateResidence
+  (m.noCoins && !m.feeOperated) || (m.privateResidence && !m.availableToPublic)
 
 /-- § 44-83(a), (b): the tax is due on a machine "exhibited or displayed for
 commercial use within the city", unless exempt. -/
@@ -394,14 +463,19 @@ ending on December 31". Month 1–12. -/
 def renewalMonth (month : Nat) : Bool := 10 ≤ month && month ≤ 12
 
 /-- § 44-85(b): "no more than five decals may be issued for" random generator
-machines "at one location unless" the place has a game room permit. -/
-def decalsAllowed (atLocation : Nat) (gameRoomPermit : Bool) : Bool :=
-  gameRoomPermit || atLocation + 1 ≤ 5
+machines "at one location unless" the place "meets the requirements of this
+article and has a game room permit". May one more be issued where `atLocation`
+already are? -/
+def decalsAllowed (atLocation : Nat) (meetsRequirements gameRoomPermit : Bool) : Bool :=
+  (meetsRequirements && gameRoomPermit) || atLocation + 1 ≤ 5
 
-/-- § 44-85(d): unlawful display: no proper decal, wrong location, or another
-machine's decal. -/
-def displayUnlawful (decalProper atListedLocation decalMatches : Bool) : Bool :=
-  !decalProper || !atListedLocation || !decalMatches
+/-- § 44-85(d): unlawful to display "for commercial use any coin-operated machine
+which" has no properly attached "decal evidencing payment of the applicable
+occupation tax", is elsewhere than its listed location, or bears another
+machine's decal. **A choice:** a machine on which no tax is due (`taxDue`, see
+`taxable`) has no "applicable" tax, so lacking a decal is not unlawful. -/
+def displayUnlawful (commercialUse taxDue decalProper atListedLocation decalMatches : Bool) : Bool :=
+  commercialUse && ((taxDue && !decalProper) || !atListedLocation || !decalMatches)
 
 /-- § 44-85(e): the owner "shall forfeit to the city as a penalty the sum of
 $100", per machine. Cents. -/
@@ -427,13 +501,17 @@ def ownerKnowledge (actualKnowledge writtenNotice : Bool) : Bool := actualKnowle
 
 /-! ## 3. Article III: hotel occupancy tax -/
 
-/-- § 44-101 "Occupancy" covers use "for a period of less than 30 days"; a
+/-- § 44-101 "Occupancy" covers use of a room "if the room is one ordinarily used
+for sleeping" and "for a period of less than 30 days" ("Consideration" too is the
+cost of such a room only, without food or unrelated personal services); a
 "Hotel" excludes hospitals, sanitariums, nursing homes, boarding homes and
 lodging facilities. § 44-102: "a tax ... where such cost of occupancy is at the
 rate of $2.00 or more per day, such tax to be equal to seven percent of the
 consideration". Cents. -/
-def hotelTax (isHotel : Bool) (stayDays : Nat) (ratePerDay consideration : Cents) : Cents :=
-  if isHotel && stayDays < 30 && 2_00 ≤ ratePerDay then consideration * 7 / 100 else 0
+def hotelTax (isHotel sleepingRoom : Bool) (stayDays : Nat) (ratePerDay consideration : Cents) :
+    Cents :=
+  if isHotel && sleepingRoom && stayDays < 30 && 2_00 ≤ ratePerDay then consideration * 7 / 100
+  else 0
 
 /-- § 44-103: "Every person owning, operating, managing or controlling any hotel
 shall collect the tax imposed by section 44-102". -/
@@ -448,19 +526,28 @@ def reportMonth (quarter : Nat) : Nat := if quarter = 4 then 1 else 3 * quarter 
 transaction". -/
 def recordsYears : Nat := 4
 
-/-- § 44-106(a): late report or payment: "interest ... at the rate of ten percent
-per annum, and a civil penalty equal to 15 percent of the total amount of the tax
-owed". Cents, days late. -/
-def latePenalty (tax : Cents) (daysLate : Nat) : Cents × Cents :=
-  (tax * 10 * daysLate / (100 * 365), tax * 15 / 100)
+/-- § 44-106(a): one "who fails to file a report ... or fails to pay ... when said
+report or payment is due" is liable for "interest on the principal amount due at
+the rate of ten percent per annum, and a civil penalty equal to 15 percent of the
+total amount of the tax owed". Cents; days the payment is late, and whether the
+report was. (Interest, penalty). **A choice:** "the total amount of the tax
+owed" is the whole tax for the period, so a late report draws the penalty even
+when the tax was paid on time. -/
+def latePenalty (tax : Cents) (daysLate : Nat) (reportLate : Bool := false) : Cents × Cents :=
+  (tax * 10 * daysLate / (100 * 365),
+   if 0 < daysLate || reportLate then tax * 15 / 100 else 0)
 
 /-- § 44-106(b): a fine "not less than $100.00 nor more than $500.00", each day a
 separate offense (§ 1-6(a)'s per-day count, `perDay`). Cents over `days`. -/
 def recordsFineRange (days : Nat) : Cents × Cents := (perDay (dollars 100) days, perDay (dollars 500) days)
 
 /-- § 44-107: "at least one percent of the cost of occupancy" is reserved for
-advertising and solicitation. Cents. -/
-def earmark (consideration : Cents) : Cents := consideration / 100
+advertising and solicitation: the least whole cents that is at least one
+percent. -/
+def earmark (consideration : Cents) : Cents := (consideration + 99) / 100
+
+/-- One percent of $1.99 is 1.99 cents: one cent would be less than the floor. -/
+example : earmark 199 = 2 ∧ earmark 200 = 2 ∧ earmark 201 = 3 := by decide
 
 /-! ## 4. Statements and proofs -/
 
@@ -495,8 +582,28 @@ theorem single_family_same_formula (b e a c : Cents) :
   unfold historicExemption; split <;> simp
 
 /-- Spending 24 percent of base value is not enough; 25 is. -/
-example : historicEligible (dollars 100_000) (dollars 24_000) 1 true = false ∧
-    historicEligible (dollars 100_000) (dollars 25_000) 1 true = true := by decide
+example : historicEligible (dollars 100_000) (dollars 24_000) (date 2025 6 1) (date 2026 6 1) true false
+      = false ∧
+    historicEligible (dollars 100_000) (dollars 25_000) (date 2025 6 1) (date 2026 6 1) true false
+      = true := by decide
+
+/-- Work five years and a day before the application is too old; and a site
+whose exemption was revoked may not requalify. -/
+example : historicEligible (dollars 100_000) (dollars 25_000) (date 2021 6 1) (date 2026 6 1) true false
+      = true ∧
+    historicEligible (dollars 100_000) (dollars 25_000) (date 2021 5 31) (date 2026 6 1) true false
+      = false ∧
+    historicEligible (dollars 100_000) (dollars 25_000) (date 2025 6 1) (date 2026 6 1) true true
+      = false := by decide
+
+/-- A hurricane the owner could not prevent extinguishes the recapture. -/
+example : recapture44_5 [dollars 10_000, dollars 10_000] (forceMajeure true true) = 0 ∧
+    recapture44_29Literal [dollars 10_000] (forceMajeure true true) = 0 ∧
+    recapture44_29Relief [dollars 10_000] (forceMajeure true false) = dollars 10_000 := by decide
+
+/-- A state-owned contributing structure that is not a landmark is within (m). -/
+example : publicStructureExempt false true true = true ∧
+    publicStructureExempt true false false = false := by decide
 
 /-- A commercial landmark spending 150 percent of base value is exempt on its
 full assessed value up to the cap. -/
@@ -552,34 +659,51 @@ example :
     refundAllowed c = false ∧ refundAllowed { c with amount := 500_00 } = true ∧
     refundAllowed { c with amount := 500_00, receivedOn := date 2027 3 2 } = false := by decide
 
-/-- § 44-26's verification is the exact complement of § 44-25's limit. -/
-theorem verification_is_complement (p e a : Cents) :
-    withinLimit p e a = !exceedsLimit p e a := by
-  simp only [withinLimit, exceedsLimit]
-  by_cases h : 100 * (e - a) ≤ 105 * p
-  · have : ¬ (100 * (e - a) > 105 * p) := by (try unfold Cents at *); omega
-    simp [h, this]
-  · have : 100 * (e - a) > 105 * p := by (try unfold Cents at *); omega
-    simp [h, this]
+/-- With no annexed revenue, § 44-26's verification is the exact complement of
+§ 44-25's limit. -/
+theorem verification_is_complement (p e : Cents) :
+    withinLimit p e = !exceedsLimit p e 0 := by
+  rw [Bool.eq_iff_iff]
+  simp only [withinLimit, exceedsLimit, Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not]
+  (try unfold Cents at *); omega
+
+/-- A passing verification means the rate is within the limit, whatever was
+annexed. -/
+theorem verified_within_limit (p e a : Cents) (h : withinLimit p e = true) :
+    exceedsLimit p e a = false := by
+  simp only [withinLimit, exceedsLimit, decide_eq_true_eq, decide_eq_false_iff_not] at *
+  (try unfold Cents at *); omega
+
+/-- **Finding.** $1,000 last year, $1,100 expected, $60 of it from annexed
+property: within § 44-25's limit, but not "no more than five percent more" as
+§ 44-26 asks. -/
+theorem verification_can_disagree_with_limit :
+    exceedsLimit (dollars 1_000) (dollars 1_100) (dollars 60) = false ∧
+    withinLimit (dollars 1_000) (dollars 1_100) = false := by decide
 
 /-- Revenue of $1,000 last year: $1,050 is within the limit, $1,051 is not; $60 of
 newly annexed revenue brings $1,100 back within it. -/
-example : withinLimit (dollars 1_000) (dollars 1_050) 0 = true ∧
-    withinLimit (dollars 1_000) (dollars 1_051) 0 = false ∧
-    withinLimit (dollars 1_000) (dollars 1_100) (dollars 60) = true := by decide
+example : exceedsLimit (dollars 1_000) (dollars 1_050) 0 = false ∧
+    exceedsLimit (dollars 1_000) (dollars 1_051) 0 = true ∧
+    exceedsLimit (dollars 1_000) (dollars 1_100) (dollars 60) = false := by decide
 
 /-- Two-thirds of seventeen is twelve votes; of sixteen, eleven. -/
 example : twoThirdsOfFull 17 = 12 ∧ twoThirdsOfFull 16 = 11 := by decide
 
 /-- A 7 percent increase with 11 of 17 votes cannot pass; with 12 and a hearing
-three days before, it can; with the hearing ten days before, it cannot. -/
-example : mayLevy (dollars 1_000) (dollars 1_070) 0 11 17 3 = false ∧
-    mayLevy (dollars 1_000) (dollars 1_070) 0 12 17 3 = true ∧
-    mayLevy (dollars 1_000) (dollars 1_070) 0 12 17 10 = false := by decide
+three days before, it can; with the hearing ten days before, or a required
+newspaper analysis unpublished, it cannot. -/
+example : mayLevy (dollars 1_000) (dollars 1_070) 0 11 17 3 true true = false ∧
+    mayLevy (dollars 1_000) (dollars 1_070) 0 12 17 3 true true = true ∧
+    mayLevy (dollars 1_000) (dollars 1_070) 0 12 17 10 true true = false ∧
+    mayLevy (dollars 1_000) (dollars 1_070) 0 12 17 3 true false = false ∧
+    mayLevy (dollars 1_000) (dollars 1_070) 0 12 17 3 false false = true := by decide
 
 /-- A 60-year-old former warehouse with 20 apartments qualifies; with four units, not. -/
-example : significantHistoric 60 true true 20 true true false = true ∧
-    significantHistoric 60 true true 4 true true false = false := by decide
+example : significantHistoric 60 true true 20 true true none = true ∧
+    significantHistoric 60 true true 4 true true none = false ∧
+    significantHistoric 60 true true 20 true true (some .taxAbatement) = false ∧
+    significantHistoric 60 true true 20 true true (some .reinvestmentZone) = false := by decide
 
 /-- Six of eight present is 75 percent; five of eight is not. -/
 example : hahcApproves 6 8 = true ∧ hahcApproves 5 8 = false := by decide
@@ -613,21 +737,31 @@ theorem take_sum_le (r t : List Cents) (h : YearByYearLe r t) (n : Nat) :
 
 /-- The relief reading never exceeds the literal one when each year's relief is
 at most that year's tax. -/
-theorem relief_le_literal (r t : List Cents) (h : YearByYearLe r t) :
-    recapture44_29Relief r ≤ recapture44_29Literal t := take_sum_le r t h 15
+theorem relief_le_literal (r t : List Cents) (h : YearByYearLe r t) (fm : Bool) :
+    recapture44_29Relief r fm ≤ recapture44_29Literal t fm := by
+  cases fm
+  · exact take_sum_le r t h 15
+  · exact Nat.le_refl 0
 
-/-- Child-care facilities are fully exempt from 2024. -/
-example : childCarePercent 2024 = 100 ∧ childCarePercent 2023 = 0 := by decide
+/-- Qualifying child-care facilities are fully exempt from 2024; a licensed one
+not in Texas Rising Star, or with under 20 percent subsidized, is not. -/
+example : childCarePercent 2024 true = 100 ∧ childCarePercent 2023 true = 0 ∧
+    childCarePercent 2026 (qualifyingChildCare true false 50 20) = 0 ∧
+    childCarePercent 2026 (qualifyingChildCare true true 50 9) = 0 ∧
+    childCarePercent 2026 (qualifyingChildCare true true 50 10) = 100 := by decide
 
 /-- A pinball machine that also plays music is skill or pleasure, so taxed; a
 candy machine is merchandise, so exempt. -/
 example : classify true false true false = .skillOrPleasure ∧
     classify false true false false = .merchandise := by decide
 
-/-- A jukebox in a bar is taxable; the same jukebox in a private home is not. -/
+/-- A jukebox in a bar is taxable; the same jukebox in a private home is not,
+unless it is available to the public there. -/
 example :
-    let j : Machine := ⟨.music, false, false, false, false, false, true⟩
-    taxable j = true ∧ taxable { j with privateResidence := true } = false := by decide
+    let j : Machine := ⟨.music, false, false, false, false, false, true, true⟩
+    taxable j = true ∧
+      taxable { j with privateResidence := true, availableToPublic := false } = false ∧
+      taxable { j with privateResidence := true } = true := by decide
 
 /-- The prorated tax never exceeds the annual tax, and the first quarter pays it all. -/
 theorem proration_le_annual (a : Cents) (q : Nat) (hq : 1 ≤ q) : prorated a q ≤ a ∧ prorated a 1 = a := by
@@ -644,9 +778,16 @@ example : prorated 15_01 3 = 7_51 := by decide
 theorem machine_cross_references_broken :
     machineRefs.map (·.2.1) = ["44-89", "Art. II"] := rfl
 
-/-- A sixth random generator machine at one location needs a game room permit. -/
-example : decalsAllowed 5 false = false ∧ decalsAllowed 4 false = true ∧ decalsAllowed 5 true = true := by
-  decide
+/-- A sixth random generator machine at one location needs a game room permit and
+premises that meet the article's requirements. -/
+example : decalsAllowed 5 true false = false ∧ decalsAllowed 4 false false = true ∧
+    decalsAllowed 5 true true = true ∧ decalsAllowed 5 false true = false := by decide
+
+/-- A taxed machine without a decal is unlawfully displayed; one on which no tax
+is due, or one not displayed for commercial use, is not. -/
+example : displayUnlawful true true false true true = true ∧
+    displayUnlawful true false false true true = false ∧
+    displayUnlawful false true false true true = false := by decide
 
 /-- Three untaxed machines: $300 forfeited. -/
 example : civilPenalty 3 = dollars 300 := by decide
@@ -654,24 +795,31 @@ example : civilPenalty 3 = dollars 300 := by decide
 /-- A hearing asked for on day 11 after sealing is waived. -/
 example : hearingRequestTimely 11 = false := by decide
 
-/-- A $150 night for 3 nights: $31.50 tax; a 30-night stay, none; a $1.99 room, none. -/
-example : hotelTax true 3 150_00 450_00 = 31_50 ∧ hotelTax true 30 150_00 4_500_00 = 0 ∧
-    hotelTax true 1 1_99 1_99 = 0 := by decide
+/-- A $150 night for 3 nights: $31.50 tax; a 30-night stay, none; a $1.99 room,
+none; a ballroom let for a day, none. -/
+example : hotelTax true true 3 150_00 450_00 = 31_50 ∧ hotelTax true true 30 150_00 4_500_00 = 0 ∧
+    hotelTax true true 1 1_99 1_99 = 0 ∧ hotelTax true false 1 500_00 500_00 = 0 := by decide
 
 /-- Reports are due in April, July, October and January. -/
 example : [1, 2, 3, 4].map reportMonth = [4, 7, 10, 1] := by decide
 
-/-- $10,000 of tax a year late: $1,000 interest and $1,500 penalty. -/
-example : latePenalty 10_000_00 365 = (1_000_00, 1_500_00) := by decide
+/-- $10,000 of tax a year late: $1,000 interest and $1,500 penalty. Paid and
+reported on time: neither. Paid on time, reported late: the penalty. -/
+example : latePenalty 10_000_00 365 = (1_000_00, 1_500_00) ∧ latePenalty 10_000_00 0 = (0, 0) ∧
+    latePenalty 10_000_00 0 true = (0, 1_500_00) := by decide
 
 /-- The penalty is the same 15 percent one day late as a year late. -/
 theorem penalty_is_flat (t : Cents) : (latePenalty t 1).2 = (latePenalty t 365).2 := rfl
 
-/-- The one percent earmark never exceeds the seven percent tax on a taxable stay. -/
-theorem earmark_within_tax (r c : Cents) (s : Nat) (hs : s < 30) (hr : 2_00 ≤ r) :
-    earmark c ≤ hotelTax true s r c := by
+/-- The earmark of at least one percent never exceeds the seven percent tax on a
+taxable stay whose consideration is 15 cents or more. -/
+theorem earmark_within_tax (r c : Cents) (s : Nat) (hs : s < 30) (hr : 2_00 ≤ r) (hc : 15 ≤ c) :
+    earmark c ≤ hotelTax true true s r c := by
   simp only [earmark, hotelTax, hs, hr, decide_true, Bool.and_self, ↓reduceIte]
-  (try unfold Cents at *); omega
+  by_cases h : c ≤ 16
+  · have : c = 15 ∨ c = 16 := by (try unfold Cents at *); omega
+    rcases this with rfl | rfl <;> decide
+  · exact Nat.div_le_div_right (by (try unfold Cents at *); omega)
 
 /-! ### Questions for case law -/
 
@@ -691,8 +839,37 @@ def homesteadFloor : OpenQuestion where
     consistent with' the Property Tax Code?"
   assumed := "Yes (`homesteadExemption`)."
 
+def verificationAnnexed : OpenQuestion where
+  sections := [(.TX, "26.05")]
+  question := "Houston Code §§ 44-26, 44-28: does the controller's verification leave out \
+    revenue from annexed property, as § 44-28 does for 'the calculation described in section \
+    44-25'?"
+  assumed := "No: § 44-28 names only § 44-25 (`withinLimit`)."
+
+def analysisIfApplicable : OpenQuestion where
+  sections := [(.TX, "26.06")]
+  question := "Houston Code § 44-27(1): does 'if applicable' excuse the newspaper analysis \
+    altogether, or only the form 'required by the Texas Tax Code'?"
+  assumed := "The whole step: no analysis is needed where it does not apply (`analysisOk`)."
+
+def exemptMachineDecal : OpenQuestion where
+  sections := [(.OC, "2153.453")]
+  question := "Houston Code § 44-85(d)(1): is it unlawful to display for commercial use a \
+    machine exempt from the tax that has no decal?"
+  assumed := "No: it has no 'applicable occupation tax' (`displayUnlawful`)."
+
+def lateReportPenalty : OpenQuestion where
+  sections := [(.TX, "351.004")]
+  question := "Houston Code § 44-106(a): does one who paid the hotel tax when due but filed \
+    the report late owe the penalty of 15 percent of 'the total amount of the tax owed'?"
+  assumed := "Yes: the tax owed is the whole tax for the period (`latePenalty`)."
+
 theorem recapture29_settled : Settled recapture29 := sorry
 theorem homesteadFloor_settled : Settled homesteadFloor := sorry
+theorem verificationAnnexed_settled : Settled verificationAnnexed := sorry
+theorem analysisIfApplicable_settled : Settled analysisIfApplicable := sorry
+theorem exemptMachineDecal_settled : Settled exemptMachineDecal := sorry
+theorem lateReportPenalty_settled : Settled lateReportPenalty := sorry
 
 end CaseLaw
 

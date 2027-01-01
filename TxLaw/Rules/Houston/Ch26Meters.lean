@@ -82,13 +82,19 @@ def houstonCites : List String :=
 /-- § 26-155: "Parking meters ... shall regulate the parking of vehicles
 between the hours of 7:00 a.m. and 6:00 p.m. on Mondays through Saturdays
 except legal holidays unless otherwise specified on the meter or applicable
-signage." `posted` is a window from the meter or sign, if any.
-**A choice:** "between" includes both ends. -/
-def meterRuns (d : Weekday) (holiday : Bool) (posted : Option (Nat × Nat)) (m : Nat) : Bool :=
-  match posted with
-  -- unlike `Common.inWindow`, posted hours never wrap past midnight
-  | some (a, b) => decide (a ≤ m ∧ m ≤ b)
-  | none => d != .sunday && !holiday && inWindow (hm 7 0) (hm 18 0) m
+signage." `postedHours` is the window of hours the meter or sign states, if it
+states one; `postedDay`, whether the days it states take in this day, if it
+states days. **A choice:** a sign "otherwise specifie[s]" only what it states, so
+posted hours leave the Monday-to-Saturday and holiday rule in place, and posted
+days leave the 7-to-6 hours (`postedSchedule`). **A choice:** "between" includes
+both ends. -/
+def meterRuns (d : Weekday) (holiday : Bool) (postedHours : Option (Nat × Nat)) (m : Nat)
+    (postedDay : Option Bool := none) : Bool :=
+  postedDay.getD (d != .sunday && !holiday) &&
+    match postedHours with
+    -- unlike `Common.inWindow`, posted hours never wrap past midnight
+    | some (a, b) => decide (a ≤ m ∧ m ≤ b)
+    | none => inWindow (hm 7 0) (hm 18 0) m
 
 /-! ### § 26-157: payment and overtime -/
 
@@ -101,25 +107,54 @@ structure MeterFacts where
   fed : Bool
   deriving DecidableEq, Repr
 
+/-- Why a vehicle may owe no meter fee. -/
+inductive MeterExemption where
+  | notExempt
+  /-- § 26-88(b) (Transportation Code § 681.006(b)): a vehicle transporting a
+  person with a disability, with the plates or placard -/
+  | disability
+  /-- Transportation Code § 681.008(b), § 26-83(a): a veteran or military award
+  recipient's plates -/
+  | veteran
+  /-- § 26-225(1): a Class A loading-zone permit, in one or two metered spaces
+  when zones are unavailable or occupied -/
+  | classA
+  deriving DecidableEq, Repr
+
+/-- Is the fee excused for a stay of `parked` minutes? The Class A waiver goes
+with a stay "not to exceed two consecutive hours". -/
+def feeExempt (e : MeterExemption) (parked : Nat) : Bool :=
+  match e with
+  | .notExempt => false
+  | .disability | .veteran => true
+  | .classA => decide (parked ≤ 2 * 60)
+
 /-- § 26-157(a)–(d), during the hours the meter runs ((f): "this section shall
 not be applicable during those days or times"):
 (a) "unlawful to park beyond the maximum legal parking limit";
 (b) "to park ... without paying the applicable parking fee";
 (c) "to allow the vehicle to remain parked ... beyond the time paid";
-(d) to "feed the meter" "for the purpose of parking beyond the maximum". -/
-def violation26_157 (running : Bool) (f : MeterFacts) : Bool :=
+(d) to "feed the meter" "for the purpose of parking beyond the maximum".
+An exempt vehicle is excused the two payment offenses (b) and (c) only: "the
+vehicle may not remain in the metered zone beyond the maximum legal parking
+limit" (§ 26-88(b)). -/
+def violation26_157 (running : Bool) (f : MeterFacts) (e : MeterExemption := .notExempt) : Bool :=
   running &&
-    (decide (f.maxTime < f.parked) || decide (f.paid = 0 ∧ 0 < f.parked) ||
-     decide (f.paid < f.parked) || f.fed)
+    (decide (f.maxTime < f.parked) ||
+     (!feeExempt e f.parked && (decide (f.paid = 0 ∧ 0 < f.parked) || decide (f.paid < f.parked))) ||
+     f.fed)
 
-/-- § 26-157(g)(3): the peace-officer defense. Two affidavits: the department
+/-- § 26-157(g)(3): the peace-officer defense. The officer "presents to the
+municipal court two affidavits": the department
 head's ([1] employed as a peace officer, [2] government vehicle, [3] on
 official duty and not at the customary office), and the officer's, that the
 vehicle "was not parked at an expired parking meter for more than a total of
 four hours" or that he "was continuously engaged in ... duties ... the entire
 time". Minutes at the expired meter. -/
-def officerDefense (deptHeadAffidavit onDutyAway continuous : Bool) (expiredMinutes : Nat) : Bool :=
-  deptHeadAffidavit && onDutyAway && (decide (expiredMinutes ≤ 4 * 60) || continuous)
+def officerDefense (deptHeadAffidavit officerAffidavit onDutyAway continuous : Bool)
+    (expiredMinutes : Nat) : Bool :=
+  deptHeadAffidavit && officerAffidavit && onDutyAway &&
+    (decide (expiredMinutes ≤ 4 * 60) || continuous)
 
 /-- § 26-10(c) with § 26-157(e): each day of a continuing violation is one
 offense; tickets are issued on days `ds` (days since it began). **A choice:**
@@ -127,11 +162,28 @@ offense; tickets are issued on days `ds` (days since it began). **A choice:**
 offense; this counts days, not tickets. -/
 def offensesByDay (ds : List Nat) : Nat := (ds.eraseDups).length
 
+/-- § 26-156: how the meter is mounted, and what that asks of the vehicle. -/
+inductive MeterPole where
+  /-- "one parking meter ... on the meter pole": is the front of the vehicle
+  "located opposite the parking meter"? -/
+  | one (frontOpposite : Bool)
+  /-- "two meters": is "either the front or rear" opposite, "as applicable"? -/
+  | two (applicableEndOpposite : Bool)
+  /-- "a meter ... that controls two or more parking spaces": parked "in
+  accordance with the signage or other control system"? -/
+  | multiSpace (asSigned : Bool)
+  deriving DecidableEq, Repr
+
 /-- § 26-156: "all vehicles shall be parked parallel to the curb, unless
-otherwise indicated ... no part of the curb side of the vehicle shall be parked
-at a distance greater than 18 inches from the curb." -/
-def parkedProperly26_156 (parallel otherwiseIndicated : Bool) (inchesFromCurb : Nat) : Bool :=
-  otherwiseIndicated || (parallel && decide (inchesFromCurb ≤ 18))
+otherwise indicated ... For parallel parking, no part of the curb side of the
+vehicle shall be parked at a distance greater than 18 inches from the curb", and
+the vehicle's end is to be opposite a meter on a pole. -/
+def parkedProperly26_156 (parallel otherwiseIndicated : Bool) (inchesFromCurb : Nat)
+    (pole : MeterPole) : Bool :=
+  let atCurb := parallel && decide (inchesFromCurb ≤ 18)
+  match pole with
+  | .one ok | .two ok => otherwiseIndicated || (atCurb && ok)
+  | .multiSpace asSigned => asSigned && (otherwiseIndicated || atCurb)
 
 /-- § 26-159: the meter division "shall not relieve any person from the duty to
 observe other and more restrictive provisions". Lawful only if both are met. -/
@@ -168,9 +220,10 @@ def restrictionCost (feePerSpaceDay spaces days lostPerSpaceDay : Cents) (waived
 /-- § 26-183(a): the official issues the permit unless "(1) The application is
 incomplete or materially untruthful; (2) There exist any unresolved parking
 citations ...; or (3) The proposed access restriction ... would substantially
-inconvenience the public" (a judgment, a Bool input). -/
-def restrictionIssued (complete unresolved inconvenience paid : Bool) : Bool :=
-  paid && complete && !unresolved && !inconvenience
+inconvenience the public in its use of the streets and that the inconvenience
+would outweigh any public benefits" (both judgments, Bool inputs). -/
+def restrictionIssued (complete unresolved inconvenience outweighsBenefits paid : Bool) : Bool :=
+  paid && complete && !unresolved && !(inconvenience && outweighsBenefits)
 
 /-- What happens to the fee when a permit ends early. -/
 inductive Ending where
@@ -224,22 +277,27 @@ consecutive hours"; Class B "one hour"; Class C "30 minutes"; Class D "one hour"
 def maxStay : PermitClass → Nat
   | .A => 120 | .B => 60 | .C => 30 | .D => 60
 
-/-- § 26-225: how long a permit is valid, in days. A–C "one year from the date of
-issuance"; D "a period not to exceed 21 consecutive days". -/
-def validDays : PermitClass → Nat
-  | .A | .B | .C => 365
-  | .D => 21
+/-- § 26-225: the first day a permit issued on `issued` is no longer good. A–C
+"one year from the date of issuance", a calendar year (§ 1-2); D "a period not
+to exceed 21 consecutive days", taken at its longest. **A choice:** the year ends
+the day before the anniversary (28 February for a 29 February permit, as
+`plusYears` counts). -/
+def expiry (c : PermitClass) (issued : Day) : Day :=
+  match c with
+  | .A | .B | .C => plusYears issued 1
+  | .D => issued.plus 21
 
 /-- § 26-230(a): a replacement permit "shall be valid only for the remainder of
-the original term". Is a replacement good on day `day`, counted from the
+the original term". Is a replacement good on `day`, the term running from the
 original permit's issue (not from the replacement's)? -/
-def replacementValid (c : PermitClass) (day : Nat) : Bool := day < validDays c
+def replacementValid (c : PermitClass) (issued day : Day) : Bool :=
+  decide (issued ≤ day ∧ day < expiry c issued)
 
 /-- § 26-225(4): "Only one Class D permit per commercial vehicle may be issued
-within a 12-month period." Issuance days of earlier Class D permits for this
-vehicle; may another issue on day `today`? -/
-def classDIssuable (earlier : List Nat) (today : Nat) : Bool :=
-  earlier.all fun e => 365 ≤ today - e
+within a 12-month period." § 1-2: "month" means a calendar month. Issuance days
+of earlier Class D permits for this vehicle; may another issue on `today`? -/
+def classDIssuable (earlier : List Day) (today : Day) : Bool :=
+  earlier.all fun e => plusMonths e 12 ≤ today
 
 /-- § 26-225(1): a Class A vehicle "may be parked ... where such zones are
 unavailable or occupied, parked utilizing one or two metered automobile parking
@@ -249,7 +307,8 @@ def classAMeterSpaces : Nat := 2
 /-- How a commercial vehicle is in the zone. -/
 inductive Basis where
   | permit (c : PermitClass)
-  | meter (maxMinutes : Nat)
+  /-- the meter route: the posted maximum and the minutes paid for -/
+  | meter (maxMinutes paidMinutes : Nat)
   | none
   deriving DecidableEq, Repr
 
@@ -269,7 +328,7 @@ def offense26_222 (postedHours commercial loading : Bool) (b : Basis) (minutes :
       match b with
       | .none => true
       | .permit c => decide (maxStay c < minutes)
-      | .meter mx => decide (mx < minutes))
+      | .meter mx paid => decide (mx < minutes) || decide (paid < minutes))
 
 /-- § 26-229, read with § 26-225(1): a Class A permit excuses only the meter fee
 in one or two metered spaces; "no parking" and "tow-away zone" restrictions
@@ -283,22 +342,34 @@ def excusesNoParkingLiteral : PermitClass → Bool
   | .A => true
   | _ => false
 
-/-- § 26-231 (and § 26-163 for meters): revenue goes "first ... to defray all
-signage and administration costs ... and the remainder ... into the ParkHouston
-special revenue fund". The amount left for the fund. -/
+/-- What is left for the ParkHouston special revenue fund after the costs that come
+first. For loading zones (§ 26-231) those are "all signage and administration
+costs under this article". For meters and division 2 permits (§ 26-163) they are
+"all costs associated with debt service and operation and maintenance of parking
+meters placed in service on or after April 1, 2006", "Except as provided by
+sections 32-302(6) and 32-312(7)" (not modelled). -/
 def toFund (revenue costs : Cents) : Cents := revenue - costs
 
 /-! ## 3. Statements and proofs -/
 
 /-- Meters run 7 a.m. to 6 p.m. Monday to Saturday; not on Sunday or a
-holiday; a posted window replaces the default. -/
+holiday; posted hours replace the hours, posted days the days. -/
 example : meterRuns .monday false none (hm 7 0) = true ∧ meterRuns .monday false none (hm 18 1) = false ∧
     meterRuns .sunday false none (hm 12 0) = false ∧ meterRuns .saturday true none (hm 12 0) = false ∧
-    meterRuns .sunday false (some (hm 10 0, hm 22 0)) (hm 20 0) = true := by decide
+    meterRuns .monday false (some (hm 10 0, hm 22 0)) (hm 20 0) = true ∧
+    meterRuns .sunday false (some (hm 10 0, hm 22 0)) (hm 20 0) = false ∧
+    meterRuns .sunday false (some (hm 10 0, hm 22 0)) (hm 20 0) (some true) = true := by decide
 
 /-- Outside the meter's hours no § 26-157 violation is possible. -/
-theorem no_violation_after_hours (f : MeterFacts) : violation26_157 false f = false := by
+theorem no_violation_after_hours (f : MeterFacts) (e : MeterExemption) :
+    violation26_157 false f e = false := by
   simp [violation26_157]
+
+/-- A disability-plate vehicle parked an hour without paying in a two-hour zone
+commits no violation; past the two hours it does. -/
+example : violation26_157 true ⟨60, 0, 120, false⟩ .disability = false ∧
+    violation26_157 true ⟨130, 0, 120, false⟩ .disability = true ∧
+    violation26_157 true ⟨60, 0, 120, false⟩ = true := by decide
 
 /-- Paid for an hour, staying 70 minutes in a two-hour zone: a violation of
 § 26-157(c); paid for two hours and staying 90 minutes: none. -/
@@ -309,8 +380,9 @@ example : violation26_157 true ⟨100, 240, 120, true⟩ = true := by decide
 
 /-- The peace-officer defense: four hours expired is covered, four hours and a
 minute is not unless the officer was continuously on duty. -/
-example : officerDefense true true false 240 = true ∧ officerDefense true true false 241 = false ∧
-    officerDefense true true true 600 = true ∧ officerDefense false true true 10 = false := by decide
+example : officerDefense true true true false 240 = true ∧ officerDefense true true true false 241 = false ∧
+    officerDefense true true true true 600 = true ∧ officerDefense false true true true 10 = false ∧
+    officerDefense true false true false 100 = false := by decide
 
 /-- Two tickets on the same day of a continuing violation and one on the next
 day are three tickets but two offenses by the § 26-10(c) day count. -/
@@ -345,7 +417,10 @@ example : restrictionCost 1000 4 3 1200 false = 26400 ∧ restrictionCost 1000 4
 example : applicationTimely 4 = false ∧ applicationTimely 5 = true := by decide
 
 /-- One unresolved citation blocks the permit. -/
-example : restrictionIssued true true false true = false := by decide
+example : restrictionIssued true true false false true = false := by decide
+/-- Substantial inconvenience blocks it only if it outweighs the public benefits. -/
+example : restrictionIssued true false true false true = true ∧
+    restrictionIssued true false true true true = false := by decide
 
 /-- On suspension § 26-182(b) allows no refund and § 26-183(f) requires one. -/
 theorem suspension_refund_conflict :
@@ -361,21 +436,29 @@ theorem zero_percent_is_a_percentage (fees : Cents) : refund 0 fees = 0 := by si
 theorem class_order (c : PermitClass) : maxStay .C ≤ maxStay c ∧ maxStay c ≤ maxStay .A := by
   cases c <;> decide
 
-/-- A Class D permit 200 days after another is refused; one 365 days after is not. -/
-example : classDIssuable [100] 300 = false ∧ classDIssuable [100] 465 = true := by decide
+/-- A Class D permit 365 days after another is refused when the twelve months
+take in 29 February 2028; a day later it is not. -/
+example : classDIssuable [date 2027 3 1] (date 2028 2 29) = false ∧
+    classDIssuable [date 2027 3 1] (date 2028 3 1) = true := by decide
 
-/-- Two Class D permits for one vehicle are at least 365 days apart, so a
-vehicle holds Class D at most 21 days in any 365. -/
-theorem classD_once_a_year (e t : Nat) (h : classDIssuable [e] t = true) :
-    365 ≤ t - e ∧ validDays .D < 365 := by
-  simp [classDIssuable] at h
-  exact ⟨h, by decide⟩
+/-- Two Class D permits for one vehicle are at least 365 days apart and the
+first has run out, so a vehicle never holds two. -/
+theorem classD_once_a_year (e t : Day) (h : classDIssuable [e] t = true) :
+    e.plus 365 ≤ t ∧ expiry .D e < e.plus 365 := by
+  have h12 : plusMonths e 12 ≤ t := by simpa [classDIssuable] using h
+  have hb := (plusMonths_bounds e).2.2.2.1.1
+  refine ⟨?_, ?_⟩
+  · simp only [LawCore.Day.le_def] at *; omega
+  · simp only [expiry, LawCore.Day.lt_def, LawCore.Day.plus]; omega
 
 /-- A Class C vehicle loading for 31 minutes commits § 26-222(4); a Class A
 vehicle for 2 hours does not; a car (not commercial) is always in breach. -/
 example : offense26_222 true true true (.permit .C) 31 = true := by decide
 example : offense26_222 true true true (.permit .A) 120 = false := by decide
 example : offense26_222 true false true (.permit .A) 1 = true := by decide
+/-- On the meter route the meter may not be allowed to expire (§ 26-228(2)). -/
+example : offense26_222 true true true (.meter 60 10) 20 = true ∧
+    offense26_222 true true true (.meter 60 30) 20 = false := by decide
 /-- Outside posted hours Article IV does not apply. -/
 example : offense26_222 false false false .none 600 = false := by decide
 
@@ -384,16 +467,21 @@ theorem classA_literal_reading (c : PermitClass) :
     excusesNoParkingNarrow c ≠ excusesNoParkingLiteral c ↔ c = .A := by
   cases c <;> decide
 
-/-- A replacement for a Class B permit lost on day 300 is good on day 364 of the
-original term and not on day 365. -/
-example : replacementValid .B 364 = true ∧ replacementValid .B 365 = false := by decide
+/-- A replacement for a Class B permit issued 1 March 2027 is good 365 days on,
+over 29 February 2028, and not on the anniversary. -/
+example : replacementValid .B (date 2027 3 1) (date 2028 2 29) = true ∧
+    replacementValid .B (date 2027 3 1) (date 2028 3 1) = false ∧
+    replacementValid .D (date 2027 3 1) (date 2027 3 21) = true ∧
+    replacementValid .D (date 2027 3 1) (date 2027 3 22) = false := by decide
 
 /-- A plate on file defeats the § 26-227 presumption. -/
 example : presumedNoPermit false true = false ∧ presumedNoPermit false false = true := by decide
 
 /-- 18 inches from the curb, parallel: proper; 20 inches: not. -/
-example : parkedProperly26_156 true false 18 = true ∧ parkedProperly26_156 true false 20 = false := by
-  decide
+example : parkedProperly26_156 true false 18 (.one true) = true ∧
+    parkedProperly26_156 true false 20 (.one true) = false := by decide
+/-- At a single-meter pole the front of the car must be opposite the meter. -/
+example : parkedProperly26_156 true false 10 (.one false) = false := by decide
 
 /-- Tampering with a meter bag is an offense whatever the permit. -/
 example : offense26_186 false false false true = true := by decide
@@ -417,6 +505,22 @@ def suspensionRefund : OpenQuestion where
     permit fee refunded when the permit is suspended, and what percentage?"
   assumed := "Not settled; the conflict is stated (`suspension_refund_conflict`)."
 
+def postedSchedule : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 26-155: does a meter or sign that states only hours (or only \
+    days) replace the whole default schedule, or only the part it states?"
+  assumed := "Only the part it states: posted hours leave Mondays through Saturdays except \
+    legal holidays, and posted days leave 7:00 a.m. to 6:00 p.m. (`meterRuns`)."
+
+def permitYear : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 26-225: is a permit 'valid for a period of one year from the date \
+    of issuance' still good on the anniversary, and when does one issued on 29 February end?"
+  assumed := "Not on the anniversary; 28 February is the first day a 29 February permit is \
+    no longer good (`expiry`)."
+
+theorem permitYear_settled : Settled permitYear := sorry
+theorem postedSchedule_settled : Settled postedSchedule := sorry
 theorem classAExcuses_settled : Settled classAExcuses := sorry
 theorem suspensionRefund_settled : Settled suspensionRefund := sorry
 

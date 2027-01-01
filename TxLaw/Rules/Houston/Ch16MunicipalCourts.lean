@@ -20,7 +20,8 @@ Ord. No. 2023-909), in three passes:
    (§ 16-12). Art. II: the clerk's daily report (§ 16-23). Art. III: right to
    counsel and appointment (§ 16-43), the appointed counsel fee schedule
    (§ 16-44), city employees in the defense (§ 16-45), the docket (§ 16-46),
-   failure to appear (§ 16-47), pleas (§ 16-48), $6 jury pay (§ 16-49),
+   failure to appear (§ 16-47), pleas (§ 16-48), jury pay of $6 a day or part of
+   a day for one not exempted or excused (§ 16-49),
    installment payment and when jail is allowed (§§ 16-50, 16-51), remittance
    (§ 16-52), the commitment report (§ 16-53), the free first copy of the rules
    (§ 16-55). Art. IV: parking adjudication: jurisdiction (§ 16-61), the 30-day
@@ -62,7 +63,13 @@ What the text leaves open, each stated as a theorem:
   governs only conduct that is no state offense (`secure_area_state_law_displaces`).
 
 Choices, each marked "**A choice:**" where made: days are counted from the
-day of issuance (day 0); "within 30 days" includes day 30.
+day of issuance (day 0); "within 30 days" includes day 30; a 30th day that is a
+Sunday or closed-office holiday is not carried over by § 1-2 (the other reading
+is `contestTimelyExtended` and the definitions after it); failure to pay, without
+a stated refusal, can be enough for jail, and inability to pay in full bars it
+(`mayJail`). For the appeal alone a state statute gives its own count, from the
+filing of the order and past a Saturday, Sunday or holiday
+(`appealTimelyStateStatute`, `appeal_counts_differ`).
 
 Not modelled: the creation of the department and offices (§§ 16-1, 16-4, 16-6,
 16-7, 16-21, 16-22, 16-24), whose terms are administrative; what state law
@@ -78,11 +85,14 @@ open TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections Chapter 16 rests on: the child safety fund (Local
 Government Code §§ 106.002, 106.003), the local consolidated fee and the funds
-it feeds (§§ 134.103, 134.154), and the filing and enforcement of parking
-adjudication orders (Transportation Code §§ 682.009, 682.010). -/
+it feeds (§§ 134.103, 134.154), the filing, enforcement and appeal of parking
+adjudication orders (Transportation Code §§ 682.009–682.011), computing a
+period under that code (Government Code § 311.014) and jail for an unpaid fine
+(Code of Criminal Procedure art. 45A.261). -/
 def cites : List (Code × String) :=
   [(.LG, "106.002"), (.LG, "106.003"), (.LG, "134.103"), (.LG, "134.154"),
-   (.TN, "682.009"), (.TN, "682.010")]
+   (.TN, "682.009"), (.TN, "682.010"), (.TN, "682.011"), (.GV, "311.014"),
+   (.CR, "45A.261")]
 
 #guard citesExist cites
 
@@ -184,18 +194,29 @@ inductive Fund where
 
 /-- What a fund pays for. -/
 inductive Use where
-  | crossingGuards | juvenileCaseManager | securityEquipment | technology
-  | jurorReimbursement | general
+  | crossingGuards | childSafetyAdmin | otherChildServices | juvenileCaseManager
+  | securityEquipment | securityServices | technology
+  | jurorReimbursement | juryServices | general
   deriving DecidableEq, Repr
 
-/-- §§ 16-9(d), 16-10(b), 16-13(b), 16-14(b): each fund "may only be used" for its
-purpose. § 16-8(c)(1): the child safety fund pays crossing guards first. -/
-def useAllowed : Fund → Use → Bool
+/-- §§ 16-9(d), 16-10(b), 16-13(b), 16-14(b): each fund "may only be used" (the
+jury fund, "may be used only") for its purposes: "security equipment and
+services"; "juror reimbursements and otherwise finance jury services".
+§ 16-8(c)(1): the child safety fund pays crossing guards first; "administrative
+expenses" and "other child services" only if "a surplus of funding exists after
+school crossing guard services have been funded". `surplus`:
+`otherUsesAllowed`. -/
+def useAllowed (f : Fund) (u : Use) (surplus : Bool := false) : Bool :=
+  match f, u with
   | .childSafety, .crossingGuards => true
+  | .childSafety, .childSafetyAdmin => surplus
+  | .childSafety, .otherChildServices => surplus
   | .youthDiversion, .juvenileCaseManager => true
   | .buildingSecurity, .securityEquipment => true
+  | .buildingSecurity, .securityServices => true
   | .technology, .technology => true
   | .jury, .jurorReimbursement => true
+  | .jury, .juryServices => true
   | _, _ => false
 
 /-- § 16-15(a): "A person convicted of a nonjailable misdemeanor offense, including
@@ -311,17 +332,31 @@ def afterPlea (p : Plea) (electsJury : Bool) : Next :=
   | .guilty => .fineAndCosts
   | .notGuilty => if electsJury then .trialByJury else .trialByCourt
 
-/-- § 16-49: "$6.00 per day or any portion of a day, regardless of whether the
-person is actually selected". Minutes of attendance, counted in started days. -/
-def juryPay (minutesAttended : Nat) : Cents :=
-  dollars 6 * ((minutesAttended + (minutesPerDay - 1)) / minutesPerDay)
+/-- § 16-49: "A person who responds to the process of the municipal courts and is
+not exempted or excused from service, shall be entitled to compensation at the
+rate of $6.00 per day or any portion of a day, regardless of whether the person is
+actually selected". `minutesByDay`: minutes attended on each day; a day with any
+attendance counts once, and parts of different days are not added together. -/
+def juryPay (responded exemptedOrExcused : Bool) (minutesByDay : List Nat) : Cents :=
+  if responded && !exemptedOrExcused then
+    dollars 6 * (minutesByDay.filter (0 < ·)).length
+  else 0
 
 /-- § 16-51(c): "Only in the event that the defendant fails to pay the fine assessed
 or fails to pay an installment after having signed an installment agreement, may
 the defendant be incarcerated ... No person may be imprisoned because he cannot
-pay the full amount". -/
-def mayJail (refusedToPay missedInstallment _unableToPayInFull : Bool) : Bool :=
-  refusedToPay || missedInstallment
+pay the full amount". `failedToPay`: the fine assessed was not paid when due (one
+keeping a deferral or an installment agreement has not failed), whether or not
+he said he would not.
+**A choice:** failure is enough for "may", as the first sentence says, although
+the next one, "shall be incarcerated", speaks of one who "refuses to pay". And
+inability to pay in full bars jail for that failure, a stated refusal included,
+since jail "until the fine is fully satisfied" of one who cannot pay it is
+imprisonment because he cannot pay. It does not bar jail for missing an
+installment he signed for. Code of Criminal Procedure art. 45A.261 adds a
+hearing and written findings, which are not modelled. -/
+def mayJail (failedToPay missedInstallment unableToPayInFull : Bool) : Bool :=
+  missedInstallment || (failedToPay && !unableToPayInFull)
 
 /-- § 16-51(b): the six items of an installment petition. -/
 def installmentPetitionItems : Nat := 6
@@ -365,14 +400,17 @@ def addedFineDue (paidDay : Option Nat) (today : Nat) : Bool :=
   | none => windowDays < today
 
 /-- § 16-67(a): notice of appeal "not later than thirty days after the date on which
-the adjudication hearing officer entered the finding of liability". -/
+the adjudication hearing officer entered the finding of liability". This is the
+ordinance's count; the state statute's is `appealTimelyStateStatute`. -/
 def appealTimely (findingDay filedDay : Nat) : Bool :=
   decide (findingDay ≤ filedDay ∧ filedDay ≤ findingDay + 30)
 
 /-- § 16-67(a): "Unless the person, on or before the date of filing of the notice
-of appeal, posts a bond ..., an appeal does not stay the enforcement". -/
-def enforcementStayed (appealed : Bool) (bondDay filedDay : Option Nat) : Bool :=
-  appealed && match bondDay, filedDay with
+of appeal, posts a bond in the amount of the civil penalty and any late fees, an
+appeal does not stay the enforcement". A bond for more includes that amount. -/
+def enforcementStayed (appealed : Bool) (bondDay filedDay : Option Nat)
+    (bond civilPenalty lateFees : Cents) : Bool :=
+  appealed && decide (civilPenalty + lateFees ≤ bond) && match bondDay, filedDay with
     | some b, some f => b ≤ f
     | _, _ => false
 
@@ -386,10 +424,53 @@ arbitrary and capricious or an abuse of discretion. Each is a judgment input. -/
 def mayReverse (violatesLaw noSubstantialEvidence arbitrary : Bool) : Bool :=
   violatesLaw || noSubstantialEvidence || arbitrary
 
-/-- § 16-65(a): the registered owner is presumed to be the person who parked;
-§ 16-66(c): liability by "the preponderance of the evidence". -/
-def liable (registeredOwner rebutted preponderance : Bool) : Bool :=
-  (registeredOwner && !rebutted) || preponderance
+/-- § 16-66(c): liable if the officer "determines by the preponderance of the
+evidence that the violation was committed by the person charged". § 16-65(a)
+presumes only who parked: the registered owner "is the person who parked or
+stopped the vehicle". `violationShown`: a preponderance that the violation
+happened; `byPersonShown`: a preponderance, without the presumption, that the
+person charged committed it. -/
+def liable (registeredOwner rebutted violationShown byPersonShown : Bool) : Bool :=
+  violationShown && ((registeredOwner && !rebutted) || byPersonShown)
+
+/-! ### The § 1-2 extension reading of the 30-day windows
+
+§ 1-2 "Computation of time" counts the last day "unless it is a Sunday or a legal
+holiday on which city offices are closed, in which event the period runs until the
+end of the next day which is neither". It speaks of time "before any
+proceedings"; whether it reaches periods running after an event is open
+(`Common.withinDays`). **A choice:** the definitions above count strictly. These
+take calendar days and give the other reading. -/
+
+def contestTimelyExtended (holiday : Holidays) (issued appeared : Day) : Bool :=
+  withinDays holiday issued appeared windowDays
+
+def defaultAdmissionExtended (holiday : Holidays) (issued : Day) (appeared : Option Day) : Bool :=
+  match appeared with
+  | some d => !contestTimelyExtended holiday issued d
+  | none => true
+
+def addedFineDueExtended (holiday : Holidays) (issued : Day) (paid : Option Day)
+    (today : Day) : Bool :=
+  !withinDays holiday issued today windowDays &&
+  match paid with
+  | some p => !withinDays holiday issued p windowDays
+  | none => true
+
+def appealTimelyExtended (holiday : Holidays) (found filed : Day) : Bool :=
+  decide (found.n ≤ filed.n) && withinDays holiday found filed 30
+
+/-! ### The state statute's count for the appeal -/
+
+/-- Transportation Code § 682.011(a): the appeal is filed "not later than the 30th
+day after the date on which the order is filed". Government Code § 311.014(b),
+which computes periods under that code: a last day that is "a Saturday, Sunday,
+or legal holiday" extends to the next day that is none of them. § 1-2 itself
+yields to "applicable statutes of the state". The ordinance counts from the day
+the finding was entered instead. -/
+def appealTimelyStateStatute (holiday : Holidays) (orderFiled filed : Day) : Bool :=
+  decide (orderFiled.n ≤ filed.n) &&
+  decide (filed.n ≤ ((orderFiled.plus 30).rollPast fun d => isWeekend d || holiday d).n)
 
 /-- The lettered subsections of § 16-66 and what each states, for § 16-68. -/
 def section16_66 : List (Char × String) :=
@@ -439,14 +520,28 @@ theorem capped_share_le_cost (p n : Nat) (c : Crossing) : cappedShare p n c ≤ 
 /-- Nothing for other child services when guard costs take the whole fund. -/
 example : otherUsesAllowed 1_000 1_000 = false := by decide
 
-/-- Each fund has exactly one permitted use among those listed. -/
-theorem one_use_each (f : Fund) : ((([Use.crossingGuards, .juvenileCaseManager,
-    .securityEquipment, .technology, .jurorReimbursement, .general]).filter (useAllowed f)).length) = 1 := by
-  cases f <;> decide
+/-- What each fund may pay for, without and with a child safety surplus. -/
+theorem uses_of_each_fund :
+    let all : List Use := [.crossingGuards, .childSafetyAdmin, .otherChildServices,
+      .juvenileCaseManager, .securityEquipment, .securityServices, .technology,
+      .jurorReimbursement, .juryServices, .general]
+    all.filter (useAllowed .childSafety ·) = [.crossingGuards] ∧
+    all.filter (useAllowed .childSafety · true) =
+      [.crossingGuards, .childSafetyAdmin, .otherChildServices] ∧
+    all.filter (useAllowed .youthDiversion ·) = [.juvenileCaseManager] ∧
+    all.filter (useAllowed .buildingSecurity ·) = [.securityEquipment, .securityServices] ∧
+    all.filter (useAllowed .technology ·) = [.technology] ∧
+    all.filter (useAllowed .jury ·) = [.jurorReimbursement, .juryServices] := by decide
+
+/-- $1,000 in the child safety fund against $600 of guard costs leaves a surplus
+that other child services may take. -/
+example : useAllowed .childSafety .otherChildServices
+    (otherUsesAllowed (dollars 1_000) (dollars 600)) = true := by decide
 
 /-- The jury fund may not buy technology; no fund is a general fund. -/
 example : useAllowed .jury .technology = false := by decide
-theorem no_general_use (f : Fund) : useAllowed f .general = false := by cases f <;> rfl
+theorem no_general_use (f : Fund) (surplus : Bool) : useAllowed f .general surplus = false := by
+  cases f <;> rfl
 
 /-- A city peace officer who walks around the magnetometer has a defense; a
 visitor does not, and the fine is $100–$500 unless it is also a state offense. -/
@@ -487,12 +582,24 @@ theorem third_appearance_unpaid : feesPaidForDay [false, false, true] = 2 := by 
 theorem at_most_two_fees (hs : List Bool) : feesPaidForDay hs ≤ 2 := by
   simp only [feesPaidForDay]; split <;> split <;> omega
 
-/-- A juror who attends 30 minutes is paid $6; a day and an hour, $12. -/
-example : juryPay 30 = dollars 6 ∧ juryPay 1500 = dollars 12 ∧ juryPay 0 = 0 := by decide
+/-- A juror who attends 30 minutes is paid $6; eight hours on each of three days,
+$18; one excused after 30 minutes, nothing. -/
+example : juryPay true false [30] = dollars 6 ∧ juryPay true false [30, 30] = dollars 12 ∧
+    juryPay true false [480, 480, 480] = dollars 18 ∧ juryPay true true [30] = 0 ∧
+    juryPay true false [] = 0 := by decide
 
 /-- § 16-51(c): one who cannot pay in full but keeps every installment may not be
 jailed; one who misses an installment may. -/
 example : mayJail false false true = false ∧ mayJail false true true = true := by decide
+
+/-- One who can pay and simply does not may be jailed; one who fails to pay only
+because he cannot pay in full may not. -/
+example : mayJail true false false = true ∧ mayJail true false true = false := by decide
+
+/-- An owner who does not dispute that he parked, where no violation is shown, is
+not liable; where one is shown, the presumption supplies who parked. -/
+example : liable true false false false = false ∧ liable true false true false = true ∧
+    liable true true true false = false := by decide
 
 /-- A not-guilty plea goes to the jury if the defendant elects it. -/
 example : afterPlea .notGuilty true = .trialByJury := by decide
@@ -517,13 +624,33 @@ theorem full_window_leaves_one_day :
 /-- Found liable on day 30 and appealing on day 50 without a bond: the appeal is
 timely, enforcement is not stayed, and the added fine is due. -/
 theorem appeal_does_not_stop_added_fine :
-    appealTimely 30 50 = true ∧ enforcementStayed true none (some 50) = false ∧
+    appealTimely 30 50 = true ∧
+    enforcementStayed true none (some 50) 0 (dollars 50) 0 = false ∧
     addedFineDue none 50 = true := by decide
 
 /-- A bond posted on the day of filing stays enforcement; one posted a day later
-does not. -/
-example : enforcementStayed true (some 50) (some 50) = true ∧
-    enforcementStayed true (some 51) (some 50) = false := by decide
+does not, nor one that leaves out the late fee. -/
+example :
+    enforcementStayed true (some 50) (some 50) (dollars 75) (dollars 50) (dollars 25) = true ∧
+    enforcementStayed true (some 51) (some 50) (dollars 75) (dollars 50) (dollars 25) = false ∧
+    enforcementStayed true (some 50) (some 50) (dollars 50) (dollars 50) (dollars 25) = false := by
+  decide
+
+/-- A citation of Friday 6 November 2026: day 30 is a Sunday. Appearing on Monday
+is late counted strictly and timely under the § 1-2 extension. -/
+example : contestTimely 31 = false ∧ defaultAdmission (some 31) = true ∧
+    contestTimelyExtended noHolidays (date 2026 11 6) (date 2026 12 7) = true ∧
+    defaultAdmissionExtended noHolidays (date 2026 11 6) (some (date 2026 12 7)) = false ∧
+    addedFineDueExtended noHolidays (date 2026 11 6) none (date 2026 12 7) = false ∧
+    addedFineDueExtended noHolidays (date 2026 11 6) none (date 2026 12 8) = true ∧
+    appealTimelyExtended noHolidays (date 2026 11 6) (date 2026 12 7) = true := by decide
+
+/-- Order entered and filed on Friday 6 November 2026, appeal filed on Monday 7
+December: late by the ordinance's strict count, timely by the state statute's. -/
+theorem appeal_counts_differ :
+    appealTimely 0 31 = false ∧
+    appealTimelyStateStatute noHolidays (date 2026 11 6) (date 2026 12 7) = true ∧
+    appealTimelyStateStatute noHolidays (date 2026 11 6) (date 2026 12 8) = false := by decide
 
 /-- § 16-68 refers to "the added fine amount for delayed payment as provided in
 section 16-66(g)"; (g) is court costs, and the added fine is (f). -/
@@ -533,5 +660,34 @@ theorem added_fine_reference_off_by_one :
 
 /-- The appellate filing fee comes back only if the finding is overturned. -/
 example : appealFeeRefund 25_00 true = 25_00 ∧ appealFeeRefund 25_00 false = 0 := by decide
+
+/-! ### Questions for case law -/
+
+namespace CaseLaw
+
+def parkingWindowExtension : OpenQuestion where
+  sections := [(.TN, "682.009"), (.TN, "682.011"), (.GV, "311.014")]
+  question := "Houston Code §§ 16-64(c), 16-64.1, 16-66(e)-(f) and 16-67(a): when the \
+    30th day is a Sunday or a holiday on which city offices are closed, does the \
+    computation-of-time rule of § 1-2 carry the period to the next day?"
+  assumed := "No; the days are counted strictly (`contestTimely`, `defaultAdmission`, \
+    `addedFineDue`, `appealTimely`), and the other reading is modelled \
+    (`contestTimelyExtended` and the definitions after it). For the appeal, \
+    Transportation Code § 682.011(a) with Government Code § 311.014(b) counts from \
+    the filing of the order and does carry the period (`appealTimelyStateStatute`)."
+
+def jailForFailureToPay : OpenQuestion where
+  sections := [(.CR, "45A.261")]
+  question := "Houston Code § 16-51(c): may a defendant be jailed for failing to pay an \
+    assessed fine without having refused to pay it, and does 'No person may be \
+    imprisoned because he cannot pay the full amount' protect one who cannot pay \
+    in full and refuses to pay?"
+  assumed := "Yes to both: failure is enough, and inability to pay in full bars jail \
+    except for missing a signed installment (`mayJail`)."
+
+theorem parkingWindowExtension_settled : Settled parkingWindowExtension := sorry
+theorem jailForFailureToPay_settled : Settled jailForFailureToPay := sorry
+
+end CaseLaw
 
 end TxLaw.Rules.Houston.Ch16MunicipalCourts

@@ -23,18 +23,23 @@ What the text leaves open, each stated as a theorem:
   years old", "Except as provided in subsection (c) of this section". § 46-456
   has no (c); § 46-556(c) is the exception ("indefinitely beyond the age
   limitation" with yearly inspection). Read alone, § 46-456(b) would bar what
-  § 46-556(c) allows (`age_rule_46_456_read_alone`). It is not a live conflict:
+  § 46-556(c) allows (`age_rule_46_456_read_alone`). Part of the conflict remains.
   § 46-11.6 lets a permittee run a wheelchair accessible vehicle "beyond any
   applicable vehicle for hire age and mileage limitations prescribed in this
-  chapter" if inspected before the permit expires and found compliant, which
-  supplies the missing exception (`section_46_11_6_closes`).
+  chapter" if inspected before the permit expires and found compliant. That
+  supplies only part of the missing exception. § 46-11.6 covers "A permittee",
+  not the licensee § 46-456(b) also binds, and asks one inspection before the
+  permit expires where § 46-556(c) asks one "each year"
+  (`section_46_11_6_closes_only_for_permittee`, `section_46_11_6_differs`).
 * **An appeal time that is never stated.** § 46-455(c) lets a denied applicant
   amend "within the time allowed for an appeal", but Article VIII allows no
   time for a first appeal; only the appeal after an amended denial has one, 15
   business days (`dispatch_first_appeal_unset`).
-* **A fee with a missing fraction.** § 46-547(c): after March 1 "then of the
-  annual fee shall be an amount equal to payable for the balance" — the
-  fraction is gone. Recorded as an open question.
+* **Half the fee after March 1, of a period never dated.** § 46-547(c): "an
+  amount equal to ½ of the annual fee" (the ½ is on the printed page, PDF p.
+  2281; text extraction drops it). The "annual fee period" has no stated start,
+  so "after March 1" is uncertain for October to December. Recorded as an open
+  question.
 * **Every day a separate offense.** § 46-459(a): "a separate offense for each
   and every violation ... and for each day", each up to $500 under § 1-6
   (`dispatch_thirty_days`).
@@ -119,11 +124,12 @@ def mayRun46_456 (modelYear : Nat) (d : Day) (_inspectedYearly : Bool) : Bool :=
 def mayRun46_556 (modelYear : Nat) (d : Day) (inspectedYearly : Bool) : Bool :=
   !wavOverAge modelYear d || inspectedYearly
 
-/-- § 46-456(b) read with § 46-11.6: an age limit "prescribed in this chapter"
-yields to an inspection before the permit expires with the vehicle found
-compliant. -/
-def mayRun46_456With11_6 (modelYear : Nat) (d : Day) (inspectedCompliant : Bool) : Bool :=
-  !wavOverAge modelYear d || inspectedCompliant
+/-- § 46-456(b) read with § 46-11.6: for "A permittee", an age limit
+"prescribed in this chapter" yields to an inspection "prior to the expiration of
+the permit" with the vehicle found compliant. A licensee who is not the
+permittee gets no exception from it. -/
+def mayRun46_456With11_6 (modelYear : Nat) (d : Day) (permittee inspectedCompliant : Bool) : Bool :=
+  !wavOverAge modelYear d || (permittee && inspectedCompliant)
 
 /-- § 46-457: fares and "a fare rate estimator" shown on the platform. -/
 def faresDisplayed (rates estimator : Bool) : Bool := rates && estimator
@@ -149,15 +155,19 @@ def articleXApplies (permittedElsewhere : Bool) : Bool := !permittedElsewhere
 (Article IX repealed by Ord. No. 2019-669). -/
 def excludedArticles : List Nat := [2, 3, 4, 5, 6, 7, 8, 9]
 
-/-- § 46-543: a provider needs a Houston permit; an out-of-town provider may
-only "discharge a passenger whose trip originated outside of the city". -/
-def providerOffense (houstonPermit originatedOutside : Bool) : Bool :=
-  !houstonPermit && !originatedOutside
+/-- § 46-543: (a) no provider operates in the city without a Houston permit;
+(b) one "permitted, licensed, or authorized by or in another jurisdiction"
+(`authorizedElsewhere`) may still "discharge a passenger whose trip originated
+outside of the city". -/
+def providerOffense (houstonPermit originatedOutside : Bool)
+    (authorizedElsewhere : Bool := false) : Bool :=
+  !houstonPermit && !(authorizedElsewhere && originatedOutside)
 
 /-- § 46-544(c): the provider applicant has (1) no § 1-10(c) conviction, (2)
 identified each vehicle, with both its manufacturer's and its current seating,
 (3) insurance, and (4) a place of business in the metropolitan area. Unlike the
-other articles, no age or driver's license is required of a natural person. -/
+pedicab, jitney and low-speed shuttle permits (§§ 46-151(b)(4), 46-331(b),
+46-391(b)(5)), no age or driver's license is required of a natural person. -/
 def providerQualified (clean vehiclesIdentified insured placeOfBusiness : Bool) : Bool :=
   clean && vehiclesIdentified && insured && placeOfBusiness
 
@@ -172,6 +182,15 @@ def wavUnlicensedOffense (licensed : Bool) : Bool := !licensed
 /-- § 46-547(a): the fee "on or before October 1st of each year". The fee
 for `year`, paid on `paid`. -/
 def wavFeeOnTime (year : Nat) (paid : Day) : Bool := paid ≤ date year 10 1
+
+/-- § 46-547(c): a permit issued, or an additional vehicle placed into service,
+"after March 1" pays "an amount equal to ½ of the annual fee ... for the balance
+of the annual fee period". `day` is that day of issue or placing in service.
+**A choice:** the period runs from 1 October, when the fee is due, so "after
+March 1" is 2 March to 30 September; an odd cent is dropped. -/
+def wavFeeDue (annual : Cents) (day : Day) : Cents :=
+  let (_, m, d) := day.ymd
+  if (3 < m && m < 10) || (m == 3 && 1 < d) then annual / 2 else annual
 
 /-- § 46-548(b): inspected "before October 1 of each year". -/
 def wavInspectionOnTime (year : Nat) (inspected : Day) : Bool := inspected < date year 10 1
@@ -232,10 +251,19 @@ theorem age_rule_46_456_read_alone :
     mayRun46_456 2005 (date 2020 10 1) true = false ∧ mayRun46_556 2005 (date 2020 10 1) true = true := by
   decide
 
-/-- § 46-11.6 closes the gap: read with it, § 46-456(b) and § 46-556 agree for
-every vehicle, inspected or not. -/
-theorem section_46_11_6_closes (m : Nat) (d : Day) (b : Bool) :
-    mayRun46_456With11_6 m d b = mayRun46_556 m d b := rfl
+/-- § 46-11.6 closes the gap for a permittee whose vehicle is inspected every
+year, and so also before the permit expires. -/
+theorem section_46_11_6_closes_only_for_permittee (m : Nat) (d : Day) (b : Bool) :
+    mayRun46_456With11_6 m d true b = mayRun46_556 m d b := rfl
+
+/-- A 2005 van on 1 October 2020. A licensee who is not the permittee, inspected
+yearly: § 46-556(c) lets him drive, § 46-11.6 does not reach him. A permittee
+inspected once before the permit expires, but not yearly: the other way. -/
+theorem section_46_11_6_differs :
+    mayRun46_456With11_6 2005 (date 2020 10 1) false true = false ∧
+    mayRun46_556 2005 (date 2020 10 1) true = true ∧
+    mayRun46_456With11_6 2005 (date 2020 10 1) true true = true ∧
+    mayRun46_556 2005 (date 2020 10 1) false = false := by decide
 
 /-- The two copies agree on 30 September, and for every vehicle not yet over age. -/
 theorem age_rules_agree_before (m : Nat) (d : Day) (b : Bool) (h : wavOverAge m d = false) :
@@ -259,8 +287,15 @@ theorem october_first_split (y : Nat) : wavFeeOnTime y (date y 10 1) = true ∧
   simp only [wavFeeOnTime, wavInspectionOnTime, decide_eq_true_eq, decide_eq_false_iff_not]
   exact ⟨Nat.le_refl _, Nat.lt_irrefl _⟩
 
-/-- § 46-543: an out-of-town provider may bring a rider in, not pick one up. -/
-example : providerOffense false true = false ∧ providerOffense false false = true := by decide
+/-- § 46-543: a provider authorized elsewhere may bring a rider in, not pick one
+up; one authorized nowhere may do neither. -/
+example : providerOffense false true true = false ∧ providerOffense false false true = true ∧
+    providerOffense false true = true := by decide
+
+/-- § 46-547(c): half from 2 March; the whole fee on 1 March and in October. -/
+example : wavFeeDue (dollars 100) (date 2027 3 2) = dollars 50 ∧
+    wavFeeDue (dollars 100) (date 2027 3 1) = dollars 100 ∧
+    wavFeeDue (dollars 100) (date 2027 10 1) = dollars 100 := by decide
 
 /-- § 46-548(b)(4): removing a seat for a wheelchair is fine with tie-downs, not without. -/
 example : wavSeatsOk 6 7 true = true ∧ wavSeatsOk 6 7 false = false ∧ wavSeatsOk 8 7 true = false := by
@@ -284,11 +319,13 @@ example : wavInsuranceOk (dollars 1_000_000) true = true ∧
 
 namespace CaseLaw
 
-def wavFeeFraction : OpenQuestion where
+def wavFeePeriod : OpenQuestion where
   sections := [(.LG, "54.001")]
-  question := "Houston Code § 46-547(c): what part of the annual fee is due for a permit \
-    issued after March 1?"
-  assumed := "Not modelled; the fraction is missing from the printed text."
+  question := "Houston Code § 46-547(c): when does the 'annual fee period' begin, so \
+    that a permit issued in October, November or December is or is not one issued \
+    'after March 1'?"
+  assumed := "1 October, the date the fee is due (`wavFeeDue`): those months pay the \
+    whole fee."
 
 def dispatchAppealTime : OpenQuestion where
   sections := [(.LG, "54.001")]
@@ -296,7 +333,7 @@ def dispatchAppealTime : OpenQuestion where
     denial of a dispatch registration?"
   assumed := "Unset (`dispatchAppealDays false = none`); 15 business days by analogy."
 
-theorem wavFeeFraction_settled : Settled wavFeeFraction := sorry
+theorem wavFeePeriod_settled : Settled wavFeePeriod := sorry
 theorem dispatchAppealTime_settled : Settled dispatchAppealTime := sorry
 
 end CaseLaw

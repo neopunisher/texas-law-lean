@@ -82,9 +82,15 @@ not counted as a finding.
 * **A plaza beside a door: two fines.** Smoking in a pedestrian plaza within 25
   feet of a building entrance breaks § 21-237.1 (fine up to $500) and § 21-241
   (fine up to $2,000) (`plaza_near_door_two_caps`).
+* **A required sign is also a prohibition.** § 21-244(a) requires a sign "in
+  every place where smoking is prohibited", and § 21-243 prohibits smoking
+  wherever such a sign is posted. Counted twice, every signed plaza would carry
+  a $2,000 cap beside § 21-247(c)'s $500 (`CaseLaw.signSecondOffense`).
 
 Choices, each marked "**A choice:**" where made: "within N feet" includes N;
-"between" includes both ends.
+"between" includes both ends; §§ 21-237 and 21-238 are counted once; a posted
+sign is not a second violation where another section already prohibits smoking;
+the § 21-161(b) exclusion reaches a State or federal concrete crushing site.
 
 Not modelled: the department's organisation and duties (§§ 21-2 to 21-7,
 21-11, 21-146, 21-221); the air-pollution rules adopted by reference
@@ -254,6 +260,9 @@ structure Encounter where
   mayNeed : Bool
   /-- (c)(2) reasonable efforts to get the outreach team -/
   soughtOutreach : Bool
+  /-- (c)(3)a. the officer was able "to obtain the assistance contemplated by
+  subsection (c)(2)" -/
+  assistanceObtained : Bool
   /-- (c)(3)b. outreach evaluated and found no immediate need -/
   outreachFoundNoNeed : Bool
   /-- (c)(3)c. outreach found a need, directed the person, who did not accept -/
@@ -267,8 +276,8 @@ def Encounter.mayCite (e : Encounter) : Bool := e.warned && e.reasonableTimeNoCo
 def Encounter.mayArrest (e : Encounter) : Bool :=
   e.warned && e.reasonableTimeNoCompliance &&                       -- (c)(1)
   e.assessed && (!e.mayNeed || e.soughtOutreach) &&                 -- (c)(2)
-  ((e.mayNeed && e.soughtOutreach && !e.outreachFoundNoNeed && !e.outreachDirectedRefused) ||
-    e.outreachFoundNoNeed || e.outreachDirectedRefused)            -- (c)(3) a.–c.
+  ((e.mayNeed && e.soughtOutreach && !e.assistanceObtained) ||     -- (c)(3) a.
+    e.outreachFoundNoNeed || e.outreachDirectedRefused)            -- (c)(3) b., c.
 
 /-- § 21-64: on conflict "the more restrictive provision shall govern, except
 that Chapter 32 ... shall govern over this article without regard to the
@@ -327,10 +336,26 @@ def registrationOffense (f : Facility) (registered : Bool) (monthlyGallons : Lis
   f.covered && !registered && !(f.kind == .gasStation && gasDefenseFirstSentence monthlyGallons)
 
 /-- §§ 21-162(c), 21-164(e): "upon first conviction by a fine of not less than
-$250.00 nor more than $1,000.00"; after a prior conviction "not less than
-$1,000.00 nor more than $2,000.00". -/
-def airFineRange (priorConviction : Bool) : Cents × Cents :=
-  if priorConviction then (dollars 1_000, dollars 2_000) else (dollars 250, dollars 1_000)
+$250.00 nor more than $1,000.00"; "If the violator has been previously
+convicted under this section", "not less than $1,000.00 nor more than
+$2,000.00". Each section counts only its own priors (`priorUnderThisSection`). -/
+def airFineRange (priorUnderSameSection : Bool) : Cents × Cents :=
+  if priorUnderSameSection then (dollars 1_000, dollars 2_000) else (dollars 250, dollars 1_000)
+
+/-- The two sections that carry this range. -/
+inductive AirSection where
+  | s21_162 | s21_164
+  deriving DecidableEq, Repr
+
+/-- "previously convicted under this section": `priors` are the sections of the
+violator's earlier convictions. -/
+def priorUnderThisSection (charged : AirSection) (priors : List AirSection) : Bool :=
+  priors.contains charged
+
+/-- A prior under § 21-162 does not enhance a first charge under § 21-164. -/
+example : airFineRange (priorUnderThisSection .s21_164 [.s21_162]) = (dollars 250, dollars 1_000) ∧
+    airFineRange (priorUnderThisSection .s21_164 [.s21_164]) = (dollars 1_000, dollars 2_000) := by
+  decide
 
 /-- §§ 21-162(d), 21-164(f): "Each day that any violation ... continues shall
 constitute a separate offense." Highest total for `days` days. -/
@@ -445,16 +470,23 @@ area or contains" a listed use. -/
 def Surroundings.locationOk (s : Surroundings) : Bool :=
   !s.deedRestricted && !isResidentialArea s.residentialPct && !s.sensitiveUse
 
-/-- § 21-169: the four prohibited acts. -/
+/-- § 21-169: the four prohibited acts. § 21-161(b): "This article shall not be
+applicable to a facility that is owned and operated by the State of Texas or
+the United States of America." **A choice:** a concrete crushing site is such a
+"facility" (§ 21-178(b) calls one that), so the exclusion, worded for all of
+Article VI, reaches Division 3 (`CaseLaw.stateCrushingSite`). -/
 structure CrushConduct where
   operatesWithoutPermit : Bool
   expandsWithoutPermit : Bool
   violatesPermitTerm : Bool
   failsToPostSigns : Bool
+  /-- "owned and operated by the State of Texas or the United States" -/
+  stateOrFederal : Bool := false
   deriving Repr
 
 def CrushConduct.offense (c : CrushConduct) : Bool :=
-  c.operatesWithoutPermit || c.expandsWithoutPermit || c.violatesPermitTerm || c.failsToPostSigns
+  !c.stateOrFederal &&
+  (c.operatesWithoutPermit || c.expandsWithoutPermit || c.violatesPermitTerm || c.failsToPostSigns)
 
 /-- § 21-178(a): "a fine of not less than $500.00 or more than $2,000.00 for
 each violation. Each and every day ... shall constitute a separate offense." -/
@@ -518,10 +550,13 @@ def certificateFee (stateFee hsFee : Cents) : Cents := max stateFee hsFee
 
 /-- § 21-225(a), (g): `copies` certificates in one request, with the
 preservation fee on each record and the expedited fee once per request
-("regardless of the number of different documents or the number of copies"). -/
+("regardless of the number of different documents or the number of copies").
+(f): the § 191.0045(e) fee, as "stated for this provision in the city fee
+schedule", is also collected for each certified copy or wallet certification of
+a birth certificate: `birthFee`, left 0 for death and fetal death records. -/
 def requestCost (copies : Nat) (stateFee hsFee preservation expediteFee extras : Cents)
-    (expedited : Bool) : Cents :=
-  copies * (certificateFee stateFee hsFee + preservation) + extras +
+    (expedited : Bool) (birthFee : Cents := 0) : Cents :=
+  copies * (certificateFee stateFee hsFee + preservation + birthFee) + extras +
     (if expedited then expediteFee else 0)
 
 /-- § 21-225(b): a search fee is paid first; "If the record is found, the fee
@@ -529,6 +564,11 @@ shall be credited to the copy charge. If the record is not found, the fee shall
 be retained". What remains due after the search. -/
 def dueAfterSearch (found : Bool) (searchFee copyCharge : Cents) : Cents :=
   if found then copyCharge - searchFee else 0
+
+/-- § 21-225(b), (f): collected before a search: the search fee, and for "a
+search for a certificate of birth" the (f) fee (`birthFee`, 0 otherwise). Only
+the (b) search fee is what (b) credits to the copy charge. -/
+def searchFeesUpFront (searchFee : Cents) (birthFee : Cents := 0) : Cents := searchFee + birthFee
 
 /-! ## 6. Article IX: smoking -/
 
@@ -625,20 +665,28 @@ def SmokeSpot.breaks241 (s : SmokeSpot) : Bool :=
   | some ft => decide (ft ≤ 25) && !s.restaurantOutdoorSeating
   | none => false
 
-/-- Every section of Article IX that the smoking breaks. -/
-def SmokeSpot.prohibited (s : SmokeSpot) : Bool :=
-  s.breaks237or238 || s.plaza || s.outdoorEventSeating || s.coveredTransit ||
-  s.breaks241 || s.noSmokingSignPosted
+/-- Smoking is prohibited by a section that reaches the place itself
+(§§ 21-237 to 21-241), sign or no sign. -/
+def SmokeSpot.breaksPlaceBan (s : SmokeSpot) : Bool :=
+  s.breaks237or238 || s.plaza || s.outdoorEventSeating || s.coveredTransit || s.breaks241
+
+/-- Is smoking here prohibited by any section of Article IX (§ 21-243: also
+wherever a conforming sign is posted)? -/
+def SmokeSpot.prohibited (s : SmokeSpot) : Bool := s.breaksPlaceBan || s.noSmokingSignPosted
 
 /-- § 21-247(c): "a fine not to exceed $2,000.00; provided that the penalty for
 violation of section 21-237.1 of this Code shall be a fine not to exceed
-$500.00." The caps for one act of smoking, one per section it breaks ("Each
-violation shall constitute ... a separate offense"). -/
+$500.00." The caps for one act of smoking, one per place ban it breaks ("Each
+violation shall constitute ... a separate offense"). **A choice:** §§ 21-237
+and 21-238 are counted once. **A choice:** the § 21-243 sign counts only where
+nothing else prohibits smoking; where § 21-244(a) requires the sign, it is not a
+second violation (`CaseLaw.signSecondOffense`). -/
 def SmokeSpot.fineCaps (s : SmokeSpot) : List Cents :=
   (if s.breaks237or238 then [dollars 2_000] else []) ++ (if s.plaza then [dollars 500] else []) ++
   (if s.outdoorEventSeating then [dollars 2_000] else []) ++
   (if s.coveredTransit then [dollars 2_000] else []) ++
-  (if s.breaks241 then [dollars 2_000] else []) ++ (if s.noSmokingSignPosted then [dollars 2_000] else [])
+  (if s.breaks241 then [dollars 2_000] else []) ++
+  (if s.noSmokingSignPosted && !s.breaksPlaceBan then [dollars 2_000] else [])
 
 /-- § 21-247(b): the person in control commits an offense by a "knowing or
 intentional failure" to ask a person "known to be smoking" to put it out. -/
@@ -657,12 +705,24 @@ def employerNoticeDuty (applicantsTold applicants : Nat) : Bool := applicantsTol
 
 /-! ## 7. Article X: idling -/
 
+/-- § 21-303(1): the kind of engine. -/
+inductive IdlingEngine where
+  | heavyDutyDiesel | liquefiedOrCompressedNaturalGas | other
+  deriving DecidableEq, Repr
+
+/-- § 21-302: "an owner or operator". -/
+inductive IdlingParty where
+  | owner | operator
+  deriving DecidableEq, Repr
+
 /-- The facts §§ 21-301 to 21-303 turn on. -/
 structure Truck where
   /-- "gross vehicle weight rating of more than 14,000 pounds" -/
   gvwrLb : Nat
   /-- "four or more wheels in contact with the ground" -/
   wheels : Nat
+  /-- "is required to be registered under the Texas Transportation Code" -/
+  registrationRequired : Bool := true
   /-- military, emergency or law enforcement, or METRO for health and safety -/
   excludedUse : Bool := false
   /-- "vehicles being actively loaded or unloaded" -/
@@ -672,6 +732,8 @@ structure Truck where
   /-- (1) 2008 or later engine certified at no more than this many grams of NOx
   an hour when idling, if any -/
   certifiedNoxGramsPerHour : Option Nat := none
+  /-- (1) "heavyduty diesel engine or liquefied or compressed natural gas engine" -/
+  engine : IdlingEngine := .heavyDutyDiesel
   /-- (2) forced to remain motionless by traffic -/
   stuckInTraffic : Bool := false
   /-- (3) heat or air conditioning for passengers in commercial or public
@@ -679,8 +741,13 @@ structure Truck where
   passengerComfort : Bool := false
   /-- (4) armored vehicle guarded while being loaded or unloaded -/
   armoredGuarded : Bool := false
-  /-- (5)–(10) the other listed uses and the rental owner -/
+  /-- (5)–(9) the other listed uses -/
   otherException : Bool := false
+  /-- who is charged -/
+  charged : IdlingParty := .operator
+  /-- (10) "rented or leased to a person that operates the vehicle and is not
+  employed by the owner" -/
+  rentedToNonEmployee : Bool := false
   /-- (11) sleeper berth rest; miles to the nearest facility with available
   external connections, if any -/
   sleeperBerth : Bool := false
@@ -689,11 +756,15 @@ structure Truck where
 
 /-- § 21-301 "Motor vehicle". -/
 def Truck.isMotorVehicle (t : Truck) : Bool :=
-  decide (14_000 < t.gvwrLb) && decide (4 ≤ t.wheels) && !t.excludedUse && !t.beingLoaded
+  decide (14_000 < t.gvwrLb) && decide (4 ≤ t.wheels) && t.registrationRequired &&
+  !t.excludedUse && !t.beingLoaded
 
-/-- § 21-303 (1)–(11). -/
+/-- § 21-303 (1)–(11). (10) excuses "The owner" of the rented vehicle, not the
+person operating it. -/
 def Truck.excepted (t : Truck) : Bool :=
-  (match t.certifiedNoxGramsPerHour with | some g => decide (g ≤ 30) | none => false) ||
+  (t.engine != .other &&
+    match t.certifiedNoxGramsPerHour with | some g => decide (g ≤ 30) | none => false) ||
+  (t.charged == .owner && t.rentedToNonEmployee) ||
   t.stuckInTraffic ||
   (t.passengerComfort && decide (t.idleMinutes ≤ 30)) ||
   t.armoredGuarded || t.otherException ||
@@ -777,7 +848,12 @@ theorem no_warning_no_enforcement (e : Encounter) (h : e.warned = false) :
 
 /-- If outreach found no need, the officer may arrest after warning, time and
 assessment. -/
-example : Encounter.mayArrest ⟨true, true, true, true, true, true, false⟩ = true := by decide
+example : Encounter.mayArrest ⟨true, true, true, true, true, true, true, false⟩ = true := by decide
+
+/-- Outreach came, found an immediate need and directed the person, who accepted:
+none of (c)(3) a.–c. exists, so no arrest. Had outreach not come, a. would. -/
+example : Encounter.mayArrest ⟨true, true, true, true, true, true, false, false⟩ = false ∧
+    Encounter.mayArrest ⟨true, true, true, true, true, false, false, false⟩ = true := by decide
 
 /-- Chapter 32 governs over Article III even when less restrictive. -/
 example : governsOverArticleIII 32 false = true ∧ governsOverArticleIII 28 false = false := by decide
@@ -920,6 +996,11 @@ theorem certificate_fee_at_least (a b : Cents) : a ≤ certificateFee a b ∧ b 
 example : requestCost 3 (dollars 23) (dollars 22) (dollars 1) (dollars 10) 0 true =
     3 * dollars 24 + dollars 10 := by decide
 
+/-- One birth certificate at a $22 state fee, $1 preservation and the $2 birth
+fee is $25, and a birth search adds the $2 to the search fee. -/
+example : requestCost 1 (dollars 22) (dollars 22) (dollars 1) (dollars 10) 0 false (dollars 2) =
+    dollars 25 ∧ searchFeesUpFront (dollars 22) (dollars 2) = dollars 24 := by decide
+
 /-- A found record: the search fee counts toward the copy; not found: kept. -/
 example : dueAfterSearch true (dollars 20) (dollars 23) = dollars 3 ∧
     dueAfterSearch false (dollars 20) (dollars 23) = 0 := by decide
@@ -967,6 +1048,14 @@ example : SmokeSpot.prohibited { feetFromOpening := some 25 } = true ∧
 theorem plaza_near_door_two_caps :
     SmokeSpot.fineCaps { plaza := true, feetFromOpening := some 10 } = [dollars 500, dollars 2_000] := by
       decide
+
+/-- A properly signed plaza carries only § 21-237.1's $500; a signed restaurant,
+one $2,000 cap; a signed exempt hotel room, § 21-243's. -/
+example : SmokeSpot.fineCaps { plaza := true, noSmokingSignPosted := true } = [dollars 500] ∧
+    SmokeSpot.fineCaps { enclosedPublicPlace := true, noSmokingSignPosted := true } = [dollars 2_000] ∧
+    SmokeSpot.fineCaps
+      { enclosedPublicPlace := true, noSmokingSignPosted := true,
+        exemption := .hotelRoom 10 100 true true } = [dollars 2_000] := by decide
 
 /-- The § 21-247 fine can reach $2,000 and § 21-247(a) states no mental state,
 so § 1-6(b) asks for knowledge; § 21-247(b) states its own ("knowing or
@@ -1017,6 +1106,28 @@ example : Truck.offense
     { gvwrLb := 30_000, wheels := 6, idleMinutes := 20,
       certifiedNoxGramsPerHour := some 31 } = true := by decide
 
+/-- (1) reaches diesel and natural gas engines, not others. -/
+example : Truck.offense
+    { gvwrLb := 30_000, wheels := 6, idleMinutes := 20,
+      certifiedNoxGramsPerHour := some 20, engine := .other } = true := by decide
+
+/-- A vehicle not required to be registered is not a "motor vehicle". -/
+example : Truck.offense
+    { gvwrLb := 30_000, wheels := 6, idleMinutes := 10,
+      registrationRequired := false } = false := by decide
+
+/-- A rented truck: the owner is excused, the renter who idles it is not. -/
+example : Truck.offense
+    { gvwrLb := 30_000, wheels := 6, idleMinutes := 20, rentedToNonEmployee := true } = true := by
+  decide
+example : Truck.offense
+    { gvwrLb := 30_000, wheels := 6, idleMinutes := 20, rentedToNonEmployee := true,
+      charged := .owner } = false := by decide
+
+/-- A State crushing site without a permit breaks no part of Article VI. -/
+example : CrushConduct.offense ⟨true, false, false, false, true⟩ = false ∧
+    CrushConduct.offense ⟨true, false, false, false, false⟩ = true := by decide
+
 /-- Three days of idling: $1,500 to $3,000. -/
 example : perDay idlingFineRange.1 3 = dollars 1_500 ∧ perDay idlingFineRange.2 3 = dollars 3_000 := by
   decide
@@ -1046,7 +1157,25 @@ def lateApprovalFinality : OpenQuestion where
     approval after the protest period has closed, on what day does it become final?"
   assumed := "Not modelled; `protest_closes_before_decision_deadline` shows the case arises."
 
+def signSecondOffense : OpenQuestion where
+  sections := [(.LG, "217.042")]
+  question := "Houston Code §§ 21-243, 21-244(a), 21-247: is smoking where § 21-244(a) \
+    requires a 'No Smoking' sign a second violation, of § 21-243, beside that of the section \
+    that prohibits smoking there?"
+  assumed := "No: § 21-243 counts only where the sign is the sole prohibition \
+    (`SmokeSpot.fineCaps`)."
+
+def stateCrushingSite : OpenQuestion where
+  sections := [(.HS, "382.002")]
+  question := "Houston Code § 21-161(b): does 'This article shall not be applicable to a \
+    facility that is owned and operated by the State of Texas or the United States' reach a \
+    concrete crushing site under Division 3?"
+  assumed := "Yes: the site is a 'facility' and the exclusion covers all of Article VI \
+    (`CrushConduct.offense`)."
+
 theorem tonClause_settled : Settled tonClause := sorry
+theorem signSecondOffense_settled : Settled signSecondOffense := sorry
+theorem stateCrushingSite_settled : Settled stateCrushingSite := sorry
 theorem idlingDefensesBurden_settled : Settled idlingDefensesBurden := sorry
 theorem lateApprovalFinality_settled : Settled lateApprovalFinality := sorry
 

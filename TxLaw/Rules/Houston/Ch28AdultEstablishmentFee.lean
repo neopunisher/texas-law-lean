@@ -48,9 +48,14 @@ audience of two or more individuals" and on-premises alcohol, licensed or not. -
 def isAdultEstablishment (audience : Nat) (nudeEntertainment alcoholAllowed : Bool) : Bool :=
   2 ≤ audience && nudeEntertainment && alcoholAllowed
 
-/-- "Customer": anyone on the premises during a performance except owners,
+/-- "Customer": "any person on the premises of an adult establishment during
+any performance of live nude or semi-nude entertainment", except owners,
 staff, contractors, and repair or delivery people. -/
-def isCustomer (staff repairOrDelivery : Bool) : Bool := !staff && !repairOrDelivery
+def isCustomer (duringPerformance staff repairOrDelivery : Bool) : Bool :=
+  duringPerformance && !staff && !repairOrDelivery
+
+/-- A diner gone before any performance starts is not a customer. -/
+example : isCustomer false false false = false ∧ isCustomer true false false = true := by decide
 
 /-! ## 2. The fee: §§ 28-322, 28-323 -/
 

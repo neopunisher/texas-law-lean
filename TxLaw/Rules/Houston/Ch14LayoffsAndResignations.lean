@@ -12,12 +12,13 @@ entirety by Ord. No. 2015-1300), in three passes:
 1. **Types** – employees in a layoff, merit ratings in hundredths of a point,
    calendar days.
 2. **The text, clause by clause** – the 45-day notice (§ 14-140), who goes
-   first (§ 14-141), the combined merit rating (§ 14-141.1), the four layoff
-   tiers and the six tiebreakers (§ 14-141.2), exemptions and their 10-day
+   first (§ 14-141), the combined merit rating and the managerial tier
+   (§ 14-141.1), the four layoff tiers and the six tiebreakers (§ 14-141.2), exemptions and their 10-day
    lead (§ 14-141.3), grant-funded positions (§ 14-141.4), the reemployment
    list and restored leave (§ 14-142), demotion in lieu of layoff (§ 14-143),
    the 7-day plan, the 10-day request for review and the 20-day decision
-   (§ 14-144), nondiscrimination review (§ 14-145), resignations and
+   (§ 14-144), nondiscrimination review (§ 14-145), the military saving
+   clause on resignation (§ 14-102(b)), resignations and
    abandonment (§§ 14-151 to 14-156), and the presumption of satisfactory
    performance (§ 14-162).
 3. **Statements and proofs.**
@@ -30,8 +31,9 @@ What the text leaves open, each stated as a theorem:
   "the commencement of their total continuous employment" — the very thing (c)
   already compared. Whenever step (3) is reached, it finds a tie
   (`step3_is_vacuous`).
-* **A combined merit rating "of 9".** § 14-144(c) lets a laid-off employee with
-  eight years' service challenge "a combined merit rating of 9". Read
+* **A combined merit rating "of 9".** Where a bargaining agent is recognized,
+  § 14-144(c) has a process by which a laid-off employee with eight years'
+  service may challenge "a combined merit rating of 9". Read
   literally, a rating of exactly 9.00 — the bottom of tier 3 — may be
   challenged, but 8.99, one tier lower and first in line, may not
   (`rating_of_nine_literal`). Read as "9 or less", the challenge reaches
@@ -49,6 +51,16 @@ What the text leaves open, each stated as a theorem:
   § 14-144(b) gives until Monday, § 1-2 would have ended on Saturday
   (`saturday_rolls_here_not_in_1_2`). § 14-144(b) is the specific rule and
   governs.
+* **The managerial tier and probationers.** § 14-141.1 makes "all employees"
+  in a managerial-tier classification one tier, and § 14-141.2(a) takes them
+  out of the tier-first order; § 14-141.2(b) lays off probationary and like
+  employees first "For each job classification affected". A choice: (b) still
+  applies, and the rest are one tier ordered by seniority
+  (`managerialProbationers`).
+* **Resigning to join the military.** § 14-102(b) saves the rights of one "who
+  enters the uniformed military forces" from its forfeiture; § 14-152 states
+  the same forfeiture without the clause. A choice: the clause reaches both
+  (`militaryResignation`).
 
 Checked and consistent: the tiers cover every rating exactly once
 (`tiers_partition`); the combined rating equals the three-year sum when all
@@ -75,7 +87,7 @@ def cites : List (Code × String) := [(.LG, "146.001"), (.LG, "146.002"), (.LG, 
 
 /-- The Houston sections this file reads. -/
 def houstonCites : List String :=
-  ["14-140", "14-141", "14-141.1", "14-141.2", "14-141.3", "14-141.4", "14-142", "14-143",
+  ["14-102", "14-140", "14-141", "14-141.1", "14-141.2", "14-141.3", "14-141.4", "14-142", "14-143",
    "14-144", "14-145", "14-151", "14-152", "14-153", "14-154", "14-155", "14-156", "14-162"]
 
 #guard houstonCites.all fun l =>
@@ -128,6 +140,15 @@ def tier (lesserStatus : Bool) (merit : Nat) : Nat :=
   else if merit ≤ 11_07 then 3
   else 4
 
+/-- § 14-141.1: the managerial tier is "classifications assigned to a pay grade
+greater than or equal to pay grade 23", in EEOC "job category A", "designated
+as a mid-level manager or above", not including employees excepted from
+classification under Article Va, § 2. -/
+def inManagerialTier (payGrade : Nat) (eeocCategoryA midManagerOrAbove excepted : Bool) : Bool :=
+  23 ≤ payGrade && eeocCategoryA && midManagerOrAbove && !excepted
+
+#guard inManagerialTier 23 true true false && !inManagerialTier 22 true true false
+
 /-- An employee in a layoff. Dates are day numbers; a later start is less
 seniority. -/
 structure Employee where
@@ -146,29 +167,46 @@ structure Employee where
   /-- order drawn at random by the director -/
   lot : Nat
   exempt : Bool
+  /-- the classification is in the managerial tier (`inManagerialTier`) -/
+  managerial : Bool := false
   deriving DecidableEq, Repr
 
+/-- § 14-141.2(a)–(b) with § 14-141.1: "With the exception of employees in
+classifications in the managerial tier", lowest tier first; in a managerial
+classification "all employees ... shall constitute one tier for the purposes of
+computing the combined merit rating", read here as one layoff tier whatever
+their ratings, ordered by seniority. A choice: probationary and like employees
+there are still tier 1, by
+(b)'s "For each job classification affected". The number 2 only places the one
+tier after tier 1. -/
+def layoffTier (e : Employee) : Nat :=
+  if !e.lesserStatus && e.managerial then 2 else tier e.lesserStatus e.merit
+
 /-- § 14-141.2(c): lowest tier first; within a tier "the employee ... having the
-least seniority ... will be the first laid off", seniority "based on total
-continuous employment". `true` when `a` goes before `b`, `false` when not
-decided by (c). -/
+least seniority (exemptions excluded) will be the first laid off", seniority
+"based on total continuous employment". `true` when `a` goes before `b`,
+`false` when not decided by (c). An exempted employee is not laid off, so never
+goes before anyone, and every other employee goes before him. `a` and `b` are
+in the same classification and department. -/
 def beforeByC (a b : Employee) : Bool :=
-  tier a.lesserStatus a.merit < tier b.lesserStatus b.merit ||
-  (tier a.lesserStatus a.merit == tier b.lesserStatus b.merit &&
-    b.continuousStart < a.continuousStart)
+  !a.exempt &&
+  (b.exempt || layoffTier a < layoffTier b ||
+    (layoffTier a == layoffTier b && b.continuousStart < a.continuousStart))
 
 /-- (c) leaves `a` and `b` tied. -/
 def tiedAfterC (a b : Employee) : Bool :=
-  tier a.lesserStatus a.merit == tier b.lesserStatus b.merit &&
+  !a.exempt && !b.exempt && layoffTier a == layoffTier b &&
   a.continuousStart == b.continuousStart
 
 /-- § 14-141.2(d): the tiebreakers, each "only in the event a tie still exists":
 the first step that separates `a` and `b`, with whether `a` goes first.
 (1) later start in the current classification first; (2) lower recent review
 first; (3) later start of total continuous employment first; (4) later
-application first; (5) less total city service first; (6) by lot. -/
+application first; (5) less total city service first; (6) by lot. No step
+reaches an exempted employee. -/
 def tiebreak (a b : Employee) : Option (Nat × Bool) :=
-  if a.classStart ≠ b.classStart then some (1, b.classStart < a.classStart)
+  if a.exempt || b.exempt then none
+  else if a.classStart ≠ b.classStart then some (1, b.classStart < a.classStart)
   else if a.recentScore ≠ b.recentScore then some (2, a.recentScore < b.recentScore)
   else if a.continuousStart ≠ b.continuousStart then some (3, b.continuousStart < a.continuousStart)
   else if a.applied ≠ b.applied then some (4, b.applied < a.applied)
@@ -181,9 +219,10 @@ def tiebreak (a b : Employee) : Option (Nat × Bool) :=
 /-- § 14-141.3: an exemption needs a written finding of special qualifications
 (1) or of harm to service from retraining or loss of skills (2), and must reach
 the city attorney "At least ten calendar days prior to the date that the laid
-off employees are formally notified". -/
-def exemptionOk (writtenFinding1 writtenFinding2 : Bool) (filedDay noticeDay : Nat) : Bool :=
-  (writtenFinding1 || writtenFinding2) && filedDay + 10 ≤ noticeDay
+off employees are formally notified" "for review and approval". -/
+def exemptionOk (writtenFinding1 writtenFinding2 cityAttorneyApproved : Bool)
+    (filedDay noticeDay : Nat) : Bool :=
+  (writtenFinding1 || writtenFinding2) && cityAttorneyApproved && filedDay + 10 ≤ noticeDay
 
 /-- § 14-141.4: when grant funding is cut, the layoff affects "only those
 employees whose positions are funded in whole or in part through the source of
@@ -234,12 +273,17 @@ def deadline1_2 (holidays : List Day) (start : Day) (n : Nat) : Day :=
 day next following the date that the review is concluded". -/
 def decisionTimely (concluded decided : Nat) : Bool := decided ≤ concluded + 20
 
-/-- § 14-144(c): a challenge to "a combined merit rating of 9" by "a laid off
-employee with at least eight years of service", read literally. -/
-def mayChallengeLiteral (yearsService merit : Nat) : Bool := 8 ≤ yearsService && merit == 9_00
+/-- § 14-144(c): "To the extent an employee association has been duly
+recognized by the city as the sole and exclusive bargaining agent" under
+Chapter 146, city and agent arrive at a process by which "a laid off employee
+with at least eight years of service may challenge a combined merit rating of
+9". No recognized agent, no challenge. The rating read literally. -/
+def mayChallengeLiteral (agentRecognized : Bool) (yearsService merit : Nat) : Bool :=
+  agentRecognized && 8 ≤ yearsService && merit == 9_00
 
-/-- The same, read as "9 or less". -/
-def mayChallengeAtMost (yearsService merit : Nat) : Bool := 8 ≤ yearsService && merit ≤ 9_00
+/-- The same, with the rating read as "9 or less". -/
+def mayChallengeAtMost (agentRecognized : Bool) (yearsService merit : Nat) : Bool :=
+  agentRecognized && 8 ≤ yearsService && merit ≤ 9_00
 
 /-! ## 5. After the layoff: §§ 14-142, 14-143, 14-145 -/
 
@@ -267,8 +311,17 @@ def mayTreatAsRemoval (voluntary : Bool) : Bool := !voluntary
 
 /-- § 14-152: one who "voluntarily resigns ... shall forfeit all rights", and any
 return to a list "shall not take precedence over the rights of those who were
-laid off". -/
-def keepsCivilServiceRights (voluntarilyResigned : Bool) : Bool := !voluntarilyResigned
+laid off". § 14-102(b) states the same forfeiture and adds: "Nothing herein
+contained shall affect adversely the rights of any employee who enters the
+uniformed military forces as provided under rules governing military leaves."
+`true` for such an employee means the rights those military-leave rules give.
+A choice: the saving clause reaches § 14-152 too. -/
+def keepsCivilServiceRights (voluntarilyResigned : Bool)
+    (enteredUniformedMilitary : Bool := false) : Bool :=
+  !voluntarilyResigned || enteredUniformedMilitary
+
+example : keepsCivilServiceRights true = false ∧ keepsCivilServiceRights true true = true := by
+  decide
 
 /-- § 14-153: withdrawal "upon his written request before the effective date
 thereof and with the written approval of the department director". -/
@@ -338,27 +391,48 @@ theorem step3_is_vacuous (a b : Employee) (h : tiedAfterC a b = true) :
 
 /-- Two employees tied through (c) and steps (1)–(2) skip straight to step (4). -/
 example :
-    let a : Employee := ⟨false, 10_00, 100, 200, 3_00, 90, 4000, 1, false⟩
-    let b : Employee := ⟨false, 10_00, 100, 200, 3_00, 80, 4000, 2, false⟩
+    let a : Employee := ⟨false, 10_00, 100, 200, 3_00, 90, 4000, 1, false, false⟩
+    let b : Employee := ⟨false, 10_00, 100, 200, 3_00, 80, 4000, 2, false, false⟩
     tiedAfterC a b = true ∧ tiebreak a b = some (4, true) := by decide
+
+/-- Two managerial-tier employees: ratings 8 and 12 do not separate them, so the
+junior one (start 200) goes first. -/
+example :
+    let a : Employee := ⟨false, 8_00, 100, 100, 3_00, 90, 4000, 1, false, true⟩
+    let b : Employee := ⟨false, 12_00, 200, 200, 3_00, 90, 3000, 2, false, true⟩
+    layoffTier a = layoffTier b ∧ beforeByC a b = false ∧ beforeByC b a = true := by decide
+
+/-- An exempted employee in a lower tier is passed over; the next one is reached. -/
+example :
+    let a : Employee := ⟨false, 8_00, 100, 100, 3_00, 90, 4000, 1, true, false⟩
+    let b : Employee := ⟨false, 12_00, 100, 200, 3_00, 90, 4000, 2, false, false⟩
+    beforeByC a b = false ∧ beforeByC b a = true ∧ tiebreak a b = none := by decide
 
 /-- A layoff on day 55 at the earliest after exemptions filed on day 0: ten days
 to notice, then 45. The plan, due 7 days before notice, fits inside. -/
-theorem layoff_lead_time (f n l : Nat) (he : exemptionOk true false f n = true)
+theorem layoff_lead_time (f n l : Nat) (he : exemptionOk true false true f n = true)
     (hn : layoffNoticeOk n l = true) : f + 55 ≤ l := by
   have h1 : f + 10 ≤ n := by simpa [exemptionOk] using he
   have h2 : n + 45 ≤ l := by
     unfold layoffNoticeOk layoffNoticeDays at hn; exact of_decide_eq_true hn
   omega
 
-example : exemptionOk true false 0 10 = true ∧ planOk 3 10 = true ∧ layoffNoticeOk 10 55 = true := by
+example : exemptionOk true false true 0 10 = true ∧ planOk 3 10 = true ∧
+    layoffNoticeOk 10 55 = true := by
   decide
+
+/-- Filed in time but refused by the city attorney: no exemption. -/
+example : exemptionOk true false false 0 30 = false := by decide
 
 /-- 8.99 cannot be challenged under the literal reading; 9.00 can. Under the
 "9 or less" reading both can. -/
 theorem rating_of_nine_literal :
-    mayChallengeLiteral 8 8_99 = false ∧ mayChallengeLiteral 8 9_00 = true ∧
-    mayChallengeAtMost 8 8_99 = true ∧ tier false 8_99 < tier false 9_00 := by decide
+    mayChallengeLiteral true 8 8_99 = false ∧ mayChallengeLiteral true 8 9_00 = true ∧
+    mayChallengeAtMost true 8 8_99 = true ∧ tier false 8_99 < tier false 9_00 := by decide
+
+/-- With no recognized bargaining agent there is no challenge under either reading. -/
+example : mayChallengeLiteral false 8 9_00 = false ∧ mayChallengeAtMost false 8 9_00 = false := by
+  decide
 
 /-- § 14-144(a)(4)–(5) cite § 14-141; what they name is defined in §§ 14-141.1
 to 14-141.3, which are not the section cited. -/
@@ -406,6 +480,21 @@ def meritRounding : OpenQuestion where
     the others is used, how is the average rounded?"
   assumed := "Down to the hundredth of a point, over the whole (`combinedMerit`)."
 
+def managerialProbationers : OpenQuestion where
+  sections := [(.LG, "51.001")]
+  question := "Houston Code §§ 14-141.1 and 14-141.2(a)–(b): in a managerial-tier \
+    classification, where 'all employees' constitute one tier, are probationary, \
+    temporary, part-time, seasonal and emergency employees still laid off first?"
+  assumed := "Yes: (b) speaks of each job classification affected (`layoffTier`)."
+
+def militaryResignation : OpenQuestion where
+  sections := [(.LG, "51.001")]
+  question := "Houston Code §§ 14-102(b) and 14-152: does the military-forces saving \
+    clause of § 14-102(b) also limit the forfeiture stated in § 14-152?"
+  assumed := "Yes (`keepsCivilServiceRights`)."
+
+theorem managerialProbationers_settled : Settled managerialProbationers := sorry
+theorem militaryResignation_settled : Settled militaryResignation := sorry
 theorem ratingOfNine_settled : Settled ratingOfNine := sorry
 theorem meritRounding_settled : Settled meritRounding := sorry
 

@@ -23,7 +23,9 @@ fine (§ 40-367), the fee split and general-permit lane rules (§ 40-371), the
 ten-business-day application (§ 40-372), review (§ 40-373), insurance (§ 40-375),
 emergencies (§ 40-376), posting (§ 40-377) and abatement (§ 40-378).
 
-What the text leaves open, each stated as a theorem:
+What the text leaves open. The theorems named record only this file's own lists,
+numbers and definitions; what another section says, or does not say, is read from
+its text and is not proved:
 
 * **"An emergency as defined in section 40-376".** § 40-362(b)(16) makes an
   emergency a defense "as defined in section 40-376"; § 40-376 defines nothing,
@@ -34,7 +36,7 @@ What the text leaves open, each stated as a theorem:
 * **"Street function authorized under section 40-27".** § 40-362(b)(8) excuses
   a street function so authorized; § 40-27 authorizes nothing, though its (f)
   refers to a city authorization under Transportation Code § 552.0071(a)
-  (`sec_40_27_authorizes_nothing`).
+  (`defense_8_listed`).
 * **Posting "in accordance with the regulations issued under section 40-365".**
   § 40-377(a) points to § 40-365 (public work); the article's regulations are
   issued under § 40-366. § 40-365(c) does order regulations, but only for public
@@ -54,7 +56,9 @@ What the text leaves open, each stated as a theorem:
   right-of-way (`alley_paving_fits`).
 
 Choices, each marked "**A choice:**" where made: "within N days" includes day N;
-"Between the hours of 7:00 a.m. and 11:00 p.m." includes both ends; holidays are an input.
+"Between the hours of 7:00 a.m. and 11:00 p.m." includes both ends; holidays are
+an input; a § 1-2 calendar year is counted by `plusYears`; the general-permit
+lane minimums hold at peak too where § 40-371(3)a does not bar the work.
 
 Not modelled: the policy and administration provisions (§§ 40-332, 40-341,
 40-342.2, 40-361.1, 40-364, 40-366); the paving drawing (§ 40-343); hearings
@@ -78,7 +82,7 @@ def cites : List (Code × String) := [(.LG, "283.057"), (.LG, "283.001"), (.LG, 
 
 /-- The Houston sections this file reads. -/
 def houstonCites : List String :=
-  ["40-331", "40-333", "40-334", "40-335", "40-336", "40-337", "40-340", "40-342",
+  ["1-2", "40-331", "40-333", "40-334", "40-335", "40-336", "40-337", "40-340", "40-342",
    "40-342.1", "40-344", "40-345", "40-346", "40-351", "40-352", "40-353", "40-354",
    "40-361", "40-361.2", "40-362", "40-363", "40-365", "40-367", "40-371", "40-372",
    "40-373", "40-375", "40-376", "40-377", "40-378"]
@@ -91,20 +95,31 @@ def houstonCites : List String :=
 /-- § 40-331: facilities "solely used to provide services under Chapter 283 ...
 or ... Chapter 66" are not network facilities. § 40-334(a): network facilities
 for a private or commercial purpose need a franchise; (c): not for one engaged
-"solely in resale" or unbundled elements who owns or operates no facilities in
-the way; (d): not for a provider already specifically franchised. -/
+"solely in resale" or unbundled elements, "provided that the applicable network
+facilities franchise covers the network facilities involved and the person does
+not own or operate any network facilities in the public way"; (d): not for a
+provider already specifically franchised. -/
 structure ProviderFacts where
   solelyCh283OrCh66 : Bool := false
   privateOrCommercial : Bool := true
   resellerOnly : Bool := false
+  /-- the applicable franchise covers the facilities resold over -/
+  resaleCovered : Bool := true
   ownsFacilitiesInWay : Bool := true
   alreadyFranchised : Bool := false
   franchise : Bool := false
   deriving Repr
 
 def franchiseOffense (p : ProviderFacts) : Bool :=
-  !p.solelyCh283OrCh66 && p.privateOrCommercial && !(p.resellerOnly && !p.ownsFacilitiesInWay) &&
+  !p.solelyCh283OrCh66 && p.privateOrCommercial &&
+    !(p.resellerOnly && p.resaleCovered && !p.ownsFacilitiesInWay) &&
     !p.alreadyFranchised && !p.franchise
+
+/-- § 40-334(c): "No facility shall be located, operated or used in any public
+way in a manner not expressly stated in the network facilities franchise." A
+franchise holder's use outside its terms. -/
+def useInUnstatedManner (holdsFranchise statedInFranchise : Bool) : Bool :=
+  holdsFranchise && !statedInFranchise
 
 /-- § 40-335(c): fees are due on "the payment date", 1 January; late fees "incur
 interest ... at the rate of twelve percent per annum, compounded daily".
@@ -117,10 +132,13 @@ def lateBalance (principal : Cents) : Nat → Cents
 /-- Simple interest for comparison. -/
 def simpleBalance (principal : Cents) (days : Nat) : Cents := principal + principal * 12 * days / 36500
 
-/-- § 40-335(b): records open to inspection "upon 30 days advance written
-notice"; (e)(1): the city told of any lease "within 30 days"; (e)(2): customers
-told "within 30 days of the acquisition". -/
+/-- § 40-335(e)(1): the city told of any lease "within 30 days"; (e)(2): customers
+told "within 30 days of the acquisition". A deadline after the event. -/
 def thirtyDayNoticeOk (eventDay noticeDay : Nat) : Bool := noticeDay ≤ eventDay + 30
+
+/-- § 40-335(b): records are subject to inspection "upon 30 days advance written
+notice". A minimum notice before the inspection. -/
+def recordsInspectionNoticeOk (noticeDay inspectionDay : Nat) : Bool := noticeDay + 30 ≤ inspectionDay
 
 /-- § 40-336(4)c.: emergency repairs reported "within 24 hours following the
 commencement"; (4)e.: a lost licence reported "within 15 days"; (10):
@@ -129,8 +147,11 @@ def emergencyRepairNoticeOk (hoursAfterStart : Nat) : Bool := hoursAfterStart �
 def licenseLossNoticeOk (daysAfter : Nat) : Bool := daysAfter ≤ 15
 def inspectionNoticeOk (hoursBefore : Nat) : Bool := 24 ≤ hoursBefore
 
-/-- § 40-336(4)d.: no permit until "all fees due and payable ... have been paid in full". -/
-def cityMustConsiderPermit (feesPaid : Bool) : Bool := feesPaid
+/-- § 40-336(4)d.: "The city is not required to grant any permit or approval ...
+unless and until all fees due and payable ... have been paid in full." While fees
+are unpaid the city may refuse; the clause neither forbids a grant nor, once they
+are paid, requires one. -/
+def mayWithholdForUnpaidFees (feesPaid : Bool) : Bool := !feesPaid
 
 /-- § 40-336(3): the franchise fee includes permit and inspection fees; "no
 additional fees shall be charged". -/
@@ -170,22 +191,42 @@ def acceptancePetitionOk (dedicated : Bool) (signers owners : Nat) : Bool :=
   if dedicated then 100 * signers ≥ 51 * owners else signers ≥ owners
 
 /-- § 40-342.1(h): after a denial, no new application "for at least one year",
-unless waived; (i): encroachments removed "within 30 days following acceptance". -/
-def reapplicationAllowed (deniedDay today : Nat) (waived : Bool) : Bool :=
-  waived || deniedDay + 365 ≤ today
+unless waived. § 1-2 "Year, month": "year" means a calendar year. **A choice:**
+`plusYears`, so a denial on 29 February runs to 28 February. -/
+def reapplicationAllowed (deniedDay today : Day) (waived : Bool) : Bool :=
+  waived || decide (plusYears deniedDay 1 ≤ today)
 
-def encroachmentLate (acceptedDay today : Nat) (removed : Bool) : Bool :=
-  !removed && acceptedDay + 30 < today
+/-- § 40-342.1(i): the owner of private property "(other than property owned by
+private utilities)" encroaching into the alley removes it "within 30 days
+following acceptance". -/
+def encroachmentLate (acceptedDay today : Nat) (removed : Bool) (privateUtilityOwned : Bool := false) :
+    Bool :=
+  !privateUtilityOwned && !removed && acceptedDay + 30 < today
 
 /-- § 40-344, § 40-345: improving an alley for public use needs a permit and the
 § 40-59 bond or § 40-60 deposit first; § 40-346(f): no bond for private access. -/
 def alleyWorkLawful (forPublicUse permit bondOrDeposit : Bool) : Bool :=
   !forPublicUse || (permit && bondOrDeposit)
 
+/-- § 40-346(c)(5): signs, "which election may be made in the applicant's sole
+discretion", must be of a size, color, wording and printing "approved by the city
+engineer", "posted at both sides of the street entrance", and state that the
+alley "is being used for private access and is not maintained by the city". -/
+structure AlleySigns where
+  approvedByCityEngineer : Bool
+  atBothSidesOfEntrance : Bool
+  statesPrivateNotCityMaintained : Bool
+  deriving DecidableEq, Repr
+
 /-- § 40-346(c): private access needs fee ownership of abutting land, a § 40-86
-driveway permit, and drainage kept off neighbors and carried to the street. -/
-def privateAccessOk (feeOwner drivewayPermit noRunoffOntoNeighbors drainsToStreet : Bool) : Bool :=
-  feeOwner && drivewayPermit && noRunoffOntoNeighbors && drainsToStreet
+driveway permit, drainage kept off neighbors and carried to the street, and, if
+signs are posted (`some`), signs that meet (c)(5). -/
+def privateAccessOk (feeOwner drivewayPermit noRunoffOntoNeighbors drainsToStreet : Bool)
+    (signs : Option AlleySigns := none) : Bool :=
+  feeOwner && drivewayPermit && noRunoffOntoNeighbors && drainsToStreet &&
+    match signs with
+    | none => true
+    | some s => s.approvedByCityEngineer && s.atBothSidesOfEntrance && s.statesPrivateNotCityMaintained
 
 /-! ## 3. Article XVI: sitting and lying on sidewalks -/
 
@@ -215,10 +256,14 @@ def sitConviction (a : Area) (minute : Nat) (defenses : List SitDefense) (warned
     Bool :=
   sitBanned a minute && defenses.isEmpty && warned && !ceasedPromptly
 
-/-- § 40-353(c)–(f): a designation petition: owners of 20 percent of the area;
-100 adult resident signers; signatures within 60 days; filed within 90 days of
-the first; hearing within 45 days of filing; notice posted 14 days before. -/
+/-- § 40-353(c)–(f): a designation petition: (c)(1) "Describe the proposed area by
+street boundaries"; owners of 20 percent of the area; 100 adult resident
+signers; signatures within 60 days; (c)(5) "Indicate that the signatories thereon
+desire the area to be designated"; filed within 90 days of the first; hearing
+within 45 days of filing; notice posted 14 days before. -/
 structure Petition where
+  describesStreetBoundaries : Bool
+  asksForDesignation : Bool
   ownersAreaPct : Nat
   adultResidentSigners : Nat
   collectionDays : Nat
@@ -226,8 +271,8 @@ structure Petition where
   deriving Repr
 
 def petitionOk (p : Petition) : Bool :=
-  20 ≤ p.ownersAreaPct && 100 ≤ p.adultResidentSigners && p.collectionDays ≤ 60 &&
-    p.daysFirstSignatureToFiling ≤ 90
+  p.describesStreetBoundaries && p.asksForDesignation && 20 ≤ p.ownersAreaPct &&
+    100 ≤ p.adultResidentSigners && p.collectionDays ≤ 60 && p.daysFirstSignatureToFiling ≤ 90
 
 def designationHearingOk (filedDay noticeDay hearingDay : Nat) : Bool :=
   hearingDay ≤ filedDay + 45 && noticeDay + 14 ≤ hearingDay
@@ -236,8 +281,13 @@ def designationHearingOk (filedDay noticeDay hearingDay : Nat) : Bool :=
 def adultInclusive (age : Nat) : Bool := 18 ≤ age
 def adultStrict (age : Nat) : Bool := 18 < age
 
-/-- § 40-354(c): rules published "at least 10 days prior to enforcement". -/
-def rulesEnforceable (publishedDay today : Nat) : Bool := publishedDay + 10 ≤ today
+/-- § 40-354(c): the director "shall publish notice of the rules and regulations on
+the city's website and post in affected locations at least 10 days prior to
+enforcement". Both are needed; `none`: not done. -/
+def rulesEnforceable (publishedDay postedDay : Option Nat) (today : Nat) : Bool :=
+  match publishedDay, postedDay with
+  | some published, some posted => published + 10 ≤ today && posted + 10 ≤ today
+  | _, _ => false
 
 /-! ## 4. Article XVII: sidewalk and roadway obstructions -/
 
@@ -279,25 +329,41 @@ def obstructionOffense (permit : Bool) (defense : Option Nat) (rulesComplied : B
 site is inactive", unless (b) force majeure or a stop order. -/
 def inactivityViolation (inactiveDays : Nat) (excused : Bool) : Bool := 15 ≤ inactiveDays && !excused
 
-/-- § 40-365(d): a city department's permit needs no fee, release or insurance. -/
-def permitConditionsWaived (cityDepartment : Bool) : Bool := cityDepartment
+/-- § 40-365(d): the traffic engineer "may issue a permit to a city department
+necessary to perform departmental functions without requiring a permit fee,
+release and indemnity provisions or evidence of insurance". Whether the engineer
+may leave them out; nothing obliges the engineer to. -/
+def permitConditionsWaivable (cityDepartment neededForDepartmentalFunctions : Bool) : Bool :=
+  cityDepartment && neededForDepartmentalFunctions
 
 /-- § 40-367(a): "a fine of not less than $200.00 nor more than $500.00"; (b): each
 day of a continuing violation separate. Cents. -/
 def obstructionFineRange (days : Nat) : Cents × Cents := (perDay (dollars 200) days, perDay (dollars 500) days)
 
 /-- § 40-371(1): weekly fees, "not ... prorated for obstructions lasting less than
-a full week", per lane, per hundred block "or portion thereof". -/
-def obstructionFee (weeklyRate : Cents) (days lanes hundredBlocks : Nat) : Cents :=
-  weeklyRate * ((days + 6) / 7) * lanes * hundredBlocks
+a full week", per lane, per hundred block "or portion thereof". Nothing is owed by
+an applicant "exempt from paying a fee under city contract, ... franchise
+agreement, or federal, state or local statutes or other applicable laws", and
+§ 40-376(a): "Permit fees are waived for the duration of the emergency
+obstruction." -/
+def obstructionFee (weeklyRate : Cents) (days lanes hundredBlocks : Nat) (exempt : Bool := false)
+    (emergency : Bool := false) : Cents :=
+  if exempt || emergency then 0 else weeklyRate * ((days + 6) / 7) * lanes * hundredBlocks
 
-/-- § 40-371(3): lanes a general-permit obstruction must leave. -/
-def generalPermitLanesOk (inCBD peak : Bool) (lanesTotal lanesOpen : Nat) (sidewalkInCBD : Bool) :
-    Bool :=
-  !sidewalkInCBD &&
-  (if inCBD then !peak && 2 ≤ lanesOpen
-   else if 4 ≤ lanesTotal then 2 ≤ lanesOpen   -- one lane in each direction
-   else 1 ≤ lanesOpen)
+/-- § 40-371(3): what a general permit allows. a.: not "during peak traffic hours in
+the CBD and other high vehicle occupancy and transit corridors" (`corridor`); b.:
+not below "two driving lanes in the CBD"; c.: outside it, not below "one lane in
+each direction on roadways with four or more lanes, and not less than one lane on
+two-lane roadways"; d.: not "in conflict with special events or parades"; e.: no
+CBD sidewalk impairment. `openByDirection` has the lanes left open, one entry for
+each direction the roadway carries. **A choice:** the minimums of c. also hold at
+peak outside the CBD and the corridors, though c. speaks of off-peak hours. -/
+def generalPermitLanesOk (inCBD corridor peak : Bool) (lanesTotal : Nat) (openByDirection : List Nat)
+    (sidewalkInCBD eventConflict : Bool) : Bool :=
+  !sidewalkInCBD && !eventConflict && !(peak && (inCBD || corridor)) &&
+  (if inCBD then 2 ≤ openByDirection.sum
+   else if 4 ≤ lanesTotal then !openByDirection.isEmpty && openByDirection.all (1 ≤ ·)
+   else 1 ≤ openByDirection.sum)
 
 /-- § 40-371(4): "85 percent ... to the transportation special revenue fund" and
 "15 percent ... to the police special services fund". -/
@@ -310,19 +376,23 @@ def applicationTimely (businessDaysBefore : Nat) (shorterApproved : Bool) : Bool
 
 def scheduleRequired (workDays : Nat) : Bool := 14 < workDays
 
-/-- § 40-373(a)–(b): issue unless incomplete or untruthful, avoidable by other
+/-- § 40-373(a)–(b): issue unless incomplete or materially untruthful, avoidable by other
 methods, or the inconvenience outweighs the benefit; not in peak hours if a
 practicable alternative exists, unless mobility is unaffected. -/
-def obstructionPermitIssuable (complete avoidable inconvenienceOutweighs peak alternative
-    mobilityUnaffected : Bool) : Bool :=
-  complete && !avoidable && !inconvenienceOutweighs && (!peak || !alternative || mobilityUnaffected)
+def obstructionPermitIssuable (complete materiallyUntruthful avoidable inconvenienceOutweighs peak
+    alternative mobilityUnaffected : Bool) : Bool :=
+  complete && !materiallyUntruthful && !avoidable && !inconvenienceOutweighs &&
+    (!peak || !alternative || mobilityUnaffected)
 
 /-- § 40-375(a): "$100,000.00 for property damage, per occurrence, ...
 $250,000.00, per person, and $500,000.00, per occurrence, for bodily injury";
-15 days' notice of cancellation. Cents. -/
-def obstructionInsuranceOk (property perPerson perOccurrence : Cents) (noticeDays : Nat) : Bool :=
+"with an endorsement for any liability assumed under this article"; "a provision
+designating the city as an additional insured"; 15 days' notice of cancellation.
+Cents. -/
+def obstructionInsuranceOk (property perPerson perOccurrence : Cents) (noticeDays : Nat)
+    (assumedLiabilityEndorsed cityAdditionalInsured : Bool) : Bool :=
   dollars 100_000 ≤ property && dollars 250_000 ≤ perPerson && dollars 500_000 ≤ perOccurrence &&
-    15 ≤ noticeDays
+    15 ≤ noticeDays && assumedLiabilityEndorsed && cityAdditionalInsured
 
 /-- § 40-375(b): lapsed cover voids the permit; "No work may be performed on any
 excavation" while proof is not on file. -/
@@ -349,6 +419,54 @@ def mustStore (value : Nat) (perishable identifiableOwner : Bool) : Bool :=
 with fiber in the way and no franchise commits the offense. -/
 example : franchiseOffense { resellerOnly := true, ownsFacilitiesInWay := false } = false := by decide
 example : franchiseOffense {} = true := by decide
+/-- Resale over facilities no franchise covers is not exempt. -/
+example : franchiseOffense { resellerOnly := true, resaleCovered := false, ownsFacilitiesInWay := false } =
+    true := by decide
+example : useInUnstatedManner true false = true ∧ useInUnstatedManner true true = false := by decide
+
+/-- § 40-335(b): inspection the day after notice is too soon; on day 30 it is not. -/
+example : recordsInspectionNoticeOk 0 1 = false ∧ recordsInspectionNoticeOk 0 30 = true ∧
+    thirtyDayNoticeOk 0 30 = true ∧ thirtyDayNoticeOk 0 31 = false := by decide
+
+/-- § 40-336(4)d.: unpaid fees excuse a refusal. -/
+example : mayWithholdForUnpaidFees false = true ∧ mayWithholdForUnpaidFees true = false := by decide
+
+/-- § 40-342.1(h): a denial on 1 March 2027 bars a new application until 1 March
+2028, 366 days on. -/
+example : reapplicationAllowed (date 2027 3 1) (date 2028 2 29) false = false ∧
+    reapplicationAllowed (date 2027 3 1) (date 2028 3 1) false = true := by decide
+
+/-- § 40-342.1(i): a private utility's structure need not be moved. -/
+example : encroachmentLate 0 31 false = true ∧ encroachmentLate 0 31 false true = false := by decide
+
+/-- § 40-346(c)(5): signs are optional, but a sign on one side only fails. -/
+example : privateAccessOk true true true true = true ∧
+    privateAccessOk true true true true (some ⟨true, false, true⟩) = false ∧
+    privateAccessOk true true true true (some ⟨true, true, true⟩) = true := by decide
+
+/-- § 40-353(c)(1): a petition with no street-boundary description fails. -/
+example : petitionOk ⟨false, true, 20, 100, 60, 90⟩ = false ∧
+    petitionOk ⟨true, false, 20, 100, 60, 90⟩ = false ∧
+    petitionOk ⟨true, true, 20, 100, 60, 90⟩ = true := by decide
+
+/-- § 40-354(c): published but never posted on site is not enforceable. -/
+example : rulesEnforceable (some 0) none 10 = false ∧ rulesEnforceable (some 0) (some 0) 10 = true ∧
+    rulesEnforceable (some 0) (some 1) 10 = false := by decide
+
+/-- § 40-365(d): only a permit needed for departmental functions can be waived. -/
+example : permitConditionsWaivable true true = true ∧ permitConditionsWaivable true false = false := by
+  decide
+
+/-- § 40-373(a)(1): a materially untruthful application is refused though complete. -/
+example : obstructionPermitIssuable true true false false false false false = false ∧
+    obstructionPermitIssuable true false false false false false false = true := by decide
+
+/-- § 40-375(a): the limits alone are not enough without the city as additional
+insured. -/
+example : obstructionInsuranceOk (dollars 100_000) (dollars 250_000) (dollars 500_000) 15 true false =
+      false ∧
+    obstructionInsuranceOk (dollars 100_000) (dollars 250_000) (dollars 500_000) 15 true true =
+      true := by decide
 
 set_option maxRecDepth 100000 in
 /-- § 40-335(c): $10,000 late for a year at 12 percent compounded daily comes to
@@ -409,14 +527,17 @@ example : peakHours true 0 (hm 8 0) false false = true ∧ peakHours true 0 (hm 
   decide
 
 /-- § 40-362(b)(16) cites § 40-376 for a definition of "emergency"; § 40-361 is
-the section that defines it. Both are written out here. -/
+the section that defines it. The statement checks only that both are among the
+sections read and that there are sixteen defenses; what either section contains
+is read from the text, not proved. -/
 theorem emergency_defined_elsewhere :
     houstonCites.contains "40-361" = true ∧ houstonCites.contains "40-376" = true ∧
     obstructionDefenses.length = 16 := by decide
 
-/-- § 40-362(b)(8) cites § 40-27 for a "street function" authorization; § 40-27
-prohibits impeding and blocking and authorizes no function. -/
-theorem sec_40_27_authorizes_nothing : obstructionDefenses.contains 8 = true := by decide
+/-- § 40-362(b)(8), which cites § 40-27 for a "street function" authorization, is
+among the defenses. That § 40-27 authorizes no function is read from its text,
+not proved. -/
+theorem defense_8_listed : obstructionDefenses.contains 8 = true := by decide
 
 /-- A defense helps only with the official's rules complied with. -/
 example : obstructionOffense false (some 5) true = false ∧ obstructionOffense false (some 5) false = true ∧
@@ -433,16 +554,28 @@ example : obstructionFineRange 5 = (dollars 1_000, dollars 2_500) := by decide
 weeks and two blocks. -/
 example : obstructionFee 100_00 8 1 2 = 400_00 := by decide
 
+/-- §§ 40-371, 40-376(a): an exempt applicant and an emergency obstruction pay
+nothing. -/
+example : obstructionFee 100_00 3 1 1 false true = 0 ∧ obstructionFee 100_00 3 1 1 true = 0 ∧
+    obstructionFee 100_00 3 1 1 = 100_00 := by decide
+
 /-- § 40-371(4): the shares add to the whole for revenue in whole dollars. -/
 theorem fee_split_adds_up (d : Nat) : (feeSplit (100 * d)).1 + (feeSplit (100 * d)).2 = 100 * d := by
   show 100 * d * 85 / 100 + 100 * d * 15 / 100 = 100 * d
   omega
 
 /-- § 40-371(3): a general permit cannot take a CBD lane at peak, nor leave a
-four-lane road with one lane open outside the CBD. -/
-example : generalPermitLanesOk true true 4 3 false = false ∧
-    generalPermitLanesOk false false 4 1 false = false ∧
-    generalPermitLanesOk false false 2 1 false = true := by decide
+four-lane road with one direction closed outside the CBD, even with two lanes
+open the other way; a two-lane road keeps one. -/
+example : generalPermitLanesOk true false true 4 [2, 1] false false = false ∧
+    generalPermitLanesOk false false false 4 [2, 0] false false = false ∧
+    generalPermitLanesOk false false false 4 [1, 1] false false = true ∧
+    generalPermitLanesOk false false false 2 [1, 0] false false = true := by decide
+
+/-- a. and d.: not at peak on a transit corridor outside the CBD, and never across
+a parade. -/
+example : generalPermitLanesOk false true true 4 [1, 1] false false = false ∧
+    generalPermitLanesOk false false false 4 [1, 1] false true = false := by decide
 
 /-- § 40-372: nine business days is late without approval. -/
 example : applicationTimely 9 false = false ∧ applicationTimely 9 true = true := by decide
@@ -453,7 +586,8 @@ theorem uninsured_obstruction_reading :
     workBarredLiteral false false = false ∧ permitValidInsurance false = false := by decide
 
 /-- § 40-377(a) points to § 40-365 for posting rules; the regulations section is
-§ 40-366, which this file does not write out (it only authorizes rules). -/
+§ 40-366, which this file does not write out (it only authorizes rules). The
+statement checks only which of the two this file reads. -/
 theorem posting_rules_cross_reference :
     houstonCites.contains "40-365" = true ∧ houstonCites.contains "40-366" = false := by decide
 
@@ -481,6 +615,20 @@ def adultAge : OpenQuestion where
     a signer who is exactly 18?"
   assumed := "Both readings are modelled (`adultInclusive`, `adultStrict`)."
 
+def calendarYear : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 1-2, 40-342.1(h): when a calendar year runs from a \
+    29 February, does it end on 28 February or on 1 March?"
+  assumed := "On 28 February (`plusYears`)."
+
+def peakLaneMinimum : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 40-371(3)c: outside the CBD and the corridors named in a., \
+    do the lane minimums stated for off peak hours also bind at peak?"
+  assumed := "Yes."
+
+theorem calendarYear_settled : Settled calendarYear := sorry
+theorem peakLaneMinimum_settled : Settled peakLaneMinimum := sorry
 theorem emergencyCrossRef_settled : Settled emergencyCrossRef := sorry
 theorem adultAge_settled : Settled adultAge := sorry
 

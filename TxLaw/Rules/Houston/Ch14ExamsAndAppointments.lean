@@ -43,28 +43,28 @@ What the text leaves open, each stated as a theorem:
 * **Promotion first, or the reemployment list first?** § 14-111(c) fills
   vacancies "by promotion, except when the commission deems" otherwise;
   § 14-111(d) certifies, first, "Former regular employees on a reemployment
-  list", and only then "Regular employees on the appropriate promotion list";
-  § 14-142 bars certifying other names until the laid-off have had their
-  chance. With both lists non-empty and no commission finding, (c) points to
-  the promotion list and (d) to the reemployment list
-  (`promotion_or_reemployment_first`). The likelier reading lets (d) and
-  § 14-142, the specific rules on order and on laid-off employees, govern, with
-  (c) stating the general preference among the other sources; the text does
-  not say so.
+  list", "subject to the limitations of the preceding section". Read alone, (c)
+  points to the promotion list when the commission finds nothing
+  (`promotion_or_reemployment_first`). § 14-142 bars it: "no other names shall
+  be certified" until the laid-off have had "a reasonable opportunity to accept
+  reemployment", so the reemployment list comes first
+  (`reemployment_bars_other_names`), subject to § 14-142's numbered exceptions.
 * **Probation absences are a cliff.** § 14-124(a): an absence without pay "for
   a period of over 30 calendar days" does not count toward probation. Thirty
   days away extends nothing; thirty-one extend probation by all thirty-one
   (`probation_absence_cliff`). § 14-73(b), for longevity, excludes only "the
   period in excess of 90 days" (`longevity_leave_no_cliff`).
-* **Promotional ties can survive both tiebreaks.** § 14-101 breaks a tie on
+* **A promotional tie that survives both tiebreaks.** § 14-101 breaks a tie on
   the promotional list by performance rating, then seniority, and stops there
-  (`promotional_tie_can_remain`); § 14-99(b) breaks original-list ties by
-  order of application, which is always strict.
+  (`promotional_tie_can_remain`). § 14-99(a)-(b) speaks of the list made from
+  "each examination" and orders equal ratings by order of application. A
+  choice: § 14-99(b) decides what § 14-101 leaves tied (`promotionalListOrder`).
 
 Not modelled: the commission's classification powers and their judgment
 (§§ 14-56, 14-57, 14-59, 14-61 to 14-63, 14-65); the content of examinations
 (§§ 14-83, 14-85, 14-88); the director's forms and procedures (§§ 14-110,
-14-116, 14-123, 14-132, 14-133). Holidays are not counted as non-business days
+14-116, 14-123, 14-132, 14-133); § 14-142's numbered exceptions to the
+reemployment list's priority. Holidays are not counted as non-business days
 in § 14-91; city holidays would only lengthen the gap. A reading aid, not
 legal advice.
 -/
@@ -83,9 +83,9 @@ def cites : List (Code × String) := [(.LG, "143.047"), (.LG, "143.027"), (.LG, 
 /-- The Houston sections this file reads. -/
 def houstonCites : List String :=
   ["14-58", "14-60", "14-64", "14-72", "14-73", "14-74", "14-79", "14-80", "14-81",
-   "14-84", "14-86", "14-87", "14-89", "14-91", "14-92", "14-93", "14-99", "14-100",
+   "14-84", "14-86", "14-87", "14-88", "14-89", "14-91", "14-92", "14-93", "14-99", "14-100",
    "14-101", "14-102", "14-103", "14-104", "14-111", "14-112", "14-113", "14-114",
-   "14-115", "14-122", "14-124", "14-125", "14-126", "14-131", "14-134"]
+   "14-115", "14-122", "14-124", "14-125", "14-126", "14-131", "14-134", "14-142"]
 
 #guard houstonCites.all fun l =>
   TxLaw.Houston.Gen.code.any fun ch => ch.sections.any fun s => s.label == l
@@ -122,10 +122,24 @@ without pay, in days; `other` is time out of the city's service. -/
 def serviceDays (calendarDays : Nat) (lwop : List Nat) (other : Nat) : Nat :=
   calendarDays - (lwop.map (fun d => d - 90)).sum - other
 
+/-- § 14-73(b): the day from which the one-year periods of actual service run.
+**A choice:** each day that does not count moves the hire date one day later. -/
+def serviceStart (hired : Day) (lwop : List Nat) (other : Nat) : Day :=
+  hired.plus ((lwop.map (fun d => d - 90)).sum + other)
+
+/-- The one-year periods of service completed by `today`, counted no further
+than the 25 that reach the cap. § 1-2: "year" means a calendar year, so a period
+is complete on the anniversary of `start` (28 February for a 29 February start,
+as `plusYears` counts). -/
+def yearsOfService (start today : Day) : Nat :=
+  (List.range 25).countP fun i => decide (plusYears start (i + 1) ≤ today)
+
 /-- § 14-73(a): "$2.00 per bi-weekly pay period for each one year period of
 actual service", and "shall not exceed $50.00 per bi-weekly pay period". Cents
-per pay period. **A choice:** a year of service is 365 days. -/
-def longevityPay (serviceDays : Nat) : Cents := min (2_00 * (serviceDays / 365)) 50_00
+per pay period: the rate earned on `today`. (b) makes it effective only "on the
+first day of the first pay period following the employee's anniversary date of
+employment"; pay periods are not facts here, so that start is not modelled. -/
+def longevityPay (start today : Day) : Cents := min (2_00 * yearsOfService start today) 50_00
 
 /-! ### § 14-74: shift differential -/
 
@@ -154,15 +168,27 @@ officers". Cents per hour. -/
 def differential : Shift → Cents
   | .day => 0 | .second => 25 | .third => 35
 
-/-- Every differential a shift starting at `s` could claim. -/
+/-- § 14-74(b), (c): what an employee on `shift` is paid under this section:
+only "full-time regular employees of the city, other than fire fighters and
+police officers". -/
+def differentialPaid (fullTimeRegular fireFighterOrPolice : Bool) (shift : Shift) : Cents :=
+  if fullTimeRegular && !fireFighterOrPolice then differential shift else 0
+
+/-- Every differential a shift starting at `s` could claim, for an employee
+§ 14-74 covers. -/
 def differentials (s : Nat) : List Cents := (shiftsOf s).map differential
 
 /-! ## 2. Examinations: §§ 14-79 to 14-93 -/
 
-/-- § 14-79: no appointment "until he shall have signed a completed application
-..., qualified by passing the required examination, and been certified". -/
-def mayBeAppointed (signedApplication passed certified : Bool) : Bool :=
-  signedApplication && passed && certified
+/-- § 14-79: no appointment, "except as otherwise provided for by law, until he
+shall have signed a completed application ..., qualified by passing the
+required examination, and been certified". The exception covers, for example,
+an emergency placement "without regard to the rules governing other
+appointments" (§ 14-113(d)) and the director's appointment of "any qualified
+person" when there are no eligibles (§ 14-111(f)). -/
+def mayBeAppointed (signedApplication passed certified : Bool)
+    (otherwiseProvidedByLaw : Bool := false) : Bool :=
+  otherwiseProvidedByLaw || (signedApplication && passed && certified)
 
 /-- § 14-80: "Public notice of competitive group examinations shall be given at
 least seven calendar days prior", unless waived for "special examinations" where
@@ -238,12 +264,21 @@ submitted". `a` ranks above `b`. -/
 def aboveOriginal (a b : Candidate) : Bool :=
   b.rating < a.rating || (a.rating == b.rating && a.appliedOrder < b.appliedOrder)
 
-/-- § 14-101: on a promotional list, ties go to "the higher performance rating",
-then "greater seniority". -/
+/-- § 14-101's own steps: on a promotional list, ties go to "the higher
+performance rating", then "greater seniority". -/
 def abovePromotional (a b : Candidate) : Bool :=
   b.rating < a.rating ||
   (a.rating == b.rating && (b.performance < a.performance ||
     (a.performance == b.performance && b.seniority < a.seniority)))
+
+/-- The promotional list's order: § 14-101, then, for candidates it leaves tied,
+§ 14-99(b)'s "order in which the application was submitted". A choice:
+§ 14-99(a) speaks of the list from "each examination", so (b) fills what
+§ 14-101 leaves open. -/
+def promotionalListOrder (a b : Candidate) : Bool :=
+  abovePromotional a b ||
+  (a.rating == b.rating && a.performance == b.performance && a.seniority == b.seniority &&
+    a.appliedOrder < b.appliedOrder)
 
 /-- § 14-100: "All lists of eligibles shall remain in existence for one year
 unless sooner exhausted"; § 14-102(a): a laid-off employee's name "shall remain
@@ -253,14 +288,21 @@ def listLifeMonths : Nat := 12
 def listAlive (monthsSinceMade : Nat) (exhausted : Bool) : Bool :=
   monthsSinceMade < listLifeMonths && !exhausted
 
-/-- § 14-103: the reasons a name may be removed. -/
+/-- The reasons a name may be removed: the eight of § 14-103;
+`examinationOffense`, § 14-104 ("In all cases, violation of this rule may
+result in removal of the offending employee or candidate from all lists of
+eligibles"); and `rejectionGround`, § 14-84(c) (on a ground for rejecting an
+application, the commission "may cancel the eligibility" of one already on a
+list); and `listError`, § 14-88 (the commission may "correct, amend, or revoke
+any ... list ... when it appears that an error or injustice has been done";
+its striking of an incapacitated eligible falls under `unqualified`). -/
 inductive RemovalReason where
   | noInterview | declined | notLocated | continuedUnavailable | noReportAfterAppointment
   | death | lostWorkAuthority | unqualified
+  | examinationOffense | rejectionGround | listError
   deriving DecidableEq, Repr
 
-/-- § 14-103: the list of reasons is closed ("for any of the following reasons").
--/
+/-- Removal needs one of the reasons above. -/
 def mayRemove (r : Option RemovalReason) : Bool := r.isSome
 
 /-- § 14-104: what follows a violation of the examination rule, by who committed it. -/
@@ -288,10 +330,14 @@ def consequence : Violator → Consequence
 ... reemployment list ... (2) ... promotion list ... (3) ... reappointment ...
 (4) ... original employment list. All names on one of such lists shall be
 exhausted before names from another list may be certified". `n` is "the
-necessary number prescribed in subsection (a)", which (a) does not give. -/
+necessary number prescribed in subsection (a)", which (a) does not give.
+§ 14-142 limits the order: "no other names shall be certified" until the
+laid-off have had "a reasonable opportunity to accept reemployment", so while
+any are still waiting (`reemployment`) no other list tops theirs up. -/
 def certify (n : Nat) (reemployment promotion reappointment original : List String) :
     List String :=
-  (reemployment ++ promotion ++ reappointment ++ original).take n
+  if !reemployment.isEmpty then reemployment.take n
+  else (promotion ++ reappointment ++ original).take n
 
 /-- Which list is drawn on first. -/
 inductive Source where
@@ -306,16 +352,28 @@ def firstSourceD (reemployment promotion reappointment original : List String) :
   else if !original.isEmpty then .original
   else .none
 
-/-- § 14-111(c): "Vacancies ... shall be filled by promotion, except when the
-commission deems that the interests of the city may be served better" by
-demotion, transfer, reemployment or original employment. -/
+/-- § 14-111(c) read alone: "Vacancies ... shall be filled by promotion, except
+when the commission deems that the interests of the city may be served better"
+by demotion, transfer, reemployment or original employment. § 14-142 limits it:
+`firstSource`. -/
 def firstSourceC (promotion : List String) (commissionDeemsOtherwise : Bool) (other : Source) :
     Source :=
   if commissionDeemsOtherwise || promotion.isEmpty then other else .promotion
 
+/-- § 14-142 over § 14-111(c): while anyone laid off has not yet had "a
+reasonable opportunity to accept reemployment", "no other names shall be
+certified". `reemployment` lists those still waiting, after any exception of
+§ 14-142(1)-(3) the commission has approved. -/
+def firstSource (reemployment promotion : List String) (commissionDeemsOtherwise : Bool)
+    (other : Source) : Source :=
+  if !reemployment.isEmpty then .reemployment
+  else firstSourceC promotion commissionDeemsOtherwise other
+
 /-- § 14-112: "An appointment shall become effective as of the date on which the
 appointee enters upon duty." -/
-def effectiveDay (appointedDay enteredDutyDay : Nat) : Nat := max appointedDay enteredDutyDay
+def effectiveDay (_appointedDay enteredDutyDay : Nat) : Nat := enteredDutyDay
+
+#guard effectiveDay 10 5 == 5 && effectiveDay 5 10 == 10
 
 /-- § 14-113(c): "No temporary appointment shall be made for a period of more
 than six months, but may be extended by the commission". -/
@@ -360,20 +418,21 @@ def interDepartmentTransferOk (commission fromDirector toDirector : Bool) : Bool
 /-! ## 5. Probation and promotion: §§ 14-122 to 14-134 -/
 
 /-- § 14-122(a): "a probationary period of 12 consecutive months"; (b) "an
-additional probationary period of six months" on promotion. Days, with
-**a choice:** a month of 365/12 days, so 12 months is 365 days and six 183
-(rounded up). -/
-def probationDays (promotion : Bool) : Nat := if promotion then 183 else 365
+additional probationary period of six months" on promotion. § 1-2 makes a month
+a calendar month. The length in days of the period beginning on `start`. -/
+def probationDays (promotion : Bool) (start : Day) : Nat :=
+  daysBetween start (plusMonths start (if promotion then 6 else 12))
 
 /-- § 14-124(a): an absence without pay "for a period of over 30 calendar days
 ... shall not count", and the time must be served again. Days of probation
 needed with one such absence of `absent` days. -/
-def probationWithAbsence (promotion : Bool) (absent : Nat) : Nat :=
-  probationDays promotion + (if 30 < absent then absent else 0)
+def probationWithAbsence (promotion : Bool) (start : Day) (absent : Nat) : Nat :=
+  probationDays promotion start + (if 30 < absent then absent else 0)
 
 /-- § 14-124(b): a transfer to another department during probation starts "a
 new probationary period at the time of his transfer". Days still to serve. -/
-def remainingAfterTransfer (promotion : Bool) (_served : Nat) : Nat := probationDays promotion
+def remainingAfterTransfer (promotion : Bool) (transfer : Day) (_served : Nat) : Nat :=
+  probationDays promotion transfer
 
 /-- § 14-125(a): a probationer removed "shall not be entitled to a review or
 hearing before the commission"; (b) one removed from a promotion is "restored to
@@ -384,15 +443,37 @@ def hearingOnRemoval (onProbation : Bool) : Bool := !onProbation
 def restoredToFormer (removedFromPromotion consentsOtherwise : Bool) : Bool :=
   removedFromPromotion && !consentsOtherwise
 
-/-- § 14-126: credit toward probation for prior service, granted "all or a
-portion of his prior service time or none". Days of probation left. -/
-def probationAfterCredit (credited : Nat) : Nat := 365 - min credited 365
+/-- § 14-126: what the section asks before any credit. -/
+structure PriorService where
+  /-- the position "was not theretofore subject to civil service protections"
+  and council or commission action made it a civil service position -/
+  newlyCivilService : Bool
+  /-- "the incumbent thereof qualifies for and continues to hold such position" -/
+  incumbentQualifies : Bool
+  /-- "without a break in service" -/
+  noBreakInService : Bool
+  departmentDirectorRecommends : Bool
+  directorRecommends : Bool
+  /-- the finding that duties "have not substantially changed" -/
+  dutiesNotSubstantiallyChanged : Bool
+  deriving DecidableEq, Repr
+
+def PriorService.creditAvailable (p : PriorService) : Bool :=
+  p.newlyCivilService && p.incumbentQualifies && p.noBreakInService &&
+  p.departmentDirectorRecommends && p.directorRecommends && p.dutiesNotSubstantiallyChanged
+
+/-- § 14-126: the commission may credit "all or a portion of his prior service
+time or none" toward the appointment probation. `credited` is what it grants;
+`start` is when that probation began. Days of probation left. -/
+def probationAfterCredit (p : PriorService) (start : Day) (credited : Nat) : Nat :=
+  probationDays false start - (if p.creditAvailable then credited else 0)
 
 /-- § 14-131: "Promotions shall involve a definite change in duties or an
 increase in responsibilities and an increase in pay grade and shall not be made
-merely for the purpose of effecting an increase in compensation." -/
-def validPromotion (dutiesChange gradeUp merelyForPay : Bool) : Bool :=
-  dutiesChange && gradeUp && !merelyForPay
+merely for the purpose of effecting an increase in compensation." **A choice:**
+the pay grade goes with either alternative (compare § 14-115(c)). -/
+def validPromotion (dutiesChange moreResponsibility gradeUp merelyForPay : Bool) : Bool :=
+  (dutiesChange || moreResponsibility) && gradeUp && !merelyForPay
 
 /-- § 14-134: a temporary promotion "shall continue only during such period of
 sickness, disability or other absence". -/
@@ -403,12 +484,25 @@ def temporaryPromotionContinues (absenceContinues : Bool) : Bool := absenceConti
 /-! ### Pay -/
 
 /-- Longevity reaches its $50 cap at 25 years and stays there. -/
-theorem longevity_caps_at_25 (d : Nat) (h : 25 * 365 ≤ d) : longevityPay d = 50_00 := by
-  simp only [longevityPay]
-  have : 25 ≤ d / 365 := (Nat.le_div_iff_mul_le (by decide)).mpr (by omega)
-  exact Nat.min_eq_right (by omega)
+theorem longevity_caps_at_25 (start today : Day) (h : plusYears start 25 ≤ today) :
+    longevityPay start today = 50_00 := by
+  have h25 : yearsOfService start today = 25 := by
+    have : yearsOfService start today = (List.range 25).length := by
+      refine List.countP_eq_length.mpr fun i hi => decide_eq_true ?_
+      have hi' : i + 1 ≤ 25 := List.mem_range.mp hi
+      exact Nat.le_trans (plusYears_mono hi' (Nat.le_refl start.n)) h
+    simpa using this
+  simp only [longevityPay, h25]
+  decide
 
-example : longevityPay (24 * 365) = 48_00 ∧ longevityPay (365 - 1) = 0 := by decide
+/- A year from 1 March 2027 takes in 29 February 2028: 365 days served is not
+yet a year. -/
+example : longevityPay (date 2027 3 1) (date 2028 2 29) = 0 ∧
+    longevityPay (date 2027 3 1) (date 2028 3 1) = 2_00 := by decide
+
+example : longevityPay (date 2000 1 1) (date 2024 1 1) = 48_00 ∧
+    longevityPay (serviceStart (date 2027 3 1) [120] 0) (date 2028 3 30) = 0 ∧
+    longevityPay (serviceStart (date 2027 3 1) [120] 0) (date 2028 3 31) = 2_00 := by decide
 
 /-- A leave without pay of 120 days removes 30 days of service; one of 90 removes
 none: no cliff. -/
@@ -443,6 +537,11 @@ theorem exclusive_reading_gaps :
     shiftsOfExclusive (hm 5 0) = [] ∧ shiftsOfExclusive (hm 12 0) = [] ∧
     shiftsOfExclusive (hm 18 0) = [] := by decide
 
+/-- A police officer or a part-time employee on the third shift gets nothing
+under § 14-74. -/
+example : differentialPaid true false .third = 35 ∧ differentialPaid true true .third = 0 ∧
+    differentialPaid false false .third = 0 := by decide
+
 /-! ### Examinations -/
 
 /-- Notice of results on Friday 11 December 2026: the five-business-day review
@@ -459,11 +558,22 @@ example : reviewLastDay (date 2026 12 7) = date 2026 12 14 ∧
     appealLastDay (date 2026 12 7) = date 2026 12 12 := by decide
 
 /-- Whatever the weekday of the notice, the review window ends no earlier than
-the appeal window, and on every weekday but Saturday later. -/
+the appeal window. -/
 theorem review_never_shorter :
     (List.range 7).all (fun i =>
       let d : Day := (date 2026 12 7).plus i
       decide (appealLastDay d ≤ reviewLastDay d)) = true := by decide
+
+/-- It ends strictly later on every day of the week but Sunday, when both end
+on the following Friday. -/
+theorem review_longer_except_sunday :
+    (List.range 7).all (fun i =>
+      let d : Day := (date 2026 12 7).plus i
+      decide (appealLastDay d < reviewLastDay d) == (d.weekday != 6)) = true := by decide
+
+/-- An emergency placement needs none of the three § 14-79 steps. -/
+example : mayBeAppointed false false false = false ∧
+    mayBeAppointed false false false true = true := by decide
 
 /-- Default passing grade 70. -/
 example : passes none 70 = true ∧ passes none 69 = false ∧ passes (some 60) 65 = true := by decide
@@ -480,12 +590,19 @@ theorem original_ties_broken (a b : Candidate) (h : a.appliedOrder ≠ b.applied
   simp only [aboveOriginal, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   omega
 
-/-- On a promotional list, equal rating, performance and seniority leave the
-two unordered. -/
+/-- Under § 14-101 alone, equal rating, performance and seniority leave the two
+unordered. -/
 theorem promotional_tie_can_remain :
     let a : Candidate := ⟨85, 1, 4, 10⟩
     let b : Candidate := ⟨85, 2, 4, 10⟩
     abovePromotional a b = false ∧ abovePromotional b a = false := by decide
+
+/-- With § 14-99(b) behind it, the earlier application ranks higher. -/
+example : promotionalListOrder ⟨85, 1, 4, 10⟩ ⟨85, 2, 4, 10⟩ = true ∧
+    promotionalListOrder ⟨85, 2, 4, 10⟩ ⟨85, 1, 4, 10⟩ = false := by decide
+
+/-- An examination offense is a ground for removal; no ground, no removal. -/
+example : mayRemove (some .examinationOffense) = true ∧ mayRemove none = false := by decide
 
 /-- A list made 12 months ago has expired. -/
 example : listAlive 11 false = true ∧ listAlive 12 false = false := by decide
@@ -494,18 +611,30 @@ example : listAlive 11 false = true ∧ listAlive 12 false = false := by decide
 
 /-- How many are certified depends on a number § 14-111(a) does not state. -/
 theorem certified_count_is_unstated :
-    certify 1 ["R"] ["P1", "P2"] [] ["O"] = ["R"] ∧
-    certify 3 ["R"] ["P1", "P2"] [] ["O"] = ["R", "P1", "P2"] := by decide
+    certify 1 [] ["P1", "P2"] [] ["O"] = ["P1"] ∧
+    certify 3 [] ["P1", "P2"] [] ["O"] = ["P1", "P2", "O"] := by decide
 
 /-- A name from the original list is certified only once all earlier lists are
 used up. -/
-example : certify 4 ["R"] ["P1", "P2"] [] ["O1", "O2"] = ["R", "P1", "P2", "O1"] := by decide
+example : certify 3 [] ["P1", "P2"] [] ["O1", "O2"] = ["P1", "P2", "O1"] := by decide
+
+/-- While a laid-off employee is still waiting, no other name is certified with
+his, even short of the number wanted (§ 14-142). -/
+example : certify 4 ["R"] ["P1", "P2"] [] ["O1", "O2"] = ["R"] := by decide
 
 /-- With a reemployment list and a promotion list both standing, and no
-commission finding, § 14-111(c) points to promotion and (d) to reemployment. -/
+commission finding, § 14-111(c) read alone points to promotion and (d) to
+reemployment. -/
 theorem promotion_or_reemployment_first :
     firstSourceC ["P"] false .reemployment = .promotion ∧
     firstSourceD ["R"] ["P"] [] [] = .reemployment := by decide
+
+/-- § 14-142 settles it: while anyone laid off is still waiting, the
+reemployment list comes first, whatever the promotion list holds and whatever
+the commission deems. -/
+theorem reemployment_bars_other_names (r : String) (rs ps : List String) (deems : Bool)
+    (other : Source) : firstSource (r :: rs) ps deems other = .reemployment := by
+  simp [firstSource]
 
 /-- A move between classes is exactly one of promotion, demotion or lateral. -/
 theorem move_trichotomy (a b : Cents) :
@@ -529,19 +658,34 @@ example : temporaryOk 7 false = false ∧ temporaryOk 6 false = true := by decid
 
 /-! ### Probation -/
 
+/-- Six calendar months from 1 January 2027 are 181 days; twelve from 1 March
+2027 take in a 29 February and are 366. -/
+example : probationDays true (date 2027 1 1) = 181 ∧
+    probationDays false (date 2027 3 1) = 366 := by decide
+
 /-- An absence of 30 days without pay extends probation not at all; 31 days
 extends it by 31. -/
 theorem probation_absence_cliff :
-    probationWithAbsence false 30 = 365 ∧ probationWithAbsence false 31 = 396 := by decide
+    probationWithAbsence false (date 2026 1 1) 30 = 365 ∧
+    probationWithAbsence false (date 2026 1 1) 31 = 396 := by decide
 
 /-- A transfer after eleven months starts the year again. -/
-example : remainingAfterTransfer false 335 = 365 := by decide
+example : remainingAfterTransfer false (date 2026 1 1) 335 = 365 := by decide
+
+/-- Credit is open for a newly redesignated position, not for one that was
+always civil service. -/
+example : probationAfterCredit ⟨true, true, true, true, true, true⟩ (date 2026 1 1) 100 = 265 ∧
+    probationAfterCredit ⟨false, true, true, true, true, true⟩ (date 2026 1 1) 100 = 365 := by
+  decide
 
 /-- A probationer gets no commission hearing on removal. -/
 example : hearingOnRemoval true = false := by decide
 
-/-- A promotion made only to raise pay is not a promotion under § 14-131. -/
-example : validPromotion true true true = false := by decide
+/-- A promotion made only to raise pay is not a promotion under § 14-131. More
+responsibility with a higher pay grade is enough without a change in duties. -/
+example : validPromotion true true true true = false ∧
+    validPromotion false true true false = true ∧
+    validPromotion true false false false = false := by decide
 
 /-! ### Questions for case law -/
 
@@ -564,11 +708,37 @@ def certificationOrder : OpenQuestion where
   sections := [(.LG, "51.001")]
   question := "Houston Code § 14-111(c)–(d): when both a reemployment list and a \
     promotion list exist, which is certified first absent a commission finding?"
-  assumed := "Both are modelled (`firstSourceC`, `firstSourceD`); neither is taken as the law."
+  assumed := "The reemployment list, under § 14-142's bar on certifying other names \
+    (`firstSource`)."
 
+def promotionalResidualTie : OpenQuestion where
+  sections := [(.LG, "51.001")]
+  question := "Houston Code §§ 14-99(b) and 14-101: when two candidates on a promotional \
+    list are equal in rating, performance rating and seniority, does order of application \
+    decide?"
+  assumed := "Yes, § 14-99(b) fills the gap (`promotionalListOrder`)."
+
+def promotionElements : OpenQuestion where
+  sections := [(.LG, "51.001")]
+  question := "Houston Code § 14-131: in 'a definite change in duties or an increase in \
+    responsibilities and an increase in pay grade', is a higher pay grade needed when \
+    there is a definite change in duties?"
+  assumed := "Yes, with either alternative (`validPromotion`)."
+
+def longevityYears : OpenQuestion where
+  sections := [(.LG, "51.001")]
+  question := "Houston Code § 14-73: how does leave that does not count move the end of \
+    'each one year period of actual service', and when is a period complete for an \
+    employee hired on 29 February?"
+  assumed := "Each uncounted day moves the hire date a day later (`serviceStart`); the \
+    anniversary of 29 February is 28 February (`yearsOfService`)."
+
+theorem longevityYears_settled : Settled longevityYears := sorry
+theorem promotionElements_settled : Settled promotionElements := sorry
 theorem shiftBetween_settled : Settled shiftBetween := sorry
 theorem fiveDays_settled : Settled fiveDays := sorry
 theorem certificationOrder_settled : Settled certificationOrder := sorry
+theorem promotionalResidualTie_settled : Settled promotionalResidualTie := sorry
 
 end CaseLaw
 

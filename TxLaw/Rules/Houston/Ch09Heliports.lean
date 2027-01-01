@@ -16,7 +16,7 @@ out by Ord. No. 2015-1103 and amended by Ord. No. 2018-11), in three passes:
    week apart, the five-day windows), the § 9-320 500-foot restricted license,
    the § 9-321 temporary licenses, the § 9-323 noise test, the § 9-324 terms and
    deposit, the § 9-325 hearing notice and grant conditions, the § 9-327 annual
-   inspection, § 9-328 renewal, the § 9-329 hearing and emergency suspension,
+   inspection and refused-entry offense, § 9-328 renewal, the § 9-329 hearing and emergency suspension,
    the § 9-331 appeal, § 9-332 maintenance, § 9-333 changes, the § 9-334
    insurance, § 9-335 transfer, and the amortization of §§ 9-336 to 9-338.
 3. **Statements and proofs.**
@@ -58,8 +58,12 @@ What the text leaves open, each stated as a theorem:
 
 Choices, each marked "**A choice:**" where made: sound energy is counted in
 units of 10^(L/10) for levels that are multiples of 10 dB, and the 2 dBA test
-uses 10^0.2 ≈ 1.585; "six years to comply" (§ 9-338) runs from annexation; "within" a distance includes it; days are counted under
-§ 1-2.
+uses 10^0.2 ≈ 1.585; "six years to comply" (§ 9-338) is six calendar years
+(§ 1-2) from annexation; "within" a distance includes it; the § 9-329(b) "within
+five days" runs from the director's finding; an existing facility is excused
+during amortization whether or not it has its § 9-336(c) special permit;
+failure to admit the director is a § 9-327 ground for suspension with or without
+a warrant; days are counted under § 1-2.
 
 Not modelled: the design standards and Construction and Fire Code approvals the
 director checks (§ 9-319(a)); whether a site has "excessive safety hazards or a
@@ -127,11 +131,8 @@ def landingOffense (s : Site) (medevac emergency : Bool) : Bool :=
   | .airport | .licensed | .specialPermit | .governmentFacility => false
   | .other => !medevac && !emergency
 
-/-- § 9-317 and § 9-318: a license is required to "construct, establish,
-maintain, or operate" a heliport or helistop, except a facility of the state or
-federal government or a subdivision or agency. -/
-def licenseOffense (operates licensed government : Bool) : Bool :=
-  operates && !licensed && !government
+/-! The § 9-317 license offense is below, after the §§ 9-336 and 9-337 dates it
+turns on. -/
 
 /-! ### § 9-319: notices -/
 
@@ -235,12 +236,25 @@ def mustGrant (distanceOk noiseOk codesOk restOk : Bool) : Bool :=
 least once annually". -/
 def inspectedEnough (inspectionsThisYear : Nat) : Bool := 1 ≤ inspectionsThisYear
 
+/-- § 9-327: "It shall be unlawful to deny the director access to the premises
+after a warrant has been issued." (§ 1-6(a) fine.) Government facilities are
+outside the article (§ 9-318). -/
+def accessOffense (warrantIssued deniedAccess government : Bool) : Bool :=
+  warrantIssued && deniedAccess && !government
+
+/-- § 9-327: "Failure to admit the director shall be grounds for the suspension
+of the license". **A choice:** warrant or not; the sentence follows the two
+about warrants and does not say. -/
+def suspensionForNonAdmission (failedToAdmit : Bool) : Bool := failedToAdmit
+
 /-- § 9-329(b): the hearing "not less than five days after receipt of the
-notice"; an emergency suspension "for up to ten days prior to a hearing"; the
-order "within five days" after the hearing. -/
+notice"; an emergency suspension "for up to ten days prior to a hearing"; and
+"If, after the hearing, the director finds that the license should be revoked or
+suspended, he shall, within five days, issue an order". **A choice:** the five
+days run from the finding, not the hearing. Days numbered from any one start. -/
 def revocationHearingOk (daysAfterNotice : Nat) : Bool := 5 ≤ daysAfterNotice
 def emergencySuspensionOk (days : Nat) : Bool := days ≤ 10
-def orderTimely (daysAfterHearing : Nat) : Bool := daysAfterHearing ≤ 5
+def orderTimely (findingDay orderDay : Nat) : Bool := orderDay ≤ findingDay + 5
 
 /-- Decisions that § 9-331(a) makes appealable. -/
 inductive Decision where
@@ -264,6 +278,18 @@ def councilAppealTimely (days : Nat) : Bool := days ≤ 10
 def maintenanceViolation (safeAndSanitary equipmentWorking : Bool) : Bool :=
   !(safeAndSanitary && equipmentWorking)
 
+/-- § 9-333(a): the changes to a license's terms that need approval. -/
+inductive LicenseChange where
+  | timeOfOperation | frequency | helicopterType | padRelocation
+  deriving DecidableEq, Repr
+
+/-- § 9-333(a): a change "pertaining to the time of operation, the frequency of
+operations, the type of helicopter used ..., or the relocation of the touchdown
+pad shall be submitted to the director for approval before such changes in the
+license are effective". -/
+def operationChangeEffective (_change : LicenseChange) (approvedByDirector : Bool) : Bool :=
+  approvedByDirector
+
 /-- § 9-333(b): a change to the landing surface "submitted in writing to the
 director 30 days prior" and not begun before FAA airspace determination and no
 objection. -/
@@ -283,14 +309,29 @@ def transferOk (daysNotice : Nat) (compliant : Bool) : Bool := 30 ≤ daysNotice
 /-- § 9-336(a): existing facilities need not comply "until November 10, 2021". -/
 def amortizationEnd : Day := date 2021 11 10
 
-/-- § 9-337: after the amortization period, no existing facility is in violation
-"until either the opening of a public use heliport with adequate facilities
-within two miles ... or November 10, 2025 whichever occurs first". `none`: no
-such heliport has opened. -/
+/-- § 9-337: "subsequent to the expiration of the amortization period" no
+existing facility is in violation "until either the opening of a public use
+heliport with adequate facilities within two miles ... or November 10, 2025
+whichever occurs first". An opening before November 10, 2021 does not shorten
+the § 9-336(a) period. `none`: no such heliport has opened. -/
 def complianceDue (publicHeliportOpened : Option Day) : Day :=
   match publicHeliportOpened with
-  | some d => if d.n < (date 2025 11 10).n then d else date 2025 11 10
+  | some d => if d.n < (date 2025 11 10).n then Day.later amortizationEnd d else date 2025 11 10
   | none => date 2025 11 10
+
+/-- §§ 9-317, 9-318: it is unlawful to "construct, establish, maintain, or
+operate" a heliport or helistop without a license, "unless exempted by a
+provision of this article": a government facility; a holder of an unexpired,
+unrevoked special permit (§§ 9-336(c), 9-338; § 9-316(a)(2) treats it like a
+license); and an existing facility (§ 9-336(b)) before its §§ 9-336(a), 9-337
+compliance date. `existingUse` is `some (day, opened)` for an existing facility:
+the day of the operation, and when a public use heliport opened within two
+miles. **A choice:** § 9-336(a) excuses it without the special permit that
+§ 9-336(c) says it "shall" apply for. -/
+def licenseOffense (operates licensed government : Bool) (specialPermit : Bool := false)
+    (existingUse : Option (Day × Option Day) := none) : Bool :=
+  operates && !licensed && !government && !specialPermit &&
+    !existingUse.any fun (day, opened) => day.n < (complianceDue opened).n
 
 /-- § 9-336(e): improvements "destroyed or damaged in excess of 50 percent of the
 value" on the tax rolls "shall not be rebuilt". Percent damaged. -/
@@ -304,10 +345,9 @@ def existingWithinLimits (monthlyOps licensedOps : Nat) (noisierType : Bool) : B
 /-- § 9-338: a facility in territory annexed "subsequent to December 9, 1983"
 must apply "within 60 days of the effective date of annexation", and if it cannot
 comply "shall have six years to comply". The day by which it must comply under
-the six-year reading (365-day years, **A choice:**). -/
+the six-year reading: six calendar years (§ 1-2 "Year, month"). -/
 def annexedApplyBy (annexation : Day) : Day := periodEndStrict annexation 60
--- unlike Common.plusYears, six 365-day years, not calendar years
-def annexedSixYears (annexation : Day) : Day := annexation.plus (6 * 365)
+def annexedSixYears (annexation : Day) : Day := plusYears annexation 6
 
 /-! ## 3. Statements and proofs -/
 
@@ -347,11 +387,48 @@ theorem appeal_deadline_only_for_denial :
 last compliance date was November 10, 2025. -/
 theorem annexed_six_years_outruns_9337 :
     (complianceDue none).n < (annexedSixYears (date 2024 1 1)).n ∧
-    (annexedSixYears (date 2024 1 1)).ymd.1 = 2029 := by decide
+    annexedSixYears (date 2024 1 1) = date 2030 1 1 := by decide
 
 /-- § 9-337: a public heliport opening within two miles on 1 March 2023 brings
 the compliance date forward to that day. -/
 example : complianceDue (some (date 2023 3 1)) = date 2023 3 1 := by decide
+
+/-- One that opened in 2018 leaves the date at November 10, 2021. -/
+example : complianceDue (some (date 2018 1 1)) = date 2021 11 10 := by decide
+
+/-- No opening brings compliance before the amortization period ends. -/
+theorem complianceDue_not_before_amortization (o : Option Day) :
+    amortizationEnd.n ≤ (complianceDue o).n := by
+  have h : amortizationEnd.n ≤ (date 2025 11 10).n := by decide
+  cases o with
+  | none => exact h
+  | some d =>
+    simp only [complianceDue]
+    split
+    · simp only [Day.later]
+      split
+      · rename_i hle; exact hle
+      · exact Nat.le_refl _
+    · exact h
+
+/-- An existing helistop operating without a license in 2023 commits no offense,
+with or without its special permit; after November 10, 2025 it does, unless it
+holds an unexpired special permit (a § 9-336(c) permit lasts only for the
+amortization period; the last example has none). -/
+example : licenseOffense true false false true (some (date 2023 6 1, none)) = false ∧
+    licenseOffense true false false false (some (date 2023 6 1, none)) = false ∧
+    licenseOffense true false false false (some (date 2026 6 1, none)) = true ∧
+    licenseOffense true false false = true := by decide
+
+/-- Refusing the director entry is an offense once a warrant has issued. -/
+example : accessOffense true true false = true ∧ accessOffense false true false = false ∧
+    suspensionForNonAdmission true = true := by decide
+
+/-- Hearing on day 0, finding on day 4, order on day 8: timely. -/
+example : orderTimely 4 8 = true ∧ orderTimely 4 10 = false := by decide
+
+/-- A moved touchdown pad is not effective until the director approves. -/
+example : operationChangeEffective .padRelocation false = false := by decide
 
 /-- The two annexation dates of §§ 9-336(b)(3) and 9-338 differ by 345 days. -/
 example : (date 1983 12 9).n - (date 1982 12 29).n = 345 := by decide
@@ -413,6 +490,28 @@ def appealDeadlines : OpenQuestion where
   assumed := "None stated in Article V (`appeal_deadline_only_for_denial`); the General \
     Appeals Board's own rules are not modelled."
 
+def revocationOrderClock : OpenQuestion where
+  sections := [(.HS, "241.003")]
+  question := "Houston Code § 9-329(b): do the 'five days' for the suspension or revocation \
+    order run from the director's finding or from the hearing?"
+  assumed := "From the finding (`orderTimely`)."
+
+def amortizationWithoutPermit : OpenQuestion where
+  sections := [(.HS, "241.003")]
+  question := "Houston Code §§ 9-317, 9-336(a), (c), 9-337: is an existing heliport that \
+    never obtained its special permit excused from the license requirement during \
+    amortization?"
+  assumed := "Yes; § 9-336(a) is not conditioned on the permit (`licenseOffense`)."
+
+def nonAdmissionWithoutWarrant : OpenQuestion where
+  sections := [(.HS, "241.003")]
+  question := "Houston Code § 9-327: is 'Failure to admit the director' a ground for \
+    suspending the license when no warrant has been issued?"
+  assumed := "Yes (`suspensionForNonAdmission`)."
+
+theorem nonAdmissionWithoutWarrant_settled : Settled nonAdmissionWithoutWarrant := sorry
+theorem revocationOrderClock_settled : Settled revocationOrderClock := sorry
+theorem amortizationWithoutPermit_settled : Settled amortizationWithoutPermit := sorry
 theorem annexationAmortization_settled : Settled annexationAmortization := sorry
 theorem appealDeadlines_settled : Settled appealDeadlines := sorry
 

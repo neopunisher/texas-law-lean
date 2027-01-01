@@ -14,9 +14,10 @@ Blight, §§ 10-541 to 10-550.1).
 What is written out: the 30-day cleanup and its $250–$2,000 daily fine; the
 nuisance list with its numbers (400 and 150 cubic feet of air, weeds over nine
 inches, brush under seven feet, the 14-foot and curbline extension, natural-area
-mowing at ten and five feet), the graduated fines, notice, city abatement, the
-48-inch summary weed rule and its 10-, 30-, 20- and 7-day clocks, the lien at ten
-percent, contracts of a year at most; rat control: the 18-inch racks and 14-day
+mowing at ten and five feet), the graduated fines and the state-law penalty
+provisos (§§ 10-451(d), 10-486), notice, city and summary abatement, the 48-inch
+summary weed rule and its 10-, 30-, 20- and 7-day clocks, the lien with ten
+percent interest, contracts of a year at most; rat control: the 18-inch racks and 14-day
 storage, the $100–$2,000 and $100–$4,000 fines, the 15-day notices, the
 materials of § 10-502 by gauge and mesh, the ten-foot tree rule; junked vehicles
 by the Transportation Code's 72-hour and 30-day tests and $200 fine; graffiti:
@@ -60,8 +61,10 @@ Findings, each stated as a theorem:
   § 10-548 makes the blight an offense (`paint_deadline_conflict`).
 * **One car, two fines.** An inoperable car with no plates on a private lot is, from
   day one, "open storage" under § 10-361(d) ($200–$2,000 a day, Chapter 10,
-  Article IX) and, after 30 days, a junked vehicle under § 10-533 ("not to exceed
-  $200"); § 10-532(c) keeps both. The Article IX floor is the Article XIII ceiling
+  Article IX) and, after 30 days, a junked vehicle; if it is also visible from a
+  public place or right-of-way (Transportation Code § 683.072) and not one
+  § 683.077(a) excludes, keeping it is an offense under § 10-533 ("not to exceed
+  $200"). § 10-532(c) keeps both. The Article IX floor is the Article XIII ceiling
   (`junked_floor_is_ceiling`).
 Also noted, without a theorem: the weed hearing has a clock and the graffiti
 hearing does not. § 10-453(e)(3) sets the hearing "not later than 20 days" after
@@ -70,8 +73,10 @@ the request; § 10-543 sets only ten days' notice of it.
 Stale references, noted: § 10-546(a) defines "very low income family" by "24 Code of
 Federal Regulations Section 813.102", a part since removed; § 10-453(e)(3) calls
 the chief of police "the director". Not modelled: the Transportation Code
-procedures §§ 10-534, 10-536 adopt; the Article XIII entry and warrant rules,
-which follow Article IX's. A reading aid, not legal advice.
+procedures §§ 10-534, 10-536 adopt; the warrant applications of §§ 10-535(b) and
+10-537(b) (only when property may be entered, with or without a warrant, is
+written out).
+A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.Houston.Ch10Nuisances
@@ -79,10 +84,11 @@ namespace TxLaw.Rules.Houston.Ch10Nuisances
 open TxLaw TxLaw.Rules TxLaw.Rules.Houston.Common
 
 /-- The state sections: Local Government Code § 54.001 (fine caps), Health and
-Safety Code §§ 342.006, 342.008 (weed notice and abatement), Transportation Code
-§§ 683.071–683.074, 683.077 (junked vehicles). -/
+Safety Code §§ 342.006–342.008 (weed notice, abatement and lien), Transportation
+Code §§ 683.071–683.074, 683.077 (junked vehicles). -/
 def cites : List (Code × String) :=
-  [(.LG, "54.001"), (.HS, "342.006"), (.HS, "342.008"), (.TN, "683.071"), (.TN, "683.072"),
+  [(.LG, "54.001"), (.HS, "342.006"), (.HS, "342.007"), (.HS, "342.008"), (.TN, "683.071"),
+   (.TN, "683.072"),
    (.TN, "683.073"), (.TN, "683.074"), (.TN, "683.077")]
 
 #guard citesExist cites
@@ -181,9 +187,20 @@ theorem broken_10_331 :
     section10_331Heading = "Authority of the hearing officer" ∧ requirementIn10_331 = none :=
   ⟨rfl, rfl⟩
 
-/-- § 10-451(b)(10): "weeds" include growth "more than nine inches in height";
-"brush" is uncultivated "trees or shrubbery under seven feet". Inches. -/
-def isWeed (inches : Nat) : Bool := 9 < inches
+/-- § 10-451(b)(10): "weeds" include "all rank and uncultivated vegetable growth
+or matter which has grown to more than nine inches in height or which, regardless
+of height, is liable to become an unwholesome or decaying mass or a breeding place
+for mosquitoes or vermin"; "brush" is uncultivated "trees or shrubbery under seven
+feet". Inches. Ragweed is named under the item's other words, "any and all other
+objectionable, unsightly, or insanitary matter", which are not modelled. -/
+def isWeed (rank cultivated : Bool) (inches : Nat) (liableToDecayOrBreed : Bool) : Bool :=
+  rank && !cultivated && (decide (9 < inches) || liableToDecayOrBreed)
+
+/-- Four inches of rank growth breeding vermin is a weed; a cultivated foot-high
+planting is not. -/
+example : isWeed true false 4 true = true ∧ isWeed true true 12 false = false ∧
+    isWeed true false 10 false = true ∧ isWeed true false 9 false = false := by decide
+
 def isBrush (inches : Nat) (cultivated : Bool) : Bool := decide (inches < 84) && !cultivated
 
 /-- § 10-451(b)(10): the lot extends beyond its line "to the curbline of adjacent
@@ -202,7 +219,8 @@ def naturalAreaDefense (permit noHazard : Bool) (unmowedFromRoad unmowedFromSide
 "specifically authorized or permitted by law". -/
 def bodilyFluidsOffense (present authorized : Bool) : Bool := present && !authorized
 
-/-- § 10-451(d): the fine range for the `n`th violation (1, 2, 3, ...), in cents.
+/-- § 10-451(d): the city's fine range for the `n`th violation (1, 2, 3, ...), in
+cents (`nuisancePenalty` adds the state-law proviso).
 `item12`: the separate scale for (b)(12), whose third tier runs to "the maximum
 amount allowed by law", here $2,000 (Local Government Code § 54.001(b)(1)). -/
 def nuisanceFine (item12 : Bool) (n : Nat) : Cents × Cents :=
@@ -212,6 +230,25 @@ def nuisanceFine (item12 : Bool) (n : Nat) : Cents × Cents :=
   else
     if n ≤ 1 then (dollars 50, dollars 1_000) else if n = 2 then (dollars 100, dollars 1_500)
     else (dollars 200, dollars 2_000)
+
+/-- The penalty on conviction: the city's range, or "the criminal penalties set
+out in state law". -/
+inductive Penalty where
+  | cityFine (range : Cents × Cents)
+  | stateLaw
+  deriving DecidableEq, Repr
+
+/-- The proviso §§ 10-451(d) and 10-486 share: an offense "which offense is also a
+violation of the criminal provisions of any state law" takes the state penalties. -/
+def penaltyFor (alsoStateOffense : Bool) (cityRange : Cents × Cents) : Penalty :=
+  if alsoStateOffense then .stateLaw else .cityFine cityRange
+
+/-- § 10-451(d), with its proviso. -/
+def nuisancePenalty (item12 : Bool) (n : Nat) (alsoStateOffense : Bool) : Penalty :=
+  penaltyFor alsoStateOffense (nuisanceFine item12 n)
+
+example : nuisancePenalty false 1 true = .stateLaw ∧
+    nuisancePenalty false 1 false = .cityFine (dollars 50, dollars 1_000) := by decide
 
 /-- A violation continuing `d` days, read as successive violations (each day a
 "violation"): day `k` is the `k`th. The sum of minimum fines. -/
@@ -231,18 +268,32 @@ theorem tiers_within_state_cap (b : Bool) (n : Nat) :
   cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] <;>
     (by_cases h1 : n ≤ 1 <;> by_cases h2 : n = 2 <;> simp [h1, h2] <;> decide)
 
-/-- § 10-452: written notice before abatement, except for § 10-453(e) weeds and brush. -/
-def noticeRequiredBeforeAbatement (weedsOver48 : Bool) : Bool := !weedsOver48
+/-- § 10-452: written notice before abatement, except for § 10-453(e) weeds and
+brush; § 10-456 also lets the director or health officer order a nuisance "likely
+to have an immediate adverse effect" "summarily abated", with § 10-453(e) notice
+(within ten days after) and hearing. `summaryOrdered`: such an order was made. -/
+def noticeRequiredBeforeAbatement (weedsOver48 summaryOrdered : Bool) : Bool :=
+  !weedsOver48 && !summaryOrdered
+
+example : noticeRequiredBeforeAbatement false true = false ∧
+    noticeRequiredBeforeAbatement false false = true := by decide
 
 /-- § 10-453(b): the charge per lot is the tabulated cost, or the fee schedule's
 minimum if more. Cents. -/
 def abatementCharge (cost minimumFee : Cents) : Cents := max cost minimumFee
 
 /-- § 10-453(c): the lien secures "the expenditure so made, plus ten percent
-interest". Cents. -/
-def lienAmount (expenditure : Cents) : Cents := expenditure + expenditure / 10
+interest"; Health and Safety Code § 342.007(c) (which § 342.008(f) applies to the
+48-inch weeds) secures "interest accruing at the rate of 10 percent on the amount
+due from the date of payment by the municipality". Cents, days since the city
+paid. **A choice:** 10 percent a year, simple, on a 365-day year, not a one-time
+10 percent. -/
+def lienAmount (expenditure : Cents) (daysSincePayment : Nat) : Cents :=
+  expenditure + expenditure * daysSincePayment / 3650
 
-example : lienAmount 1_000_00 = 1_100_00 := by decide
+/-- Nothing has accrued on the day of payment; three years add 30 percent. -/
+example : lienAmount 1_000_00 0 = 1_000_00 ∧ lienAmount 1_000_00 365 = 1_100_00 ∧
+    lienAmount 1_000_00 (3 * 365) = 1_300_00 := by decide
 
 /-- § 10-453(e): "Weeds or brush higher than 48 inches" are abated without notice. -/
 def summaryWeeds (inches : Nat) : Bool := 48 < inches
@@ -250,24 +301,32 @@ def summaryWeeds (inches : Nat) : Bool := 48 < inches
 /-- § 10-453(e)(2)–(3): notice "Not later than the tenth day after" abatement; a
 hearing request "within 30 days following the date of the abatement"; the hearing
 "not later than 20 days after" the request; notice of it "at least seven days
-prior". Days after abatement for notice and request, after the request for the
-hearing and its notice. -/
+prior", "Unless notice is waived by the owner". Days after abatement for notice
+and request, after the request for the hearing and its notice. -/
 structure WeedClock where
   noticeDay : Nat
   requestDay : Nat
   hearingAfterRequest : Nat
   hearingNoticeBefore : Nat
+  /-- the owner waived notice of the hearing -/
+  hearingNoticeWaived : Bool := false
   deriving DecidableEq, Repr
 
 def WeedClock.ok (c : WeedClock) : Bool :=
   decide (c.noticeDay ≤ 10) && decide (c.requestDay ≤ 30) && decide (c.hearingAfterRequest ≤ 20) &&
-  decide (7 ≤ c.hearingNoticeBefore) && decide (c.hearingNoticeBefore ≤ c.hearingAfterRequest)
+  (c.hearingNoticeWaived ||
+    (decide (7 ≤ c.hearingNoticeBefore) && decide (c.hearingNoticeBefore ≤ c.hearingAfterRequest)))
 
-/-- The latest hearing is day 50 after abatement, and its notice must go out by
-day 13 after the request. -/
+/-- With notice of the hearing waived, none need be given. -/
+example : WeedClock.ok ⟨5, 10, 15, 0, true⟩ = true ∧ WeedClock.ok ⟨5, 10, 15, 0, false⟩ = false := by
+  decide
+
+/-- The latest hearing is day 50 after abatement, and unless waived its notice
+must go out by day 13 after the request. -/
 theorem weed_clock_bounds (c : WeedClock) (h : c.ok = true) :
-    c.requestDay + c.hearingAfterRequest ≤ 50 ∧ c.hearingAfterRequest - c.hearingNoticeBefore ≤ 13 := by
-  simp [WeedClock.ok] at h; omega
+    c.requestDay + c.hearingAfterRequest ≤ 50 ∧
+    (c.hearingNoticeWaived = false → c.hearingAfterRequest - c.hearingNoticeBefore ≤ 13) := by
+  cases hw : c.hearingNoticeWaived <;> simp [WeedClock.ok, hw] at h ⊢ <;> omega
 
 /-- § 10-453(e)(4): no lien unless the hearing finds the weeds were over 48 inches. -/
 def lienAuthorized (hearingHeld violationFound : Bool) : Bool := !hearingHeld || violationFound
@@ -295,19 +354,50 @@ def remediesCumulative : Bool := true
 
 /-! ## Article XII: rat control -/
 
-/-- § 10-483: lumber, boxes and barrels must be "on open racks and elevated not
-less than 18 inches above the ground", unless "stored temporarily, for a period not
-to exceed 14 days". Inches, days. -/
-def lumberOffense (elevatedInches daysStored : Nat) : Bool :=
-  decide (elevatedInches < 18) && decide (14 < daysStored)
+/-- Lumber, boxes, barrels or similar material left on a premises, lot or alley. -/
+structure Stored where
+  /-- "may be used as a harborage for rats" -/
+  mayHarborRats : Bool
+  onOpenRacks : Bool
+  elevatedInches : Nat
+  clearSpaceUnderneath : Bool
+  daysStored : Nat
+  /-- at an elevation the neighborhood protection official designated -/
+  atDesignatedElevation : Bool
+  deriving DecidableEq, Repr
+
+/-- § 10-483: such material is unlawful "unless the same is placed on open racks
+and elevated not less than 18 inches above the ground, with a clear intervening
+space underneath"; not so when "stored temporarily, for a period not to exceed 14
+days, at an elevation designated by the neighborhood protection official". -/
+def lumberOffense (s : Stored) : Bool :=
+  s.mayHarborRats &&
+  !(s.onOpenRacks && decide (18 ≤ s.elevatedInches) && s.clearSpaceUnderneath) &&
+  !(decide (s.daysStored ≤ 14) && s.atDesignatedElevation)
+
+/-- Five days on the ground with no elevation designated is an offense, and so is
+material raised 20 inches but not on open racks with clear space beneath; 14 days
+at a designated elevation is not. -/
+example : lumberOffense ⟨true, false, 0, false, 5, false⟩ = true ∧
+    lumberOffense ⟨true, false, 20, false, 60, false⟩ = true ∧
+    lumberOffense ⟨true, false, 0, false, 14, true⟩ = false ∧
+    lumberOffense ⟨true, true, 18, true, 60, false⟩ = false := by decide
 
 /-- § 10-484: non-commercial feed or grain outside a metal bin. -/
 def feedOffense (commercial inMetalBin : Bool) : Bool := !commercial && !inMetalBin
 
 /-- § 10-486: "$100.00 nor more than $2,000.00"; for § 10-482, "$100.00 nor more
-than $4,000.00". Cents. -/
+than $4,000.00". Cents. The city's range (`ratPenalty` adds the state-law
+proviso). -/
 def ratFine (is10_482 : Bool) : Cents × Cents :=
   if is10_482 then (dollars 100, dollars 4_000) else (dollars 100, dollars 2_000)
+
+/-- § 10-486, with its proviso. -/
+def ratPenalty (is10_482 alsoStateOffense : Bool) : Penalty :=
+  penaltyFor alsoStateOffense (ratFine is10_482)
+
+example : ratPenalty true true = .stateLaw ∧
+    ratPenalty true false = .cityFine (dollars 100, dollars 4_000) := by decide
 
 /-- What § 10-482 covers. -/
 inductive DumpKind where
@@ -421,6 +511,13 @@ def isJunked (selfPropelled wrecked : Bool) (onPublic : Bool) (hoursInoperable :
   selfPropelled && !plateCurrent &&
   (wrecked || (if onPublic then decide (72 < hoursInoperable) else decide (30 * 24 < hoursInoperable)))
 
+/-- §§ 10-532(a), (b), 10-533: the offense (§ 683.073(a)) is maintaining a public
+nuisance that § 683.072 describes, "A junked vehicle, including a part of a junked
+vehicle, that is visible at any time of the year from a public place or public
+right-of-way"; the article does not apply to a vehicle § 683.077(a) describes. -/
+def junkedNuisance (junked visibleFromPublic described683_077 : Bool) : Bool :=
+  junked && visibleFromPublic && !described683_077
+
 /-- § 10-533: the offense carries "a fine not to exceed $200" (§ 683.073(b)). -/
 def junkedMaxFine : Cents := dollars 200
 
@@ -429,31 +526,42 @@ fined by § 10-324 at $200–$2,000 a day. -/
 def openStorageFine : Cents × Cents := (dollars 200, dollars 2_000)
 
 /-- On day 10 the unplated car on a private lot is not yet junked but is already
-open storage; after 30 days it is both, and the open-storage floor equals the
+open storage; after 30 days it is junked too, and a public nuisance if it can be
+seen from a public place or right-of-way. The open-storage floor equals the
 junked-vehicle ceiling. -/
 theorem junked_floor_is_ceiling :
     isJunked true false false (10 * 24) false = false ∧
     isJunked true false false (31 * 24) false = true ∧
+    junkedNuisance (isJunked true false false (31 * 24) false) true false = true ∧
+    junkedNuisance (isJunked true false false (31 * 24) false) false false = false ∧
     openStorageFine.1 = junkedMaxFine := by decide
 
-/-- § 10-532(b), § 683.077(a): no abatement of a vehicle enclosed in a building out
-of view, or lawfully kept by a dealer, junkyard or collector, orderly, healthy and
-screened. -/
+/-- § 10-532(b), § 683.077(a): the article does not apply to a vehicle enclosed in
+a building out of view, or lawfully kept by a dealer, junkyard or collector,
+orderly, healthy and screened. -/
 def exempt683_077 (enclosedUnseen : Bool) (dealerOrCollector orderly noHazard screened : Bool) : Bool :=
   enclosedUnseen || (dealerOrCollector && orderly && noHazard && screened)
 
 /-- §§ 10-535, 10-537: to investigate or to enforce an order, the official may enter
 vacant property if he does not "alter or damage the property" and the entry is not
-criminal trespass under Penal Code § 30.05; occupied property only with
-permission; otherwise only under a warrant (an inspection or search warrant to
-investigate, an abatement warrant to enforce). -/
-def junkedEntryLawful (vacant damages trespass permission warrant : Bool) : Bool :=
-  (vacant && !damages && !trespass) || (!vacant && permission) || warrant
+criminal trespass under Penal Code § 30.05, and occupied property only with
+permission. (b) of each: if he "is denied permission ... or if entry would
+constitute an offense under Section 30.05", "entry shall be made only" under a
+warrant (an inspection or search warrant to investigate, an abatement warrant to
+enforce). -/
+def junkedEntryLawful (vacant damages trespass permission warrant : Bool)
+    (denied : Bool := false) : Bool :=
+  (!trespass && !denied && ((vacant && !damages) || (!vacant && permission))) || warrant
 
 /-- Entry that would be trespass needs a warrant, vacant lot or not. -/
-theorem trespass_needs_warrant (v d p : Bool) :
-    junkedEntryLawful v d true p false = (!v && p) := by
-  cases v <;> cases d <;> cases p <;> rfl
+theorem trespass_needs_warrant (v d p denied : Bool) :
+    junkedEntryLawful v d true p false denied = false := by
+  cases v <;> cases d <;> cases p <;> cases denied <;> rfl
+
+/-- So does entry on a vacant lot once permission has been refused. -/
+example : junkedEntryLawful true false false false false true = false ∧
+    junkedEntryLawful true false false false false = true ∧
+    junkedEntryLawful false false true true false = false := by decide
 
 /-- § 10-536(e), (i): one postponement for good cause; the vehicle "is presumed to
 be inoperable, unless demonstrated otherwise by its registered owner". -/
@@ -464,8 +572,15 @@ def mayDiscard (years : Nat) : Bool := 3 ≤ years
 
 /-- § 10-538: reconstructing or making operable a removed junked vehicle is
 unlawful. § 10-539(2): the contractor's final disposition "no later than one year
-after the contractor takes possession". Days. -/
-def dispositionTimely (daysSincePossession : Nat) : Bool := daysSincePossession ≤ 365
+after the contractor takes possession"; § 1-2, a "year" is "a calendar year".
+**A choice:** from 29 February the year ends on 28 February (`plusYears`). -/
+def dispositionTimely (possession disposition : Day) : Bool :=
+  disposition.n ≤ (plusYears possession 1).n
+
+/-- A year spanning 29 February has 366 days, all within it. -/
+example : dispositionTimely (date 2027 3 1) (date 2028 3 1) = true ∧
+    dispositionTimely (date 2027 3 1) (date 2028 3 2) = false ∧
+    daysBetween (date 2027 3 1) (date 2028 3 1) = 366 := by decide
 
 /-- § 10-534(c): the official may cite criminally, cite administratively, or remove
 the vehicle under §§ 683.074–683.075. -/
@@ -595,7 +710,23 @@ def paintExtends : OpenQuestion where
     becomes an offense?"
   assumed := "The two deadlines are modelled separately (`paintDeadline`, `blightOffense`)."
 
+def lienInterest : OpenQuestion where
+  sections := [(.HS, "342.007"), (.HS, "342.008")]
+  question := "Houston Code § 10-453(c): is 'plus ten percent interest' added once, or \
+    does it accrue at 10 percent a year from the city's payment, as Health and Safety \
+    Code § 342.007(c) provides for the lien?"
+  assumed := "10 percent a year, simple, on a 365-day year, from the day the city paid \
+    (`lienAmount`)."
+
+def yearFromLeapDay : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 1-2, 10-539(2): does 'one year after' possession taken on \
+    29 February end on 28 February or 1 March?"
+  assumed := "28 February (`dispositionTimely`, `plusYears`)."
+
 theorem secondViolation_settled : Settled secondViolation := sorry
+theorem lienInterest_settled : Settled lienInterest := sorry
+theorem yearFromLeapDay_settled : Settled yearFromLeapDay := sorry
 theorem paintExtends_settled : Settled paintExtends := sorry
 
 end CaseLaw

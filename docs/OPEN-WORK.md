@@ -1,6 +1,6 @@
 # Open work
 
-Generated 2026-12-24 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
+Generated 2027-01-01 by `python3 -I tools/open_work.py .` from the tools' outputs; do not edit by hand. Everything ambiguous, missing or left to do in one place: first what a lawyer should look at, then sources that are missing, then the engineering work.
 
 | | |
 |---|---|
@@ -8,10 +8,10 @@ Generated 2026-12-24 by `python3 -I tools/open_work.py .` from the tools' output
 | Court readings that differ from a block, not yet applied | 2 |
 | Court answers recorded (`Ruling`) | 54: 13 rewrote a block, 19 rest on a court of appeals |
 | Open questions (`Settled` stubs), state law | 1,168 |
-| Open questions, Houston ordinances | 256 |
+| Open questions, Houston ordinances | 464 |
 | Interpretive choices marked "A choice", state law | 1,108 |
 | Case claims (3638): hold / disputed / fail / stale / no dated version | 2178 / 37 / 1 / 1415 / 7 |
-| Sections a rules block cites | 2,727 of 123,382 (2.2%) |
+| Sections a rules block cites | 2,749 of 123,382 (2.2%) |
 
 Every block was written by a model and checked by another model. The kernel proves each definition does what its comment says; it cannot prove the comment states Texas law. Read a block against the statute before relying on it.
 
@@ -5958,7 +5958,7 @@ Questions the text leaves open and no Texas court in the CourtListener slice has
 
 </details>
 
-Houston ordinance blocks: 256 open questions in 111 blocks (`TxLaw/Rules/Houston/`); list them with `grep -rn "theorem .*: Settled" TxLaw/Rules/Houston`.
+Houston ordinance blocks: 464 open questions in 121 blocks (`TxLaw/Rules/Houston/`); list them with `grep -rn "theorem .*: Settled" TxLaw/Rules/Houston`.
 
 ### 1.6 Smaller interpretive choices
 
@@ -6013,7 +6013,7 @@ Found in the official text by the reference checks; a lawyer confirms, the Legis
 - **Texas Administrative Code**: 13,384 rules in 466 of 1,467 chapters are on disk (`data/derived/text/TAC-<title>.jsonl`), 9,866 of them from Cornell LII's copy, which is not official and can trail the Secretary of State. The other chapters are not fetched: `tools/fetch_tac_lii.py` takes one page every 10 seconds (LII's `Crawl-delay`), and the Secretary of State sends one chapter per emailed request. Agency rules are not formalized.
 - **Session laws**: 12,982 of 12,985 documents linked from source notes are on disk (`data/raw/session-laws/`); the other 3 links are wrong in the statute HTML and the bills the notes name are on disk. `tools/session_laws.py` parses them (141,161 dated records for 94,354 sections; 172 directives not understood), answers what a section said on a day, and `tools/case.py` quotes that for stale claims. Of 81,600 sections, the newest parsed act matches today's text exactly for 96.8%; the rest (`results/session-laws/summary.json`) are not all explained. Still missing: the bills of acts that source notes cite only by session and chapter, with no link (mostly older acts), so the text before them often cannot be given; dated Lean rules are still written by hand.
 - **Court rules**: 1,073 rules in 10 sets, split by `tools/court_rules.py` and held as data with their cross-references checked (`TxLaw/CourtRulesData/`). 6 citations of statutes and 14 citations of rules name nothing: stale citations, misprints, history and defects in the rules' own words, each explained in `results/court-rules.json`. 17 blocks (`TxLaw/Rules/Court/`) read 71 rules and formalize their deadlines and other computable parts; **no block reads the other 1,002**, and there is none for the rules of professional or judicial conduct.
-- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). The wider search of 2026-12-23 ranked every citing opinion, not only the best 15. Of the 1,424 questions still open, 929 have new candidates, all read only in short excerpts (217 of them only the top 3); 484 have none beyond those first read; no opinion was found for 68 by citation, earlier article number or phrase; 11 were added after the search and are not searched.
+- **Case law**: the slice is CourtListener's (691,439 Texas opinions; Harvard's Caselaw Access Project is excluded by its robots.txt). The wider search of 2026-12-23 ranked every citing opinion, not only the best 15. Of the 1,632 questions still open, 926 have new candidates, all read only in short excerpts (217 of them only the top 3); 482 have none beyond those first read; no opinion was found for 68 by citation, earlier article number or phrase; 224 were added after the search and are not searched.
 - **Outside entities**: 10,040 places name one of 66 stub entities. Each stub now has a meaning cited to provisions on disk (`TxLaw/Entities/Meanings.lean`), but not every place is defined by it: 6,752 name something Texas law creates or recognizes (the Governor, the courts, the houses, the State, Houston, Harris County); 45 are reached by a provision that defines the words; **3,131 name something outside Texas law that it only classifies** (the federal government and federal law, other states, Mexico, any neighboring state), whose own content is not here; and 112 use the words for something else (the U.S. Supreme Court, another state's governor or, in a compact, each party state's; Colorado County), which has no meaning recorded. Which case a mention falls in is decided by patterns in `tools/entities.py`, not proved, and has not been read place by place. The Administrative Code is not scanned (`results/entities/refs.csv`, `counts.json`, `coverage.json`).
 - **Counties and cities**: 19 of 1,478 Texas counties and incorporated places are in Lean (Angus, Arlington, Blue Ridge, Combine, Cooper, Dallas County, Frost, Ganado, Gholson, Harris County, Hillcrest Village, Houston, Kingsville, Lake Tanglewood, Lexington, Mountain City, Palisades, Sabinal, Travis County); 665 have no recorded source yet. 566 of the located codes are with publishers that close their sites to Claude (Municode, American Legal, eCode360, Code Publishing, and Franklin Legal, whose address now redirects to General Code), so people save them in a browser (`local/README.md`, `local/jurisdictions.csv`). What an automated pass over the jurisdictions' own websites found, and which sites refused it, is in `results/local/website-pass.csv`.
 
@@ -6119,13 +6119,13 @@ Share of each code's lines of text cited by a passing rules block (`results/cove
 |---|---|---|---|
 | SD | 31,729 | 197 | 0.72% |
 | GV | 14,748 | 213 | 2.32% |
-| HS | 8,549 | 162 | 3.05% |
+| HS | 8,549 | 164 | 3.07% |
 | IN | 7,832 | 74 | 1.38% |
-| OC | 7,010 | 69 | 2.93% |
+| OC | 7,010 | 77 | 3.01% |
 | ED | 5,065 | 38 | 1.54% |
-| WA | 4,139 | 100 | 4.04% |
 | HR | 1,623 | 20 | 3.2% |
 | AG | 2,158 | 40 | 3.13% |
+| NR | 2,297 | 47 | 4.07% |
 | CV | 267 | 7 | 0.44% |
 | I1 | 53 | 0 | 0.0% |
 | WL | 69 | 0 | 0.0% |

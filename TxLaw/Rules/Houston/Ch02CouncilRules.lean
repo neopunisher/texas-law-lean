@@ -12,12 +12,15 @@ writes out the ones with a number, a time, a count or a condition in them:
 * Rules 1, 2 and 7: the session clock (1:30 p.m. Tuesday, 9:00 a.m. Wednesday,
   5:00 p.m. on the month's last Tuesday), the 5 p.m.–9 a.m. recess, the agenda
   reading window, the three ten-minute presentations, the monthly financial report;
-* Rule 3: the consent agenda (72 hours' posting; removing one related item removes all);
-* Rule 4: the tag (one week; not for an appointment noticed 14 days ahead);
+* Rule 3: the consent agenda (posted and sent to members 72 hours ahead; removing
+  one related item removes all);
+* Rule 4: the tag (one week; not for a mayoral appointment noticed 14 days ahead,
+  nor, by Rule 19b, for council-appointment nominations);
 * Rule 5: the $10 attendance fine;
 * Rule 6: the code of conduct's deadlines, the strike lists and the two-thirds votes;
 * Rules 8 and 10: public speakers (1, 2 or 3 minutes; one minute when more than
-  150 minutes are asked for), five-minute questioning and debate rounds;
+  150 minutes are asked for), five-minute questioning and debate rounds (an
+  answer under way may be finished);
 * Rules 9, 11–14, 16–20: readings, appeals (24 hours, 60 days), roll call,
   silence as "aye", 90 days before reconsideration, council appointments,
   suspension by two-thirds;
@@ -27,7 +30,8 @@ writes out the ones with a number, a time, a count or a condition in them:
 The Charter numbers this file relies on are taken from the Charter text in the
 same printed code: the council is "the Mayor and the number of Council Members
 hereinafter prescribed" (Art. V, § 1), sixteen Council Members (Art. V, § 2), a
-quorum is "a majority of the members elected" (Art. VII, § 3), and a member is
+quorum is "a majority of the members elected" unless vacancies leave fewer than
+two-thirds of them, and then all who remain (Art. VII, § 3), and a member is
 impeached and removed "by a vote of a two-thirds majority of the members
 elected" (Art. VII, § 6).
 
@@ -42,28 +46,31 @@ What the text leaves open, each stated as a theorem:
   appearances "promptly at 2:00 p.m." are "as provided in Rule 8", and Rule 8a
   carries the 5:00 p.m. exception, so that is no second conflict:
   `final_tuesday_appearances_not_at_two`.)
-* **Two-thirds of whom.** Rule 6 counts "council members" without the mayor
-  (16, so 11 votes) for a finding of misconduct and for discipline, impeachment
-  and removal included; the Charter's impeachment vote is two-thirds "of the
-  members elected", which is 12 if the mayor is one of them
-  (`impeachment_votes_differ`). Rule 20's "2/3 of the members of council"
-  has the same two readings.
+* **Two-thirds of whom.** Rule 6 counts "council members" without the mayor,
+  and only those "currently serving" (16 with no seat vacant, so 11 votes), for a
+  finding of misconduct and for discipline, impeachment and removal included;
+  the Charter's impeachment vote is two-thirds "of the members elected", which is
+  12 if the mayor is one of them (`impeachment_votes_differ`). Rule 20's "2/3 of
+  the members of council" has the same two readings.
 * **"Those two candidates having the greatest number of votes"** (Rule 19c) is
   not always two candidates: with 5, 4 and 4 votes nobody has a majority and
   the second place is shared (`runoff_pair_undetermined`).
 * **The strike lists cannot fail with one complainant and one respondent.** In
   Rule 6 II.B(3) each side strikes at most three names from a list of the
   members not party to the complaint (fourteen, at least twelve), so names
-  approved on both lists remain (`strike_lists_leave_a_name`); the "fail to
-  identify" branch of B(4) is then reached only when every such member
-  declines. With several complainants or respondents the list is shorter and
-  the branch can be reached.
+  approved on both lists remain (`strike_lists_leave_a_name`). Chance can still
+  decide: B(4) also sends the choice to "an impartial means of chance" if a
+  mutually agreed member "is unable or unwilling to serve" (`chosenByChance`).
+  With several complainants or respondents the list is shorter and the "fail to
+  identify" branch can be reached.
 
-Worked examples: the three presentations fill 1:30–2:00 exactly; 50 speakers
+Worked examples: three ten-minute presentations total half an hour, but they
+follow roll call and minutes, so they can run past 2:00; 50 speakers
 asking three minutes each speak for 150 minutes, 51 for 51 minutes
-(`rule8b_cliff`); a Rule 23 request never carries a quorum's signatures
-(`rule23_signers_below_quorum`); the monthly report usually falls in the next
-calendar month (`financial_report_month`).
+(`rule8b_cliff`); with no seat vacant, a Rule 23 request never carries a
+quorum's signatures (`rule23_signers_below_quorum`); the monthly report, a
+Wednesday item, usually falls in the next calendar month
+(`financial_report_month`).
 
 Choices, each marked "**A choice:**" where made. Not modelled: Robert's Rules
 (Rule 21), the content of the standards of conduct (Rule 6 I), what is
@@ -108,9 +115,21 @@ theorem twoThirds_spec (n k : Nat) : twoThirds n ≤ k ↔ 2 * n ≤ 3 * k := by
   simp only [twoThirds]; omega
 
 /-- Charter Art. VII, § 3: "A quorum shall consist of a majority of the members
-elected." Nine, whether or not the mayor is counted. -/
-theorem quorum_is_nine : majorityOf councilWithMayor = 9 ∧ majorityOf councilMembers = 9 := by
+elected, except where the number of members, due to vacancies, is reduced to less
+than two-thirds of the total number of members elected, in which event a quorum
+shall consist of all the remaining members". `elected`: the total number of
+members elected; `remaining`: those left after vacancies. -/
+def quorum (elected remaining : Nat) : Nat :=
+  if 3 * remaining < 2 * elected then remaining else majorityOf elected
+
+/-- With no seat vacant the quorum is nine, whether or not the mayor is counted. -/
+theorem quorum_is_nine :
+    quorum councilWithMayor councilWithMayor = 9 ∧ quorum councilMembers councilMembers = 9 := by
   decide
+
+/-- Ten of seventeen left is less than two-thirds: all ten are needed. Twelve
+left is not, and the quorum stays nine. -/
+example : quorum councilWithMayor 10 = 10 ∧ quorum councilWithMayor 12 = 9 := by decide
 
 /-! ## 2. Sessions and recess: Rules 1, 2, 7, 8a -/
 
@@ -145,11 +164,16 @@ def appearancesStart (finalTuesday : Bool) : Nat :=
 /-- Rule 7b: when public appearances are not finished by the 5:00 p.m. recess
 and speakers who timely asked to speak on identifiable Wednesday agenda items
 remain, council may, "at the discretion of a majority of the members present",
-continue or reconvene to hear them. Rule 7c: not for a speaker who was called
-and was absent. -/
-def mayContinuePast5 (unfinished speakersOnWednesdayItems calledAndAbsentOnly : Bool)
+continue or reconvene to hear them. Rule 7c: subsection b "shall not be
+construed to require" that for a speaker who was called and was not present. It
+takes away a duty, not the discretion, so whether only absent speakers remain
+does not change the answer. -/
+def mayContinuePast5 (unfinished speakersOnWednesdayItems _calledAndAbsentOnly : Bool)
     (yes present : Nat) : Bool :=
-  unfinished && speakersOnWednesdayItems && !calledAndAbsentOnly && decide (majorityOf present ≤ yes)
+  unfinished && speakersOnWednesdayItems && decide (majorityOf present ≤ yes)
+
+/-- Only absent speakers remain: council need not continue, but may. -/
+example : mayContinuePast5 true true true 9 9 = true := by decide
 
 /-- Ordinary sessions start outside the recess. -/
 theorem regular_sessions_start_outside_recess :
@@ -189,8 +213,9 @@ example : readingMayBegin (sessionStart .wednesday false) (hm 7 59) = false := b
 minutes, shall be scheduled for any council meeting." -/
 def presentationsOk (lens : List Nat) : Bool := lens.length ≤ 3 && lens.all (· ≤ 10)
 
-/-- The presentations can never run past 2:00 p.m.: at most three of ten
-minutes each, exactly the half hour between 1:30 and 2:00. -/
+/-- The presentations' lengths total at most half an hour, the time from the
+session's 1:30 start to 2:00: at most three of ten minutes each. This does not
+keep them before 2:00; see the example below. -/
 theorem presentations_fit (lens : List Nat) (h : presentationsOk lens = true) :
     lens.sum ≤ hm 14 0 - sessionStart .tuesday false := by
   simp only [presentationsOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
@@ -209,6 +234,11 @@ theorem presentations_fit (lens : List Nat) (h : presentationsOk lens = true) :
 example : presentationsOk [10, 10, 10] = true := by decide
 example : presentationsOk [10, 10, 10, 1] = false := by decide
 
+/-- Presentations are third in the order of business, after roll call and the
+minutes (Rule 2a). Begun at 1:35, three of ten minutes end at 2:05. -/
+example : presentationsOk [10, 10, 10] = true ∧ hm 14 0 < hm 13 35 + [10, 10, 10].sum := by
+  decide
+
 /-- Rule 1e: the financial report "at the third city council meeting following
 the 15th day of each month", the director of finance and the controller
 "limited to a combined time of 30 minutes", and "presented to city council 12
@@ -216,25 +246,41 @@ times each year". -/
 def reportMinutesOk (financeMinutes controllerMinutes : Nat) : Bool :=
   financeMinutes + controllerMinutes ≤ 30
 
-/-- The day of the month of the third weekly (Tuesday) meeting after the 15th,
-when the first Tuesday after the 15th is `d` days later (1 to 7). -/
+/-- The day of the month on which the third weekly meeting after the 15th opens
+(its Tuesday session), when the first Tuesday after the 15th is `d` days later
+(1 to 7). -/
 def thirdMeetingAfter15 (d : Nat) : Nat := 15 + d + 14
 
-/-- The third meeting after the 15th falls on the 30th at the earliest and the
-36th at the latest: in a 31-day month it is in the same month only when the
-next Tuesday is the 16th or 17th, so the "monthly" report usually comes in the
-following calendar month. One report per month still gives twelve a year. -/
+/-- The report itself is a Wednesday item: Rule 2b(3), "Monthly financial and
+operations report (when scheduled)", is in the Wednesday session's order of
+business, a day after that meeting opens. Holiday rescheduling and Rule 1e's
+one-week postponement are left out. A day past the month's length is in the next
+month. -/
+def reportDay (d : Nat) : Nat := thirdMeetingAfter15 d + 1
+
+/-- The report falls on the 31st at the earliest and the 37th at the latest: it
+is in the same month only in a 31-day month whose next Tuesday is the 16th, so
+the "monthly" report usually comes in the following calendar month. One report
+per month still gives twelve a year. -/
 theorem financial_report_month (d : Nat) (h1 : 1 ≤ d) (h7 : d ≤ 7) :
-    30 ≤ thirdMeetingAfter15 d ∧ thirdMeetingAfter15 d ≤ 36 ∧
-    (thirdMeetingAfter15 d ≤ 31 ↔ d ≤ 2) := by
-  simp only [thirdMeetingAfter15]; omega
+    31 ≤ reportDay d ∧ reportDay d ≤ 37 ∧ (reportDay d ≤ 31 ↔ d = 1) := by
+  simp only [reportDay, thirdMeetingAfter15]; omega
+
+/-- 15 March 2026 is a Sunday (`d = 2`): the report is on 1 April. -/
+example : (date 2026 3 15).weekday = 6 ∧ reportDay 2 = 32 ∧
+    (date 2026 3 1).plus (reportDay 2 - 1) = date 2026 4 1 := by decide
 
 /-! ## 3. Consent agenda and tag: Rules 3, 4 -/
 
 /-- Rule 3: "No item may be considered as part of the consent agenda unless it
 has been publicly posted and submitted to council members at least 72 hours in
-advance of the scheduled time for the council meeting." -/
-def consentEligible (hoursPostedBefore : Nat) : Bool := 72 ≤ hoursPostedBefore
+advance of the scheduled time for the council meeting." Both the posting and the
+submission to members must be 72 hours ahead. -/
+def consentEligible (hoursPostedBefore hoursSubmittedBefore : Nat) : Bool :=
+  72 ≤ hoursPostedBefore && 72 ≤ hoursSubmittedBefore
+
+/-- Posted 100 hours ahead but given to the members 24 hours ahead: not eligible. -/
+example : consentEligible 100 24 = false ∧ consentEligible 72 72 = true := by decide
 
 /-- An agenda item: related items share a number (`num`) and carry letters
 a, b, c (`letter`); `related` is false for items the city secretary grouped as
@@ -280,6 +326,9 @@ structure TagFacts where
   /-- for a mayoral appointment: calendar days between written notice (with
   résumé, or a reappointment) and the meeting; `none` for anything else -/
   appointmentNoticeDays : Option Nat
+  /-- Rule 19b: the item to consider nominations to a council appointment, or a
+  council member's nomination -/
+  councilNomination : Bool := false
   deriving DecidableEq, Repr
 
 /-- Rule 4: a member may tag a non-procedural matter presented for the first
@@ -289,20 +338,27 @@ render the subject matter moot", any time "before voting on the matter has been
 completed" or, on a roll call, "before the first member polled has cast a
 vote"; an appointment is not taggable if notice was delivered "at least 14
 calendar days prior". The 14 days are counted by § 1-2 ("Computation of time"):
-the notice day is not counted, the meeting day is. -/
+the notice day is not counted, the meeting day is. Rule 19b: "Neither the item to
+consider nominations to such council appointment or the nomination or nominations
+by a council member shall be subject to tag." -/
 def tagAvailable (f : TagFacts) : Bool :=
   !f.procedural && !f.wouldBeMoot && !f.votingCompleted && !f.rollCallBegun &&
   (f.firstPresentation || (f.absentAtFirst && !f.finallyApproved)) &&
   (match f.appointmentNoticeDays with
    | some d => d < 14
-   | none => true)
+   | none => true) &&
+  !f.councilNomination
 
 /-- A tagged appointment noticed 14 days ahead cannot be tagged; 13 days can. -/
-example : tagAvailable ⟨false, true, false, false, false, false, false, some 14⟩ = false := by decide
-example : tagAvailable ⟨false, true, false, false, false, false, false, some 13⟩ = true := by decide
+example : tagAvailable ⟨false, true, false, false, false, false, false, some 14, false⟩ = false := by decide
+example : tagAvailable ⟨false, true, false, false, false, false, false, some 13, false⟩ = true := by decide
+
+/-- A nominations item presented for the first time cannot be tagged. -/
+example : tagAvailable ⟨false, true, false, false, false, false, false, none, true⟩ = false := by
+  decide
 
 /-- The absent member's later tag is lost once the matter is finally approved. -/
-example : tagAvailable ⟨false, false, true, true, false, false, false, none⟩ = false := by decide
+example : tagAvailable ⟨false, false, true, true, false, false, false, none, false⟩ = false := by decide
 
 /-! ## 4. Attendance and conduct: Rules 5, 6 -/
 
@@ -370,10 +426,26 @@ theorem strike_lists_leave_a_name (n a b : Nat) (hn : 12 ≤ n) (ha : a ≤ rule
   have h3 : rule6.maxStrikes = 3 := rfl
   simp only [approvedAtLeast, h3] at *; omega
 
-/-- Rule 6 II.C(3), E(1): "A vote of not less than two-thirds majority of
-council members shall be required", where by II.D "council members" excludes the
-mayor: sixteen. -/
-def rule6VoteCarries (yes : Nat) : Bool := twoThirds councilMembers ≤ yes
+/-- Rule 6 II.B(4): "If the complainant and respondent fail to identify a mutually
+agreed upon council member from the names submitted in order of preference, or if
+any mutually agreed upon council members identified on their respective lists is
+unable or unwilling to serve on the review panel", the mayor pro tem selects "by
+an impartial means of chance". Either is enough. -/
+def chosenByChance (mutualNameIdentified someMutualUnableOrUnwilling : Bool) : Bool :=
+  !mutualNameIdentified || someMutualUnableOrUnwilling
+
+/-- Names are approved on both lists, but the one invited declines: chance. -/
+example : chosenByChance true true = true ∧ chosenByChance true false = false := by decide
+
+/-- Rule 6 II.D(3), E(1): "A vote of not less than two-thirds majority of council
+members shall be required", where by II.D "council members" excludes the mayor
+and means "only those individuals who have been elected to and are currently
+serving". `serving`: the district and at-large seats filled, 16 with none
+vacant. -/
+def rule6VoteCarries (serving yes : Nat) : Bool := twoThirds serving ≤ yes
+
+/-- With one seat vacant, ten votes carry; with none vacant they do not. -/
+example : rule6VoteCarries 15 10 = true ∧ rule6VoteCarries 16 10 = false := by decide
 
 /-- Charter Art. VII, § 6: impeachment and removal "by a vote of a two-thirds
 majority of the members elected". `mayorCounted`: whether the mayor is one of
@@ -381,11 +453,11 @@ the members elected (Art. V, § 1 makes the council the mayor and the members). 
 def charterRemovalCarries (mayorCounted : Bool) (yes : Nat) : Bool :=
   twoThirds (if mayorCounted then councilWithMayor else councilMembers) ≤ yes
 
-/-- Rule 6 removes a member with 11 votes; the Charter needs 12 if the mayor is
-a member elected. With 11 votes the two disagree. -/
+/-- With no seat vacant, Rule 6 removes a member with 11 votes; the Charter needs
+12 if the mayor is a member elected. With 11 votes the two disagree. -/
 theorem impeachment_votes_differ :
     twoThirds councilMembers = 11 ∧ twoThirds councilWithMayor = 12 ∧
-    rule6VoteCarries 11 = true ∧ charterRemovalCarries true 11 = false ∧
+    rule6VoteCarries councilMembers 11 = true ∧ charterRemovalCarries true 11 = false ∧
     charterRemovalCarries false 11 = true := by decide
 
 /-- Rule 6 II.E(1): the discipline, "in the following progressive order of
@@ -491,20 +563,31 @@ cumulative total of one minute for each speaker". -/
 def questionLimit (rule8b : Bool) : Nat := if rule8b then 1 else 5
 
 /-- Rule 10: each council member's turn, in each round, is at most five
-minutes; a second round opens to a member "only after all other council members
-desiring to be heard on the matter have exercised their initial opportunity". -/
-def debateTurnOk (minutes : Nat) : Bool := minutes ≤ 5
+minutes, "including time used by the speaker to answer"; but "A person answering
+a question shall be permitted to complete the answer, despite the expiration of
+the five-minute limit." `answerPastFive`: the minutes after the five ran out that
+went to completing an answer. A second round opens to a member "only after all
+other council members desiring to be heard on the matter have exercised their
+initial opportunity". -/
+def debateTurnOk (minutes answerPastFive : Nat) : Bool := minutes ≤ 5 + answerPastFive
+
+/-- A question at 4:30 answered until 6:00 is within the rule; six minutes of
+anything else is not. -/
+example : debateTurnOk 6 1 = true ∧ debateTurnOk 6 0 = false := by decide
 
 def secondRoundOpen (wantFirst hadFirst : List Nat) : Bool := wantFirst.all (hadFirst.contains ·)
 
-/-- A member's time over `k` rounds is at most `5 * k` minutes. -/
-theorem debate_bound (turns : List Nat) (h : turns.all debateTurnOk = true) :
-    turns.sum ≤ 5 * turns.length := by
+/-- A member's time over `k` rounds is at most `5 * k` minutes plus the time
+spent completing answers after a limit ran out. Each turn is (minutes, minutes of
+answer past five). -/
+theorem debate_bound (turns : List (Nat × Nat))
+    (h : (turns.all fun t => debateTurnOk t.1 t.2) = true) :
+    (turns.map (·.1)).sum ≤ 5 * turns.length + (turns.map (·.2)).sum := by
   induction turns with
   | nil => simp
   | cons x xs ih =>
     simp only [List.all_cons, Bool.and_eq_true, debateTurnOk, decide_eq_true_eq] at h
-    simp only [List.sum_cons, List.length_cons]
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
     have := ih h.2; omega
 
 /-! ## 6. Readings, appeals, votes: Rules 9, 11–14, 16–20 -/
@@ -651,11 +734,15 @@ def podiumOk (people : Nat) (assistance memberPresentation : Bool) : Bool :=
 more than eight)". -/
 def signersOk (n : Nat) : Bool := 3 ≤ n && n ≤ 8
 
-/-- However the council is counted, eight signatures are one short of a quorum. -/
+/-- With no seat vacant, eight signatures are short of a quorum however the
+council is counted. Heavy vacancy changes that: with eight members left, all
+eight are the quorum. -/
 theorem rule23_signers_below_quorum (n : Nat) (h : signersOk n = true) :
     n < majorityOf councilWithMayor ∧ n < majorityOf councilMembers := by
   simp only [signersOk, Bool.and_eq_true, decide_eq_true_eq] at h
   simp only [majorityOf, councilWithMayor, councilMembers]; omega
+
+example : signersOk 8 = true ∧ quorum councilWithMayor 8 = 8 := by decide
 
 /-- Rule 23c, d, g: the legal department answers "within seven days of receipt"
 (unless the item needs more time); a lawful item is placed "within the next two
@@ -702,7 +789,8 @@ def twoThirdsOfWhom : OpenQuestion where
   question := "Houston Code § 2-2, Rules 6 and 20, and Charter Art. VII, § 6: is \
     two-thirds of the council counted on sixteen members or on seventeen with the mayor, \
     and does Rule 6's eleven votes suffice for impeachment and removal?"
-  assumed := "Rule 6 as written (sixteen, eleven votes); both counts are modelled \
+  assumed := "Rule 6 as written (council members currently serving, without the \
+    mayor: sixteen and eleven votes with no seat vacant); both counts are modelled \
     (`charterRemovalCarries`, `suspensionCarries`)."
 
 def runoffPair : OpenQuestion where

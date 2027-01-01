@@ -45,7 +45,13 @@ What the text leaves open, each stated as a theorem:
 * **Fire alarms likewise.** § 11-19(a) charges a permit holder $360 for each
   false fire alarm over the group's allowance; § 11-19(c) charges a system
   without a permit $300 (`fire_unpermitted_fee_lower`). The § 11-21 fine (at
-  least $250) closes it.
+  least $250) closes it. Neither fee is owed for a system operated solely to
+  protect one single-family dwelling (§ 11-12(d), `fireFeeOwed`).
+* **The burglar table is over the state cap twice.** § 11-68(a) charges $75 for
+  the sixth false alarm and $100 for the eighth; Local Government Code
+  § 214.207(a) allows $50 with five other false alarms and $75 with seven
+  (`burglar_table_over_state_cap`). With exactly three others § 214.207(a)
+  permits a penalty and names no maximum (`stateBurglarCap`).
 * **A collection fee on non-permitted penalties? The text points both ways.**
   § 11-68(l) adds 30 percent to "each false alarm penalty" unpaid on the 61st
   day. The § 11-68(d) penalty is charged "regardless of whether the alarm is
@@ -76,7 +82,8 @@ across their windows; the deadlines to pay, to request a hearing and to add a
 collection fee line up.
 
 Choices, each marked "**A choice:**" where made: a "12-month period" ends on the
-same day of the month a year later.
+same day of the month a year later; where Local Government Code § 214.207(a)
+names no maximum, the § 11-68(a) amount stands.
 
 Not modelled: N.F.P.A. Pamphlet No. 71 (§ 11-8(b)); what a "reasonable belief"
 or "reasonable time" is, which enter as Bool inputs; application contents beyond
@@ -88,10 +95,13 @@ namespace TxLaw.Rules.Houston.Ch11Alarms
 
 open TxLaw.Rules TxLaw.Rules.Houston.Common
 
-/-- The state law Article III names: alarm companies' reports (Occupations Code
-§ 1702.286), false reports (Penal Code § 42.06), and the use of alarm revenues
-(Local Government Code ch. 214, subch. F-1). -/
-def cites : List (Code × String) := [(.OC, "1702.286"), (.PE, "42.06"), (.LG, "214.191")]
+/-- The state law this file reads: alarm companies' reports (Occupations Code
+§ 1702.286), false reports (Penal Code § 42.06), and Local Government Code
+ch. 214, subch. F-1 (§ 11-77 names it), which applies where subch. F (cities
+under 100,000 wholly in a county under 500,000) does not: its definitions
+(§ 214.201) and its limits on false alarm penalties (§ 214.207). -/
+def cites : List (Code × String) :=
+  [(.OC, "1702.286"), (.PE, "42.06"), (.LG, "214.201"), (.LG, "214.207")]
 
 #guard citesExist cites
 
@@ -149,14 +159,26 @@ def allowance : Group → Nat
 /-- § 11-11 "False fire alarm": a response when no fire existed, not counting
 those the fire chief finds were caused by a manual alarm made "under a
 reasonable belief that smoke or fire existed", or by a cause "clearly
-unrelated to the proper maintenance, use or operation of the alarm system". -/
-def isFalseFireAlarm (noFire reasonableManual unrelatedCause : Bool) : Bool :=
-  noFire && !reasonableManual && !unrelatedCause
+unrelated to the proper maintenance, use or operation of the alarm system that
+is beyond the control of the permit holder". -/
+def isFalseFireAlarm (noFire reasonableManual unrelatedCause beyondHolderControl : Bool) : Bool :=
+  noFire && !reasonableManual && !(unrelatedCause && beyondHolderControl)
+
+/-- § 11-19(c), "Notwithstanding the general definition ... in section 11-11",
+for a system without a valid permit: the only exclusion is the manual alarm
+made "under a reasonable belief that smoke or fire existed". -/
+def isFalseUnpermittedFireAlarm (noFire reasonableManual : Bool) : Bool :=
+  noFire && !reasonableManual
 
 /-- § 11-12(a), (d): operating a system without a permit is unlawful; "It is an
 affirmative defense ... that the alarm system is operated solely for the
 protection of one single-family residential dwelling." -/
 def firePermitOffense (permitted singleFamily : Bool) : Bool := !permitted && !singleFamily
+
+/-- § 11-12(d): the same defense is to "civil or criminal liability under this
+division", so it reaches the fees of § 11-19(a), (c) and (f) too. What is owed
+of a `fee` of the division. -/
+def fireFeeOwed (singleFamily : Bool) (fee : Cents) : Cents := if singleFamily then 0 else fee
 
 /-- § 11-12, note: § 11-12(a) took effect "on the 180th day next following the
 date that this ordinance is passed"; applications were accepted from "the
@@ -201,7 +223,8 @@ def firePermittedFee (g : Group) (n : Nat) : Cents :=
 def firePermittedTotal (g : Group) (n : Nat) : Cents := 360_00 * (n - allowance g)
 
 /-- § 11-19(c): without a valid permit, "a fee of $300.00 for each false fire
-alarm response". -/
+alarm response" (false as `isFalseUnpermittedFireAlarm` has it; see
+`fireFeeOwed` for a single-family system). -/
 def fireUnpermittedFee : Cents := dollars 300
 
 /-- § 11-19(d): the false alarm notice is mailed "within 30 days from the date
@@ -231,13 +254,17 @@ def fireCollectionFee (fee : Cents) (daysPastDue : Nat) : Cents :=
 each violation, in cents. -/
 def fireFineRange : Cents × Cents := (dollars 250, dollars 2_000)
 
-/-- § 11-22: revoked or refused renewal if fees are unpaid "within 30 days" of
-the notice (or "within 15 days" of a decision after appeal), or the holder
+/-- § 11-22: revoked or refused renewal if (1) fees are unpaid "within 30 days"
+of the notice (or "within 15 days" of a decision after appeal), (2) the holder
 "accrues more than twice the number of false fire alarms for the applicable
-group". -/
-def fireRevoke (g : Group) (falseAlarms daysUnpaid : Nat) (appealed : Bool) : Bool :=
+group", or (3) "Any fact or circumstance exists that would be a basis for denial
+of an application ..., or the permit was otherwise obtained or issued in
+error." -/
+def fireRevoke (g : Group) (falseAlarms daysUnpaid : Nat)
+    (appealed basisForDenial issuedInError : Bool) : Bool :=
   decide (2 * allowance g < falseAlarms) ||
-  decide ((if appealed then 15 else 30) < daysUnpaid)
+  decide ((if appealed then 15 else 30) < daysUnpaid) ||
+  basisForDenial || issuedInError
 
 /-- § 11-23(a): an appeal is delivered "not more than 15 days after the first
 date of mailing written notice of denial or revocation". -/
@@ -250,20 +277,31 @@ inductive Kind where
   | burglar | panic
   deriving DecidableEq, Repr
 
-/-- § 11-51 "Verify an alarm signal means to attempt to contact ... by
-telephone calls of at least six rings each to two separate telephone numbers".
-The rings of each call made. -/
-def verified (callsRings : List Nat) : Bool :=
-  decide (2 ≤ (callsRings.filter (6 ≤ ·)).length)
+/-- A telephone call made to verify a signal. -/
+structure Call where
+  number : Nat
+  rings : Nat
+  deriving Repr
 
-/-- § 11-72(a): an alarm company "shall verify the alarm signal" before sending
-an alarm notification. -/
-def notificationAllowed (callsRings : List Nat) : Bool := verified callsRings
+/-- § 11-51 "Verify an alarm signal means to attempt to contact the alarm site
+and alarm subscriber or other person-in-control of the alarm site by telephone
+calls of at least six rings each to two separate telephone numbers". Which
+number reaches whom is not modelled. -/
+def verified (calls : List Call) : Bool :=
+  let numbers := (calls.filter fun c => 6 ≤ c.rings).map (·.number)
+  numbers.any fun a => numbers.any fun b => a != b
+
+/-- § 11-72(a): before an alarm notification, an alarm company "shall verify the
+alarm signal and determine the permit status of the alarm system". -/
+def notificationAllowed (calls : List Call) (permitStatusDetermined : Bool) : Bool :=
+  verified calls && permitStatusDetermined
 
 /-- § 11-52(a), (c): operating without a valid permit is unlawful; "Each alarm
-system must have a separate alarm permit" and may not protect more than one site. -/
-def burglarPermitOffense (permitted : Bool) (sitesProtected : Nat) : Bool :=
-  !permitted || decide (1 < sitesProtected)
+system must have a separate alarm permit" and may not protect more than one site.
+§ 11-70.1(a): for an owner or person-in-control who has elected to exclude the
+city from receiving the signal, "the city shall not require ... a permit". -/
+def burglarPermitOffense (permitted excluded : Bool) (sitesProtected : Nat) : Bool :=
+  (!permitted && !excluded) || decide (1 < sitesProtected)
 
 /-- § 11-58(b)(1): in a multi-unit housing facility each "individual facility
 shall be a separate non-residential alarm site, requiring a separate alarm
@@ -316,25 +354,58 @@ def remainsLiable (noticeDaysBefore : Option Nat) : Bool :=
 within one hour". -/
 def accessTimely (minutes : Nat) : Bool := minutes ≤ 60
 
-/-- § 11-66: (2) a local alarm needs "an automatic 30-minute shutoff" and must
-not sound like a siren ("any variable tone" does); (3) no holdup alarm with a
-money clip or pressure pad; (4) no automatic dialer. -/
-def operationOk (localAlarm : Bool) (shutoffMinutes : Option Nat) (variableTone moneyClip autoDialer : Bool) :
-    Bool :=
+/-- § 11-66: (1) a system "that can be activated as a result of more than one
+type of emergency situation shall generate a unique alarm signal" for each;
+(2) a local alarm needs "an automatic 30-minute shutoff" and "must not sound
+similar to a siren, an emergency vehicle, or a civil defense warning system"
+("any variable tone" is deemed to); (3) no holdup alarm with "a money clip,
+pressure pad, or similar device" that can trigger it inadvertently, and it
+"shall be designed to ensure that it may be triggered only by deliberate human
+action" (`accidentalHoldup`: either fails); (4) no automatic dialer. -/
+def operationOk (localAlarm : Bool) (shutoffMinutes : Option Nat)
+    (variableTone accidentalHoldup autoDialer soundsLikeSirenOrWarning severalEmergencyTypes
+      uniqueSignals : Bool) : Bool :=
+  (!severalEmergencyTypes || uniqueSignals) &&
   (!localAlarm || ((match shutoffMinutes with | some m => decide (m ≤ 30) | none => false) &&
-    !variableTone)) && !moneyClip && !autoDialer
+    !variableTone && !soundsLikeSirenOrWarning)) && !accidentalHoldup && !autoDialer
 
 /-- § 11-67(a): intentionally or knowingly triggering an alarm other than for
 an emergency, with the defense of testing by the department, the police or a
-licensed company "and took reasonable precautions". -/
-def falseTriggerOffense (intentional emergency testing authorizedTester precautions : Bool) : Bool :=
-  intentional && !emergency && !(testing && authorizedTester && precautions)
+licensed company "and took reasonable precautions". (b): the section does not
+"apply to conduct prohibited by Chapter 42.06 of the Texas Penal Code". -/
+def falseTriggerOffense (intentional emergency testing authorizedTester precautions
+    prohibitedByPenal4206 : Bool) : Bool :=
+  !prohibitedByPenal4206 && intentional && !emergency &&
+    !(testing && authorizedTester && precautions)
 
 /-- § 11-68(a): for a burglar alarm, the penalty for the `n`th false alarm in the
 preceding 12 months: none for the first three, then "$50.00", "$50.00",
 "$75.00", "$75.00", "$100.00" and "Each additional ... $100.00". -/
 def burglarPenalty (n : Nat) : Cents :=
   if n ≤ 3 then 0 else if n ≤ 5 then 50_00 else if n ≤ 7 then 75_00 else 100_00
+
+/-- Local Government Code § 214.207(a): a penalty only "if at least three other
+false alarms have occurred at that location during the preceding 12-month
+period", of not more than "$50, if the location has had more than three but
+fewer than six other false alarms", "$75, if ... more than five but fewer than
+eight", "$100, if ... eight or more". `others` counts the other false alarms; the
+result is the most that may be charged. With exactly three no tier applies:
+`none`. -/
+def stateBurglarCap (others : Nat) : Option Cents :=
+  if others < 3 then some 0 else if others = 3 then none
+  else if others ≤ 5 then some 50_00 else if others ≤ 7 then some 75_00 else some 100_00
+
+/-- What § 214.207(a), (b) leaves of the § 11-68(a) penalty for the `n`th false
+alarm at a location: no more than the cap on `n - 1` others, and nothing "if
+reasonable visual proof of possible criminal activity recorded by an alarm
+systems monitor is provided to the municipality before the inspection".
+**A choice:** with exactly three others, where (a) allows a penalty and names no
+maximum, the § 11-68(a) amount stands. -/
+def burglarPenaltyUnderStateLaw (n : Nat) (visualProofBeforeInspection : Bool) : Cents :=
+  if visualProofBeforeInspection then 0
+  else match stateBurglarCap (n - 1) with
+    | some cap => Nat.min (burglarPenalty n) cap
+    | none => burglarPenalty n
 
 /-- § 11-68(b): residential panic or holdup alarm: none for the first, then
 "$140.09", "$280.20", "$420.29", "$560.39", and each additional $560.39. -/
@@ -476,8 +547,30 @@ theorem fire_unpermitted_fee_lower :
   decide
 
 /-- More than twice the allowance revokes: 11 for Group A, 31 for B, 61 for C. -/
-example : fireRevoke .A 10 0 false = false ∧ fireRevoke .A 11 0 false = true ∧
-    fireRevoke .B 31 0 false = true ∧ fireRevoke .C 60 0 false = false := by decide
+example : fireRevoke .A 10 0 false false false = false ∧ fireRevoke .A 11 0 false false false = true ∧
+    fireRevoke .B 31 0 false false false = true ∧ fireRevoke .C 60 0 false false false = false := by
+  decide
+
+/-- With no false alarms and nothing unpaid, a permit is still revoked when a
+ground for denying the application exists (here a false statement, § 11-13(c)),
+or when it was issued in error. -/
+example : fireRevoke .A 0 0 false (!fireIssue false true true true) false = true ∧
+    fireRevoke .A 0 0 false false true = true := by decide
+
+/-- A cause unrelated to the system but within the holder's control does not take
+an alarm out of the count. -/
+example : isFalseFireAlarm true false true false = true ∧
+    isFalseFireAlarm true false true true = false := by decide
+
+/-- For a system without a permit, an unrelated cause beyond the holder's control
+is still a false alarm: the fee is $300, though § 11-11 would not count it. -/
+example : isFalseFireAlarm true false true true = false ∧
+    isFalseUnpermittedFireAlarm true false = true := by decide
+
+/-- A single-family system owes neither fee. -/
+example : fireFeeOwed true fireUnpermittedFee = 0 ∧
+    fireFeeOwed true (firePermittedFee .A 6) = 0 ∧
+    fireFeeOwed false fireUnpermittedFee = 300_00 := by decide
 
 /-- § 11-19(d) and (e) run from a notice § 11-19 never creates by that name. -/
 theorem confirmation_notice_undefined : notices11_19.contains clockNotice11_19 = false := by decide
@@ -508,9 +601,33 @@ example : firePermitOffense false true = false ∧ firePermitOffense false false
 
 /-! ### Article III -/
 
-/-- Two calls of six rings verify; one call, or a five-ring call, does not. -/
-example : verified [6, 6] = true ∧ verified [6] = false ∧ verified [6, 5] = false ∧
-    verified [3, 8, 6] = true := by decide
+/-- Six-ring calls to two numbers verify; one call, a five-ring call, or the same
+number twice does not. -/
+example : verified [⟨1, 6⟩, ⟨2, 6⟩] = true ∧ verified [⟨1, 6⟩] = false ∧
+    verified [⟨1, 6⟩, ⟨2, 5⟩] = false ∧ verified [⟨1, 6⟩, ⟨1, 6⟩] = false ∧
+    verified [⟨1, 3⟩, ⟨1, 8⟩, ⟨2, 6⟩] = true := by decide
+
+/-- A verified signal may not be passed on before the permit status is known. -/
+example : notificationAllowed [⟨1, 6⟩, ⟨2, 6⟩] false = false ∧
+    notificationAllowed [⟨1, 6⟩, ⟨2, 6⟩] true = true := by decide
+
+/-- An owner who excluded the city needs no permit, but one system still may not
+protect two sites. -/
+example : burglarPermitOffense false false 1 = true ∧ burglarPermitOffense false true 1 = false ∧
+    burglarPermitOffense false true 2 = true := by decide
+
+/-- The sixth and eighth rows of the § 11-68(a) table are more than § 214.207(a)
+allows; the other priced rows with a stated cap are within it. -/
+theorem burglar_table_over_state_cap :
+    stateBurglarCap 5 = some 50_00 ∧ burglarPenalty 6 = 75_00 ∧
+    stateBurglarCap 7 = some 75_00 ∧ burglarPenalty 8 = 100_00 ∧
+    burglarPenalty 5 = 50_00 ∧ stateBurglarCap 4 = some 50_00 ∧
+    burglarPenalty 7 = 75_00 ∧ stateBurglarCap 6 = some 75_00 ∧
+    burglarPenalty 9 = 100_00 ∧ stateBurglarCap 8 = some 100_00 ∧
+    stateBurglarCap 3 = none := by decide
+
+example : burglarPenaltyUnderStateLaw 6 false = 50_00 ∧ burglarPenaltyUnderStateLaw 8 false = 75_00 ∧
+    burglarPenaltyUnderStateLaw 4 false = 50_00 ∧ burglarPenaltyUnderStateLaw 8 true = 0 := by decide
 
 /-- Every alarm priced at the § 11-68(a) $100 rows is also a § 11-70(a)(2)
 ground for revocation, and no alarm below them is. -/
@@ -596,14 +713,23 @@ example : remainsLiable (some 29) = true ∧ remainsLiable (some 30) = false ∧
   decide
 
 /-- A local alarm with a 30-minute shutoff and a bell is lawful; a 31-minute
-shutoff, or a warbling tone, is not. -/
-example : operationOk true (some 30) false false false = true ∧
-    operationOk true (some 31) false false false = false ∧
-    operationOk true (some 30) true false false = false := by decide
+shutoff, a warbling tone, or a steady tone like a civil defense warning is not. -/
+example : operationOk true (some 30) false false false false false false = true ∧
+    operationOk true (some 31) false false false false false false = false ∧
+    operationOk true (some 30) true false false false false false = false ∧
+    operationOk true (some 20) false false false true false false = false := by decide
+
+/-- A holdup-and-burglary system needs a distinct signal for each. -/
+example : operationOk false none false false false false true false = false ∧
+    operationOk false none false false false false true true = true := by decide
 
 /-- A licensed technician's careful test is defended; a prank is not. -/
-example : falseTriggerOffense true false true true true = false ∧
-    falseTriggerOffense true false false false false = true := by decide
+example : falseTriggerOffense true false true true true false = false ∧
+    falseTriggerOffense true false false false false false = true := by decide
+
+/-- A knowingly false robbery report sent by holdup alarm is for Penal Code
+§ 42.06, not § 11-67. -/
+example : falseTriggerOffense true false false false false true = false := by decide
 
 example : multiUnitPermits 40 6 = 46 := by decide
 
@@ -646,7 +772,15 @@ def unpermittedCollectionFee : OpenQuestion where
     penalties for false alarms of permitted systems?"
   assumed := "Only to false-alarm penalties (`collectionFee`, `no_collection_fee_on_unpermitted`)."
 
+def threeOtherAlarmsCap : OpenQuestion where
+  sections := [(.LG, "214.207")]
+  question := "Local Government Code § 214.207(a): with exactly three other false alarms at a \
+    location in the preceding 12 months, a penalty is allowed but no tier states a maximum; \
+    what may the municipality charge?"
+  assumed := "The ordinance amount (`burglarPenaltyUnderStateLaw`)."
+
 theorem unpermittedCollectionFee_settled : Settled unpermittedCollectionFee := sorry
+theorem threeOtherAlarmsCap_settled : Settled threeOtherAlarmsCap := sorry
 theorem fireRenewalStart_settled : Settled fireRenewalStart := sorry
 theorem confirmationNotice_settled : Settled confirmationNotice := sorry
 theorem threeMonthCount_settled : Settled threeMonthCount := sorry

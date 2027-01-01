@@ -53,11 +53,15 @@ What the text leaves open, each stated as a theorem:
   has no such sentence (`seventy_dnl_only_at_hou_efd`).
 
 Choices, each marked "**A choice:**" where made: the 45 dBA standard is read as
-"no more than 45 dBA"; "two years" (§ 9-386) is 730 days; a sign posted "before
-the tenth business day before" a meeting is posted more than ten business days
-before it; "replacement" of a public assembly or hotel use, which
-the tier lists do not name, is not allowed by them (§ 9-402), though § 9-364
-still lets a nonconforming structure be restored.
+"no more than 45 dBA"; a sign posted "before the tenth business day before" a
+meeting is posted more than ten business days before it; "replacement" of a
+public assembly or hotel use, which the tier lists do not name, is not allowed
+by them (§ 9-402), though § 9-364 still saves the livable area of a structure
+containing a nonconforming use; a house replaced after a casualty is a "new
+residential ... structure" for the 70 DNL ban; the utility services whose
+absence is evidence of abandonment are electric, or water and wastewater
+together, and that evidence, unrebutted, shows abandonment with no minimum
+period of cessation. "Two years" (§ 9-386) is two calendar years (§ 1-2 "Year, month").
 
 Not modelled: the maps and the director's boundary calls (§§ 9-357, 9-358,
 9-401, 9-501, 9-601); the airport commission (§ 9-371) and the director's
@@ -137,6 +141,8 @@ structure Facts where
   increasesDensity : Bool
   /-- within the FAA 70 DNL contour -/
   within70Dnl : Bool
+  /-- raises the intensity of the use, apart from density -/
+  increasesIntensity : Bool
   deriving DecidableEq, Repr
 
 /-! ## 2. The text -/
@@ -162,6 +168,11 @@ def hotelSoundOk (f : Facts) : Bool :=
 
 /-! ### §§ 9-402 to 9-405 (and 9-502 to 9-505, 9-602 to 9-605): the tiers -/
 
+/-- §§ 9-403(b), 9-404(b): "Enlargement, replacement, or reconstruction of an
+existing residential use shall not increase the density or the intensity of the
+use." -/
+def noDenserOrMoreIntense (f : Facts) : Bool := !f.increasesDensity && !f.increasesIntensity
+
 /-- Tier one, § 9-403. -/
 def tierOne (u : UseKind) (p : Project) (f : Facts) : Bool :=
   let q := meets45 f.interiorDb
@@ -183,15 +194,15 @@ def tierOne (u : UseKind) (p : Project) (f : Facts) : Bool :=
   | .singleFamily, .continueUnmodified => true
   | .singleFamily, .renovateWithin => !f.subdivides
   | .singleFamily, .enlarge =>
-      f.plattedOrDeedRestricted && !f.subdivides && q && !f.increasesDensity
+      f.plattedOrDeedRestricted && !f.subdivides && q && noDenserOrMoreIntense f
   | .singleFamily, .convertNonLivable => !f.subdivides
-  | .singleFamily, .replaceAfterCasualty => q && !f.subdivides && !f.increasesDensity
+  | .singleFamily, .replaceAfterCasualty => q && !f.subdivides && noDenserOrMoreIntense f
   | .singleFamily, .newUse => f.plattedOrDeedRestricted && q && !f.subdivides
   -- (b)(6)–(9)
   | .multifamily, .continueUnmodified => true
   | .multifamily, .renovateWithin => !f.increasesDensity
-  | .multifamily, .enlarge => !f.increasesDensity && q
-  | .multifamily, .replaceAfterCasualty => q && !f.subdivides && !f.increasesDensity
+  | .multifamily, .enlarge => noDenserOrMoreIntense f && q
+  | .multifamily, .replaceAfterCasualty => q && !f.subdivides && noDenserOrMoreIntense f
   | .multifamily, .newUse => false
   -- (b)(10) and "An existing, unmodified residential use shall be allowed to continue."
   | .mobileHomePark, .continueUnmodified => true
@@ -215,22 +226,26 @@ def tierTwo (u : UseKind) (p : Project) (f : Facts) : Bool :=
   | .singleFamily, .continueUnmodified => true
   | .singleFamily, .renovateWithin => !f.subdivides
   | .singleFamily, .convertNonLivable => !f.subdivides
-  | .singleFamily, .enlarge => !f.subdivides && !f.increasesDensity
-  | .singleFamily, .replaceAfterCasualty => q && !f.subdivides && !f.increasesDensity
+  | .singleFamily, .enlarge => !f.subdivides && noDenserOrMoreIntense f
+  | .singleFamily, .replaceAfterCasualty => q && !f.subdivides && noDenserOrMoreIntense f
   | .singleFamily, .newUse => q
   | .multifamily, .continueUnmodified => true
   | .multifamily, .renovateWithin => !f.increasesDensity
-  | .multifamily, .enlarge => !f.increasesDensity && q
-  | .multifamily, .replaceAfterCasualty => q && !f.subdivides && !f.increasesDensity
+  | .multifamily, .enlarge => noDenserOrMoreIntense f && q
+  | .multifamily, .replaceAfterCasualty => q && !f.subdivides && noDenserOrMoreIntense f
   | .multifamily, .newUse => q
   | .mobileHomePark, .continueUnmodified => true
   | .mobileHomePark, _ => false
   | _, _ => false
 
-/-- §§ 9-502, 9-602: at HOU and EFD, "no new residential use or structure shall
-be permitted within the present or any future 70 DNL or higher noise contour". -/
+/-- §§ 9-502, 9-602: at HOU and EFD, "Notwithstanding any other provision of
+this article, no new residential use or structure shall be permitted within the
+present or any future 70 DNL or higher noise contour". **A choice:** the house
+or apartments that replace ones lost to a casualty are a new residential
+structure. The other way: § 9-381(a)(2) lists "replacement after demolition"
+apart from "New construction". -/
 def seventyDnlBan (a : Airport) (u : UseKind) (p : Project) (f : Facts) : Bool :=
-  a != .IAH && f.within70Dnl && p == .newUse &&
+  a != .IAH && f.within70Dnl && (p == .newUse || p == .replaceAfterCasualty) &&
     (u == .singleFamily || u == .multifamily || u == .mobileHomePark)
 
 /-- Whether a proposal is allowed at an airport and tier. Tier three, §§ 9-405,
@@ -266,19 +281,32 @@ def presumedAbandoned (monthsCeased varianceMonths : Nat) : Bool :=
 not be resumed." Read literally: any cessation. -/
 def mayResume (monthsCeased : Nat) : Bool := monthsCeased == 0
 
+/-- § 9-362: "The absence of electric or water and wastewater utility services
+shall be prima facie evidence of abandonment." **A choice:** electric service,
+or water and wastewater together. -/
+def utilityEvidence (noElectric noWater noWastewater : Bool) : Bool :=
+  noElectric || (noWater && noWastewater)
+
 /-- § 9-363(c) read with § 9-362: "discontinued" means abandoned, so a use may
-resume until the presumption of abandonment arises. -/
-def mayResumeHarmonized (monthsCeased varianceMonths : Nat) : Bool :=
-  !presumedAbandoned monthsCeased varianceMonths
+resume until the presumption of abandonment arises, unless `utilityEvidence`
+stands unrebutted. **A choice:** unrebutted prima facie evidence establishes
+abandonment however short the stop, since the utility sentence names no period;
+it could instead be read as going only to whether the 12 months have run. -/
+def mayResumeHarmonized (monthsCeased varianceMonths : Nat)
+    (unrebuttedUtilityEvidence : Bool := false) : Bool :=
+  !presumedAbandoned monthsCeased varianceMonths && !unrebuttedUtilityEvidence
 
 /-- § 9-363(a)–(b): no change to another nonconforming use; no reversion after a
 change to a conforming one. -/
 def changeAllowed (fromNonconforming toConforming revertingAfterConforming : Bool) : Bool :=
   !revertingAfterConforming && (!fromNonconforming || toConforming)
 
-/-- § 9-364: repair or restoration allowed of a nonconforming structure "destroyed
-to the extent of not more than 51 percent of its appraised market value". -/
-def mayRestore (percentDestroyed : Nat) : Bool := percentDestroyed ≤ 51
+/-- § 9-364: nothing prevents repair or restoration of "the livable area of any
+structure containing a nonconforming use destroyed to the extent of not more
+than 51 percent of its appraised market value". `false` means only that this
+saving does not apply. -/
+def mayRestore (percentDestroyed : Nat) (livableArea : Bool := true) : Bool :=
+  livableArea && percentDestroyed ≤ 51
 
 /-- § 9-359(a): a recorded plat of land in an envelope must carry the printed
 notice; (b) before a permit in tier one or two on land platted before the article
@@ -305,12 +333,13 @@ def completenessTimely (businessDays : Nat) : Bool := businessDays ≤ 10
 def expiryDateOk (daysAfterLetter : Nat) : Bool := 45 ≤ daysAfterLetter
 
 /-- § 9-386: the permit expires "if development has not commenced within two
-years of issuance or upon completion ... whichever occurs first". Days since
-issuance; `none` if not commenced. -/
-def permitLive (daysSinceIssue : Nat) (commencedOnDay : Option Nat) (completed : Bool) : Bool :=
-  !completed && match commencedOnDay with
-    | some d => d ≤ 730
-    | none => daysSinceIssue ≤ 730
+years of issuance or upon completion ... whichever occurs first". Two calendar
+years (§ 1-2). `today` is the day asked about; `commenced` the day development
+began, `none` if it has not. -/
+def permitLive (issued today : Day) (commenced : Option Day) (completed : Bool) : Bool :=
+  !completed && match commenced with
+    | some c => c.n ≤ (plusYears issued 2).n
+    | none => today.n ≤ (plusYears issued 2).n
 
 /-- § 9-382: a variance gives no authority to begin work without the permit. -/
 def mayBeginWork (permitIssued _varianceGranted : Bool) : Bool := permitIssued
@@ -346,10 +375,15 @@ def varianceAllowed (hardship justice publicInterest spirit : Bool) : Bool :=
 def varianceDecisionTimely (days : Nat) : Bool := days ≤ 30
 
 /-- § 9-395(a)(1)a.: letters to owners "within 250 feet" mailed "not less than
-the seventh day before the first meeting"; (b) a sign "before the tenth business
+the seventh day before the first meeting" (one of two ways, `ownerNoticeOk`); (b) a sign "before the tenth business
 day before the date of the meeting", at least four by eight feet, "no more than 15
 feet from the public right-of-way". -/
 def mailedNoticeOk (daysBefore : Nat) : Bool := 7 ≤ daysBefore
+/-- § 9-395(a)(1): "Either: a. Mailing a letter ...; or b. By causing the
+information to be readily available to the public in an electronic format".
+`mailedDaysBefore` is `none` if no letters were mailed. -/
+def ownerNoticeOk (mailedDaysBefore : Option Nat) (availableElectronically : Bool) : Bool :=
+  availableElectronically || mailedDaysBefore.any mailedNoticeOk
 def ownerEntitled (feetFromBoundary : Nat) : Bool := feetFromBoundary ≤ 250
 def signOk (businessDaysBefore widthFt heightFt feetFromRow : Nat) : Bool :=
   10 < businessDaysBefore && ((4 ≤ widthFt && 8 ≤ heightFt) || (8 ≤ widthFt && 4 ≤ heightFt)) &&
@@ -381,7 +415,7 @@ theorem variance_caps_at_eighteen (v : Nat) : presumedAbandoned 18 v = true := b
 /-- An existing school's new 40 dBA building on its master-plan land is allowed in
 tier one and not in tier two. -/
 theorem master_plan_only_in_tier_one :
-    let f : Facts := ⟨40, true, false, false, false, false, false, false⟩
+    let f : Facts := ⟨40, true, false, false, false, false, false, false, false⟩
     permitted .IAH .one .assemblyOrSensitive .masterPlanStructure f = true ∧
     permitted .IAH .two .assemblyOrSensitive .masterPlanStructure f = false := by decide
 
@@ -406,31 +440,51 @@ theorem meet_or_exceed_reads_backwards :
 /-- A new 40 dBA house in tier two inside the 70 DNL contour: allowed at IAH,
 barred at HOU and EFD. -/
 theorem seventy_dnl_only_at_hou_efd :
-    let f : Facts := ⟨40, true, false, false, true, false, false, true⟩
+    let f : Facts := ⟨40, true, false, false, true, false, false, true, false⟩
     permitted .IAH .two .singleFamily .newUse f = true ∧
     permitted .HOU .two .singleFamily .newUse f = false ∧
     permitted .EFD .two .singleFamily .newUse f = false := by decide
+
+/-- A destroyed house inside 70 DNL at HOU is not replaced, though the same
+replacement is allowed at IAH. -/
+example : permitted .HOU .one .singleFamily .replaceAfterCasualty
+      ⟨40, true, false, false, false, false, false, true, false⟩ = false ∧
+    permitted .IAH .one .singleFamily .replaceAfterCasualty
+      ⟨40, true, false, false, false, false, false, true, false⟩ = true := by decide
+
+/-- An enlargement that makes the use more intense, without adding density, is
+not permitted. -/
+example : tierTwo .singleFamily .enlarge
+    ⟨40, true, false, false, true, false, false, false, true⟩ = false := by decide
+
+/-- One month stopped with the electricity off, and that evidence of abandonment
+unrebutted: the use may not resume. -/
+example : mayResumeHarmonized 1 0 (utilityEvidence true false false) = false := by decide
 
 /-- No new apartments in tier one, however quiet. -/
 theorem no_new_multifamily_tier_one (a : Airport) (f : Facts) :
     permitted a .one .multifamily .newUse f = false := by
   simp [permitted, tierOne]
 
-/-- Tier three allows everything except new homes in the 70 DNL contour at HOU/EFD. -/
+/-- At IAH tier three allows everything; the 70 DNL ban on new and replacement
+homes is HOU's and EFD's only. -/
 theorem tier_three_open (u : UseKind) (p : Project) (f : Facts) :
     permitted .IAH .three u p f = true := by
   simp [permitted, seventyDnlBan]
 
 /-- A hotel with through-wall units depends on "all other sound insulation
 requirements", which the article does not state. -/
-example : hotelSoundOk ⟨60, false, true, false, false, false, false, false⟩ = true := by decide
+example : hotelSoundOk ⟨60, false, true, false, false, false, false, false, false⟩ = true := by
+  decide
 
 /-- An enlargement worth 50 percent of the structure needs no permit; 51 percent does. -/
 example : permitRequired .one false false 50 false = false ∧
     permitRequired .one false false 51 false = true := by decide
 
-/-- A structure 51 percent destroyed may be restored; 52 percent may not. -/
-example : mayRestore 51 = true ∧ mayRestore 52 = false := by decide
+/-- A livable area 51 percent destroyed may be restored; 52 percent may not; a
+space that is not livable area is not saved. -/
+example : mayRestore 51 = true ∧ mayRestore 52 = false ∧ mayRestore 30 false = false := by
+  decide
 
 /-- An appeal filed on business day 5 is late if construction began on day 3. -/
 example : boardAppealTimely 5 (some 3) = false ∧ boardAppealTimely 5 none = true := by decide
@@ -438,8 +492,13 @@ example : boardAppealTimely 5 (some 3) = false ∧ boardAppealTimely 5 none = tr
 /-- Three concurring votes of five cannot reverse the director. -/
 example : boardActs 5 3 = false ∧ boardActs 4 4 = true := by decide
 
-/-- A permit unused for 731 days has expired. -/
-example : permitLive 731 none false = false ∧ permitLive 700 none false = true := by decide
+/-- A permit unused for two years and a day has expired. A start on the second
+anniversary is in time, though 731 days after issuance. -/
+example : permitLive (date 2023 6 1) (date 2025 6 2) none false = false ∧
+    permitLive (date 2023 6 1) (date 2025 8 1) (some (date 2025 6 1)) false = true := by decide
+
+/-- Electronic posting satisfies § 9-395(a)(1) with no letters mailed. -/
+example : ownerNoticeOk none true = true ∧ ownerNoticeOk none false = false := by decide
 
 /-- A variance alone does not let work begin. -/
 example : mayBeginWork false true = false := by decide
@@ -475,6 +534,27 @@ def masterPlanTierTwo : OpenQuestion where
   assumed := "Not as a master-plan structure (`master_plan_only_in_tier_one`), but likely \
     yes as a new use in a 45 dBA structure under § 9-404(a)(1)a. (`master_plan_as_new_use`)."
 
+def seventyDnlReplacement : OpenQuestion where
+  sections := [(.LG, "241.001")]
+  question := "Houston Code §§ 9-502, 9-602: does the bar on any 'new residential use or \
+    structure' in the 70 DNL contour reach a home rebuilt after a casualty?"
+  assumed := "Yes (`seventyDnlBan`)."
+
+def utilityAbsence : OpenQuestion where
+  sections := [(.LG, "241.001")]
+  question := "Houston Code § 9-362: is the absence of water alone, or of wastewater \
+    service alone, evidence of abandonment?"
+  assumed := "No; electric, or water and wastewater together (`utilityEvidence`)."
+
+def utilityAbsenceEffect : OpenQuestion where
+  sections := [(.LG, "241.001")]
+  question := "Houston Code § 9-362: does the unrebutted absence of utility services show \
+    abandonment by itself, before the use has ceased for 12 months?"
+  assumed := "Yes (`mayResumeHarmonized`)."
+
+theorem seventyDnlReplacement_settled : Settled seventyDnlReplacement := sorry
+theorem utilityAbsence_settled : Settled utilityAbsence := sorry
+theorem utilityAbsenceEffect_settled : Settled utilityAbsenceEffect := sorry
 theorem discontinuance_settled : Settled discontinuance := sorry
 theorem meetOrExceed_settled : Settled meetOrExceed := sorry
 theorem masterPlanTierTwo_settled : Settled masterPlanTierTwo := sorry

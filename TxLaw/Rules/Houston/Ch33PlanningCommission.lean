@@ -97,11 +97,18 @@ theorem four_additional_plus_director :
 
 /-- § 33-15(d), (e): "Within 12 months after the population within the city's
 extraterritorial jurisdiction in Waller County [Liberty County] exceeds 25,000
-persons ... the number of commission members will be increased by one." -/
-def seatsWith (wallerPop libertyPop : Nat) : Nat :=
-  totalMembers + (if 25000 < wallerPop then 1 else 0) + (if 25000 < libertyPop then 1 else 0)
+persons, according to the most recent federal census, one member of the
+commission shall be appointed from the membership of the Commissioners' Court
+... . At such time the number of commission members will be increased by one."
+"Within 12 months after" the census figure is passed. **A choice:** "At such
+time" is the appointment, not the census. -/
+def seatsWith (wallerPop libertyPop : Nat) (wallerMemberAppointed libertyMemberAppointed : Bool) : Nat :=
+  totalMembers + (if 25000 < wallerPop && wallerMemberAppointed then 1 else 0) +
+    (if 25000 < libertyPop && libertyMemberAppointed then 1 else 0)
 
-example : seatsWith 25000 30000 = 27 := by decide
+example : seatsWith 25000 30000 true true = 27 := by decide
+/-- Over the figure, but the Waller member not yet appointed: still 26. -/
+example : seatsWith 25001 0 false false = 26 ∧ seatsWith 25001 0 true false = 27 := by decide
 
 /-- Voting members: all but the five nonvoting ex officio. -/
 def votingMembers (seats : Nat) : Nat := seats - exOfficio33_14
@@ -180,23 +187,31 @@ theorem alternative_reading_matters_only_below_20 (v : Nat) (h : 0 < v) (h2 : v 
 
 /-! ## § 33-21: absences -/
 
+/-- `dueNotice`: notice of the meeting's time and place was "served by
+telephone or mail". -/
 inductive Attendance where
-  | present | excused | unexcused
+  | present | excused | unexcused (dueNotice : Bool)
   deriving DecidableEq, Repr
 
 /-- § 33-21: "Three successive unexcused absences from the regularly scheduled
-meetings ... shall ipso facto terminate membership". Meetings in order. -/
+meetings, after due notice served by telephone or mail of the time and place of
+such meetings, shall ipso facto terminate membership". Meetings in order. **A
+choice:** an absence from a meeting without that notice does not count and
+breaks the run. -/
 def terminated : List Attendance → Bool
   | a :: b :: c :: rest =>
-    (a == .unexcused && b == .unexcused && c == .unexcused) || terminated (b :: c :: rest)
+    (a == .unexcused true && b == .unexcused true && c == .unexcused true) ||
+      terminated (b :: c :: rest)
   | _ => false
 
 /-- § 33-21: "Absences may be excused only by a majority of the commissioners
 present and voting". -/
 def excused (yes voting : Nat) : Bool := decide (voting / 2 < yes)
 
-example : terminated [.unexcused, .unexcused, .excused, .unexcused] = false := by decide
-example : terminated [.present, .unexcused, .unexcused, .unexcused] = true := by decide
+example : terminated [.unexcused true, .unexcused true, .excused, .unexcused true] = false := by decide
+example : terminated [.present, .unexcused true, .unexcused true, .unexcused true] = true := by decide
+/-- No notice served, no termination. -/
+example : terminated [.unexcused false, .unexcused false, .unexcused false] = false := by decide
 
 /-! ## § 33-24: meetings -/
 
@@ -245,29 +260,37 @@ def certifiedCopyCost (price : Cents) : Cents := price + dollars 1
 
 /-- Who makes a survey, for §§ 33-84 to 33-86. -/
 inductive Surveyor where
-  /-- § 33-84: a subdivision plat tendered to the commission -/
-  | subdivisionPlat
+  /-- § 33-84: a subdivision plat tendered to the commission; `onGround`: based
+  on "a survey upon the ground" -/
+  | subdivisionPlat (onGround : Bool)
   /-- § 33-85: Houston Public Works, a city contractor, or work for a
   contracting political subdivision on public works -/
   | cityWork
   /-- § 33-86: a utility or permittee using the streets, when a survey is
-  otherwise required -/
-  | streetUser (surveyRequired : Bool)
+  otherwise required; `mapFiled`: its map filed with Houston Public Works "when
+  the application for permit for the installation is made" -/
+  | streetUser (surveyRequired mapFiled : Bool)
   | private_
   deriving DecidableEq, Repr
 
 /-- §§ 33-81(b), 33-83 to 33-86: the survey must be "based on the official
 coordinate system" (the Texas Coordinate System of 1983 or newer) and, by
 § 33-83, made "by reference to the National Spatial Reference System and the
-city's continuously operating reference system". -/
+city's continuously operating reference system". A plat's survey must be "upon
+the ground" (§ 33-84); a street user's map "shall be filed" (§ 33-86). -/
 def surveyOk (s : Surveyor) (officialSystem nsrsAndCors : Bool) : Bool :=
   nsrsAndCors &&
   match s with
-  | .subdivisionPlat | .cityWork => officialSystem
-  | .streetUser req => !req || officialSystem
+  | .subdivisionPlat onGround => onGround && officialSystem
+  | .cityWork => officialSystem
+  | .streetUser req mapFiled => !req || (officialSystem && mapFiled)
   | .private_ => true
 
-example : surveyOk .subdivisionPlat false true = false := rfl
+example : surveyOk (.subdivisionPlat true) false true = false := rfl
+/-- A desk-compiled plat, and a required survey whose map was never filed. -/
+example : surveyOk (.subdivisionPlat false) true true = false ∧
+    surveyOk (.streetUser true false) true true = false ∧
+    surveyOk (.streetUser true true) true true = true := by decide
 
 /-! ### Questions for case law -/
 
@@ -287,6 +310,20 @@ def exOfficioCount : OpenQuestion where
     ex officio members beside the director, which makes the 26 add up \
     (`four_additional_plus_director`)."
 
+def countySeatTiming : OpenQuestion where
+  sections := [(.LG, "211.007")]
+  question := "Houston Code § 33-15(d), (e): is the commission enlarged when the census \
+    figure passes 25,000, or only when the county member is appointed?"
+  assumed := "On appointment (`seatsWith`)."
+
+def unnoticedAbsence : OpenQuestion where
+  sections := [(.LG, "211.007")]
+  question := "Houston Code § 33-21: does an absence from a meeting without due notice \
+    break a run of 'three successive unexcused absences', or is it passed over?"
+  assumed := "It breaks the run (`terminated`)."
+
+theorem countySeatTiming_settled : Settled countySeatTiming := sorry
+theorem unnoticedAbsence_settled : Settled unnoticedAbsence := sorry
 theorem quorumWithVacancies_settled : Settled quorumWithVacancies := sorry
 theorem exOfficioCount_settled : Settled exOfficioCount := sorry
 

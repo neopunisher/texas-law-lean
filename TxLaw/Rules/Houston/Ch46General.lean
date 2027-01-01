@@ -18,6 +18,8 @@ amended through Ord. No. 2025-1050), in three passes:
 Days are counted as numbers: a deadline "within N days" of day `d` is met on
 any day up to `d + N`. Business days are counted the same way, as a separate
 count the caller supplies; § 1-2's computation-of-time rule is not modelled.
+The periods in years in §§ 46-7(a) and 46-11.5 are counted on the calendar, as
+§ 1-2 "Year, month" requires.
 
 What the text leaves open, each stated as a theorem:
 
@@ -53,6 +55,16 @@ What the text leaves open, each stated as a theorem:
   an out-of-state license qualifies a pedicab driver and not any other
   (`pedicab_driver_out_of_state`); read literally it excepts nobody applying
   for a license. Recorded as an open question.
+* **Do pedicabs get to call out?** § 46-11.7(a)'s first sentence, on seeking
+  or soliciting, excepts "a pedicab"; its second, on calling out words,
+  gestures or signage, excepts nobody (`pedicab_may_seek_not_call_out`). Read
+  so, little is left of the exception. Recorded as an open question.
+* **How far does a tax protest shield?** § 46-4(a) says no license or permit
+  "shall be terminated if a tax protest ... is underway", without naming the
+  ground. It is read to stop a termination for unpaid tax, fee or installment
+  (`protest_shields`) but not one for lapsed insurance, which §§ 46-67(b),
+  46-176(c), 46-207(b), 46-238(e) and others make automatic
+  (`protest_does_not_insure`). Recorded as an open question.
 * **The § 46-3 audit runs at most 81 days** from receipt of the data to the
   director's second analysis (`audit_timeline_max`).
 
@@ -133,21 +145,27 @@ def protectedGrounds : Nat := 15
 
 /-- § 46-2(b): a refusal to carry at the authorized rate, or a demand above it,
 with the affirmative defense that the driver "advised the passenger of the fare
-or estimated fare" and the passenger "did not have the means to pay". -/
+or estimated fare" and "the passenger advised that he did not have the means to
+pay". The second fact is what the passenger said, not whether he could pay. -/
 def overchargeOffense (refused : Bool) (charged authorized : Cents)
-    (advisedFare passengerCouldNotPay : Bool) : Bool :=
-  (refused || authorized < charged) && !(advisedFare && passengerCouldNotPay)
+    (advisedFare passengerAdvisedNoMeans : Bool) : Bool :=
+  (refused || authorized < charged) && !(advisedFare && passengerAdvisedNoMeans)
 
 /-- § 46-2.1(b): "The pricing for accessible service shall be equivalent to the
 pricing for service provided for non-accessible services." -/
 def accessiblePricingOk (accessible standard : Cents) : Bool := accessible == standard
 
-/-- § 46-9.1(a)–(b): the climate system. Whether it works "within the
-tolerances of the vehicle manufacturer's specifications" and whether a request
-is "reasonable" are judgments, taken as Bool inputs. -/
+/-- § 46-9.1(a)–(b): the climate system. With a passenger aboard it must be
+"in operation" and "functioning in accordance with a passenger's reasonable
+request for heating, ventilating, or cooling, unless the passenger(s)
+specifically request that the system be turned off". Whether it works "within
+the tolerances of the vehicle manufacturer's specifications" and whether a
+request is "reasonable" are judgments, taken as Bool inputs. -/
 def hvacViolation (hasSystem inGoodRepair passengerPresent running
-    passengerAskedOff : Bool) : Bool :=
-  hasSystem && (!inGoodRepair || (passengerPresent && !running && !passengerAskedOff))
+    passengerAskedOff : Bool) (reasonableRequest : Bool := false)
+    (requestFollowed : Bool := false) : Bool :=
+  hasSystem && (!inGoodRepair || (passengerPresent && !passengerAskedOff &&
+    (!running || (reasonableRequest && !requestFollowed))))
 
 /-- § 46-9.2: the vehicle may be in service only if all seven standards are met
 ("do not meet any one or more"). Each standard is a judgment, a Bool input. -/
@@ -169,6 +187,12 @@ vehicle for hire is operating in compliance with Chapter 45". -/
 def blockingViolation (waitingAtCurbOrBlocking compliesWithCh45 : Bool) : Bool :=
   waitingAtCurbOrBlocking && !compliesWithCh45
 
+/-- § 46-11.2(a) reaches a device used "to place or receive a phone call or
+write, send, or read a text-based communication", and no other use. -/
+inductive PhoneActivity where
+  | call | text | other
+  deriving DecidableEq, Repr
+
 /-- How a phone is used, for § 46-11.2. -/
 structure PhoneUse where
   /-- "during the active provision of transportation services while the passenger is in the vehicle" -/
@@ -179,15 +203,22 @@ structure PhoneUse where
   handsFree : Bool
   /-- (d): called 9-1-1 to report an imminent threat, could not safely stop, and has proof -/
   emergency911 : Bool
+  /-- what the device is used for ((a)) -/
+  activity : PhoneActivity := .call
   deriving DecidableEq, Repr
 
 /-- § 46-11.2: the offense, after the exceptions in (a)–(c) and the defense in (d). -/
 def phoneOffense (u : PhoneUse) : Bool :=
-  u.passengerAboard && !u.parked && !u.handsFree && !u.emergency911
+  u.activity != .other && u.passengerAboard && !u.parked && !u.handsFree && !u.emergency911
 
-/-- § 46-11.7(a): soliciting for a vehicle for hire "other than a pedicab". -/
-def solicitationOffense (c : VehicleClass) (solicited : Bool) : Bool :=
-  solicited && c != .pedicab
+/-- § 46-11.7(a), two sentences. First: to "seek or solicit a passenger ... for
+any vehicle for hire, other than a pedicab" (`solicited`). Second: to call out
+"taxicab," "carriage," ... "or any other words or gestures or signage that could
+be construed as soliciting a passenger for hire" (`calledOut`).
+**A choice:** the second sentence is read as written, with no pedicab
+exception, though that leaves a pedicab little room to use the first one's. -/
+def solicitationOffense (c : VehicleClass) (solicited : Bool) (calledOut : Bool := false) : Bool :=
+  (solicited && c != .pedicab) || calledOut
 
 /-- § 46-11.7(a), (b): "fined not less than $50.00 nor more than $500.00". -/
 def solicitationFineRange : Cents × Cents := (dollars 50, dollars 500)
@@ -225,9 +256,9 @@ def drugRevocationGround (positive : Bool) (hoursToSubmit businessDaysToReport :
   positive || 24 < hoursToSubmit || 5 < businessDaysToReport
 
 /-- § 46-7(a): "Results of the criminal history check shall be valid for two
-years from the date the fingerprints are submitted". **A choice:** days, as
-2 × 365 (§ 1-2 makes a year a calendar year; leap days are ignored). -/
-def criminalHistoryValidDays : Nat := 2 * 365
+years from the date the fingerprints are submitted", in calendar years (§ 1-2).
+**A choice:** the second anniversary is the last valid day. -/
+def criminalHistoryValid (submitted d : Day) : Bool := decide (d ≤ plusYears submitted 2)
 
 /-- § 46-7(b): a provisionally authorized driver must comply with (c)
 "within 30 days of being provisionally authorized". -/
@@ -246,11 +277,12 @@ def accidentReportOnTime (businessDaysAfter : Nat) : Bool := businessDaysAfter �
 /-- § 46-9(b): records produced "Upon one hour's prior request". -/
 def recordsNoticeHours : Nat := 1
 
-/-- § 46-9.3(b): keep a lost article "for a period of not more than ten days",
-then deliver it to the police if the owner has not called for it. Complies if
-the article was returned to its owner, or delivered by day 10. -/
-def lostArticleOk (ownerClaimed : Bool) (daysKept : Nat) : Bool :=
-  ownerClaimed || daysKept ≤ 10
+/-- § 46-9.3(b): keep a lost article "for a period of not more than ten days
+and, if the owner of the article has not called for it within that period of
+time, shall then deliver" it to the police. Complies if the owner called for it
+by day 10 (`ownerCalledDay`), or it was kept no longer than that. -/
+def lostArticleOk (ownerCalledDay : Option Nat) (daysKept : Nat) : Bool :=
+  ownerCalledDay.any (· ≤ 10) || daysKept ≤ 10
 
 /-- § 46-10: the director "may ... suspend the permit or certificate of
 registration for a period not to exceed 15 days". -/
@@ -270,9 +302,10 @@ before release; without it, the city refunds anything paid. -/
 def ownerBearsTowCost (probableCause : Bool) : Bool := probableCause
 
 /-- § 46-11.5: "wait a period of one year from the date the denial,
-revocation, or refusal became final". With § 1-2, "year" is a calendar year;
-in days, **A choice:** 365. -/
-def reapplyEligible (finalDay applyDay : Nat) : Bool := finalDay + 365 ≤ applyDay
+revocation, or refusal became final". With § 1-2, "year" is a calendar year,
+366 days when it spans a 29 February. **A choice:** for a decision final on
+29 February the year ends on 28 February (`plusYears`), not on 1 March. -/
+def reapplyEligible (finalDay applyDay : Day) : Bool := decide (plusYears finalDay 1 ≤ applyDay)
 
 /-- § 46-15.2(a): written notice of denial "within five days after the date of
 the decision". -/
@@ -294,11 +327,19 @@ def WorkStatus.ok : WorkStatus → Bool
   | .none => false
   | _ => true
 
-/-- § 46-4(a): a license or permit "may be terminated" for unpaid tax or fee or
-lapsed insurance, but not while "a tax protest or value-related tax litigation
-is underway" nor before the tax is past due. -/
-def mayTerminate (unpaid taxPastDue protestPending lapsedInsurance : Bool) : Bool :=
-  lapsedInsurance || (unpaid && taxPastDue && !protestPending)
+/-- § 46-4(a): a license or permit "may be terminated" for "failure to pay any
+applicable tax, fee, or installment payments" or lapsed insurance. "No license
+or permit ... shall be terminated if a tax protest or value-related tax
+litigation is underway or prior to the date on which the tax becomes past due".
+**A choice:** the protest bar holds back a termination for nonpayment (tax, or
+an unpaid fee or installment, `unpaidFee`) but not one for lapsed insurance:
+the bar speaks only of taxes, and §§ 46-67(b), 46-176(c), 46-207(b) and
+46-238(e) end an uninsured permit or license "automatically", with no exception
+for a protest. The past-due condition speaks of "the tax", so it holds back only a
+termination for unpaid tax. -/
+def mayTerminate (unpaidTax taxPastDue protestPending lapsedInsurance : Bool)
+    (unpaidFee : Bool := false) : Bool :=
+  lapsedInsurance || (!protestPending && (unpaidFee || (unpaidTax && taxPastDue)))
 
 /-- § 46-5(b): the three added grounds for revocation, suspension or nonrenewal,
 after notice and hearing. -/
@@ -441,25 +482,40 @@ theorem overcharge_defense_narrow :
 theorem exact_rate_ok (a : Cents) (b c : Bool) : overchargeOffense false a a b c = false := by
   simp [overchargeOffense]
 
+/-- § 46-11.2: a handheld photograph or music, neither a call nor a text, is no
+offense; a handheld text is. -/
+example : phoneOffense ⟨true, false, false, false, .other⟩ = false ∧
+    phoneOffense ⟨true, false, false, false, .text⟩ = true := by decide
+
+/-- § 46-2(b): the fare stated, the passenger silent about money: no defense,
+whatever he could pay. -/
+example : overchargeOffense true 0 20_00 (advisedFare := true) (passengerAdvisedNoMeans := false) = true := by
+  decide
+
 /-- § 46-11.2: hands-free use, use while parked, and a documented 9-1-1 call are
 each enough to avoid the offense; a handheld call with a passenger aboard while
 moving is the offense. -/
 theorem phone_exceptions :
-    phoneOffense ⟨true, false, false, false⟩ = true ∧
-    phoneOffense ⟨true, true, false, false⟩ = false ∧
-    phoneOffense ⟨true, false, true, false⟩ = false ∧
-    phoneOffense ⟨true, false, false, true⟩ = false ∧
-    phoneOffense ⟨false, false, false, false⟩ = false := by decide
+    phoneOffense ⟨true, false, false, false, .call⟩ = true ∧
+    phoneOffense ⟨true, true, false, false, .call⟩ = false ∧
+    phoneOffense ⟨true, false, true, false, .call⟩ = false ∧
+    phoneOffense ⟨true, false, false, true, .call⟩ = false ∧
+    phoneOffense ⟨false, false, false, false, .call⟩ = false := by decide
 
 /-- § 46-11.7's specific range lies within the § 1-6 general cap, and its floor is $50. -/
 theorem solicitation_fine_within_general :
     solicitationFineRange.1 ≤ solicitationFineRange.2 ∧ solicitationFineRange.2 ≤ generalFineCap := by
   decide
 
-/-- Pedicabs may solicit; every other class may not. -/
+/-- Only a pedicab may be sought for in silence; calling out for any class,
+pedicabs included, is an offense. -/
 theorem only_pedicabs_solicit (c : VehicleClass) :
-    solicitationOffense c true = false ↔ c = .pedicab := by
+    solicitationOffense c true false = false ↔ c = .pedicab := by
   cases c <;> decide
+
+theorem pedicab_may_seek_not_call_out :
+    solicitationOffense .pedicab true false = false ∧
+    solicitationOffense .pedicab true true = true := by decide
 
 /-- A thirty-day continuing violation: up to $15,000. -/
 example : generalMaxFine 30 = dollars 15_000 := by decide
@@ -489,8 +545,12 @@ theorem change_report_two_deadlines (d k : Nat) (h1 : 1 ≤ k) (h2 : k ≤ 10) :
 /-- § 46-9.3(b) sets a ceiling and no floor: delivering an unclaimed article to
 the police on day 0 complies; keeping it 11 days does not. -/
 theorem lost_article_no_floor :
-    lostArticleOk false 0 = true ∧ lostArticleOk false 10 = true ∧ lostArticleOk false 11 = false := by
+    lostArticleOk none 0 = true ∧ lostArticleOk none 10 = true ∧ lostArticleOk none 11 = false := by
   decide
+
+/-- An owner who first calls on day 20 does not excuse the delivery due after
+day 10; one who called on day 10 does. -/
+example : lostArticleOk (some 20) 20 = false ∧ lostArticleOk (some 10) 20 = true := by decide
 
 /-- § 46-11.4: a towed owner may wait at most 24 business days for a hearing. -/
 theorem tow_hearing_latest : towHearingLatest = 24 ∧ towRequestTimely 14 = true ∧
@@ -511,9 +571,15 @@ theorem salvage_examples :
     titleOk .salvage (date 2014 7 1) .sold true = false ∧
     titleOk .clean (date 2024 1 1) .sold false = true := by decide
 
-/-- § 46-11.5: a license revoked finally on day 100 may be applied for again on
-day 465, not on day 464. -/
-example : reapplyEligible 100 465 = true ∧ reapplyEligible 100 464 = false := by decide
+/-- § 46-11.5: final on 1 March 2027, eligible on 1 March 2028; 29 February
+2028, 365 days on, is still inside the year. -/
+example : reapplyEligible (date 2027 3 1) (date 2028 3 1) = true ∧
+    reapplyEligible (date 2027 3 1) (date 2028 2 29) = false := by decide
+
+/-- § 46-7(a): prints submitted 1 March 2027 stand through 1 March 2029, 731
+days later. -/
+example : criminalHistoryValid (date 2027 3 1) (date 2029 3 1) = true ∧
+    criminalHistoryValid (date 2027 3 1) (date 2029 3 2) = false := by decide
 
 /-- § 46-14(e): a sightseeing driver needs no license; a taxicab driver does. -/
 example : unlicensedOffense .sightseeingCharter false = false ∧
@@ -541,10 +607,20 @@ theorem qualification_and_status_agree (a : Applicant) (h : licenseOk a = true) 
 theorem two_year_terms (c : VehicleClass) (h : c ≠ .school) : licenseTermYears c = some 2 := by
   cases c <;> simp_all [licenseTermYears]
 
-/-- § 46-4(a): no termination for unpaid tax while a protest is pending, unless
-insurance has lapsed. -/
-theorem protest_shields (past : Bool) : mayTerminate true past true false = false := by
+/-- § 46-4(a): no termination for unpaid tax, fee or installment while a protest
+is pending. -/
+theorem protest_shields (tax past fee : Bool) :
+    mayTerminate tax past true false fee = false := by
   simp [mayTerminate]
+
+/-- § 46-4(a): a pending protest does not keep an uninsured permit. -/
+theorem protest_does_not_insure (tax past protest fee : Bool) :
+    mayTerminate tax past protest true fee = true := by
+  simp [mayTerminate]
+
+/-- § 46-4(a): an unpaid fee needs no past-due tax; an unpaid tax does. -/
+example : mayTerminate false false false false (unpaidFee := true) = true ∧
+    mayTerminate true false false false = false := by decide
 
 /-- § 46-13.1(c): an order cannot lift insurance for a vehicle in operation. -/
 theorem insurance_never_lifted_in_operation (b : Bool) :
@@ -563,6 +639,12 @@ example : conditionViolation (List.replicate 7 true) = false := by decide
 /-- § 46-9.1: a passenger who asks for the air off may have it off. -/
 example : hvacViolation true true true false true = false := by decide
 example : hvacViolation true true true false false = true := by decide
+
+/-- § 46-9.1(b): running, but not as the passenger reasonably asked. -/
+example : hvacViolation true true true true false (reasonableRequest := true)
+      (requestFollowed := false) = true ∧
+    hvacViolation true true true true false (reasonableRequest := true)
+      (requestFollowed := true) = false := by decide
 
 /-- § 46-11(b): a wheelchair accessible service provider owes no quarterly data;
 a taxicab company running accessible cabs does. -/
@@ -590,7 +672,32 @@ def pedicabLicenseException : OpenQuestion where
   assumed := "Yes (`licenseOk`): the exception is read as extending 46-151(b)(4)b. to \
     pedicab drivers."
 
+def pedicabCallOut : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 46-11.7(a): does 'other than a pedicab', written in the \
+    first sentence, also free a pedicab driver from the second sentence's ban on calling \
+    out words, gestures or signage that solicit a passenger?"
+  assumed := "No (`solicitationOffense`): the second sentence names no exception."
+
+def protestBarReach : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code § 46-4(a): do the bars on terminating while a tax protest \
+    is underway, and before 'the tax' is past due, also stop a termination for lapsed \
+    insurance or an unpaid fee?"
+  assumed := "Neither stops a termination for lapsed insurance. The protest bar stops one \
+    for an unpaid fee; the past-due bar does not, as it speaks of the tax \
+    (`mayTerminate`)."
+
+def leapDayWait : OpenQuestion where
+  sections := [(.LG, "54.001")]
+  question := "Houston Code §§ 1-2, 46-11.5: does a year from a decision final on \
+    29 February end on 28 February or on 1 March?"
+  assumed := "28 February (`reapplyEligible`, by `plusYears`)."
+
 theorem mileageOverRate_settled : Settled mileageOverRate := sorry
+theorem pedicabCallOut_settled : Settled pedicabCallOut := sorry
+theorem protestBarReach_settled : Settled protestBarReach := sorry
+theorem leapDayWait_settled : Settled leapDayWait := sorry
 theorem pedicabLicenseException_settled : Settled pedicabLicenseException := sorry
 
 end CaseLaw

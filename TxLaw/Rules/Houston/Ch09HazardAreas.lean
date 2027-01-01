@@ -11,8 +11,10 @@ out by Ord. No. 09-1301, effective March 1, 2010), in three passes:
 1. **Types** – a structure or tree: distance from the nearest runway, height
    above ground, the surfaces it reaches, the FAA's determination.
 2. **The text, clause by clause** – the § 9-702 notification surfaces (a 100 to
-   1 slope for 20,000 feet, and 200 feet above ground), the § 9-706 hazard areas,
-   § 9-709 emissions and visual effects, § 9-710 trees and its defense, the
+   1 slope for 20,000 feet, 200 feet above ground, and the one-engine-inoperative
+   surface), the § 9-706 hazard areas, § 9-709 emissions and visual effects,
+   § 9-710 trees and its defense, both sections' duty to act on written notice,
+   the § 1-6(b) knowledge element, the
    nonconforming rules of §§ 9-711 to 9-713, the § 9-751 permit, the § 9-754
    completeness deadlines, the § 9-755 FAA determinations, § 9-756 expiration,
    the § 9-757 and § 9-781 appeal windows, the § 9-782 variance limits, the § 9-733
@@ -31,8 +33,9 @@ What the text leaves open, each stated as a theorem:
   (`tree_defense_swallows_planting`).
 * **The two notification surfaces meet.** The primary surface rises 1 foot in
   100 for 20,000 feet, reaching exactly 200 feet; the secondary is 200 feet above
-  ground everywhere. They join without a step (`surfaces_meet_at_20000`), so the
-  lower of the two is the governing height everywhere.
+  ground everywhere. They join without a step (`surfaces_meet_at_20000`), so,
+  absent a lower TERPS or one-engine-inoperative surface, the lower of the two is
+  the governing height everywhere.
 * **§ 9-709 reaches the whole city.** It applies "in an airport hazard area",
   and § 9-706(a)(4) makes "any area within the city on which an object or
   activity described in section 9-709 ... exists or is proposed" an airport
@@ -48,15 +51,17 @@ concur (§ 9-733(c)), so with four present a single dissent defeats any variance
 § 241.032(d)'s, which the article follows.
 
 Choices, each marked "**A choice:**" where made: "penetrate" means rising
-above the surface; distances and heights in whole feet; the primary slope's
-height at a distance is rounded down and compared with height above ground at
-the site (the article does not say whether the slope starts at runway
+above a sloped or FAA surface, while the secondary surface is penetrated at 200
+feet, as its definition says; distances and heights in whole feet; the primary
+slope's height at a distance is rounded down and compared with height above
+ground at the site (the article does not say whether the slope starts at runway
 elevation); the secondary surface's "within the city or in an air hazard area"
-is not checked (200 feet applies wherever the article reaches); "two years"
-(§ 9-756) is 730 days.
+is not checked (200 feet applies wherever the article reaches). "Two years"
+(§ 9-756) is two calendar years (§ 1-2 "Year, month").
 
-Not modelled: the TERPS, Part 77 and one-engine-inoperative surfaces, which the
-FAA defines (inputs: whether a structure reaches them); the maps (§ 9-707); the
+Not modelled: where the TERPS and one-engine-inoperative surfaces lie, which the
+FAA defines (inputs: their heights at the site); the Part 77 study (input: its
+determination); the maps (§ 9-707); the
 airport commission and the director's office (§§ 9-731, 9-732); interlocal
 agreements (§ 9-704). A reading aid, not legal advice.
 -/
@@ -95,19 +100,29 @@ penetrated by a structure ... that is 200 feet above ground level at any given
 location within the city". -/
 def secondaryHeight : Nat := 200
 
-/-- The governing notification height: the lowest surface that applies. A lower
-TERPS surface, which the primary surface also includes, is an input. -/
-def notificationHeight (feetFromRunway : Nat) (terps : Option Nat) : Nat :=
+/-- The governing notification height: the lowest surface that applies. The
+height at the site of a lower TERPS surface, which the primary surface includes,
+and of the third surface, the "Special one engine inoperative surface ... that is
+lower at any point than any other surface", are inputs. -/
+def notificationHeight (feetFromRunway : Nat) (terps : Option Nat)
+    (oei : Option Nat := none) : Nat :=
   let p := match primaryHeight feetFromRunway with
     | some h => min h secondaryHeight
     | none => secondaryHeight
-  match terps with
-  | some t => min p t
-  | none => p
+  let q := match terps with
+    | some t => min p t
+    | none => p
+  match oei with
+  | some o => min q o
+  | none => q
 
-/-- **A choice:** a structure "penetrates" a surface if it rises above it. -/
-def penetrates (heightAgl feetFromRunway : Nat) (terps : Option Nat) : Bool :=
-  notificationHeight feetFromRunway terps < heightAgl
+/-- **A choice:** a structure "penetrates" a sloped or FAA surface if it rises
+above it. The secondary surface is by definition penetrated by a structure "that
+is 200 feet above ground level" (and § 9-706(a)(3) says "at or above 200
+feet"). -/
+def penetrates (heightAgl feetFromRunway : Nat) (terps : Option Nat)
+    (oei : Option Nat := none) : Bool :=
+  notificationHeight feetFromRunway terps oei < heightAgl || secondaryHeight ≤ heightAgl
 
 /-! ## 2. The text -/
 
@@ -118,15 +133,39 @@ exists or is proposed". -/
 def hazardArea (inPerimeter inCity : Bool) (heightAgl : Nat) (has709Object : Bool) : Bool :=
   inPerimeter || (inCity && 200 ≤ heightAgl) || (inCity && has709Object)
 
+/-- § 1-6(b): § 9-802 allows "up to $2,000.00" and §§ 9-709, 9-710, 9-713 and
+9-751 state no mental state, so a person offends only if "he acted with knowledge"
+(`Common.knowledgeRequired`). -/
+def knowledgeOk (knowing : Bool) : Bool := !knowledgeRequired (dollars 2_000) false || knowing
+
 /-- § 9-709: unlawful "to create or maintain any electronic emission, visual effect
 or other object or activity in an airport hazard area that adversely affects the
 operation of aircraft". -/
-def section709Offense (inHazardArea adverselyAffects : Bool) : Bool := inHazardArea && adverselyAffects
+def section709Offense (inHazardArea adverselyAffects knowing : Bool) : Bool :=
+  inHazardArea && adverselyAffects && knowledgeOk knowing
+
+/-- § 9-709, second sentence: on the director's "written notice of violation", the
+source's owner "shall immediately cease the emission, alter or remove the visual
+effect or other object or cease the activity". -/
+def cessationViolation (noticeReceived actedImmediately knowing : Bool) : Bool :=
+  noticeReceived && !actedImmediately && knowledgeOk knowing
 
 /-- § 9-710: unlawful "to plant or permit to grow" a tree whose "typical height
 at maturity will penetrate"; affirmative defense that it "does not penetrate". -/
-def treeOffense (matureHeight currentHeight feetFromRunway : Nat) (terps : Option Nat) : Bool :=
-  penetrates matureHeight feetFromRunway terps && penetrates currentHeight feetFromRunway terps
+def treeOffense (matureHeight currentHeight feetFromRunway : Nat) (terps : Option Nat)
+    (knowing : Bool) (oei : Option Nat := none) : Bool :=
+  penetrates matureHeight feetFromRunway terps oei &&
+    penetrates currentHeight feetFromRunway terps oei && knowledgeOk knowing
+
+/-- § 9-710, second sentence: "The owner of any object of natural growth shall
+immediately remove [it] upon receipt of a written notice of violation of this
+section from the director." The defense that it "does not penetrate" covers any
+"prosecution under this article". -/
+def treeRemovalViolation (noticeReceived removedImmediately : Bool)
+    (currentHeight feetFromRunway : Nat) (terps : Option Nat) (knowing : Bool)
+    (oei : Option Nat := none) : Bool :=
+  noticeReceived && !removedImmediately &&
+    penetrates currentHeight feetFromRunway terps oei && knowledgeOk knowing
 
 /-- § 9-711: a nonconformity (a hazard that legally existed on March 1, 2010)
 "may be continued ... but may not be enlarged or expanded unless in compliance". -/
@@ -137,9 +176,9 @@ not more than 51 percent of its appraised market value". -/
 def mayRestore (percentDestroyed : Nat) : Bool := percentDestroyed ≤ 51
 
 /-- § 9-713: the owner "shall allow" markers and lights, and the lowering or
-removal of a penetrating tree. -/
-def mitigationViolation (refusedMarkers refusedTreeWork : Bool) : Bool :=
-  refusedMarkers || refusedTreeWork
+removal of a penetrating tree; knowingly (§ 1-6(b)). -/
+def mitigationViolation (refusedMarkers refusedTreeWork knowing : Bool) : Bool :=
+  (refusedMarkers || refusedTreeWork) && knowledgeOk knowing
 
 /-- § 9-708: a plat of land in a hazard area carries the notice; before a
 permit on land not platted under the article, the owner executes the affidavit. -/
@@ -151,11 +190,15 @@ def affidavitRequired (inHazardArea prePlattedOrNoPlat : Bool) : Bool :=
 /-- § 9-751(a)–(b), § 9-752: a structure that "would ... penetrate any airport
 hazard notification surface" is a potential airport hazard and needs an AHA
 permit. -/
-def permitRequired (heightAgl feetFromRunway : Nat) (terps : Option Nat) : Bool :=
-  penetrates heightAgl feetFromRunway terps
+def permitRequired (heightAgl feetFromRunway : Nat) (terps : Option Nat)
+    (oei : Option Nat := none) : Bool :=
+  penetrates heightAgl feetFromRunway terps oei
 
-def section751Offense (heightAgl feetFromRunway : Nat) (terps : Option Nat) (hasPermit : Bool) : Bool :=
-  permitRequired heightAgl feetFromRunway terps && !hasPermit
+/-- § 9-751(b): unlawful to build or alter into a potential airport hazard
+"without an AHA permit"; knowingly (§ 1-6(b)). -/
+def section751Offense (heightAgl feetFromRunway : Nat) (terps : Option Nat)
+    (hasPermit knowing : Bool) (oei : Option Nat := none) : Bool :=
+  permitRequired heightAgl feetFromRunway terps oei && !hasPermit && knowledgeOk knowing
 
 /-- The FAA's determination under Part 77. -/
 inductive FaaDetermination where
@@ -176,9 +219,13 @@ def completenessTimely (businessDays : Nat) : Bool := businessDays ≤ 10
 def expiryDateOk (days : Nat) : Bool := 45 ≤ days
 
 /-- § 9-756: expires "if construction has not commenced within two years of the
-approval ... or upon completion ..., whichever occurs first". -/
-def permitLive (daysSinceApproval : Nat) (commenced completed : Bool) : Bool :=
-  !completed && (commenced || daysSinceApproval ≤ 730)
+approval ... or upon completion ..., whichever occurs first". Two calendar years
+(§ 1-2). `today` is the day asked about; `commenced` the day construction began,
+if it has. -/
+def permitLive (approved today : Day) (commenced : Option Day) (completed : Bool) : Bool :=
+  !completed && match commenced with
+    | some c => c.n ≤ (plusYears approved 2).n
+    | none => today.n ≤ (plusYears approved 2).n
 
 /-- § 9-757(g): appeal to council "within ten days from the date the written order
 is signed". -/
@@ -201,20 +248,27 @@ def boardAppealTimely (filedBusinessDay : Nat) (constructionBusinessDay : Option
 issuance of an AHA permit that would allow the creation of an airport hazard";
 § 9-782(a)(2): a variance needs hardship, the public-interest tests, the minimum
 variance, and no hazard; (b)(1) none at all where the FAA has ruled a hazard; (b)(2)
-none to enlarge a nonconformity. -/
-def varianceAllowed (hardship publicTests minimum createsHazard faaHazard enlargesNonconformity : Bool) :
+none to enlarge a nonconformity, and a request "regarding a nonconforming
+structure or object of natural growth may be considered only to determine" whether
+it is a legal nonconformity, so no variance for one at all. -/
+def varianceAllowed (hardship publicTests minimum createsHazard faaHazard regardsNonconforming : Bool) :
     Bool :=
-  hardship && publicTests && minimum && !createsHazard && !faaHazard && !enlargesNonconformity
+  hardship && publicTests && minimum && !createsHazard && !faaHazard && !regardsNonconforming
 
 /-- § 9-782(a)(5): decision "not to exceed 30 days from the date of the close of
 the hearing". -/
 def varianceDecisionTimely (days : Nat) : Bool := days ≤ 30
 
-/-- § 9-785: letters "not less than the seventh day before" the first meeting to
-owners "within 250 feet"; a sign "before the tenth business day before" it, at
+/-- § 9-785: (a)(1)a. letters "not less than the seventh day before" the first
+meeting to owners "within 250 feet" (one of two ways, `ownerNoticeOk`); a sign "before the tenth business day before" it, at
 least four by eight feet, "no more than 15 feet from the public right-of-way";
 one sign facing each right-of-way, alternatives above four signs. -/
 def mailedNoticeOk (daysBefore : Nat) : Bool := 7 ≤ daysBefore
+/-- § 9-785(a)(1): "Either: a. Mailing a letter ...; or b. By causing the
+information to be readily available to the public in an electronic format".
+`mailedDaysBefore` is `none` if no letters were mailed. -/
+def ownerNoticeOk (mailedDaysBefore : Option Nat) (availableElectronically : Bool) : Bool :=
+  availableElectronically || mailedDaysBefore.any mailedNoticeOk
 def signsRequired (rightsOfWay : Nat) : Nat := max 1 rightsOfWay
 def alternativeSignsAvailable (rightsOfWay : Nat) : Bool := 4 < signsRequired rightsOfWay
 
@@ -233,7 +287,8 @@ def maxFine (days : Nat) : Cents := perDay (dollars 2_000) days
 /-- At 20,000 feet the primary slope stands at 200 feet, the secondary height. -/
 theorem surfaces_meet_at_20000 : primaryHeight 20_000 = some secondaryHeight := by decide
 
-/-- Within 20,000 feet, absent a lower TERPS surface, the slope governs. -/
+/-- Within 20,000 feet, absent a lower TERPS or one-engine-inoperative surface,
+the slope governs. -/
 theorem slope_governs_inside (d : Nat) (h : d ≤ 20_000) :
     notificationHeight d none = d / 100 := by
   have hp : primaryHeight d = some (d / 100) := by simp [primaryHeight, h]
@@ -255,19 +310,40 @@ theorem notification_monotone (a b : Nat) (h : a ≤ b) :
   · rw [flat_beyond a (by omega), flat_beyond b (by omega)]; exact Nat.le_refl _
 
 /-- A 60-foot building 5,000 feet from a runway penetrates (50 feet allowed); a
-150-foot tower 20 miles away does not; a 201-foot crane anywhere does. -/
+150-foot tower 20 miles away does not; a 200-foot crane anywhere does, and one of
+199 feet does not. -/
 example : permitRequired 60 5_000 none = true ∧ permitRequired 150 105_600 none = false ∧
-    permitRequired 201 105_600 none = true := by decide
+    permitRequired 200 105_600 none = true ∧ permitRequired 199 105_600 none = false := by decide
+
+/-- Where the one-engine-inoperative surface is at 35 feet, a 40-foot structure
+needs a permit. -/
+example : permitRequired 40 5_000 none (some 35) = true ∧
+    permitRequired 40 5_000 none = false := by decide
 
 /-- A sapling planted 3,000 feet from a runway that will reach 60 feet (above the
 30-foot surface) is not an offense while it is 5 feet tall. -/
 theorem tree_defense_swallows_planting :
-    penetrates 60 3_000 none = true ∧ treeOffense 60 5 3_000 none = false := by decide
+    penetrates 60 3_000 none = true ∧ treeOffense 60 5 3_000 none true = false := by decide
 
 /-- In general, nothing that does not yet penetrate is an offense under § 9-710. -/
-theorem tree_offense_needs_present_penetration (m c d : Nat) (t : Option Nat)
-    (h : penetrates c d t = false) : treeOffense m c d t = false := by
+theorem tree_offense_needs_present_penetration (m c d : Nat) (t o : Option Nat) (k : Bool)
+    (h : penetrates c d t o = false) : treeOffense m c d t k o = false := by
   simp [treeOffense, h]
+
+/-- After the director's notice, a penetrating tree left standing is a violation;
+one that does not yet penetrate is not. -/
+example : treeRemovalViolation true false 40 3_000 none true = true ∧
+    treeRemovalViolation true false 5 3_000 none true = false ∧
+    cessationViolation true false true = true := by decide
+
+/-- Without knowledge none of the offenses is committed (§ 1-6(b)). -/
+theorem offenses_need_knowledge (h d m : Nat) (t o : Option Nat) (a b : Bool) :
+    section709Offense a b false = false ∧ cessationViolation a b false = false ∧
+    section751Offense h d t a false o = false ∧ treeOffense m h d t false o = false ∧
+    treeRemovalViolation a b h d t false o = false ∧ mitigationViolation a b false = false := by
+  have hk : knowledgeOk false = false := by decide
+  simp [section709Offense, cessationViolation, section751Offense, treeOffense,
+    treeRemovalViolation, mitigationViolation, hk]
 
 /-- Any § 9-709 object in the city is in a hazard area. -/
 theorem section_709_citywide (p : Bool) (h : Nat) :
@@ -292,15 +368,28 @@ theorem one_dissent_defeats_with_four : boardActs 4 3 = false ∧ boardActs 5 4 
 theorem no_variance_over_faa_hazard (a b c d e : Bool) :
     varianceAllowed a b c d true e = false := by simp [varianceAllowed]
 
-/-- A permit unused for two years and a day has expired; once construction
-begins it lasts to completion. -/
-example : permitLive 731 false false = false ∧ permitLive 2_000 true false = true := by decide
+/-- Nor any variance regarding a nonconforming structure or tree, enlarging or
+not. -/
+theorem no_variance_for_nonconforming (a b c d e : Bool) :
+    varianceAllowed a b c d e true = false := by simp [varianceAllowed]
+
+/-- A permit unused for two years and a day has expired; a start within the two
+years lasts to completion; a later start revives nothing. -/
+example : permitLive (date 2026 6 1) (date 2028 6 2) none false = false ∧
+    permitLive (date 2026 6 1) (date 2028 6 1) none false = true ∧
+    permitLive (date 2026 6 1) (date 2032 1 1) (some (date 2028 6 1)) false = true ∧
+    permitLive (date 2026 6 1) (date 2028 12 1) (some (date 2028 9 1)) false = false := by decide
 
 /-- A site bordered by five streets may ask for fewer signs. -/
 example : alternativeSignsAvailable 5 = true ∧ alternativeSignsAvailable 4 = false := by decide
 
-/-- A crane up without a permit for 3 days: up to $6,000. -/
-example : section751Offense 250 50_000 none false = true ∧ maxFine 3 = dollars 6_000 := by decide
+/-- A crane knowingly put up without a permit for 3 days: up to $6,000. -/
+example : section751Offense 250 50_000 none false true = true ∧ maxFine 3 = dollars 6_000 := by
+  decide
+
+/-- Electronic posting satisfies § 9-785(a)(1) with no letters mailed. -/
+example : ownerNoticeOk none true = true ∧ ownerNoticeOk (some 6) false = false ∧
+    ownerNoticeOk (some 7) false = true := by decide
 
 /-- 51 percent destroyed may be restored; 52 may not. -/
 example : mayRestore 51 = true ∧ mayRestore 52 = false := by decide

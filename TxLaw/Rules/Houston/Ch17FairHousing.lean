@@ -151,6 +151,44 @@ def familialStatus (pregnant : Bool) (youngestChildAge : Option Nat) (relationOk
 
 /-! ### § 17-12: discriminatory housing practices -/
 
+/-- § 17-12(e)(1)a.–c. and (2)a.–c.: whose disability the discrimination is
+"because of". -/
+inductive DisabilityOf where
+  /-- a. "That buyer or renter"; in (e)(2), "That person" -/
+  | thatPerson
+  /-- b. "A person residing in or intending to reside in the housing
+  accommodation" -/
+  | resident
+  /-- c. "Any person associated with" that buyer, renter or person -/
+  | associate
+  deriving DecidableEq, Repr
+
+/-- § 17-12(f)(1): the facts of a refusal to permit a modification of existing
+premises. -/
+structure Modification where
+  reasonable : Bool
+  /-- "at the expense of a person with a disability" -/
+  atDisabledExpense : Bool
+  /-- premises "occupied or to be occupied by the person with a disability" -/
+  occupiesOrWill : Bool
+  /-- "may be necessary to afford the person ... full use of the premises" -/
+  mayBeNecessary : Bool
+  rental : Bool
+  /-- the landlord conditioned permission on the renter's agreeing to restore
+  the interior -/
+  restorationAsked : Bool
+  /-- it is "reasonable to do so" -/
+  restorationReasonable : Bool
+  renterAgreed : Bool
+  deriving DecidableEq, Repr
+
+/-- § 17-12(f)(1): a refusal to permit is forbidden, "except that, in the case
+of a rental, the landlord may, where reasonable to do so, condition permission
+for modification on the renter's agreeing to restore the interior". -/
+def Modification.refusalForbidden (m : Modification) : Bool :=
+  m.reasonable && m.atDisabledExpense && m.occupiesOrWill && m.mayBeNecessary &&
+  !(m.rental && m.restorationAsked && m.restorationReasonable && !m.renterAgreed)
+
 /-- The conduct § 17-12 describes, one constructor per paragraph group. -/
 inductive Conduct where
   /-- (a)(1)–(3) refusal, denial, discriminatory terms in sale or rental -/
@@ -163,8 +201,16 @@ inductive Conduct where
   | statementOrAd
   /-- (d) residential real estate-related transactions -/
   | lending (engagedInTransactions : Bool)
-  /-- (f)(1)–(2) refusing a reasonable modification or accommodation -/
-  | refuseModOrAccommodation (reasonable : Bool)
+  /-- (e)(1)–(2) discrimination in a sale or rental, or in its terms, services
+  or facilities, because of a disability of the person, a resident or an
+  associate -/
+  | disabilityDiscrimination (whose : DisabilityOf)
+  /-- (f)(1) refusing to permit a modification -/
+  | refuseModification (m : Modification)
+  /-- (f)(2) refusing "reasonable accommodations in rules, policies, practices,
+  or services when the accommodations may be necessary" for equal opportunity to
+  use and enjoy a housing accommodation -/
+  | refuseAccommodation (reasonable mayBeNecessary : Bool)
   /-- (f)(3) no building entrance on an accessible route, first occupancy after
   March 13, 1991, "unless it is impractical to do so because of the terrain or
   unusual characteristics of the site" -/
@@ -176,15 +222,18 @@ inductive Conduct where
   deriving DecidableEq, Repr
 
 /-- § 17-12: an offense, when the conduct is "because of" a listed ground
-(a Bool input, `becauseOfGround`). (e)–(f) are disability rules; (c)(2)–(3),
-(g), (h) need no "because of" beyond what they say. -/
+(a Bool input, `becauseOfGround`). (e)–(f) are disability rules; for (e) the
+input is "because of a disability of" the person named. (c)(2)–(3), (f), (g),
+(h) need no "because of" beyond what they say. -/
 def offense (c : Conduct) (becauseOfGround : Bool) : Bool :=
   match c with
   | .saleOrRental | .availabilityOrBrokerage => becauseOfGround
   | .blockbusting fp => fp
   | .statementOrAd => true
   | .lending engaged => engaged && becauseOfGround
-  | .refuseModOrAccommodation r => r
+  | .disabilityDiscrimination _ => becauseOfGround
+  | .refuseModification m => m.refusalForbidden
+  | .refuseAccommodation r necessary => r && necessary
   | .designEntrance after covered terrain => after && covered && !terrain
   | .designFeatures after covered => after && covered
   | .interferenceOrRetaliation => true
@@ -240,7 +289,11 @@ noncommercial lodging. **A choice:** the "unless" proviso is printed in (a)(2)
 def religiousExempt (commercial membershipRestrictedOnGround : Bool) : Bool :=
   !commercial && !membershipRestrictedOnGround
 
-def clubExempt (openToPublic commercial : Bool) : Bool := !openToPublic && !commercial
+/-- § 17-22(b): "a private club not open to the public that, as an incident to
+its primary purpose, provides lodging that it owns or operates for other than a
+commercial purpose". -/
+def clubExempt (openToPublic commercial incidentalToPrimaryPurpose : Bool) : Bool :=
+  !openToPublic && incidentalToPrimaryPurpose && !commercial
 
 /-- § 17-23: "The provisions of this chapter relating to familial status do not
 apply to housing for older persons." Not defined in the chapter. **A choice:**
@@ -309,8 +362,15 @@ after the date of the issuance of the order". -/
 def licensingNoticeBy (order : Day) : Day := order.plus 30
 
 /-- § 17-45: an order "within the preceding five years" goes to the Texas
-Workforce Commission and the Attorney General. -/
-def priorOrderReported (yearsBetweenOrders : Nat) : Bool := yearsBetweenOrders ≤ 5
+Workforce Commission and the Attorney General. The days of the earlier order and
+of the new one; calendar years (§ 1-2), counted as `yearsAfter` does. **A
+choice:** an order exactly five years earlier is within them
+(`CaseLaw.anniversaryInPeriod`). -/
+def priorOrderReported (earlier now : Day) : Bool := decide (now ≤ yearsAfter 5 earlier)
+
+/- Five years from 1 March 2027 take in 29 February 2028. -/
+example : priorOrderReported (date 2027 3 1) (date 2032 3 1) = true ∧
+    priorOrderReported (date 2027 3 1) (date 2032 3 2) = false := by decide
 
 /-- § 17-51(a): a private suit "not later than two years after the occurrence
 or termination ... or after the breach of a conciliation agreement ...
@@ -352,10 +412,10 @@ def mayDismiss (untimely outsideCity notAViolation refusesToCooperate cannotBeFo
 
 /-! ### Civil penalties: § 17-42(c)(2) -/
 
-/-- A prior adjudicated practice: years before the charge was filed, and
-whether committed by the same individual (§ 17-42(c)(2)d.). -/
+/-- A prior adjudicated practice: the day of the adjudication, and whether
+committed by the same individual (§ 17-42(c)(2)d.). -/
 structure Prior where
-  yearsBefore : Nat
+  adjudged : Day
   sameIndividual : Bool
   deriving DecidableEq, Repr
 
@@ -365,10 +425,15 @@ prior discriminatory housing practice"; b. "$25,000.00 if ... one other ...
 during the five-year period"; c. "$50,000.00 if ... two or more ... during
 the 7 year period"; d. for the same individual, b. and c. apply "without
 regard to the period of time". **A choice:** "one other" in b. means at
-least one. -/
-def penaltyCaps (priors : List Prior) : List Cents :=
-  let in5 := (priors.filter fun p => p.yearsBefore ≤ 5 || p.sameIndividual).length
-  let in7 := (priors.filter fun p => p.yearsBefore ≤ 7 || p.sameIndividual).length
+least one. The periods are calendar years (§ 1-2) "ending on the date of the
+filing of the charge", `filed`, counted as `yearsAfter` does. **A choice:** an
+adjudication exactly five or seven years before the filing is inside the period
+(`CaseLaw.anniversaryInPeriod`). -/
+def penaltyCaps (priors : List Prior) (filed : Day) : List Cents :=
+  let in5 := (priors.filter fun p =>
+    decide (filed ≤ yearsAfter 5 p.adjudged) || p.sameIndividual).length
+  let in7 := (priors.filter fun p =>
+    decide (filed ≤ yearsAfter 7 p.adjudged) || p.sameIndividual).length
   (if priors.isEmpty then [dollars 10_000] else []) ++
   (if 1 ≤ in5 then [dollars 25_000] else []) ++
   (if 2 ≤ in7 then [dollars 50_000] else [])
@@ -462,7 +527,26 @@ theorem terrain_excuses_entrance_only :
 /-- Blockbusting not for profit is not this offense. -/
 example : offense (.blockbusting false) true = false := by decide
 
+/-- Surcharging a renter because the intended roommate has a disability is the
+(e) offense. -/
+example : offense (.disabilityDiscrimination .resident) true = true := by decide
+
+/-- Refusing to permit a tenant-paid widening is the (f)(1) offense; refusing
+one the landlord is asked to pay for is not, nor is refusing a renter who will
+not agree to a reasonable restoration condition. -/
+example :
+    let m : Modification := ⟨true, true, true, true, true, false, false, false⟩
+    offense (.refuseModification m) false = true ∧
+    offense (.refuseModification { m with atDisabledExpense := false }) false = false ∧
+    offense (.refuseModification
+      { m with restorationAsked := true, restorationReasonable := true }) false = false := by
+  decide
+
 /-! ### Exemptions -/
+
+/-- A members-only, noncommercial club whose lodging is its primary purpose is
+not exempt; one that lodges members incidentally is. -/
+example : clubExempt false false false = false ∧ clubExempt false false true = true := by decide
 
 /-- An owner of three houses who was not the last resident, sells through a
 broker, and sold another house last year: exempt on the literal reading (the
@@ -520,11 +604,32 @@ theorem answer_readings_agree_iff (mailed : Day) (transit : Nat) :
     answerDueFromReceipt (mailed.plus transit) = answerDueFromMailing mailed ↔ transit = 3 := by
   simp only [answerDueFromReceipt, answerDueFromMailing, Day.plus, LawCore.Day.mk.injEq]; omega
 
+/-- "One year after" a day is at least 365 days later. -/
+theorem yearAfter_at_least_365 (d : Day) : d.n + 365 ≤ (yearsAfter 1 d).n := by
+  obtain ⟨-, hn, e⟩ := Date.ofDay_spec d
+  have h : yearsAfter 1 d =
+      Date.toDay ⟨(Date.ofDay d).year + 1, (Date.ofDay d).month, (Date.ofDay d).day⟩ := rfl
+  have e' := congrArg LawCore.Day.n e
+  rw [Date.toDay_n] at e'
+  rw [h, Date.toDay_n]
+  simp only [Date.numbered] at hn
+  dsimp only
+  split at e'
+  · have := Date.marchFirst_mono
+      (show (Date.ofDay d).year - 1 < (Date.ofDay d).year + 1 - 1 by omega)
+    simp only [*, ite_true]; omega
+  · have := Date.marchFirst_mono (show (Date.ofDay d).year < (Date.ofDay d).year + 1 by omega)
+    simp only [*, ite_false]; omega
+
 /-- The investigation's milestones are in order: start, complete, dispose. -/
 theorem investigation_order (filed : Day) :
     (investigationStartBy filed).n < (investigationCompleteBy filed).n ∧
-    (investigationCompleteBy filed).n = (filed.plus 100).n := by
-  simp [investigationStartBy, investigationCompleteBy, Day.plus]
+    (investigationCompleteBy filed).n = (filed.plus 100).n ∧
+    (investigationCompleteBy filed).n < (proceedingsDisposedBy filed).n := by
+  have := yearAfter_at_least_365 filed
+  simp only [investigationStartBy, investigationCompleteBy, proceedingsDisposedBy, Day.plus,
+    true_and]
+  omega
 
 /-- For a complaint filed January 15, 2026: start by February 14, complete by
 April 25, dispose of everything by January 15, 2027. -/
@@ -570,22 +675,27 @@ theorem innocence_no_defense (e v : Bool) :
 
 /-- No priors: $10,000. One prior four years back: $25,000. Two in seven years:
 both $25,000 and $50,000 terms are met. -/
-example : penaltyCaps [] = [dollars 10_000] := by decide
-example : penaltyCaps [⟨4, false⟩] = [dollars 25_000] := by decide
+example : penaltyCaps [] (date 2030 1 1) = [dollars 10_000] := by decide
+example : penaltyCaps [⟨date 2026 1 1, false⟩] (date 2030 1 1) = [dollars 25_000] := by decide
+/- Five years from 1 March 2027 take in 29 February 2028. -/
+example : penaltyCaps [⟨date 2027 3 1, false⟩] (date 2032 3 1) = [dollars 25_000] ∧
+    penaltyCaps [⟨date 2027 3 1, false⟩] (date 2032 3 2) = [] := by decide
 
 /-- A prior six years back by a different individual fits none of a., b., c.:
 no cap is stated. -/
-theorem penalty_gap : penaltyCaps [⟨6, false⟩] = [] := by decide
+theorem penalty_gap : penaltyCaps [⟨date 2024 1 1, false⟩] (date 2030 1 1) = [] := by decide
 
 /-- A prior two years back and one six years back meet both b. and c. -/
-theorem penalty_overlap : penaltyCaps [⟨2, false⟩, ⟨6, false⟩] = [dollars 25_000, dollars 50_000] := by decide
+theorem penalty_overlap :
+    penaltyCaps [⟨date 2028 1 1, false⟩, ⟨date 2024 1 1, false⟩] (date 2030 1 1)
+      = [dollars 25_000, dollars 50_000] := by decide
 
 /-- The same individual: d. lifts the time limits, so a twenty-year-old prior
 counts. -/
-example : penaltyCaps [⟨20, true⟩] = [dollars 25_000] := by decide
+example : penaltyCaps [⟨date 2010 1 1, true⟩] (date 2030 1 1) = [dollars 25_000] := by decide
 
 /-- With no priors, exactly one cap applies. -/
-theorem first_offense_one_cap : (penaltyCaps []).length = 1 := by decide
+theorem first_offense_one_cap (filed : Day) : (penaltyCaps [] filed).length = 1 := rfl
 
 /-- § 17-61's highest fine is the Class C maximum, so the general § 6.02(f)
 rule on mental states is not engaged; three days, up to $1,500. -/
@@ -649,6 +759,15 @@ theorem penaltyGap_settled : Settled penaltyGap := sorry
 theorem olderPersonsTest_settled : Settled olderPersonsTest := sorry
 theorem twentyFourMonthReading_settled : Settled twentyFourMonthReading := sorry
 theorem mailedNoticeClock_settled : Settled mailedNoticeClock := sorry
+
+def anniversaryInPeriod : OpenQuestion where
+  sections := [(.PR, "301.112")]
+  question := "Houston Code §§ 17-42(c)(2), 17-45: is a day exactly five (or seven) years \
+    earlier inside 'the five-year period ending on the date of the filing', 'the 7 year \
+    period' and 'the preceding five years'?"
+  assumed := "Yes (`penaltyCaps`, `priorOrderReported`)."
+
+theorem anniversaryInPeriod_settled : Settled anniversaryInPeriod := sorry
 
 end CaseLaw
 

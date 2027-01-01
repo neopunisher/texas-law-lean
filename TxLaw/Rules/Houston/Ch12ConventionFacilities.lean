@@ -129,16 +129,20 @@ inductive Applicant where
   | unitedStates | texas | agencyOrSubdivision | exempt501c3 | other
   deriving DecidableEq, Repr
 
-/-- § 12-1: the tax-exempt rate is for the listed bodies, "provided that the
+/-- § 12-1: the tax-exempt rate is a fee "for non-exhibit space" in Jones Hall or
+the Wortham Center to the listed bodies, "provided that the
 applicant must demonstrate to the sole satisfaction of the director that the
 applicant has a material role in the production"; "An applicant whose role is
 primarily signing the license agreement in exchange for payment ... shall not
 qualify". `materialRole`: the director's judgment. -/
-def taxExemptRate (a : Applicant) (materialRole primarilySigning : Bool) : Bool :=
-  a != .other && materialRole && !primarilySigning
+def taxExemptRate (a : Applicant) (materialRole primarilySigning nonExhibitSpace : Bool) : Bool :=
+  nonExhibitSpace && a != .other && materialRole && !primarilySigning
 
-example : taxExemptRate .exempt501c3 true true = false := rfl
-example : taxExemptRate .other true false = false := rfl
+example : taxExemptRate .exempt501c3 true true true = false := rfl
+example : taxExemptRate .other true false true = false := rfl
+/-- Exhibit space has no tax-exempt rate. -/
+example : taxExemptRate .exempt501c3 true false false = false ∧
+    taxExemptRate .exempt501c3 true false true = true := by decide
 
 /-! ## §§ 12-6, 12-7: the yearly increase -/
 

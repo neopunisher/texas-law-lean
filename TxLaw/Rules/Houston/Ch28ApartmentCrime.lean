@@ -29,6 +29,9 @@ What the text leaves open, each stated as a theorem:
   Local Government Code § 54.001 allows more than $500 only for fire safety,
   zoning or public health and sanitation (`apartment_fine_needs_category`).
 
+Because the fine tops $500 and § 28-291 states no mental state, § 1-6(b) adds
+knowledge to the offense (`ownerOffense`).
+
 Not modelled: the crime indices and thresholds themselves (computed under the
 manual; both are inputs), F.A.S.T. referral under §§ 2-268 to 2-270, the
 purpose (§ 28-281) and the manual's adoption (§ 28-294).
@@ -64,6 +67,8 @@ inductive Crime where
   | otherAssault | narcotics | arson | vandalism | weapons | prostitution | gambling | disorderly
   | domesticViolence | forgery | fraud | embezzlement | stolenProperty | familyChildren | dwi
   | alcoholLaws | vagrancy | suicide
+  /-- a narcotics offense other than delivery, possession or manufacture -/
+  | otherNarcotics
   deriving DecidableEq, Repr
 
 /-- Part 1 crimes. -/
@@ -74,9 +79,15 @@ def part2 : List Crime :=
   [.otherAssault, .narcotics, .arson, .vandalism, .weapons, .prostitution, .gambling, .disorderly]
 
 /-- "Criminal activity": Part 1 or Part 2, with an offense report, and never
-the excluded crimes (domestic violence above all). -/
-def counts (c : Crime) (offenseReport : Bool) : Bool :=
-  offenseReport && (part1.contains c || part2.contains c)
+the excluded crimes. "All offenses involving domestic violence" are excluded
+whatever their category (`domesticViolence`). `.narcotics` is delivery,
+possession or manufacture only. -/
+def counts (c : Crime) (offenseReport domesticViolence : Bool) : Bool :=
+  offenseReport && !domesticViolence && (part1.contains c || part2.contains c)
+
+/-- An aggravated assault counts, unless it involves domestic violence. -/
+example : counts .aggAssault true false = true ∧ counts .aggAssault true true = false ∧
+    counts .otherNarcotics true false = false := by decide
 
 /-- "Remedial action eligible": "both CPCCIs are higher than the corresponding
 CRTs". Indices as rates per 100,000. -/
@@ -87,12 +98,17 @@ def fastEligible (cpcci crt : Nat) : Bool := crt < cpcci
 
 /-! ## 2. Registration: § 28-283 -/
 
-/-- § 28-283(c), (d), (e): no post-office box; ownership changes reported
+/-- § 28-283(c), (d), (e), (f): no post-office box; ownership changes reported
 "within 30 days"; new buildings "not later than the thirtieth day following
-completion". -/
-def registrationOk (registered poBoxOnly : Bool) : Bool := registered && !poBoxOnly
+completion"; a copy of the statement "posted at all times" in the business
+office, or else in an accessible common area (`statementPosted`). -/
+def registrationOk (registered poBoxOnly statementPosted : Bool) : Bool :=
+  registered && !poBoxOnly && statementPosted
 def changeReportTimely (days : Nat) : Bool := days ≤ 30
 def newBuildingTimely (days : Nat) : Bool := days ≤ 30
+
+/-- Registered at a street address but nothing posted: not in compliance. -/
+example : registrationOk true false false = false ∧ registrationOk true false true = true := by decide
 
 /-! ## 3. Changing the method: § 28-284 -/
 
@@ -115,13 +131,21 @@ def answerTimelyIntended (day : Nat) : Bool := day ≤ 10
 def deemedConsent (answered waived : Bool) : Bool := !answered || waived
 
 /-- § 28-288(a), reading 1: redeterminations at least two years apart.
-Reading 2: at most two years apart. Days; **A choice:** two years is 730 days. -/
-def redeterminationOk1 (daysSinceLast : Nat) : Bool := 730 ≤ daysSinceLast
-def redeterminationOk2 (daysSinceLast : Nat) : Bool := daysSinceLast ≤ 730
+Reading 2: at most two years apart. Calendar years (§ 1-2 "Year, month"). -/
+def redeterminationOk1 (last now : Day) : Bool := (plusYears last 2).n ≤ now.n
+def redeterminationOk2 (last now : Day) : Bool := now.n ≤ (plusYears last 2).n
 
 /-- § 28-288(b): a remedial designation may be redetermined "not sooner than six
-months following the final deadline" in the plan. **A choice:** 183 days. -/
-def remedialRedeterminationOk (daysAfterDeadline : Nat) : Bool := 183 ≤ daysAfterDeadline
+months following the final deadline" in the plan. Calendar months (§ 1-2). -/
+def remedialRedeterminationOk (deadline now : Day) : Bool := (plusMonths deadline 6).n ≤ now.n
+
+/-- Six months from 1 January 2027 end on 1 July (day 181); from 1 July, on
+1 January 2028 (day 184). Two years from 1 January 2027 are 731 days. -/
+example :
+    remedialRedeterminationOk (date 2027 1 1) (date 2027 7 1) = true ∧
+    remedialRedeterminationOk (date 2027 7 1) (date 2027 12 31) = false ∧
+    redeterminationOk1 (date 2027 1 1) ((date 2027 1 1).plus 730) = false ∧
+    redeterminationOk2 (date 2027 1 1) ((date 2027 1 1).plus 731) = true := by decide
 
 /-- § 28-289(b): no second fee unless the designation was removed and then
 imposed again. -/
@@ -136,6 +160,13 @@ def deemedReceivedBy (mailedBusinessDay : Nat) : Nat := mailedBusinessDay + 3
 
 /-! ## 5. Offenses: § 28-291 -/
 
+/-- § 28-283(g), § 28-291(b): "not less than $500.00 nor more than $2,000.00.
+Each day of non-compliance shall constitute a separate violation." -/
+def fineLo : Cents := dollars 500
+def fineHi : Cents := dollars 2_000
+def maxFineForDays (days : Nat) : Cents := perDay fineHi days
+
+
 /-- § 28-291(a): an owner of a remedial-eligible community who refuses the
 inspection, the remediation inspection, the second meeting, the plan's
 measures, or the fee. -/
@@ -146,15 +177,18 @@ structure OwnerConduct where
   measureNotImplemented : Bool
   feeUnpaid : Bool
 
-def ownerOffense (eligible : Bool) (c : OwnerConduct) : Bool :=
+/-- § 28-291(a) with § 1-6(b): the fine tops $500 and no mental state is
+stated, so the owner must have "acted with knowledge with respect to the nature
+of his conduct or to circumstances surrounding his conduct" (`knew`). The same
+rule reaches a § 28-283(g) registration offense. -/
+def ownerOffense (eligible : Bool) (c : OwnerConduct) (knew : Bool) : Bool :=
   eligible && (c.refusedInspection || c.refusedRemediationInspection || c.skippedMeeting ||
-    c.measureNotImplemented || c.feeUnpaid)
+    c.measureNotImplemented || c.feeUnpaid) &&
+  (!knowledgeRequired fineHi false || knew)
 
-/-- § 28-283(g), § 28-291(b): "not less than $500.00 nor more than $2,000.00.
-Each day of non-compliance shall constitute a separate violation." -/
-def fineLo : Cents := dollars 500
-def fineHi : Cents := dollars 2_000
-def maxFineForDays (days : Nat) : Cents := perDay fineHi days
+/-- A plan measure not implemented: an offense only if the owner knew. -/
+example : ownerOffense true ⟨false, false, false, true, false⟩ false = false ∧
+    ownerOffense true ⟨false, false, false, true, false⟩ true = true := by decide
 
 /-! ## 6. Statements and proofs -/
 
@@ -168,14 +202,15 @@ theorem ten_days_readings_meet (d : Nat) :
   simp [answerTimelyLiteral, answerTimelyIntended]; omega
 
 /-- Under reading 1 of § 28-288(a), a redetermination a year after the last,
-and 183 days after the plan's deadline, is allowed by (b) and barred by (a). -/
+and six months after the plan's deadline, is allowed by (b) and barred by (a). -/
 theorem redetermination_readings_conflict :
-    remedialRedeterminationOk 183 = true ∧ redeterminationOk1 365 = false ∧
-    redeterminationOk2 365 = true := by decide
+    remedialRedeterminationOk (date 2027 7 1) (date 2028 1 1) = true ∧
+    redeterminationOk1 (date 2027 1 1) (date 2028 1 1) = false ∧
+    redeterminationOk2 (date 2027 1 1) (date 2028 1 1) = true := by decide
 
-/-- Domestic violence never counts, whatever the report. -/
-theorem domestic_violence_excluded (r : Bool) : counts .domesticViolence r = false := by
-  cases r <;> decide
+/-- An offense involving domestic violence never counts, whatever its category. -/
+theorem domestic_violence_excluded (c : Crime) (r : Bool) : counts c r true = false := by
+  simp [counts]
 
 /-- Nine units is not an apartment community; ten is. -/
 example : isApartmentCommunity 9 false = false ∧ isApartmentCommunity 10 false = true := by decide
@@ -184,10 +219,12 @@ example : isApartmentCommunity 9 false = false ∧ isApartmentCommunity 10 false
 example : remedialEligible 120 100 80 100 = false ∧ remedialEligible 120 100 101 100 = true := by decide
 
 /-- § 28-291: a $2,000 daily maximum fits Local Government Code § 54.001 only
-as a public health rule; as an ordinary rule the cap is $500. -/
+as a fire safety, zoning, or public health and sanitation rule (or one on
+dumping refuse, which this is not); as an ordinary rule the cap is $500. -/
 theorem apartment_fine_needs_category :
     fineHi > stateCap .ordinary ∧ fineLo = stateCap .ordinary ∧
     withinStateCap .ordinary fineHi = false ∧
+    withinStateCap .fireSafety fineHi = true ∧ withinStateCap .zoning fineHi = true ∧
     withinStateCap .publicHealthSanitation fineHi = true := by decide
 
 /-- Thirty days of an unimplemented measure: up to $60,000, at least $15,000. -/
