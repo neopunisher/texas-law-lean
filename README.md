@@ -138,7 +138,7 @@ anything is built on them.
 
 ## Rules blocks across the codes
 
-`TxLaw/Rules/<CODE>/<Block>.lean` holds 405 blocks in the theft block's style,
+`TxLaw/Rules/<CODE>/<Block>.lean` holds 415 blocks in the theft block's style,
 written by a swarm of agents and checked by the build. A task master picked
 rule-like provisions from the inventory (dollar bands, deadlines, thresholds,
 votes, rates, waiting periods) and grouped them into blocks without overlap.
@@ -148,12 +148,12 @@ repaired, and overseer rounds rechecked every file and queued new blocks.
 
 | | |
 |---|---|
-| Blocks passing `tools/check_rules.py` | 405 of 405, in 30 codes, the court rules and the Houston ordinances |
-| Theorems written | 7,104 |
-| Worked examples (`#guard` / `example`) | 5,110 |
-| Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 2,776, and 71 court rules (`courtCites`) |
-| Case-law questions | 54 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,644 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
-| Lines | 228,439 |
+| Blocks passing `tools/check_rules.py` | 415 of 415, in 30 codes, the court rules and the Houston ordinances |
+| Theorems written | 7,125 |
+| Worked examples (`#guard` / `example`) | 5,147 |
+| Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 2,812, and 71 court rules (`courtCites`) |
+| Case-law questions | 54 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,647 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
+| Lines | 229,318 |
 
 `tools/check_rules.py` compiles each file on its own. It fails a file with
 `sorry`, `axiom`, `native_decide`, `unsafe` or Mathlib outside the stub shape,
@@ -238,8 +238,8 @@ uses. So these are upper bounds on what is encoded.
 
 | | Covered | Of | |
 |---|---|---|---|
-| Sections | 2,782 | 123,382 | 2.25% |
-| Lines of text | 27,781 | 615,556 | 4.51% |
+| Sections | 2,818 | 123,382 | 2.28% |
+| Lines of text | 28,054 | 615,556 | 4.56% |
 
 The Penal Code is furthest along (58.6% of its lines); the Special District
 Local Laws Code, the largest, is at 0.7%. Per-code figures are in
