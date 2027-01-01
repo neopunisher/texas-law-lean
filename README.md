@@ -138,7 +138,7 @@ anything is built on them.
 
 ## Rules blocks across the codes
 
-`TxLaw/Rules/<CODE>/<Block>.lean` holds 388 blocks in the theft block's style,
+`TxLaw/Rules/<CODE>/<Block>.lean` holds 398 blocks in the theft block's style,
 written by a swarm of agents and checked by the build. A task master picked
 rule-like provisions from the inventory (dollar bands, deadlines, thresholds,
 votes, rates, waiting periods) and grouped them into blocks without overlap.
@@ -148,12 +148,12 @@ repaired, and overseer rounds rechecked every file and queued new blocks.
 
 | | |
 |---|---|
-| Blocks passing `tools/check_rules.py` | 388 of 388, in 30 codes and the Houston ordinances |
-| Theorems written | 7,055 |
-| Worked examples (`#guard` / `example`) | 5,034 |
-| Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 2,773 |
-| Case-law questions | 29 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,658 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
-| Lines | 225,245 |
+| Blocks passing `tools/check_rules.py` | 398 of 398, in 30 codes and the Houston ordinances |
+| Theorems written | 7,412 |
+| Worked examples (`#guard` / `example`) | 5,097 |
+| Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 2,914 |
+| Case-law questions | 48 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,804 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
+| Lines | 238,059 |
 
 `tools/check_rules.py` compiles each file on its own. It fails a file with
 `sorry`, `axiom`, `native_decide`, `unsafe` or Mathlib outside the stub shape,
@@ -162,7 +162,7 @@ block), `results/rules.json`, and `TxLaw/Rules.lean`, which imports every
 passing block. `TxLaw.lean` imports that.
 
 **Axiom audit.** `tools/ci/Axioms.lean` checks every `TxLaw` constant with
-`collectAxioms` after the build: 144,467 on 2026-12-24. The 1,647 `_settled`
+`collectAxioms` after the build: 152,877 on 2027-01-01. The 1,805 `_settled`
 stubs are skipped, as they depend on `sorryAx` by design. The rest use at most
 `propext`, `Quot.sound` and `Classical.choice`.
 
@@ -170,30 +170,30 @@ stubs are skipped, as they depend on `sorryAx` by design. The rest use at most
 |---|---|---|---|---|
 | AG | 4 | 86 | 27 | 15 |
 | AL | 4 | 102 | 34 | 24 |
-| BC | 13 | 239 | 84 | 63 |
+| BC | 14 | 244 | 87 | 64 |
 | BO | 6 | 90 | 52 | 22 |
 | CN | 5 | 98 | 33 | 30 |
-| CP | 18 | 256 | 223 | 61 |
-| CR | 15 | 262 | 262 | 77 |
+| CP | 21 | 269 | 237 | 65 |
+| CR | 21 | 471 | 314 | 166 |
 | CV | 1 | 18 | 7 | 5 |
 | ED | 5 | 116 | 36 | 27 |
 | EL | 8 | 185 | 63 | 40 |
 | ES | 5 | 121 | 34 | 33 |
-| FA | 11 | 178 | 102 | 47 |
+| FA | 14 | 217 | 121 | 59 |
 | FI | 7 | 190 | 39 | 42 |
-| GV | 14 | 230 | 70 | 46 |
+| GV | 16 | 305 | 70 | 75 |
 | HR | 4 | 77 | 21 | 13 |
-| HS | 11 | 226 | 76 | 40 |
+| HS | 12 | 231 | 80 | 41 |
 | IN | 6 | 133 | 52 | 34 |
 | LA | 7 | 201 | 46 | 50 |
-| LG | 4 | 108 | 46 | 23 |
+| LG | 5 | 153 | 51 | 41 |
 | NR | 5 | 119 | 36 | 31 |
 | OC | 6 | 125 | 49 | 32 |
-| PE (with `Rules/Theft.lean`) | 35 | 464 | 307 | 113 |
-| PR | 11 | 192 | 108 | 55 |
+| PE (with `Rules/Theft.lean`) | 36 | 468 | 311 | 114 |
+| PR | 12 | 195 | 113 | 56 |
 | PW | 4 | 103 | 57 | 27 |
 | SD | 14 | 323 | 112 | 64 |
-| TN | 12 | 262 | 109 | 64 |
+| TN | 13 | 267 | 114 | 66 |
 | TX | 9 | 204 | 93 | 49 |
 | UT | 4 | 125 | 42 | 30 |
 | WA | 6 | 120 | 42 | 25 |
@@ -213,9 +213,9 @@ theorem whichGradeGoverns_settled : Settled whichGradeGoverns := sorry
 
 Where a Texas court has answered one, the stub is replaced by a
 `def whichGradeGoverns_ruling : Ruling whichGradeGoverns` naming the opinion,
-the court, and the court's words, and the definitions follow the court. 29
-questions are answered so far, 16 by the Supreme Court of Texas or the Court
-of Criminal Appeals. 8 of the answers rewrote a block. For example, the
+the court, and the court's words, and the definitions follow the court. 48
+questions are answered so far, 30 by the Supreme Court of Texas or the Court
+of Criminal Appeals. 10 of the answers rewrote a block. For example, the
 theft block now lets the State charge any grade the facts meet (*Earls v.
 State*, Tex. Crim. App. 1986). `tools/check_rulings.py` checks each quote word
 for word against the opinion. See `docs/CASELAW.md`.
@@ -237,10 +237,10 @@ uses. So these are upper bounds on what is encoded.
 
 | | Covered | Of | |
 |---|---|---|---|
-| Sections | 2,779 | 123,382 | 2.25% |
-| Lines of text | 27,543 | 613,849 | 4.5% |
+| Sections | 2,920 | 123,382 | 2.37% |
+| Lines of text | 29,034 | 613,849 | 4.7% |
 
-The Penal Code is furthest along (58.5% of its lines); the Special District
+The Penal Code is furthest along (58.7% of its lines); the Special District
 Local Laws Code, the largest, is at 0.7%. Per-code figures are in
 `results/coverage.csv`.
 
