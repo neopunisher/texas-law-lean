@@ -20,6 +20,40 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2001-01-01 and not accounted for: 2001-09-01 (act): FA 161.001; 2003-09-01 (act): CP 101.106, CP 74.351; 2005-09-01 H.B. 2645: CP 74.351; 2005-09-01 H.B. 657: FA 161.001; 2007-09-01 H.B. 8: FA 161.001; 2009-09-01 S.B. 1838: FA 161.001; and 19 more
   — other cited sections amended since: 2001-09-01 (act): CP 51.014; 2003-09-01 (act): CP 51.014, CP 74.001; 2005-06-14 H.B. 2702: CP 101.022; 2005-06-18 H.B. 1294: CP 51.014; and 21 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 101.106 on 2001-01-01
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### CP 38.001 on 2001-01-01
+
+Text: current text with 87R/HB01578F (eff. 2021-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 87R/HB01578F: The change in law made by this Act applies only to an award of attorney's fees in an action commenced on or after the effective date of this Act. An award of attorney's fees in an action commenced before the effective date of this Act is governed by the law applicable to the award immediately before the effective date of this Act, and that law is continued in effect for that purpose.
+
+```text
+Sec. 38.001. RECOVERY OF ATTORNEY'S FEES. A person may recover reasonable attorney's fees from an individual or corporation, in addition to the amount of a valid claim and costs, if the claim is for:
+(1) rendered services;
+(2) performed labor;
+(3) furnished material;
+(4) freight or express overcharges;
+(5) lost or damaged freight or express;
+(6) killed or injured stock;
+(7) a sworn account; or
+(8) an oral or written contract.
+```
+
+### CP 74.351 on 2001-01-01
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### FA 161.001 on 2001-01-01
+
+Unavailable: 77R ch. 809 (eff. 2001-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CP.CommonClaims
 
 Facts as formalized:

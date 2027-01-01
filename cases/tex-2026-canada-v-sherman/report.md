@@ -25,6 +25,23 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `permits Collector.bankruptcyTrustee Process.turnoverOrSale = none`
   — amended since 2023-06-01 and not accounted for: 2023-09-01 S.B. 2314: BO 101.112
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### BO 101.112 on 2023-06-01
+
+Text: current text with 88R/SB02314F (eff. 2023-09-01, SECTION 1) undone; each step matched the text.
+
+```text
+Sec. 101.112. MEMBER'S MEMBERSHIP INTEREST SUBJECT TO CHARGING ORDER. (a) On application by a judgment creditor of a member of a limited liability company or of any other owner of a membership interest in a limited liability company, a court having jurisdiction may charge the membership interest of the judgment debtor to satisfy the judgment.
+(b) If a court charges a membership interest with payment of a judgment as provided by Subsection (a), the judgment creditor has only the right to receive any distribution to which the judgment debtor would otherwise be entitled in respect of the membership interest.
+(c) A charging order constitutes a lien on the judgment debtor's membership interest. The charging order lien may not be foreclosed on under this code or any other law.
+(d) The entry of a charging order is the exclusive remedy by which a judgment creditor of a member or of any other owner of a membership interest may satisfy a judgment out of the judgment debtor's membership interest.
+(e) This section may not be construed to deprive a member of a limited liability company or any other owner of a membership interest in a limited liability company of the benefit of any exemption laws applicable to the membership interest of the member or owner.
+(f) A creditor of a member or of any other owner of a membership interest does not have the right to obtain possession of, or otherwise exercise legal or equitable remedies with respect to, the property of the limited liability company.
+```
+
 ## TxLaw.Precedent.BankruptcyExemption
 
 Facts as formalized:

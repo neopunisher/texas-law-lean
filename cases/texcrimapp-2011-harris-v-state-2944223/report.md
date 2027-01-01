@@ -12,21 +12,93 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Indecency by exposure as to the six-year-old, third degree  
   `offense2111On committed sixYearOld = some true ∧ grade2111On committed sixYearOld = some Grade.third`
-  — dated rule: checked against the text in force on 2008-01-01; the 78 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 45 more
+  — dated rule: checked against the text in force on 2008-01-01; the 80 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 47 more
 - ✓ proved: Indecency by exposure as to a nine-year-old, third degree  
   `offense2111On committed nineYearOld = some true ∧ grade2111On committed nineYearOld = some Grade.third`
-  — dated rule: checked against the text in force on 2008-01-01; the 78 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 45 more
+  — dated rule: checked against the text in force on 2008-01-01; the 80 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 47 more
 - ◌ stale, holds under today's text: One act of exposure before three children is one offense  
   `exposureOffenses 1 3 = 1`
   — amended since 2008-01-01 and not accounted for: 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-09-01 S.B. 24: PE 22.021; 2015-09-01 H.B. 2589: PE 22.021; 2017-09-01 H.B. 1808: PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 29: PE 21.11, PE 22.011, PE 22.021; 2019-09-01 H.B. 667: PE 22.011; and 7 more
-  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 46 more
+  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 48 more
 - ◌ stale, holds under today's text: Court of appeals: a separate offense for each of the three children  
   `exposureOffenses 1 3 = 3`
   — the rules give `1`; the rejected result was `3`
   — amended since 2008-01-01 and not accounted for: 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-09-01 S.B. 24: PE 22.021; 2015-09-01 H.B. 2589: PE 22.021; 2017-09-01 H.B. 1808: PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 29: PE 21.11, PE 22.011, PE 22.021; 2019-09-01 H.B. 667: PE 22.011; and 7 more
-  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 46 more
+  — other cited sections amended since: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 48 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 21.11 on 2008-01-01
+
+Text: current text with 85R/HB01808F (eff. 2017-09-01, SECTION 3), 85R/HB00029F (eff. 2017-09-01, SECTION 32), 81R/HB00549F (eff. 2009-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 6 of 81R/HB00549F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act if any e …
+
+```text
+Sec. 21.11. INDECENCY WITH A CHILD. (a) A person commits an offense if, with a child younger than 17 years and not the person's spouse, whether the child is of the same or opposite sex, the person:
+(1) engages in sexual contact with the child or causes the child to engage in sexual contact; or
+(2) with intent to arouse or gratify the sexual desire of any person:
+(A) exposes the person's anus or any part of the person's genitals, knowing the child is present; or
+(B) causes the child to expose the child's anus or any part of the child's genitals.
+(b) It is an affirmative defense to prosecution under this section that the actor:
+(1) was not more than three years older than the victim and of the opposite sex;
+(2) did not use duress, force, or a threat against the victim at the time of the offense; and
+(3) at the time of the offense:
+(A) was not required under Chapter 62, Code of Criminal Procedure, to register for life as a sex offender; or
+(B) was not a person who under Chapter 62 had a reportable conviction or adjudication for an offense under this section.
+(c) In this section, "sexual contact" means the following acts, if committed with the intent to arouse or gratify the sexual desire of any person:
+(1) any touching by a person, including touching through clothing, of the anus, breast, or any part of the genitals of a child; or
+(2) any touching of any part of the body of a child, including touching through clothing, with the anus, breast, or any part of the genitals of a person.
+(d) An offense under Subsection (a)(1) is a felony of the second degree and an offense under Subsection (a)(2) is a felony of the third degree.
+```
+
+### PE 22.011 on 2008-01-01
+
+Unavailable: 86R/HB00667F (eff. 2019-09-01, SECTION 2): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 6 of 81R/HB00549F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act if any e …
+
+### PE 22.021 on 2008-01-01
+
+Text: current text with 89R/HB01422F (eff. 2025-09-01, SECTION 21), 85R/HB01808F (eff. 2017-09-01, SECTION 7), 85R/HB00029F (eff. 2017-09-01, SECTION 34), 84R/HB02589F (eff. 2015-09-01, SECTION 1), 82R/SB00024F (eff. 2011-09-01, SECTION 6.05) undone; each step matched the text.
+
+```text
+Sec. 22.021. AGGRAVATED SEXUAL ASSAULT. (a) A person commits an offense:
+(1) if the person:
+(A) intentionally or knowingly:
+(i) causes the penetration of the anus or sexual organ of another person by any means, without that person's consent;
+(ii) causes the penetration of the mouth of another person by the sexual organ of the actor, without that person's consent; or
+(iii) causes the sexual organ of another person, without that person's consent, to contact or penetrate the mouth, anus, or sexual organ of another person, including the actor; or
+(B) intentionally or knowingly:
+(i) causes the penetration of the anus or sexual organ of a child by any means;
+(ii) causes the penetration of the mouth of a child by the sexual organ of the actor;
+(iii) causes the sexual organ of a child to contact or penetrate the mouth, anus, or sexual organ of another person, including the actor;
+(iv) causes the anus of a child to contact the mouth, anus, or sexual organ of another person, including the actor; or
+(v) causes the mouth of a child to contact the anus or sexual organ of another person, including the actor; and
+(2) if:
+(A) the person:
+(i) causes serious bodily injury or attempts to cause the death of the victim or another person in the course of the same criminal episode;
+(ii) by acts or words places the victim in fear that death, serious bodily injury, or kidnapping will be imminently inflicted on any person;
+(iii) by acts or words occurring in the presence of the victim threatens to cause the death, serious bodily injury, or kidnapping of any person;
+(iv) uses or exhibits a deadly weapon in the course of the same criminal episode;
+(v) acts in concert with another who engages in conduct described by Subdivision (1) directed toward the same victim and occurring during the course of the same criminal episode; or
+(vi) administers or provides flunitrazepam, otherwise known as rohypnol, gamma hydroxybutyrate, or ketamine to the victim of the offense with the intent of facilitating the commission of the offense;
+(B) the victim is younger than 14 years of age; or
+(C) the victim is an elderly individual or a disabled individual.
+(b) In this section:
+(1) "Child" has the meaning assigned by Section 22.011(c).
+(2) "Elderly individual" and "disabled individual" have the meanings assigned by Section 22.04(c).
+(c) An aggravated sexual assault under this section is without the consent of the other person if the aggravated sexual assault occurs under the same circumstances listed in Section 22.011(b).
+(d) The defense provided by Section 22.011(d) applies to this section.
+(e) An offense under this section is a felony of the first degree.
+(f) The minimum term of imprisonment for an offense under this section is increased to 25 years if:
+(1) the victim of the offense is younger than six years of age at the time the offense is committed; or
+(2) the victim of the offense is younger than 14 years of age at the time the offense is committed and the actor commits the offense in a manner described by Subsection (a)(2)(A).
+```
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -194,7 +266,7 @@ date 2008 1 1
 | `SexualOffenses.offense2111On` | `some true` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `some (Grade.third)` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2008-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 47 more
+**Amended since 2008-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2385: PE 25.02; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; and 49 more
 
 Open questions these results assume an answer to:
 

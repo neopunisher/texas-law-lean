@@ -20,6 +20,67 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2022-10-20 and not accounted for: 2024-01-01 H.B. 3186: LG 133.102, LG 134.103; 2024-01-01 S.B. 1612: LG 134.101, LG 134.102; 2025-05-29 H.B. 1950: LG 134.103
   — other cited sections amended since: 2023-09-01 H.B. 1163: AL 106.041; 2023-09-01 H.B. 3065: PE 42.01; 2024-01-01 H.B. 3186: LG 133.125, LG 134.156; 2024-01-01 S.B. 1612: LG 134.155; and 2 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### LG 133.102 on 2022-10-20
+
+Unavailable: 88R/HB03186F (eff. 2024-01-01, SECTION 14): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 20 of 88R/HB03186F: The changes in law made by this Act apply only to an offense committed on or after January 1, 2025. An offense committed before January 1, 2025, is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before January 1, 2025, if any element of the offense occurred befor …
+
+### LG 134.101 on 2022-10-20
+
+Text: current text with 88R/SB01612F (eff. 2024-01-01, SECTION 20) undone; each step matched the text.
+
+> Transition, SECTION 28 of 88R/SB01612F: (a) Notwithstanding Section 51.607(c), Government Code, Sections 51.072(l) and 61.002, Family Code, as amended by this Act, and the repeal of Sections 51.10(e), (k), and (l), 53.03(d), 54.0404(b), and 56.01(l), Family Code, by this Act apply to the authority of a juvenile court to impose a fee or cost on or after September 1, 2023, regardless of whether the underlying action commenced before, on,  …
+
+```text
+Sec. 134.101. LOCAL CONSOLIDATED FEE ON CONVICTION OF FELONY. (a) A person convicted of a felony shall pay $105 as a court cost, in addition to all other costs, on conviction.
+(b) The treasurer shall allocate the court costs received under this section to the following accounts and funds so that each receives to the extent practicable, utilizing historical data as applicable, the same amount of money the account or fund would have received if the court costs for the accounts and funds had been collected and reported separately, except that the account or fund may not receive less than the following percentages:
+(1) the clerk of the court account38.0953 percent;
+(2) the county records management and preservation fund 23.8095 percent;
+(3) the county jury fund0.9524 percent;
+(4) the courthouse security fund9.5238 percent;
+(5) the county and district court technology fund3.8095 percent; and
+(6) the county specialty court account23.8095 percent.
+```
+
+### LG 134.102 on 2022-10-20
+
+Text: current text with 88R/SB01612F (eff. 2024-01-01, SECTION 21) undone; each step matched the text.
+
+> Transition, SECTION 28 of 88R/SB01612F: (a) Notwithstanding Section 51.607(c), Government Code, Sections 51.072(l) and 61.002, Family Code, as amended by this Act, and the repeal of Sections 51.10(e), (k), and (l), 53.03(d), 54.0404(b), and 56.01(l), Family Code, by this Act apply to the authority of a juvenile court to impose a fee or cost on or after September 1, 2023, regardless of whether the underlying action commenced before, on,  …
+
+```text
+Sec. 134.102. LOCAL CONSOLIDATED FEE ON CONVICTION OF CLASS A OR B MISDEMEANOR. (a) A person convicted of a Class A or Class B misdemeanor shall pay $123 as a court cost, in addition to all other costs, on conviction.
+(b) The treasurer shall allocate the court costs received under this section to the following accounts and funds so that each receives to the extent practicable, utilizing historical data as applicable, the same amount of money the account or fund would have received if the court costs for the accounts and funds had been collected and reported separately, except that the account or fund may not receive less than the following percentages:
+(1) the clerk of the court account32.5203 percent;
+(2) the county records management and preservation fund20.3252 percent;
+(3) the account for prosecutor's fees16.2602 percent;
+(4) the county jury fund0.8130 percent;
+(5) the courthouse security fund8.1301 percent;
+(6) the county and district court technology fund3.2520 percent;
+(7) the court reporter service fund2.4390percent; and
+(8) the county specialty court account16.2602 percent.
+```
+
+### LG 134.103 on 2022-10-20
+
+Text: current text with 89R/HB01950F (eff. 2025-05-29, SECTION 4), 88R/HB03186F (eff. 2024-01-01, SECTION 16) undone; each step matched the text.
+
+> Transition, SECTION 20 of 88R/HB03186F: The changes in law made by this Act apply only to an offense committed on or after January 1, 2025. An offense committed before January 1, 2025, is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before January 1, 2025, if any element of the offense occurred befor …
+
+```text
+Sec. 134.103. LOCAL CONSOLIDATED FEE ON CONVICTION OF NONJAILABLE MISDEMEANOR. (a) A person convicted of a nonjailable misdemeanor offense, including a criminal violation of a municipal ordinance, shall pay $14 as a court cost, in addition to all other costs, on conviction.
+(b) The treasurer shall allocate the court costs received under this section to the following accounts and funds so that each receives to the extent practicable, utilizing historical data as applicable, the same amount of money the account or fund would have received if the court costs for the accounts and funds had been collected and reported separately, except that the account or fund may not receive less than the following percentages:
+(1) the courthouse security fund or municipal court building security fund, as appropriate 35 percent;
+(2) the local truancy prevention and diversion fund 35.7143 percent;
+(3) the justice court technology fund or municipal court technology fund, as appropriate 28.5714 percent; and
+(4) the county or municipal jury fund, as appropriate 0.7143 percent.
+```
+
 ## TxLaw.Rules.LG.ConsolidatedCourtCosts
 
 Facts as formalized:

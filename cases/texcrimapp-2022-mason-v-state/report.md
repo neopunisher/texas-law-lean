@@ -67,6 +67,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 2016-11-08; the 5 later amendments to its sections are accounted for
   — other cited sections amended since: 2021-12-02 S.B. 1: EL 1.018; 2025-09-01 H.B. 1871: PE 15.01
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### EL 64.012 on 2016-11-08
+
+Text: current text with 88R/HB01243F (eff. 2023-09-01, SECTION 1), 872/SB00001F (eff. 2021-12-02, SECTION 9.03), 851/SB00005F (eff. 2017-12-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 19 of 851/SB00005F: The changes in law made by this Act apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act i …
+
+```text
+Sec. 64.012. ILLEGAL VOTING. (a) A person commits an offense if the person:
+(1) votes or attempts to vote in an election in which the person knows the person is not eligible to vote;
+(2) knowingly votes or attempts to vote more than once in an election;
+(3) knowingly impersonates another person and votes or attempts to vote as the impersonated person; or
+(4) knowingly marks or attempts to mark another person's ballot without the consent of that person.
+(b) An offense under this section is a felony of the second degree unless the person is convicted of an attempt. In that case, the offense is a state jail felony.
+```
+
 ## TxLaw.Rules.EL.IllegalVoting
 
 Facts as formalized:

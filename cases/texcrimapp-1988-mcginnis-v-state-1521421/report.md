@@ -13,20 +13,28 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: With both prior theft convictions the theft is a felony  
   `(Theft.grade asIndicted).isFelony = true`
   — amended since 1984-10-18 and not accounted for: 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; 1991-09-01 (act): PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 31.03; and 19 more
-  — other cited sections amended since: 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; and 46 more
+  — other cited sections amended since: 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; and 48 more
 - ◌ stale, fails under today's text: With both priors it is a felony of the third degree (former § 31.03(d)(4)(C))  
   `Theft.grade asIndicted = Grade.third`
   — the rules give `Grade.stateJail`, the claim says `Grade.third`
   — amended since 1984-10-18 and not accounted for: 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; 1991-09-01 (act): PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 31.03; and 19 more
-  — other cited sections amended since: 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; and 46 more
+  — other cited sections amended since: 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; and 48 more
 - ◌ stale, holds under today's text: Without the void prior only misdemeanor theft remains (transfer to a misdemeanor court)  
   `(Theft.grade proved).isMisdemeanor = true ∧ (Theft.grade provedHigh).isMisdemeanor = true`
   — amended since 1984-10-18 and not accounted for: 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; 1991-09-01 (act): PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 31.03; and 19 more
-  — other cited sections amended since: 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; and 46 more
+  — other cited sections amended since: 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; and 48 more
 - ◌ stale, holds under today's text: Jury verdict: felony theft on the facts left after the void prior  
   `(Theft.grade proved).isFelony = true ∨ (Theft.grade provedHigh).isFelony = true`
   — amended since 1984-10-18 and not accounted for: 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; 1989-09-01 (act): PE 31.03; 1991-09-01 (act): PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 31.03; and 19 more
-  — other cited sections amended since: 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; and 46 more
+  — other cited sections amended since: 1985-09-01 (act): PE 31.01; 1987-09-01 (act): PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; and 48 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 31.03 on 1984-10-18
+
+Unavailable: 78R ch. 432 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.Theft
 
@@ -105,7 +113,7 @@ Facts as formalized:
 | `f3Bars1250 .first` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 | `f3Bars1250 .capital` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 
-**Amended since 1984-10-18** (the jeans were taken (18 October 1984)); rows that take no date read today's text: 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; 1995-09-01 (act): PE 22.04, PE 31.03; 1997-09-01 (act): PE 31.01, PE 31.03; 1999-09-01 (act): PE 22.04, PE 46.01; 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.01, PE 31.03; and 51 more
+**Amended since 1984-10-18** (the jeans were taken (18 October 1984)); rows that take no date read today's text: 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; 1995-09-01 (act): PE 22.04, PE 31.03; 1997-09-01 (act): PE 31.01, PE 31.03; 1999-09-01 (act): PE 22.04, PE 46.01; 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.01, PE 31.03; and 53 more
 
 Open questions these results assume an answer to:
 

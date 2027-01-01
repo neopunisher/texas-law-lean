@@ -27,7 +27,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). A later ground about only the administration of the sentence is not barred (`laterAdministrationClaim`). |
+| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier application challenging the conviction counts, every later one is subsequent, including one about only the administration of the sentence (*Ex parte Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). |
 | `HabeasCorpus.barred1107` | `false` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
 | `HabeasCorpus.subsequent11071` | `true` |  |
 | `HabeasCorpus.barred11071` | `false` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
@@ -41,7 +41,7 @@ Open questions these results assume an answer to:
 - Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?  
   *Assumed:* No.
 - Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?  
-  *Assumed:* No.
+  *Assumed:* Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  

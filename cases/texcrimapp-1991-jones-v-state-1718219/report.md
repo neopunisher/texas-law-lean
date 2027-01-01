@@ -28,6 +28,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1989-04-10 and not accounted for: 2005-09-01 (act): CR 17.151; 2005-09-01 S.B. 599: CR 17.151; 2025-09-01 S.B. 1610: CR 17.151
   — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): CR 17.03; 1991-09-01 (act): CR 17.03, PE 1.07, PE 12.21, PE 12.22, PE 12.23; 1994-09-01 (act): PE 1.07, PE 12.02, PE 12.03, PE 12.04, PE 12.21, PE 12.22, PE 12.23; and 22 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 17.151 on 1989-04-10
+
+Unavailable: 79R/SB00599F (eff. 2005-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 3 of 79R/SB00599F: This Act applies only to a person who is arrested on or after the effective date of this Act, regardless of when the offense giving rise to the arrest was committed. A person who is arrested before the effective date of this Act is governed by the law in effect at the time of the arrest, and the former law is continued in effect for that purpose.
+
 ## TxLaw.Rules.CR.ReleaseBecauseOfDelay
 
 Facts as formalized:

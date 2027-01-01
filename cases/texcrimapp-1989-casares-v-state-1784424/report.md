@@ -12,17 +12,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Giving the § 4 instruction was error: none was lawfully owed (Rose)  
   `paroleCharge offenseDay trialDay casares = ParoleCharge.notOwed`
-  — dated rule: checked against the text in force on 1986-01-02; the 139 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 64 more
+  — dated rule: checked against the text in force on 1986-01-02; the 141 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 66 more
 - ◌ stale, holds under today's text: Not disposed of without a harm analysis (remanded)  
   `reversal appeal = none`
   — amended since 1986-01-02 and not accounted for: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07; 1990-06-18 (act): CR 37.07; and 14 more
-  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 64 more
+  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 66 more
 - ◌ stale, holds under today's text: Court of appeals: the complaint was waived by the failure to object, so affirmed  
   `reversal appeal = some false`
   — the rules give `none`; the rejected result was `some false`
   — amended since 1986-01-02 and not accounted for: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07; 1987-09-01 (act): CR 37.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07; 1990-06-18 (act): CR 37.07; and 14 more
-  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 64 more
+  — other cited sections amended since: 1987-08-31 (act): CR 44.29; 1987-09-01 (act): CR 38.23, PE 22.021, PE 8.07; 1989-09-01 (act): PE 71.02, PE 8.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; and 66 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 1986-01-02
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -59,7 +67,7 @@ date 1986 1 2
 | `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.quarter` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
 | `JuryChargeAndPunishment.paroleCharge` | `CR.JuryChargeAndPunishment.ParoleCharge.notOwed` | The instruction lawfully owed at a trial held on `trial`. § 4 as first enacted (1985) violated the Texas Constitution (*Rose v. State*, 752 S.W.2d 529); after art. IV, § 11(a) was amended it was reenacted effective 7 November 1989. Error under the struck statute was reviewed for harm beyond a reasonable doubt, not under art. 36.19. |
 
-**Amended since 1986-01-02** (the case was tried (assumed; not stated)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; and 64 more
+**Amended since 1986-01-02** (the case was tried (assumed; not stated)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; and 66 more
 
 Open questions these results assume an answer to:
 
@@ -100,7 +108,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `none` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
 
-**Amended since 1986-01-02** (the case was tried (assumed; not stated)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; and 64 more
+**Amended since 1986-01-02** (the case was tried (assumed; not stated)); rows that take no date read today's text: 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; and 66 more
 
 Open questions these results assume an answer to:
 

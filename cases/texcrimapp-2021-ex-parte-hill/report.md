@@ -13,37 +13,37 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: As sentenced in 2012: indecency punished in the first-degree range under § 12.42(b)  
   `punishmentOn committedIndecency indecencyAsSentenced = some (Punishment.forGrade Grade.first)`
-  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2007-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 - ✓ proved: CCA: the actual criminal history (felony theft) supports the first-degree range for indecency  
   `punishmentOn committedIndecency indecencyNow = some (Punishment.forGrade Grade.first)`
-  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2007-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 - ✓ proved: The same indecency: first degree under (b) on 31 August 2007, life under (c)(2) from 1 September 2007 (H.B. 8)  
   `punishmentOn (date 2007 8 31) indecencyAsSentenced = some (Punishment.forGrade Grade.first) ∧
   punishmentOn (date 2007 9 1) indecencyAsSentenced = some Punishment.life`
-  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2007-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 - ✓ proved: As sentenced in 2012: automatic life for sexual assault of a child under § 12.42(c)(2)  
   `punishmentOn committedAssault assaultAsSentenced = some Punishment.life`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ proved: CCA: without the vacated enhancement the range is that of a second-degree felony  
   `punishmentOn committedAssault assaultUnenhanced = some (Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ proved: CCA: the actual criminal history cannot support the automatic life sentence  
   `punishmentOn committedAssault assaultNow ≠ some Punishment.life`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 1997 (version v1997)  
   `versionOn committedIndecency = some Version.v1997`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2007 (version v2007)  
   `versionOn committedAssault = some Version.v2007`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -98,7 +98,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.life` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.life` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2007-01-01** (the indecency offense was committed (2007; day not in the opinion)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 76 more
+**Amended since 2007-01-01** (the indecency offense was committed (2007; day not in the opinion)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 78 more
 
 Open questions these results assume an answer to:
 
@@ -182,7 +182,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 5` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2007-01-01** (the indecency offense was committed (2007; day not in the opinion)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 76 more
+**Amended since 2007-01-01** (the indecency offense was committed (2007; day not in the opinion)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 78 more
 
 Open questions these results assume an answer to:
 
@@ -266,7 +266,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.life` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.life` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2008-01-01** (the sexual-assault offense was committed (2008; day not in the opinion)); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 68 more
+**Amended since 2008-01-01** (the sexual-assault offense was committed (2008; day not in the opinion)); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 70 more
 
 Open questions these results assume an answer to:
 
@@ -350,7 +350,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 5` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2008-01-01** (the sexual-assault offense was committed (2008; day not in the opinion)); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 68 more
+**Amended since 2008-01-01** (the sexual-assault offense was committed (2008; day not in the opinion)); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 70 more
 
 Open questions these results assume an answer to:
 

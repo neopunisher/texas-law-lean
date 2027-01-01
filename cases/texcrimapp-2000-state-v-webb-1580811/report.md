@@ -12,13 +12,13 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Enhanced to the second degree range under § 12.42(a)(2)  
   `punishmentOn committed webb = some (Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 1997-01-01; the 191 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
+  — dated rule: checked against the text in force on 1997-01-01; the 193 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 91 more
 - ✓ rejected by the court; the rules agree: State: further enhanced under § 12.42(d) to 25 years to life  
   `punishmentOn committed webb = some (Punishment.lifeOrTerm 25)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 1997-01-01; the 191 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 89 more
+  — dated rule: checked against the text in force on 1997-01-01; the 193 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; and 91 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -115,7 +115,7 @@ date 1997 1 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 1997-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; and 86 more
+**Amended since 1997-01-01** (the offense was committed (assumed)); rows that take no date read today's text: 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; and 88 more
 
 Open questions these results assume an answer to:
 

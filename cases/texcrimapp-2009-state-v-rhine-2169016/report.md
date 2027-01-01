@@ -23,6 +23,41 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2005-07-08 and not accounted for: 2009-09-01 H.B. 857: WA 7.187; 2017-09-01 H.B. 1619: WA 7.187
   — other cited sections amended since: 2005-09-01 H.B. 39: HS 382.018; 2005-09-01 S.B. 1710: HS 382.018; 2005-09-01 H.B. 970: PE 6.02; 2007-09-01 H.B. 3167: HS 382.018; and 8 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### WA 7.187 on 2005-07-08
+
+Text: current text with 85R/HB01619F (eff. 2017-09-01, SECTION 2), 81R/HB00857F (eff. 2009-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 81R/HB00857F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense is committed before the effective date of this Act if any el …
+
+```text
+Sec. 7.187. PENALTIES. A person convicted of an offense under this subchapter is punishable by:
+(1) a fine, as imposed under the section creating the offense, of:
+(A) not more than $1,000;
+(B) not less than $1,000 or more than $50,000;
+(C) not less than $1,000 or more than $100,000;
+(D) not less than $1,000 or more than $250,000;
+(E) not less than $2,000 or more than $500,000;
+(F) not less than $5,000 or more than $1,000,000;
+(G) not less than $10,000 or more than $1,500,000; or
+(H) not more than twice the amount of the required fee;
+(2) confinement for a period, as imposed by the section creating the offense, not to exceed:
+(A) 30 days;
+(B) 90 days;
+(C) 180 days;
+(D) one year;
+(E) two years;
+(F) five years;
+(G) 10 years;
+(H) 15 years;
+(I) 20 years; or
+(J) 30 years; or
+(3) both fine and confinement, as imposed by the section creating the offense.
+```
+
 ## TxLaw.Rules.WA.CleanAirActOffenses
 
 Facts as formalized:

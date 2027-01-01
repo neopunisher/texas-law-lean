@@ -13,21 +13,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Two prior theft convictions bring a theft under $200 within the felony subdivision  
   `Theft.e4D theft = true`
   — amended since 1974-06-01 and not accounted for: 1975-09-01 (act): PE 31.03; 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; and 24 more
-  — other cited sections amended since: 1975-09-01 (act): PE 31.01, PE 46.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; and 52 more
+  — other cited sections amended since: 1975-09-01 (act): PE 31.01, PE 46.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; and 54 more
 - ◌ stale, holds under today's text: The priors make the offense a felony  
   `(Theft.grade theft).isFelony = true`
   — amended since 1974-06-01 and not accounted for: 1975-09-01 (act): PE 31.03; 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; and 24 more
-  — other cited sections amended since: 1975-09-01 (act): PE 31.01, PE 46.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; and 52 more
+  — other cited sections amended since: 1975-09-01 (act): PE 31.01, PE 46.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; and 54 more
 - ◌ stale, holds under today's text: Appellant: the offense is a Class A misdemeanor  
   `Theft.grade theft = Grade.classA`
   — the rules give `Grade.stateJail`; the rejected result was `Grade.classA`
   — amended since 1974-06-01 and not accounted for: 1975-09-01 (act): PE 31.03; 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; and 24 more
-  — other cited sections amended since: 1975-09-01 (act): PE 31.01, PE 46.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; and 52 more
+  — other cited sections amended since: 1975-09-01 (act): PE 31.01, PE 46.01; 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; and 54 more
 - ◌ not covered: the dated rule has no version for this day: Third degree felony under former § 31.03(d)(4)(C)  
   `Theft.gradeOn committed theft = some Grade.third`
   — the rules give `none`, the claim says `some (Grade.third)`
-  — dated rule: checked against the text in force on 1974-06-01; the 110 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1974-06-01; the 112 later amendments to its sections are accounted for
   — other cited sections amended since: 2009-09-01 S.B. 359: PE 12.50; 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; and 2 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 31.03 on 1974-06-01
+
+Unavailable: 78R ch. 432 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.Theft
 
@@ -117,7 +125,7 @@ date 1974 6 1
 | `versionOfOffense` | `none` | The version that governs the day of the offense, if one is modelled. |
 | `gradeOn` | `none` | The grade under (e) as the text stood on the day of the offense. `none` before 1 September 2011, which is not modelled. |
 
-**Amended since 1974-06-01** (the offense was committed (assumed; not in the opinion)); rows that take no date read today's text: 1975-09-01 (act): PE 31.01, PE 31.03, PE 46.01; 1977-08-29 (act): PE 22.04, PE 31.03; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; and 58 more
+**Amended since 1974-06-01** (the offense was committed (assumed; not in the opinion)); rows that take no date read today's text: 1975-09-01 (act): PE 31.01, PE 31.03, PE 46.01; 1977-08-29 (act): PE 22.04, PE 31.03; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; and 60 more
 
 Open questions these results assume an answer to:
 

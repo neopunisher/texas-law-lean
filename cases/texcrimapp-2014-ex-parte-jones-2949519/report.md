@@ -12,17 +12,53 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Under S.B. 1416 the first vehicle flight is a third degree felony  
   `grade conduct Version.v2 flight = some Grade.third`
-  — amended since 2011-09-01 and not accounted for: 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — amended since 2011-09-01 and not accounted for: 2011 H.B. 3423: PE 38.04; 2011 S.B. 1416: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
   — other cited sections amended since: 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; and 28 more
 - ◌ stale, holds under today's text: Taking the higher of the two printed subsections (b) also gives third degree  
   `harmonized flight = Grade.third`
-  — amended since 2011-09-01 and not accounted for: 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — amended since 2011-09-01 and not accounted for: 2011 H.B. 3423: PE 38.04; 2011 S.B. 1416: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
   — other cited sections amended since: 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; and 28 more
 - ◌ stale, holds under today's text: Appellant: the amendment is void and the offense is only a state jail felony  
   `harmonized flight = Grade.stateJail`
   — the rules give `Grade.third`; the rejected result was `Grade.stateJail`
-  — amended since 2011-09-01 and not accounted for: 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — amended since 2011-09-01 and not accounted for: 2011 H.B. 3423: PE 38.04; 2011 S.B. 1416: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
   — other cited sections amended since: 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; and 28 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 38.04 on 2011-09-01
+
+Text: current text with 883/SB00004F (eff. 2024-02-06, SECTION 11), 83R/SB01093F (eff. 2013-09-01, SECTION 22.001) undone; each step matched the text.
+
+```text
+Sec. 38.04. EVADING ARREST OR DETENTION. (a) A person commits an offense if he intentionally flees from a person he knows is a peace officer or federal special investigator attempting lawfully to arrest or detain him.
+Text of subsection as amended by Acts 2011, 82nd Leg., R.S., Ch. 839 (H.B. 3423), Sec. 4, and Ch. 391 (S.B. 496), Sec. 1
+(b) An offense under this section is a Class A misdemeanor, except that the offense is:
+(1) a state jail felony if:
+(A) the actor has been previously convicted under this section; or
+(B) the actor uses a vehicle or watercraft while the actor is in flight and the actor has not been previously convicted under this section;
+(2) a felony of the third degree if:
+(A) the actor uses a vehicle or watercraft while the actor is in flight and the actor has been previously convicted under this section; or
+(B) another suffers serious bodily injury as a direct result of an attempt by the officer or investigator from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(3) a felony of the second degree if another suffers death as a direct result of an attempt by the officer or investigator from whom the actor is fleeing to apprehend the actor while the actor is in flight.
+Text of subsection as amended by Acts 2011, 82nd Leg., R.S., Ch. 920 (S.B. 1416), Sec. 3
+(b) An offense under this section is a Class A misdemeanor, except that the offense is:
+(1) a state jail felony if the actor has been previously convicted under this section;
+(2) a felony of the third degree if:
+(A) the actor uses a vehicle while the actor is in flight;
+(B) another suffers serious bodily injury as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(C) the actor uses a tire deflation device against the officer while the actor is in flight; or
+(3) a felony of the second degree if:
+(A) another suffers death as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(B) another suffers serious bodily injury as a direct result of the actor's use of a tire deflation device while the actor is in flight.
+(c) In this section:
+(1) "Vehicle" has the meaning assigned by Section 541.201, Transportation Code.
+(2) "Tire deflation device" has the meaning assigned by Section 46.01.
+(3) "Watercraft" has the meaning assigned by Section 49.01.
+(d) A person who is subject to prosecution under both this section and another law may be prosecuted under either or both this section and the other law.
+```
 
 ## TxLaw.Rules.PE.EvadingArrest
 
@@ -66,7 +102,7 @@ Facts as formalized:
 | `EvadingArrest.v2_b3B` | `false` | V2 (b)(3)(B): second degree if "another suffers serious bodily injury as a direct result of the actor's use of a tire deflation device". No officer named. |
 | `EvadingArrest.harmonized` | `Grade.third (max Term.years 10, fine ≤ $10000)` | One candidate rule: take the higher grade either version gives. This is not a harmonization in the § 311.025(b) sense where the versions conflict: on a first vehicle flight it does not give effect to both, it picks V2 (`harmonized_sides_with_v2`). Not adopted anywhere below as *the* answer. |
 
-**Amended since 2011-09-01** (the offense was committed (date not stated; after the 2011 amendment)); rows that take no date read today's text: 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; 2013-09-01 H.B. 1302: PE 12.42; 2013-09-01 S.B. 1093: PE 12.42, PE 38.04; 2013-12-01 S.B. 511: PE 12.42; 2015-09-01 H.B. 11: PE 20.05; 2015-09-01 S.B. 1296: TN 541.201; 2015-09-01 S.B. 971: TN 541.201; 2017-01-01 H.B. 2299: PE 12.35, PE 12.42; 2017-09-01 H.B. 1935: PE 46.01; and 20 more
+**Amended since 2011-09-01** (the offense was committed (date not stated; after the 2011 amendment)); rows that take no date read today's text: 2011 H.B. 3423: PE 38.04; 2011 S.B. 1416: PE 38.04; 2013-05-10 S.B. 223: TN 541.201; 2013-06-14 H.B. 567: TN 541.201; 2013-06-14 H.B. 802: TN 541.201; 2013-06-14 S.B. 1917: TN 541.201; 2013-09-01 H.B. 1302: PE 12.42; 2013-09-01 S.B. 1093: PE 12.42, PE 38.04; 2013-12-01 S.B. 511: PE 12.42; 2015-09-01 H.B. 11: PE 20.05; 2015-09-01 S.B. 1296: TN 541.201; 2015-09-01 S.B. 971: TN 541.201; and 22 more
 
 Open questions these results assume an answer to:
 

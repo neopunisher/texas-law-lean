@@ -23,6 +23,26 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `CR.HabeasCorpus.screen1107 (application filed) = CR.HabeasCorpus.Screen.merits`
   — dated rule: checked against the text in force on 1983-01-01; the 25 later amendments to its sections are accounted for
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 1.13 on 1976-01-01
+
+Unavailable: 75R ch. 285 (eff. 1997-09-01): not on disk or not parsed for this section.
+
+### CR 1.14 on 1976-01-01
+
+Unavailable: 72R ch. 652 (eff. 1991-09-01): not on disk or not parsed for this section.
+
+### CR 1.15 on 1976-01-01
+
+Unavailable: 72R ch. 652 (eff. 1991-09-01): not on disk or not parsed for this section.
+
+### CR 26.13 on 1976-01-01
+
+Unavailable: 77R ch. 1420 (eff. 2001-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.PleasAndWaivers
 
 Facts as formalized:
@@ -74,7 +94,7 @@ date 1983 1 1
 | `HabeasCorpus.newBasis` | `false` | § 4(a)(1), § 5(a)(1): "the current claims and issues have not been and could not have been presented previously ... because the factual or legal basis for the claim was unavailable on the date the applicant filed the previous application". |
 | `HabeasCorpus.innocenceException` | `false` | § 4(a)(2), § 5(a)(2): "by a preponderance of the evidence, but for a violation of the United States Constitution no rational juror could have found the applicant guilty". *Brooks*: both the violation and innocence must be pleaded. Innocence of the degree only is counted (`innocenceOfDegree`). |
 | `HabeasCorpus.specialIssueException` | `false` | Art. 11.071 § 5(a)(3): the special issues. |
-| `HabeasCorpus.subsequent1107` | `false` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). A later ground about only the administration of the sentence is not barred (`laterAdministrationClaim`). |
+| `HabeasCorpus.subsequent1107` | `false` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier application challenging the conviction counts, every later one is subsequent, including one about only the administration of the sentence (*Ex parte Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). |
 | `HabeasCorpus.barred1107` | `false` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
 | `HabeasCorpus.subsequent11071` | `false` |  |
 | `HabeasCorpus.barred11071` | `false` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
@@ -97,7 +117,7 @@ Open questions these results assume an answer to:
 - Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?  
   *Assumed:* No.
 - Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?  
-  *Assumed:* No.
+  *Assumed:* Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  

@@ -24,7 +24,8 @@ agreed.
 
 Results checked:
 
-1. Ground 1 (time credit) is open to a decision on the merits.
+1. Ground 1 (time credit) is open to a decision on the merits. **Disputed**,
+   see below.
 2. Grounds 2 and 3 (mandatory supervision, good time) are open to a decision on
    the merits.
 
@@ -33,16 +34,22 @@ Results checked:
 - **Assumption.** The opinion does not describe an earlier application. § 4 can
   apply to ground 4 only if an earlier application challenging the convictions
   was decided on the merits, so one is entered (filed 1 January 2000, a
-  placeholder). The claims for grounds 1 to 3 then test whether § 4 leaves
-  time-credit and parole grounds open in that later application (the block's
-  open question `laterAdministrationClaim`, assumed "No bar"). The court's
-  treatment agrees with that assumption.
+  placeholder). The claims for grounds 1 to 3 then test § 4 for time-credit and
+  parole grounds in that later application (`laterAdministrationClaim`). *Ex
+  parte Whiteside*, 12 S.W.3d 819 (2000), holds that such a later application is
+  barred unless it meets an exception.
+- Grounds 2 and 3 meet § 4(a)(1): their facts arose with the 2005 revocation,
+  after the earlier application.
+- **Disagreement on ground 1.** Its facts date from 1986, so on the assumption
+  above Whiteside bars it, yet this unpublished opinion granted it. Either the
+  earlier application did not challenge the convictions (and ground 4's dismissal
+  rests on something else) or the court did not apply the bar. The opinion does
+  not say which.
 - Ground 4 is not claimed. With the earlier application inferred from its
   dismissal, claiming that it is barred would test nothing.
 - The filing date of these applications is not given; 1 January 2008 is used
   (after the 2005 revocation, before decision).
 - Ground 1 is entered as `sentenceAdministration` (the block's docstring puts
-  time credit there). It is credit for time before sentence; if it were read as
-  an attack on the judgment, the block would bar it, contrary to the court.
+  time credit there), though it is credit for time before sentence.
 - Exhaustion of time-credit claims (Gov't Code § 501.0081) is not modelled.
 - Not legal advice.

@@ -13,24 +13,44 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Sexual assault is a lesser included offense of the aggravated sexual assault charged (step one)  
   `lesserIncluded sexualAssaultElements aggravatedElements = true`
   — amended since 1990-01-01 and not accounted for: 1990-06-18 (act): CR 37.07; 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; and 9 more
-  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 61 more
+  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 63 more
 - ◌ stale, holds under today's text: The victim's account is aggravated sexual assault, first degree  
   `aggravated victimVersion = true ∧ grade22021 victimVersion = some Grade.first`
   — amended since 1990-01-01 and not accounted for: 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 1995-09-01 (act): PE 22.011, PE 22.021; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; and 17 more
-  — other cited sections amended since: 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; and 61 more
+  — other cited sections amended since: 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; and 63 more
 - ◌ stale, holds under today's text: Ramos's account is neither sexual assault nor aggravated sexual assault  
   `sexualAssault ramosVersion = false ∧ aggravated ramosVersion = false`
   — amended since 1990-01-01 and not accounted for: 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 1995-09-01 (act): PE 22.011, PE 22.021; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; and 17 more
-  — other cited sections amended since: 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; and 61 more
+  — other cited sections amended since: 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; and 63 more
 - ◌ stale, holds under today's text: No evidence that, if guilty, he was guilty only of sexual assault (step two)  
   `secondStep sexualAssaultElements aggravatedElements [victimAccount, ramosAccount] = false`
   — amended since 1990-01-01 and not accounted for: 1990-06-18 (act): CR 37.07; 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; and 9 more
-  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 61 more
+  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 63 more
 - ◌ stale, holds under today's text: Court of appeals: the jury should have been charged on sexual assault  
   `defenseEntitled true sexualAssaultElements aggravatedElements [victimAccount, ramosAccount] = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 1990-01-01 and not accounted for: 1990-06-18 (act): CR 37.07; 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; and 9 more
-  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 61 more
+  — other cited sections amended since: 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; and 63 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 1990-01-01
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PE 21.11 on 1990-01-01
+
+Unavailable: 77R ch. 739 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PE 22.011 on 1990-01-01
+
+Unavailable: 86R/HB00667F (eff. 2019-09-01, SECTION 2): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PE 22.021 on 1990-01-01
+
+Unavailable: 78R ch. 896 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -168,7 +188,7 @@ Facts as formalized:
 | `SexualOffenses.indecency` | `false` | **Indecency with a child, current text**, by contact or exposure. |
 | `SexualOffenses.grade2111` | `none` | § 21.11(d): second degree by contact, third by exposure. Where the facts show both they are two offenses (`separateOffenses`); this gives the higher. |
 
-**Amended since 1990-01-01** (the offense was committed (year not stated; stand-in before the 1991 appeal)); rows that take no date read today's text: 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.011, PE 22.021, PE 22.04; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021, PE 22.04; 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; and 64 more
+**Amended since 1990-01-01** (the offense was committed (year not stated; stand-in before the 1991 appeal)); rows that take no date read today's text: 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.011, PE 22.021, PE 22.04; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021, PE 22.04; 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; and 66 more
 
 Open questions these results assume an answer to:
 
@@ -229,7 +249,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
 | `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 
-**Amended since 1990-01-01** (the offense was committed (year not stated; stand-in before the 1991 appeal)); rows that take no date read today's text: 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; and 59 more
+**Amended since 1990-01-01** (the offense was committed (year not stated; stand-in before the 1991 appeal)); rows that take no date read today's text: 1990-06-18 (act): CR 37.07; 1991-09-01 (act): CR 37.071, CR 44.29, PE 71.02, PE 8.07; 1993-08-30 (act): CR 37.071, CR 44.29; 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; and 61 more
 
 Open questions these results assume an answer to:
 

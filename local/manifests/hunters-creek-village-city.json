@@ -1,0 +1,14 @@
+{
+ "id": "hunters-creek-village-city",
+ "name": "Hunters Creek Village city",
+ "url": "https://cityofhunterscreek.com/Government/Hunters%20Creek%20Village%20TX%20Code%20thru%20supp%206.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/hunters-creek-village-city/Hunters_Creek_Village_TX_Code_thru_supp_6.pdf",
+   "bytes": 2524301,
+   "sha256": "a79a96e9eb9f014e4487aca9ecc5ecea7e282d34d7f91e399f40584640e9a636"
+  }
+ ]
+}

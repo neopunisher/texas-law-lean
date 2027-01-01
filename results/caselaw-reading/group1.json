@@ -1,0 +1,1486 @@
+{
+ "group": 1,
+ "date": "2026-12-23",
+ "rulings_recorded": 1,
+ "rules_files_changed": [
+  "TxLaw/Rules/NR/OpenBeaches.lean"
+ ],
+ "method": "Every candidate's packet passages were read as trimmed windows chosen by keyword, not as the full packet text. Full opinions were searched by regex and the surrounding passages read only where a passage looked promising. 'No deciding opinion found' means none found among these candidates, not that none exists.",
+ "totals": {
+  "modules": 49,
+  "questions": 190,
+  "ruled": 1,
+  "lead_not_recorded": 17,
+  "no_deciding_opinion": 172
+ },
+ "modules": [
+  {
+   "module": "BC.DtpaDamagesAndNotice",
+   "finished": true,
+   "questions_listed": 14,
+   "questions_examined": 14,
+   "questions": [
+    {
+     "question": "untilSixtiethDayExclusive",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "offerDamagesFound",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "courtAbatementNeedsTimelyPlea",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      2419858
+     ],
+     "why": "Alford Chevrolet only quotes the pre-1995 Hines rule."
+    },
+    {
+     "question": "automaticAbatementConditions",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2905965
+     ],
+     "why": "In re Hodge is a memorandum opinion."
+    },
+    {
+     "question": "knowingAnguishOutsideCeiling",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2833630
+     ],
+     "why": "Tony Gullo Motors v. Chapa (Tex. 2006) is consistent with 'on top' of the ceiling, but the point was uncontested and passing."
+    },
+    {
+     "question": "multipleIsTotalOrAdditional",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2833630,
+      2187014,
+      2854911
+     ],
+     "why": "Gullo and Lin v. Metro read the multiple as additional; Ramsey v. Spray (memorandum) reads it as the total. Courts of appeals differ and no higher court decided it."
+    },
+    {
+     "question": "givingWithoutReceipt",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2461103
+     ],
+     "why": "Moving Co. v. Whitten had no pre-suit attempt to serve notice, and is under older text."
+    },
+    {
+     "question": "offerMustBeFiled",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "limitationsImpracticability",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "hMultipleMentalState",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "pleaOnlyInB1Suits",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "eComplianceMeansContents",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      1587820
+     ],
+     "why": "Richardson v. Foster & Sear reaches only the contents half of a compound question."
+    },
+    {
+     "question": "offerFeeLimit",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2878502
+     ],
+     "why": "Padgett's v. Preston does not decide it."
+    },
+    {
+     "question": "providedMeansGiven",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "IN.InsurancePromptPayment",
+   "finished": true,
+   "questions_listed": 9,
+   "questions_examined": 9,
+   "questions": [
+    {
+     "question": "interestComputation",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2275705
+     ],
+     "why": "Cater v. USAA: 18% simple interest, not compounded; says nothing about the 365-day basis."
+    },
+    {
+     "question": "lifeInterpleaderAndInvalidity",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      5283163
+     ],
+     "why": "Prudential v. Durante does not decide whether an invalidity finding lifts subsection (c)."
+    },
+    {
+     "question": "otherApplicableStatutes",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      4669956,
+      4646971
+     ],
+     "why": "Hinojos touches it only in passing; Crayton is a memorandum opinion."
+    },
+    {
+     "question": "anyInvestigation",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "reasonsInExtendedRejection",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "actBeforeNotice",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "holidayRecognizedByState",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "accrualDayCount",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "addingFivePercent",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "PR.HomesteadSize",
+   "finished": true,
+   "questions_listed": 9,
+   "questions_examined": 9,
+   "questions": [
+    {
+     "question": "proceedsPeriodWeekend",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "manufacturedHomeConversion",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "repairLaterSignature",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "municipalProvisionScope",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "urbanTestExclusive",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      1449064,
+      2165812
+     ],
+     "why": "Smith v. Hennington and Pierce v. Washington Mutual checked; neither decides it."
+    },
+    {
+     "question": "notOtherwiseEntitledScope",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "repairWithoutApplication",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      1449921
+     ],
+     "why": "Spradlin decides only that requirements A-D apply to repair liens."
+    },
+    {
+     "question": "proceedsPeriodBounds",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      2541683
+     ],
+     "why": "London does not decide it."
+    },
+    {
+     "question": "burialLotNotHomestead",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "TN.OccupantRestraints",
+   "finished": true,
+   "questions_listed": 8,
+   "questions_examined": 8,
+   "questions": [
+    {
+     "question": "operatorIsRiding",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      5075051,
+      2852367
+     ],
+     "why": "Rodriguez v. State, 776 S.W.2d 715 (Corpus Christi 1989): an unbelted driver violated predecessor art. 6701d § 107C(b), but the point was uncontested and under the predecessor statute. Melton v. State is a criminal memorandum opinion."
+    },
+    {
+     "question": "a2WithoutMotion",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "defensesToOperatorUnderB",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "seatDeemedEquipped",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "requiringNotBelting",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "notRequiredUnder412a",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "statementDueOnAWeekend",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "childNotOperator",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "WA.WaterRightNonuseCancellation",
+   "finished": true,
+   "questions_listed": 8,
+   "questions_examined": 8,
+   "questions": [
+    {
+     "question": "diligenceStandards",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "wholeRightExemptions",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "nonuseMeasure",
+     "new_candidates": 7,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "exemptionsReach177",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "justificationWithoutDiligence",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "startOnDeadlineDay",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "youngRight",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "fLimitsCancellationUnderB",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "FA.StandardPossessionSchedule",
+   "finished": true,
+   "questions_listed": 7,
+   "questions_examined": 7,
+   "questions": [
+    {
+     "question": "s313_1_noticeCountedTo",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "s312_b4_noticeCountedTo",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "interfereMeansOverlap",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "aprilDeadlineOnAWeekend",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "within90DaysAfter",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "separatePeriods",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "sameResidence",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "LA.PaydayLawDeadlines",
+   "finished": true,
+   "questions_listed": 7,
+   "questions_examined": 7,
+   "questions": [
+    {
+     "question": "weekendExtensionApplies",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "unlawfulDesignation",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "nearlyEqualPeriods",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "partialNonpaymentCounts",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "nextPaydayStrictlyAfter",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "monthIsCalendarMonth",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "paydayDeadlineNotExtended",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "TN.PrimaFacieSpeedLimits",
+   "finished": true,
+   "questions_listed": 7,
+   "questions_examined": 7,
+   "questions": [
+    {
+     "question": "eitherSideMeansOne",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "isUrbanHighwayAStreet",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "doesAlleyLimitNeedUrbanDistrict",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whichLimitOnDeclaredBeachRoad",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "reducedSpeedSituationsAlternative",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whatSpecialHazardRequiresSlower",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "isBeachAHighway",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      4015647
+     ],
+     "why": "DPS v. Jones (13th Dist. 2016) is a memorandum opinion and the argument was not raised."
+    }
+   ]
+  },
+  {
+   "module": "BO.TerminatedEntityClaims",
+   "finished": true,
+   "questions_listed": 6,
+   "questions_examined": 6,
+   "questions": [
+    {
+     "question": "beforeBothMeansEarlier",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "beforeOrNotLaterThan",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "mayBeExtinguished",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "lateNoticeDate",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "periodsEndingOnAWeekend",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "threeYearWordsLineUp",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "FA.ParentagePresumptionAndLimits",
+   "finished": true,
+   "questions_listed": 6,
+   "questions_examined": 6,
+   "questions": [
+    {
+     "question": "a2NeedsMarriageBeforeBirth",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      4397297
+     ],
+     "why": "In re J.E. does not decide it."
+    },
+    {
+     "question": "anniversaryOnAWeekend",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "collateralAttackByNonSignatory",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "overlappingLimitsAllApply",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "isMarriedMeansValid",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "exceptionForEachPresumedFather",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "GV.PersonalInformationExceptions",
+   "finished": true,
+   "questions_listed": 6,
+   "questions_examined": 6,
+   "questions": [
+    {
+     "question": "survivingSpouseOfMarshal",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whoIsTheJudiciary",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "electionDate",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "formerMarshal",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "paragraphOneWithout024",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "ordersOrDecisions",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "TN.RefusalLicenseSuspension",
+   "finished": true,
+   "questions_listed": 6,
+   "questions_examined": 6,
+   "questions": [
+    {
+     "question": "tenYearsInclusive",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "unlicensedNonresident",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "contactDate",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "periodCounting",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "acquittalAndDenial",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "twoYearsCalendar",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "BC.DtpaStateEnforcementPenalties",
+   "finished": true,
+   "questions_listed": 5,
+   "questions_examined": 5,
+   "questions": [
+    {
+     "question": "sevenDayCounting",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "injunctionCapPerOrder",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "calendarReckoning",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "elderlyAddOnPerProceeding",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "localProsecutorExceptions",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "EL.CampaignReportSchedule",
+   "finished": true,
+   "questions_listed": 5,
+   "questions_examined": 5,
+   "questions": [
+    {
+     "question": "nothingLeftAfterMaximum",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      1890322
+     ],
+     "why": "State v. Montano does not decide it."
+    },
+    {
+     "question": "firstReportForModified",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "afterAReportingPeriod",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whichFirstDayApplies",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whichReportCoversThePeriod",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "GV.PublicInformationDeadlines",
+   "finished": true,
+   "questions_listed": 5,
+   "questions_examined": 5,
+   "questions": [
+    {
+     "question": "withinTenBusinessDays",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "deemedReceiptConditions",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "efileExcludesMailRule",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "sixtyDayExtension",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "fVersusG",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "LG.PublicPurchasingThresholds",
+   "finished": true,
+   "questions_listed": 5,
+   "questions_examined": 5,
+   "questions": [
+    {
+     "question": "splitBelowThreshold",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "specificIntent",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "b1Scope",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "dHubFailure",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "bestValueScope",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "TX.PropertyTaxProtestDeadline",
+   "finished": true,
+   "questions_listed": 5,
+   "questions_examined": 5,
+   "questions": [
+    {
+     "question": "filingBeforeDelinquencyRolls",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "noValueNotice",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "specificOverGeneral",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "postponedDateReach",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "landUseAfterApproval",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "EL.JudicialContributionLimits",
+   "finished": true,
+   "questions_listed": 4,
+   "questions_examined": 4,
+   "questions": [
+    {
+     "question": "lastAppeared",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "lawFirmGroupGpc",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "includingDebts",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "penaltyMeasure",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "NR.OpenBeaches",
+   "finished": true,
+   "questions_listed": 4,
+   "questions_examined": 4,
+   "questions": [
+    {
+     "question": "rollingEasement",
+     "new_candidates": 8,
+     "outcome": "ruled",
+     "opinions": [
+      5110067
+     ],
+     "why": "Severance v. Patterson, 370 S.W.3d 705 (Tex. 2012), on rehearing. Agrees with the assumed reading, so no definitions changed. The wide-search text was copied to data/raw/caselaw/candidates/opinions/5110067.txt for check_rulings."
+    },
+    {
+     "question": "c013Qualifier",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      2461194
+     ],
+     "why": "Feinman only quotes the definition; Severance mentions it in passing."
+    },
+    {
+     "question": "presumptionEffect",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      5110067
+     ],
+     "why": "Severance says the presumption's constitutionality was not before it."
+    },
+    {
+     "question": "definitionAccess",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "PR.LandlordLockoutRemedies",
+   "finished": true,
+   "questions_listed": 4,
+   "questions_examined": 4,
+   "questions": [
+    {
+     "question": "statedDateBinds",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "lateKeyViolatesF",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "offsetReachesI",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "uncollectedKeyViolatesF",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "TN.SchoolBusAndMoveOver",
+   "finished": true,
+   "questions_listed": 4,
+   "questions_examined": 4,
+   "questions": [
+    {
+     "question": "holidayExtension",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whichSubdivisionGoverns",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "noNoticeIssued",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "previouslyConvictedWhen",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "AL.MinorAlcoholOffenses",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "whenIsMinorityMeasuredInC",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whichDaysDoesASuspensionCover",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "doesHGovernPermits",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "BC.DataPrivacyAct",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "restrictedGovernmentRecord",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "filingInExtendedCurePeriod",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whenMustCureStatementArrive",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "ED.ClassSizeAndOperatingMinutes",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "dExceptionStart",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "a2YearEnd",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "a1OnePeriod",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "EL.MailBallotEligibility",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "transportationAssistance",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "jailedPersonalAppearance",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "unsolicitedToThoseOver65",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "FI.MoneyServices",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "qOtherTokens",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "qForwardingWeekend",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "qPostal",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "HR.SnapBenefitFraud",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "whichMeasureGoverns",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "unlawfulCardBalance",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "redeemedBenefitsValue",
+     "new_candidates": 4,
+     "outcome": "lead not recorded",
+     "opinions": [
+      5098315,
+      5090388
+     ],
+     "why": "McClendon v. State (Tex. Crim. App. 2000) and Abu-Ein v. State (Houston [14th] 1996) use 'exchange value obtained', both under pre-1997 text that lacked 'program benefits redeemed' (§ 33.011 amended 1997 and 2015)."
+    }
+   ]
+  },
+  {
+   "module": "LG.CivilServiceEntryEligibility",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "englishAtCertification",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "overlongExtension",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      11203722
+     ],
+     "why": "City of Edinburg v. Campos concerns a meet-and-confer department and a different defect."
+    },
+    {
+     "question": "fiveYearsAcrossLicensors",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "OC.FireworksSalePeriods",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "july5ClockTimes",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whichSubsectionG",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "midnightOn",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2952646
+     ],
+     "why": "Mr. W. Fireworks v. Comal County only paraphrases season dates in passing."
+    }
+   ]
+  },
+  {
+   "module": "SD.ManagementDistrictAssessments",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "whichQuorumRule",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "assessmentLienOverOtherTaxLiens",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "majorityOfAQuorum",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Theft",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "replicaManufacturedBefore1899",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      5287381
+     ],
+     "why": "Lovett is at most a passing paraphrase."
+    },
+    {
+     "question": "whenPenaltyHApplies",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "doIncreasesStack",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "AG.PesticidePenalties",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "adminAfterCivil",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "exemptionAndAdminPenalty",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      2451766
+     ],
+     "why": "Keeter does not decide it."
+    }
+   ]
+  },
+  {
+   "module": "FA.InformalMarriage",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "presumptionAndDeclaration",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "anniversaryOnAHoliday",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "HR.MedicaidFraudCivilRemedies",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "isCMandatory",
+     "new_candidates": 7,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "sameDayInvestigation",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "PR.MechanicsLienDeadlines",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "residentialRetainage",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "retainagePartlyNoticed",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "PW.OysterLocationLeases",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "restorationAcreage",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      4396121
+     ],
+     "why": "In re Sustainable Texas Oyster Resource Management summarizes § 76.007 without reaching § 76.022 acreage."
+    },
+    {
+     "question": "lateFeeRounding",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "SD.MudBoardAndDirectors",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "nextElectionAfterMayConfirmation",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "simpleMajority",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "TX.SalesTaxRates",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "wholeDollarPrice",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "isZeroARate",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found",
+     "opinions": [
+      9974006
+     ],
+     "why": "In re Rogers (Tex. 2024) concerns the increment rule of Health & Safety Code § 775.0751, not Tax Code § 321.103, and does not answer this."
+    }
+   ]
+  },
+  {
+   "module": "WA.GroundwaterPermitFinality",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "secondRequestForRehearing",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      10454065
+     ],
+     "why": "Lost Pines GCD v. LCRA involves a second motion for rehearing but is a memorandum opinion decided on a different ground (APA deadline, bound by End Op)."
+    },
+    {
+     "question": "boardTimeExtended",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      5283761
+     ],
+     "why": "Pecos County v. Fort Stockton Holdings (El Paso 2014) holds Gov't Code § 311.014 applies to the 60-day filing deadline of § 36.413(b); it does not decide whether the board's own 91-day period is extended."
+    }
+   ]
+  },
+  {
+   "module": "BO.EntityFilingFees",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "nonprofitMergerFee",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "ED.PrekindergartenEligibility",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "continuedChildrenCount",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "FA.DivorceResidency",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "nonresidentNinetyDays",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      11419401
+     ],
+     "why": "Rullman v. Rullman (Fort Worth 2026) is a memorandum opinion and assumes, without deciding, that § 6.302 controls."
+    }
+   ]
+  },
+  {
+   "module": "FI.DigitalAssetServiceProviders",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "qOtherFunds",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "HR.ApsConfidentiality",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "courtSearchIsNoDisclosure",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "NR.OilSpillPenalties",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "fCapScope",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "PR.SellerDisclosure",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "beforeReceipt",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "PW.HuntingFishingLicenseFees",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "militaryForcesMeaning",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "SD.EminentDomainLetterTemplate",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "whenSubmitted",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "TX.MotorVehicleSalesTax",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "unpaidPortion",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  }
+ ]
+}

@@ -14,8 +14,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ✓ proved: Twenty years is more than a third degree felony allows  
   `punishmentOn committed thirdDegree = some (Punishment.forGrade Grade.third) ∧
   noShorter (maxConfinement Grade.third) (Term.years 20) = false`
-  — dated rule: checked against the text in force on 2000-01-01; the 174 later amendments to its sections are accounted for
-  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 87 more
+  — dated rule: checked against the text in force on 2000-01-01; the 176 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 89 more
 - ✓ proved: A subsequent application: § 4 applies and an exception is needed  
   `subsequent1107 (app filed) = true`
   — dated rule: checked against the text in force on 2008-06-01; the 13 later amendments to its sections are accounted for
@@ -79,7 +79,7 @@ date 2000 1 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2000-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 84 more
+**Amended since 2000-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 86 more
 
 Open questions these results assume an answer to:
 
@@ -121,7 +121,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). A later ground about only the administration of the sentence is not barred (`laterAdministrationClaim`). |
+| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier application challenging the conviction counts, every later one is subsequent, including one about only the administration of the sentence (*Ex parte Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). |
 | `HabeasCorpus.barred1107` | `true` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
 | `HabeasCorpus.subsequent11071` | `true` |  |
 | `HabeasCorpus.barred11071` | `true` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
@@ -137,7 +137,7 @@ Open questions these results assume an answer to:
 - Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?  
   *Assumed:* No.
 - Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?  
-  *Assumed:* No.
+  *Assumed:* Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  

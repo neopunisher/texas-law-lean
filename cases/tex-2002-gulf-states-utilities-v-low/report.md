@@ -36,6 +36,38 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1995-08-31 and not accounted for: 1995-09-01 (act): BC 17.50, BC 17.505, BC 17.5052; 2005-09-01 H.B. 2018: BC 17.50
   — other cited sections amended since: 1995-09-01 (act): BC 17.45, BC 17.506; 2007-09-01 S.B. 1047: BC 17.45; 2017-09-01 S.B. 2065: BC 17.45; 2019-09-01 H.B. 1152: BC 17.45
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### BC 17.50 on 1995-08-31
+
+Unavailable: 74R ch. 414 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### BC 17.505 on 1995-08-31
+
+Unavailable: 74R ch. 414 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### BC 17.5052 on 1995-08-31
+
+Unavailable: 74R ch. 414 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### CP 33.001 on 1995-08-31
+
+Unavailable: 74R ch. 136 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### CP 33.003 on 1995-08-31
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### CP 33.012 on 1995-08-31
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### CP 33.013 on 1995-08-31
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CP.ProportionateResponsibility
 
 Facts as formalized:

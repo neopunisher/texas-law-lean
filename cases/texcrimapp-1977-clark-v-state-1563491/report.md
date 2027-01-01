@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The indictment states an offense without alleging intentionally or knowingly (child aged five)  
   `offense2111On committed asIndicted = some true`
-  — dated rule: checked against the text in force on 1975-12-20; the 146 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; 1981-09-01 (act): PE 22.04; and 66 more
+  — dated rule: checked against the text in force on 1975-12-20; the 148 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; 1981-09-01 (act): PE 22.04; and 68 more
 - ✓ proved: The same if she was six  
   `offense2111On committed
     (let __src := asIndicted;
@@ -53,8 +53,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       touchedChildWithIntimatePart := __src.touchedChildWithIntimatePart, actorExposed := __src.actorExposed,
       knewChildPresent := __src.knewChildPresent, causedChildToExpose := __src.causedChildToExpose }) =
   some true`
-  — dated rule: checked against the text in force on 1975-12-20; the 146 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; 1981-09-01 (act): PE 22.04; and 66 more
+  — dated rule: checked against the text in force on 1975-12-20; the 148 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; 1981-09-01 (act): PE 22.04; and 68 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -222,7 +222,7 @@ date 1975 12 20
 | `SexualOffenses.offense2111On` | `some true` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `some (Grade.third)` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 1975-12-20** (the offense was committed); rows that take no date read today's text: 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 21.01, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; 1981-09-01 (act): PE 21.01, PE 21.11, PE 22.04; 1983-09-01 (act): PE 22.011, PE 22.021; 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; and 73 more
+**Amended since 1975-12-20** (the offense was committed); rows that take no date read today's text: 1977-08-29 (act): PE 1.07, PE 22.04; 1979-08-27 (act): PE 1.07, PE 21.01, PE 22.04; 1979-09-01 (act): PE 1.07, PE 12.32; 1981-09-01 (act): PE 21.01, PE 21.11, PE 22.04; 1983-09-01 (act): PE 22.011, PE 22.021; 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; and 75 more
 
 Open questions these results assume an answer to:
 

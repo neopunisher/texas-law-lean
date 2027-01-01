@@ -658,6 +658,8 @@ class Q:
 # the two notes TxLaw.Quantities carries as flags (`negated`, `inNote`)
 NEGATED_NOTE = "the clause is negated before the comparator"
 IN_NOTE = "in a note on a repeal or amendment"
+# a line of the section text that says which version of what follows this is: editorial, not the statute's words
+VERSION_LINE = re.compile(r"\(?(?:Text of|Without reference|For (?:text|expiration))\b")
 
 
 def add_note(q, note):
@@ -836,7 +838,7 @@ def section_quantities(text, heading):
             continue
         q = Q("date", f"{year:04d}-{month:02d}-{day:02d}", "", m.start(), m.end())
         finish(q, text, line_of(m.start())[0])
-        if text[max(0, m.start() - 5):m.start()] == "eff. ":
+        if text[max(0, m.start() - 5):m.start()] == "eff. " or VERSION_LINE.match(text, line_of(m.start())[0]):
             add_note(q, IN_NOTE)
         out.append(q)
         taken.append((m.start(), m.end()))

@@ -253,8 +253,9 @@ not considered to be irreconcilable with additions or omissions in the same
 text made by another amendment". Each (g) reenacts the shared clauses and adds
 one period, an addition of exactly that kind; giving each its added period is
 possible, so this reads (g) as allowing every period either version lists. The
-printed text does not say which 2025 Act produced which (g), so the "latest in
-date of enactment" fallback of § 311.025(b) cannot be applied from it. -/
+page's markers give the first (g) to 2025 ch. 169 (H.B. 554) and the second to
+ch. 673 (H.B. 5084), but not their dates of enactment, so the "latest in date
+of enactment" fallback of § 311.025(b) cannot be applied from it. -/
 def allowedHarmonized (r : Midnight) (p : Place) (c : Calendar) (s : Sale) : Bool :=
   allowedA r p c s || allowedB r p c s
 

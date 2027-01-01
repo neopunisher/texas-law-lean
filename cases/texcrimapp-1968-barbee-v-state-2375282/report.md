@@ -26,6 +26,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1968-02-04 and not accounted for: 1985-09-01 (act): GV 311.005, GV 311.014; 1989-08-28 (act): GV 311.005; 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.003, GV 311.011, GV 311.026, GV 312.001, GV 312.011; 1989-08-28 (act): GV 312.011; 1993-05-11 (act): GV 312.011; 1993-09-01 (act): GV 662.001, GV 662.003, GV 662.004, GV 662.005, GV 662.021, GV 662.022; and 12 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### GV 311.005 on 1968-02-04
+
+Unavailable: 71R ch. 340 (eff. 1989-08-28): not on disk or not parsed for this section.
+
+### GV 311.014 on 1968-02-04
+
+Unavailable: 69R ch. 479 (eff. 1985-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.GV.ComputationOfTime
 
 Facts as formalized:

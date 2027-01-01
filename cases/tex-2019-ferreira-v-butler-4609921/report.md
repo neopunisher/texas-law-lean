@@ -15,6 +15,52 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2015-01-01 and not accounted for: 2015-09-01 S.B. 995: ES 256.003; 2017-09-01 H.B. 2271: ES 251.001, ES 251.051, ES 256.003
   — other cited sections amended since: 2015-05-28 H.B. 2419: ES 21.002; 2015-09-01 S.B. 995: ES 251.053, ES 256.054, ES 301.002, ES 501.001, ES 501.006; 2015-09-01 H.B. 3160: ES 301.002; 2017-09-01 H.B. 2271: ES 251.104, ES 251.107; and 3 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### ES 251.001 on 2015-01-01
+
+Text: current text with 85R/HB02271F (eff. 2017-09-01, SECTION 13) undone; each step matched the text.
+
+> Transition, SECTION 39 of 85R/HB02271F: Section 33.001, Estates Code, as amended by this Act, applies only to an application for the probate of a will or for the granting of letters testamentary or of administration of a decedent's estate that is filed on or after the effective date of this Act. An application for the probate of a will or the granting of letters filed before that date is governed by the law in effect on the date the app …
+
+```text
+Sec. 251.001. WHO MAY EXECUTE WILL. Under the rules and limitations prescribed by law, a person of sound mind has the right and power to make a last will and testament if, at the time the will is made, the person:
+(1) is 18 years of age or older;
+(2) is or has been married; or
+(3) is a member of the armed forces of the United States, an auxiliary of the armed forces of the United States, or the United States Maritime Service.
+```
+
+### ES 251.051 on 2015-01-01
+
+Text: current text with 85R/HB02271F (eff. 2017-09-01, SECTION 15) undone; each step matched the text.
+
+> Transition, SECTION 39 of 85R/HB02271F: Section 33.001, Estates Code, as amended by this Act, applies only to an application for the probate of a will or for the granting of letters testamentary or of administration of a decedent's estate that is filed on or after the effective date of this Act. An application for the probate of a will or the granting of letters filed before that date is governed by the law in effect on the date the app …
+
+```text
+Sec. 251.051. WRITTEN, SIGNED, AND ATTESTED. Except as otherwise provided by law, a last will and testament must be:
+(1) in writing;
+(2) signed by:
+(A) the testator in person; or
+(B) another person on behalf of the testator:
+(i) in the testator's presence; and
+(ii) under the testator's direction; and
+(3) attested by two or more credible witnesses who are at least 14 years of age and who subscribe their names to the will in their own handwriting in the testator's presence.
+```
+
+### ES 256.003 on 2015-01-01
+
+Text: current text with 85R/HB02271F (eff. 2017-09-01, SECTION 23), 84R/SB00995F (eff. 2015-09-01, SECTION 20) undone; each step matched the text.
+
+> Transition, SECTION 50 of 84R/SB00995F: Sections 201.051, 201.052, 201.056, 308.004(a), 309.056, and 352.052(b), Estates Code, as amended by this Act, and Section 251.053 and Subchapter I, Chapter 255, Estates Code, as added by this Act, apply only to the estate of a decedent who dies on or after the effective date of this Act. The estate of a decedent who dies before the effective date of this Act is governed by the law in effect on th …
+
+```text
+Sec. 256.003. PERIOD FOR ADMITTING WILL TO PROBATE; PROTECTION FOR CERTAIN PURCHASERS. (a) A will may not be admitted to probate after the fourth anniversary of the testator's death unless it is shown by proof that the applicant for the probate of the will was not in default in failing to present the will for probate on or before the fourth anniversary of the testator's death.
+(b) Letters testamentary may not be issued if a will is admitted to probate after the fourth anniversary of the testator's death.
+(c) A person who for value, in good faith, and without knowledge of the existence of a will purchases property from a decedent's heirs after the fourth anniversary of the decedent's death shall be held to have good title to the interest that the heir or heirs would have had in the absence of a will, as against the claim of any devisee under any will that is subsequently offered for probate.
+```
+
 ## TxLaw.Rules.ES.WillFormalitiesAndProbateDeadline
 
 Facts as formalized:

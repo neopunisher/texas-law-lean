@@ -31,7 +31,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — other cited sections amended since: 1987-09-01 (act): CR 1.051; 1993-09-01 (act): CR 27.14; 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; and 11 more
 - ✓ proved: The three allegations do not make out every element of evading arrest  
   `EvadingArrest.aOn committed alleged = some false`
-  — dated rule: checked against the text in force on 1986-01-28; the 98 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 1986-01-28; the 100 later amendments to its sections are accounted for
   — other cited sections amended since: 1987-09-01 (act): PE 46.01; 1989-08-28 (act): GV 311.025; 1989-09-01 (act): PE 12.34, PE 46.01; 1990-06-18 (act): PE 12.34; and 58 more
 
 ## TxLaw.Rules.CR.PleasAndWaivers
@@ -92,7 +92,7 @@ date 1986 1 28
 | `EvadingArrest.a` | `false` | (a): "intentionally flees from a person he knows is a peace officer or federal special investigator attempting lawfully to arrest or detain him". |
 | `EvadingArrest.aOn` | `some false` | Whether the offense is made out under the 1973 text, on an offense committed on day `d`; `none` outside the days that text was in force. It reaches a peace officer only, and an arrest only. The unlawfulness of the arrest is an exception in (b) rather than an element of (a): who must plead and prove it differs, but the conduct reached does not, and `lawfulAttempt` covers it. |
 
-**Amended since 1986-01-28** (the offense was committed); rows that take no date read today's text: 1987-09-01 (act): PE 38.04, PE 46.01; 1989-08-28 (act): GV 311.025; 1989-09-01 (act): PE 12.34, PE 38.04, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 46.01; 1994-09-01 (act): PE 1.05, PE 12.21, PE 12.33, PE 12.34, PE 12.35, PE 12.42, PE 38.04, PE 46.01, PE 49.01; 1995-09-01 (act): PE 12.42, PE 38.04, TN 541.201; 1996-01-01 (act): PE 12.42; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): PE 12.42, PE 38.04, TN 541.201; 1999-06-18 (act): TN 541.201; 1999-09-01 (act): PE 12.42, PE 20.05, PE 46.01, PE 49.01, TN 541.201; and 53 more
+**Amended since 1986-01-28** (the offense was committed); rows that take no date read today's text: 1987-09-01 (act): PE 38.04, PE 46.01; 1989-08-28 (act): GV 311.025; 1989-09-01 (act): PE 12.34, PE 38.04, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 46.01; 1994-09-01 (act): PE 1.05, PE 12.21, PE 12.33, PE 12.34, PE 12.35, PE 12.42, PE 38.04, PE 46.01, PE 49.01; 1995-09-01 (act): PE 12.42, PE 38.04, TN 541.201; 1996-01-01 (act): PE 12.42; 1997-05-23 (act): GV 311.025; 1997-09-01 (act): PE 12.42, PE 38.04, TN 541.201; 1999-06-18 (act): TN 541.201; 1999-09-01 (act): PE 12.42, PE 20.05, PE 46.01, PE 49.01, TN 541.201; and 55 more
 
 Open questions these results assume an answer to:
 

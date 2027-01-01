@@ -176,7 +176,8 @@ def crumb(crumbs, kind):
 
 def rules_file(pages, out):
     n = 0
-    with open(out, "w") as f:
+    tmp = out.with_name(out.name + ".part")  # renamed over `out` when whole, so tac.py never reads half
+    with open(tmp, "w") as f:
         for u, rec in sorted(pages.items()):
             m = RULE.match(u)
             if not m or rec["status"] != 200:
@@ -197,6 +198,7 @@ def rules_file(pages, out):
                 "label": label, "heading": (hm.group(2) or "") if hm else h1, "text": to_text(it.get("text")),
                 "notes": notes, "url": u}) + "\n")
             n += 1
+    os.replace(tmp, out)
     return n
 
 
@@ -216,7 +218,13 @@ def main(root, args):
     if picks:
         chapters = [r for r in rows if (r["title"], r["chapter"]) in set(picks)]
     else:
-        chapters = [r for r in rows if r["on_disk"] == "no"]
+        # every chapter the SOS has not delivered whole. Not the on_disk column: it also counts
+        # a chapter LII has only partly given, and pages already fetched are skipped anyway.
+        sos = set()
+        for f in (root / "data" / "derived" / "text").glob("TAC-*.jsonl"):
+            with open(f) as h:
+                sos |= {(r["title"], r["chapter"]) for r in map(json.loads, h) if r.get("source") == "sos"}
+        chapters = [r for r in rows if (r["title"], r["chapter"]) not in sos]
     if limit:
         chapters = chapters[:limit]
     pages_file = raw / "pages.jsonl"

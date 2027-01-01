@@ -82,80 +82,80 @@ def byCode : List (Code × List Quantity) := [
 #guard byCode.all fun (_, qs) => qs.all Quantity.wellFormed
 
 -- the count for each code
-#guard CN.all.length == 1555
+#guard CN.all.length == 1556
 #guard AG.all.length == 1404
 #guard AL.all.length == 868
 #guard WL.all.length == 42
 #guard BC.all.length == 1149
 #guard BO.all.length == 809
 #guard CP.all.length == 857
-#guard CR.all.length == 1722
-#guard ED.all.length == 5350
-#guard EL.all.length == 1583
-#guard ES.all.length == 703
-#guard FA.all.length == 1795
-#guard FI.all.length == 1934
-#guard GV.all.length == 10342
-#guard HS.all.length == 7033
+#guard CR.all.length == 1737
+#guard ED.all.length == 5361
+#guard EL.all.length == 1689
+#guard ES.all.length == 706
+#guard FA.all.length == 1801
+#guard FI.all.length == 1938
+#guard GV.all.length == 10375
+#guard HS.all.length == 7058
 #guard HR.all.length == 1422
-#guard IN.all.length == 5182
+#guard IN.all.length == 5201
 #guard I1.all.length == 186
 #guard LA.all.length == 1138
-#guard LG.all.length == 5631
-#guard NR.all.length == 1679
-#guard OC.all.length == 4728
-#guard PW.all.length == 1082
-#guard PE.all.length == 1034
-#guard PR.all.length == 1915
-#guard SD.all.length == 9824
-#guard TX.all.length == 3962
-#guard TN.all.length == 5131
+#guard LG.all.length == 5638
+#guard NR.all.length == 1690
+#guard OC.all.length == 4729
+#guard PW.all.length == 1155
+#guard PE.all.length == 1039
+#guard PR.all.length == 1918
+#guard SD.all.length == 9832
+#guard TX.all.length == 3980
+#guard TN.all.length == 5139
 #guard UT.all.length == 1883
-#guard WA.all.length == 3235
-#guard CV.all.length == 3992
+#guard WA.all.length == 3243
+#guard CV.all.length == 3995
 
 -- the count for each kind, over every code
-#guard total (byCode.map fun (_, qs) => countKind .money qs) == 11577
+#guard total (byCode.map fun (_, qs) => countKind .money qs) == 11581
 #guard total (byCode.map fun (_, qs) => countKind .percent qs) == 7456
-#guard total (byCode.map fun (_, qs) => countKind .days qs) == 16807
-#guard total (byCode.map fun (_, qs) => countKind .weeks qs) == 734
+#guard total (byCode.map fun (_, qs) => countKind .days qs) == 16814
+#guard total (byCode.map fun (_, qs) => countKind .weeks qs) == 735
 #guard total (byCode.map fun (_, qs) => countKind .months qs) == 2821
-#guard total (byCode.map fun (_, qs) => countKind .years qs) == 13232
+#guard total (byCode.map fun (_, qs) => countKind .years qs) == 13235
 #guard total (byCode.map fun (_, qs) => countKind .hours qs) == 1663
-#guard total (byCode.map fun (_, qs) => countKind .age qs) == 2654
+#guard total (byCode.map fun (_, qs) => countKind .age qs) == 2655
 #guard total (byCode.map fun (_, qs) => countKind .distance qs) == 2342
-#guard total (byCode.map fun (_, qs) => countKind .area qs) == 495
+#guard total (byCode.map fun (_, qs) => countKind .area qs) == 503
 #guard total (byCode.map fun (_, qs) => countKind .volume qs) == 331
 #guard total (byCode.map fun (_, qs) => countKind .weight qs) == 505
 #guard total (byCode.map fun (_, qs) => countKind .speed qs) == 116
 #guard total (byCode.map fun (_, qs) => countKind .rate qs) == 163
 #guard total (byCode.map fun (_, qs) => countKind .population qs) == 3332
-#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12246
+#guard total (byCode.map fun (_, qs) => countKind .count qs) == 12247
 #guard total (byCode.map fun (_, qs) => countKind .fraction qs) == 1517
-#guard total (byCode.map fun (_, qs) => countKind .date qs) == 11179
+#guard total (byCode.map fun (_, qs) => countKind .date qs) == 11522
 
 -- the count for each comparator
-#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2019
-#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21567
-#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8249
-#guard total (byCode.map fun (_, qs) => countOp .le qs) == 24587
-#guard total (byCode.map fun (_, qs) => countOp .lt qs) == 7088
+#guard total (byCode.map fun (_, qs) => countOp .eq qs) == 2020
+#guard total (byCode.map fun (_, qs) => countOp .ge qs) == 21569
+#guard total (byCode.map fun (_, qs) => countOp .gt qs) == 8250
+#guard total (byCode.map fun (_, qs) => countOp .le qs) == 24594
+#guard total (byCode.map fun (_, qs) => countOp .lt qs) == 7090
 #guard total (byCode.map fun (_, qs) => countOp .ne qs) == 0
-#guard total (byCode.map fun (_, qs) => countOp .none qs) == 25660
+#guard total (byCode.map fun (_, qs) => countOp .none qs) == 26015
 
 -- how the number is used, and the event it is measured from
-#guard total (byCode.map fun (_, qs) => countIf (·.sense == .amount) qs) == 64210
-#guard total (byCode.map fun (_, qs) => countIf (·.sense == .ordinal) qs) == 13452
-#guard total (byCode.map fun (_, qs) => countIf (·.sense == .calendar) qs) == 11508
-#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .none) qs) == 69181
-#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .after) qs) == 13023
+#guard total (byCode.map fun (_, qs) => countIf (·.sense == .amount) qs) == 64232
+#guard total (byCode.map fun (_, qs) => countIf (·.sense == .ordinal) qs) == 13454
+#guard total (byCode.map fun (_, qs) => countIf (·.sense == .calendar) qs) == 11852
+#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .none) qs) == 69541
+#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .after) qs) == 13029
 #guard total (byCode.map fun (_, qs) => countIf (·.anchor == .before) qs) == 3905
-#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .of) qs) == 3061
+#guard total (byCode.map fun (_, qs) => countIf (·.anchor == .of) qs) == 3063
 
 -- clauses negated before the comparator, and quantities in notes on a repeal or amendment
-#guard total (byCode.map fun (_, qs) => countIf (·.negated) qs) == 3886
-#guard total (byCode.map fun (_, qs) => countIf (·.inNote) qs) == 4189
+#guard total (byCode.map fun (_, qs) => countIf (·.negated) qs) == 3887
+#guard total (byCode.map fun (_, qs) => countIf (·.inNote) qs) == 4529
 
-#guard total (byCode.map fun (_, qs) => List.length qs) == 89170
+#guard total (byCode.map fun (_, qs) => List.length qs) == 89538
 
 end TxLaw.Quantities.Check

@@ -13,7 +13,9 @@ one file at a time, a short pause between files.
 Writes  data/raw/session-laws/<session>/<FILE>.htm      e.g. 89R/SB01646F.htm
         data/raw/session-laws/manifest.csv               every linked document and what happened to it
 
-Resumable: a file already on disk is not fetched again.
+Resumable: a file already on disk is not fetched again. A link known to be wrong
+in the statute HTML (WRONG_LINKS) is recorded as such once the bill the note
+names is on disk.
 """
 import collections
 import csv
@@ -36,6 +38,13 @@ TYPES = {
 }
 LINK = re.compile(r'href="https?://[^"/]+/tlodocs/([^/]+)/billtext/html/([^"]+?)"', re.I)
 NAME = re.compile(r"^([A-Z]+?)(\d{5})([A-Z])$")
+# Links in the statute HTML that name a file that does not exist, and the bill the
+# source note beside the link names instead (docs/SOURCES.md).
+WRONG_LINKS = {
+    ("88R", "HB02688F"): ("89R", "HB02688F"),  # "89th Leg. ... H.B. 2688": wrong session
+    ("89R", "SB01778F"): ("89R", "HB01778F"),  # "H.B. 1778": wrong chamber
+    ("83R", "HB04281F"): ("85R", "HB04281F"),  # "85th Leg. ... H.B. 4281": wrong session
+}
 
 
 def linked_documents(root):
@@ -109,6 +118,11 @@ def main(root, limit):
         if local.exists() and local.stat().st_size > 0:
             n_have += 1
             rows.append((session, name, docs[(session, name)], str(local.relative_to(root)), "already here"))
+            continue
+        right = WRONG_LINKS.get((session, name))
+        if right and (out / right[0] / f"{right[1]}.htm").exists():
+            rows.append((session, name, docs[(session, name)], "",
+                         f"link wrong in statute HTML; correct bill {right[0]}/{right[1]} on disk"))
             continue
         local.parent.mkdir(parents=True, exist_ok=True)
         folder = f"/bills/{session}/billtext/html/{TYPES[kind]}/{group_dir(kind, number)}"

@@ -13,16 +13,32 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Aggregated theft carries the five-year period of art. 12.01(4)(A)  
   `CriminalLimitations.periodOf theft = CriminalLimitations.Period.fromCommission 5`
   — amended since 2000-10-31 and not accounted for: 2001-09-01 (act): CR 12.01; 2003-09-01 (act): CR 12.01; 2005-09-01 H.B. 3376: CR 12.01; 2007-09-01 H.B. 716: CR 12.01; 2007-09-01 H.B. 8: CR 12.01; 2007-09-01 H.B. 887: CR 12.01; and 33 more
-  — other cited sections amended since: 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; and 139 more
+  — other cited sections amended since: 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; and 145 more
 - ◌ stale, holds under today's text: On its face, the 3 July 2006 indictment shows a prosecution barred by limitations  
   `CriminalLimitations.timely (CriminalLimitations.periodOf theft) onItsFace = false`
   — amended since 2000-10-31 and not accounted for: 2001-09-01 (act): CR 12.01; 2003-09-01 (act): CR 12.01; 2005-09-01 H.B. 3376: CR 12.01; 2007-09-01 H.B. 716: CR 12.01; 2007-09-01 H.B. 8: CR 12.01; 2007-09-01 H.B. 887: CR 12.01; and 33 more
-  — other cited sections amended since: 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; and 139 more
+  — other cited sections amended since: 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; and 145 more
 - ◌ stale, holds under today's text: The motion to dismiss was rightly denied: the indictment as pleaded survives a limitations challenge  
   `CriminalLimitations.timely (CriminalLimitations.periodOf theft) onItsFace = true`
   — the rules give `false`; the rejected result was `true`
   — amended since 2000-10-31 and not accounted for: 2001-09-01 (act): CR 12.01; 2003-09-01 (act): CR 12.01; 2005-09-01 H.B. 3376: CR 12.01; 2007-09-01 H.B. 716: CR 12.01; 2007-09-01 H.B. 8: CR 12.01; 2007-09-01 H.B. 887: CR 12.01; and 33 more
-  — other cited sections amended since: 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; and 139 more
+  — other cited sections amended since: 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; and 145 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 12.01 on 2000-10-31
+
+Unavailable: 89R/SB02798F (eff. 2025-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### CR 12.02 on 2000-10-31
+
+Text: current text with 89R/SB00127F (eff. 2025-09-01, SECTION 2), 88R/HB00467F (eff. 2023-09-01, SECTION 2), 81R/SB00410F (eff. 2009-09-01, SECTION 1) undone; each step matched the text.
+
+```text
+Art. 12.02. MISDEMEANORS. An indictment or information for any misdemeanor may be presented within two years from the date of the commission of the offense, and not afterward.
+```
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -158,7 +174,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 | `CriminalLimitations.lastDay` | `some date 2005 11 1` | The last day on which presentment is in time under arts. 12.01–12.05, if there is one. `lastDayOn` adds the weekend and holiday rule. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 2000-10-31** (the alleged scheme of thefts ended); rows that take no date read today's text: 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): CR 12.01, FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): CR 12.01, PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; 2004-01-01 (act): TX 162.405; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 1012: PE 42.08; 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 H.B. 3376: CR 12.01, PE 34.02, PE 35.02, PE 71.02; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; and 148 more
+**Amended since 2000-10-31** (the alleged scheme of thefts ended); rows that take no date read today's text: 2001-05-24 (act): PE 25.03; 2001-06-14 (act): FA 71.003; 2001-09-01 (act): CR 12.01, FA 71.0021, PE 21.11, PE 22.011, PE 22.021, PE 22.041, PE 28.02; 2003-09-01 (act): CR 12.01, PE 19.03, PE 20A.01, PE 20A.02, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 32.21, PE 35.02, PE 43.25, PE 71.02; 2004-01-01 (act): TX 162.405; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 1012: PE 42.08; 2005-08-01 H.B. 164: PE 22.041; 2005-09-01 H.B. 3376: CR 12.01, PE 34.02, PE 35.02, PE 71.02; 2005-09-01 S.B. 1791: PE 19.03; 2005-09-01 H.B. 2018: PE 22.01; 2005-09-01 S.B. 91: PE 22.01, PE 22.02; and 154 more
 
 Open questions these results assume an answer to:
 

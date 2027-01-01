@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The admitted intercourse is the charged aggravated sexual assault  
   `offense22021On committed admitted = some true`
-  — dated rule: checked against the text in force on 1988-12-20; the 129 later amendments to its sections are accounted for
-  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.04; and 61 more
+  — dated rule: checked against the text in force on 1988-12-20; the 131 later amendments to its sections are accounted for
+  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.04; and 63 more
 - ✓ proved: Aggravated sexual assault is a first degree felony  
   `grade22021On committed admitted = some Grade.first`
-  — dated rule: checked against the text in force on 1988-12-20; the 129 later amendments to its sections are accounted for
-  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.04; and 61 more
+  — dated rule: checked against the text in force on 1988-12-20; the 131 later amendments to its sections are accounted for
+  — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.04; and 63 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -185,7 +185,7 @@ date 1988 12 20
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 1988-12-20** (the offense was committed); rows that take no date read today's text: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.011, PE 22.021, PE 22.04; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021, PE 22.04; 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 66 more
+**Amended since 1988-12-20** (the offense was committed); rows that take no date read today's text: 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.011, PE 22.021, PE 22.04; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021, PE 22.04; 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 68 more
 
 Open questions these results assume an answer to:
 

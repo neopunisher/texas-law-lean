@@ -12,21 +12,37 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Read as penetration, the act is aggravated sexual assault  
   `offense22021On committed asPenetration = some true`
-  — dated rule: checked against the text in force on 1994-06-16; the 122 later amendments to its sections are accounted for
-  — other cited sections amended since: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; 1999-09-01 (act): PE 22.04; 2003-09-01 (act): PE 1.07, PE 20A.02; and 57 more
+  — dated rule: checked against the text in force on 1994-06-16; the 124 later amendments to its sections are accounted for
+  — other cited sections amended since: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; 1999-09-01 (act): PE 22.04; 2003-09-01 (act): PE 1.07, PE 20A.02; and 59 more
 - ✓ proved: Read as contact only, it is indecency with a child and not aggravated sexual assault  
   `offense2111On committed asContact = some true ∧ offense22021On committed asContact = some false`
-  — dated rule: checked against the text in force on 1994-06-16; the 122 later amendments to its sections are accounted for
-  — other cited sections amended since: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; 1999-09-01 (act): PE 22.04; 2003-09-01 (act): PE 1.07, PE 20A.02; and 57 more
+  — dated rule: checked against the text in force on 1994-06-16; the 124 later amendments to its sections are accounted for
+  — other cited sections amended since: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; 1999-09-01 (act): PE 22.04; 2003-09-01 (act): PE 1.07, PE 20A.02; and 59 more
 - ◌ stale, holds under today's text: One act: only one offense  
   `separateOffenses penetration contact = some false`
   — amended since 1994-06-16 and not accounted for: 1994-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 1995-09-01 (act): PE 22.011, PE 22.021; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 22.011, PE 22.021; and 16 more
-  — other cited sections amended since: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): PE 21.01; and 59 more
+  — other cited sections amended since: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): PE 21.01; and 61 more
 - ◌ stale, holds under today's text: State: convictions for both offenses on the one act  
   `separateOffenses penetration contact = some true`
   — the rules give `some false`; the rejected result was `some true`
   — amended since 1994-06-16 and not accounted for: 1994-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 1995-09-01 (act): PE 22.011, PE 22.021; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2001-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 22.011, PE 22.021; and 16 more
-  — other cited sections amended since: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): PE 21.01; and 59 more
+  — other cited sections amended since: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.04; 1999-09-01 (act): PE 22.04; 2001-09-01 (act): PE 21.01; and 61 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 21.11 on 1994-06-16
+
+Unavailable: 77R ch. 739 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PE 22.011 on 1994-06-16
+
+Unavailable: 86R/HB00667F (eff. 2019-09-01, SECTION 2): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PE 22.021 on 1994-06-16
+
+Unavailable: 78R ch. 896 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -208,7 +224,7 @@ TxLaw.Rules.PE.SexualOffenses.Act.contact
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 | `SexualOffenses.separateOffenses` | `some false` | Are `a` and `b`, both proved on one occasion with one complainant, separate offenses? `none`: not decided by the holdings recorded here. |
 
-**Amended since 1994-06-16** (the offense was committed); rows that take no date read today's text: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.011, PE 22.021, PE 22.04; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021, PE 22.04; 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; and 62 more
+**Amended since 1994-06-16** (the offense was committed); rows that take no date read today's text: 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.011, PE 22.021, PE 22.04; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021, PE 22.04; 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; and 64 more
 
 Open questions these results assume an answer to:
 

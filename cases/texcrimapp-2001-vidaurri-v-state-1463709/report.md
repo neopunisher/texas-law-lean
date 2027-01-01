@@ -17,6 +17,26 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1998-01-01 and not accounted for: 1999-08-30 (act): CR 26.13; 1999-09-01 (act): CR 26.13; 2001-09-01 (act): CR 26.13; 2005-09-01 H.B. 867: CR 26.13; 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13; and 6 more
   — other cited sections amended since: 2001-09-01 (act): CR 27.14; 2002-01-01 (act): CR 1.051; 2005-09-01 H.B. 2120: CR 27.18; 2007-09-01 H.B. 1178: CR 1.051; and 13 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 1.13 on 1998-01-01
+
+Text: current text with 82R/HB02847F (eff. 2011-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 8 of 82R/HB02847F: Articles 20.011(a) and 20.02(b), Code of Criminal Procedure, as amended by this Act, and Article 20.151, Code of Criminal Procedure, as added by this Act, apply only to testimony before a grand jury that is impaneled on or after the effective date of this Act.
+
+```text
+Art. 1.13. WAIVER OF TRIAL BY JURY. (a) The defendant in a criminal prosecution for any offense other than a capital felony case in which the State notifies the court and the defendant that it will seek the death penalty shall have the right, upon entering a plea, to waive the right of trial by jury, conditioned, however, that such waiver must be made in person by the defendant in writing in open court with the consent and approval of the court, and the attorney representing the State. The consent and approval by the court shall be entered of record on the minutes of the court, and the consent and approval of the attorney representing the State shall be in writing, signed by him, and filed in the papers of the cause before the defendant enters his plea.
+(b) In a capital felony case in which the attorney representing the State notifies the court and the defendant that it will not seek the death penalty, the defendant may waive the right to trial by jury but only if the attorney representing the State, in writing and in open court, consents to the waiver.
+(c) A defendant may agree to waive a jury trial regardless of whether the defendant is represented by an attorney at the time of making the waiver, but before a defendant charged with a felony who has no attorney can agree to waive the jury, the court must appoint an attorney to represent him.
+```
+
+### CR 26.13 on 1998-01-01
+
+Unavailable: 77R ch. 1420 (eff. 2001-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.PleasAndWaivers
 
 Facts as formalized:

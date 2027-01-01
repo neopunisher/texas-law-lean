@@ -186,9 +186,10 @@ general appropriation act, shall take effect or go into force until ninety days
 after the adjournment", "unless the Legislature shall, by" the § 39 vote,
 "otherwise direct" (here: direct a day).
 
-**A choice:** "until ninety days after the adjournment" is read as ninety whole
-days after the day of adjournment, so the first day in force is
-`adjournment.plus 91`. Read as "on the ninetieth day", it would be one day earlier. -/
+"Until ninety days after the adjournment" means ninety whole days after the day
+of adjournment, so the first day in force is `adjournment.plus 91`, not the
+ninetieth day (*Halbert v. San Saba Springs*, 34 S.W. 639 (Tex. 1896); see
+`CaseLaw.firstDayInForce_ruling`). -/
 def art3_39 (gaa : Bool) (adjournment : Day) (directed : Option Day)
     (house senate : Vote) (day : Day) : Bool :=
   gaa || adjournment.plus 91 ≤ day
@@ -708,7 +709,25 @@ theorem quorumForOverrideAndImpeachment_settled : Settled quorumForOverrideAndIm
 theorem secondHouseOverrideBase_settled : Settled secondHouseOverrideBase := sorry
 theorem sessionDaysCounted_settled : Settled sessionDaysCounted := sorry
 theorem phasesAreExclusive_settled : Settled phasesAreExclusive := sorry
-theorem firstDayInForce_settled : Settled firstDayInForce := sorry
+/-- Halbert: asked whether a repealed article was still in force on 29 June 1885,
+ninety days after adjournment, the Supreme Court answered that it was, and that
+the repealing act took effect on 30 June. -/
+def firstDayInForce_ruling : Ruling firstDayInForce where
+  citation := "Halbert v. San Saba Springs Land & Live Stock Ass'n, 34 S.W. 639 (Tex. 1896)"
+  opinion := 3956367
+  court := .highest
+  words := "the day of adjournment of the Legislature and the day that the law shall take \
+    effect would be likewise excluded in the computation of time prescribed by the \
+    constitution; that is, ninety full days must expire between the adjournment of the \
+    Legislature and the taking effect of the law."
+  holding := "A law waiting out art. III § 39 is first in force on the ninety-first day after \
+    adjournment: ninety full days must pass, neither the day of adjournment nor the day of \
+    taking effect counted among them."
+  changed := false
+  currency := "§ 39 was amended on 2 November 1999, after the opinion, which quoted the 1876 \
+    text with its emergency exception. The words construed, \"shall take effect or go into \
+    force until ninety days after the adjournment of the session at which it was enacted\", \
+    are unchanged."
 theorem sundayAfterTenthDay_settled : Settled sundayAfterTenthDay := sorry
 theorem twentyDaysWindow_settled : Settled twentyDaysWindow := sorry
 theorem adjournmentOnTenthDay_settled : Settled adjournmentOnTenthDay := sorry

@@ -28,6 +28,50 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1982-11-20 and not accounted for: 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1987-09-01 (act): PE 8.07; 1989-09-01 (act): PE 8.07; 1991-09-01 (act): PE 12.31, PE 19.03, PE 8.07; 1993-09-01 (act): PE 19.03; and 18 more
   — other cited sections amended since: 1985-09-01 (act): CR 37.071; 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1991-09-01 (act): CR 37.071, PE 1.07; and 17 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 12.31 on 1982-11-20
+
+Unavailable: 832 ch. 2 (eff. 2013-07-22): not on disk or not parsed for this section.
+
+### PE 15.01 on 1982-11-20
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 19.02 on 1982-11-20
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 19.03 on 1982-11-20
+
+Unavailable: 78R ch. 388 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### PE 19.06 on 1982-11-20
+
+Unavailable: 78R ch. 822 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### PE 6.02 on 1982-11-20
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 6.03 on 1982-11-20
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 7.01 on 1982-11-20
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 7.02 on 1982-11-20
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 8.07 on 1982-11-20
+
+Unavailable: 77R ch. 1297 (eff. 2001-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.PE.CapitalMurder
 
 Facts as formalized:

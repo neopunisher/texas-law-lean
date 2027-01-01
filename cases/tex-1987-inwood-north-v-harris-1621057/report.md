@@ -20,6 +20,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1987-07-15 and not accounted for: 1989-08-28 (act): PR 41.002; 1993-09-01 (act): PR 41.001; 1995 (act): PR 41.001; 1995-05-17 (act): PR 41.001; 1997-09-01 (act): PR 41.001; 1999-09-01 (act): PR 41.002; and 2 more
   — other cited sections amended since: 1987-08-31 (act): PR 41.005; 1989-08-28 (act): GV 311.005; 1993-08-01 (act): PR 41.005; 1993-09-01 (act): PR 41.005; and 4 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PR 41.001 on 1987-07-15
+
+Unavailable: 77R ch. 516 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PR 41.002 on 1987-07-15
+
+Unavailable: 76R ch. 1510 (eff. 2000-01-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.PR.HomesteadSize
 
 Facts as formalized:

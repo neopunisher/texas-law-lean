@@ -20,6 +20,47 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `b_staysAll denial = false`
   — amended since 2019-06-01 and not accounted for: 2019-06-14 H.B. 36: CP 51.014; 2021-06-14 S.B. 6: CP 51.014; 2021-06-16 H.B. 2086: CP 51.014; 2021-09-01 S.B. 232: CP 51.014; 2023-09-01 H.B. 4595: CP 51.014; 2023-09-01 S.B. 1603: CP 51.014; and 2 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 51.014 on 2019-06-01
+
+Text: current text with 89R/HB00040F (eff. 2025-09-01, SECTION 9), 89R/HB00045F (eff. 2025-09-01, SECTION 1), 88R/HB04595F (eff. 2023-09-01, SECTION 4.002), 88R/SB01603F (eff. 2023-09-01, SECTION 1), 87R/SB00232F (eff. 2021-09-01, SECTION 1), 87R/HB02086F (eff. 2021-06-16, SECTION 1), 87R/SB00006F (eff. 2021-06-14, SECTION 1), 86R/HB00036F (eff. 2019-06-14, SECTION 1) undone; each step matched the text.
+
+```text
+Sec. 51.014. APPEAL FROM INTERLOCUTORY ORDER. (a) A person may appeal from an interlocutory order of a district court, county court at law, statutory probate court, or county court that:
+(1) appoints a receiver or trustee;
+(2) overrules a motion to vacate an order that appoints a receiver or trustee;
+(3) certifies or refuses to certify a class in a suit brought under Rule 42 of the Texas Rules of Civil Procedure;
+(4) grants or refuses a temporary injunction or grants or overrules a motion to dissolve a temporary injunction as provided by Chapter 65;
+(5) denies a motion for summary judgment that is based on an assertion of immunity by an individual who is an officer or employee of the state or a political subdivision of the state;
+(6) denies a motion for summary judgment that is based in whole or in part upon a claim against or defense by a member of the electronic or print media, acting in such capacity, or a person whose communication appears in or is published by the electronic or print media, arising under the free speech or free press clause of the First Amendment to the United States Constitution, or Article I, Section 8, of the Texas Constitution, or Chapter 73;
+(7) grants or denies the special appearance of a defendant under Rule 120a, Texas Rules of Civil Procedure, except in a suit brought under the Family Code;
+(8) grants or denies a plea to the jurisdiction by a governmental unit as that term is defined in Section 101.001;
+(9) denies all or part of the relief sought by a motion under Section 74.351(b), except that an appeal may not be taken from an order granting an extension under Section 74.351;
+(10) grants relief sought by a motion under Section 74.351(l);
+(11) denies a motion to dismiss filed under Section 90.007;
+(12) denies a motion to dismiss filed under Section 27.003; or
+(13) denies a motion for summary judgment filed by an electric utility regarding liability in a suit subject to Section 75.0022.
+(15) overrules an objection filed under Section 148.003(d) or denies all or part of the relief sought by a motion under Section 148.003(f)
+(15) grants or denies a motion for summary judgment filed by a contractor based on Section 97.002.
+(b) An interlocutory appeal under Subsection (a), other than an appeal under Subsection (a)(4) or in a suit brought under the Family Code, stays the commencement of a trial in the trial court pending resolution of the appeal. An interlocutory appeal under Subsection (a)(3), (5), (8), or (12) also stays all other proceedings in the trial court pending resolution of that appeal.
+(c) A denial of a motion for summary judgment, special appearance, or plea to the jurisdiction described by Subsection (a)(5), (7), or (8) is not subject to the automatic stay under Subsection (b) unless the motion, special appearance, or plea to the jurisdiction is filed and requested for submission or hearing before the trial court not later than the later of:
+(1) a date set by the trial court in a scheduling order entered under the Texas Rules of Civil Procedure; or
+(2) the 180th day after the date the defendant files:
+(A) the original answer;
+(B) the first other responsive pleading to the plaintiff's petition; or
+(C) if the plaintiff files an amended pleading that alleges a new cause of action against the defendant and the defendant is able to raise a defense to the new cause of action under Subsection (a)(5), (7), or (8), the responsive pleading that raises that defense.
+(d) On a party's motion or on its own initiative, a trial court in a civil action may, by written order, permit an appeal from an order that is not otherwise appealable if:
+(1) the order to be appealed involves a controlling question of law as to which there is a substantial ground for difference of opinion; and
+(2) an immediate appeal from the order may materially advance the ultimate termination of the litigation.
+(d-1) Subsection (d) does not apply to an action brought under the Family Code.
+(e) An appeal under Subsection (d) does no
+```
+
+Cut at 4000 of 4816 characters; all of it: `python3 -I tools/session_laws.py . text CP 51.014 2019-06-01`
+
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
 Facts as formalized:

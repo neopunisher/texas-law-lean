@@ -12,21 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: With the added priors: punished as a second degree felony  
   `punishmentOn committed allNoticed = some (Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2007-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 - ✓ proved: The same for an offense after 1 September 2007  
   `punishmentOn committedLate allNoticed = some (Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2007-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 - ✓ rejected by the court; the rules agree: Court of appeals: without the added allegations, so third degree  
   `punishmentOn committed allNoticed = some (Punishment.forGrade Grade.third)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))`
-  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2007-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 - ✓ proved: Footnote 8: with one aggravated robbery alleged, a third degree range  
   `punishmentOn committed oneAlleged = some (Punishment.forGrade Grade.third)`
-  — dated rule: checked against the text in force on 2007-01-01; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 79 more
+  — dated rule: checked against the text in force on 2007-01-01; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 81 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -113,7 +113,7 @@ date 2007 1 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2007-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 76 more
+**Amended since 2007-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 12.42, PE 21.02, PE 22.021, PE 43.25; 2007-09-01 H.B. 2884: FA 54.04; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 S.B. 11: PE 20A.02; 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 78 more
 
 Open questions these results assume an answer to:
 

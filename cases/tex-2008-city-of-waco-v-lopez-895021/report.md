@@ -15,6 +15,33 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2001-10-05 and not accounted for: 2009-09-01 H.B. 978: LA 21.128; 2021-09-01 H.B. 21: LA 21.202
   — other cited sections amended since: 2003 (act): LA 21.002; 2009-09-01 H.B. 978: LA 21.002; 2021-09-01 S.B. 45: LA 21.141, LA 21.142; 2021-09-01 H.B. 21: LA 21.201; and 1 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### LA 21.128 on 2001-10-05
+
+Text: current text with 81R/HB00978F (eff. 2009-09-01, SECTION 5) undone; each step matched the text.
+
+> Transition, SECTION 6 of 81R/HB00978F: The change in law made by this Act applies only to a claim of discrimination based on conduct that occurs on or after the effective date of this Act. A claim of discrimination that is based on conduct that occurs before the effective date of this Act is governed by the law in effect on the date the conduct occurred, and the former law is continued in effect for that purpose.
+
+```text
+Sec. 21.128. REASONABLE ACCOMMODATION; GOOD FAITH EFFORT. (a) It is an unlawful employment practice for a respondent covered under this chapter to fail or refuse to make a reasonable workplace accommodation to a known physical or mental limitation of an otherwise qualified individual with a disability who is an employee or applicant for employment, unless the respondent demonstrates that the accommodation would impose an undue hardship on the operation of the business of the respondent.
+(b) A showing of undue hardship by the respondent is a defense to a complaint of discrimination made by an otherwise qualified individual with a disability. In considering a complaint based on a disability, the commission shall consider the reasonableness of the cost of any necessary workplace accommodation and the availability of alternatives or other appropriate relief.
+(c) In a complaint in which a discriminatory employment practice involves the provision of a reasonable workplace accommodation under this chapter, damages may not be awarded under Subchapter F if the respondent demonstrates good faith efforts, in consultation with the otherwise qualified individual with a disability who has informed the respondent that accommodation is needed, to identify and make a reasonable workplace accommodation that would provide the individual with an equally effective opportunity and would not cause an undue hardship on the operation of the business.
+```
+
+### LA 21.202 on 2001-10-05
+
+Text: current text with 87R/HB00021F (eff. 2021-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 3 of 87R/HB00021F: The change in law made by this Act applies only to a sexual harassment complaint based on conduct occurring on or after the effective date of this Act. A sexual harassment complaint that is based on conduct occurring before that date is governed by the law in effect on the date the conduct occurred, and the former law is continued in effect for that purpose.
+
+```text
+Sec. 21.202. STATUTE OF LIMITATIONS. (a) A complaint under this subchapter must be filed not later than the 180th day after the date the alleged unlawful employment practice occurred.
+(b) The commission shall dismiss an untimely complaint.
+```
+
 ## TxLaw.Rules.LA.EmploymentDiscriminationRemedies
 
 Facts as formalized:

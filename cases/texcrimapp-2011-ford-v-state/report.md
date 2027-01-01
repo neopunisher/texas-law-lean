@@ -12,21 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: CCA: art. 62.102(c) raises only the punishment; the offense stays third degree, so § 12.42(b) does not apply  
   `Option.map (fun x => Dated.bIn x committed ford) (versionOn committed) = some false`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ proved: CCA: the first-degree range under § 12.42(b) was not authorized on these facts  
   `punishmentOn committed ford ≠ some (Punishment.forGrade Grade.first)`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ rejected by the court; the rules agree: Court of appeals (reversed): punished in the first-degree range under § 12.42(b)  
   `punishmentOn committed ford = some (Punishment.forGrade Grade.first)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first))`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 - ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2007 (version v2007)  
   `versionOn committed = some Version.v2007`
-  — dated rule: checked against the text in force on 2008-01-01; the 136 later amendments to its sections are accounted for
-  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 72 more
+  — dated rule: checked against the text in force on 2008-01-01; the 138 later amendments to its sections are accounted for
+  — other cited sections amended since: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; and 74 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -81,7 +81,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 2` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2008-01-01** (the offense was committed (year not in the opinion; before the 2010 court of appeals opinion)); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 68 more
+**Amended since 2008-01-01** (the offense was committed (year not in the opinion; before the 2010 court of appeals opinion)); rows that take no date read today's text: 2009-05-23 H.B. 1629: FA 54.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 H.B. 609: FA 54.03; 2009-09-01 S.B. 1969: FA 54.04, PE 1.07, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.42; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 839: PE 12.31; 2009-09-01 H.B. 4009: PE 20A.02; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; and 70 more
 
 Open questions these results assume an answer to:
 

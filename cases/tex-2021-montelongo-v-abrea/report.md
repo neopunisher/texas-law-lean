@@ -24,6 +24,72 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2019-01-22 and not accounted for: 2025-09-01 H.B. 229: GV 311.005
   — other cited sections amended since: 2023-09-01 S.B. 1727: GV 662.005; 2023-09-01 S.B. 2214: GV 662.005; 2025-01-01 H.B. 4504: GV 662.005; 2025-09-01 H.B. 1620: GV 662.005
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 27.003 on 2019-01-22
+
+Text: current text with 86R/HB02730F (eff. 2019-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 11 of 86R/HB02730F: Chapter 27, Civil Practice and Remedies Code, as amended by this Act, applies only to an action filed on or after the effective date of this Act. An action filed before the effective date of this Act is governed by the law in effect immediately before that date, and that law is continued in effect for that purpose.
+
+```text
+Sec. 27.003. MOTION TO DISMISS. (a) If a legal action is based on, relates to, or is in response to a party's exercise of the right of free speech, right to petition, or right of association, that party may file a motion to dismiss the legal action.
+(b) A motion to dismiss a legal action under this section must be filed not later than the 60th day after the date of service of the legal action. The court may extend the time to file a motion under this section on a showing of good cause.
+(c) Except as provided by Section 27.006(b), on the filing of a motion under this section, all discovery in the legal action is suspended until the court has ruled on the motion to dismiss.
+```
+
+### CP 27.005 on 2019-01-22
+
+Text: current text with 86R/HB02730F (eff. 2019-09-01, SECTION 3) undone; each step matched the text.
+
+> Transition, SECTION 11 of 86R/HB02730F: Chapter 27, Civil Practice and Remedies Code, as amended by this Act, applies only to an action filed on or after the effective date of this Act. An action filed before the effective date of this Act is governed by the law in effect immediately before that date, and that law is continued in effect for that purpose.
+
+```text
+Sec. 27.005. RULING. (a) The court must rule on a motion under Section 27.003 not later than the 30th day following the date of the hearing on the motion.
+(b) Except as provided by Subsection (c), on the motion of a party under Section 27.003, a court shall dismiss a legal action against the moving party if the moving party shows by a preponderance of the evidence that the legal action is based on, relates to, or is in response to the party's exercise of:
+(1) the right of free speech;
+(2) the right to petition; or
+(3) the right of association.
+(c) The court may not dismiss a legal action under this section if the party bringing the legal action establishes by clear and specific evidence a prima facie case for each essential element of the claim in question.
+(d) Notwithstanding the provisions of Subsection (c), the court shall dismiss a legal action against the moving party if the moving party establishes by a preponderance of the evidence each essential element of a valid defense to the nonmovant's claim.
+```
+
+### CP 27.009 on 2019-01-22
+
+Text: current text with 86R/HB02730F (eff. 2019-09-01, SECTION 8) undone; each step matched the text.
+
+> Transition, SECTION 11 of 86R/HB02730F: Chapter 27, Civil Practice and Remedies Code, as amended by this Act, applies only to an action filed on or after the effective date of this Act. An action filed before the effective date of this Act is governed by the law in effect immediately before that date, and that law is continued in effect for that purpose.
+
+```text
+Sec. 27.009. DAMAGES AND COSTS. (a) If the court orders dismissal of a legal action under this chapter, the court shall award to the moving party:
+(1) court costs, reasonable attorney's fees, and other expenses incurred in defending against the legal action as justice and equity may require; and
+(2) sanctions against the party who brought the legal action as the court determines sufficient to deter the party who brought the legal action from bringing similar actions described in this chapter.
+(b) If the court finds that a motion to dismiss filed under this chapter is frivolous or solely intended to delay, the court may award court costs and reasonable attorney's fees to the responding party.
+```
+
+### GV 311.005 on 2019-01-22
+
+Text: current text with 89R/HB00229F (eff. 2025-09-01, SECTION 2) undone; each step matched the text.
+
+```text
+Sec. 311.005. GENERAL DEFINITIONS. The following definitions apply unless the statute or context in which the word or phrase is used requires a different definition:
+(1) "Oath" includes affirmation.
+(2) "Person" includes corporation, organization, government or governmental subdivision or agency, business trust, estate, trust, partnership, association, and any other legal entity.
+(3) "Population" means the population shown by the most recent federal decennial census.
+(4) "Property" means real and personal property.
+(5) "Rule" includes regulation.
+(6) "Signed" includes any symbol executed or adopted by a person with present intention to authenticate a writing.
+(7) "State," when referring to a part of the United States, includes any state, district, commonwealth, territory, and insular possession of the United States and any area subject to the legislative authority of the United States of America.
+(8) "Swear" includes affirm.
+(9) "United States" includes a department, bureau, or other agency of the United States of America.
+(10) "Week" means seven consecutive days.
+(11) "Written" includes any representation of words, letters, symbols, or figures.
+(12) "Year" means 12 consecutive months.
+(13) "Includes" and "including" are terms of enlargement and not of limitation or exclusive enumeration, and use of the terms does not create a presumption that components not expressed are excluded.
+```
+
 ## TxLaw.Rules.CP.TcpaMotionTimeline
 
 Facts as formalized:
@@ -74,7 +140,7 @@ Open questions these results assume an answer to:
 - When the motion is denied by operation of law under § 27.008(a), does the discovery stay of § 27.003(c), which lasts 'until the court has ruled', end?  
   *Assumed:* Yes, on the day after the § 27.005(a) deadline (`s003c`).
 - Does 'Except as provided by Subsection (c)' in § 27.009(a) remove all of (a) (costs, fees and sanctions) when a compulsory counterclaim is dismissed, or only the fee award?  
-  *Assumed:* All of (a) (`s009a1`, `s009a2`).
+  *Assumed:* Only the fee award (`s009a1Costs`, `s009a2`), following Doe v. Cruz; first written as all of (a).
 - § 27.004 says 'in no event shall the hearing occur more than' 90 or 120 days after service of the motion. When that last day is a weekend or legal holiday, does Gov't Code § 311.014(b) still extend it to the next business day?  
   *Assumed:* Yes; 'in no event' is not an express provision otherwise under § 1.002 (`s004ab`, `s004c`).
 - § 27.003(d) and (e) require notice 'not later than 21 days before' and a response 'not later than seven days before' the date of the hearing. When the last such day is a weekend or legal holiday, does Gov't Code § 311.014(b) move it, and which way?  

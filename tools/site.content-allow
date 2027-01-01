@@ -232,3 +232,6 @@ naked ~ naked or clothed genitals
 naked ~ means the naked genitals
 # Texas place names (local/jurisdictions.csv). Reviewed 2026-12-12.
 milf ~ milford   # Milford, a town in Ellis County, Texas (Census GEOID 4848408)
+# Legal terms of art, reviewed 2027-01-01.
+naked ~ naked possessor   # adverse possession: a possessor without color of title
+incest ~ sexual abuse, or incest   # Family Code judicial-bypass statutory text

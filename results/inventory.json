@@ -5,8 +5,8 @@
   "sections_in_a_repeated_template": 25681,
   "repeated_templates": 4019,
   "by_kind": {
-    "other": 47058,
-    "prohibition": 11791,
+    "other": 47056,
+    "prohibition": 11792,
     "procedure": 10834,
     "funds": 8557,
     "fees_amounts": 8301,
@@ -17,21 +17,21 @@
     "short_title_findings": 3239,
     "eligibility": 2363,
     "deadlines": 2068,
-    "penalty": 1935,
+    "penalty": 1936,
     "offense": 1753
   },
   "signals": {
     "offense": 2175,
-    "grade": 1673,
-    "dollars": 5653,
-    "days": 11531,
-    "percent": 4040,
-    "age": 1209,
+    "grade": 1675,
+    "dollars": 5654,
+    "days": 11533,
+    "percent": 4041,
+    "age": 1210,
     "means": 9840,
-    "may_not": 23136,
-    "civil_penalty": 1462
+    "may_not": 23140,
+    "civil_penalty": 1463
   },
-  "sections_with_a_number_to_compute": 20061,
+  "sections_with_a_number_to_compute": 20064,
   "by_code": {
     "CN": {
       "other": 258,
@@ -343,9 +343,9 @@
       "offense": 40
     },
     "NR": {
-      "other": 1018,
+      "other": 1017,
       "procedure": 270,
-      "prohibition": 142,
+      "prohibition": 143,
       "funds": 141,
       "powers_duties": 134,
       "fees_amounts": 113,
@@ -375,11 +375,11 @@
       "funds": 87
     },
     "PW": {
-      "other": 709,
+      "other": 708,
       "prohibition": 154,
       "procedure": 98,
       "funds": 93,
-      "penalty": 81,
+      "penalty": 82,
       "powers_duties": 62,
       "fees_amounts": 62,
       "definitions": 60,

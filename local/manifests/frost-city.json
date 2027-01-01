@@ -1,0 +1,14 @@
+{
+ "id": "frost-city",
+ "name": "Frost city",
+ "url": "https://cityoffrost.municipalimpact.com/documents/340/City_Ordinance.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/frost-city/City_Ordinance.pdf",
+   "bytes": 1034562,
+   "sha256": "87519ea4d37a88e51d4d75ce8cd38309e41bc0f51d4da8c46451b9b76d13af64"
+  }
+ ]
+}

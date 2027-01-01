@@ -13,19 +13,35 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Class A misdemeanor: two-year limitation (art. 12.02(a))  
   `CR.CriminalLimitations.periodOf offense = CR.CriminalLimitations.Period.fromCommission 2`
   — amended since 2008-10-13 and not accounted for: 2009-09-01 S.B. 1495: CR 12.01; 2009-09-01 S.B. 1969: CR 12.01; 2009-09-01 S.B. 410: CR 12.02; 2011-09-01 H.B. 253: CR 12.01; 2011-09-01 H.B. 3000: CR 12.01; 2011-09-01 S.B. 24: CR 12.01; and 26 more
-  — other cited sections amended since: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; and 113 more
+  — other cited sections amended since: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; and 119 more
 - ◌ stale, holds under today's text: Expiry fell in October 2010: an information was still in time on 1 October  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) onOct1 = true`
   — amended since 2008-10-13 and not accounted for: 2009-09-01 S.B. 1495: CR 12.01; 2009-09-01 S.B. 1969: CR 12.01; 2009-09-01 S.B. 410: CR 12.02; 2011-09-01 H.B. 253: CR 12.01; 2011-09-01 H.B. 3000: CR 12.01; 2011-09-01 S.B. 24: CR 12.01; and 26 more
-  — other cited sections amended since: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; and 113 more
+  — other cited sections amended since: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; and 119 more
 - ◌ stale, holds under today's text: Expiry fell in October 2010: an information was late on 31 October  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) onOct31 = false`
   — amended since 2008-10-13 and not accounted for: 2009-09-01 S.B. 1495: CR 12.01; 2009-09-01 S.B. 1969: CR 12.01; 2009-09-01 S.B. 410: CR 12.02; 2011-09-01 H.B. 253: CR 12.01; 2011-09-01 H.B. 3000: CR 12.01; 2011-09-01 S.B. 24: CR 12.01; and 26 more
-  — other cited sections amended since: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; and 113 more
+  — other cited sections amended since: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; and 119 more
 - ◌ stale, holds under today's text: The misdemeanor information of 22 December 2010 was time-barred  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = false`
   — amended since 2008-10-13 and not accounted for: 2009-09-01 S.B. 1495: CR 12.01; 2009-09-01 S.B. 1969: CR 12.01; 2009-09-01 S.B. 410: CR 12.02; 2011-09-01 H.B. 253: CR 12.01; 2011-09-01 H.B. 3000: CR 12.01; 2011-09-01 S.B. 24: CR 12.01; and 26 more
-  — other cited sections amended since: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; and 113 more
+  — other cited sections amended since: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; and 119 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 12.01 on 2008-10-13
+
+Unavailable: 89R/SB02798F (eff. 2025-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### CR 12.02 on 2008-10-13
+
+Text: current text with 89R/SB00127F (eff. 2025-09-01, SECTION 2), 88R/HB00467F (eff. 2023-09-01, SECTION 2), 81R/SB00410F (eff. 2009-09-01, SECTION 1) undone; each step matched the text.
+
+```text
+Art. 12.02. MISDEMEANORS. An indictment or information for any misdemeanor may be presented within two years from the date of the commission of the offense, and not afterward.
+```
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -161,7 +177,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 2
 | `CriminalLimitations.lastDay` | `some date 2010 10 14` | The last day on which presentment is in time under arts. 12.01–12.05, if there is one. `lastDayOn` adds the weekend and holiday rule. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 2008-10-13** (the offense was committed (13 October 2008)); rows that take no date read today's text: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 S.B. 1495: CR 12.01, TX 162.405; 2009-09-01 S.B. 1969: CR 12.01; 2009-09-01 S.B. 410: CR 12.02; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; 2009-09-01 H.B. 2240: PE 22.01, PE 25.11; 2009-09-01 H.B. 176: PE 22.02; 2009-09-01 H.B. 3224: PE 28.02; 2009-09-01 H.B. 2328: PE 32.21; 2009-09-01 H.B. 2086: PE 71.02; and 119 more
+**Amended since 2008-10-13** (the offense was committed (13 October 2008)); rows that take no date read today's text: 2009-06-11 S.B. 643: FA 261.109, PE 22.04; 2009-09-01 S.B. 1495: CR 12.01, TX 162.405; 2009-09-01 S.B. 1969: CR 12.01; 2009-09-01 S.B. 410: CR 12.02; 2009-09-01 H.B. 4009: PE 20A.02, PE 43.05; 2009-09-01 H.B. 549: PE 21.11, PE 22.011; 2009-09-01 H.B. 2066: PE 22.01; 2009-09-01 H.B. 2240: PE 22.01, PE 25.11; 2009-09-01 H.B. 176: PE 22.02; 2009-09-01 H.B. 3224: PE 28.02; 2009-09-01 H.B. 2328: PE 32.21; 2009-09-01 H.B. 2086: PE 71.02; and 125 more
 
 Open questions these results assume an answer to:
 

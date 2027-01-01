@@ -18,6 +18,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 1987-09-01; the 13 later amendments to its sections are accounted for
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 15.17 on 1987-09-01
+
+Unavailable: 77R ch. 906 (eff. 2002-01-01): not on disk or not parsed for this section.
+
+### CR 35.16 on 1987-09-01
+
+Unavailable: 74R ch. 76 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### CR 44.01 on 1987-09-01
+
+Unavailable: 78R ch. 13 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
 Facts as formalized:

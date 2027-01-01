@@ -26,6 +26,55 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1999-06-20 and not accounted for: 2005-09-01 H.B. 970: PE 6.02; 2023-09-01 H.B. 2961: PE 7.02; 2025-09-01 H.B. 1871: PE 15.01
   — other cited sections amended since: 2001-06-14 (act): FA 151.001; 2001-09-01 (act): FA 151.001, PE 49.031, PE 49.11; 2003-09-01 (act): FA 151.001, PE 19.03; 2005-09-01 H.B. 383: FA 151.001; and 7 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 15.01 on 1999-06-20
+
+Text: current text with 89R/HB01871F (eff. 2025-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 5 of 89R/HB01871F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 15.01. CRIMINAL ATTEMPT. (a) A person commits an offense if, with specific intent to commit an offense, he does an act amounting to more than mere preparation that tends but fails to effect the commission of the offense intended.
+(b) If a person attempts an offense that may be aggravated, his conduct constitutes an attempt to commit the aggravated offense if an element that aggravates the offense accompanies the attempt.
+(c) It is no defense to prosecution for criminal attempt that the offense attempted was actually committed.
+(d) An offense under this section is one category lower than the offense attempted, and if the offense attempted is a state jail felony, the offense is a Class A misdemeanor.
+```
+
+### PE 6.02 on 1999-06-20
+
+Text: current text with 79R/HB00970F (eff. 2005-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 79R/HB00970F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense is committed before the effective date of this Act if any el …
+
+```text
+Sec. 6.02. REQUIREMENT OF CULPABILITY. (a) Except as provided in Subsection (b), a person does not commit an offense unless he intentionally, knowingly, recklessly, or with criminal negligence engages in conduct as the definition of the offense requires.
+(b) If the definition of an offense does not prescribe a culpable mental state, a culpable mental state is nevertheless required unless the definition plainly dispenses with any mental element.
+(c) If the definition of an offense does not prescribe a culpable mental state, but one is nevertheless required under Subsection (b), intent, knowledge, or recklessness suffices to establish criminal responsibility.
+(d) Culpable mental states are classified according to relative degrees, from highest to lowest, as follows:
+(1) intentional;
+(2) knowing;
+(3) reckless;
+(4) criminal negligence.
+(e) Proof of a higher degree of culpability than that charged constitutes proof of the culpability charged.
+```
+
+### PE 7.02 on 1999-06-20
+
+Text: current text with 88R/HB02961F (eff. 2023-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 88R/HB02961F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 7.02. CRIMINAL RESPONSIBILITY FOR CONDUCT OF ANOTHER. (a) A person is criminally responsible for an offense committed by the conduct of another if:
+(1) acting with the kind of culpability required for the offense, he causes or aids an innocent or nonresponsible person to engage in conduct prohibited by the definition of the offense;
+(2) acting with intent to promote or assist the commission of the offense, he solicits, encourages, directs, aids, or attempts to aid the other person to commit the offense; or
+(3) having a legal duty to prevent commission of the offense and acting with intent to promote or assist its commission, he fails to make a reasonable effort to prevent commission of the offense.
+(b) If, in the attempt to carry out a conspiracy to commit one felony, another felony is committed by one of the conspirators, all conspirators are guilty of the felony actually committed, though having no intent to commit it, if the offense was committed in furtherance of the unlawful purpose and was one that should have been anticipated as a result of the carrying out of the conspiracy.
+```
+
 ## TxLaw.Rules.PE.CulpabilityAndParties
 
 Facts as formalized:

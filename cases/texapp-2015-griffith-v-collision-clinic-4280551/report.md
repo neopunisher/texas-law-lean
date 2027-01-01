@@ -24,6 +24,54 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2014-06-01 and not accounted for: 2025-09-01 S.B. 1173: LG 252.021, LG 252.0215, LG 262.023
   — other cited sections amended since: 2025-09-01 H.B. 223: LG 252.022; 2025-09-01 S.B. 1173: LG 262.003
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### LG 252.021 on 2014-06-01
+
+Text: current text with 89R/SB01173F (eff. 2025-09-01, SECTION 3) undone; each step matched the text.
+
+> Transition, SECTION 11 of 89R/SB01173F: The changes in law made by this Act apply only to a purchase made on or after the effective date of this Act. A purchase made before the effective date of this Act is governed by the law as it existed immediately before the effective date of this Act, and that law is continued in effect for that purpose.
+
+```text
+Sec. 252.021. COMPETITIVE REQUIREMENTS FOR PURCHASES. (a) Before a municipality may enter into a contract that requires an expenditure of more than $50,000 from one or more municipal funds, the municipality must:
+(1) comply with the procedure prescribed by this subchapter and Subchapter C for competitive sealed bidding or competitive sealed proposals;
+(2) use the reverse auction procedure, as defined by Section 2155.062(d), Government Code, for purchasing; or
+(3) comply with a method described by Chapter 2269, Government Code.
+(b) A municipality may use the competitive sealed proposal procedure for the purchase of goods or services, including high technology items and insurance.
+(c) The governing body of a municipality that is considering using a method other than competitive sealed bidding must determine before notice is given the method of purchase that provides the best value for the municipality. The governing body may delegate, as appropriate, its authority under this subsection to a designated representative. If the competitive sealed proposals requirement applies to the contract, the municipality shall consider the criteria described by Section 252.043(b) and the discussions conducted under Section 252.042 to determine the best value for the municipality.
+(d) This chapter does not apply to the expenditure of municipal funds that are derived from an appropriation, loan, or grant received by a municipality from the federal or state government for conducting a community development program established under Chapter 373 if under the program items are purchased under the request-for-proposal process described by Section 252.042. A municipality using a request-for-proposal process under this subsection shall also comply with the requirements of Section 252.0215.
+```
+
+### LG 252.0215 on 2014-06-01
+
+Text: current text with 89R/SB01173F (eff. 2025-09-01, SECTION 4) undone; each step matched the text; WARNING: it lacks words that 80R/HB03560F (eff. 2007-09-01, SECTION 1.100) put in, so check it against the bills.
+
+> Transition, SECTION 11 of 89R/SB01173F: The changes in law made by this Act apply only to a purchase made on or after the effective date of this Act. A purchase made before the effective date of this Act is governed by the law as it existed immediately before the effective date of this Act, and that law is continued in effect for that purpose.
+
+```text
+Sec. 252.0215. COMPETITIVE BIDDING IN RELATION TO HISTORICALLY UNDERUTILIZED BUSINESS. A municipality, in making an expenditure of more than $3,000 but less than $50,000, shall contact at least two historically underutilized businesses on a rotating basis, based on information provided by the comptroller pursuant to Chapter 2161, Government Code. If the list fails to identify a historically underutilized business in the county in which the municipality is situated, the municipality is exempt from this section.
+```
+
+### LG 262.023 on 2014-06-01
+
+Text: current text with 89R/SB01173F (eff. 2025-09-01, SECTION 6) undone; each step matched the text.
+
+> Transition, SECTION 11 of 89R/SB01173F: The changes in law made by this Act apply only to a purchase made on or after the effective date of this Act. A purchase made before the effective date of this Act is governed by the law as it existed immediately before the effective date of this Act, and that law is continued in effect for that purpose.
+
+```text
+Sec. 262.023. COMPETITIVE REQUIREMENTS FOR CERTAIN PURCHASES. (a) Before a county may purchase one or more items under a contract that will require an expenditure exceeding $50,000, the commissioners court of the county must:
+(1) comply with the competitive bidding or competitive proposal procedures prescribed by this subchapter;
+(2) use the reverse auction procedure, as defined by Section 2155.062(d), Government Code, for purchasing; or
+(3) comply with a method described by Chapter 2269, Government Code.
+(b) The requirements established by Subsection (a) apply to contracts for which payment will be made from current funds or bond funds or through anticipation notes authorized by Chapter 1431, Government Code, or time warrants. Contracts for which payments will be made through certificates of obligation are governed by The Certificate of Obligation Act of 1971 (Subchapter C, Chapter 271).
+(b-1) A county that complies with a method described by Chapter 2269, Government Code, as provided by Subsection (a)(3), to enter into a contract for which payment will be made through anticipation notes authorized by Chapter 1431, Government Code, may not issue anticipation notes for the payment of that contract in an amount that exceeds the lesser of:
+(1) 20 percent of the county's budget for the fiscal year in which the county enters into the contract; or
+(2) $10 million.
+(c) In applying the requirements established by Subsection (a), all separate, sequential, or component purchases of items ordered or purchased, with the intent of avoiding the requirements of this subchapter, from the same supplier by the same county officer, department, or institution are treated as if they are part of a single purchase and of a single contract. In applying this provision to the purchase of office supplies, separate purchases of supplies by an individual department are not considered to be part of a single purchase and single contract by the county if a specific intent to avoid the requirements of this subchapter is not present.
+```
+
 ## TxLaw.Rules.LG.PublicPurchasingThresholds
 
 Facts as formalized:

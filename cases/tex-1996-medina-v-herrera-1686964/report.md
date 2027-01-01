@@ -41,7 +41,7 @@ Open questions these results assume an answer to:
 - After Lingle v. Chevron (2005) dropped the 'substantially advances' test from the Fifth Amendment, is a regulation that fails it still a taking under art. I § 17?  
   *Assumed:* Yes, as Sheffield (2004) stated the Texas test (`regulatoryTaking`).
 - Once a minor whose claim the period would have cut off can sue, does art. I § 13 protect the claim only for a reasonable time?  
-  *Assumed:* Yes: suit after `disabilityEnded` must be within a reasonable time (`delayReasonable`), as after a late discovery.
+  *Assumed:* No: once `disabilityEnded`, suit is in time until the last day the general tolling and limitations statutes allow (`generalDeadline`), not merely for a reasonable time.
 - Under art. I § 17(a)(1)(A), is a taking for transfer to a private entity without eminent domain power allowed where the public at large will use and enjoy the property?  
   *Assumed:* Yes (`publicAtLargeUses`); otherwise a transfer needs a transferee with eminent domain power.
 - Before 1 September 1981, could a statute give a Court of Civil Appeals a criminal case as "other jurisdiction" under art. V § 6?  

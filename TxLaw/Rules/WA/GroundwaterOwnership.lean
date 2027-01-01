@@ -24,11 +24,11 @@ does not say it) and `none` from `protectedByTextOn` (the text alone does not
 answer). That is not a finding that there was none: Day holds that ownership in
 place is the common law.
 
-One tension is recorded, not settled. Subsection (c) forbids construing "this
+One tension in the text is resolved by the case law. Subsection (c) forbids construing "this
 code" to grant authority to deprive or divest a landowner of the ownership,
 while (e) leaves untouched regulation under three special laws, one of which can
 forbid nearly all production. Day reads "deprive" and "divest" not to include a
-taking for which compensation is due (`CaseLaw.cAndE`).
+taking for which compensation is due (`CaseLaw.cAndE_ruling`).
 
 Not modelled: whether any regulation is a taking (Tex. Const. art. I § 17(a)) or
 what is owed for one; the Edwards Aquifer Authority Act and its permit amounts;
@@ -275,9 +275,7 @@ example : protectedByTextOn (date 1996 12 30) fourteenOfSevenHundred = none := b
 
 namespace CaseLaw
 
-/-- `protectedByTextOn` before 2011, where it answers `none`. Answered by
-Edwards Aquifer Authority v. Day, 369 S.W.3d 814 (Tex. 2012); the stub stays
-until the opinion's text is part of the project's case-law sources. -/
+/-- `protectedByTextOn` before 2011, where it answers `none`. -/
 def inPlaceAtCommonLaw : OpenQuestion where
   sections := [(.WA, "36.002"), (.CN, "1.17")]
   question := "Apart from the 2011 words, does a landowner own groundwater in place, as property \
@@ -292,8 +290,41 @@ def cAndE : OpenQuestion where
   assumed := "No conflict: (c) does not speak to a taking for which compensation is due, so the \
     regulation stands and any compensation is a separate question (Day)."
 
-theorem inPlaceAtCommonLaw_settled : Settled inPlaceAtCommonLaw := sorry
-theorem cAndE_settled : Settled cAndE := sorry
+def inPlaceAtCommonLaw_ruling : Ruling inPlaceAtCommonLaw where
+  citation := "Edwards Aquifer Authority v. Day, 369 S.W.3d 814 (Tex. 2012)"
+  opinion := 895390
+  court := .highest
+  words := "We decide in this case whether land ownership includes an interest in groundwater in \
+    place that cannot be taken for public use without adequate compensation guaranteed by article \
+    I, section 17(a) of the Texas Constitution ... We hold that it does ... We now hold that \
+    this correctly states the common law regarding the ownership of groundwater in place."
+  holding := "Yes. At common law a landowner owns the groundwater in place, by the rule stated \
+    for oil and gas in Elliff, and that interest cannot be taken for public use without adequate \
+    compensation under art. I, § 17(a). `protectedByTextOn` answers from the statute's words \
+    alone and so stays `none` before 2011; the answer for those days is this ruling."
+  changed := false
+  currency := "H.B. 4112 (2015) amended § 36.002 after the opinion, adding in (b)(2) 'any other \
+    right recognized under common law' and moving the two limits to (b-1); it takes nothing from \
+    the common-law ownership Day held. Art. I, § 17 was last amended in 2009, before the opinion."
+
+def cAndE_ruling : Ruling cAndE where
+  citation := "Edwards Aquifer Authority v. Day, 369 S.W.3d 814 (Tex. 2012)"
+  opinion := 895390
+  court := .highest
+  words := "If prohibiting all groundwater use except for domestic and livestock purposes does \
+    not divest a landowner of groundwater ownership, then either the groundwater rights \
+    recognized by section 36.002 are extremely limited, or else by “deprive” and “divest” \
+    subsection (c) does not include a taking of property rights for which adequate compensation \
+    is constitutionally guaranteed. We think the latter is true."
+  holding := "No conflict. Subsection (c) does not reach a taking for which the constitution \
+    guarantees compensation, so regulation that (e) preserves stands even where it confines an \
+    owner to domestic and livestock use; whether it takes property is a separate question under \
+    art. I, § 17(a)."
+  changed := false
+  currency := "H.B. 4112 (2015) amended § 36.002 after the opinion, in (b) and new (b-1). \
+    Subsection (c) reads as Day quoted it, and (e) still saves regulation under the same three \
+    special laws."
+
 
 end CaseLaw
 

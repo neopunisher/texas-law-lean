@@ -24,6 +24,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2001-09-26 and not accounted for: 2003-09-01 (act): FA 160.204, FA 160.607; 2011-09-01 S.B. 502: FA 160.607, FA 160.609; 2015-04-02 S.B. 219: FA 160.204
   — other cited sections amended since: 2003-09-01 (act): FA 160.602, FA 160.608; 2005-09-01 H.B. 209: FA 160.308; 2005-09-01 H.B. 307: FA 160.608; 2007-09-01 S.B. 228: FA 160.102; and 3 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### FA 160.204 on 2001-09-26
+
+Unavailable: 78R ch. 1248 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### FA 160.607 on 2001-09-26
+
+Unavailable: 78R ch. 1248 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### FA 160.609 on 2001-09-26
+
+Text: current text with 82R/SB00502F (eff. 2011-09-01, SECTION 10) undone; each step matched the text.
+
+> Transition, SECTION 11 of 82R/SB00502F: (a) The changes in law made by this Act with respect to an acknowledgment or denial of paternity apply only to an acknowledgment or denial of paternity that becomes effective on or after the effective date of this Act. An acknowledgment or denial of paternity that became effective before the effective date of this Act is governed by the law in effect at the time the acknowledgment or denial of pat …
+
+```text
+Sec. 160.609. TIME LIMITATION: CHILD HAVING ACKNOWLEDGED OR ADJUDICATED FATHER. (a) If a child has an acknowledged father, a signatory to the acknowledgment or denial of paternity may commence a proceeding seeking to rescind the acknowledgment or denial or to challenge the paternity of the child only within the time allowed under Section 160.307 or 160.308.
+(b) If a child has an acknowledged father or an adjudicated father, an individual, other than the child, who is not a signatory to the acknowledgment or a party to the adjudication and who seeks an adjudication of paternity of the child must commence a proceeding not later than the fourth anniversary of the effective date of the acknowledgment or adjudication.
+```
+
 ## TxLaw.Rules.FA.ParentagePresumptionAndLimits
 
 Facts as formalized:

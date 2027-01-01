@@ -1,0 +1,880 @@
+{
+ "group": 2,
+ "date": "2026-12-23",
+ "modules": {
+  "LA.WorkersCompIncomeBenefits": {
+   "finished": true,
+   "questions": {
+    "disabilityDayCount": {
+     "outcome": "no deciding opinion"
+    },
+    "minimumLiftsAnyAmount": {
+     "outcome": "no deciding opinion"
+    },
+    "dayOfDeathCounted": {
+     "outcome": "no deciding opinion"
+    },
+    "capBeforeOrAfterMinimum": {
+     "outcome": "no deciding opinion"
+    },
+    "iibPeriodStart": {
+     "outcome": "no deciding opinion"
+    },
+    "eighthDayOnset": {
+     "outcome": "no deciding opinion"
+    },
+    "a2ControlsA1": {
+     "outcome": "no deciding opinion"
+    },
+    "fractionOfCent": {
+     "outcome": "no deciding opinion"
+    },
+    "offeredWageBelowActual": {
+     "outcome": "no deciding opinion"
+    },
+    "whatIsRounded": {
+     "outcome": "no deciding opinion"
+    },
+    "benefitPeriodsNotExtended": {
+     "outcome": "no deciding opinion"
+    },
+    "previousYearAsWeekly": {
+     "outcome": "no deciding opinion"
+    },
+    "fiftyCentTie": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "CN.LegislativeVoteThresholds": {
+   "finished": true,
+   "questions": {
+    "sundayAfterTenthDay": {
+     "outcome": "no deciding opinion"
+    },
+    "wrongFormOfVeto": {
+     "outcome": "no deciding opinion"
+    },
+    "adjournmentOnTenthDay": {
+     "outcome": "no deciding opinion"
+    },
+    "quorumForOverrideAndImpeachment": {
+     "outcome": "no deciding opinion"
+    },
+    "whoCountsAsAMember": {
+     "outcome": "no deciding opinion"
+    },
+    "returnOnAdjournmentDay": {
+     "outcome": "no deciding opinion"
+    },
+    "firstDayInForce": {
+     "outcome": "ruled",
+     "opinion": 3956367,
+     "court": "highest",
+     "changed": false,
+     "note": "Halbert v. San Saba Springs, 34 S.W. 639 (Tex. 1896). The ninety-first day; definitions unchanged."
+    },
+    "twentyDaysWindow": {
+     "outcome": "leads not recorded",
+     "opinion": 3980918,
+     "why": "Minor v. McDonald (Tex. 1911) holds the twenty days include Sundays, but nothing decides the second half of the question (a filing on the day of adjournment). Splitting the question would let the first half be recorded."
+    },
+    "sessionDaysCounted": {
+     "outcome": "no deciding opinion"
+    },
+    "secondHouseOverrideBase": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "CN.BillOfRightsAndProperty": {
+   "finished": true,
+   "questions": {
+    "homeEquityWordingDates": {
+     "outcome": "no deciding opinion"
+    },
+    "disclaimerRuleSurvives": {
+     "outcome": "no deciding opinion"
+    },
+    "criminalJurisdictionByStatuteBefore1981": {
+     "outcome": "leads not recorded",
+     "opinion": 3903527,
+     "why": "Harris County v. Stewart concerns city recorder jurisdiction; the relevant remark is dictum."
+    },
+    "timeAfterDisability": {
+     "outcome": "ruled",
+     "opinion": 1751631,
+     "court": "highest",
+     "changed": true,
+     "note": "Weiner v. Wasson, 900 S.W.2d 316, 321 (Tex. 1995). No reasonable-time limit; the general statute applies. limitationsBars rewritten, Filing.generalDeadline added."
+    },
+    "substantiallyAdvanceSurvives": {
+     "outcome": "no deciding opinion"
+    },
+    "publicUseByPublicUnderPrivateTitle": {
+     "outcome": "no deciding opinion"
+    },
+    "laterConsentValidatesLien": {
+     "outcome": "leads not recorded",
+     "opinion": 4221344,
+     "why": "4221344, 4050373, 4297345 and 3104047 touch consent or limitations; none decides later consent."
+    },
+    "forfeitureOfEarlierLoans": {
+     "outcome": "leads not recorded",
+     "opinion": 1404332,
+     "why": "Fix v. Flagstar decides retroactivity of the (Q)(x) cure amendments, not (Q)(xi) forfeiture."
+    }
+   }
+  },
+  "PR.RepairAndDeductRemedies": {
+   "finished": true,
+   "questions": {
+    "subsectionGExcusesIndependence": {
+     "outcome": "no deciding opinion"
+    },
+    "subsequentNoticeApplicable": {
+     "outcome": "no deciding opinion"
+    },
+    "closedUnitNeedsLiability": {
+     "outcome": "no deciding opinion"
+    },
+    "waterParagraphReference": {
+     "outcome": "no deciding opinion"
+    },
+    "contractingAuthorityLimit": {
+     "outcome": "no deciding opinion"
+    },
+    "sameDayClosingNotice": {
+     "outcome": "no deciding opinion"
+    },
+    "insuranceDelayReach": {
+     "outcome": "no deciding opinion"
+    },
+    "subsectionEExclusive": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "TX.ResidenceHomesteadExemption": {
+   "finished": true,
+   "questions": {
+    "qAmountAfterChange": {
+     "outcome": "no deciding opinion"
+    },
+    "formerChapter22": {
+     "outcome": "no deciding opinion"
+    },
+    "aRevivesUnderI": {
+     "outcome": "no deciding opinion"
+    },
+    "cAtFormerChapterEntity": {
+     "outcome": "no deciding opinion"
+    },
+    "nOverTwentyPercent": {
+     "outcome": "no deciding opinion"
+    },
+    "adultIsEighteen": {
+     "outcome": "no deciding opinion"
+    },
+    "exemptionAboveValue": {
+     "outcome": "no deciding opinion"
+    },
+    "rSameUnit": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "FA.ChildSupportGuidelines": {
+   "finished": true,
+   "questions": {
+    "halfwayRounding": {
+     "outcome": "no deciding opinion"
+    },
+    "fractionOfACent": {
+     "outcome": "no deciding opinion"
+    },
+    "lowCapScope": {
+     "outcome": "no deciding opinion"
+    },
+    "cpiAdjustmentFormula": {
+     "outcome": "no deciding opinion"
+    },
+    "sixOrMoreChildren": {
+     "outcome": "no deciding opinion"
+    },
+    "scheduleAboveCap": {
+     "outcome": "no deciding opinion"
+    },
+    "needsOfAllChildren": {
+     "outcome": "leads not recorded",
+     "opinion": 1576980,
+     "why": "Yarbrough (Waco 2004) looks to combined needs without the point being raised; 1795375 only paraphrases; 2925800/2925801 probably a memorandum opinion."
+    }
+   }
+  },
+  "GV.OpenMeetingsNotice": {
+   "finished": true,
+   "questions": {
+    "identifyingTheEmergencyIsCondition": {
+     "outcome": "ruled",
+     "opinion": 3084591,
+     "court": "appeals",
+     "changed": true,
+     "note": "Cooksey v. State, 377 S.W.3d 901, 906-07 (Tex. App.--Eastland 2012). Identification is a condition of the short period. `a` rewritten. Petition history not checked."
+    },
+    "whatIsABusinessDay": {
+     "outcome": "no deciding opinion"
+    },
+    "priorAgendaOnlyForSupplemental": {
+     "outcome": "no deciding opinion"
+    },
+    "listedKindsNeedNoShowing": {
+     "outcome": "no deciding opinion"
+    },
+    "onlyIfIsTheWholeTest": {
+     "outcome": "no deciding opinion"
+    },
+    "relatedMatterNeedsIdentifiedEmergency": {
+     "outcome": "no deciding opinion"
+    },
+    "isPostingDayCounted": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "LA.UnemploymentBenefitAmount": {
+   "finished": true,
+   "questions": {
+    "trainingWaitingWeek": {
+     "outcome": "no deciding opinion"
+    },
+    "fractionOfACent": {
+     "outcome": "no deciding opinion"
+    },
+    "b5EitherFails": {
+     "outcome": "no deciding opinion"
+    },
+    "cNotS006ForLimits": {
+     "outcome": "no deciding opinion"
+    },
+    "a7WhichBenefitAmount": {
+     "outcome": "no deciding opinion"
+    },
+    "aDash2CapAfterCDash1": {
+     "outcome": "no deciding opinion"
+    },
+    "rateFromExactWages": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "BC.BreachNotice": {
+   "finished": true,
+   "questions": {
+    "maintainerTellsAg": {
+     "outcome": "no deciding opinion"
+    },
+    "scopeOfTheCap": {
+     "outcome": "no deciding opinion"
+    },
+    "scopeExceptionAndSixtyDays": {
+     "outcome": "no deciding opinion"
+    },
+    "encryptedWithKey": {
+     "outcome": "no deciding opinion"
+    },
+    "whichDateGoverns": {
+     "outcome": "no deciding opinion"
+    },
+    "oneOfNameOrItemEncrypted": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "EL.VoterEligibility": {
+   "finished": true,
+   "questions": {
+    "effectiveOnCancellationDay": {
+     "outcome": "no deciding opinion"
+    },
+    "whichProbationCounts": {
+     "outcome": "no deciding opinion"
+    },
+    "timelyUnderE": {
+     "outcome": "no deciding opinion"
+    },
+    "regularBusinessDay": {
+     "outcome": "no deciding opinion"
+    },
+    "severalConvictions": {
+     "outcome": "no deciding opinion"
+    },
+    "registrarAsksEligibilityWhen": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "FA.SpousalMaintenance": {
+   "finished": true,
+   "questions": {
+    "countingYears": {
+     "outcome": "no deciding opinion"
+    },
+    "subsectionBOuterBound": {
+     "outcome": "leads not recorded",
+     "opinion": 3105487,
+     "why": "3105487, 4528981 and 11312129 are memorandum opinions."
+    },
+    "marriageMeasuredWhen": {
+     "outcome": "ruled",
+     "opinion": 11280666,
+     "court": "appeals",
+     "changed": false,
+     "note": "Hutcherson v. Hutcherson, No. 03-24-00297-CV (Tex. App.--Austin Mar. 19, 2026). Measured at the order. Definitions unchanged. Recent: a petition for review was not checked."
+    },
+    "overlappingBands": {
+     "outcome": "no deciding opinion"
+    },
+    "exclusionControlsCatchAll": {
+     "outcome": "no deciding opinion"
+    },
+    "rentalLoss": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "LG.MunicipalPlatShotClock": {
+   "finished": true,
+   "questions": {
+    "defectiveDisapprovalIsFailureToAct": {
+     "outcome": "no deciding opinion"
+    },
+    "conditionalStartsGoverningPeriod": {
+     "outcome": "no deciding opinion"
+    },
+    "rollOnlyFinalDay": {
+     "outcome": "no deciding opinion"
+    },
+    "defectiveConditionalApproval": {
+     "outcome": "no deciding opinion"
+    },
+    "groundwaterPeriodLength": {
+     "outcome": "no deciding opinion"
+    },
+    "approvalByLawDate": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "TX.FranchiseTaxThresholds": {
+   "finished": true,
+   "questions": {
+    "taxRoundedToCents": {
+     "outcome": "no deciding opinion"
+    },
+    "latestDeterminationGoverns": {
+     "outcome": "no deciding opinion"
+    },
+    "onlyIfIsSufficient": {
+     "outcome": "leads not recorded",
+     "opinion": 2808063,
+     "why": "Rent-A-Center v. Hegar (Tex. App.--Austin 2015) renders the 0.5% rate after analyzing only (c)(1); (c)(2)-(3) not discussed."
+    },
+    "determinedAmountReplaces": {
+     "outcome": "no deciding opinion"
+    },
+    "shortPeriodScaling": {
+     "outcome": "no deciding opinion"
+    },
+    "groupFiftyEightBothSides": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "EL.EarlyVotingPeriod": {
+   "finished": true,
+   "questions": {
+    "bLastDay": {
+     "outcome": "no deciding opinion"
+    },
+    "bOrEGoverns": {
+     "outcome": "no deciding opinion"
+    },
+    "cReachesE": {
+     "outcome": "no deciding opinion"
+    },
+    "legalStateHoliday": {
+     "outcome": "no deciding opinion"
+    },
+    "dPrescribedDate": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "LA.EmploymentDiscriminationRemedies": {
+   "finished": true,
+   "questions": {
+    "feb29Anniversary": {
+     "outcome": "no deciding opinion"
+    },
+    "mixedComplaintDeadline": {
+     "outcome": "no deciding opinion"
+    },
+    "poolingYears": {
+     "outcome": "no deciding opinion"
+    },
+    "headcountForCap": {
+     "outcome": "no deciding opinion"
+    },
+    "accommodationBackPay": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "PR.EvictionNotice": {
+   "finished": true,
+   "questions": {
+    "dayOfDeliveryCounts": {
+     "outcome": "no deciding opinion"
+    },
+    "whoGetsThirtyDays": {
+     "outcome": "leads not recorded",
+     "opinion": 3110822,
+     "why": "3110822/3110824, 3120332 and 4295044 are memorandum opinions about foreclosed former owners."
+    },
+    "leaseShortensForeclosure30": {
+     "outcome": "no deciding opinion"
+    },
+    "forcibleEntryDeadline": {
+     "outcome": "no deciding opinion"
+    },
+    "mailedNoticeDay": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "BC.GeneticTesting": {
+   "finished": true,
+   "questions": {
+    "captureForTrainingExempt": {
+     "outcome": "no deciding opinion"
+    },
+    "destructionDeadlineRolls": {
+     "outcome": "no deciding opinion"
+    },
+    "disclosureDuringTraining": {
+     "outcome": "no deciding opinion"
+    },
+    "heldIdentifierLaterAnniversary": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "BC.PyramidPromotionalScheme": {
+   "finished": true,
+   "questions": {
+    "priceFloor": {
+     "outcome": "no deciding opinion"
+    },
+    "leapDayAnniversary": {
+     "outcome": "no deciding opinion"
+    },
+    "primarilyMeaning": {
+     "outcome": "no deciding opinion"
+    },
+    "franchiseDefenseByImplication": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "ES.FiduciaryCompensation": {
+   "finished": true,
+   "questions": {
+    "aggregateCapReachesEstateAlone": {
+     "outcome": "no deciding opinion"
+    },
+    "aggregateCapReachesPersonAlone": {
+     "outcome": "no deciding opinion"
+    },
+    "modificationPassesCeiling": {
+     "outcome": "no deciding opinion"
+    },
+    "grossIncomeOneFigure": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "OC.LemonLawPresumption": {
+   "finished": true,
+   "questions": {
+    "warrantyDateExtended": {
+     "outcome": "no deciding opinion"
+    },
+    "windowEndingOnAWeekend": {
+     "outcome": "no deciding opinion"
+    },
+    "windowBoundaries": {
+     "outcome": "no deciding opinion"
+    },
+    "lateAttempts": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "TN.AutomatedMotorVehicles": {
+   "finished": true,
+   "questions": {
+    "level3Citation": {
+     "outcome": "no deciding opinion"
+    },
+    "hearingWithoutReview": {
+     "outcome": "no deciding opinion"
+    },
+    "unitOfProsecution": {
+     "outcome": "no deciding opinion"
+    },
+    "whoOperates": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "TX.HomesteadAppraisalCap": {
+   "finished": true,
+   "questions": {
+    "requalifyingOwner": {
+     "outcome": "no deciding opinion"
+    },
+    "appraisedIsCeiling": {
+     "outcome": "no deciding opinion"
+    },
+    "f2OnlyIfIsIff": {
+     "outcome": "no deciding opinion"
+    },
+    "gWholeStructure": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "BC.HomeSolicitationCancellation": {
+   "finished": true,
+   "questions": {
+    "whatMustBeWithinReasonableTime": {
+     "outcome": "no deciding opinion"
+    },
+    "businessDayPeriodExtended": {
+     "outcome": "no deciding opinion"
+    },
+    "noticeWhenNothingDelivered": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "ED.TeacherContractDeadlines": {
+   "finished": true,
+   "questions": {
+    "wrongMannerRenews": {
+     "outcome": "no deciding opinion"
+    },
+    "failsToComplyAOrB": {
+     "outcome": "no deciding opinion"
+    },
+    "gUpcomingSchoolYear": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "EL.PrimaryFilingFeeAndPetition": {
+   "finished": true,
+   "questions": {
+    "fifteenthCourtFee": {
+     "outcome": "no deciding opinion"
+    },
+    "fractionalMinimum": {
+     "outcome": "no deciding opinion"
+    },
+    "thatNumberAntecedent": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "GV.HandgunLicenseEligibility": {
+   "finished": true,
+   "questions": {
+    "informationOrIndictment": {
+     "outcome": "leads not recorded",
+     "opinion": 2186730,
+     "why": "DPS v. Manwell quotes like wording from a different section (411.187(a)(1)); point not at issue."
+    },
+    "equivalentOffense": {
+     "outcome": "leads not recorded",
+     "opinion": 1623422,
+     "why": "DPS v. Rodriguez applies (b)(2) and says nothing beyond it."
+    },
+    "windowEndpoints": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "IN.ResidentialPropertyClaimAttorneyFees": {
+   "finished": true,
+   "questions": {
+    "latePleading": {
+     "outcome": "no deciding opinion"
+    },
+    "dBeforeOrAfter": {
+     "outcome": "no deciding opinion"
+    },
+    "lateNoticeDivisor": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "NR.RailroadCommissionPenalties": {
+   "finished": true,
+   "questions": {
+    "continuingIsOneSeries": {
+     "outcome": "no deciding opinion"
+    },
+    "mixedSeriesCapScope": {
+     "outcome": "no deciding opinion"
+    },
+    "bondAvoidsWaiver": {
+     "outcome": "leads not recorded",
+     "opinion": 2858494,
+     "why": "EnRe Corp. v. Railroad Comm'n, 852 S.W.2d 661, 664-65 (Tex. App.--Austin 1993, no writ) declares 81.0533(b) (as a condition of review) and (d) unconstitutional; it does not construe whether a bond avoids the waiver. See notes_for_the_maintainer."
+    }
+   }
+  },
+  "OC.ManufacturerDealerControl": {
+   "finished": true,
+   "questions": {
+    "thirdFranchisedLicense": {
+     "outcome": "no deciding opinion"
+    },
+    "holdingPeriodEndingOnAWeekend": {
+     "outcome": "no deciding opinion"
+    },
+    "controlOfNonfranchisedDealership": {
+     "outcome": "leads not recorded",
+     "opinion": 9398068,
+     "why": "Star Houston v. Volvo construes 'control' in 2301.476(c)(2), not (d)."
+    }
+   }
+  },
+  "TN.MotorVehicleRecords": {
+   "finished": true,
+   "questions": {
+    "shallAndMayOverlap": {
+     "outcome": "no deciding opinion"
+    },
+    "secondHandRedisclosure": {
+     "outcome": "no deciding opinion"
+    },
+    "photoExceptionReach": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "UT.GrossReceiptsAssessment": {
+   "finished": true,
+   "questions": {
+    "dueDateOnAWeekend": {
+     "outcome": "no deciding opinion"
+    },
+    "whoMayPayQuarterly": {
+     "outcome": "no deciding opinion"
+    },
+    "interestStart": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "CN.OfficeQualifications": {
+   "finished": true,
+   "questions": {
+    "tenYearsNeedNotBeRecent": {
+     "outcome": "leads not recorded",
+     "opinion": 9762595,
+     "why": "Sears v. Bayoud: the passage appears to be from a separate opinion and does not decide continuity."
+    },
+    "appointeeMeasuringPoint": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "FA.MarriageAndDivorceWaitingPeriods": {
+   "finished": true,
+   "questions": {
+    "eightHoursRequired": {
+     "outcome": "no deciding opinion"
+    },
+    "foreignNationOrderFiled": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "IN.PreferredProviderPromptPay": {
+   "finished": true,
+   "questions": {
+    "interestStartDate": {
+     "outcome": "no deciding opinion"
+    },
+    "fInterestRecipient": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "PR.RentLateFees": {
+   "finished": true,
+   "questions": {
+    "whatIsTrebled": {
+     "outcome": "no deciding opinion"
+    },
+    "howFullDaysCount": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "SD.DirectorElectionNoticeTemplate": {
+   "finished": true,
+   "questions": {
+    "electionWeekend": {
+     "outcome": "no deciding opinion"
+    },
+    "atLeastCounting": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "TN.PropertyDamageCollision": {
+   "finished": true,
+   "questions": {
+    "movedWithoutInformation": {
+     "outcome": "no deciding opinion"
+    },
+    "noStopOnFreeway": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "UT.GasUtilityTaxPenalties": {
+   "finished": true,
+   "questions": {
+    "dueAndUnpaidWhen": {
+     "outcome": "no deciding opinion"
+    },
+    "rateReliefAndGasUtilityTax": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "AG.InspectionFeeLatePenalties": {
+   "finished": true,
+   "questions": {
+    "beforePeriodsExtend": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "BC.ImpliedWarranties": {
+   "finished": true,
+   "questions": {
+    "asIsConspicuous": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "BO.ShareholderVoteThresholds": {
+   "finished": true,
+   "questions": {
+    "quorumCountsClassShares": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "ED.PublicSchoolAdmission": {
+   "finished": true,
+   "questions": {
+    "overFive": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "FA.JuvenileTransfer": {
+   "finished": true,
+   "questions": {
+    "sinceThe18thBirthday": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "GV.ComputationOfTime": {
+   "finished": true,
+   "questions": {
+    "weeksCountedAsDays": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "HR.TanfTimeLimits": {
+   "finished": true,
+   "questions": {
+    "capScope": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "NR.TimberTheftGrading": {
+   "finished": true,
+   "questions": {
+    "harvestA2MentalState": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "PW.BoatOperatorAgeAndEducation": {
+   "finished": true,
+   "questions": {
+    "fNinetyDaysStart": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "SD.CompetitiveBiddingThresholdTemplate": {
+   "finished": true,
+   "questions": {
+    "subchIReachOnlyThroughFloor": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "TN.RecklessDriving": {
+   "finished": true,
+   "questions": {
+    "noNoticeIssued": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  },
+  "WA.IrrigationAssessmentCollectionTemplate": {
+   "finished": true,
+   "questions": {
+    "specialNoticeSameDay": {
+     "outcome": "no deciding opinion"
+    }
+   }
+  }
+ },
+ "summary": {
+  "modules": 50,
+  "questions_examined": 190,
+  "ruled": 4,
+  "leads not recorded": 13,
+  "no deciding opinion": 173
+ },
+ "how_deeply_read": "No module was left unread, but most 'no deciding opinion' outcomes rest on the packet passages (shortened excerpts for the modules LA.WorkersCompIncomeBenefits, CN.LegislativeVoteThresholds, LA.EmploymentDiscriminationRemedies, ED, TN, BC, GV.ComputationOfTime, FA.JuvenileTransfer, AG and IN read by the lead) plus keyword searches of full texts; full opinions were opened where a passage looked promising. BC.BreachNotice's packet was read only in part and searched by keyword (opinions 11198460 and 9810720 not opened). 'No deciding opinion' covers the candidates offered, not all Texas case law.",
+ "notes_for_the_maintainer": [
+  "NR.RailroadCommissionPenalties: EnRe (opinion 2858494) declares Nat. Res. Code 81.0533(d), the forfeiture-of-review provision, unconstitutional, and (b) insofar as payment or bond is a condition of review. The block (S0533.dWaiver) still states the waiver and does not mention EnRe. Not edited: it answers none of the block's questions.",
+  "docs/OPEN-WORK.md (NR, about line 2908) calls EnRe unpublished; the opinion is marked Publish and is reported at 852 S.W.2d 661."
+ ]
+}

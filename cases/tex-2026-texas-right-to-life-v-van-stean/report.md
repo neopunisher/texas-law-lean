@@ -35,6 +35,43 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `live (controversy false) [defendantsUdja] = true`
   — the rules give `false`; the rejected result was `true`
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### HS 171.208 on 2021-09-01
+
+Text: current text with 892/HB00016F (eff. 2025-12-04, SECTION 12.07) undone; each step matched the text.
+
+```text
+Sec. 171.208. CIVIL LIABILITY FOR VIOLATION OR AIDING OR ABETTING VIOLATION. (a) Any person, other than an officer or employee of a state or local governmental entity in this state, may bring a civil action against any person who:
+(1) performs or induces an abortion in violation of this subchapter;
+(2) knowingly engages in conduct that aids or abets the performance or inducement of an abortion, including paying for or reimbursing the costs of an abortion through insurance or otherwise, if the abortion is performed or induced in violation of this subchapter, regardless of whether the person knew or should have known that the abortion would be performed or induced in violation of this subchapter; or
+(3) intends to engage in the conduct described by Subdivision (1) or (2).
+(b) If a claimant prevails in an action brought under this section, the court shall award:
+(1) injunctive relief sufficient to prevent the defendant from violating this subchapter or engaging in acts that aid or abet violations of this subchapter;
+(2) statutory damages in an amount of not less than $10,000 for each abortion that the defendant performed or induced in violation of this subchapter, and for each abortion performed or induced in violation of this subchapter that the defendant aided or abetted; and
+(3) costs and attorney's fees.
+(c) Notwithstanding Subsection (b), a court may not award relief under this section in response to a violation of Subsection (a)(1) or (2) if the defendant demonstrates that the defendant previously paid the full amount of statutory damages under Subsection (b)(2) in a previous action for that particular abortion performed or induced in violation of this subchapter, or for the particular conduct that aided or abetted an abortion performed or induced in violation of this subchapter.
+(d) Notwithstanding Chapter 16, Civil Practice and Remedies Code, or any other law, a person may bring an action under this section not later than the fourth anniversary of the date the cause of action accrues.
+(e) Notwithstanding any other law, the following are not a defense to an action brought under this section:
+(1) ignorance or mistake of law;
+(2) a defendant's belief that the requirements of this subchapter are unconstitutional or were unconstitutional;
+(3) a defendant's reliance on any court decision that has been overruled on appeal or by a subsequent court, even if that court decision had not been overruled when the defendant engaged in conduct that violates this subchapter;
+(4) a defendant's reliance on any state or federal court decision that is not binding on the court in which the action has been brought;
+(5) non-mutual issue preclusion or non-mutual claim preclusion;
+(6) the consent of the unborn child's mother to the abortion; or
+(7) any claim that the enforcement of this subchapter or the imposition of civil liability against the defendant will violate the constitutional rights of third parties, except as provided by Section 171.209.
+(f) It is an affirmative defense if:
+(1) a person sued under Subsection (a)(2) reasonably believed, after conducting a reasonable investigation, that the physician performing or inducing the abortion had complied or would comply with this subchapter; or
+(2) a person sued under Subsection (a)(3) reasonably believed, after conducting a reasonable investigation, that the physician performing or inducing the abortion will comply with this subchapter.
+(f-1) The defendant has the burden of proving an affirmative defense under Subsection (f)(1) or (2) by a preponderance of the evidence.
+(g) This section may not be construed to impose liability on any speech or conduct protected by the First Amendment of the United States Constitution, as made applicable to the states through the United States Supreme Court's interpretation of the Fourteenth Amendment of the United States Constitution, or by Section 8, Article I, Texas Constitution.
+(h) Notwithstanding any other law, this state, a state official, or a district
+```
+
+Cut at 4000 of 4728 characters; all of it: `python3 -I tools/session_laws.py . text HS 171.208 2021-09-01`
+
 ## TxLaw.Precedent.Mootness
 
 Facts as formalized:

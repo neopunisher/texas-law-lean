@@ -24,6 +24,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1989-01-01 and not accounted for: 1989-09-01 (act): PE 29.03; 1994-09-01 (act): PE 29.02, PE 29.03, PE 30.02; 1995-09-01 (act): PE 30.02; 1999-09-01 (act): PE 30.02; 2017-09-01 H.B. 1178: PE 30.02; 2024-02-06 S.B. 4: PE 30.02
   — other cited sections amended since: 1989-08-28 (act): PE 1.07; 1991-09-01 (act): PE 1.07; 1994-09-01 (act): PE 1.07, PE 29.01, PE 30.01, PE 6.02; 1999-09-01 (act): PE 20.05; and 15 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 29.02 on 1989-01-01
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 29.03 on 1989-01-01
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 30.02 on 1989-01-01
+
+Unavailable: 76R ch. 727 (eff. 1999-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
 Facts as formalized:

@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Count I as enhanced was punishable as a second degree felony  
   `punishmentOn committed countI = some (Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2010-01-01; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-01-01; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 - ✓ proved: Count II as indicted: 25 to 99 years or life  
   `punishmentOn committed countII = some (Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 2010-01-01; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-01-01; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 - ✓ proved: Dropping any one paragraph leaves the habitual range  
   `((List.range 4).all fun i =>
     punishmentOn committed
@@ -29,8 +29,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
           c4ListedSince := __src.c4ListedSince }) ==
       some (Punishment.lifeOrTerm 25)) =
   true`
-  — dated rule: checked against the text in force on 2010-01-01; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-01-01; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 - ✓ rejected by the court; the rules agree: Dropping one paragraph gives a first degree range  
   `punishmentOn committed
     (let __src := countII;
@@ -40,8 +40,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       c2BListedSince := __src.c2BListedSince, c4ListedSince := __src.c4ListedSince }) =
   some (Punishment.forGrade Grade.first)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first))`
-  — dated rule: checked against the text in force on 2010-01-01; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-01-01; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 - ✓ rejected by the court; the rules agree: Dropping one paragraph gives a second degree range  
   `punishmentOn committed
     (let __src := countII;
@@ -51,8 +51,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       c2BListedSince := __src.c2BListedSince, c4ListedSince := __src.c4ListedSince }) =
   some (Punishment.forGrade Grade.second)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`
-  — dated rule: checked against the text in force on 2010-01-01; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-01-01; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -149,7 +149,7 @@ date 2010 1 1
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 25)` | `floor` on the day of the offense. |
 
-**Amended since 2010-01-01** (the offense was committed (assumed; not stated)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; 2011-09-01 S.B. 407: FA 51.13; 2011-09-01 S.B. 653: FA 51.13; 2011-09-01 S.B. 1208: FA 54.04, FA 54.05; 2011-09-01 S.B. 1489: FA 54.05; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42, PE 20A.03; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 58 more
+**Amended since 2010-01-01** (the offense was committed (assumed; not stated)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; 2011-09-01 S.B. 407: FA 51.13; 2011-09-01 S.B. 653: FA 51.13; 2011-09-01 S.B. 1208: FA 54.04, FA 54.05; 2011-09-01 S.B. 1489: FA 54.05; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42, PE 20A.03; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 60 more
 
 Open questions these results assume an answer to:
 

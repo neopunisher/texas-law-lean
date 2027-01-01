@@ -1,0 +1,1473 @@
+{
+ "group": 4,
+ "date": "2026-12-23",
+ "rulings_recorded": 0,
+ "rules_files_changed": [],
+ "method": "For each question with new candidates, a short excerpt (about 300-420 characters, the window of the packet passages sharing most words with the question) of each candidate was read; a few opinions that recur across many questions (chiefly generic Local Gov't Code § 54.001 matches) were shown by name only after first reading. The packets were not read in full. Full opinion texts were searched by keyword, and the passages around the hits read, for the leads below and other promising candidates; all opinion texts on disk were also searched for the Houston section numbers the questions name (the search catches '§ N-N' and 'section N-N', not later numbers in a list).",
+ "modules": [
+  {
+   "module": "Houston.Ch01GeneralProvisions",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "provisoDirection",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2940920,
+      2940921
+     ],
+     "why": "Azeez v. State (Tex. Crim. App. 2008) quotes the § 1-6(a) proviso in a footnote; the case is about the charge under § 16-47 and compares no penalties under the proviso."
+    },
+    {
+     "question": "deferredInC",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "gameRoomPeriod",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch02CouncilRules",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "runoffPair",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "lastTuesdayRecess",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "twoThirdsOfWhom",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch03AlcoholicBeverages",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "restaurantAndZone",
+     "new_candidates": 6,
+     "outcome": "lead not recorded",
+     "opinions": [
+      9941922,
+      1464779
+     ],
+     "why": "Avo Shopping (2024) was dismissed for want of jurisdiction and did not reach the exception it was asked about (a statutory one); Merry Homes (2010) mentions the § 3-2(g) restaurant exception for the 300-foot rule, not for an alcohol-free school zone."
+    },
+    {
+     "question": "residentialCircleCenter",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "concealedPremises",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch04Ambulances",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "permitTerm",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "agreementOperator",
+     "new_candidates": 3,
+     "outcome": "lead not recorded",
+     "opinions": [
+      1790053,
+      2838794
+     ],
+     "why": "Houston Professional Fire Fighters' Ass'n v. City of Houston (2005) construes § 4-9 as to fire cadets; the text it quotes has no clause about operators under an agreement with the city."
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch05Amusements",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "securityCount",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch06Animals",
+   "finished": true,
+   "questions_listed": 4,
+   "questions_examined": 4,
+   "questions": [
+    {
+     "question": "showVersusBans",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "overEighteen",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "atLargeOwnYard",
+     "new_candidates": 1,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2839263
+     ],
+     "why": "City of Houston v. Levingston (2006) touches Chapter 6's penalty provisions, not 'running at large'."
+    },
+    {
+     "question": "seriousInjuryDestruction",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch07SecondhandDealers",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "penaltyFloor",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "minorSellers",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch08AutoDealersWreckers",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "priorToAndWithin",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch09AirportOperations",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "overlappingSpeedLimits",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "litterIsDumping",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch09GroundTransportation",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "selfInsuranceCite",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch09HazardAreas",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "airHazardArea",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch09LandUse",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "masterPlanTierTwo",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch10BuildingStandards",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "overcrowdingHalfResident",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "hearingOfficialIsOfficer",
+     "new_candidates": 6,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2842359
+     ],
+     "why": "Goffney (Houston [1st Dist.] 2009) calls the person under §§ 10-317, 10-365 and 10-432 both 'hearing official' and 'hearing officer'; §§ 10-411 and 10-412 and the definition were not at issue."
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch10DeedAdjudication",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "adminPenaltyCeiling",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch10FireHazards",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "thirtyMinutes",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch10General",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "solelyMeansOneKind",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "graceDisplacesGeneral",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch10HouseMoving",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "followingDecember",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch10Nuisances",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "paintExtends",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "secondViolation",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch13EmergencyManagement",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "capOnOrders",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whichPenalty",
+     "new_candidates": 7,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch14ExamsAndAppointments",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "shiftBetween",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch14LeaveAndDiscipline",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "returnFromLeave",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "suspensionLimit",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      1875391,
+      1663862
+     ],
+     "why": "Stephens (2008) and Leach (1991) concern indefinite suspension under § 14-182, not the 15 work day limit for temporary suspension."
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch14SickAndMilitaryLeave",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "coordination",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "militaryCrossReference",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch15Contracts",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "thresholdFigure",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "qualifyingEntity",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch17FairHousing",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "olderPersonsTest",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "mailedNoticeClock",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch18Ethics",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "affidavitTiming",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "carryOverCap",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch19Floodplain",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "floodwayDScope",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      1464766,
+      2187349,
+      2281238,
+      2841961
+     ],
+     "why": "The 2009 First District takings cases quote § 19-43(d) as amended in 2008 and call it discretion for vacant land, while holding the amendment irrelevant to ripeness. Whether (d) reaches additions and replacements was not decided."
+    },
+    {
+     "question": "floodFineCeiling",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      4693160
+     ],
+     "why": "Powell v. City of Houston (Tex. 2021) says district-drawn floodplain rules are not zoning merely for that reason (a City Charter question); it does not say which category of Local Gov't Code § 54.001(b), if any, covers them."
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch21Health",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "tonClause",
+     "new_candidates": 7,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch22StreetVendors",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "commercialTraveler",
+     "new_candidates": 2,
+     "outcome": "lead not recorded",
+     "opinions": [
+      3968529
+     ],
+     "why": "Neiman-Marcus Co. v. City of Houston (1937) quotes an earlier Houston itinerant-vendor ordinance whose exemption went on 'to parties engaged in the business of buying and selling and dealing in such goods or merchandise'. The court did not construe it, and I did not check that current § 22-2(1) descends from it. It may be worth a note in the module header."
+    },
+    {
+     "question": "articleTwo",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch23LakeHouston",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "licenseTerm",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "section23_18",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "fourThousandCap",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch24Libraries",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "afterHoursDrop",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch25ParadesMusicEvents",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "betweenEnds",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "responsiblePartyReference",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch25SpecialEvents",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "majorFunctionAppeal",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "tenPercentBase",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch26Meters",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "suspensionRefund",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch26OffStreet",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "secondUnitAbove1500",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch26PermitAreas",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "halfPermit",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch26Valet",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "drivingRecord",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch27MiniWarehouses",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "revocationAppealStart",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch28AdultArcades",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "renewalLapse",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch28CorrectionalFacilities",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "thirtyFiveDays",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch28DonationBoxes",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "hearingDeadline",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch28HazardousEnterprises",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "modificationExtension",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch28MiscOffenses",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "ditchCategory",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "deadStateCitations",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch28SexuallyOriented",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "notLessThanThreeDays",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch28ShortTermRentals",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "leasehold",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch29ManufacturedHomes",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "smallSelfContained",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch29ParksAndSalesLots",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "fireZonesSameAsDistricts",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch31OilGas",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "addicksBarker",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "appealDeadline",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2277745
+     ],
+     "why": "Maguire Oil (2002) quotes § 31-30's permit requirement only; nothing on the time to appeal."
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch32Parks",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "shouldPossess",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch33HistoricPreservation",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "councilDeferral",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "guidelinesRemoveAdditions",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch33PlanningCommission",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "exOfficioCount",
+     "new_candidates": 2,
+     "outcome": "lead not recorded",
+     "opinions": [
+      9363589
+     ],
+     "why": "In re Atkinson (2023) notes the director serves ex officio under § 33-14; does not count the ex officio members."
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch33PlansAndDistricts",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "shortConnector",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "conservationAnchor",
+     "new_candidates": 7,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch33Trees",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "caliperHeight",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "whichCertificate",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch34PoliceFire",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "vacationPayout",
+     "new_candidates": 3,
+     "outcome": "lead not recorded",
+     "opinions": [
+      895305,
+      3099901,
+      9810936
+     ],
+     "why": "City of Houston v. Williams (Tex. 2011) and City of Dallas v. Willis (2013) quote § 34-3(b); neither decides whether the hours taken are deducted twice. City of Houston v. Bates (Tex. 2013) is about premium pay."
+    },
+    {
+     "question": "complainantScope",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch35PrisonFarm",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "stateRateGoverns",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch36PublicCharities",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "employeeInRoadway",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch37Utilities",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "waterCompleteness",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "completenessItems",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch38Railroads",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "passengerSpeed",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "tenDayPeriods",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "longTrainGate",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch39SolidWaste",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "fiftyPoundsAndCarts",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "junkWindowControls",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "strictLiabilityJunk",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      3200222
+     ],
+     "why": "BCCA Appeal Group (Tex. 2016) quotes Penal Code § 6.02(f) and Houston § 1-6(b) while describing the air ordinance; no holding on a fine above $500 under § 39-4 or on § 39-77(f)."
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch40Excavation",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "warrantyRepairYear",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch40General",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "cafeNoticeCrossRef",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch40PipelinesPaving",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "pipelineFineCategory",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch40RelocationVehiclesNewsracks",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "mailedNoticeClock",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch40StreetWork",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "sec4055Text",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch40TelecomAlleysObstructions",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "emergencyCrossRef",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch40VendingWellsRacing",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "wellsFineCategory",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch41StreetNames",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "extensionConflict",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "majorityIsFiftyOne",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch42LotsReserves",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "openSpaceReductions",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "governmentLots",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "cosRow",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch42ParksBufferPedestrian",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "parkThresholds",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "bikeFraction",
+     "new_candidates": 7,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch42PlattingProcedures",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "classThreeOption",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "section135",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      9363589
+     ],
+     "why": "In re Atkinson (2023) concerns a variance under § 42-81; nothing on § 42-83 notice or the reference to § 42-135."
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch42StreetsBuildingLines",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "july24",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "equalToMinimum",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "exceptionAreaWidth",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch44TaxAbatement",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "redevelopmentExclusion",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "stormwaterCap",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch44Taxation",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "homesteadFloor",
+     "new_candidates": 8,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2547875,
+      4213105
+     ],
+     "why": "Martinez v. Dallas Cent. Appraisal Dist. (Dallas 2011) holds the Tax Code § 11.13(n) $5,000 minimum is still reduced under § 11.41(a) for a partial owner (a school district exemption). It does not decide whether § 44-4(b) brings the floor into the city's exemption. Possible limit on `homesteadExemption` for fractional owners; not acted on."
+    },
+    {
+     "question": "recapture29",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch45TrafficGeneral",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "vruDefenseScope",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "unpostedRural",
+     "new_candidates": 1,
+     "outcome": "lead not recorded",
+     "opinions": [
+      2907952
+     ],
+     "why": "State v. Church (1994) sets out the state default limits of art. 6701d § 166(a) and quotes § 45-92; it does not construe § 45-91(a)."
+    },
+    {
+     "question": "businessDistrictScope",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch46DispatchWheelchair",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "dispatchAppealTime",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "wavFeeFraction",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch46General",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "pedicabLicenseException",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch46Taxicabs",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "thisOrdinance",
+     "new_candidates": 2,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch47General",
+   "finished": true,
+   "questions_listed": 3,
+   "questions_examined": 3,
+   "questions": [
+    {
+     "question": "refundThereof",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "reservoirCap",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "tamperFloor",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch47ImpactFees",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "tenPercentRefund",
+     "new_candidates": 3,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "capitalRecovery",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch47IndustrialWastewater",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "injuryCeiling",
+     "new_candidates": 7,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch47SewerCharges",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "misplacedItemFive",
+     "new_candidates": 1,
+     "outcome": "lead not recorded",
+     "opinions": [
+      3109374
+     ],
+     "why": "Midtown Edge (2014) cites § 47-164 generally; item (9) is not construed."
+    },
+    {
+     "question": "restoreFeeReference",
+     "new_candidates": 6,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch47StormWater",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "renewalWindow",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch47Wastes",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "classCBlockage",
+     "new_candidates": 8,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch47WaterCharges",
+   "finished": true,
+   "questions_listed": 2,
+   "questions_examined": 2,
+   "questions": [
+    {
+     "question": "untreatedInTreated",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    },
+    {
+     "question": "leakDay30",
+     "new_candidates": 1,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Ch47WaterShortage",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "unratifiedEmergency",
+     "new_candidates": 4,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  },
+  {
+   "module": "Houston.Noise",
+   "finished": true,
+   "questions_listed": 1,
+   "questions_examined": 1,
+   "questions": [
+    {
+     "question": "afterTenHasNoEnd",
+     "new_candidates": 5,
+     "outcome": "no deciding opinion found"
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "modules": 85,
+  "questions_examined": 140,
+  "candidate_pairs": 613,
+  "leads_not_recorded": 17
+ }
+}

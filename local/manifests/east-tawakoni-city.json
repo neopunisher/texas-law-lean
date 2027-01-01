@@ -1,0 +1,194 @@
+{
+ "id": "east-tawakoni-city",
+ "name": "East Tawakoni city",
+ "url": "https://cityofeasttawakoni.com/ordinances",
+ "edition": "chapter PDFs as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_10_AMUSEMENTS_AND_ENTERTAINMENT__1_.pdf",
+   "bytes": 279509,
+   "sha256": "7b234cdb84b14bbe209ae7900f762e09b048d6e3a0ea8b3ed20a0e97325524ac"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_11-13_Reserved.pdf",
+   "bytes": 48091,
+   "sha256": "ee7c60b2ffdd0204743bee905d2f1b744dc8cb3be7935ab77a52ccc3860064be"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_14_ANIMALS.pdf",
+   "bytes": 253843,
+   "sha256": "04dd28bfb20cc5f6cc1ac45efa43987205a852127df4f34149075dd1bc2b9241"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_15-17_Reserved.pdf",
+   "bytes": 49114,
+   "sha256": "5abaefcf63e4d6f1b3f358542bb3d7a8a8e0964dfc9d3d8f7232fc65ae960471"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_18_BUILDINGS_AND_CONSTRUCTION.pdf",
+   "bytes": 216145,
+   "sha256": "6899f1466a4d5d88edbed9650d3edc0581a4d33ec4a5d83412bc7253369b3eb7"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_19_-_21_Reserved.pdf",
+   "bytes": 49134,
+   "sha256": "2a8f1f9cbc226f831c97b99d75cd4939958403bf5c1b141894dbc09dde911fdd"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_1_GENERAL_PROVISIONS.pdf",
+   "bytes": 205900,
+   "sha256": "2879d430d069ec6fa93042b4d9a4404819a3a4c1f8bbb793de1738d92cc60b07"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_22_BUSINESSES.pdf",
+   "bytes": 131292,
+   "sha256": "26c9be0bb3451e5b2e8cb1eedc15a315e653255914a893125d61a8cfae4119f6"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_23-25_Reserved.pdf",
+   "bytes": 49675,
+   "sha256": "a9d2223848b055fedd089a32fe35f8542c0313612f0e1efc18f215be7ae65fed"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_26_Emergency_Services.pdf",
+   "bytes": 116401,
+   "sha256": "00027154a99f93df27825fe02ebf467027a949650bb4b97f26436486f50fe3bc"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_27_-_29_Reserved.pdf",
+   "bytes": 49005,
+   "sha256": "7ac63bd9d215f8fdc99264f877b795736b3dba9bac7bbe418ce62cbcc1b7a8a2"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_2_ADMINISTRATION.pdf",
+   "bytes": 247161,
+   "sha256": "a1ea2abc101e2a64ef30a5b7021100e1a0b235ed514abaa1a09f592aedbbc98f"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_3-5_Reserved.pdf",
+   "bytes": 48523,
+   "sha256": "bb65346fd1879a74ab29b9a41a319940428dab700e29b7131a773f3316232c2a"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_30_ENVIRONMENT.pdf",
+   "bytes": 205377,
+   "sha256": "f34a713b3b2515b50339e7e0f91eb263337f5d2e8716eee6a0741e189786b95b"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_31_-_33_Reserved.pdf",
+   "bytes": 48091,
+   "sha256": "5b330cc1ed280176cafd7cb31c6e9159443c9b7a283b8264e63ad981dff1c07c"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_34_Fire_Prevention_and_Protection.pdf",
+   "bytes": 189605,
+   "sha256": "81c88929dfd37c30220e09a0b64918ffae6d8a7b76f8aff7d4fd691e986e0eb9"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_35_-_37_Reserved.pdf",
+   "bytes": 49197,
+   "sha256": "730acd5f28709ec366c7f72ad727db694dd216ef2266c4a280e0aab64b9a730e"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_38_HUMAN_RELATION.pdf",
+   "bytes": 200267,
+   "sha256": "a4f038f303420523a5124593605f412de84b464e0d74c7bd03b8e1c0501d3b76"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_39-_41_Reserved.pdf",
+   "bytes": 50537,
+   "sha256": "afaf379a69ac9ea3a2b88bec2159e5672d2095bfe2f4621bbe59b38d94f7e47c"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_42_MANUFACTURED_HOMES_AND_PARKS.pdf",
+   "bytes": 196865,
+   "sha256": "3a556f7b0eddcc4aa9ea757d1eaa9a6b860c48c9e5d869b17b1aa1a582f504bc"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_43_-_45_Reserved.pdf",
+   "bytes": 50832,
+   "sha256": "861ab3b651a058caa00500ec4538020037f2fdc9e6882eb37ad21cb9a6bba5c7"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_46_MISCELLANEOUS_OFFENSES.pdf",
+   "bytes": 147119,
+   "sha256": "702408f557e4542a411e2bde6d3ff54620e6e560fac0bec1247055b8de49a908"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_47_PARKS_AND_RECREATION_DEPARTMENT.pdf",
+   "bytes": 91926,
+   "sha256": "f0c0f0145355b14151c9e0d0f414694f5e01f629d3df34c0ac0b93958a87289a"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_48_-_49_Reserved.pdf",
+   "bytes": 49659,
+   "sha256": "1cddd346b5fbfc583ec63ebb84a1aa4bf3a9510c27cc1aa25e39f699252c2eb9"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_50_SECONDHAND_GOODS.pdf",
+   "bytes": 112799,
+   "sha256": "bcc6a739e898c001fe260177a4a3a9b2c7355cd6dcc103e118b32cf73953db9f"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_51_-_53_Reserved.pdf",
+   "bytes": 49348,
+   "sha256": "a854f3b37c127ec1ebf98a3b9c58338ae5d68934ec7b5d819ea4809131d6fcc4"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_54_SUBDIVISIONS.pdf",
+   "bytes": 268431,
+   "sha256": "b2e9d5b7b2619ef33937653062312e85c1de869adf7214cc837ec8bf7778f6bf"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_55_-_57_Reserved.pdf",
+   "bytes": 47728,
+   "sha256": "dbdbfd3ef4db5e5177fcedc4ac85bfa1463a058ac5ad0a99b857413cde28fe09"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_58_TAXATION.pdf",
+   "bytes": 166635,
+   "sha256": "a98723c2113fc02b2c3d3fb620361e2155189d6abd61f09f075fe47a30bef75b"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_59-61Reserved.pdf",
+   "bytes": 50486,
+   "sha256": "151c7ffb5e95d624d70c564cb04ac6b35761aaedf653cc1e8f12b2d70cd64f32"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_62_TRAFFIC_AND_VEHICLES.pdf",
+   "bytes": 200670,
+   "sha256": "96957a3f9869f2c0243cc65f310790ac8672cde9818086de3a0a55ce960b370d"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_63_-65_Reserved.pdf",
+   "bytes": 49832,
+   "sha256": "654c80f1e1f3071013ffacdbdf6e4623b0c48ba554b6f2984f178dfed6fbe1a9"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_66_UTILITIES.pdf",
+   "bytes": 165692,
+   "sha256": "5e005e32a3ceaa5b98e4bebd71faf80421ec8fdc39a37462288cea6c20f37cb5"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_67_-_69_Reserved.pdf",
+   "bytes": 49004,
+   "sha256": "a7f4b3f2bafe17eea914fc2eb49e95ab08e56b6950bffe94c90486a482d7e9f6"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_6_ALCOHOLIC_BEVERAGES.pdf",
+   "bytes": 104968,
+   "sha256": "816d8ee36d6e4c4acf07c93f64337ba28ebe1d7ce1ff797ba27ddc490452e6f1"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_70_ZONING.pdf",
+   "bytes": 3079901,
+   "sha256": "2320af1634d2ccb564361f899dc319aa7e5b76adc43ab82d275a8cad335b585b"
+  },
+  {
+   "file": "data/raw/local/east-tawakoni-city/Chapter_7_-_9__Reserved.pdf",
+   "bytes": 48407,
+   "sha256": "e1a51d44c8e74f933990a9387ee5cae0665c35040facbee30858d80792716f20"
+  }
+ ]
+}

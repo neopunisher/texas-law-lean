@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Delivery of less than one gram of a Penalty Group 1 substance is a state jail felony (§ 481.112(b))  
   `HS.ControlledSubstanceDelivery.gradeOn committed delivery.group delivery.weight = some (some Grade.stateJail)`
-  — dated rule: checked against the text in force on 2014-01-01; the 37 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
+  — dated rule: checked against the text in force on 2014-01-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; and 13 more
 - ✓ proved: The band is § 481.112(b)  
   `HS.ControlledSubstanceDelivery.subOn committed delivery.group delivery.weight =
   some HS.ControlledSubstanceDelivery.Sub.b`
-  — dated rule: checked against the text in force on 2014-01-01; the 37 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
+  — dated rule: checked against the text in force on 2014-01-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; and 13 more
 - ✓ proved: Governed by §§ 481.112–481.114 as in force from 1 September 2011 (version v2011)  
   `HS.ControlledSubstanceDelivery.versionOn committed = some HS.ControlledSubstanceDelivery.Version.v2011`
-  — dated rule: checked against the text in force on 2014-01-01; the 37 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
+  — dated rule: checked against the text in force on 2014-01-01; the 38 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; and 13 more
 
 ## TxLaw.Rules.HS.ControlledSubstanceDelivery
 
@@ -47,7 +47,7 @@ date 2014 1 1
 | `ControlledSubstanceDelivery.versionOn` | `some (HS.ControlledSubstanceDelivery.Version.v2011)` | The version in force on day `d`: the latest that took effect on or before it. |
 | `ControlledSubstanceDelivery.punishedAsOn` | `some { min := Term.days 180, max := Term.years 2, fine := 10000 }` | The punishment for a set of facts, with § 481.1122 where it then applied. |
 
-**Amended since 2014-01-01** (the offense was committed (not stated; before the 2015 appeal)); rows that take no date read today's text: 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; 2015-09-01 S.B. 236: HS 481.134; 2016-09-01 S.B. 195: HS 481.002; 2017-01-01 H.B. 2299: PE 12.35; 2019-06-10 H.B. 1325: HS 481.002; 2019-09-01 H.B. 2174: HS 481.002; 2021-09-01 S.B. 768: HS 481.002, HS 481.1123, HS 481.115, HS 481.134, HS 481.140, HS 481.141; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.1161, HS 481.117, HS 481.118; 2021-09-01 H.B. 1540: HS 481.134; and 4 more
+**Amended since 2014-01-01** (the offense was committed (not stated; before the 2015 appeal)); rows that take no date read today's text: 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; 2015-09-01 S.B. 236: HS 481.134; 2016-09-01 S.B. 195: HS 481.002; 2017-01-01 H.B. 2299: PE 12.35; 2019-06-10 H.B. 1325: HS 481.002; 2019-09-01 H.B. 2174: HS 481.002; 2021-09-01 S.B. 768: HS 481.002, HS 481.1123, HS 481.115, HS 481.134, HS 481.140, HS 481.141; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.1161, HS 481.117, HS 481.118; and 5 more
 
 Open questions these results assume an answer to:
 

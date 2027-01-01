@@ -1,79 +1,344 @@
 {
   "TRCP": {
     "name": "Texas Rules of Civil Procedure",
-    "rules": 569,
-    "statute_citations": 24,
-    "resolved": 21,
-    "not_found": 3
+    "rules": 633,
+    "rule_refs": 594,
+    "group_refs": 28,
+    "rule_refs_missing": 7,
+    "statute_citations": 118,
+    "resolved": 113,
+    "resolved_sections": 89,
+    "resolved_chapters": 24,
+    "not_found": 5,
+    "rule_refs_other_bodies": 7,
+    "group_headings": [
+      "500",
+      "501",
+      "502",
+      "503",
+      "504",
+      "505",
+      "506",
+      "507",
+      "508",
+      "509",
+      "510"
+    ],
+    "repeal_notes": [
+      "78a",
+      "660"
+    ]
   },
   "TRAP": {
     "name": "Texas Rules of Appellate Procedure",
-    "rules": 82,
-    "statute_citations": 16,
-    "resolved": 16
+    "rules": 81,
+    "rule_refs": 242,
+    "group_refs": 0,
+    "rule_refs_missing": 3,
+    "statute_citations": 71,
+    "resolved": 71,
+    "resolved_sections": 64,
+    "resolved_chapters": 7,
+    "not_found": 0,
+    "rule_refs_other_bodies": 1,
+    "group_headings": [],
+    "repeal_notes": []
   },
   "TRE": {
     "name": "Texas Rules of Evidence",
-    "rules": 76,
-    "statute_citations": 4,
-    "resolved": 4
+    "rules": 75,
+    "rule_refs": 61,
+    "group_refs": 0,
+    "rule_refs_missing": 1,
+    "statute_citations": 41,
+    "resolved": 40,
+    "resolved_sections": 35,
+    "resolved_chapters": 5,
+    "not_found": 1,
+    "rule_refs_other_bodies": 3,
+    "group_headings": [],
+    "repeal_notes": []
   },
   "TRJA": {
     "name": "Texas Rules of Judicial Administration",
     "rules": 17,
-    "statute_citations": 16,
-    "resolved": 16
+    "rule_refs": 60,
+    "group_refs": 0,
+    "rule_refs_missing": 0,
+    "statute_citations": 57,
+    "resolved": 57,
+    "resolved_sections": 39,
+    "resolved_chapters": 18,
+    "not_found": 0,
+    "group_headings": [],
+    "repeal_notes": []
   },
   "TDRPC": {
     "name": "Texas Disciplinary Rules of Professional Conduct",
-    "rules": 56
+    "rules": 56,
+    "rule_refs": 306,
+    "group_refs": 0,
+    "rule_refs_missing": 3,
+    "statute_citations": 5,
+    "resolved": 5,
+    "resolved_sections": 3,
+    "resolved_chapters": 2,
+    "not_found": 0,
+    "rule_refs_other_bodies": 2,
+    "group_headings": [],
+    "repeal_notes": []
   },
   "TRDP": {
     "name": "Texas Rules of Disciplinary Procedure",
     "rules": 142,
-    "statute_citations": 5,
-    "resolved": 5
+    "rule_refs": 75,
+    "group_refs": 0,
+    "rule_refs_missing": 0,
+    "statute_citations": 11,
+    "resolved": 11,
+    "resolved_sections": 6,
+    "resolved_chapters": 5,
+    "not_found": 0,
+    "group_headings": [],
+    "repeal_notes": []
   },
   "CJC": {
     "name": "Texas Code of Judicial Conduct",
     "rules": 8,
-    "statute_citations": 1,
-    "resolved": 1
+    "rule_refs": 1,
+    "group_refs": 0,
+    "rule_refs_missing": 0,
+    "statute_citations": 9,
+    "resolved": 9,
+    "resolved_sections": 9,
+    "resolved_chapters": 0,
+    "not_found": 0,
+    "group_headings": [],
+    "repeal_notes": []
   },
   "BYPASS": {
     "name": "Rules for judicial bypass of parental notification",
     "rules": 21,
-    "statute_citations": 40,
-    "resolved": 40
+    "rule_refs": 31,
+    "group_refs": 2,
+    "rule_refs_missing": 0,
+    "statute_citations": 57,
+    "resolved": 57,
+    "resolved_sections": 29,
+    "resolved_chapters": 28,
+    "not_found": 0,
+    "group_headings": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "repeal_notes": []
   },
   "JUDGE_DISCIPLINE": {
     "name": "Disciplinary rules for judges and judicial candidates",
     "rules": 18,
-    "statute_citations": 9,
-    "resolved": 9
+    "rule_refs": 36,
+    "group_refs": 0,
+    "rule_refs_missing": 0,
+    "statute_citations": 19,
+    "resolved": 19,
+    "resolved_sections": 12,
+    "resolved_chapters": 7,
+    "not_found": 0,
+    "group_headings": [],
+    "repeal_notes": []
   },
   "EFILE_CRIM": {
     "name": "Statewide rules governing electronic filing in criminal cases",
-    "rules": 22
+    "rules": 22,
+    "rule_refs": 12,
+    "group_refs": 0,
+    "rule_refs_missing": 0,
+    "statute_citations": 3,
+    "resolved": 3,
+    "resolved_sections": 3,
+    "resolved_chapters": 0,
+    "not_found": 0,
+    "group_headings": [],
+    "repeal_notes": []
   },
   "citation_faults": [
     {
       "set": "TRCP",
+      "rule": "166a",
+      "code": "CP",
+      "target": "10.006",
+      "in_comment": true,
+      "reason": "Stale, in the 1997 comment (\"Tex Civ. Prac. & Rem. Code \u00a7\u00a7 9.001-10.006\"). CPRC \u00a7 10.006 was repealed by H.B. 16, 89th Leg., 2nd C.S., \u00a7 12.10(1); chapter 10 now ends at \u00a7 10.005."
+    },
+    {
+      "set": "TRCP",
       "rule": "201",
       "code": "CP",
-      "target": "20.002"
+      "target": "20.002",
+      "in_comment": true,
+      "reason": "Stale, in the 1999 comment (\"Rule 201.2 is based on Section 20.002 of the Civil Practice and Remedies Code\"). The state's file for chapter 20 holds only \u00a7 20.001, so this is not a parse fault. When \u00a7 20.002 left the code is not established here: no downloaded session law repeals it, and \u00a7 20.001's source note does not say."
+    },
+    {
+      "set": "TRCP",
+      "rule": "216",
+      "code": "GV",
+      "target": "51.604",
+      "in_comment": true,
+      "reason": "Stale, in the 1990 comment (additional jury fees, \"e.g., Texas Government Code \u00a7 51.604\"). Gov't Code \u00a7 51.604 was repealed by S.B. 41, 87th Leg., effective January 1, 2022."
     },
     {
       "set": "TRCP",
       "rule": "308a",
       "code": "FA",
-      "target": "14"
+      "target": "14",
+      "in_comment": false,
+      "reason": "Stale, in the rule's own words, twice (\"as provided under Chapter 14, Family Code\"). The Family Code was recodified in 1995 (Acts 1995, 74th Leg., ch. 20), which replaced the title that held chapter 14 with Title 5. Motions to enforce child support and possession orders are now in chapter 157 (\u00a7 157.001)."
     },
     {
       "set": "TRCP",
       "rule": "308a",
       "code": "FA",
-      "target": "14"
+      "target": "14",
+      "in_comment": false,
+      "reason": "Stale, in the rule's own words, twice (\"as provided under Chapter 14, Family Code\"). The Family Code was recodified in 1995 (Acts 1995, 74th Leg., ch. 20), which replaced the title that held chapter 14 with Title 5. Motions to enforce child support and possession orders are now in chapter 157 (\u00a7 157.001)."
+    },
+    {
+      "set": "TRE",
+      "rule": "412",
+      "code": "CR",
+      "target": "38.872",
+      "in_comment": true,
+      "reason": "A misprint in the 2025 comment: \"article 38.872\" for art. 38.372, \"Evidence of Victim's Past Sexual Behavior\", added by S.B. 535, 89th Leg., the bill the comment names."
+    }
+  ],
+  "missing_rule_refs": [
+    {
+      "set": "TRCP",
+      "rule": "18a",
+      "target_set": "TRCP",
+      "target": "528",
+      "in_comment": true,
+      "reason": "Stale, in a comment: Rule 528 was among Rules 523-591, repealed in 2013.",
+      "words": "25 of the Government Code governs statutory probate courts, Rule 528 governs justice courts, and Chapter 29 of the Government Code governs m"
+    },
+    {
+      "set": "TRCP",
+      "rule": "18b",
+      "target_set": "TRCP",
+      "target": "528",
+      "in_comment": true,
+      "reason": "Stale, in a comment: Rule 528 was among Rules 523-591, repealed in 2013.",
+      "words": "25 of the Government Code governs statutory probate courts, Rule 528 governs justice courts, and Chapter 29 of the Government Code governs m"
+    },
+    {
+      "set": "TRCP",
+      "rule": "21",
+      "target_set": "TRCP",
+      "target": "72",
+      "in_comment": true,
+      "reason": "History, in a comment: Rule 72 was consolidated into Rule 21.",
+      "words": "otions on all parties and to consolidate notice and service Rules 21, 72 and 73. Comment to 2023 changes: Rule 21(b) is amended to clarify r"
+    },
+    {
+      "set": "TRCP",
+      "rule": "21",
+      "target_set": "TRCP",
+      "target": "73",
+      "in_comment": true,
+      "reason": "History, in a comment: Rule 73 was consolidated into Rule 21.",
+      "words": "otions on all parties and to consolidate notice and service Rules 21, 72 and 73. Comment to 2023 changes: Rule 21(b) is amended to clarify r"
+    },
+    {
+      "set": "TRCP",
+      "rule": "75b",
+      "target_set": "TRCP",
+      "target": "379",
+      "in_comment": false,
+      "reason": "Stale, in the rule's own words (paragraph (b)): there is no Rule 379; the rules on the record on appeal moved to the Rules of Appellate Procedure.",
+      "words": "inal exhibits to an appellate court under the provisions of Rule 379 or to otherwise discharge the duties imposed by law upon said court rep"
+    },
+    {
+      "set": "TRCP",
+      "rule": "500.9",
+      "target_set": "TRCP",
+      "target": "500.10",
+      "in_comment": true,
+      "reason": "A misnumbering in the comment to 500.9: \"New Rule 500.10\". Part V has no Rule 500.10.",
+      "words": "ort closure. Notes and Comments Comment to 2023 change: New Rule 500.10 clarifies procedures for appearances at court proceedings. Paragraph"
+    },
+    {
+      "set": "TRCP",
+      "rule": "510.19",
+      "target_set": "TRCP",
+      "target": "501.5",
+      "in_comment": false,
+      "reason": "Defect in the rule's own words (510.19(e)): notice is to be served \"using a method approved under Rule 501.5\". Rule 501 ends at 501.4, \"Service of Papers Other Than Citation\".",
+      "words": "e appeal on all other parties using a method approved under Rule 501.5. (f) No Default on Appeal Without Compliance With Rule. No judgment m"
+    },
+    {
+      "set": "TRAP",
+      "rule": "28",
+      "target_set": "TRAP",
+      "target": "283",
+      "in_comment": true,
+      "reason": "A misprint in a comment: \"New Rule 283\" for 28.3 (checked on the page image).",
+      "words": "or obtaining permission to appeal from the trial court. New Rule 283 applies only to appeals in cases that were filed in the trial court on "
+    },
+    {
+      "set": "TRAP",
+      "rule": "28",
+      "target_set": "TRAP",
+      "target": "28.2",
+      "in_comment": true,
+      "reason": "History, in comments: Rule 28.2 is repealed, as the 2023 comment says.",
+      "words": "ere filed in the trial court on or after September 1, 2011. Rule 28.2 applies only to appeals in cases that were filed in the trial court be"
+    },
+    {
+      "set": "TRAP",
+      "rule": "28",
+      "target_set": "TRAP",
+      "target": "28.2",
+      "in_comment": true,
+      "reason": "History, in comments: Rule 28.2 is repealed, as the 2023 comment says.",
+      "words": "ns for review in the Supreme Court. Comment to 2023 change: Rule 28.2 is repealed. Rule 28.3 is amended to implement sections 51.014(g) and "
+    },
+    {
+      "set": "TRE",
+      "rule": "101",
+      "target_set": "TRE",
+      "target": "1101",
+      "in_comment": true,
+      "reason": "History, in a comment: Rule 1101 of the former Rules of Criminal Evidence.",
+      "words": "ule 1101(a). In the prior Criminal Rules, both Rule 101 and Rule 1101 dealt with the same thing \u2013 the applicability of the rules. Thus, Rule"
+    },
+    {
+      "set": "TDRPC",
+      "rule": "1.05",
+      "target_set": "TRE",
+      "target": "5.03",
+      "in_comment": false,
+      "reason": "Stale, in 1.05(a) and its comment: \"Rule 5.03 of the Texas Rules of Criminal Evidence\". Those rules were merged into the Texas Rules of Evidence; the lawyer-client privilege is Rule 503.",
+      "words": " privilege of Rule 503 of the Texas Rules of Evidence or of Rule 5.03 of the Texas Rules of Criminal Evidence or by the principles of attorn"
+    },
+    {
+      "set": "TDRPC",
+      "rule": "1.05",
+      "target_set": "TRE",
+      "target": "5.03",
+      "in_comment": true,
+      "reason": "Stale, in 1.05(a) and its comment: \"Rule 5.03 of the Texas Rules of Criminal Evidence\". Those rules were merged into the Texas Rules of Evidence; the lawyer-client privilege is Rule 503.",
+      "words": "(l) Texas Rules of Civil Evidence (Tex. R. Civ. Evid.), and Rule 5.03(d)(1), Texas Rules of Criminal Evidence (Tex R. Crim. Evid.), indicate"
+    },
+    {
+      "set": "TDRPC",
+      "rule": "3.01",
+      "target_set": "TDRPC",
+      "target": "11",
+      "in_comment": true,
+      "reason": "Not a citation of these rules: the comment means Federal Rule of Civil Procedure 11, named in the sentence before.",
+      "words": " in this Rule. A lawyer must prepare all filings subject to Rule 11 in accordance with its requirements. See Rule 3.04(c)(1)."
     }
   ]
 }

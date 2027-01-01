@@ -48,6 +48,36 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       judgmentBarsClaims := __src.judgmentBarsClaims }) =
   some true`
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 150.002 on 2020-01-02
+
+Text: current text with 88R/HB02007F (eff. 2023-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 88R/HB02007F: The change in law made by this Act applies only to an action commenced on or after the effective date of this Act. An action commenced before the effective date of this Act is governed by the law as it existed immediately before the effective date of this Act, and that law is continued in effect for that purpose.
+
+```text
+Sec. 150.002. CERTIFICATE OF MERIT. (a) In any action or arbitration proceeding for damages arising out of the provision of professional services by a licensed or registered professional, a claimant shall be required to file with the complaint an affidavit of a third-party licensed architect, licensed professional engineer, registered landscape architect, or registered professional land surveyor who:
+(1) is competent to testify;
+(2) holds the same professional license or registration as the defendant; and
+(3) practices in the area of practice of the defendant and offers testimony based on the person's:
+(A) knowledge;
+(B) skill;
+(C) experience;
+(D) education;
+(E) training; and
+(F) practice.
+(b) The affidavit shall set forth specifically for each theory of recovery for which damages are sought, the negligence, if any, or other action, error, or omission of the licensed or registered professional in providing the professional service, including any error or omission in providing advice, judgment, opinion, or a similar professional skill claimed to exist and the factual basis for each such claim. The third-party licensed architect, licensed professional engineer, registered landscape architect, or registered professional land surveyor shall be licensed or registered in this state and actively engaged in the practice of architecture, engineering, or surveying.
+(c) The contemporaneous filing requirement of Subsection (a) shall not apply to any case in which the period of limitation will expire within 10 days of the date of filing and, because of such time constraints, a claimant has alleged that an affidavit of a third-party licensed architect, licensed professional engineer, registered landscape architect, or registered professional land surveyor could not be prepared. In such cases, the claimant shall have 30 days after the filing of the complaint to supplement the pleadings with the affidavit. The trial court may, on motion, after hearing and for good cause, extend such time as it shall determine justice requires.
+(d) The defendant shall not be required to file an answer to the complaint and affidavit until 30 days after the filing of such affidavit.
+(e) A claimant's failure to file the affidavit in accordance with this section shall result in dismissal of the complaint against the defendant. This dismissal may be with prejudice.
+(f) An order granting or denying a motion for dismissal is immediately appealable as an interlocutory order.
+(g) This statute shall not be construed to extend any applicable period of limitation or repose.
+(h) This statute does not apply to any suit or action for the payment of fees arising out of the provision of professional services.
+```
+
 ## TxLaw.Rules.CP.CertificateOfMerit
 
 Facts as formalized:

@@ -28,6 +28,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 1975-01-02; the 35 later amendments to its sections are accounted for
   — other cited sections amended since: 1975-09-01 (act): PE 1.07; 1977-08-29 (act): PE 1.07; 1979-08-27 (act): PE 1.07; 1979-09-01 (act): PE 1.07; and 18 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 29.02 on 1975-01-02
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 29.03 on 1975-01-02
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 30.02 on 1975-01-02
+
+Unavailable: 76R ch. 727 (eff. 1999-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.PE.RobberyAndBurglary
 
 Facts as formalized:

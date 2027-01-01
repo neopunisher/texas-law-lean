@@ -20,6 +20,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `policeMayApproach decided false true false false true = false`
   — dated rule: checked against the text in force on 1985-06-19; the 25 later amendments to its sections are accounted for
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 15.17 on 1985-06-19
+
+Unavailable: 77R ch. 906 (eff. 2002-01-01): not on disk or not parsed for this section.
+
+### CR 35.16 on 1985-06-19
+
+Unavailable: 74R ch. 76 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### CR 44.01 on 1985-06-19
+
+Unavailable: 78R ch. 13 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
 Facts as formalized:

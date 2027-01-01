@@ -32,6 +32,32 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2010-06-01 and not accounted for: 2011-06-17 S.B. 1616: CR 38.43; 2011-09-01 S.B. 1303: CR 38.43; 2013-09-01 S.B. 1292: CR 38.43; 2015-09-01 H.B. 1549: CR 38.43; 2015-09-01 S.B. 1287: CR 38.43; 2019-09-01 H.B. 8: CR 38.43; and 1 more
   — other cited sections amended since: 2011-09-01 H.B. 1573: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 S.B. 122: CR 64.01, CR 64.035, CR 64.04; 2011-09-01 H.B. 3000: GV 411.1471; 2011-09-01 S.B. 1636: GV 411.151; and 16 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 38.43 on 2010-06-01
+
+Text: the text struck and kept by 82R/SB01616F (eff. 2011-06-17, SECTION 1), the first change after 2010-06-01; not checked against later versions (82R/SB01303F (eff. 2011-09-01, SECTION 27.002): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between)).
+
+```text
+Art. 38.43. PRESERVATION OF EVIDENCE CONTAINING BIOLOGICAL MATERIAL. (a) In a criminal case in which a defendant is convicted, the attorney representing the state, a clerk, or any other officer in possession of evidence described by Subsection (b) shall ensure the preservation of the evidence.
+(b) This article applies to evidence that:
+(1) was in the possession of the state during the prosecution of the case; and
+(2) at the time of conviction was known to contain biological material that if subjected to scientific testing would more likely than not:
+(A) establish the identity of the person committing the offense; or
+(B) exclude a person from the group of persons who could have committed the offense.
+(c) Except as provided by Subsection (d), material required to be preserved under this article must be preserved:
+(1) until the inmate is executed, dies, or is released on parole, if the defendant was convicted of a capital felony; or
+(2) until the defendant dies, completes the defendant's sentence, or is released on parole or mandatory supervision, if the defendant is sentenced to a term of confinement or imprisonment.
+(d) The attorney representing the state, clerk, or other officer in possession of evidence described by Subsection (b) may destroy the evidence, but only if the attorney, clerk, or officer by mail notifies the defendant, the last attorney of record for the defendant, and the convicting court of the decision to destroy the evidence and a written objection is not received by the attorney, clerk, or officer from the defendant, attorney of record, or court before the 91st day after the later of the following dates:
+(1) the date on which the attorney representing the state, clerk, or other officer receives proof that the defendant received notice of the planned destruction of evidence; or
+(2) the date on which notice of the planned destruction of evidence is mailed to the last attorney of record for the defendant.
+(e) To the extent of any conflict, this article controls over Article 2.21.
+(f)(1) This subsection applies only to evidence described by Subsection (b) that was used to prosecute and convict a defendant of an offense under Chapter 19, 21, or 22, Penal Code, if on conviction of the offense the defendant was sentenced to a term of imprisonment of 10 years or more.
+(2) In a county with a population less than 100,000, the attorney representing the state, clerk, or other officer in possession of any evidence to which this subsection applies shall ensure the preservation of the evidence by promptly delivering the evidence to the Department of Public Safety for storage in accordance with Section 411.052, Government Code, and department rules.
+```
+
 ## TxLaw.Rules.CR.DnaTesting
 
 Facts as formalized:

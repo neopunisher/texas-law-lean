@@ -26,6 +26,44 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2020-03-17 and not accounted for: 2024-02-06 S.B. 4: PE 38.04
   — other cited sections amended since: 2021-09-01 S.B. 576: PE 20.05; 2021-09-01 H.B. 1069: PE 46.01; 2021-09-01 H.B. 957: PE 46.01; 2021-09-01 H.B. 3665: TN 541.201; and 7 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 38.04 on 2020-03-17
+
+Text: current text with 883/SB00004F (eff. 2024-02-06, SECTION 11) undone; each step matched the text.
+
+> Transition, SECTION 12 of 883/SB00004F: The changes in law made by this Act apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act i …
+
+```text
+Sec. 38.04. EVADING ARREST OR DETENTION. (a) A person commits an offense if he intentionally flees from a person he knows is a peace officer or federal special investigator attempting lawfully to arrest or detain him.
+Text of subsection as amended by Acts 2011, 82nd Leg., R.S., Ch. 839 (H.B. 3423), Sec. 4, and Ch. 391 (S.B. 496), Sec. 1
+(b) An offense under this section is a Class A misdemeanor, except that the offense is:
+(1) a state jail felony if:
+(A) the actor has been previously convicted under this section; or
+(B) the actor uses a vehicle or watercraft while the actor is in flight and the actor has not been previously convicted under this section;
+(2) a felony of the third degree if:
+(A) the actor uses a vehicle or watercraft while the actor is in flight and the actor has been previously convicted under this section; or
+(B) another suffers serious bodily injury as a direct result of an attempt by the officer or investigator from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(3) a felony of the second degree if another suffers death as a direct result of an attempt by the officer or investigator from whom the actor is fleeing to apprehend the actor while the actor is in flight.
+Text of subsection as amended by Acts 2011, 82nd Leg., R.S., Ch. 920 (S.B. 1416), Sec. 3
+(b) An offense under this section is a Class A misdemeanor, except that the offense is:
+(1) a state jail felony if the actor has been previously convicted under this section;
+(2) a felony of the third degree if:
+(A) the actor uses a vehicle while the actor is in flight;
+(B) another suffers serious bodily injury as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(C) the actor uses a tire deflation device against the officer while the actor is in flight; or
+(3) a felony of the second degree if:
+(A) another suffers death as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(B) another suffers serious bodily injury as a direct result of the actor's use of a tire deflation device while the actor is in flight.
+(c) In this section:
+(1) "Vehicle" has the meaning assigned by Section 541.201, Transportation Code.
+(2) "Tire deflation device" has the meaning assigned by Section 46.01.
+(3) "Watercraft" has the meaning assigned by Section 49.01.
+(d) A person who is subject to prosecution under both this section and another law may be prosecuted under either or both this section and the other law.
+```
+
 ## TxLaw.Rules.PE.EvadingArrest
 
 Facts as formalized:

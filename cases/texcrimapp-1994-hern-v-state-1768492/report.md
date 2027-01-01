@@ -13,19 +13,37 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Punished as a third degree felony  
   `punishment hern = Punishment.forGrade Grade.third`
   — amended since 1992-07-10 and not accounted for: 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; 2003-09-01 (act): PE 12.42; and 14 more
-  — other cited sections amended since: 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 20.04, PE 22.011, PE 22.021, PE 30.02; and 94 more
+  — other cited sections amended since: 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 20.04, PE 22.011, PE 22.021, PE 30.02; and 96 more
 - ◌ stale, holds under today's text: Twenty years exceeds the maximum, so the conviction is void  
   `(match punishment hern with
   | Punishment.forGrade g => noShorter (maxConfinement g) pronounced
   | x => true) =
   false`
   — amended since 1992-07-10 and not accounted for: 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; 2003-09-01 (act): PE 12.42; and 14 more
-  — other cited sections amended since: 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 20.04, PE 22.011, PE 22.021, PE 30.02; and 94 more
+  — other cited sections amended since: 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 20.04, PE 22.011, PE 22.021, PE 30.02; and 96 more
 - ◌ stale, holds under today's text: Trial court's admonishment: a second degree range, up to 20 years  
   `punishment hern = Punishment.forGrade Grade.second`
   — the rules give `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third)`; the rejected result was `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)`
   — amended since 1992-07-10 and not accounted for: 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; 2003-09-01 (act): PE 12.42; and 14 more
-  — other cited sections amended since: 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 20.04, PE 22.011, PE 22.021, PE 30.02; and 94 more
+  — other cited sections amended since: 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.41, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 20.04, PE 22.011, PE 22.021, PE 30.02; and 96 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 12.35 on 1992-07-10
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 12.42 on 1992-07-10
+
+Unavailable: 82R/HB00003F (eff. 2011-09-01, SECTION 3): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PE 12.425 on 1992-07-10
+
+Not in force: added by 82R/HB03384F (eff. 2011-09-01, SECTION 5).
+
+> Transition, SECTION 7 of 82R/HB03384F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -71,7 +89,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 2` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 1992-07-10** (the plea; the offense was committed on or before this day); rows that take no date read today's text: 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 12.41, PE 12.42, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 12.42, PE 20.04, PE 22.011, PE 22.021, PE 30.02; 1996-01-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42; 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 91 more
+**Amended since 1992-07-10** (the plea; the offense was committed on or before this day); rows that take no date read today's text: 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 12.41, PE 12.42, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 12.42, PE 20.04, PE 22.011, PE 22.021, PE 30.02; 1996-01-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42; 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; and 93 more
 
 Open questions these results assume an answer to:
 

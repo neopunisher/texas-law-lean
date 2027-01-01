@@ -52,6 +52,13 @@ CODE_BY_WORDS.update({
 })
 
 SEC_WORD = {"CR": "Art.", "CN": "Art.", "CV": "Art."}
+# the rules of court a block under Rules/Court/ lists in `courtCites`: how each is cited
+COURT_RULES = {"TRCP": "Tex. R. Civ. P.", "TRAP": "Tex. R. App. P.", "TRE": "Tex. R. Evid.",
+               "TRJA": "Tex. R. Jud. Admin.", "TDRPC": "Tex. Disciplinary R. Prof'l Conduct",
+               "TRDP": "Tex. R. Disciplinary P.", "CJC": "Tex. Code Jud. Conduct, Canon",
+               "BYPASS": "Tex. Parental Notification R.",
+               "JUDGE_DISCIPLINE": "Tex. R. Removal or Retirement of Judges",
+               "EFILE_CRIM": "Tex. R. Elec. Filing Crim. Cases"}
 
 
 def code_title(code):
@@ -486,7 +493,9 @@ class Block:
         if not rec:
             return None
         word = SEC_WORD.get(code, "§")
-        if code == "CN":
+        if code in COURT_RULES:
+            cite = f"{COURT_RULES[code]} {label}"
+        elif code == "CN":
             a, s = label.split(".", 1)
             cite = f"Tex. Const. art. {a}, § {s}"
         else:
@@ -654,7 +663,7 @@ class Block:
         lines = self.src.split("\n")
         for i, d in enumerate(self.decls):
             body = "\n".join(lines[d["start"] - 1:d["end"]])
-            if d["name"] in ("cites", "countyCites", "houstonCites", "items"):
+            if d["name"] in ("cites", "courtCites", "countyCites", "houstonCites", "items"):
                 for c, l in CITE_PAIR.findall(body):
                     k = self.add_state(c, l)
                     if k:

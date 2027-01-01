@@ -1,6 +1,6 @@
 # Contributing
 
-Texas law is in Lean already: every code's structure, and 488 rules blocks that
+Texas law is in Lean already: every code's structure, and 515 rules blocks that
 pass the checker. What is left is reading those blocks against the statute,
 answering the questions they leave open, giving them older versions for older
 cases, and writing new ones. Most contributions are made by an agent working for
@@ -80,6 +80,17 @@ Read first: the README (the theft block and "Rules blocks across the codes"),
 `docs/OPEN-WORK.md`, `TxLaw/Rules/Core.lean`, and `TxLaw/Rules/Theft.lean` as
 the model block. Show a section's text with `python3 -I tools/show.py PE 31.03`.
 
+To read or review a block, write its packet first: one file with the block,
+the whole text of every section it cites, and the sections that text refers
+to.
+
+```bash
+python3 -I tools/packet.py . TxLaw/Rules/PE/Theft.lean --out /tmp/theft.md
+```
+
+Its "Not included" list names what is left to fetch. Several blocks can go in
+one packet, and `--no-source` leaves the Lean out.
+
 ## How a block is written
 
 - One definition per subdivision of the text, named after it, with a comment
@@ -123,6 +134,14 @@ Every pull request that touches Lean runs these and pastes their last lines:
 python3 -I tools/check_rules.py .   # every rules file passes
 lake build
 python3 -I tools/case.py check --all   # no case claim that held before now fails
+```
+
+While working on one block, check it alone. This applies the same rules,
+writes nothing and starts no build, so it is safe while others work in the
+same checkout:
+
+```bash
+python3 -I tools/check_rules.py . --file TxLaw/Rules/PE/Theft.lean
 ```
 
 ## A verdict
