@@ -37,6 +37,39 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `mayTransfer reversed ProceedTo.adjudication = true ∧ mayTransfer reversed ProceedTo.anyStep = false`
   — amended since 2021-04-01 and not accounted for: 2021-09-01 S.B. 2049: FA 54.02
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### FA 54.02 on 2021-04-01
+
+Text: current text with 87R/SB02049F (eff. 2021-09-01, SECTION 3) undone; each step matched the text.
+
+```text
+Sec. 54.02. WAIVER OF JURISDICTION AND DISCRETIONARY TRANSFER TO CRIMINAL COURT. (a) The juvenile court may waive its exclusive original jurisdiction and transfer a child to the appropriate district court or criminal district court for criminal proceedings if:
+(1) the child is alleged to have violated a penal law of the grade of felony;
+(2) the child was:
+(A) 14 years of age or older at the time he is alleged to have committed the offense, if the offense is a capital felony, an aggravated controlled substance felony, or a felony of the first degree, and no adjudication hearing has been conducted concerning that offense; or
+(B) 15 years of age or older at the time the child is alleged to have committed the offense, if the offense is a felony of the second or third degree or a state jail felony, and no adjudication hearing has been conducted concerning that offense; and
+(3) after a full investigation and a hearing, the juvenile court determines that there is probable cause to believe that the child before the court committed the offense alleged and that because of the seriousness of the offense alleged or the background of the child the welfare of the community requires criminal proceedings.
+(b) The petition and notice requirements of Sections 53.04, 53.05, 53.06, and 53.07 of this code must be satisfied, and the summons must state that the hearing is for the purpose of considering discretionary transfer to criminal court.
+(c) The juvenile court shall conduct a hearing without a jury to consider transfer of the child for criminal proceedings.
+(d) Prior to the hearing, the juvenile court shall order and obtain a complete diagnostic study, social evaluation, and full investigation of the child, his circumstances, and the circumstances of the alleged offense.
+(e) At the transfer hearing the court may consider written reports from probation officers, professional court employees, or professional consultants in addition to the testimony of witnesses. At least five days prior to the transfer hearing, the court shall provide the attorney for the child and the prosecuting attorney with access to all written matter to be considered by the court in making the transfer decision. The court may order counsel not to reveal items to the child or the child's parent, guardian, or guardian ad litem if such disclosure would materially harm the treatment and rehabilitation of the child or would substantially decrease the likelihood of receiving information from the same or similar sources in the future.
+(f) In making the determination required by Subsection (a) of this section, the court shall consider, among other matters:
+(1) whether the alleged offense was against person or property, with greater weight in favor of transfer given to offenses against the person;
+(2) the sophistication and maturity of the child;
+(3) the record and previous history of the child; and
+(4) the prospects of adequate protection of the public and the likelihood of the rehabilitation of the child by use of procedures, services, and facilities currently available to the juvenile court.
+(g) If the petition alleges multiple offenses that constitute more than one criminal transaction, the juvenile court shall either retain or transfer all offenses relating to a single transaction. Except as provided by Subsection (g-1), a child is not subject to criminal prosecution at any time for any offense arising out of a criminal transaction for which the juvenile court retains jurisdiction.
+(g-1) A child may be subject to criminal prosecution for an offense committed under Chapter 19 or Section 49.08, Penal Code, if:
+(1) the offense arises out of a criminal transaction for which the juvenile court retained jurisdiction over other offenses relating to the criminal transaction; and
+(2) on or before the date the juvenile court retained jurisdiction, one or more of the elements of the offense under Chapter 19 or Section 49.08, Penal Code, had not occurred.
+(h) If the juvenile court waives
+```
+
+Cut at 4000 of 11558 characters; all of it: `python3 -I tools/session_laws.py . text FA 54.02 2021-04-01`
+
 ## TxLaw.Rules.FA.JuvenileTransfer
 
 Facts as formalized:

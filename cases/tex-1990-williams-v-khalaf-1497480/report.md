@@ -24,6 +24,30 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1980-09-17 and not accounted for: 1985-09-01 (act): CP 16.001, CP 16.002, CP 16.003, CP 16.004, CP 16.051; 1987-09-01 (act): CP 16.001; 1995-06-15 (act): CP 16.003; 1995-08-28 (act): CP 16.002; 1997-05-01 (act): CP 16.003; 1999-08-30 (act): CP 16.004; and 1 more
   — other cited sections amended since: 1982-01-01 (act): TX 33.54; 1983-09-01 (act): PE 22.011; 1985-09-01 (act): CP 1.002, CP 16.022, CP 16.027, CP 16.028, CP 16.062, CP 16.063, CP 16.072, GV 311.002, GV 311.005, GV 311.014, GV 311.021, GV 311.026, PE 22.011; 1987-09-01 (act): CP 1.002, CP 16.022, PE 22.011; and 32 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 16.001 on 1980-09-17
+
+Unavailable: 70R ch. 1049 (eff. 1987-09-01): not on disk or not parsed for this section.
+
+### CP 16.002 on 1980-09-17
+
+Unavailable: 74R ch. 1017 (eff. 1995-08-28): not on disk or not parsed for this section.
+
+### CP 16.003 on 1980-09-17
+
+Unavailable: 75R ch. 26 (eff. 1997-05-01): not on disk or not parsed for this section.
+
+### CP 16.004 on 1980-09-17
+
+Unavailable: 76R ch. 950 (eff. 1999-08-30): not on disk or not parsed for this section.
+
+### CP 16.051 on 1980-09-17
+
+Unavailable: 69R ch. 959 (eff. 1985-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CP.CivilLimitations
 
 Facts as formalized:

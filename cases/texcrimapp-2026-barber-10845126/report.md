@@ -27,6 +27,53 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — the rules give `false`; the rejected result was `true`
   — amended since 2022-10-31 and not accounted for: 2025-09-01 H.B. 75: CR 15.17; 2025-09-01 S.B. 1610: CR 15.17; 2025-09-01 S.B. 1896: CR 15.17; 2025-09-01 S.B. 9: CR 44.01
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 15.17 on 2022-10-31
+
+Text: current text with 89R/SB01610F (eff. 2025-09-01, SECTION 11), 89R/HB00075F (eff. 2025-09-01, SECTION 1), 89R/SB01896F (eff. 2025-09-01, SECTION 3) undone; each step matched the text.
+
+> Transition, SECTION 5 of 89R/SB01896F: The change in law made by this Act applies only to a person who is arrested on or after the effective date of this Act. A person arrested before the effective date of this Act is governed by the law in effect on the date the person was arrested, and the former law is continued in effect for that purpose.
+
+```text
+Art. 15.17. DUTIES OF ARRESTING OFFICER AND MAGISTRATE. (a) In each case enumerated in this Code, the person making the arrest or the person having custody of the person arrested shall without unnecessary delay, but not later than 48 hours after the person is arrested, take the person arrested or have him taken before some magistrate of the county where the accused was arrested or, to provide more expeditiously to the person arrested the warnings described by this article, before a magistrate in any other county of this state. The arrested person may be taken before the magistrate in person or the image of the arrested person may be presented to the magistrate by means of a videoconference. The magistrate shall inform in clear language the person arrested, either in person or through a videoconference, of the accusation against him and of any affidavit filed therewith, of his right to retain counsel, of his right to remain silent, of his right to have an attorney present during any interview with peace officers or attorneys representing the state, of his right to terminate the interview at any time, and of his right to have an examining trial. The magistrate shall also inform the person arrested of the person's right to request the appointment of counsel if the person cannot afford counsel. The magistrate shall inform the person arrested of the procedures for requesting appointment of counsel. If applicable, the magistrate shall inform the person that the person may file the affidavit described by Article 17.028(f). If the person does not speak and understand the English language or is deaf, the magistrate shall inform the person in a manner consistent with Articles 38.30 and 38.31, as appropriate. The magistrate shall ensure that reasonable assistance in completing the necessary forms for requesting appointment of counsel is provided to the person at the same time. If the person arrested is indigent and requests appointment of counsel and if the magistrate is authorized under Article 26.04 to appoint counsel for indigent defendants in the county, the magistrate shall appoint counsel in accordance with Article 1.051. If the magistrate is not authorized to appoint counsel, the magistrate shall without unnecessary delay, but not later than 24 hours after the person arrested requests appointment of counsel, transmit, or cause to be transmitted to the court or to the courts' designee authorized under Article 26.04 to appoint counsel in the county, the forms requesting the appointment of counsel. The magistrate shall also inform the person arrested that he is not required to make a statement and that any statement made by him may be used against him. The magistrate shall allow the person arrested reasonable time and opportunity to consult counsel and shall, after determining whether the person is currently on bail for a separate criminal offense and whether the bail decision is subject to Article 17.027, admit the person arrested to bail if allowed by law. A record of the communication between the arrested person and the magistrate shall be made. The record shall be preserved until the earlier of the following dates: (1) the date on which the pretrial hearing ends; or (2) the 91st day after the date on which the record is made if the person is charged with a misdemeanor or the 120th day after the date on which the record is made if the person is charged with a felony. For purposes of this subsection, "videoconference" means a two-way electronic communication of image and sound between the arrested person and the magistrate and includes secure Internet videoconferencing.
+(a-1) If a magistrate is provided written or electronic notice of credible information that may establish reasonable cause to believe that a person brought before the magistrate has a mental illness or is a person with an intellectual disability, the magistrate shall conduct the proceedings described by Article 16.22 or 17.032, as appropriate.
+(b) After an accused c
+```
+
+Cut at 4000 of 7463 characters; all of it: `python3 -I tools/session_laws.py . text CR 15.17 2022-10-31`
+
+### CR 44.01 on 2022-10-31
+
+Text: current text with 89R/SB00009F (eff. 2025-09-01, SECTION 15) undone; each step matched the text.
+
+> Transition, SECTION 21 of 89R/SB00009F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Art. 44.01. APPEAL BY STATE. (a) The state is entitled to appeal an order of a court in a criminal case if the order:
+(1) dismisses an indictment, information, or complaint or any portion of an indictment, information, or complaint;
+(2) arrests or modifies a judgment;
+(3) grants a new trial;
+(4) sustains a claim of former jeopardy;
+(5) grants a motion to suppress evidence, a confession, or an admission, if jeopardy has not attached in the case and if the prosecuting attorney certifies to the trial court that the appeal is not taken for the purpose of delay and that the evidence, confession, or admission is of substantial importance in the case; or
+(6) is issued under Chapter 64.
+(b) The state is entitled to appeal a sentence in a case on the ground that the sentence is illegal.
+(c) The state is entitled to appeal a ruling on a question of law if the defendant is convicted in the case and appeals the judgment.
+(d) The prosecuting attorney may not make an appeal under Subsection (a) or (b) of this article later than the 20th day after the date on which the order, ruling, or sentence to be appealed is entered by the court.
+(e) The state is entitled to a stay in the proceedings pending the disposition of an appeal under Subsection (a) or (b) of this article.
+(f) The court of appeals shall give precedence in its docket to an appeal filed under Subsection (a) or (b) of this article. The state shall pay all costs of appeal under Subsection (a) or (b) of this article, other than the cost of attorney's fees for the defendant.
+(g) If the state appeals pursuant to this article and the defendant is on bail, he shall be permitted to remain at large on the existing bail. If the defendant is in custody, he is entitled to reasonable bail, as provided by law, unless the appeal is from an order which would terminate the prosecution, in which event the defendant is entitled to release on personal bond.
+(h) The Texas Rules of Appellate Procedure apply to a petition by the state to the Court of Criminal Appeals for review of a decision of a court of appeals in a criminal case.
+(i) In this article, "prosecuting attorney" means the county attorney, district attorney, or criminal district attorney who has the primary responsibility of prosecuting cases in the court hearing the case and does not include an assistant prosecuting attorney.
+(j) Nothing in this article is to interfere with the defendant's right to appeal under the procedures of Article 44.02. The defendant's right to appeal under Article 44.02 may be prosecuted by the defendant where the punishment assessed is in accordance with Subchapter C, Chapter 42A, as well as any other punishment assessed in compliance with Article 44.02.
+(k) The state is entitled to appeal an order granting relief to an applicant for a writ of habeas corpus under Article 11.072.
+(l) The state is entitled to appeal an order entered under:
+(1) Subchapter G or H, Chapter 62, that exempts a person from complying with the requirements of Chapter 62; and
+(2) Subchapter I, Chapter 62, that terminates a person's obligation to register under Chapter 62.
+```
+
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
 Facts as formalized:

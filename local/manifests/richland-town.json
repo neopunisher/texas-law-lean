@@ -1,0 +1,14 @@
+{
+ "id": "richland-town",
+ "name": "Richland town",
+ "url": "https://www.richlandtexas.gov/media/cfbbdrye/2026-code-of-ordinances.pdf",
+ "edition": "2026 Code of Ordinances as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/richland-town/2026-code-of-ordinances.pdf",
+   "bytes": 8554115,
+   "sha256": "9b9d28c514ff594df870996d0e3466dc934d6efae335b09b435cdb960026e1a4"
+  }
+ ]
+}

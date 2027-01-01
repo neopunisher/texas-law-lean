@@ -23,6 +23,37 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1995-08-26 and not accounted for: 1997-09-01 (act): AL 106.06; 2001-09-01 (act): AL 106.06; 2003-09-01 (act): AL 2.03; 2005-09-01 H.B. 2868: AL 2.02; 2011-09-01 H.B. 3474: AL 106.06; 2011-09-01 S.B. 1331: AL 106.06; and 4 more
   — other cited sections amended since: 1997-09-01 (act): AL 106.03; 2005-06-18 S.B. 1255: AL 1.04; 2005-09-01 S.B. 1465: AL 106.03; 2007-09-01 S.B. 1257: AL 1.04; and 10 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### AL 106.06 on 1995-08-26
+
+Unavailable: 77R ch. 1097 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### AL 106.16 on 1995-08-26
+
+Not in force: added by 84R/HB00909F (eff. 2015-09-01, SECTION 3).
+
+> Transition, SECTION 4 of 84R/HB00909F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect at the time the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+### AL 2.02 on 1995-08-26
+
+Text: current text with 79R/HB02868F (eff. 2005-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 79R/HB02868F: The change in law made by this Act applies only to a cause of action that accrues on or after the effective date of this Act. A cause of action that accrues before the effective date of this Act is governed by the law in effect immediately before that date, and that law is continued in effect for that purpose.
+
+```text
+Sec. 2.02. CAUSES OF ACTION. (a) This chapter does not affect the right of any person to bring a common law cause of action against any individual whose consumption of an alcoholic beverage allegedly resulted in causing the person bringing the suit to suffer personal injury or property damage.
+(b) Providing, selling, or serving an alcoholic beverage may be made the basis of a statutory cause of action under this chapter and may be made the basis of a revocation proceeding under Section 6.01(b) of this code upon proof that:
+(1) at the time the provision occurred it was apparent to the provider that the individual being sold, served, or provided with an alcoholic beverage was obviously intoxicated to the extent that he presented a clear danger to himself and others; and
+(2) the intoxication of the recipient of the alcoholic beverage was a proximate cause of the damages suffered.
+```
+
+### AL 2.03 on 1995-08-26
+
+Unavailable: 78R ch. 456 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.AL.FurnishingAlcoholAndDramShop
 
 Facts as formalized:

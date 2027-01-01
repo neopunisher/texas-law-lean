@@ -20,3 +20,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2011-07-19 and not accounted for: 2011-09-01 H.B. 1646: CR 11.071; 2013-05-18 S.B. 354: CR 11.07, CR 11.071; 2013-09-01 H.B. 833: CR 11.07; 2015-09-01 S.B. 1743: CR 11.071; 2021-09-01 H.B. 3774: CR 11.07; 2023-09-01 H.B. 3474: CR 11.07; and 1 more
   — other cited sections amended since: 2013-09-01 S.B. 344: CR 11.073; 2015-09-01 H.B. 3724: CR 11.073
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 11.07 on 2011-07-19
+
+Unavailable: 88R/SB01516F (eff. 2023-09-01, SECTION 20): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 6 of 83R/SB00354F: The changes in law made by this Act apply only to a legal document delivered, filed, or served on or after the effective date of this Act. A legal document delivered, filed, or served before the effective date of this Act is governed by the law in effect before the effective date of this Act, and the former law is continued in effect for that purpose.
+
+### CR 11.071 on 2011-07-19
+
+Unavailable: 84R/SB01743F (eff. 2015-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 2 of 82R/HB01646F: The change in law made by this Act applies to a subsequent application for a writ of habeas corpus filed on or after January 1, 2012. A subsequent application filed before January 1, 2012, is covered by the law in effect when the application was filed, and the former law is continued in effect for that purpose.
+

@@ -15,6 +15,64 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2008-01-04 and not accounted for: 2009-09-01 (act): EL 253.153; 2009-09-01 H.B. 4060: EL 253.153; 2019-06-02 H.B. 3233: EL 253.155, EL 253.157
   — other cited sections amended since: 2011-09-01 H.B. 2817: EL 253.167; 2015-09-01 S.B. 1703: EL 1.006; 2019-06-02 H.B. 3233: EL 253.152, EL 253.1541, EL 253.158, EL 253.159, EL 253.1601, EL 253.162, EL 253.1621, EL 253.167, EL 253.171, EL 253.176; 2019-09-01 H.B. 2586: EL 251.001; and 3 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### EL 253.153 on 2008-01-04
+
+Text: current text with 81R/HB04060F (eff. 2009-09-01, SECTION 1) undone; each step matched the text; INCOMPLETE: the former text of (c), since repealed, is left out.
+
+> Transition, SECTION 3 of 81R/HB04060F: Section 253.153, Election Code, as amended by this Act, applies only to a political contribution accepted on or after September 1, 2009. A political contribution accepted before September 1, 2009, is governed by the law in effect at the time the contribution was accepted.
+
+```text
+Sec. 253.153. CONTRIBUTION PROHIBITED EXCEPT DURING ELECTION PERIOD. (a) A judicial candidate or officeholder, a specific-purpose committee for supporting or opposing a judicial candidate, or a specific-purpose committee for assisting a judicial officeholder may not knowingly accept a political contribution except during the period:
+(1) beginning on:
+(A) the 210th day before the date an application for a place on the ballot or for nomination by convention for the office is required to be filed, if the election is for a full term; or
+(B) the later of the 210th day before the date an application for a place on the ballot or for nomination by convention for the office is required to be filed or the date a vacancy in the office occurs, if the election is for an unexpired term; and
+(2) ending on the 120th day after the date of:
+(A) the general election for state and county officers, if the candidate or officeholder has an opponent in the general election;
+(B) except as provided by Subsection (c), the runoff primary election, if the candidate or officeholder is a candidate in the runoff primary election and does not have an opponent in the general election; or
+(C) except as provided by Subsection (c), the general primary election, if the candidate or officeholder is not a candidate in the runoff primary election and does not have an opponent in the general election.
+(b) Subsection (a)(2) does not apply to a political contribution that was made and accepted with the intent that it be used to defray expenses incurred in connection with an election contest.
+(c) [former text not printed: repealed by 81R/HB04060F]
+(d) A person who violates this section is liable for a civil penalty not to exceed three times the amount of the political contributions accepted in violation of this section.
+```
+
+### EL 253.155 on 2008-01-04
+
+Text: current text with 86R/HB03233F (eff. 2019-06-02, SECTION 4) undone; each step matched the text; INCOMPLETE: the former text of (d), since repealed, is left out.
+
+```text
+Sec. 253.155. CONTRIBUTION LIMITS. (a) Subject to Section 253.1621, a judicial candidate or officeholder may not, except as provided by Subsection (c), knowingly accept political contributions from a person that in the aggregate exceed the limits prescribed by Subsection (b) in connection with each election in which the person is involved.
+(b) The contribution limits are:
+(1) for a statewide judicial office, $5,000; or
+(2) for any other judicial office:
+(A) $1,000, if the population of the judicial district is less than 250,000;
+(B) $2,500, if the population of the judicial district is 250,000 to one million; or
+(C) $5,000, if the population of the judicial district is more than one million.
+(c) This section does not apply to a political contribution made by a general-purpose committee.
+(d) [former text not printed: repealed by 86R/HB03233F]
+(e) A person who receives a political contribution that violates Subsection (a) shall return the contribution to the contributor not later than the later of:
+(1) the last day of the reporting period in which the contribution is received; or
+(2) the fifth day after the date the contribution is received.
+(f) A person who violates this section is liable for a civil penalty not to exceed three times the amount of the political contributions accepted in violation of this section.
+```
+
+### EL 253.157 on 2008-01-04
+
+Text: current text with 86R/HB03233F (eff. 2019-06-02, SECTION 5) undone; each step matched the text; INCOMPLETE: the former text of (a), (d), (e), since repealed, is left out.
+
+```text
+Sec. 253.157. LIMIT ON CONTRIBUTION BY LAW FIRM OR MEMBER OR GENERAL-PURPOSE COMMITTEE OF LAW FIRM. (a) [former text not printed: repealed by 86R/HB03233F]
+(b) A person who receives a political contribution that violates Subsection (a) shall return the contribution to the contributor not later than the later of:
+(1) the last day of the reporting period in which the contribution is received; or
+(2) the fifth day after the date the contribution is received.
+(c) A person who fails to return a political contribution as required by Subsection (b) is liable for a civil penalty not to exceed three times the total amount of political contributions accepted from the law firm, members of the law firm, or general-purpose committees established or controlled by the law firm in connection with the election.
+(d) [former text not printed: repealed by 86R/HB03233F]
+(e) [former text not printed: repealed by 86R/HB03233F]
+```
+
 ## TxLaw.Rules.EL.JudicialContributionLimits
 
 Facts as formalized:

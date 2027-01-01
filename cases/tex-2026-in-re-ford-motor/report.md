@@ -57,6 +57,85 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `Rule91a.mandamusIssues true (claims.any fun c => Rule91a.mustDismiss motion c) benefitsOutweigh = false`
   — the rules give `true`; the rejected result was `false`
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 22.01 on 2024-01-01
+
+Text: current text with 89R/SB01610F (eff. 2025-09-01, SECTION 3), 89R/SB00482F (eff. 2025-09-01, SECTION 2), 883/SB00004F (eff. 2024-02-06, SECTION 6) undone; each step matched the text.
+
+> Transition, SECTION 12 of 883/SB00004F: The changes in law made by this Act apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act i …
+
+```text
+Sec. 22.01. ASSAULT. (a) A person commits an offense if the person:
+(1) intentionally, knowingly, or recklessly causes bodily injury to another, including the person's spouse;
+(2) intentionally or knowingly threatens another with imminent bodily injury, including the person's spouse; or
+(3) intentionally or knowingly causes physical contact with another when the person knows or should reasonably believe that the other will regard the contact as offensive or provocative.
+(b) An offense under Subsection (a)(1) is a Class A misdemeanor, except that the offense is a felony of the third degree if the offense is committed against:
+(1) a person the actor knows is a public servant while the public servant is lawfully discharging an official duty, or in retaliation or on account of an exercise of official power or performance of an official duty as a public servant;
+(2) a person whose relationship to or association with the defendant is described by Section 71.0021(b), 71.003, or 71.005, Family Code, if:
+(A) it is shown on the trial of the offense that the defendant has been previously convicted of an offense that was committed:
+(i) against a person whose relationship to or association with the defendant is described by Section 71.0021(b), 71.003, or 71.005, Family Code; and
+(ii) under:
+(a) this chapter, Chapter 19, or Section 20.03, 20.04, 21.11, or 25.11;
+(b) Section 25.07, if the applicable violation was based on the commission of family violence as described by Subsection (a)(1) of that section; or
+(c) Section 25.072, if any of the applicable violations were based on the commission of family violence as described by Section 25.07(a)(1); or
+(B) the offense is committed by intentionally, knowingly, or recklessly impeding the normal breathing or circulation of the blood of the person by applying pressure to the person's throat or neck or by blocking the person's nose or mouth;
+(3) a person who contracts with government to perform a service in a facility described by Section 1.07(a)(14), Penal Code, or Section 51.02(13) or (14), Family Code, or an employee of that person:
+(A) while the person or employee is engaged in performing a service within the scope of the contract, if the actor knows the person or employee is authorized by government to provide the service; or
+(B) in retaliation for or on account of the person's or employee's performance of a service within the scope of the contract;
+(4) a person the actor knows is a security officer while the officer is performing a duty as a security officer;
+(5) a person the actor knows is emergency services personnel while the person is providing emergency services;
+(6) a person the actor knows is a process server while the person is performing a duty as a process server;
+(7) a pregnant individual to force the individual to have an abortion;
+(8) a person the actor knows is pregnant at the time of the offense; or
+(9) a person the actor knows is hospital personnel while the person is located on hospital property, including all land and buildings owned or leased by the hospital.
+(b-1) Notwithstanding Subsections (b) and (c), an offense under Subsection (a) is a felony of the third degree if the offense is committed:
+(1) by an actor who is committed to a civil commitment facility; and
+(2) against:
+(A) a person the actor knows is an officer or employee of the Texas Civil Commitment Office:
+(i) while the officer or employee is lawfully discharging an official duty; or
+(ii) in retaliation for or on account of an exercise of official power or performance of an official duty by the officer or employee; or
+(B) a person the actor knows is contracting with the state to perform a service in a civil commitment facility or an employee of that person:
+(i) while the person or employee is engaged in performing a service within the scope of the contract; or
+(ii) in retaliation for or on account of the person's or employee's performance of a service within the scope of the contract.
+(b-2) Notwithstanding Subsec
+```
+
+Cut at 4000 of 9102 characters; all of it: `python3 -I tools/session_laws.py . text PE 22.01 2024-01-01`
+
+### PE 22.02 on 2024-01-01
+
+Text: current text with 89R/SB01610F (eff. 2025-09-01, SECTION 5), 89R/SB03031F (eff. 2025-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 2 of 89R/SB03031F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 22.02. AGGRAVATED ASSAULT. (a) A person commits an offense if the person commits assault as defined in Sec. 22.01 and the person:
+(1) causes serious bodily injury to another, including the person's spouse; or
+(2) uses or exhibits a deadly weapon during the commission of the assault.
+(b) An offense under this section is a felony of the second degree, except that the offense is a felony of the first degree if:
+(1) the actor uses a deadly weapon during the commission of the assault and causes:
+(A) serious bodily injury to a person whose relationship to or association with the defendant is described by Section 71.0021(b), 71.003, or 71.005, Family Code; or
+(B) a traumatic brain or spine injury to another that results in a persistent vegetative state or irreversible paralysis;
+(2) regardless of whether the offense is committed under Subsection (a)(1) or (a)(2), the offense is committed:
+(A) by a public servant acting under color of the servant's office or employment;
+(B) against a person the actor knows is a public servant while the public servant is lawfully discharging an official duty, or in retaliation or on account of an exercise of official power or performance of an official duty as a public servant;
+(C) in retaliation against or on account of the service of another as a witness, prospective witness, informant, or person who has reported the occurrence of a crime;
+(D) against a person the actor knows is a process server while the person is performing a duty as a process server; or
+(E) against a person the actor knows is a security officer while the officer is performing a duty as a security officer;
+(3) the actor is in a motor vehicle, as defined by Section 501.002, Transportation Code, and:
+(A) knowingly discharges a firearm at or in the direction of a habitation, building, or vehicle;
+(B) is reckless as to whether the habitation, building, or vehicle is occupied; and
+(C) in discharging the firearm, causes serious bodily injury to any person; or
+(4) the actor commits the assault as part of a mass shooting.
+(c) The actor is presumed to have known the person assaulted was a public servant or a security officer if the person was wearing a distinctive uniform or badge indicating the person's employment as a public servant or status as a security officer.
+(d) In this section:
+(1) "Process server" has the meaning assigned by Section 156.001, Government Code.
+(2) "Security officer" means a commissioned security officer as defined by Section 1702.002, Occupations Code, or a noncommissioned security officer registered under Section 1702.221, Occupations Code.
+```
+
 ## TxLaw.Rules.OC.ManufacturerDealerControl
 
 Facts as formalized:

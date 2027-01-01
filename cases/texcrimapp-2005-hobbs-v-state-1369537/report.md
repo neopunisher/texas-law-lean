@@ -12,16 +12,49 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ◌ stale, holds under today's text: Evading arrest with a vehicle used during the flight is a state jail felony (the court's footnote 1, first printed (b))  
   `PE.EvadingArrest.grade conduct PE.EvadingArrest.Version.v1 flight = some Grade.stateJail`
-  — amended since 2002-06-01 and not accounted for: 2009-09-01 H.B. 221: PE 38.04; 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04; 2011-09-01 S.B. 496: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — amended since 2002-06-01 and not accounted for: 2009-09-01 H.B. 221: PE 38.04; 2011 H.B. 3423: PE 38.04; 2011 S.B. 1416: PE 38.04; 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04; 2011-09-01 S.B. 496: PE 38.04; and 2 more
   — other cited sections amended since: 2003-09-01 (act): PE 12.42, TN 541.201; 2005-09-01 H.B. 1267: TN 541.201; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; and 44 more
 - ◌ stale, holds under today's text: Under the second printed (b) the same flight is still a felony  
   `(PE.EvadingArrest.bDash1 PE.EvadingArrest.Version.v2 flight).isFelony = true`
-  — amended since 2002-06-01 and not accounted for: 2009-09-01 H.B. 221: PE 38.04; 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04; 2011-09-01 S.B. 496: PE 38.04; 2013-09-01 S.B. 1093: PE 38.04; 2024-02-06 S.B. 4: PE 38.04
+  — amended since 2002-06-01 and not accounted for: 2009-09-01 H.B. 221: PE 38.04; 2011 H.B. 3423: PE 38.04; 2011 S.B. 1416: PE 38.04; 2011-09-01 H.B. 3423: PE 38.04; 2011-09-01 S.B. 1416: PE 38.04; 2011-09-01 S.B. 496: PE 38.04; and 2 more
   — other cited sections amended since: 2003-09-01 (act): PE 12.42, TN 541.201; 2005-09-01 H.B. 1267: TN 541.201; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; and 44 more
 - ✓ proved: Entering the attached woodshed with intent to continue that offense is burglary  
   `PE.RobberyAndBurglary.burglaryOn committed entry = true`
   — dated rule: checked against the text in force on 2002-06-01; the 17 later amendments to its sections are accounted for
   — other cited sections amended since: 2003-09-01 (act): PE 1.07; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; 2009-09-01 S.B. 1969: PE 1.07; and 9 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 38.04 on 2002-06-01
+
+Text: current text with 883/SB00004F (eff. 2024-02-06, SECTION 11), 83R/SB01093F (eff. 2013-09-01, SECTION 22.001), 82R/SB01416F (eff. 2011-09-01, SECTION 3), 82R/HB03423F (eff. 2011-09-01, SECTION 4), 82R/SB00496F (eff. 2011-09-01, SECTION 1), 81R/HB00221F (eff. 2009-09-01, SECTION 4) undone; each step matched the text.
+
+> Transition, SECTION 5 of 81R/HB00221F: Section 9, Article 42.01, Code of Criminal Procedure, and Article 42.0198, Code of Criminal Procedure, as added by this Act, apply only to a judgment of conviction entered on or after the effective date of this Act.
+
+```text
+Sec. 38.04. EVADING ARREST OR DETENTION. (a) A person commits an offense if he intentionally flees from a person he knows is a peace officer attempting lawfully to arrest or detain him.
+Text of subsection as amended by Acts 2011, 82nd Leg., R.S., Ch. 839 (H.B. 3423), Sec. 4, and Ch. 391 (S.B. 496), Sec. 1
+(b) An offense under this section is a Class B misdemeanor, except that the offense is:
+(1) a state jail felony if the actor uses a vehicle while the actor is in flight and the actor has not been previously convicted under this section;
+(B) the actor uses a vehicle or watercraft while the actor is in flight and the actor has not been previously convicted under this section;
+(2) a felony of the third degree if:
+(A) the actor uses a vehicle or watercraft while the actor is in flight and the actor has been previously convicted under this section; or
+(B) another suffers serious bodily injury as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(3) a felony of the second degree if another suffers death as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight.
+Text of subsection as amended by Acts 2011, 82nd Leg., R.S., Ch. 920 (S.B. 1416), Sec. 3
+(b) An offense under this section is a Class A misdemeanor, except that the offense is:
+(1) a state jail felony if:
+(A) the actor has been previously convicted under this section; or
+(2) a felony of the third degree if:
+(A) the actor uses a vehicle while the actor is in flight and the actor has been previously convicted under this section; or
+(B) another suffers serious bodily injury as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight; or
+(3) a felony of the second degree if another suffers death as a direct result of an attempt by the officer from whom the actor is fleeing to apprehend the actor while the actor is in flight.
+(c) In this section, "vehicle" has the meaning assigned by Section 541.201, Transportation Code.
+(3) "Watercraft" has the meaning assigned by Section 49.01.
+(d) A person who is subject to prosecution under both this section and another law may be prosecuted under either or both this section and the other law.
+```
 
 ## TxLaw.Rules.PE.EvadingArrest
 
@@ -65,7 +98,7 @@ Facts as formalized:
 | `EvadingArrest.v2_b3B` | `false` | V2 (b)(3)(B): second degree if "another suffers serious bodily injury as a direct result of the actor's use of a tire deflation device". No officer named. |
 | `EvadingArrest.harmonized` | `Grade.third (max Term.years 10, fine ≤ $10000)` | One candidate rule: take the higher grade either version gives. This is not a harmonization in the § 311.025(b) sense where the versions conflict: on a first vehicle flight it does not give effect to both, it picks V2 (`harmonized_sides_with_v2`). Not adopted anywhere below as *the* answer. |
 
-**Amended since 2002-06-01** (the offense was committed (date not stated; 2002 stands in)); rows that take no date read today's text: 2003-09-01 (act): PE 12.42, TN 541.201; 2005-09-01 H.B. 1267: TN 541.201; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 3167: PE 46.01; 2007-09-01 H.B. 3190: TN 541.201; 2007-09-01 S.B. 11: TN 541.201; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34, PE 12.42; 2009-09-01 H.B. 221: PE 38.04; 2009-09-01 H.B. 4456: PE 46.01; 2009-09-01 H.B. 1831: TN 541.201; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42; and 39 more
+**Amended since 2002-06-01** (the offense was committed (date not stated; 2002 stands in)); rows that take no date read today's text: 2003-09-01 (act): PE 12.42, TN 541.201; 2005-09-01 H.B. 1267: TN 541.201; 2007-09-01 H.B. 8: PE 12.35, PE 12.42; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 3167: PE 46.01; 2007-09-01 H.B. 3190: TN 541.201; 2007-09-01 S.B. 11: TN 541.201; 2009-09-01 S.B. 1969: PE 12.33, PE 12.34, PE 12.42; 2009-09-01 H.B. 221: PE 38.04; 2009-09-01 H.B. 4456: PE 46.01; 2009-09-01 H.B. 1831: TN 541.201; 2011 H.B. 3423: PE 38.04; and 41 more
 
 Open questions these results assume an answer to:
 

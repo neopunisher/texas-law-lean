@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: With the one alleged prior the punishment is life or 15 to 99 years  
   `punishmentOn committed eoca = some (Punishment.lifeOrTerm 15)`
-  — dated rule: checked against the text in force on 2019-06-01; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 30 more
+  — dated rule: checked against the text in force on 2019-06-01; the 51 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 32 more
 - ✓ proved: The minimum confinement for the offense as charged is 15 years  
   `floorOn committed eoca = some (Term.years 15)`
-  — dated rule: checked against the text in force on 2019-06-01; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 30 more
+  — dated rule: checked against the text in force on 2019-06-01; the 51 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 32 more
 - ✓ proved: The single prior adds nothing to the minimum  
   `floorOn committed eoca =
   floorOn committed
@@ -26,18 +26,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       c3shown := __src.c3shown, c4shown := __src.c4shown, civillyCommitted := __src.civillyCommitted,
       ownFloorYears := __src.ownFloorYears, c2AListedSince := __src.c2AListedSince,
       c2BListedSince := __src.c2BListedSince, c4ListedSince := __src.c4ListedSince })`
-  — dated rule: checked against the text in force on 2019-06-01; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 30 more
+  — dated rule: checked against the text in force on 2019-06-01; the 51 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 32 more
 - ✓ rejected by the court; the rules agree: The parties' belief: life or 25 to 99 years, the habitual range of § 12.42(d)  
   `punishmentOn committed eoca = some (Punishment.lifeOrTerm 25)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15)`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 2019-06-01; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 30 more
+  — dated rule: checked against the text in force on 2019-06-01; the 51 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 32 more
 - ✓ rejected by the court; the rules agree: The parties' belief: a 25-year minimum  
   `floorOn committed eoca = some (Term.years 25)`
   — the rules give `some (Term.years 15)`; the rejected result was `some (Term.years 25)`
-  — dated rule: checked against the text in force on 2019-06-01; the 49 later amendments to its sections are accounted for
-  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 30 more
+  — dated rule: checked against the text in force on 2019-06-01; the 51 later amendments to its sections are accounted for
+  — other cited sections amended since: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; and 32 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -92,7 +92,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 15` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 15` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2019-06-01** (the offense was committed (day not in the opinion; assumed)); rows that take no date read today's text: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 S.B. 768: CR 42A.054; 2021-09-01 H.B. 1540: CR 62.001, PE 20A.02; 2021-09-01 H.B. 375: CR 62.001, PE 20A.02, PE 21.02; 2021-09-01 S.B. 2049: FA 54.04, FA 54.05; 2021-09-01 H.B. 3521: PE 20A.02; 2021-09-01 S.B. 1831: PE 20A.02; and 23 more
+**Amended since 2019-06-01** (the offense was committed (day not in the opinion; assumed)); rows that take no date read today's text: 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; 2019-09-01 S.B. 20: CR 62.001, PE 20A.02; 2019-09-01 S.B. 1258: PE 1.07; 2019-09-01 H.B. 667: PE 22.011; 2019-09-01 S.B. 1259: PE 22.011; 2021-09-01 S.B. 768: CR 42A.054; 2021-09-01 H.B. 1540: CR 62.001, PE 20A.02; 2021-09-01 H.B. 375: CR 62.001, PE 20A.02, PE 21.02; 2021-09-01 S.B. 2049: FA 54.04, FA 54.05; 2021-09-01 H.B. 3521: PE 20A.02; 2021-09-01 S.B. 1831: PE 20A.02; and 25 more
 
 Open questions these results assume an answer to:
 

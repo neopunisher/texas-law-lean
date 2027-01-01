@@ -15,6 +15,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1985-09-12 and not accounted for: 1991-09-01 (act): CR 35.15; 2004-01-01 (act): CR 33.01; 2007-09-01 H.B. 1086: CR 33.011
   — other cited sections amended since: 1987-09-01 (act): GV 25.0007; 1989-08-28 (act): GV 311.025; 1991-09-01 (act): CR 35.26, CR 36.29; 1991-10-01 (act): GV 25.0007; and 10 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 33.01 on 1985-09-12
+
+Unavailable: 78R ch. 466 (eff. 2004-01-01): not on disk or not parsed for this section.
+
+### CR 33.011 on 1985-09-12
+
+Text: current text with 80R/HB01086F (eff. 2007-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 3 of 80R/HB01086F: The change in law made by this Act applies only to a trial commenced on or after the effective date of this Act. A trial commenced before the effective date of this Act is covered by the law in effect when the trial was commenced, and the former law is continued in effect for that purpose.
+
+```text
+Art. 33.011. ALTERNATE JURORS. (a) In district courts, the judge may direct that not more than four jurors in addition to the regular jury be called and impaneled to sit as alternate jurors. In county courts, the judge may direct that not more than two jurors in addition to the regular jury be called and impaneled to sit as alternate jurors.
+(b) Alternate jurors in the order in which they are called shall replace jurors who, prior to the time the jury retires to consider its verdict, become or are found to be unable or disqualified to perform their duties. Alternate jurors shall be drawn and selected in the same manner, shall have the same qualifications, shall be subject to the same examination and challenges, shall take the same oath, and shall have the same functions, powers, facilities, security, and privileges as regular jurors. An alternate juror who does not replace a regular juror shall be discharged after the jury retires to consider its verdict.
+```
+
+### CR 35.15 on 1985-09-12
+
+Unavailable: 72R ch. 652 (eff. 1991-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.JurySizeAndPeremptoryChallenges
 
 Facts as formalized:

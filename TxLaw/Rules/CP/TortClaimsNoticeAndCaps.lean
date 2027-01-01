@@ -187,8 +187,8 @@ def actualNoticeTiming : OpenQuestion where
   sections := [(.CP, "101.101")]
   question := "§ 101.101(c) names no time. Must the unit's actual notice come within the \
     period for formal notice?"
-  assumed := "Yes (`actualNotice`): (c) excuses a notice that was due by then. The case law \
-    has not been searched for this block."
+  assumed := "Yes (`actualNotice`): (c) excuses a notice that was due by then. Opinions say \
+    so in passing; no holding deciding it is recorded."
 
 theorem actualNoticeTiming_settled : Settled actualNoticeTiming := sorry
 
@@ -197,9 +197,21 @@ def charterPeriod : OpenQuestion where
   sections := [(.CP, "101.101")]
   question := "§ 101.101(b) ratifies a city's charter and ordinance notice provisions. Where \
     one sets a period, does it take the place of the six months of (a)?"
-  assumed := "Yes (`deadline`). The case law has not been searched for this block."
+  assumed := "Yes (`deadline`)."
 
-theorem charterPeriod_settled : Settled charterPeriod := sorry
+def charterPeriod_ruling : Ruling charterPeriod where
+  citation := "City of Houston v. Torres, 621 S.W.2d 588 (Tex. 1981)"
+  opinion := 2375709
+  court := .highest
+  words := "Since the evidence is undisputed that notice of the injury was not given to the City \
+    until over five months after the injury, we reverse the judgments of the lower courts and \
+    render judgment that Torres take nothing."
+  holding := "A city charter's shorter notice period governs: notice given within six months but \
+    after the charter's 90 days bars the claim, absent actual notice."
+  changed := false
+  currency := "Construed § 16 of former art. 6252-19, which ratified charter notice periods as \
+    § 101.101(b) does now; § 101.101 has not been amended since the 1985 codification, and \
+    City of San Antonio v. Tenorio, 543 S.W.3d 772, 775 (Tex. 2018), applies charter periods."
 
 end CaseLaw
 

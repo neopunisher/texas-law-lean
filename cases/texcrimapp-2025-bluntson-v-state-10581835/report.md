@@ -37,6 +37,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 2012-06-19; the 12 later amendments to its sections are accounted for
   — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2019-09-01 S.B. 1258: PE 1.07; 2023-09-01 H.B. 165: PE 1.07; 2025-01-01 H.B. 4504: PE 1.07
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.071 on 2012-06-19
+
+Unavailable: 832 ch. 2 (eff. 2013-07-22): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.CapitalSentencing
 
 Facts as formalized:

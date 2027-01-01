@@ -111,9 +111,14 @@ structure Filing where
   disabilityEnded : Option Day := none
   /-- The period is a statute of repose, such as the ten years for health care claims. -/
   repose : Bool := false
-  /-- The finding on whether suit after discovery (for a minor, after he could
-  sue) was filed within a reasonable time. -/
+  /-- The finding on whether suit after discovery was filed within a reasonable
+  time. -/
   delayReasonable : Option Bool := none
+  /-- For a former minor: the last day under the general tolling and limitations
+  statutes, which govern once the shorter period cannot be applied to him. For
+  personal injury that is two years after he turns 18 (Civ. Prac. & Rem. Code
+  §§ 16.001, 16.003; *Weiner v. Wasson*). `none`: not stated. -/
+  generalDeadline : Option Day := none
 
 /-- Is the claim barred, despite § 13? Open courts gives no help to a claim that
 is not from the common law, and none against a repose period (as *Walters v.
@@ -123,16 +128,18 @@ before the claimant could have discovered the injury, if suit then follows in a
 reasonable time (*Neagle v. Nelson*, 685 S.W.2d 11 (Tex. 1985); *Walters*). A
 discovery shortly before the deadline is treated as an opportunity to sue.
 
-**A choice:** § 13 protects the minor only while he cannot sue. Once he can, suit
-must follow in a reasonable time, as after discovery; a tolling statute may give
-longer and is not this question. -/
+Once a former minor can sue, he is not held to a reasonable time: the general
+tolling and limitations statutes apply (*Weiner v. Wasson*, 900 S.W.2d 316, 321
+(Tex. 1995); see `CaseLaw.timeAfterDisability_ruling`). -/
 def limitationsBars (f : Filing) : Option Bool :=
   if f.filed ≤ f.deadline then some false
   else if f.source != .commonLaw || f.repose then some true
   else if f.minorAtDeadline then
     match f.disabilityEnded with
     | none => some false
-    | some d => if f.filed ≤ d then some false else f.delayReasonable.map (!·)
+    | some d =>
+      if f.filed ≤ d then some false
+      else f.generalDeadline.map fun last => !decide (f.filed ≤ last)
   else if f.discoverable ≤ f.deadline then some true
   else f.delayReasonable.map (!·)
 
@@ -1005,13 +1012,16 @@ example :
       { closed := date 2018 1 1, principal := 100_000_00, fairMarketValue := 200_000_00,
         fees := 2_500_00 } = [.feeCap] := by decide
 
--- A former minor, of age in 1991, who sued in 2020: barred unless the delay was reasonable.
+-- *Weiner*: a former minor, of age on 1 June 1991, has the general statute's two years from
+-- then, whatever might be called a reasonable time: suit in May 1993 is in time, in 2020 not.
 #guard
   let f : Filing :=
     { source := .commonLaw, deadline := date 1990 1 1, filed := date 2020 1 1,
       discoverable := date 1988 1 1, minorAtDeadline := true,
       disabilityEnded := some (date 1991 6 1) }
-  limitationsBars f = none && limitationsBars { f with delayReasonable := some false } = some true
+  let g : Filing := { f with generalDeadline := some (date 1993 6 1) }
+  limitationsBars f = none && limitationsBars g = some true &&
+    limitationsBars { g with filed := date 1993 5 1, delayReasonable := some false } = some false
 
 -- A city takes a lot for a private company with no eminent domain power: not a public use.
 #guard
@@ -1148,8 +1158,9 @@ def timeAfterDisability : OpenQuestion where
   sections := [(.CN, "1.13")]
   question := "Once a minor whose claim the period would have cut off can sue, does \
     art. I § 13 protect the claim only for a reasonable time?"
-  assumed := "Yes: suit after `disabilityEnded` must be within a reasonable time \
-    (`delayReasonable`), as after a late discovery."
+  assumed := "No: once `disabilityEnded`, suit is in time until the last day the general \
+    tolling and limitations statutes allow (`generalDeadline`), not merely for a \
+    reasonable time."
 
 /-- `publicUseAllowed`. -/
 def publicUseByPublicUnderPrivateTitle : OpenQuestion where
@@ -1202,7 +1213,27 @@ def laterConsentValidatesLien : OpenQuestion where
     forfeiture under (Q)(xi)."
 
 theorem substantiallyAdvanceSurvives_settled : Settled substantiallyAdvanceSurvives := sorry
-theorem timeAfterDisability_settled : Settled timeAfterDisability := sorry
+/-- Weiner: fifteen when operated on, Wasson sued eighteen months after turning
+eighteen. The doctor argued that a minor has only a reasonable time after
+majority; the Supreme Court refused the rule and gave him two years. -/
+def timeAfterDisability_ruling : Ruling timeAfterDisability where
+  citation := "Weiner v. Wasson, 900 S.W.2d 316, 321 (Tex. 1995)"
+  opinion := 1751631
+  court := .highest
+  words := "Weiner urges us to hold that minors have only a reasonable time after attaining \
+    age eighteen to bring suit. We decline to do so. Rather than fashioning a rule of our \
+    own making and applying it to minor plaintiffs, we think it is more appropriate to \
+    look to the general limitations provisions enacted by the Legislature ... We therefore \
+    hold that Wasson had two years after attaining age eighteen to bring suit"
+  holding := "Where art. I § 13 keeps a limitations statute from running against a minor, \
+    the minor is not limited to a reasonable time after turning eighteen: the general \
+    tolling and limitations statutes (Civ. Prac. & Rem. Code §§ 16.001, 16.003) apply, \
+    which give two years for personal injury."
+  changed := true
+  currency := "Art. I § 13 has not been amended since 1876. The health care statute struck \
+    in Weiner (art. 4590i § 10.01) was replaced in 2003 by § 74.251, which does not touch \
+    the refusal of a reasonable-time rule. § 16.003 has been amended since, and the period \
+    for personal injury is still two years."
 theorem publicUseByPublicUnderPrivateTitle_settled :
     Settled publicUseByPublicUnderPrivateTitle := sorry
 theorem criminalJurisdictionByStatuteBefore1981_settled :

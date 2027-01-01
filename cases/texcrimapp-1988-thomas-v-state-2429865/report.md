@@ -13,15 +13,35 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The limitation period for this theft is five years from commission  
   `CR.CriminalLimitations.periodOf offense = CR.CriminalLimitations.Period.fromCommission 5`
   — amended since 1984-12-15 and not accounted for: 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; 1991-09-01 (act): CR 12.01; 1995-09-01 (act): CR 12.01; 1997-09-01 (act): CR 12.01, CR 12.03; 1999-09-01 (act): CR 12.01; and 40 more
-  — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-08-28 (act): GV 311.005; and 153 more
+  — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-08-28 (act): GV 311.005; and 159 more
 - ◌ stale, holds under today's text: The alleged date, 15 December 1984, is within limitations  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) dates = true`
   — amended since 1984-12-15 and not accounted for: 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; 1991-09-01 (act): CR 12.01; 1995-09-01 (act): CR 12.01; 1997-09-01 (act): CR 12.01, CR 12.03; 1999-09-01 (act): CR 12.01; and 40 more
-  — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-08-28 (act): GV 311.005; and 153 more
+  — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-08-28 (act): GV 311.005; and 159 more
 - ◌ stale, holds under today's text: A date earlier within the five years before the indictment is also within limitations  
   `CR.CriminalLimitations.timely (CR.CriminalLimitations.periodOf offense) earlier = true`
   — amended since 1984-12-15 and not accounted for: 1985-08-26 (act): CR 12.01; 1987-09-01 (act): CR 12.01, CR 12.03; 1991-09-01 (act): CR 12.01; 1995-09-01 (act): CR 12.01; 1997-09-01 (act): CR 12.01, CR 12.03; 1999-09-01 (act): CR 12.01; and 40 more
-  — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-08-28 (act): GV 311.005; and 153 more
+  — other cited sections amended since: 1985-09-01 (act): GV 311.002, GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-08-28 (act): GV 311.005; and 159 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 12.01 on 1984-12-15
+
+Unavailable: 89R/SB02798F (eff. 2025-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### CR 12.02 on 1984-12-15
+
+Text: current text with 89R/SB00127F (eff. 2025-09-01, SECTION 2), 88R/HB00467F (eff. 2023-09-01, SECTION 2), 81R/SB00410F (eff. 2009-09-01, SECTION 1) undone; each step matched the text.
+
+```text
+Art. 12.02. MISDEMEANORS. An indictment or information for any misdemeanor may be presented within two years from the date of the commission of the offense, and not afterward.
+```
+
+### CR 12.03 on 1984-12-15
+
+Unavailable: 75R ch. 740 (eff. 1997-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.CriminalLimitations
 
@@ -157,7 +177,7 @@ TxLaw.Rules.CR.CriminalLimitations.Period.fromCommission 5
 | `CriminalLimitations.lastDay` | `some date 1989 12 16` | The last day on which presentment is in time under arts. 12.01–12.05, if there is one. `lastDayOn` adds the weekend and holiday rule. |
 | `CriminalLimitations.overlapCase` | `false` | The facts on which two different subdivisions of art. 12.01 both name the offense: sexual assault under § 22.011(a)(1) punishable under § 22.011(f)(2) that also meets (1)(C); trafficking of a disabled child under § 20A.02(a)(5) or (6); injury to, or abandoning or endangering, a disabled child; theft by a fiduciary or public servant. |
 
-**Amended since 1984-12-15** (the offense was committed); rows that take no date read today's text: 1985-08-26 (act): CR 12.01; 1985-09-01 (act): GV 311.002, GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): CR 12.01, CR 12.03, PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-08-28 (act): GV 311.005; 1989-09-01 (act): PE 22.01, PE 22.02, PE 22.04, PE 22.041, PE 25.03, PE 28.02, PE 29.03, PE 43.26, PE 71.02; 1991-09-01 (act): CR 12.01, PE 19.03, PE 22.01, PE 22.011, PE 22.02, PE 22.04, PE 32.21, PE 37.09, PE 71.02; 1993-09-01 (act): PE 15.03, PE 19.03, PE 34.02, PE 71.02; 1994-09-01 (act): PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 22.04, PE 22.041, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05, PE 43.25, PE 43.26, PE 71.02; 1995-04-20 (act): FA 261.109; 1995-09-01 (act): CR 12.01, PE 20.04, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 30.02, PE 35.02, PE 43.26, PE 71.02, TN 550.021; 1997-05-05 (act): FA 71.003, FA 71.005; and 164 more
+**Amended since 1984-12-15** (the offense was committed); rows that take no date read today's text: 1985-08-26 (act): CR 12.01; 1985-09-01 (act): GV 311.002, GV 311.005, GV 311.014, PE 19.03, PE 22.011, PE 22.02, PE 22.041, PE 43.25, PE 43.26; 1987-04-14 (act): PE 22.02; 1987-09-01 (act): CR 12.01, CR 12.03, PE 19.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 25.03; 1989-08-28 (act): GV 311.005; 1989-09-01 (act): PE 22.01, PE 22.02, PE 22.04, PE 22.041, PE 25.03, PE 28.02, PE 29.03, PE 43.26, PE 71.02; 1991-09-01 (act): CR 12.01, PE 19.03, PE 22.01, PE 22.011, PE 22.02, PE 22.04, PE 32.21, PE 37.09, PE 71.02; 1993-09-01 (act): PE 15.03, PE 19.03, PE 34.02, PE 71.02; 1994-09-01 (act): PE 15.01, PE 15.02, PE 15.03, PE 19.01, PE 19.02, PE 19.03, PE 19.04, PE 19.05, PE 20.03, PE 20.04, PE 21.11, PE 22.01, PE 22.011, PE 22.02, PE 22.021, PE 22.04, PE 22.041, PE 25.01, PE 25.03, PE 28.02, PE 29.02, PE 29.03, PE 30.02, PE 32.21, PE 37.02, PE 37.03, PE 37.09, PE 42.08, PE 43.05, PE 43.25, PE 43.26, PE 71.02; 1995-04-20 (act): FA 261.109; 1995-09-01 (act): CR 12.01, PE 20.04, PE 22.01, PE 22.011, PE 22.021, PE 22.04, PE 30.02, PE 35.02, PE 43.26, PE 71.02, TN 550.021; 1997-05-05 (act): FA 71.003, FA 71.005; and 170 more
 
 Open questions these results assume an answer to:
 

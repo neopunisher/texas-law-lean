@@ -17,6 +17,79 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `challengeableOn ruled trial jones Side.defense = some true`
   — dated rule: checked against the text in force on 2004-12-31; the 15 later amendments to its sections are accounted for
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 15.17 on 2004-12-31
+
+Text: current text with 89R/SB01610F (eff. 2025-09-01, SECTION 11), 89R/HB00075F (eff. 2025-09-01, SECTION 1), 89R/SB01896F (eff. 2025-09-01, SECTION 3), 872/SB00006F (eff. 2022-01-01, SECTION 3), 85R/HB03165F (eff. 2017-09-01, SECTION 1), 85R/SB01326F (eff. 2017-09-01, SECTION 1), 84R/SB01517F (eff. 2015-09-01, SECTION 2), 81R/SB00415F (eff. 2009-09-01, SECTION 1), 80R/HB02391F (eff. 2007-09-01, SECTION 2), 79R/HB02120F (eff. 2005-09-01, SECTION 3) undone; each step matched the text.
+
+> Transition, SECTION 51 of 79R/HB02120F: The changes in law made by this Act to Articles 14.06, 15.16, 15.17, 15.18, and 15.19, Code of Criminal Procedure, apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For the purposes of thi …
+
+```text
+Art. 15.17. DUTIES OF ARRESTING OFFICER AND MAGISTRATE. (a) In each case enumerated in this Code, the person making the arrest or the person having custody of the person arrested shall without unnecessary delay, but not later than 48 hours after the person is arrested, take the person arrested or have him taken before some magistrate of the county where the accused was arrested or, if necessary to provide more expeditiously to the person arrested the warnings described by this article, before a magistrate in a county bordering the county in which the arrest was made. The arrested person may be taken before the magistrate in person or the image of the arrested person may be broadcast by closed circuit television to the magistrate. The magistrate shall inform in clear language the person arrested, either in person or by closed circuit television, of the accusation against him and of any affidavit filed therewith, of his right to retain counsel, of his right to remain silent, of his right to have an attorney present during any interview with peace officers or attorneys representing the state, of his right to terminate the interview at any time, and of his right to have an examining trial. The magistrate shall also inform the person arrested of the person's right to request the appointment of counsel if the person cannot afford counsel. The magistrate shall inform the person arrested of the procedures for requesting appointment of counsel. If the person does not speak and understand the English language or is deaf, the magistrate shall inform the person in a manner consistent with Articles 38.30 and 38.31, as appropriate. The magistrate shall ensure that reasonable assistance in completing the necessary forms for requesting appointment of counsel is provided to the person at the same time. If the person arrested is indigent and requests appointment of counsel and if the magistrate is authorized under Article 26.04 to appoint counsel for indigent defendants in the county, the magistrate shall appoint counsel in accordance with Article 1.051. If the magistrate is not authorized to appoint counsel, the magistrate shall without unnecessary delay, but not later than 24 hours after the person arrested requests appointment of counsel, transmit, or cause to be transmitted to the court or to the courts' designee authorized under Article 26.04 to appoint counsel in the county, the forms requesting the appointment of counsel. The magistrate shall also inform the person arrested that he is not required to make a statement and that any statement made by him may be used against him. The magistrate shall allow the person arrested reasonable time and opportunity to consult counsel and shall, after determining whether the person is currently on bail for a separate criminal offense, admit the person arrested to bail if allowed by law. A closed circuit television system may not be used under this subsection unless the system provides for a two-way communication of image and sound between the arrested person and the magistrate. A recording of the communication between the arrested person and the magistrate shall be made. The recording shall be preserved until the earlier of the following dates: (1) the date on which the pretrial hearing ends; or (2) the 91st day after the date on which the recording is made if the person is charged with a misdemeanor or the 120th day after the date on which the recording is made if the person is charged with a felony. The counsel for the defendant may obtain a copy of the recording on payment of a reasonable amount to cover costs of reproduction.
+(b) After an accused charged with a misdemeanor punishable by fine only is taken before a magistrate under Subsection (a) of this article and the magistrate has identified the accused with certainty, the magistrate may release the accused without bond and order the accused to appear at a later date for arraignment in the county court or statutory county court. The order must
+```
+
+Cut at 4000 of 6134 characters; all of it: `python3 -I tools/session_laws.py . text CR 15.17 2004-12-31`
+
+### CR 35.16 on 2004-12-31
+
+Text: current text with 79R/SB00451F (eff. 2005-09-01, SECTION 3) undone; each step matched the text.
+
+> Transition, SECTION 5 of 79R/SB00451F: The changes in law made by this Act apply only to qualifications for jury service for a person required to appear for jury service by a summons made on or after September 1, 2005. The qualifications of a person required to appear for jury service before September 1, 2005, are covered by the law in effect on the date the summons is made, and the former law is continued in effect for that purpose.
+
+```text
+Art. 35.16. REASONS FOR CHALLENGE FOR CAUSE. (a) A challenge for cause is an objection made to a particular juror, alleging some fact which renders him incapable or unfit to serve on the jury. A challenge for cause may be made by either the state or the defense for any one of the following reasons:
+1. That he is not a qualified voter in the state and county under the Constitution and laws of the state; provided, however, the failure to register to vote shall not be a disqualification;
+2. That he has been convicted of theft or any felony;
+3. That he is under indictment or other legal accusation for theft or any felony;
+4. That he is insane;
+5. That he has such defect in the organs of feeling or hearing, or such bodily or mental defect or disease as to render him unfit for jury service, or that he is legally blind and the court in its discretion is not satisfied that he is fit for jury service in that particular case;
+6. That he is a witness in the case;
+7. That he served on the grand jury which found the indictment;
+8. That he served on a petit jury in a former trial of the same case;
+9. That he has a bias or prejudice in favor of or against the defendant;
+10. That from hearsay, or otherwise, there is established in the mind of the juror such a conclusion as to the guilt or innocence of the defendant as would influence him in his action in finding a verdict. To ascertain whether this cause of challenge exists, the juror shall first be asked whether, in his opinion, the conclusion so established will influence his verdict. If he answers in the affirmative, he shall be discharged without further interrogation by either party or the court. If he answers in the negative, he shall be further examined as to how his conclusion was formed, and the extent to which it will affect his action; and, if it appears to have been formed from reading newspaper accounts, communications, statements or reports or mere rumor or hearsay, and if the juror states that he feels able, notwithstanding such opinion, to render an impartial verdict upon the law and the evidence, the court, if satisfied that he is impartial and will render such verdict, may, in its discretion, admit him as competent to serve in such case. If the court, in its discretion, is not satisfied that he is impartial, the juror shall be discharged;
+11. That he cannot read or write.
+No juror shall be impaneled when it appears that he is subject to the second, third or fourth grounds of challenge for cause set forth above, although both parties may consent. All other grounds for challenge may be waived by the party or parties in whose favor such grounds of challenge exist.
+In this subsection "legally blind" shall mean having not more than 20/200 of visual acuity in the better eye with correcting lenses, or visual acuity greater than 20/200 but with a limitation in the field of vision such that the widest diameter of the visual field subtends an angle no greater than 20 degrees.
+(b) A challenge for cause may be made by the State for any of the following reasons:
+1. That the juror has conscientious scruples in regard to the infliction of the punishment of death for crime, in a capital case, where the State is seeking the death penalty;
+2. That he is related within the third degree of consanguinity or affinity, as determined under Chapter 573, Government Code, to the defendant; and
+3. That he has a bias or prejudice against any phase of the law upon which the State is entitled to rely for conviction or punishment.
+(c) A challenge for cause may be made by the defense for any of the following reasons:
+1. That he is related within the third degree of consanguinity or affinity, as determined under Chapter 573, Government Code, to the person injured by the commission of the offense, or to any prosecutor in the case; and
+2. That he has a bias or prejudice against any of the law applicable to the case upon which the defense is entitled to rely, either as a defense to some phase of the offense for
+```
+
+Cut at 4000 of 4098 characters; all of it: `python3 -I tools/session_laws.py . text CR 35.16 2004-12-31`
+
+### CR 44.01 on 2004-12-31
+
+Text: current text with 89R/SB00009F (eff. 2025-09-01, SECTION 15), 84R/HB02299F (eff. 2017-01-01, SECTION 2.18), 80R/HB01801F (eff. 2007-09-01, SECTION 2), 79R/HB00867F (eff. 2005-09-01, SECTION 1.04) undone; each step matched the text.
+
+```text
+Art. 44.01. APPEAL BY STATE. (a) The state is entitled to appeal an order of a court in a criminal case if the order:
+(1) dismisses an indictment, information, or complaint or any portion of an indictment, information, or complaint;
+(2) arrests or modifies a judgment;
+(3) grants a new trial;
+(4) sustains a claim of former jeopardy;
+(5) grants a motion to suppress evidence, a confession, or an admission, if jeopardy has not attached in the case and if the prosecuting attorney certifies to the trial court that the appeal is not taken for the purpose of delay and that the evidence, confession, or admission is of substantial importance in the case; or
+(6) is issued under Chapter 64.
+(b) The state is entitled to appeal a sentence in a case on the ground that the sentence is illegal.
+(c) The state is entitled to appeal a ruling on a question of law if the defendant is convicted in the case and appeals the judgment.
+(d) The prosecuting attorney may not make an appeal under Subsection (a) or (b) of this article later than the 15th day after the date on which the order, ruling, or sentence to be appealed is entered by the court.
+(e) The state is entitled to a stay in the proceedings pending the disposition of an appeal under Subsection (a) or (b) of this article.
+(f) The court of appeals shall give precedence in its docket to an appeal filed under Subsection (a) or (b) of this article. The state shall pay all costs of appeal under Subsection (a) or (b) of this article, other than the cost of attorney's fees for the defendant.
+(g) If the state appeals pursuant to this article and the defendant is on bail, he shall be permitted to remain at large on the existing bail. If the defendant is in custody, he is entitled to reasonable bail, as provided by law, unless the appeal is from an order which would terminate the prosecution, in which event the defendant is entitled to release on personal bond.
+(h) The Texas Rules of Appellate Procedure apply to a petition by the state to the Court of Criminal Appeals for review of a decision of a court of appeals in a criminal case.
+(i) In this article, "prosecuting attorney" means the county attorney, district attorney, or criminal district attorney who has the primary responsibility of prosecuting cases in the court hearing the case and does not include an assistant prosecuting attorney.
+(j) Nothing in this article is to interfere with the defendant's right to appeal under the procedures of Article 44.02 of this code. The defendant's right to appeal under Article 44.02 may be prosecuted by the defendant where the punishment assessed is in accordance with Subsection (a), Section 3d, Article 42.12 of this code, as well as any other punishment assessed in compliance with Article 44.02 of this code.
+(k) The state is entitled to appeal an order granting relief to an applicant for a writ of habeas corpus under Article 11.072.
+```
+
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
 Facts as formalized:

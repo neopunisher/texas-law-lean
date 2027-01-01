@@ -27,6 +27,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `screen11071 (gateway filed) = Screen.merits`
   — dated rule: checked against the text in force on 2007-05-23; the 15 later amendments to its sections are accounted for
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 11.07 on 2007-05-23
+
+Unavailable: 88R/SB01516F (eff. 2023-09-01, SECTION 20): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 5 of 80R/HB00681F: (a) Section 3(d), Article 11.07, Code of Criminal Procedure, as amended by this Act, applies only to an application for a writ of habeas corpus filed on or after the effective date of this Act. An application filed before the effective date of this Act is covered by the law in effect when the application was filed, and the former law is continued in effect for that purpose. (b) Chapter 64, Code of …
+
+### CR 11.071 on 2007-05-23
+
+Unavailable: 84R/SB01743F (eff. 2015-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
 ## TxLaw.Rules.CR.HabeasCorpus
 
 Facts as formalized:
@@ -38,7 +52,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). A later ground about only the administration of the sentence is not barred (`laterAdministrationClaim`). |
+| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier application challenging the conviction counts, every later one is subsequent, including one about only the administration of the sentence (*Ex parte Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). |
 | `HabeasCorpus.barred1107` | `false` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
 | `HabeasCorpus.subsequent11071` | `true` |  |
 | `HabeasCorpus.barred11071` | `false` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
@@ -54,7 +68,7 @@ Open questions these results assume an answer to:
 - Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?  
   *Assumed:* No.
 - Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?  
-  *Assumed:* No.
+  *Assumed:* Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  

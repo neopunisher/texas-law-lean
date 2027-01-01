@@ -24,6 +24,26 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1993-01-01 and not accounted for: 1995-09-01 (act): CP 33.001, CP 33.003, CP 33.012, CP 33.013; 2003 (act): CP 33.013; 2003-09-01 (act): CP 33.003, CP 33.012, CP 33.013; 2005-06-09 S.B. 890: CP 33.012; 2005-09-01 H.B. 2018: CP 33.012; 2007-09-01 H.B. 8: CP 33.013; and 2 more
   — other cited sections amended since: 1993-09-01 (act): CP 82.005, LA 401.011; 1995-09-01 (act): CP 33.002, CP 33.004, CP 33.011, CP 33.015, CP 33.016, CP 33.017; 1997-09-01 (act): LA 401.011; 2001-09-01 (act): CP 33.002; and 12 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 33.001 on 1993-01-01
+
+Unavailable: 74R ch. 136 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### CP 33.003 on 1993-01-01
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### CP 33.012 on 1993-01-01
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
+### CP 33.013 on 1993-01-01
+
+Unavailable: 78R ch. 204 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CP.ProportionateResponsibility
 
 Facts as formalized:

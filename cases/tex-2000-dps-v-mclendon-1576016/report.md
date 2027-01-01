@@ -26,6 +26,14 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1996-06-01 and not accounted for: 1997-09-01 (act): GV 411.172; 1999-09-01 (act): GV 411.172; 2003-09-01 (act): GV 411.172; 2005-09-01 H.B. 322: GV 411.172; 2009-09-01 H.B. 2730: GV 411.172; 2016-01-01 H.B. 910: GV 411.172; and 1 more
   — other cited sections amended since: 1997-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 1999-09-01 (act): GV 411.171, GV 411.173, PE 46.06; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): GV 411.173, PE 42.01; and 21 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### GV 411.172 on 1996-06-01
+
+Unavailable: 78R ch. 255 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.GV.HandgunLicenseEligibility
 
 Facts as formalized:

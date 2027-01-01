@@ -27,6 +27,38 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2007-06-01 and not accounted for: 2011-09-01 H.B. 274: CP 51.014, GV 22.225; 2013-05-16 H.B. 200: CP 51.014; 2013-06-14 H.B. 2935: CP 51.014; 2013-09-01 H.B. 1366: CP 51.014; 2013-09-01 H.B. 1874: CP 51.014; 2013-09-01 S.B. 1083: CP 51.014; and 10 more
   — other cited sections amended since: 2011-06-17 S.B. 1560: CP 101.001
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 51.014 on 2007-06-01
+
+Unavailable: 83R/HB01366F (eff. 2013-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### GV 22.001 on 2007-06-01
+
+Text: current text with 85R/HB01761F (eff. 2017-09-01, SECTION 1) undone; each step matched the text; INCOMPLETE: the former text of (e), since repealed, is left out.
+
+> Transition, SECTION 5 of 85R/HB01761F: The repeal of Section 22.225(d), Government Code, applies only to an interlocutory order signed on or after the effective date of this Act. An interlocutory order signed before the effective date of this Act is governed by the law applicable to the order immediately before the effective date of this Act, and that law is continued in effect for that purpose.
+
+```text
+Sec. 22.001. JURISDICTION. (a) The supreme court has appellate jurisdiction, except in criminal law matters, coextensive with the limits of the state and extending to all questions of law arising in the following cases when they have been brought to the courts of appeals from appealable judgment of the trial courts:
+(1) a case in which the justices of a court of appeals disagree on a question of law material to the decision;
+(2) a case in which one of the courts of appeals holds differently from a prior decision of another court of appeals or of the supreme court on a question of law material to a decision of the case;
+(3) a case involving the construction or validity of a statute necessary to a determination of the case;
+(4) a case involving state revenue;
+(5) a case in which the railroad commission is a party; and
+(6) any other case in which it appears that an error of law has been committed by the court of appeals, and that error is of such importance to the jurisprudence of the state that, in the opinion of the supreme court, it requires correction, but excluding those cases in which the jurisdiction of the court of appeals is made final by statute.
+(b) A case over which the court has jurisdiction under Subsection (a) may be carried to the supreme court either by writ of error or by certificate from the court of appeals, but the court of appeals may certify a question of law arising in any of those cases at any time it chooses, either before or after the decision of the case in that court.
+(c) An appeal may be taken directly to the supreme court from an order of a trial court granting or denying an interlocutory or permanent injunction on the ground of the constitutionality of a statute of this state. It is the duty of the supreme court to prescribe the necessary rules of procedure to be followed in perfecting the appeal.
+(d) The supreme court has the power, on affidavit or otherwise, as the court may determine, to ascertain the matters of fact that are necessary to the proper exercise of its jurisdiction.
+(e) [former text not printed: repealed by 85R/HB01761F]
+```
+
+### GV 22.225 on 2007-06-01
+
+Unavailable: 82R/HB00274F (eff. 2011-09-01, SECTION 3.02): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
 ## TxLaw.Rules.CP.AppellateJurisdiction
 
 Facts as formalized:

@@ -24,6 +24,30 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1992-06-02 and not accounted for: 1993 (act): LA 21.202; 1993-09-01 (act): LA 21.256; 1995-09-01 (act): LA 21.125, LA 21.128, LA 21.256, LA 21.2585; 1997-09-01 (act): LA 21.125; 1999-09-01 (act): LA 21.2585; 2009-09-01 H.B. 978: LA 21.128; and 1 more
   — other cited sections amended since: 1993-09-01 (act): LA 1.002, LA 21.002, LA 21.201, LA 21.208, LA 21.252, LA 21.254, LA 21.258, LA 21.259; 1995-09-01 (act): LA 21.002, LA 21.201, LA 21.259; 1997-09-01 (act): LA 21.002; 1999-09-01 (act): LA 21.002; and 5 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### LA 21.125 on 1992-06-02
+
+Unavailable: 75R ch. 1126 (eff. 1997-09-01): not on disk or not parsed for this section.
+
+### LA 21.128 on 1992-06-02
+
+Unavailable: 74R ch. 76 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### LA 21.202 on 1992-06-02
+
+Unavailable: 73R ch. 269 (eff. 1993-09-01): not on disk or not parsed for this section.
+
+### LA 21.256 on 1992-06-02
+
+Unavailable: 74R ch. 76 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### LA 21.2585 on 1992-06-02
+
+Unavailable: 76R ch. 872 (eff. 1999-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.LA.EmploymentDiscriminationRemedies
 
 Facts as formalized:

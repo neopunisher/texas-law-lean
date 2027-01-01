@@ -45,6 +45,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2008-04-03 and not accounted for: 2013-09-01 S.B. 953: CP 134.002
   — other cited sections amended since: 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 H.B. 1282: PE 31.03; 2009-09-01 H.B. 3097: PE 31.03, PE 31.11; 2009-09-01 H.B. 348: PE 31.03; and 18 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 134.002 on 2008-04-03
+
+Text: current text with 83R/SB00953F (eff. 2013-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 3 of 83R/SB00953F: The change in law made by this Act applies to the misappropriation of a trade secret made on or after the effective date of this Act. A misappropriation of a trade secret made before and a continuing misappropriation beginning before the effective date of this Act are governed by the law in effect immediately before the effective date of this Act, and that law is continued in effect for that purpo …
+
+```text
+Sec. 134.002. DEFINITIONS. In this chapter:
+(1) "Person" means an individual, partnership, corporation, association, or other group, however organized.
+(2) "Theft" means unlawfully appropriating property or unlawfully obtaining services as described by Section 31.03, 31.04, 31.05, 31.06, 31.07, 31.11, 31.12, 31.13, or 31.14, Penal Code.
+```
+
 ## TxLaw.Rules.CP.CivilLimitations
 
 Facts as formalized:

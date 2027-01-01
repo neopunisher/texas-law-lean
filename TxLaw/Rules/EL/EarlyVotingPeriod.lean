@@ -12,7 +12,7 @@ versions run from the 17th (a) or 12th (e) day before election day through the
 fourth day before; the versions as amended by Acts 2025, 89th Leg., R.S.,
 ch. 1184 (S.B. 2753), § 15 run from the 12th (a) or ninth (e) day before
 through the day before, "and include[s] Saturdays, Sundays, and holidays". The
-compiler's notes in the downloaded page (not shown by `tools/show.py`) say the
+compiler's notes in the downloaded page say the
 prior text "Applies to elections ordered before the date the Secretary of State
 issues the report required by" § 32 of that Act, and the amended text to
 elections ordered on or after it. That date is not in the corpus, so here it is

@@ -27,6 +27,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2003-05-31 and not accounted for: 2005-09-01 S.B. 15: CP 16.003
   — other cited sections amended since: 2003-06-18 (act): TX 33.94; 2003-09-01 (act): PE 22.011; 2004-02-01 (act): PE 22.011; 2005-09-01 S.B. 15: CP 16.0031; and 18 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 16.003 on 2003-05-31
+
+Text: current text with 79R/SB00015F (eff. 2005-09-01, SECTION 3) undone; each step matched the text.
+
+> Transition, SECTION 9 of 79R/SB00015F: (a) Sections 90.009 and 16.0031, Civil Practice and Remedies Code, as added by this Act, apply to an action commenced on or after the effective date of this Act or pending on the effective date of this Act and in which the trial, or any new trial or retrial following motion, appeal, or otherwise, has not commenced on or before the effective date of this Act. An action commenced before the effectiv …
+
+```text
+Sec. 16.003. TWO-YEAR LIMITATIONS PERIOD. (a) Except as provided by Sections 16.010 and 16.0045, a person must bring suit for trespass for injury to the estate or to the property of another, conversion of personal property, taking or detaining the personal property of another, personal injury, forcible entry and detainer, and forcible detainer not later than two years after the day the cause of action accrues.
+(b) A person must bring suit not later than two years after the day the cause of action accrues in an action for injury resulting in death. The cause of action accrues on the death of the injured person.
+```
+
 ## TxLaw.Rules.CP.CivilLimitations
 
 Facts as formalized:

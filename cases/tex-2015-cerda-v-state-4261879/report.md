@@ -12,20 +12,20 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Count on V.R.: sexual assault of a child  
   `offense22011On committed vr = some true`
-  — dated rule: checked against the text in force on 2010-01-01; the 65 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02; 2011-09-01 H.B. 3423: PE 1.07; and 37 more
+  — dated rule: checked against the text in force on 2010-01-01; the 67 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02; 2011-09-01 H.B. 3423: PE 1.07; and 39 more
 - ✓ proved: Count on F.F.: sexual assault of a child  
   `offense22011On committed ff = some true`
-  — dated rule: checked against the text in force on 2010-01-01; the 65 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02; 2011-09-01 H.B. 3423: PE 1.07; and 37 more
+  — dated rule: checked against the text in force on 2010-01-01; the 67 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02; 2011-09-01 H.B. 3423: PE 1.07; and 39 more
 - ✓ proved: Both counts are second-degree felonies (ten years each)  
   `grade22011On committed vr = some Grade.second ∧ grade22011On committed ff = some Grade.second`
-  — dated rule: checked against the text in force on 2010-01-01; the 65 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02; 2011-09-01 H.B. 3423: PE 1.07; and 37 more
+  — dated rule: checked against the text in force on 2010-01-01; the 67 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02; 2011-09-01 H.B. 3423: PE 1.07; and 39 more
 - ✓ proved: The judgments' § 22.021 was wrong: neither count is aggravated sexual assault  
   `offense22021On committed vr = some false ∧ offense22021On committed ff = some false`
-  — dated rule: checked against the text in force on 2010-01-01; the 65 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02; 2011-09-01 H.B. 3423: PE 1.07; and 37 more
+  — dated rule: checked against the text in force on 2010-01-01; the 67 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02; 2011-09-01 H.B. 3423: PE 1.07; and 39 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -193,7 +193,7 @@ date 2010 1 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2010-01-01** (the offenses were committed (stand-in: the opinion gives no dates)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35; 2011-09-01 (act): PE 22.04; 2011-09-01 S.B. 688: PE 22.04; 2011-09-01 H.B. 253: PE 25.01; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 38 more
+**Amended since 2010-01-01** (the offenses were committed (stand-in: the opinion gives no dates)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 22.021; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35; 2011-09-01 (act): PE 22.04; 2011-09-01 S.B. 688: PE 22.04; 2011-09-01 H.B. 253: PE 25.01; 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; and 40 more
 
 Open questions these results assume an answer to:
 

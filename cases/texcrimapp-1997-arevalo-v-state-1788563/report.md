@@ -13,16 +13,24 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Sexual assault is a lesser included offense of aggravated sexual assault  
   `lesserIncluded sexualAssault aggravatedSexualAssault = true`
   — amended since 1997-03-19 and not accounted for: 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; and 6 more
-  — other cited sections amended since: 1997-05-21 (act): PE 71.02; 1997-09-01 (act): PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; and 55 more
+  — other cited sections amended since: 1997-05-21 (act): PE 71.02; 1997-09-01 (act): PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; and 57 more
 - ✓ proved: The second prong applies to the State as well as to defendants  
   `stateNeedsSecondStep decided = some true`
-  — dated rule: checked against the text in force on 1997-03-19; the 106 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-05-21 (act): PE 71.02; 1997-09-01 (act): PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; and 55 more
+  — dated rule: checked against the text in force on 1997-03-19; the 108 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-05-21 (act): PE 71.02; 1997-09-01 (act): PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; and 57 more
 - ✓ rejected by the court; the rules agree: The State may have the lesser instruction with no evidence of only the lesser (court of appeals)  
   `stateMaySubmit decided sexualAssault aggravatedSexualAssault [] = some true`
   — the rules give `some false`; the rejected result was `some true`
-  — dated rule: checked against the text in force on 1997-03-19; the 106 later amendments to its sections are accounted for
-  — other cited sections amended since: 1997-05-21 (act): PE 71.02; 1997-09-01 (act): PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; and 55 more
+  — dated rule: checked against the text in force on 1997-03-19; the 108 later amendments to its sections are accounted for
+  — other cited sections amended since: 1997-05-21 (act): PE 71.02; 1997-09-01 (act): PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; and 57 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 1997-03-19
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -71,7 +79,7 @@ date 1997 3 19
 | `JuryChargeAndPunishment.stateNeedsSecondStep` | `some true` | Must the State also meet the second step, when the appeal is decided on `decided`? Yes under *Arevalo* (19 March 1997), no under *Grey* (2009). `none` before *Arevalo*, when the courts of appeals split, and during 2009. |
 | `JuryChargeAndPunishment.hungOnPunishment` | `CR.JuryChargeAndPunishment.Mistrial.wholeCase` | H.B. 3265 (2005) applies to trials in which the guilty verdict is rendered on or after 1 September 2005. Before, "a mistrial shall be declared, the jury shall be discharged". |
 
-**Amended since 1997-03-19** (the appeal was decided); rows that take no date read today's text: 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; and 52 more
+**Amended since 1997-03-19** (the appeal was decided); rows that take no date read today's text: 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; and 54 more
 
 Open questions these results assume an answer to:
 

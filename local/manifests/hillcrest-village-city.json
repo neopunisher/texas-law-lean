@@ -1,0 +1,14 @@
+{
+ "id": "hillcrest-village-city",
+ "name": "Hillcrest Village city",
+ "url": "https://www.hillcrestvillagetx.gov/wp-content/uploads/2026/07/HV-Code_of_Ordinances-2026.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/hillcrest-village-city/HV-Code_of_Ordinances-2026.pdf",
+   "bytes": 862606,
+   "sha256": "6a4bec7867ef154d49d2197441a4f07cf56d141514c4ccfff32712f391317a99"
+  }
+ ]
+}

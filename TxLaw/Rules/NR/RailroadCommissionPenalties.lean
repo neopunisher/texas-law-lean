@@ -29,6 +29,16 @@ before the day the order becomes final is outside "the 30-day period
 immediately following" that day (`early_payment_outside_literal_window`).
 Choices are marked "**A choice:**".
 
+**Held unconstitutional.** *EnRe Corp. v. Railroad Commission*, 852 S.W.2d 661
+(Tex. App.—Austin, March 31, 1993), declares § 81.0533(d), the forfeiture
+provision, unconstitutional under Tex. Const. art. I, § 13 (open courts), and
+(b) too "insofar as it requires a supersedeas bond or cash deposit as a
+prerequisite to judicial review". The only later amendment (Acts 1995, ch. 76)
+conforms the references to the Administrative Procedure Act. So the definitions
+of (b) and (d) here say what the words say, not what may be enforced: do not
+read `S0533.dWaiver` as a waiver a court will apply. Its writ history has not
+been checked, and it is a court of appeals decision.
+
 Not modelled: the amount the commission actually sets (the factors of
 § 81.0531(c) and the guidelines of (d)); the deposit to the oil-field cleanup
 fund (§ 81.0531(e)); consolidation of hearings (§ 81.0532(c)); the substantial
@@ -263,7 +273,8 @@ def dLiteral (r : Response) : Bool := !forwardedMoney r
 "in lieu of payment into escrow" stands in for forwarding the money, so it
 avoids the waiver. This is the reading that gives (b)(2)(B) effect for a
 person who seeks review (Gov't Code § 311.021(2): "the entire statute is
-intended to be effective"); see `d_bond_two_answers`. -/
+intended to be effective"); see `d_bond_two_answers`. Held unconstitutional in
+*EnRe* (1993); see the module header. -/
 def dWaiver (r : Response) : Bool := !(forwardedMoney r || b2B r)
 
 /-- (c): the commission acts "within the 30-day period immediately following

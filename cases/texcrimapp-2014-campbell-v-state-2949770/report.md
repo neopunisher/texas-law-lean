@@ -13,11 +13,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Burning down the restaurant, on the replacement figure, is first degree criminal mischief  
   `PE.CriminalMischief.gradeLiteral byReplacement = Grade.first`
   — amended since 2009-03-28 and not accounted for: 2009-09-01 H.B. 1614: PE 28.03; 2015-09-01 H.B. 1396: PE 28.03; 2017-09-01 H.B. 1257: PE 28.03; 2017-09-01 H.B. 2817: PE 28.03; 2021-09-01 S.B. 516: PE 28.03; 2021-09-01 S.B. 705: PE 28.03; and 5 more
-  — other cited sections amended since: 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 (act): PE 30.05; 2009-09-01 H.B. 2609: PE 30.05; 2009-09-01 H.B. 1282: PE 31.03; and 30 more
+  — other cited sections amended since: 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 (act): PE 30.05; 2009-09-01 H.B. 2609: PE 30.05; 2009-09-01 H.B. 1282: PE 31.03; and 32 more
 - ◌ stale, holds under today's text: The same on the insurance figure  
   `PE.CriminalMischief.gradeLiteral byInsurance = Grade.first`
   — amended since 2009-03-28 and not accounted for: 2009-09-01 H.B. 1614: PE 28.03; 2015-09-01 H.B. 1396: PE 28.03; 2017-09-01 H.B. 1257: PE 28.03; 2017-09-01 H.B. 2817: PE 28.03; 2021-09-01 S.B. 516: PE 28.03; 2021-09-01 S.B. 705: PE 28.03; and 5 more
-  — other cited sections amended since: 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 (act): PE 30.05; 2009-09-01 H.B. 2609: PE 30.05; 2009-09-01 H.B. 1282: PE 31.03; and 30 more
+  — other cited sections amended since: 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 (act): PE 30.05; 2009-09-01 H.B. 2609: PE 30.05; 2009-09-01 H.B. 1282: PE 31.03; and 32 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 28.03 on 2009-03-28
+
+Unavailable: 88R/HB01833F (eff. 2023-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 2 of 81R/HB01614F: The change in law made by this Act in amending Section 28.03(b), Penal Code, applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense is committed befor …
 
 ## TxLaw.Rules.PE.CriminalMischief
 
@@ -105,7 +115,7 @@ Facts as formalized:
 | `CriminalMischief.appliesAny .capital` | `false` | Reading 2: every subsection that applies is a floor, and the highest grade any of them gives is the grade. This departs from the words "Except as provided by" in (b) and "Notwithstanding Subsection (b)" in (i), (j), (l), which make those subsections displace (b). It is offered only as the reading that avoids the anomalies in `f_can_lower_a_grade` and `l_has_no_ceiling`. |
 | `CriminalMischief.gradeHighest` | `Grade.first (max Term.life, fine ≤ $10000)` | The grade under reading 2 (see `appliesAny`). |
 
-**Amended since 2009-03-28** (the offense was committed); rows that take no date read today's text: 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 H.B. 1614: PE 28.03; 2009-09-01 (act): PE 30.05; 2009-09-01 H.B. 2609: PE 30.05; 2009-09-01 H.B. 1282: PE 31.03; 2009-09-01 H.B. 3097: PE 31.03; 2009-09-01 H.B. 348: PE 31.03; 2009-09-01 H.B. 671: PE 31.03; 2009-09-01 S.B. 1163: PE 31.03; 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; and 30 more
+**Amended since 2009-03-28** (the offense was committed); rows that take no date read today's text: 2009-05-23 H.B. 1466: PE 31.03; 2009-09-01 H.B. 1614: PE 28.03; 2009-09-01 (act): PE 30.05; 2009-09-01 H.B. 2609: PE 30.05; 2009-09-01 H.B. 1282: PE 31.03; 2009-09-01 H.B. 3097: PE 31.03; 2009-09-01 H.B. 348: PE 31.03; 2009-09-01 H.B. 671: PE 31.03; 2009-09-01 S.B. 1163: PE 31.03; 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; and 32 more
 
 Open questions these results assume an answer to:
 

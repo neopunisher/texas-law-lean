@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: CCA: the prior convictions support the § 12.42(d) habitual range the 50-year sentence is within  
   `punishmentOn committed bell = some (Punishment.lifeOrTerm 25)`
-  — dated rule: checked against the text in force on 2017-01-01; the 72 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 40 more
+  — dated rule: checked against the text in force on 2017-01-01; the 74 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 42 more
 - ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 December 2013 (version v2013b)  
   `versionOn committed = some Version.v2013b`
-  — dated rule: checked against the text in force on 2017-01-01; the 72 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 40 more
+  — dated rule: checked against the text in force on 2017-01-01; the 74 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 42 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -82,7 +82,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.lifeOrTerm 25` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 25` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2017-01-01** (the offense was committed (not in the opinion; before the 2019 court of appeals opinion)); rows that take no date read today's text: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1304: FA 54.04; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; and 33 more
+**Amended since 2017-01-01** (the offense was committed (not in the opinion; before the 2019 court of appeals opinion)); rows that take no date read today's text: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1304: FA 54.04; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; and 35 more
 
 Open questions these results assume an answer to:
 

@@ -24,6 +24,43 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — dated rule: checked against the text in force on 2007-02-25; the 64 later amendments to its sections are accounted for
   — other cited sections amended since: 2007-05-11 S.B. 584: PE 25.07; 2007-09-01 H.B. 184: PE 22.06; 2008-01-01 H.B. 3692: PE 25.07; 2009-09-01 (act): PE 1.07; and 28 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 22.01 on 2007-02-25
+
+Unavailable: 85R/SB01576F (eff. 2017-09-01, SECTION 27): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 3 of 80R/HB00495F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act if any  …
+
+### PE 22.02 on 2007-02-25
+
+Text: current text with 89R/SB01610F (eff. 2025-09-01, SECTION 5), 89R/SB03031F (eff. 2025-09-01, SECTION 1), 88R/HB00165F (eff. 2023-09-01, SECTION 4), 88R/HB00028F (eff. 2023-09-01, SECTION 2), 87R/HB01306F (eff. 2021-09-01, SECTION 3), 81R/HB00176F (eff. 2009-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 3 of 81R/HB00176F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect immediately before the effective date of this Act, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date o …
+
+```text
+Sec. 22.02. AGGRAVATED ASSAULT. (a) A person commits an offense if the person commits assault as defined in Sec. 22.01 and the person:
+(1) causes serious bodily injury to another, including the person's spouse; or
+(2) uses or exhibits a deadly weapon during the commission of the assault.
+(b) An offense under this section is a felony of the second degree, except that the offense is a felony of the first degree if:
+(1) the actor uses a deadly weapon during the commission of the assault and causes serious bodily injury to a person whose relationship to or association with the defendant is described by Section 71.0021(b), 71.003, or 71.005, Family Code; or
+(2) regardless of whether the offense is committed under Subsection (a)(1) or (a)(2), the offense is committed:
+(A) by a public servant acting under color of the servant's office or employment;
+(B) against a person the actor knows is a public servant while the public servant is lawfully discharging an official duty, or in retaliation or on account of an exercise of official power or performance of an official duty as a public servant;
+(C) in retaliation against or on account of the service of another as a witness, prospective witness, informant, or person who has reported the occurrence of a crime; or
+(D) against a person the actor knows is a security officer while the officer is performing a duty as a security officer.
+(c) The actor is presumed to have known the person assaulted was a public servant or a security officer if the person was wearing a distinctive uniform or badge indicating the person's employment as a public servant or status as a security officer.
+(d) In this section, "security officer" means a commissioned security officer as defined by Section 1702.002, Occupations Code, or a noncommissioned security officer registered under Section 1702.221, Occupations Code.
+```
+
+### PE 22.04 on 2007-02-25
+
+Unavailable: 82R/SB00688F (eff. 2011-09-01, SECTION 5): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 40 of 81R/SB00643F: The changes in law made by Article 38.072, Code of Criminal Procedure, as amended by this Act, and Section 54.031, Family Code, as amended by this Act, apply only to a criminal proceeding that commences on or after the effective date of this Act. A criminal proceeding that commences before the effective date of this Act is governed by the law in effect when the proceeding commenced, and the former …
+
 ## TxLaw.Rules.PE.AssaultGrading
 
 Facts as formalized:

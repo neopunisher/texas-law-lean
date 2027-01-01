@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The § 4(a) parole instruction (half or 30 years) was the one required  
   `paroleCharge committed tried mata = ParoleCharge.halfOrThirty`
-  — dated rule: checked against the text in force on 2000-12-31; the 95 later amendments to its sections are accounted for
-  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 52 more
+  — dated rule: checked against the text in force on 2000-12-31; the 97 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 54 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -50,7 +50,7 @@ date 2002 1 1
 | `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.halfOrThirty` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
 | `JuryChargeAndPunishment.paroleCharge` | `CR.JuryChargeAndPunishment.ParoleCharge.halfOrThirty` | The instruction lawfully owed at a trial held on `trial`. § 4 as first enacted (1985) violated the Texas Constitution (*Rose v. State*, 752 S.W.2d 529); after art. IV, § 11(a) was amended it was reenacted effective 7 November 1989. Error under the struck statute was reviewed for harm beyond a reasonable doubt, not under art. 36.19. |
 
-**Amended since 2000-12-31** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; and 48 more
+**Amended since 2000-12-31** (the offense was committed); rows that take no date read today's text: 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; and 50 more
 
 Open questions these results assume an answer to:
 

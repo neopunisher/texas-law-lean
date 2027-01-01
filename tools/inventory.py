@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the provision inventory: text, kind, and duplicate clusters for every section.
 
-Writes  data/derived/text/<CODE>.jsonl   one line per section: label, heading, text, source note
+Writes  data/derived/text/<CODE>.jsonl   one line per section: label, heading, text, source note,
+                                         and the note above the section line, if any
         data/derived/sections.csv        one row per section: kind, signals, cluster ids
         results/inventory.json           counts by kind and by code, cluster statistics
         results/templates.csv            the largest clusters of sections with the same wording
@@ -100,7 +101,8 @@ def main(root):
                 for s in ch.sections:
                     text, note = body_and_note(s.html)
                     f.write(json.dumps({"label": s.label, "chapter": ch.id, "file": ch.file,
-                                        "heading": s.heading, "text": text, "source": note}) + "\n")
+                                        "heading": s.heading, "text": text, "source": note,
+                                        "note": s.note}) + "\n")
                     # the wording, without the section's own number and heading
                     words = re.sub(r"^\s*(Sec|Art)\.\s*\S+\s*", "", text.replace("\n", " ")).lower()
                     e = h(words)

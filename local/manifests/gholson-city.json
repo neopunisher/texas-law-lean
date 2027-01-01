@@ -1,0 +1,14 @@
+{
+ "id": "gholson-city",
+ "name": "Gholson city",
+ "url": "https://cdn.townweb.com/cityofgholson.com/wp-content/uploads/2023/12/Gholson_12.2023-Ordinance-Update.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/gholson-city/Gholson_12.2023-Ordinance-Update.pdf",
+   "bytes": 1364073,
+   "sha256": "57b60fdb67f9273e3224c84a002e487c1928c28259583de4a243a00431a3539c"
+  }
+ ]
+}

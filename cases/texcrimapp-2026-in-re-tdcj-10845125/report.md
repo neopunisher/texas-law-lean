@@ -35,7 +35,7 @@ Open questions these results assume an answer to:
 - Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?  
   *Assumed:* No.
 - Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?  
-  *Assumed:* No.
+  *Assumed:* Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  

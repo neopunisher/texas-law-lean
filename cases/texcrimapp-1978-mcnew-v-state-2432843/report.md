@@ -13,7 +13,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Theft of one head of cattle is a third degree felony  
   `grade cow = Grade.third`
   — amended since 1976-05-20 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 51 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 53 more
 - ◌ stale, holds under today's text: The grade does not turn on the unstated value (any figure under $150,000)  
   `grade
     (let __src := cow;
@@ -25,11 +25,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       controlledSubstanceFrom := __src.controlledSubstanceFrom, atm := __src.atm, byCheck := __src.byCheck }) =
   Grade.third`
   — amended since 1976-05-20 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 51 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 53 more
 - ◌ stale, holds under today's text: Ten years is within the range: two to ten years  
   `minConfinement (grade cow) = Term.years 2 ∧ maxConfinement (grade cow) = Term.years 10`
   — amended since 1976-05-20 and not accounted for: 1977-08-29 (act): PE 31.03; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 31.03; 1983-09-01 (act): PE 31.03; 1985-09-01 (act): PE 31.03; 1987-09-01 (act): PE 31.03; and 23 more
-  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 51 more
+  — other cited sections amended since: 1977-08-29 (act): PE 22.04; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-09-01 (act): PE 22.04; and 53 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 31.03 on 1976-05-20
+
+Unavailable: 78R ch. 432 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.Theft
 
@@ -112,7 +120,7 @@ Facts as formalized:
 | `f3Bars1250 .first` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 | `f3Bars1250 .capital` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 
-**Amended since 1976-05-20** (the plea of guilty, standing for the offense date (20 May 1976)); rows that take no date read today's text: 1977-08-29 (act): PE 22.04, PE 31.03; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; and 57 more
+**Amended since 1976-05-20** (the plea of guilty, standing for the offense date (20 May 1976)); rows that take no date read today's text: 1977-08-29 (act): PE 22.04, PE 31.03; 1979-08-27 (act): PE 22.04; 1979-09-01 (act): PE 12.32; 1981-06-11 (act): PE 31.03; 1981-09-01 (act): PE 22.04, PE 31.03; 1983-09-01 (act): PE 31.03, PE 31.08, PE 46.01; 1985-09-01 (act): PE 31.01, PE 31.03; 1987-09-01 (act): PE 31.03, PE 46.01; 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; and 59 more
 
 Open questions these results assume an answer to:
 

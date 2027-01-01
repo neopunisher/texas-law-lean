@@ -1,0 +1,14 @@
+{
+ "id": "kingsville-city",
+ "name": "Kingsville city",
+ "url": "https://www.cityofkingsville.com/wp-content/uploads/2013/01/Kingsville-Code-of-Ordinances.pdf",
+ "edition": "the PDF as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/kingsville-city/Kingsville-Code-of-Ordinances.pdf",
+   "bytes": 2669411,
+   "sha256": "fbbb718b173cf3fe1d80722c373eb633a695f71e950cb340a8d250146a597608"
+  }
+ ]
+}

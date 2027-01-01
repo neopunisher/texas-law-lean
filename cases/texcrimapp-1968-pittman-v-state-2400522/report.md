@@ -20,6 +20,26 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   `challengeable trial buckey Side.state = true`
   — amended since 1966-09-23 and not accounted for: 1967-08-28 (act): CR 14.01, CR 15.17; 1969-09-01 (act): CR 35.16; 1975-09-01 (act): CR 35.16; 1979-05-15 (act): CR 15.17; 1981-08-31 (act): CR 35.16; 1981-09-01 (act): CR 44.01; and 25 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 14.01 on 1966-09-23
+
+Unavailable: 60R ch. 659 (eff. 1967-08-28): not on disk or not parsed for this section.
+
+### CR 15.17 on 1966-09-23
+
+Unavailable: 77R ch. 906 (eff. 2002-01-01): not on disk or not parsed for this section.
+
+### CR 35.16 on 1966-09-23
+
+Unavailable: 74R ch. 76 (eff. 1995-09-01): not on disk or not parsed for this section.
+
+### CR 44.01 on 1966-09-23
+
+Unavailable: 78R ch. 13 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.AppealsArrestAndStrikes
 
 Facts as formalized:

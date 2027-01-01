@@ -2,8 +2,9 @@
 
 Texas has 254 counties and 1,224 incorporated places (970 cities, 232 towns, 22
 villages). This folder lists every one of them and records how far each one's local
-law has come into the project. Two are in: the City of Houston and Harris County.
-The other 1,476 need people.
+law has come into the project. Nineteen are in Lean. Most of the rest need people:
+they publish on hosts that close themselves to Claude, or post no code that could be
+found.
 
 The list is the Census Bureau's: its 2024 population estimates for Texas
 (`sub-est2024_48.csv`), which carry every county and every incorporated place, each
@@ -123,22 +124,21 @@ every other block.
 
 Each vendor prints its codes in its own layout, so the step from a saved copy to Lean
 data needs one parser per vendor, written once and made general, not one per city.
-From the jurisdictions located so far (`results/local/counts.json`, key `parsers`, as of
-2026-12-12):
+Located as of 2026-12-23 (`results/local/counts.json`, key `parsers`):
 
-| Vendor | Located | People in those cities (2024) | What a person saves | Parser now | Work item |
-|---|---|---|---|---|---|
-| Municode | 12 cities: Houston, San Antonio, Austin, El Paso, Corpus Christi, Plano, Laredo, McKinney, Grand Prairie, Amarillo, Denton, Killeen | 7.4 million (5.0 million without Houston, already in) | The publication PDF: the whole code in two-column looseleaf print | Houston only (`tools/houston_text.py`, `tools/houston.py`): rebuilds reading order from `pdftotext -tsv` word positions, but its heading patterns, chapter list and misprint repairs are Houston's | `tool-municode-parser` |
-| American Legal | 2 cities: Dallas, Fort Worth | 2.3 million | The whole-code export (Word or PDF), or a PDF per title | None | `tool-amlegal-parser` |
-| eCode360 | 4 cities: Lubbock, Irving, Garland, Frisco | 1.0 million | The downloaded code, or a PDF per chapter | None | `tool-ecode360-parser` |
-| municipalcodeonline.com | 1 county: Harris | (5.0 million in the county) | One saved HTML page per chapter | Harris County only (`tools/harris.py`): finds provisions by the site's anchor names | `tool-municipalcodeonline-parser` |
-| The city's own site | 1 city: Arlington | 0.4 million | Arlington: the Charter and one PDF per chapter (80 files) | None; read one site at a time, and look at the files before deciding whether a vendor parser fits | none |
+| Vendor | Located | What a person saves | Parser now | Work item |
+|---|---|---|---|---|
+| Municode | 275 places | The publication PDF: the whole code in two-column looseleaf print | Houston only (`tools/houston_text.py`, `tools/houston.py`) | `tool-municode-parser` |
+| eCode360 | 251 places | The downloaded code, or a PDF per chapter | None | `tool-ecode360-parser` |
+| The jurisdiction's own site | 237 | The PDFs it posts | `tools/local_pdf.py` (17 in Lean; it does not read two-column pages, scans or Word files) | none |
+| American Legal | 33 places | The whole-code export, or a PDF per title | None | `tool-amlegal-parser` |
+| municipalcodeonline.com | 8 | One saved HTML page per chapter | Harris County only (`tools/harris.py`) | `tool-municipalcodeonline-parser` |
+| Franklin Legal | 8 | One saved page or PDF per chapter | None | none |
 
-Municode matters most: it carries most of the large cities, and a Houston parser already
-reads one of its PDFs. American Legal and eCode360 have no parser at all, and no copy of
-either has been saved to build one from, so the first saved Dallas or Lubbock code unblocks
-that vendor. Franklin Legal and Code Publishing have no parser either, but no Texas
-jurisdiction on them has been located yet.
+Municode, eCode360, American Legal and Franklin Legal (which now redirects to General
+Code) are closed to Claude, so those copies must be saved by a person. Saved but not yet
+parsed: Richland and Pine Forest (scans), East Mountain (Word), Hunters Creek Village and
+East Tawakoni (two columns).
 
 A parser takes `data/raw/local/<id>/` for any jurisdiction whose publisher is its vendor and
 writes `TxLaw/Local/<lean_name>/` and `results/local/<id>/`. It lives in

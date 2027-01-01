@@ -12,21 +12,21 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: CCA: with one prior found true, the punishment range is that of a state jail felony  
   `punishmentOn committed asFound = some (Punishment.forGrade Grade.stateJail)`
-  — dated rule: checked against the text in force on 2010-01-01; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-01-01; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 - ✓ rejected by the court; the rules agree: Court of appeals (reversed): 10-year sentences, on an implied second finding (second-degree range)  
   `punishmentOn committed asFound = some (Punishment.forGrade Grade.second)`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))`
-  — dated rule: checked against the text in force on 2010-01-01; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-01-01; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 - ✓ proved: CCA: under Texas law the mail-fraud conviction was not final before the credit-card abuse, so no § 12.425(b) sequence  
   `punishmentOn committed asAlleged = some (Punishment.forGrade Grade.stateJail)`
-  — dated rule: checked against the text in force on 2010-01-01; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-01-01; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 - ✓ proved: Governed by §§ 12.35, 12.42, 12.425 as in force from 1 September 2007 (version v2007)  
   `versionOn committed = some Version.v2007`
-  — dated rule: checked against the text in force on 2010-01-01; the 118 later amendments to its sections are accounted for
-  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 62 more
+  — dated rule: checked against the text in force on 2010-01-01; the 120 later amendments to its sections are accounted for
+  — other cited sections amended since: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; and 64 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -81,7 +81,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.days 180` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2010-01-01** (the offenses were committed (not in the opinion; cause numbers F10-, so by 2010)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; 2011-09-01 S.B. 407: FA 51.13; 2011-09-01 S.B. 653: FA 51.13; 2011-09-01 S.B. 1208: FA 54.04, FA 54.05; 2011-09-01 S.B. 1489: FA 54.05; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42, PE 20A.03; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 58 more
+**Amended since 2010-01-01** (the offenses were committed (not in the opinion; cause numbers F10-, so by 2010)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; 2011-09-01 S.B. 407: FA 51.13; 2011-09-01 S.B. 653: FA 51.13; 2011-09-01 S.B. 1208: FA 54.04, FA 54.05; 2011-09-01 S.B. 1489: FA 54.05; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42, PE 20A.03; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 60 more
 
 Open questions these results assume an answer to:
 
@@ -175,7 +175,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.stateJail)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.days 180` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2010-01-01** (the offenses were committed (not in the opinion; cause numbers F10-, so by 2010)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; 2011-09-01 S.B. 407: FA 51.13; 2011-09-01 S.B. 653: FA 51.13; 2011-09-01 S.B. 1208: FA 54.04, FA 54.05; 2011-09-01 S.B. 1489: FA 54.05; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42, PE 20A.03; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 58 more
+**Amended since 2010-01-01** (the offenses were committed (not in the opinion; cause numbers F10-, so by 2010)); rows that take no date read today's text: 2011-06-17 H.B. 530: CR 62.001; 2011-09-01 S.B. 1303: CR 62.001; 2011-09-01 S.B. 24: CR 62.001, PE 12.42, PE 20A.02, PE 21.02, PE 22.021; 2011-09-01 S.B. 1209: FA 51.13; 2011-09-01 S.B. 407: FA 51.13; 2011-09-01 S.B. 653: FA 51.13; 2011-09-01 S.B. 1208: FA 54.04, FA 54.05; 2011-09-01 S.B. 1489: FA 54.05; 2011-09-01 H.B. 3423: PE 1.07; 2011-09-01 H.B. 3000: PE 12.35, PE 12.42, PE 20A.03; 2011-09-01 H.B. 3: PE 12.42; 2011-09-01 H.B. 3384: PE 12.42, PE 12.425; and 60 more
 
 Open questions these results assume an answer to:
 

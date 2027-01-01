@@ -13,16 +13,57 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: The charge (one to four grams) is a third degree felony, and the field weight falls in it  
   `grade Group.pg2 field = Grade.third ∧ grade Group.pg1 field = Grade.third`
   — amended since 2007-04-05 and not accounted for: 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.115, HS 481.116, HS 481.117
-  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 H.B. 2467: HS 481.134; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 S.B. 331: HS 481.134; and 18 more
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 H.B. 2467: HS 481.134; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 S.B. 331: HS 481.134; and 19 more
 - ◌ stale, holds under today's text: On either laboratory weight he possessed less than the amount needed to sustain the charge  
   `sub Group.pg2 lab2009 = Sub.b ∧
   sub Group.pg2 lab2020 = Sub.b ∧ sub Group.pg1 lab2009 = Sub.b ∧ sub Group.pg1 lab2020 = Sub.b`
   — amended since 2007-04-05 and not accounted for: 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.115, HS 481.116, HS 481.117
-  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 H.B. 2467: HS 481.134; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 S.B. 331: HS 481.134; and 18 more
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 H.B. 2467: HS 481.134; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 S.B. 331: HS 481.134; and 19 more
 - ◌ stale, holds under today's text: Less than one gram is a state-jail felony, not a third degree felony  
   `grade Group.pg2 lab2009 = Grade.stateJail ∧ grade Group.pg1 lab2009 = Grade.stateJail`
   — amended since 2007-04-05 and not accounted for: 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 H.B. 1694: HS 481.115, HS 481.116, HS 481.117; 2021-09-01 S.B. 768: HS 481.115; 2023-09-01 H.B. 6: HS 481.115, HS 481.116, HS 481.117
-  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 H.B. 2467: HS 481.134; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 S.B. 331: HS 481.134; and 18 more
+  — other cited sections amended since: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 H.B. 2467: HS 481.134; 2009-09-01 S.B. 1969: PE 12.32, PE 12.33, PE 12.34; 2011-09-01 S.B. 331: HS 481.134; and 19 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### HS 481.115 on 2007-04-05
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 9), 87R/HB01694F (eff. 2021-09-01, SECTION 2), 87R/SB00768F (eff. 2021-09-01, SECTION 6), 81R/SB01969F (eff. 2009-09-01, SECTION 25.099) undone; each step matched the text.
+
+```text
+Sec. 481.115. OFFENSE: POSSESSION OF SUBSTANCE IN PENALTY GROUP 1. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a controlled substance listed in Penalty Group 1, unless the person obtained the substance directly from or under a valid prescription or order of a practitioner acting in the course of professional practice.
+(b) An offense under Subsection (a) is a state jail felony if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, less than one gram.
+(c) An offense under Subsection (a) is a felony of the third degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, one gram or more but less than four grams.
+(d) An offense under Subsection (a) is a felony of the second degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, four grams or more but less than 200 grams.
+(e) An offense under Subsection (a) is a felony of the first degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 200 grams or more but less than 400 grams.
+(f) An offense under Subsection (a) is punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than 10 years, and a fine not to exceed $100,000, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 400 grams or more.
+```
+
+### HS 481.116 on 2007-04-05
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 11), 87R/HB01694F (eff. 2021-09-01, SECTION 4), 81R/SB01969F (eff. 2009-09-01, SECTION 25.101) undone; each step matched the text.
+
+```text
+Sec. 481.116. OFFENSE: POSSESSION OF SUBSTANCE IN PENALTY GROUP 2. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a controlled substance listed in Penalty Group 2, unless the person obtained the substance directly from or under a valid prescription or order of a practitioner acting in the course of professional practice.
+(b) An offense under Subsection (a) is a state jail felony if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, less than one gram.
+(c) An offense under Subsection (a) is a felony of the third degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, one gram or more but less than four grams.
+(d) An offense under Subsection (a) is a felony of the second degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, four grams or more but less than 400 grams.
+(e) An offense under Subsection (a) is punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than five years, and a fine not to exceed $50,000, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 400 grams or more.
+```
+
+### HS 481.117 on 2007-04-05
+
+Text: current text with 88R/HB00006F (eff. 2023-09-01, SECTION 13), 87R/HB01694F (eff. 2021-09-01, SECTION 6), 81R/SB01969F (eff. 2009-09-01, SECTION 25.102) undone; each step matched the text.
+
+```text
+Sec. 481.117. OFFENSE: POSSESSION OF SUBSTANCE IN PENALTY GROUP 3. (a) Except as authorized by this chapter, a person commits an offense if the person knowingly or intentionally possesses a controlled substance listed in Penalty Group 3, unless the person obtains the substance directly from or under a valid prescription or order of a practitioner acting in the course of professional practice.
+(b) An offense under Subsection (a) is a Class A misdemeanor if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, less than 28 grams.
+(c) An offense under Subsection (a) is a felony of the third degree if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 28 grams or more but less than 200 grams.
+(d) An offense under Subsection (a) is a felony of the second degree, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 200 grams or more but less than 400 grams.
+(e) An offense under Subsection (a) is punishable by imprisonment in the institutional division of the Texas Department of Criminal Justice for life or for a term of not more than 99 years or less than five years, and a fine not to exceed $50,000, if the amount of the controlled substance possessed is, by aggregate weight, including adulterants or dilutants, 400 grams or more.
+```
 
 ## TxLaw.Rules.HS.ControlledSubstancePossession
 
@@ -80,7 +121,7 @@ TxLaw.Rules.HS.ControlledSubstancePossession.Group.pg2
 | `ControlledSubstancePossession.grade` | `Grade.third (max Term.years 10, fine ≤ $10000)` | The grade. |
 | `ControlledSubstancePossession.punishment` | `{ min := Term.years 2, max := Term.years 10, fine := 10000 }` | The punishment. |
 
-**Amended since 2007-04-05** (the offense was committed); rows that take no date read today's text: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; 2015-09-01 S.B. 236: HS 481.134; and 11 more
+**Amended since 2007-04-05** (the offense was committed); rows that take no date read today's text: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
 
 Open questions these results assume an answer to:
 
@@ -149,7 +190,7 @@ TxLaw.Rules.HS.ControlledSubstancePossession.Group.pg2
 | `ControlledSubstancePossession.grade` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | The grade. |
 | `ControlledSubstancePossession.punishment` | `{ min := Term.days 180, max := Term.years 2, fine := 10000 }` | The punishment. |
 
-**Amended since 2007-04-05** (the offense was committed); rows that take no date read today's text: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; 2015-09-01 S.B. 236: HS 481.134; and 11 more
+**Amended since 2007-04-05** (the offense was committed); rows that take no date read today's text: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
 
 Open questions these results assume an answer to:
 
@@ -218,7 +259,7 @@ TxLaw.Rules.HS.ControlledSubstancePossession.Group.pg1
 | `ControlledSubstancePossession.grade` | `Grade.stateJail (max Term.years 2, fine ≤ $10000)` | The grade. |
 | `ControlledSubstancePossession.punishment` | `{ min := Term.days 180, max := Term.years 2, fine := 10000 }` | The punishment. |
 
-**Amended since 2007-04-05** (the offense was committed); rows that take no date read today's text: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; 2015-09-01 S.B. 236: HS 481.134; and 11 more
+**Amended since 2007-04-05** (the offense was committed); rows that take no date read today's text: 2007-09-01 H.B. 8: PE 12.35; 2009-09-01 S.B. 1969: HS 481.115, HS 481.116, HS 481.117, PE 12.32, PE 12.33, PE 12.34; 2009-09-01 H.B. 2467: HS 481.134; 2011-09-01 S.B. 331: HS 481.134; 2011-09-01 H.B. 3000: PE 12.35; 2013-09-01 S.B. 1643: HS 481.002; 2013-11-01 S.B. 406: HS 481.002; 2015 S.B. 195: HS 481.002; 2015-04-02 S.B. 219: HS 481.002; 2015-09-01 H.B. 1212: HS 481.002; 2015-09-01 S.B. 172: HS 481.002; 2015-09-01 S.B. 173: HS 481.002; and 12 more
 
 Open questions these results assume an answer to:
 

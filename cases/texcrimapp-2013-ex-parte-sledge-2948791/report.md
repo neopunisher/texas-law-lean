@@ -24,6 +24,22 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2012-07-01 and not accounted for: 2013-05-18 S.B. 354: CR 11.07, CR 11.071; 2013-09-01 H.B. 833: CR 11.07; 2015-09-01 S.B. 1743: CR 11.071; 2021-09-01 H.B. 3774: CR 11.07; 2023-09-01 H.B. 3474: CR 11.07; 2023-09-01 S.B. 1516: CR 11.07
   — other cited sections amended since: 2013-09-01 S.B. 344: CR 11.073; 2015-09-01 H.B. 3724: CR 11.073
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 11.07 on 2012-07-01
+
+Unavailable: 88R/SB01516F (eff. 2023-09-01, SECTION 20): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 6 of 83R/SB00354F: The changes in law made by this Act apply only to a legal document delivered, filed, or served on or after the effective date of this Act. A legal document delivered, filed, or served before the effective date of this Act is governed by the law in effect before the effective date of this Act, and the former law is continued in effect for that purpose.
+
+### CR 11.071 on 2012-07-01
+
+Unavailable: 84R/SB01743F (eff. 2015-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 6 of 83R/SB00354F: The changes in law made by this Act apply only to a legal document delivered, filed, or served on or after the effective date of this Act. A legal document delivered, filed, or served before the effective date of this Act is governed by the law in effect before the effective date of this Act, and the former law is continued in effect for that purpose.
+
 ## TxLaw.Rules.CR.HabeasCorpus
 
 Facts as formalized:
@@ -35,7 +51,7 @@ Facts as formalized:
 
 | rule | result | what it is |
 |---|---|---|
-| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). A later ground about only the administration of the sentence is not barred (`laterAdministrationClaim`). |
+| `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier application challenging the conviction counts, every later one is subsequent, including one about only the administration of the sentence (*Ex parte Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). |
 | `HabeasCorpus.barred1107` | `true` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
 | `HabeasCorpus.subsequent11071` | `true` |  |
 | `HabeasCorpus.barred11071` | `true` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
@@ -51,7 +67,7 @@ Open questions these results assume an answer to:
 - Is a capital application subsequent when the only earlier one was dismissed without any claim being decided?  
   *Assumed:* No.
 - Does § 4 bar a later application that attacks only the administration of the sentence, after the conviction was attacked on the merits?  
-  *Assumed:* No.
+  *Assumed:* Yes (`subsequent1107`), following Ex parte Whiteside; first written as no bar.
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  

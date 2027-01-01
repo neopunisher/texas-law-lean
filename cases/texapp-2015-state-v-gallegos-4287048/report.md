@@ -13,17 +13,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: $120 of damage is a class B misdemeanor  
   `PE.CriminalMischief.gradeLiteral handle = Grade.classB`
   — amended since 2011-06-26 and not accounted for: 2015-09-01 H.B. 1396: PE 28.03; 2017-09-01 H.B. 1257: PE 28.03; 2017-09-01 H.B. 2817: PE 28.03; 2021-09-01 S.B. 516: PE 28.03; 2021-09-01 S.B. 705: PE 28.03; 2023-05-29 S.B. 224: PE 28.03; and 4 more
-  — other cited sections amended since: 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; and 22 more
+  — other cited sections amended since: 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; and 24 more
 - ◌ stale, holds under today's text: The jury's class A misdemeanor, on a loss of $120  
   `PE.CriminalMischief.gradeLiteral handle = Grade.classA`
   — the rules give `Grade.classB`; the rejected result was `Grade.classA`
   — amended since 2011-06-26 and not accounted for: 2015-09-01 H.B. 1396: PE 28.03; 2017-09-01 H.B. 1257: PE 28.03; 2017-09-01 H.B. 2817: PE 28.03; 2021-09-01 S.B. 516: PE 28.03; 2021-09-01 S.B. 705: PE 28.03; 2023-05-29 S.B. 224: PE 28.03; and 4 more
-  — other cited sections amended since: 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; and 22 more
+  — other cited sections amended since: 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; and 24 more
 - ◌ stale, holds under today's text: The trial court's acquittal: no offense of criminal mischief  
   `PE.CriminalMischief.offense handle = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 2011-06-26 and not accounted for: 2015-09-01 H.B. 1396: PE 28.03; 2017-09-01 H.B. 1257: PE 28.03; 2017-09-01 H.B. 2817: PE 28.03; 2021-09-01 S.B. 516: PE 28.03; 2021-09-01 S.B. 705: PE 28.03; 2023-05-29 S.B. 224: PE 28.03; and 4 more
-  — other cited sections amended since: 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; and 22 more
+  — other cited sections amended since: 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; and 24 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 28.03 on 2011-06-26
+
+Unavailable: 88R/HB01833F (eff. 2023-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+> Transition, SECTION 30 of 84R/HB01396F: (a) The changes in law made by this Act to the Penal Code apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this subsection, an offense was committed before the eff …
 
 ## TxLaw.Rules.PE.CriminalMischief
 
@@ -111,7 +121,7 @@ Facts as formalized:
 | `CriminalMischief.appliesAny .capital` | `false` | Reading 2: every subsection that applies is a floor, and the highest grade any of them gives is the grade. This departs from the words "Except as provided by" in (b) and "Notwithstanding Subsection (b)" in (i), (j), (l), which make those subsections displace (b). It is offered only as the reading that avoids the anomalies in `f_can_lower_a_grade` and `l_has_no_ceiling`. |
 | `CriminalMischief.gradeHighest` | `Grade.classB (max Term.days 180, fine ≤ $2000)` | The grade under reading 2 (see `appliesAny`). |
 
-**Amended since 2011-06-26** (the offense was committed); rows that take no date read today's text: 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; 2013-06-14 H.B. 3142: PE 30.05; 2013-09-01 S.B. 1268: PE 30.05; 2013-09-01 S.B. 701: PE 30.05; 2015-09-01 H.B. 1396: PE 28.03, PE 28.06, PE 31.03; 2016-01-01 H.B. 910: PE 30.05; 2017-09-01 H.B. 1257: PE 28.03; 2017-09-01 H.B. 2817: PE 28.03; 2017-09-01 S.B. 1649: PE 30.05; and 21 more
+**Amended since 2011-06-26** (the offense was committed); rows that take no date read today's text: 2011-09-01 S.B. 1303: PE 30.05; 2011-09-01 H.B. 2482: PE 31.01, PE 31.03; 2011-09-01 S.B. 694: PE 31.03; 2011-09-01 S.B. 887: PE 31.03; 2013-06-14 H.B. 3142: PE 30.05; 2013-09-01 S.B. 1268: PE 30.05; 2013-09-01 S.B. 701: PE 30.05; 2015-09-01 H.B. 1396: PE 28.03, PE 28.06, PE 31.03; 2016-01-01 H.B. 910: PE 30.05; 2017-09-01 H.B. 1257: PE 28.03; 2017-09-01 H.B. 2817: PE 28.03; 2017-09-01 S.B. 1649: PE 30.05; and 23 more
 
 Open questions these results assume an answer to:
 

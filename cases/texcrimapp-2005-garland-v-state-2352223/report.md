@@ -12,27 +12,27 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Sexual assault with the prior used only as a repeat paragraph is punished as a first degree felony  
   `punishmentOn committed abandoned = some (Punishment.forGrade Grade.first)`
-  — dated rule: checked against the text in force on 2001-06-01; the 174 later amendments to its sections are accounted for
-  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 87 more
+  — dated rule: checked against the text in force on 2001-06-01; the 176 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 89 more
 - ✓ proved: 25 years lies within the first degree range (5 to 99 years or life), so the sentence was lawful  
   `punishmentOn committed abandoned = some (Punishment.forGrade Grade.first) ∧
   noShorter (Term.years 25) (minConfinement Grade.first) = true ∧
     noShorter (maxConfinement Grade.first) (Term.years 25) = true`
-  — dated rule: checked against the text in force on 2001-06-01; the 174 later amendments to its sections are accounted for
-  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 87 more
+  — dated rule: checked against the text in force on 2001-06-01; the 176 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 89 more
 - ✓ proved: With the substantially-similar allegation, § 12.42(c)(2) would have required life (footnote 1)  
   `punishmentOn committed asIndicted = some Punishment.life`
-  — dated rule: checked against the text in force on 2001-06-01; the 174 later amendments to its sections are accounted for
-  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 87 more
+  — dated rule: checked against the text in force on 2001-06-01; the 176 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 89 more
 - ✓ rejected by the court; the rules agree: Court of appeals (reversed): 25 years was below the life § 12.42(c)(2) required, so void  
   `punishmentOn committed abandoned = some Punishment.life`
   — the rules give `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first))`; the rejected result was `some (PE.RepeatFelonyOffenders.Punishment.life)`
-  — dated rule: checked against the text in force on 2001-06-01; the 174 later amendments to its sections are accounted for
-  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 87 more
+  — dated rule: checked against the text in force on 2001-06-01; the 176 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 89 more
 - ✓ proved: Governed by §§ 12.35, 12.42 as in force from 1 September 1997 (version v1997)  
   `versionOn committed = some Version.v1997`
-  — dated rule: checked against the text in force on 2001-06-01; the 174 later amendments to its sections are accounted for
-  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 87 more
+  — dated rule: checked against the text in force on 2001-06-01; the 176 later amendments to its sections are accounted for
+  — other cited sections amended since: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; and 89 more
 
 ## TxLaw.Rules.PE.RepeatFelonyOffenders
 
@@ -87,7 +87,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.first)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 5` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2001-06-01** (the offense was committed (not stated; before the December 2001 indictment)); rows that take no date read today's text: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 84 more
+**Amended since 2001-06-01** (the offense was committed (not stated; before the December 2001 indictment)); rows that take no date read today's text: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 86 more
 
 Open questions these results assume an answer to:
 
@@ -171,7 +171,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.life` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.life` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 2001-06-01** (the offense was committed (not stated; before the December 2001 indictment)); rows that take no date read today's text: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 84 more
+**Amended since 2001-06-01** (the offense was committed (not stated; before the December 2001 indictment)); rows that take no date read today's text: 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 1.07, PE 12.42, PE 20A.02, PE 22.011, PE 22.021, PE 43.25; 2004-02-01 (act): PE 22.011; 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: FA 54.05; 2005-09-01 S.B. 60: PE 12.31; 2005-09-01 S.B. 6: PE 22.011; 2007-06-08 (act): FA 54.04, FA 54.05; 2007-06-08 S.B. 103: FA 54.04, FA 54.05; 2007-06-15 H.B. 1121: FA 54.04, PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; and 86 more
 
 Open questions these results assume an answer to:
 

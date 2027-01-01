@@ -13,17 +13,39 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Theft under $750 with two or more prior theft convictions is a felony  
   `(Theft.grade stolen).isFelony = true`
   — amended since 1988-01-01 and not accounted for: 1989-09-01 (act): PE 31.03; 1991-09-01 (act): PE 31.03; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 31.03; 1995-09-01 (act): PE 31.03; 1997-09-01 (act): PE 31.03; and 17 more
-  — other cited sections amended since: 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 46.01; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.08, PE 31.09, PE 46.01, PE 6.02; and 44 more
+  — other cited sections amended since: 1989-09-01 (act): PE 12.34, PE 22.04, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 46.01; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.08, PE 31.09, PE 46.01, PE 6.02; and 46 more
 - ◌ stale, fails under today's text: Held: a prior felony theft may not enhance it under § 12.42(a); third degree stands  
   `PE.RepeatFelonyOffenders.punishment asPled = PE.RepeatFelonyOffenders.Punishment.forGrade Grade.third`
   — the rules give `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)`, the claim says `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third)`
   — amended since 1988-01-01 and not accounted for: 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; 2003-09-01 (act): PE 12.42; and 14 more
-  — other cited sections amended since: 1989-08-28 (act): FA 54.04, PE 1.07; 1989-09-01 (act): FA 54.04, PE 12.34; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): FA 54.04, FA 54.05, PE 1.07, PE 12.31, PE 22.011; and 98 more
+  — other cited sections amended since: 1989-08-28 (act): FA 54.04, PE 1.07; 1989-09-01 (act): FA 54.04, PE 12.34; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): FA 54.04, FA 54.05, PE 1.07, PE 12.31, PE 22.011; and 100 more
 - ◌ stale, fails under today's text: Plea judgment: fifteen years, punished as second degree on the prior felony theft  
   `PE.RepeatFelonyOffenders.punishment asPled = PE.RepeatFelonyOffenders.Punishment.forGrade Grade.second`
   — the rules give `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)`; the rejected result was `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)`
   — amended since 1988-01-01 and not accounted for: 1994-09-01 (act): PE 12.35, PE 12.42; 1995-09-01 (act): PE 12.42; 1996-01-01 (act): PE 12.42; 1997-09-01 (act): PE 12.42; 1999-09-01 (act): PE 12.42; 2003-09-01 (act): PE 12.42; and 14 more
-  — other cited sections amended since: 1989-08-28 (act): FA 54.04, PE 1.07; 1989-09-01 (act): FA 54.04, PE 12.34; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): FA 54.04, FA 54.05, PE 1.07, PE 12.31, PE 22.011; and 98 more
+  — other cited sections amended since: 1989-08-28 (act): FA 54.04, PE 1.07; 1989-09-01 (act): FA 54.04, PE 12.34; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): FA 54.04, FA 54.05, PE 1.07, PE 12.31, PE 22.011; and 100 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 12.35 on 1988-01-01
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 12.42 on 1988-01-01
+
+Unavailable: 82R/HB00003F (eff. 2011-09-01, SECTION 3): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PE 12.425 on 1988-01-01
+
+Not in force: added by 82R/HB03384F (eff. 2011-09-01, SECTION 5).
+
+> Transition, SECTION 7 of 82R/HB03384F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+### PE 31.03 on 1988-01-01
+
+Unavailable: 78R ch. 432 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.Theft
 
@@ -106,7 +128,7 @@ Facts as formalized:
 | `f3Bars1250 .first` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 | `f3Bars1250 .capital` | `false` | (f-3): "The increase in the punishment provided by Section 12.50 for an offense under this section does not apply if the penalty described by Subsection (e)(4)(H) applies." `underE` is the grade under (e), before any increase. **A choice:** that penalty, a state jail felony, applies when the facts meet (e)(4)(H) and the grade under (e) is state jail, whichever state jail subdivision is also met. A higher grade under (e), or a lower one charged by value, is not the (e)(4)(H) penalty; an increase under (f) does not lift the bar (`CaseLaw.whenPenaltyHApplies`). |
 
-**Amended since 1988-01-01** (the theft was committed (assumed; not stated)); rows that take no date read today's text: 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; 1995-09-01 (act): PE 22.04, PE 31.03; 1997-09-01 (act): PE 31.01, PE 31.03; 1999-09-01 (act): PE 22.04, PE 46.01; 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.01, PE 31.03; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; and 49 more
+**Amended since 1988-01-01** (the theft was committed (assumed; not stated)); rows that take no date read today's text: 1989-09-01 (act): PE 12.34, PE 22.04, PE 31.03, PE 46.01; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 22.04, PE 31.03, PE 46.01; 1993-09-01 (act): PE 31.03; 1994-09-01 (act): PE 12.21, PE 12.22, PE 12.23, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 22.04, PE 31.01, PE 31.03, PE 31.08, PE 31.09, PE 46.01, PE 6.02; 1995-09-01 (act): PE 22.04, PE 31.03; 1997-09-01 (act): PE 31.01, PE 31.03; 1999-09-01 (act): PE 22.04, PE 46.01; 2001-09-01 (act): PE 31.03; 2003-09-01 (act): PE 31.01, PE 31.03; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04; and 51 more
 
 Open questions these results assume an answer to:
 
@@ -172,7 +194,7 @@ Facts as formalized:
 | `RepeatFelonyOffenders.punishment` | `PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second)` | One punishment for the facts, following the text's own ordering clauses where it has them. **A choice** wherever `enhancements` has more than one entry, since the text then does not say which governs: the heavier is taken. So (e) over (a), (b) and § 12.425(c) (`e_and_a_both_speak`); (d) over (a), (b), (c)(1) and § 12.425(c); (c)(2) and (c)(4) over § 12.425(c); (c)(4) over (a), which excepts only (c)(2); and § 12.425(b) over § 12.425(a). A capital felony is left to § 12.31, although the words of (d) and (e) reach it (`d_words_reach_a_capital_felony`). |
 | `RepeatFelonyOffenders.floor` | `Term.years 2` | **A choice:** where the offense's own section fixes a higher minimum than the enhanced range, the higher is reported; only such a sentence satisfies both. |
 
-**Amended since 1988-01-01** (the theft was committed (assumed; not stated)); rows that take no date read today's text: 1989-08-28 (act): FA 54.04, PE 1.07; 1989-09-01 (act): FA 54.04, PE 12.34; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): FA 54.04, FA 54.05, PE 1.07, PE 12.31, PE 22.011; 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 12.41, PE 12.42, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 12.42, PE 20.04, PE 22.011, PE 22.021, PE 30.02; 1996-01-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42; 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; and 95 more
+**Amended since 1988-01-01** (the theft was committed (assumed; not stated)); rows that take no date read today's text: 1989-08-28 (act): FA 54.04, PE 1.07; 1989-09-01 (act): FA 54.04, PE 12.34; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): FA 54.04, FA 54.05, PE 1.07, PE 12.31, PE 22.011; 1993-06-18 (act): FA 51.13; 1993-09-01 (act): FA 54.04; 1994-09-01 (act): PE 1.07, PE 12.04, PE 12.31, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 12.41, PE 12.42, PE 12.46, PE 20.04, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 1995-09-01 (act): PE 12.42, PE 20.04, PE 22.011, PE 22.021, PE 30.02; 1996-01-01 (act): FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42; 1997-09-01 (act): FA 51.13, FA 54.03, FA 54.04, PE 12.42, PE 22.011, PE 22.021; 1999-09-01 (act): CR 42.015, FA 51.13, FA 54.03, FA 54.04, FA 54.05, PE 12.42, PE 21.11, PE 22.011, PE 22.021, PE 30.02, PE 43.25; 2001-09-01 (act): FA 54.03, FA 54.04, FA 54.05, PE 21.11, PE 22.011, PE 22.021; and 97 more
 
 Open questions these results assume an answer to:
 

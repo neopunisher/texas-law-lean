@@ -13,12 +13,28 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Evidence proved aggravated sexual assault of a child (current text)  
   `grade22021 complainant = some Grade.first`
   — amended since 1984-01-01 and not accounted for: 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 1991-09-01 (act): PE 22.011; 1994-09-01 (act): PE 21.11, PE 22.011, PE 22.021; 1995-09-01 (act): PE 22.011, PE 22.021; 1997-09-01 (act): PE 22.011, PE 22.021; and 19 more
-  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; and 64 more
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; and 66 more
 - ◌ not covered: the dated rule has no version for this day: Aggravated sexual assault under the text in force at the offense  
   `offense22021On committed complainant = some true`
   — the rules give `none`, the claim says `some true`
-  — dated rule: checked against the text in force on 1984-01-01; the 134 later amendments to its sections are accounted for
-  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; and 62 more
+  — dated rule: checked against the text in force on 1984-01-01; the 136 later amendments to its sections are accounted for
+  — other cited sections amended since: 1987-09-01 (act): PE 1.07; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; and 64 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 21.11 on 1984-01-01
+
+Unavailable: 77R ch. 739 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+### PE 22.011 on 1984-01-01
+
+Unavailable: 86R/HB00667F (eff. 2019-09-01, SECTION 2): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PE 22.021 on 1984-01-01
+
+Unavailable: 78R ch. 896 (eff. 2003-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -186,7 +202,7 @@ date 1984 1 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 1984-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.011, PE 22.021, PE 22.04; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021, PE 22.04; 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; and 68 more
+**Amended since 1984-01-01** (the offense was committed (stand-in)); rows that take no date read today's text: 1985-09-01 (act): PE 22.011; 1987-09-01 (act): PE 1.07, PE 21.11, PE 22.011, PE 22.021; 1989-08-28 (act): PE 1.07; 1989-09-01 (act): PE 12.34, PE 22.04; 1990-06-18 (act): PE 12.34; 1991-09-01 (act): PE 1.07, PE 22.011, PE 22.04; 1994-09-01 (act): PE 1.07, PE 12.32, PE 12.33, PE 12.34, PE 12.35, PE 21.01, PE 21.11, PE 22.011, PE 22.021, PE 22.04, PE 25.01, PE 25.02; 1995-09-01 (act): PE 22.011, PE 22.021, PE 22.04; 1997-09-01 (act): PE 22.011, PE 22.021; 1999-09-01 (act): PE 21.11, PE 22.011, PE 22.021, PE 22.04; 2001-09-01 (act): PE 21.01, PE 21.11, PE 22.011, PE 22.021; 2003-09-01 (act): PE 1.07, PE 20A.02, PE 22.011, PE 22.021; and 70 more
 
 Open questions these results assume an answer to:
 

@@ -12,27 +12,76 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: With the substitute 1999 conviction, the DWI is a third-degree felony  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.third`
-  — dated rule: checked against the text in force on 2017-03-09; the 36 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 16 more
+  — dated rule: checked against the text in force on 2017-03-09; the 41 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 19 more
 - ✓ proved: With one more felony DWI, punishment is properly that of a second-degree felony  
   `PE.RepeatFelonyOffenders.punishmentOn committed felony =
   some (PE.RepeatFelonyOffenders.Punishment.forGrade Grade.second)`
-  — dated rule: checked against the text in force on 2017-03-09; the 72 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 40 more
+  — dated rule: checked against the text in force on 2017-03-09; the 74 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 42 more
 - ◌ stale, holds under today's text: The 15 years assessed is within the second-degree range  
   `PE.RepeatFelonyOffenders.noShorter (maxConfinement Grade.second) (Term.years 15) = true ∧
   PE.RepeatFelonyOffenders.noShorter (Term.years 15) (minConfinement Grade.second) = true`
   — amended since 2017-03-09 and not accounted for: 2023-09-01 H.B. 4595: PE 12.35; 2025-09-01 H.B. 1422: PE 12.35, PE 12.42; 2025-09-01 S.B. 1610: PE 12.42
-  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 40 more
+  — other cited sections amended since: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 42 more
 - ✓ proved: Two convictions, one of them held for § 12.42, do not reach a felony: three were needed  
   `PE.DwiGrading.gradeOn committed { priorOther := PE.DwiGrading.availableUnder4909 2 1 } = some Grade.classA`
-  — dated rule: checked against the text in force on 2017-03-09; the 36 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 16 more
+  — dated rule: checked against the text in force on 2017-03-09; the 41 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 19 more
 - ✓ rejected by the court; the rules agree: Applicant: on a valid record the offense could be only a misdemeanor DWI  
   `PE.DwiGrading.gradeOn committed dwi = some Grade.classA`
   — the rules give `some (Grade.third)`; the rejected result was `some (Grade.classA)`
-  — dated rule: checked against the text in force on 2017-03-09; the 36 later amendments to its sections are accounted for
-  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 16 more
+  — dated rule: checked against the text in force on 2017-03-09; the 41 later amendments to its sections are accounted for
+  — other cited sections amended since: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102; and 19 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 12.35 on 2017-03-09
+
+Text: current text with 89R/HB01422F (eff. 2025-09-01, SECTION 13), 88R/HB04595F (eff. 2023-09-01, SECTION 17.001) undone; each step matched the text.
+
+```text
+Sec. 12.35. STATE JAIL FELONY PUNISHMENT. (a) Except as provided by Subsection (c), an individual adjudged guilty of a state jail felony shall be punished by confinement in a state jail for any term of not more than two years or less than 180 days.
+(b) In addition to confinement, an individual adjudged guilty of a state jail felony may be punished by a fine not to exceed $10,000.
+(c) An individual adjudged guilty of a state jail felony shall be punished for a third degree felony if it is shown on the trial of the offense that:
+(1) a deadly weapon as defined by Section 1.07 was used or exhibited during the commission of the offense or during immediate flight following the commission of the offense, and that the individual used or exhibited the deadly weapon or was a party to the offense and knew that a deadly weapon would be used or exhibited; or
+(2) the individual has previously been finally convicted of any felony:
+(A) under Section 20A.03 or 21.02 or listed in Article 42A.054(a), Code of Criminal Procedure; or
+(B) for which the judgment contains an affirmative finding under Article 42A.054(c) or (d), Code of Criminal Procedure.
+```
+
+### PE 12.42 on 2017-03-09
+
+Text: current text with 89R/SB01610F (eff. 2025-09-01, SECTION 1), 89R/HB01422F (eff. 2025-09-01, SECTION 14) undone; each step matched the text.
+
+> Transition, SECTION 23 of 89R/HB01422F: (a) Except as provided by Subsection (b) of this section, the changes in law made by this Act apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this subsection, an  …
+
+```text
+Sec. 12.42. PENALTIES FOR REPEAT AND HABITUAL FELONY OFFENDERS ON TRIAL FOR FIRST, SECOND, OR THIRD DEGREE FELONY. (a) Except as provided by Subsection (c)(2), if it is shown on the trial of a felony of the third degree that the defendant has previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a), on conviction the defendant shall be punished for a felony of the second degree.
+(b) Except as provided by Subsection (c)(2) or (c)(4), if it is shown on the trial of a felony of the second degree that the defendant has previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a), on conviction the defendant shall be punished for a felony of the first degree.
+(c)(1) If it is shown on the trial of a felony of the first degree that the defendant has previously been finally convicted of a felony other than a state jail felony punishable under Section 12.35(a), on conviction the defendant shall be punished by imprisonment in the Texas Department of Criminal Justice for life, or for any term of not more than 99 years or less than 15 years. In addition to imprisonment, an individual may be punished by a fine not to exceed $10,000.
+(2) Notwithstanding Subdivision (1), a defendant shall be punished by imprisonment in the Texas Department of Criminal Justice for life if:
+(A) the defendant is convicted of an offense:
+(i) under Section 20A.02(a)(7) or (8), 21.11(a)(1), 22.021, or 22.011, Penal Code;
+(ii) under Section 20.04(a)(4), Penal Code, if the defendant committed the offense with the intent to violate or abuse the victim sexually; or
+(iii) under Section 30.02, Penal Code, punishable under Subsection (d) of that section, if the defendant committed the offense with the intent to commit a felony described by Subparagraph (i) or (ii) or a felony under Section 21.11, Penal Code; and
+(B) the defendant has been previously convicted of an offense:
+(i) under Section 43.25 or 43.26, Penal Code, or an offense under Section 43.23, Penal Code, punishable under Subsection (h) of that section;
+(ii) under Section 20A.02(a)(7) or (8), 21.02, 21.11, 22.011, 22.021, or 25.02, Penal Code;
+(iii) under Section 20.04(a)(4), Penal Code, if the defendant committed the offense with the intent to violate or abuse the victim sexually;
+(iv) under Section 30.02, Penal Code, punishable under Subsection (d) of that section, if the defendant committed the offense with the intent to commit a felony described by Subparagraph (ii) or (iii); or
+(v) under the laws of another state containing elements that are substantially similar to the elements of an offense listed in Subparagraph (i), (ii), (iii), or (iv).
+(3) Notwithstanding Subdivision (1) or (2), a defendant shall be punished for a capital felony if it is shown on the trial of an offense under Section 22.021 otherwise punishable under Subsection (f) of that section that the defendant has previously been finally convicted of:
+(A) an offense under Section 22.021 that was committed against a victim described by Section 22.021(f)(1) or was committed against a victim described by Section 22.021(f)(2) and in a manner described by Section 22.021(a)(2)(A); or
+(B) an offense that was committed under the laws of another state that:
+(i) contains elements that are substantially similar to the elements of an offense under Section 22.021; and
+(ii) was committed against a victim described by Section 22.021(f)(1) or was committed against a victim described by Section 22.021(f)(2) and in a manner substantially similar to a manner described by Section 22.021(a)(2)(A).
+(4) Notwithstanding Subdivision (1) or (2), and except as provided by Subdivision (3) for the trial of an offense under Section 22.021 as described by that subdivision, a defendant shall be punished by imprisonment in the Texas Department of Criminal Justice for life without parole if it is shown on the trial of an offense under Section 20A.03 or of a sexually violent o
+```
+
+Cut at 4000 of 6831 characters; all of it: `python3 -I tools/session_laws.py . text PE 12.42 2017-03-09`
 
 ## TxLaw.Rules.PE.DwiGrading
 
@@ -115,7 +164,7 @@ date 2017 3 9
 | `DwiGrading.s4909aOn` | `some false` | § 49.09(a) on the day of the offense. |
 | `DwiGrading.s4909b2On` | `some true` | § 49.09(b)(2) on the day of the offense. |
 
-**Amended since 2017-03-09** (the offense was committed); rows that take no date read today's text: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; 2021-09-01 S.B. 768: CR 42A.102; 2021-09-01 H.B. 465: GV 508.145; 2023-09-01 H.B. 1163: CR 42A.102, PE 49.061, PE 49.09; 2023-09-01 H.B. 165: PE 1.07; and 12 more
+**Amended since 2017-03-09** (the offense was committed); rows that take no date read today's text: 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 2908: PE 49.09; 2017-09-01 S.B. 1488: PE 49.09; 2017-09-01 H.B. 3376: TN 521.344; 2019-09-01 H.B. 2758: CR 42A.102; 2019-09-01 H.B. 3582: CR 42A.102, PE 49.09; 2019-09-01 S.B. 1258: PE 1.07; 2021-09-01 H.B. 3607: CR 42A.102; 2021-09-01 S.B. 768: CR 42A.102; 2021-09-01 H.B. 465: GV 508.145; 2023-09-01 H.B. 1163: CR 42A.102, PE 49.061, PE 49.09; 2023-09-01 H.B. 165: PE 1.07; and 17 more
 
 Open questions these results assume an answer to:
 
@@ -205,7 +254,7 @@ date 2017 3 9
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.second))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2017-03-09** (the offense was committed); rows that take no date read today's text: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1304: FA 54.04; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; and 33 more
+**Amended since 2017-03-09** (the offense was committed); rows that take no date read today's text: 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1304: FA 54.04; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 1178: PE 30.02; 2019-09-01 H.B. 2758: CR 42A.054; 2019-09-01 S.B. 1802: CR 62.001, PE 20A.02; and 35 more
 
 Open questions these results assume an answer to:
 

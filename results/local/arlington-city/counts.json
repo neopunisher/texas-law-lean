@@ -1,0 +1,14 @@
+{
+ "chapters": 79,
+ "sections": 2451,
+ "numbering": "restarts in each chapter",
+ "citations_resolved": 750,
+ "citations_dangling": 150,
+ "contents_entries_matched": 2208,
+ "contents_entries_unmatched": 7,
+ "state_section_citations": 183,
+ "state_chapter_citations": 201,
+ "state_dangling": 10,
+ "citations_of_other_documents": 1025,
+ "duplicate_labels": 54
+}

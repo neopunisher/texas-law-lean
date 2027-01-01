@@ -24,6 +24,43 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2002-05-28 and not accounted for: 2003-06-20 (act): GV 552.221, GV 552.308; 2005-09-01 S.B. 727: GV 552.301; 2007-09-01 H.B. 2248: GV 552.301; 2009-09-01 S.B. 1182: GV 552.301; 2011-09-01 S.B. 602: GV 552.301; 2015-09-01 H.B. 685: GV 552.221; and 5 more
   — other cited sections amended since: 2003-09-01 (act): GV 552.2615; 2005-09-01 S.B. 727: GV 552.225, GV 552.2615, GV 552.302; 2005-09-01 S.B. 452: GV 552.2615; 2005-09-01 S.B. 623: GV 552.263; and 16 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### GV 552.221 on 2002-05-28
+
+Unavailable: 78R ch. 791 (eff. 2003-06-20): not on disk or not parsed for this section.
+
+### GV 552.301 on 2002-05-28
+
+Text: current text with 89R/HB04219F (eff. 2025-09-01, SECTION 2), 86R/SB00944F (eff. 2019-09-01, SECTION 7), 82R/SB00602F (eff. 2011-09-01, SECTION 39), 81R/SB01182F (eff. 2009-09-01, SECTION 8), 80R/HB02248F (eff. 2007-09-01, SECTION 1), 79R/SB00727F (eff. 2005-09-01, SECTION 10) undone; each step matched the text; INCOMPLETE: the former text of (c), since repealed, is left out.
+
+> Transition, SECTION 14 of 79R/SB00727F: (a) On the effective date of this Act: (1) all powers and duties of the Texas Building and Procurement Commission under the public information law, Chapter 552, Government Code, are transferred to the attorney general; (2) all appropriations to the Texas Building and Procurement Commission for the purpose of performing those duties, all personnel of the Texas Building and Procurement Commission wh …
+
+```text
+Sec. 552.301. REQUEST FOR ATTORNEY GENERAL DECISION. (a) A governmental body that receives a written request for information that it wishes to withhold from public disclosure and that it considers to be within one of the exceptions under Subchapter C must ask for a decision from the attorney general about whether the information is within that exception if there has not been a previous determination about whether the information falls within one of the exceptions.
+(b) The governmental body must ask for the attorney general's decision and state the exceptions that apply within a reasonable time but not later than the 10th business day after the date of receiving the written request.
+(c) [former text not printed: repealed by 86R/SB00944F]
+(d) A governmental body that requests an attorney general decision under Subsection (a) must provide to the requestor within a reasonable time but not later than the 10th business day after the date of receiving the requestor's written request:
+(1) a written statement that the governmental body wishes to withhold the requested information and has asked for a decision from the attorney general about whether the information is within an exception to public disclosure; and
+(2) a copy of the governmental body's written communication to the attorney general asking for the decision or, if the governmental body's written communication to the attorney general discloses the requested information, a redacted copy of that written communication.
+(e) A governmental body that requests an attorney general decision under Subsection (a) must within a reasonable time but not later than the 15th business day after the date of receiving the written request:
+(1) submit to the attorney general:
+(A) written comments stating the reasons why the stated exceptions apply that would allow the information to be withheld;
+(B) a copy of the written request for information;
+(C) a signed statement as to the date on which the written request for information was received by the governmental body or evidence sufficient to establish that date; and
+(D) a copy of the specific information requested, or submit representative samples of the information if a voluminous amount of information was requested; and
+(2) label that copy of the specific information, or of the representative samples, to indicate which exceptions apply to which parts of the copy.
+(f) A governmental body must release the requested information and is prohibited from asking for a decision from the attorney general about whether information requested under this chapter is within an exception under Subchapter C if:
+(1) the governmental body has previously requested and received a determination from the attorney general concerning the precise information at issue in a pending request; and
+(2) the attorney general or a court determined that the information is public information under this chapter that is not excepted by Subchapter C.
+```
+
+### GV 552.308 on 2002-05-28
+
+Unavailable: 78R ch. 909 (eff. 2003-06-20): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.GV.PublicInformationDeadlines
 
 Facts as formalized:

@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Contact without penetration is aggravated sexual assault of a child, first degree  
   `grade22021On committed pavon = some Grade.first`
-  — dated rule: checked against the text in force on 2015-01-01; the 55 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; and 29 more
+  — dated rule: checked against the text in force on 2015-01-01; the 57 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; and 31 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -181,7 +181,7 @@ date 2015 1 1
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2015-01-01** (the offense was committed (not stated)); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 29: CR 62.001, PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 3019: PE 22.04; and 30 more
+**Amended since 2015-01-01** (the offense was committed (not stated)); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 62.001; 2015-09-01 H.B. 1549: CR 62.001; 2015-09-01 H.B. 2589: PE 22.021; 2015-09-01 H.B. 1286: PE 22.04; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 29: CR 62.001, PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 S.B. 1232: CR 62.001; 2017-09-01 S.B. 1576: PE 1.07; 2017-09-01 H.B. 1808: PE 20A.02, PE 21.11, PE 22.011, PE 22.021; 2017-09-01 H.B. 2529: PE 20A.02; 2017-09-01 H.B. 2552: PE 20A.02; 2017-09-01 H.B. 3019: PE 22.04; and 32 more
 
 Open questions these results assume an answer to:
 

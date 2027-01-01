@@ -13,16 +13,41 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Hannah is eligible for spousal maintenance under § 8.051(2)(C) (Supreme Court)  
   `FA.SpousalMaintenance.s51_2C hannah = true ∧ FA.SpousalMaintenance.eligible hannah = true`
   — amended since 2021-12-01 and not accounted for: 2023-06-09 H.B. 2070: FA 8.054
-  — other cited sections amended since: 2023-09-01 H.B. 4595: FA 261.001; 2025-06-20 S.B. 571: FA 261.001; 2025-09-01 H.B. 1106: FA 261.001; 2025-09-01 H.B. 1151: FA 261.001
+  — other cited sections amended since: 2023-09-01 H.B. 4595: FA 261.001; 2025 H.B. 1106: FA 261.001; 2025 H.B. 1151: FA 261.001; 2025-06-20 S.B. 571: FA 261.001; and 2 more
 - ◌ stale, holds under today's text: Court of appeals (reversed): Hannah was not eligible for maintenance under § 8.051  
   `FA.SpousalMaintenance.eligible hannah = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 2021-12-01 and not accounted for: 2023-06-09 H.B. 2070: FA 8.054
-  — other cited sections amended since: 2023-09-01 H.B. 4595: FA 261.001; 2025-06-20 S.B. 571: FA 261.001; 2025-09-01 H.B. 1106: FA 261.001; 2025-09-01 H.B. 1151: FA 261.001
+  — other cited sections amended since: 2023-09-01 H.B. 4595: FA 261.001; 2025 H.B. 1106: FA 261.001; 2025 H.B. 1151: FA 261.001; 2025-06-20 S.B. 571: FA 261.001; and 2 more
 - ◌ stale, holds under today's text: On the court of appeals' view of the property evidence, she was not eligible  
   `FA.SpousalMaintenance.eligible hannahCoa = false`
   — amended since 2021-12-01 and not accounted for: 2023-06-09 H.B. 2070: FA 8.054
-  — other cited sections amended since: 2023-09-01 H.B. 4595: FA 261.001; 2025-06-20 S.B. 571: FA 261.001; 2025-09-01 H.B. 1106: FA 261.001; 2025-09-01 H.B. 1151: FA 261.001
+  — other cited sections amended since: 2023-09-01 H.B. 4595: FA 261.001; 2025 H.B. 1106: FA 261.001; 2025 H.B. 1151: FA 261.001; 2025-06-20 S.B. 571: FA 261.001; and 2 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### FA 8.054 on 2021-12-01
+
+Text: current text with 88R/HB02070F (eff. 2023-06-09, SECTION 1) undone; each step matched the text.
+
+```text
+Sec. 8.054. DURATION OF MAINTENANCE ORDER. (a) Except as provided by Subsection (b), a court:
+(1) may not order maintenance that remains in effect for more than:
+(A) five years after the date of the order, if:
+(i) the spouses were married to each other for less than 10 years and the eligibility of the spouse for whom maintenance is ordered is established under Section 8.051(1); or
+(ii) the spouses were married to each other for at least 10 years but not more than 20 years;
+(B) seven years after the date of the order, if the spouses were married to each other for at least 20 years but not more than 30 years; or
+(C) 10 years after the date of the order, if the spouses were married to each other for 30 years or more; and
+(2) shall limit the duration of a maintenance order to the shortest reasonable period that allows the spouse seeking maintenance to earn sufficient income to provide for the spouse's minimum reasonable needs, unless the ability of the spouse to provide for the spouse's minimum reasonable needs is substantially or totally diminished because of:
+(A) physical or mental disability of the spouse seeking maintenance;
+(B) duties as the custodian of an infant or young child of the marriage; or
+(C) another compelling impediment to earning sufficient income to provide for the spouse's minimum reasonable needs.
+(b) The court may order maintenance for a spouse to whom Section 8.051(2)(A) or (C) applies for as long as the spouse continues to satisfy the eligibility criteria prescribed by the applicable provision.
+(c) On the request of either party or on the court's own motion, the court may order the periodic review of its order for maintenance under Subsection (b).
+(d) The continuation of maintenance ordered under Subsection (b) is subject to a motion to modify as provided by Section 8.057.
+```
 
 ## TxLaw.Rules.FA.SpousalMaintenance
 
@@ -57,7 +82,7 @@ Facts as formalized:
 | `SpousalMaintenance.s54_b` | `true` | § 8.054(b): "a spouse to whom Section 8.051(2)(A) or (C) applies". **A choice**, as for `eligibleUnder1`: the property condition of § 8.051's opening words is included, so a spouse who is not eligible gets no limit from (b). |
 | `SpousalMaintenance.limit` | `FA.SpousalMaintenance.Limit.whileEligible` | § 8.054(a)–(b) together: "Except as provided by Subsection (b)", the ceiling of (a)(1). (b) says "may", so a court can still set a fixed term; this is the outer bound. |
 
-**Amended since 2021-12-01** (the final divorce decree ordering maintenance (December 2021)); rows that take no date read today's text: 2023-06-09 H.B. 2070: FA 8.054; 2023-09-01 H.B. 4595: FA 261.001; 2025-06-20 S.B. 571: FA 261.001; 2025-09-01 H.B. 1106: FA 261.001; 2025-09-01 H.B. 1151: FA 261.001
+**Amended since 2021-12-01** (the final divorce decree ordering maintenance (December 2021)); rows that take no date read today's text: 2023-06-09 H.B. 2070: FA 8.054; 2023-09-01 H.B. 4595: FA 261.001; 2025 H.B. 1106: FA 261.001; 2025 H.B. 1151: FA 261.001; 2025-06-20 S.B. 571: FA 261.001; 2025-09-01 H.B. 1106: FA 261.001; 2025-09-01 H.B. 1151: FA 261.001
 
 Open questions these results assume an answer to:
 

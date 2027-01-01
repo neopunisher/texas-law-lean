@@ -12,12 +12,12 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The misdemeanor conviction for unauthorized use was admissible  
   `extraneousAdmissible committed true false = true`
-  — dated rule: checked against the text in force on 1978-01-09; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 70 more
+  — dated rule: checked against the text in force on 1978-01-09; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 72 more
 - ✓ proved: The recital that he had been charged with felony theft should have been deleted  
   `extraneousAdmissible committed false true = false`
-  — dated rule: checked against the text in force on 1978-01-09; the 152 later amendments to its sections are accounted for
-  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 70 more
+  — dated rule: checked against the text in force on 1978-01-09; the 154 later amendments to its sections are accounted for
+  — other cited sections amended since: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 44.29, PE 71.02; and 72 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -40,7 +40,7 @@ date 1978 1 9
 | `JuryChargeAndPunishment.s2614` | `none` | art. 26.14: where a felony defendant persists in a plea of guilty or nolo contendere, "if the punishment is not absolutely fixed by law, a jury shall be impaneled to assess the punishment ... unless the defendant ... shall have waived his right to trial by jury". `some true`: the jury assesses. `none`: not a felony plea of guilty, so art. 26.14 does not speak. |
 | `JuryChargeAndPunishment.hungOnPunishment` | `CR.JuryChargeAndPunishment.Mistrial.wholeCase` | H.B. 3265 (2005) applies to trials in which the guilty verdict is rendered on or after 1 September 2005. Before, "a mistrial shall be declared, the jury shall be discharged". |
 
-**Amended since 1978-01-09** (the offense was committed); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 71 more
+**Amended since 1978-01-09** (the offense was committed); rows that take no date read today's text: 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; 1989-09-01 (act): CR 37.07, PE 71.02, PE 8.07; and 73 more
 
 Open questions these results assume an answer to:
 

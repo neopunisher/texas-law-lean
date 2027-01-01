@@ -187,9 +187,30 @@ def similarStatus : OpenQuestion where
     itself?"
   assumed := "It does not reach marriage; similarity is a finding taken as given."
 
-theorem efficient_settled : Settled efficient := sorry
 theorem retroactivity_settled : Settled retroactivity := sorry
 theorem similarStatus_settled : Settled similarStatus := sorry
+
+def efficient_ruling : Ruling efficient where
+  citation := "Morath v. Texas Taxpayer & Student Fairness Coalition, 490 S.W.3d 826, 870 \
+    (Tex. 2016)"
+  opinion := 9823237
+  court := .highest
+  words := "Our basic framework for deciding this issue has not changed since Edgewood I, where \
+    we held that “districts must have substantially equal access to similar revenues per pupil at \
+    similar levels of tax effort.” ... Exact equality of funding among districts has never been \
+    required ... The State’s duty to provide equal access to funding applies only to the amounts \
+    necessary to provide for a general diffusion of knowledge."
+  holding := "Financial efficiency: districts must have substantially equal access to similar \
+    revenues per pupil at similar levels of tax effort. The equality is owed only for the money \
+    needed to provide a general diffusion of knowledge; above that, districts may supplement with \
+    local tax, and exact equality has never been required. The Court found the system then in \
+    force financially efficient and said no single ratio or number settles the question, so the \
+    definitions still compute no pass or fail: `noInversion` compares spending and is only a \
+    symptom."
+  changed := false
+  currency := "Art. VII, § 1 has not been amended since it was adopted in 1876. The school \
+    finance statutes have been rewritten since the opinion (H.B. 3 (2019) among others), which \
+    changes what the standard is applied to, not the standard."
 
 end CaseLaw
 

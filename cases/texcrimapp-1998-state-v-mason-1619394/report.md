@@ -20,6 +20,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1996-09-06 and not accounted for: 1997-06-20 (act): PE 46.02; 1997-09-01 (act): PE 46.02; 2001-09-01 (act): PE 46.04; 2003-09-01 (act): PE 46.04; 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; and 8 more
   — other cited sections amended since: 1997-09-01 (act): PE 22.01; 1999-09-01 (act): PE 22.01, PE 46.01; 2001-09-01 (act): PE 42.01; 2003-09-01 (act): PE 1.07, PE 22.01, PE 22.07, PE 42.01; and 43 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 46.02 on 1996-09-06
+
+Unavailable: 75R ch. 1261 (eff. 1997-09-01): not on disk or not parsed for this section.
+
+### PE 46.04 on 1996-09-06
+
+Unavailable: 78R ch. 836 (eff. 2003-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.PE.UnlawfulCarryingWeapons
 
 Facts as formalized:

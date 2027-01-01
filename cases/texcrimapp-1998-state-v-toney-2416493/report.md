@@ -13,11 +13,11 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Part of the required reasonable-doubt instruction missing is error  
   `isError partialInstruction = true`
   — amended since 1998-10-07 and not accounted for: 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; and 4 more
-  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 53 more
+  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 55 more
 - ✓ proved: Unobjected: less than egregious harm does not reverse  
   `s3619 (preserved tried none) Degree.some = false`
-  — dated rule: checked against the text in force on 1998-10-07; the 100 later amendments to its sections are accounted for
-  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 53 more
+  — dated rule: checked against the text in force on 1998-10-07; the 102 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 55 more
 - ✓ proved: Harm must be weighed: remanded to the court of appeals  
   `reversal
     (let __src := review;
@@ -28,8 +28,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       juryFoundItAnyway := __src.juryFoundItAnyway, punishmentPhase := __src.punishmentPhase,
       minimumPunishment := __src.minimumPunishment }) =
   none`
-  — dated rule: checked against the text in force on 1998-10-07; the 100 later amendments to its sections are accounted for
-  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 53 more
+  — dated rule: checked against the text in force on 1998-10-07; the 102 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 55 more
 - ✓ rejected by the court; the rules agree: Court of appeals: automatic reversal without a harm analysis  
   `reversal
     (let __src := review;
@@ -41,8 +41,16 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       minimumPunishment := __src.minimumPunishment }) =
   some true`
   — the rules give `none`; the rejected result was `some true`
-  — dated rule: checked against the text in force on 1998-10-07; the 100 later amendments to its sections are accounted for
-  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 53 more
+  — dated rule: checked against the text in force on 1998-10-07; the 102 later amendments to its sections are accounted for
+  — other cited sections amended since: 1999-09-01 (act): CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; and 55 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 1998-10-07
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -78,7 +86,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.fundamental` | `false` | Before *Almanza*: "fundamental error", reversed without objection: an unalleged theory or a law never applied (*Williams v. State* (1977); *Cleland v. State* (1978)), or an element left out of the application paragraph (*Evans*). |
 | `JuryChargeAndPunishment.reversal` | `none` | `some true`: reversed. `some false`: affirmed. `none`: the court weighs the record (use `s3619` with what it found). Before *Almanza* an unobjected error that was not fundamental presented nothing: "All objections to the charge ... shall be made at the time of the trial" (art. 36.19). |
 
-**Amended since 1998-10-07** (the appeal was decided); rows that take no date read today's text: 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; and 49 more
+**Amended since 1998-10-07** (the appeal was decided); rows that take no date read today's text: 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; and 51 more
 
 Open questions these results assume an answer to:
 

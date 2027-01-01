@@ -59,6 +59,30 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2002-09-13 and not accounted for: 2005-09-01 H.B. 3376: PE 34.02; 2015-09-01 H.B. 1396: PE 34.02
   — other cited sections amended since: 2003-09-01 (act): EL 251.001, EL 253.100; 2005-09-01 H.B. 3376: PE 34.01; 2005-09-01 H.B. 970: PE 6.02; 2009-06-19 H.B. 2525: EL 253.100; and 8 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 34.02 on 2002-09-13
+
+Text: current text with 84R/HB01396F (eff. 2015-09-01, SECTION 24), 79R/HB03376F (eff. 2005-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 8 of 79R/HB03376F: (a) The changes in law made by this Act to Chapters 34, 35, and 71, Penal Code, apply only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is covered by the law in effect at the time the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was commit …
+
+```text
+Sec. 34.02. MONEY LAUNDERING. (a) A person commits an offense if the person knowingly:
+(1) acquires or maintains an interest in, receives, conceals, possesses, transfers, or transports the proceeds of criminal activity;
+(2) conducts, supervises, or facilitates a transaction involving the proceeds of criminal activity; or
+(3) invests, expends, or receives, or offers to invest, expend, or receive, the proceeds of criminal activity or funds that the person believes are the proceeds of criminal activity.
+(b) For purposes of Subsection (a)(3) of this section, a person is presumed to believe that funds are the proceeds of criminal activity if a peace officer or a person acting at the direction of a peace officer represents to the person that the funds are proceeds of criminal activity, regardless of whether the peace officer or person acting at the peace officer's direction discloses the person's status as a peace officer or that the person is acting at the direction of a peace officer.
+(c) It is a defense to prosecution under this section that the person acted with intent to facilitate the lawful seizure, forfeiture, or disposition of funds or other legitimate law enforcement purpose pursuant to the laws of this state or the United States.
+(d) It is a defense to prosecution under this section that the transaction was necessary to preserve a person's right to representation as guaranteed by the Sixth Amendment of the United States Constitution and by Article 1, Section 10, of the Texas Constitution or that the funds were received as bona fide legal fees by a licensed attorney and at the time of their receipt, the attorney did not have actual knowledge that the funds were derived from criminal activity.
+(e) An offense under this section is:
+(1) a felony of the third degree if the value of the funds is $3,000 or more but less than $20,000;
+(2) a felony of the second degree if the value of the funds is $20,000 or more but less than $100,000; or
+(3) a felony of the first degree if the value of the funds is $100,000 or more.
+```
+
 ## TxLaw.Rules.PE.MoneyLaundering
 
 Facts as formalized:

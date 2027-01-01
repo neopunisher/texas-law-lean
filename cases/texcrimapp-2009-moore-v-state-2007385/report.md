@@ -19,6 +19,43 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2006-01-04 and not accounted for: 2007-09-01 S.B. 1470: CR 26.13; 2009-09-01 S.B. 1236: CR 26.13; 2011-09-01 H.B. 2847: CR 1.13; 2011-09-01 S.B. 1010: CR 26.13; 2017-09-01 H.B. 1507: CR 26.13; 2019-09-01 H.B. 1996: CR 26.13; and 2 more
   — other cited sections amended since: 2007-09-01 H.B. 1178: CR 1.051; 2009-09-01 H.B. 1544: CR 27.14; 2009-09-01 S.B. 1236: CR 27.14; 2009-09-01 S.B. 413: CR 27.14; and 10 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 1.13 on 2006-01-04
+
+Text: current text with 82R/HB02847F (eff. 2011-09-01, SECTION 1) undone; each step matched the text.
+
+> Transition, SECTION 8 of 82R/HB02847F: Articles 20.011(a) and 20.02(b), Code of Criminal Procedure, as amended by this Act, and Article 20.151, Code of Criminal Procedure, as added by this Act, apply only to testimony before a grand jury that is impaneled on or after the effective date of this Act.
+
+```text
+Art. 1.13. WAIVER OF TRIAL BY JURY. (a) The defendant in a criminal prosecution for any offense other than a capital felony case in which the State notifies the court and the defendant that it will seek the death penalty shall have the right, upon entering a plea, to waive the right of trial by jury, conditioned, however, that such waiver must be made in person by the defendant in writing in open court with the consent and approval of the court, and the attorney representing the State. The consent and approval by the court shall be entered of record on the minutes of the court, and the consent and approval of the attorney representing the State shall be in writing, signed by him, and filed in the papers of the cause before the defendant enters his plea.
+(b) In a capital felony case in which the attorney representing the State notifies the court and the defendant that it will not seek the death penalty, the defendant may waive the right to trial by jury but only if the attorney representing the State, in writing and in open court, consents to the waiver.
+(c) A defendant may agree to waive a jury trial regardless of whether the defendant is represented by an attorney at the time of making the waiver, but before a defendant charged with a felony who has no attorney can agree to waive the jury, the court must appoint an attorney to represent him.
+```
+
+### CR 26.13 on 2006-01-04
+
+Text: current text with 89R/SB00761F (eff. 2025-09-01, SECTION 1), 86R/HB04173F (eff. 2021-01-01, SECTION 2.09), 86R/HB01996F (eff. 2019-09-01, SECTION 1), 85R/HB01507F (eff. 2017-09-01, SECTION 1), 82R/SB01010F (eff. 2011-09-01, SECTION 1), 81R/SB01236F (eff. 2009-09-01, SECTION 2), 80R/SB01470F (eff. 2007-09-01, SECTION 1) undone; each step matched the text.
+
+```text
+Art. 26.13. PLEA OF GUILTY. (a) Prior to accepting a plea of guilty or a plea of nolo contendere, the court shall admonish the defendant of:
+(1) the range of the punishment attached to the offense;
+(2) the fact that the recommendation of the prosecuting attorney as to punishment is not binding on the court. Provided that the court shall inquire as to the existence of any plea bargaining agreements between the state and the defendant and, in the event that such an agreement exists, the court shall inform the defendant whether it will follow or reject such agreement in open court and before any finding on the plea. Should the court reject any such agreement, the defendant shall be permitted to withdraw his plea of guilty or nolo contendere;
+(3) the fact that if the punishment assessed does not exceed the punishment recommended by the prosecutor and agreed to by the defendant and his attorney, the trial court must give its permission to the defendant before he may prosecute an appeal on any matter in the case except for those matters raised by written motions filed prior to trial;
+(4) the fact that if the defendant is not a citizen of the United States of America, a plea of guilty or nolo contendere for the offense charged may result in deportation, the exclusion from admission to this country, or the denial of naturalization under federal law; and
+(5) the fact that the defendant will be required to meet the registration requirements of Chapter 62, if the defendant is convicted of or placed on deferred adjudication for an offense for which a person is subject to registration under that chapter.
+(b) No plea of guilty or plea of nolo contendere shall be accepted by the court unless it appears that the defendant is mentally competent and the plea is free and voluntary.
+(c) In admonishing the defendant as herein provided, substantial compliance by the court is sufficient, unless the defendant affirmatively shows that he was not aware of the consequences of his plea and that he was misled or harmed by the admonishment of the court.
+(d) The court may make the admonitions required by this article either orally or in writing. If the court makes the admonitions in writing, it must receive a statement signed by the defendant and the defendant's attorney that he understands the admonitions and is aware of the consequences of his plea. If the defendant is unable or refuses to sign the statement, the court shall make the admonitions orally.
+(e) Before accepting a plea of guilty or a plea of nolo contendere, the court shall inquire as to whether a victim impact statement has been returned to the attorney representing the state and ask for a copy of the statement if one has been returned.
+(f) The court must substantially comply with Subsection (e) of this article. The failure of the court to comply with Subsection (e) of this article is not grounds for the defendant to set aside the conviction, sentence, or plea.
+(g) Before accepting a plea of guilty or a plea of nolo contendere and on the request of a victim of the offense, the court may assist the victim and the defendant in participating in a victim-offender mediation program.
+(h) The court must substantially comply with Subsection (a)(5). The failure of the court to comply with Subsection (a)(5) is not a ground for the defendant to set aside the conviction, sentence, or plea.
+(i) Notwithstanding this article, a court shall not order the state or any of its prosecuting attorneys to participate in mediation, dispute resolution, arbitration, or other similar procedures in relation to a criminal prosecution unless upon written consent of the state.
+```
+
 ## TxLaw.Rules.CR.PleasAndWaivers
 
 Facts as formalized:

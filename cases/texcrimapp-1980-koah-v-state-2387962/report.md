@@ -25,6 +25,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1973-06-30 and not accounted for: 1974-01-01 (act): PE 6.03, PE 7.01; 1994-09-01 (act): PE 6.03, PE 7.01
   — other cited sections amended since: 1974-01-01 (act): PE 1.03, PE 12.23, PE 15.05, PE 19.02, PE 19.03; 1983-09-01 (act): PE 19.03; 1985-09-01 (act): PE 19.03; 1991-09-01 (act): PE 12.23, PE 19.03; and 15 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 6.03 on 1973-06-30
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
+### PE 7.01 on 1973-06-30
+
+Unavailable: 73R ch. 900 (eff. 1994-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.PE.CulpabilityAndParties
 
 Facts as formalized:

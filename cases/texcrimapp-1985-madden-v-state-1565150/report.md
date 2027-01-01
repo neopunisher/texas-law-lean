@@ -15,6 +15,18 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1978-08-05 and not accounted for: 1979-05-15 (act): CR 38.22; 1981-09-01 (act): CR 38.22; 1987-09-01 (act): CR 38.23; 1989-09-01 (act): CR 38.22; 2001-09-01 (act): CR 38.22; 2013-09-01 H.B. 2090: CR 38.22; and 3 more
   — other cited sections amended since: 1994-09-01 (act): PE 7.02; 2001-09-01 (act): CR 18.16; 2011-06-17 H.B. 976: CR 15.03; 2023-09-01 H.B. 2961: PE 7.02; and 1 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 38.22 on 1978-08-05
+
+Unavailable: 83R/HB02090F (eff. 2013-09-01, SECTION 1): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### CR 38.23 on 1978-08-05
+
+Unavailable: 70R ch. 546 (eff. 1987-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.CR.StatementsAndSuppression
 
 Facts as formalized:

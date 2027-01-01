@@ -24,6 +24,48 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2014-03-05 and not accounted for: 2019-09-01 H.B. 2697: PE 32.51
   — other cited sections amended since: 2015-09-01 H.B. 1286: PE 22.04; 2017-09-01 H.B. 3019: PE 22.04; 2021-09-01 S.B. 1354: PE 22.04; 2025-09-01 H.B. 2407: CR 62.102
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 32.51 on 2014-03-05
+
+Text: current text with 86R/HB02697F (eff. 2019-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 3 of 86R/HB02697F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect on the date the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act  …
+
+```text
+Sec. 32.51. FRAUDULENT USE OR POSSESSION OF IDENTIFYING INFORMATION. (a) In this section:
+(1) "Identifying information" means information that alone or in conjunction with other information identifies a person, including a person's:
+(A) name and date of birth;
+(B) unique biometric data, including the person's fingerprint, voice print, or retina or iris image;
+(C) unique electronic identification number, address, routing code, or financial institution account number;
+(D) telecommunication identifying information or access device; and
+(E) social security number or other government-issued identification number.
+(2) "Telecommunication access device" means a card, plate, code, account number, personal identification number, electronic serial number, mobile identification number, or other telecommunications service, equipment, or instrument identifier or means of account access that alone or in conjunction with another telecommunication access device may be used to:
+(A) obtain money, goods, services, or other thing of value; or
+(B) initiate a transfer of funds other than a transfer originated solely by paper instrument.
+(b) A person commits an offense if the person, with the intent to harm or defraud another, obtains, possesses, transfers, or uses an item of:
+(1) identifying information of another person without the other person's consent;
+(2) information concerning a deceased natural person, including a stillborn infant or fetus, that would be identifying information of that person were that person alive, if the item of information is obtained, possessed, transferred, or used without legal authorization; or
+(3) identifying information of a child younger than 18 years of age.
+(b-1) For the purposes of Subsection (b), the actor is presumed to have the intent to harm or defraud another if the actor possesses:
+(1) the identifying information of three or more other persons;
+(2) information described by Subsection (b)(2) concerning three or more deceased persons; or
+(3) information described by Subdivision (1) or (2) concerning three or more persons or deceased persons.
+(b-2) The presumption established under Subsection (b-1) does not apply to a business or other commercial entity or a government agency that is engaged in a business activity or governmental function that does not violate a penal law of this state.
+(c) An offense under this section is:
+(1) a state jail felony if the number of items obtained, possessed, transferred, or used is less than five;
+(2) a felony of the third degree if the number of items obtained, possessed, transferred, or used is five or more but less than 10;
+(3) a felony of the second degree if the number of items obtained, possessed, transferred, or used is 10 or more but less than 50; or
+(4) a felony of the first degree if the number of items obtained, possessed, transferred, or used is 50 or more.
+(c-1) An offense described for purposes of punishment by Subsections (c)(1)-(3) is increased to the next higher category of offense if it is shown on the trial of the offense that:
+(1) the offense was committed against an elderly individual as defined by Section 22.04; or
+(2) the actor fraudulently used identifying information with the intent to facilitate an offense under Article 62.102, Code of Criminal Procedure.
+(d) If a court orders a defendant convicted of an offense under this section to make restitution to the victim of the offense, the court may order the defendant to reimburse the victim for lost income or other expenses, other than attorney's fees, incurred as a result of the offense.
+(e) If conduct that constitutes an offense under this section also constitutes an offense under any other law, the actor may be prosecuted under this section, the other law, or both.
+```
+
 ## TxLaw.Rules.PE.IdentityAndCardFraud
 
 Facts as formalized:

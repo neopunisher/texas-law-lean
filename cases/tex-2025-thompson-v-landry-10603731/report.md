@@ -15,6 +15,25 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2007-02-09 and not accounted for: 2009-09-01 H.B. 1407: TX 34.21; 2019-06-14 S.B. 1642: TX 34.21
   — other cited sections amended since: 2011-06-17 H.B. 1118: TX 34.05; 2013-10-01 H.B. 699: TX 34.01; 2015-05-15 S.B. 1452: TX 34.01; 2017-09-01 H.B. 1128: TX 34.01; and 6 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### TX 34.21 on 2007-02-09
+
+Text: current text with 86R/SB01642F (eff. 2019-06-14, SECTION 1), 81R/HB01407F (eff. 2009-09-01, SECTION 1) undone; each step matched the text.
+
+```text
+Sec. 34.21. RIGHT OF REDEMPTION. (a) The owner of real property sold at a tax sale to a purchaser other than a taxing unit that was used as the residence homestead of the owner or that was land designated for agricultural use when the suit or the application for the warrant was filed, or the owner of a mineral interest sold at a tax sale to a purchaser other than a taxing unit, may redeem the property on or before the second anniversary of the date on which the purchaser's deed is filed for record by paying the purchaser the amount the purchaser bid for the property, the amount of the deed recording fee, and the amount paid by the purchaser as taxes, penalties, interest, and costs on the property, plus a redemption premium of 25 percent of the aggregate total if the property is redeemed during the first year of the redemption period or 50 percent of the aggregate total if the property is redeemed during the second year of the redemption period.
+(b) If property that was used as the owner's residence homestead or was land designated for agricultural use when the suit or the application for the warrant was filed, or that is a mineral interest, is bid off to a taxing unit under Section 34.01(j) or (p) and has not been resold by the taxing unit, the owner having a right of redemption may redeem the property on or before the second anniversary of the date on which the deed of the taxing unit is filed for record by paying the taxing unit:
+(1) the lesser of the amount of the judgment against the property or the market value of the property as specified in that judgment, plus the amount of the fee for filing the taxing unit's deed and the amount spent by the taxing unit as costs on the property, if the property was judicially foreclosed and bid off to the taxing unit under Section 34.01(j); or
+(2) the lesser of the amount of taxes, penalties, interest, and costs for which the warrant was issued or the market value of the property as specified in the warrant, plus the amount of the fee for filing the taxing unit's deed and the amount spent by the taxing unit as costs on the property, if the property was seized under Subchapter E, Chapter 33, and bid off to the taxing unit under Section 34.01(p).
+(c) If real property that was used as the owner's residence homestead or was land designated for agricultural use when the suit or the application for the warrant was filed, or that is a mineral interest, has been resold by the taxing unit under Section 34.05, the owner of the property having a right of redemption may redeem the property on or before the second anniversary of the date on which the taxing unit files for record the deed from the sheriff or constable by paying the person who purchased the property from the taxing unit the amount the purchaser paid for the property, the amount of the fee for filing the purchaser's deed for record, the amount paid by the purchaser as taxes, penalties, interest, and costs on the property, plus a redemption premium of 25 percent of the aggregate total if the property is redeemed in the first year of the redemption period or 50 percent of the aggregate total if the property is redeemed in the second year of the redemption period.
+(d) If the amount paid by the owner of the property under Subsection (c) is less than the amount of the judgment under which the property was sold, the owner shall pay to the taxing unit to which the property was bid off under Section 34.01 an amount equal to the difference between the amount paid under Subsection (c) and the amount of the judgment. The taxing unit shall issue a receipt for a payment received under this subsection and shall distribute the amount received to each taxing unit that participated in the judgment and sale in an amount proportional to the unit's share of the total amount of the aggregate judgments of the participating taxing units. The owner of the property shall deliver the receipt received from the taxing unit to the person from whom the property is
+```
+
+Cut at 4000 of 9132 characters; all of it: `python3 -I tools/session_laws.py . text TX 34.21 2007-02-09`
+
 ## TxLaw.Rules.CN.TaxSaleRedemption
 
 Facts as formalized:

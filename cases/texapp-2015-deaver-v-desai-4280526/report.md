@@ -32,6 +32,66 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2011-12-31 and not accounted for: 2013-06-14 H.B. 2935: CP 27.004, CP 27.005, CP 27.008; 2013-06-14 (act): CP 27.008; 2019-09-01 H.B. 2730: CP 27.003, CP 27.005, CP 27.009
   — other cited sections amended since: 2013-06-14 H.B. 2935: CP 27.010; 2019-09-01 H.B. 2730: CP 27.006, CP 27.010; 2021-09-01 H.B. 3607: CP 27.010; 2023-09-01 H.B. 527: CP 27.010
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CP 27.003 on 2011-12-31
+
+Text: current text with 86R/HB02730F (eff. 2019-09-01, SECTION 2) undone; each step matched the text.
+
+> Transition, SECTION 11 of 86R/HB02730F: Chapter 27, Civil Practice and Remedies Code, as amended by this Act, applies only to an action filed on or after the effective date of this Act. An action filed before the effective date of this Act is governed by the law in effect immediately before that date, and that law is continued in effect for that purpose.
+
+```text
+Sec. 27.003. MOTION TO DISMISS. (a) If a legal action is based on, relates to, or is in response to a party's exercise of the right of free speech, right to petition, or right of association, that party may file a motion to dismiss the legal action.
+(b) A motion to dismiss a legal action under this section must be filed not later than the 60th day after the date of service of the legal action. The court may extend the time to file a motion under this section on a showing of good cause.
+(c) Except as provided by Section 27.006(b), on the filing of a motion under this section, all discovery in the legal action is suspended until the court has ruled on the motion to dismiss.
+```
+
+### CP 27.004 on 2011-12-31
+
+Text: current text with 83R/HB02935F (eff. 2013-06-14, SECTION 1) undone; each step matched the text.
+
+```text
+Sec. 27.004. HEARING. A hearing on a motion under Section 27.003 must be set not later than the 30th day after the date of service of the motion unless the docket conditions of the court require a later hearing.
+```
+
+### CP 27.005 on 2011-12-31
+
+Text: current text with 86R/HB02730F (eff. 2019-09-01, SECTION 3), 83R/HB02935F (eff. 2013-06-14, SECTION 2) undone; each step matched the text.
+
+```text
+Sec. 27.005. RULING. (a) The court must rule on a motion under Section 27.003 not later than the 30th day following the date of the hearing on the motion.
+(b) Except as provided by Subsection (c), on the motion of a party under Section 27.003, a court shall dismiss a legal action against the moving party if the moving party shows by a preponderance of the evidence that the legal action is based on, relates to, or is in response to the party's exercise of:
+(1) the right of free speech;
+(2) the right to petition; or
+(3) the right of association.
+(c) The court may not dismiss a legal action under this section if the party bringing the legal action establishes by clear and specific evidence a prima facie case for each essential element of the claim in question.
+```
+
+### CP 27.008 on 2011-12-31
+
+Text: current text with 83R/HB02935F (eff. 2013-06-14, SECTION 5) undone; each step matched the text; INCOMPLETE: the former text of (c), since repealed, is left out; WARNING: it lacks words that 82R/HB02973F (eff. 2011-06-17, SECTION 2) put in, so check it against the bills.
+
+```text
+Sec. 27.008. APPEAL. (a) If a court does not rule on a motion to dismiss under Section 27.003 in the time prescribed by Section 27.005, the motion is considered to have been denied by operation of law and the moving party may appeal.
+(b) An appellate court shall expedite an appeal or other writ, whether interlocutory or not, from a trial court order on a motion to dismiss a legal action under Section 27.003 or from a trial court's failure to rule on that motion in the time prescribed by Section 27.005.
+(c) [former text not printed: repealed by 83R/HB02935F]
+```
+
+### CP 27.009 on 2011-12-31
+
+Text: current text with 86R/HB02730F (eff. 2019-09-01, SECTION 8) undone; each step matched the text.
+
+> Transition, SECTION 11 of 86R/HB02730F: Chapter 27, Civil Practice and Remedies Code, as amended by this Act, applies only to an action filed on or after the effective date of this Act. An action filed before the effective date of this Act is governed by the law in effect immediately before that date, and that law is continued in effect for that purpose.
+
+```text
+Sec. 27.009. DAMAGES AND COSTS. (a) If the court orders dismissal of a legal action under this chapter, the court shall award to the moving party:
+(1) court costs, reasonable attorney's fees, and other expenses incurred in defending against the legal action as justice and equity may require; and
+(2) sanctions against the party who brought the legal action as the court determines sufficient to deter the party who brought the legal action from bringing similar actions described in this chapter.
+(b) If the court finds that a motion to dismiss filed under this chapter is frivolous or solely intended to delay, the court may award court costs and reasonable attorney's fees to the responding party.
+```
+
 ## TxLaw.Rules.CP.CivilLimitations
 
 Facts as formalized:

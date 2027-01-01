@@ -98,6 +98,9 @@ BEFORE_TABLE = re.compile(r'(?:\s|<br\s*/?>|<p class="center"[^>]*>(?:(?!<p[ >])
 TABLE_ROW = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.S)
 TABLE_CELL = re.compile(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", re.S)
 P_INDENT = re.compile(r"text-indent:\s*(\d+)ex")
+# The class alone says how a paragraph is aligned: the style of a quoted notice
+# can say "padding-right", of a paragraph set in from both margins.
+P_CLASS = re.compile(r'class="([^"]*)"')
 P_SOURCE = re.compile(
     r"\bActs \d{4}\b|\b\d+(?:st|nd|rd|th) Leg\."
     r"|^(?:Amended|Added|Renumbered|Redesignated|Transferred|Reenacted|Repealed|Without reference)\b"
@@ -105,6 +108,10 @@ P_SOURCE = re.compile(
 
 
 P_CREDIT = re.compile(r"Acts \d{4}, \d+(?:st|nd|rd|th) Leg\.")
+# A paragraph saying which version of what follows this is: editorial, not the statute's words.
+VERSION_LINE = re.compile(r"\(?(?:Text of|Without reference|For (?:text|expiration))\b")
+# A paragraph that opens with an outline mark: "(a)", "(12)", "(B-1)", "(iv)".
+P_MARK = re.compile(r"\((?:\d{1,3}|[a-z]{1,2}|[A-Z]{1,2}|[ivx]{1,4})(?:-\d{1,2})?\)")
 
 
 def paragraphs(span: str):
@@ -117,10 +124,23 @@ def paragraphs(span: str):
 
     Most body paragraphs carry a text-indent style. Some do not: a plain
     left-aligned paragraph is body text unless it reads like a source note
-    ("Added by Acts 2011, 82nd Leg., ..."). Centered paragraphs are headings
-    and version notes, and are left out unless they stand directly above a table.
+    ("Added by Acts 2011, 82nd Leg., ...").
+
+    A centered or right-aligned paragraph after the section's first other one is
+    part of its text: the title or signature line of a printed form, or the note
+    that says which version of a subsection follows. Centered paragraphs above
+    the section line say which version of the section this is; they are left
+    out here (parse_chapter keeps them as the section's note) unless they stand
+    directly above a table.
+
+    A centered, right-aligned or set-in paragraph with no outline mark (a form's
+    title, a formula, a quoted notice) belongs to the paragraph above it, so it
+    is indented at least one level under the last ordinary one. A version line
+    takes the indent of the paragraph it introduces.
     """
     body, notes = [], []
+    apart = set()  # indexes in body of the centered, right-aligned and set-in ones
+    started = False  # past the notes above the section line
     for block in BLOCK.finditer(span):
         if block["table"] is not None:
             body += [(7, row) for row in table_rows(block["table"])]
@@ -137,22 +157,44 @@ def paragraphs(span: str):
                 body.append((int(m.group(1)) if m else 7, inner))
             continue
         attrs, inner = block["attrs"], block["inner"]
-        if "right" in attrs or ("center" in attrs and not BEFORE_TABLE.match(span, block.end())):
-            continue
         plain = text_of(inner)
         if not plain:
             continue
         m = P_INDENT.search(attrs)
+        cls = P_CLASS.search(attrs)
+        cls = cls[1] if cls else ""
+        if cls in ("center", "right"):
+            caption = cls == "center" and BEFORE_TABLE.match(span, block.end())
+            if cls == "right" or started or caption:
+                if not caption:
+                    apart.add(len(body))
+                body.append((int(m.group(1)) if m else 7, inner))
+            continue
+        started = True
+        at = len(body)
         if notes and P_CREDIT.match(plain):
             # After "Amended by:" / "Added by:" the site lists each later Act
             # as its own indented paragraph. Those are source note, not text.
             notes.append(inner)
         elif m:
             body.append((int(m.group(1)), inner))
-        elif P_SOURCE.search(plain[:200]) and not plain.startswith("("):
+        elif "padding" not in attrs and P_SOURCE.search(plain[:200]) and not plain.startswith("("):
             notes.append(inner)
         else:
             body.append((7, inner))
+        if "padding-right" in attrs and len(body) > at:
+            apart.add(at)
+    base = 7  # the indent of the last paragraph that is not set apart
+    for i, (indent, inner) in enumerate(body):
+        if i not in apart:
+            base = indent
+            continue
+        plain = text_of(inner)
+        if VERSION_LINE.match(plain):
+            after = [body[j][0] for j in range(i + 1, len(body)) if j not in apart]
+            body[i] = (after[0] if after else base, inner)
+        elif not P_MARK.match(plain.lstrip('"')):
+            body[i] = (max(indent, base + 3), inner)
     return body, notes
 
 

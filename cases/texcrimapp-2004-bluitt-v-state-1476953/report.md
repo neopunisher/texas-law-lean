@@ -13,34 +13,42 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: Saying 'no objection' preserves nothing  
   `preserved review.trial review.complaint = false`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
-  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 52 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 54 more
 - ◌ stale, holds under today's text: Unpreserved: some harm is not enough  
   `s3619 (preserved review.trial review.complaint) Degree.some = false`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
-  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 52 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 54 more
 - ◌ stale, holds under today's text: State: an affirmative 'no objection' waives even egregious harm  
   `s3619 (preserved review.trial review.complaint) Degree.egregious = false`
   — the rules give `true`; the rejected result was `false`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
-  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 52 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 54 more
 - ◌ stale, holds under today's text: The omission is left to be weighed, not waived outright  
   `reversal review = none`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
-  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 52 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 54 more
 - ◌ stale, holds under today's text: No reasonable-doubt instruction owed for the final conviction  
   `needsReasonableDoubtCharge true true = false`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
-  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 52 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 54 more
 - ◌ stale, holds under today's text: No reasonable-doubt instruction owed for the probation  
   `needsReasonableDoubtCharge true true = false`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
-  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 52 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 54 more
 - ◌ stale, disputed under today's text: No reasonable-doubt instruction owed for the deferred adjudications  
   `needsReasonableDoubtCharge true false = false`
   — why: art. 37.07, § 3(a)(1) asks for proof beyond a reasonable doubt 'regardless of whether he has previously been charged with or finally convicted of the crime or act'; a deferred adjudication is a charge without a final conviction
   — the rules give `true`, the claim says `false`
   — amended since 2000-01-01 and not accounted for: 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2007-09-01 H.B. 8: CR 37.07; 2011-09-01 S.B. 688: CR 37.07; 2013-09-01 S.B. 549: CR 37.07; and 3 more
-  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 52 more
+  — other cited sections amended since: 2001-09-01 (act): CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; and 54 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 2000-01-01
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -75,7 +83,7 @@ date 2000 1 1
 | `JuryChargeAndPunishment.stateNeedsSecondStep` | `some true` | Must the State also meet the second step, when the appeal is decided on `decided`? Yes under *Arevalo* (19 March 1997), no under *Grey* (2009). `none` before *Arevalo*, when the courts of appeals split, and during 2009. |
 | `JuryChargeAndPunishment.hungOnPunishment` | `CR.JuryChargeAndPunishment.Mistrial.wholeCase` | H.B. 3265 (2005) applies to trials in which the guilty verdict is rendered on or after 1 September 2005. Before, "a mistrial shall be declared, the jury shall be discharged". |
 
-**Amended since 2000-01-01** (the case was tried (stand-in; the opinion gives no date)); rows that take no date read today's text: 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; and 48 more
+**Amended since 2000-01-01** (the case was tried (stand-in; the opinion gives no date)); rows that take no date read today's text: 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; 2005-09-01 S.B. 60: CR 37.071, PE 8.07; 2005-09-01 H.B. 970: PE 6.02; 2005-09-01 H.B. 3376: PE 71.02; 2005-09-01 H.B. 1575: PE 8.07; 2007-09-01 H.B. 8: CR 37.07, CR 37.072, CR 44.29, PE 12.35, PE 12.42, PE 21.02, PE 22.021; 2007-09-01 S.B. 75: PE 12.42; 2007-09-01 H.B. 126: PE 71.02; and 50 more
 
 Open questions these results assume an answer to:
 

@@ -27,11 +27,16 @@ the case's `#date`; a claim that uses only the current text and touches such a
 section is marked stale ("holds/fails under today's text"), not counted as a
 finding.
 
+For a stale claim the report also gives the text of each unaccounted section as
+in force on the governing date, rebuilt from the enrolled bills by
+tools/session_laws.py, when its parsed output is on disk.
+
 `check` exits 1 if the case does not compile or a claim fails.
 Run from the project root; needs `lake build TxLaw.Rules TxLaw.Rules.Theft TxLaw.Cases.Harness`.
 """
 import collections
 import concurrent.futures
+import importlib.util
 import json
 import os
 import pathlib
@@ -122,6 +127,51 @@ def amendments_after(cites, iso):
                             "bill": r["bill"], "approx": r["approx"] == "1" and not later})
     out.sort(key=lambda r: (r["effective"], r["section"]))
     return out
+
+
+# ---------------------------------------------------------------- dated text
+
+_LAWS = None
+_LAW_CACHE = {}
+SHOWN = 4000  # characters of a section quoted in a report
+
+
+def session_laws():
+    """tools/session_laws.py, or None when the bills have not been parsed here."""
+    global _LAWS
+    if _LAWS is None:
+        _LAWS = False
+        if (ROOT / "data" / "raw" / "session-laws-parsed" / "by-code").is_dir():
+            # by path: `python3 -I` leaves the script's folder off sys.path
+            spec = importlib.util.spec_from_file_location("session_laws", ROOT / "tools" / "session_laws.py")
+            _LAWS = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(_LAWS)
+    return _LAWS or None
+
+
+def dated_text(stale):
+    """Report lines: each stale claim's unaccounted sections as they stood on its date."""
+    laws = session_laws()
+    want = sorted({(c["governing"]["iso"], u["section"]) for c in stale for u in c.get("unaccounted", [])})
+    if not laws or not want:
+        return []
+    L = ["## Text in force on the governing date", "",
+         "Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that "
+         "make a claim stale, by effective date. An act's transition section may keep older "
+         "text for earlier conduct. Check a quotation against the bill before relying on it.", ""]
+    for iso, cite in want:
+        code, sec = cite.split(" ", 1)
+        r = laws.text_on(ROOT, code, sec, iso, _LAW_CACHE)
+        L += [f"### {cite} on {iso}", "", f"{r['status'].capitalize()}: {r['basis']}."]
+        L += [f"\n> {n[0].upper()}{n[1:]}" for n in r["notes"] if n.startswith("transition")]
+        if r["text"]:
+            text = r["text"]
+            L += ["", "```text", text[:SHOWN].rstrip(), "```"]
+            if len(text) > SHOWN:
+                L += ["", f"Cut at {SHOWN} of {len(text)} characters; all of it: "
+                      f"`python3 -I tools/session_laws.py . text {code} {sec} {iso}`"]
+        L.append("")
+    return L
 
 
 # ---------------------------------------------------------------- catalog
@@ -475,6 +525,7 @@ def report(slug, records, errors):
         if c.get("peripheral"):
             L.append(f"  — other cited sections amended since: {changes_text(c['peripheral'], 4)}")
     L.append("")
+    L += dated_text(stale)
     for b in blocks:
         L += [f"## {b['module']}", ""]
         L += ["Facts as formalized:", ""]

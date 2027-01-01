@@ -28,6 +28,40 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 2006-01-01 and not accounted for: 2007-09-01 H.B. 1815: PE 46.02; 2009-09-01 H.B. 2730: PE 46.04; 2011-09-01 H.B. 25: PE 46.02; 2016-01-01 H.B. 910: PE 46.02; 2017-09-01 H.B. 1935: PE 46.02; 2019-09-01 H.B. 446: PE 46.02; and 4 more
   — other cited sections amended since: 2007-09-01 H.B. 495: PE 22.01; 2007-09-01 H.B. 3167: PE 46.01; 2009-09-01 (act): PE 1.07; 2009-09-01 H.B. 2031: PE 1.07; and 37 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PE 46.02 on 2006-01-01
+
+Text: current text with 87R/HB01927F (eff. 2021-09-01, SECTION 22), 87R/SB00550F (eff. 2021-09-01, SECTION 4), 87R/HB02112F (eff. 2021-09-01, SECTION 3), 86R/HB00446F (eff. 2019-09-01, SECTION 1), 85R/HB01935F (eff. 2017-09-01, SECTION 4), 84R/HB00910F (eff. 2016-01-01, SECTION 45), 82R/HB00025F (eff. 2011-09-01, SECTION 1), 80R/HB01815F (eff. 2007-09-01, SECTION 1) undone; each step matched the text; INCOMPLETE: the former text of (c), since repealed, is left out.
+
+> Transition, SECTION 4 of 80R/HB01815F: The change in law made by this Act applies only to an offense committed on or after the effective date of this Act. An offense committed before the effective date of this Act is governed by the law in effect when the offense was committed, and the former law is continued in effect for that purpose. For purposes of this section, an offense was committed before the effective date of this Act if any  …
+
+```text
+Sec. 46.02. UNLAWFUL CARRYING WEAPONS. (a) A person commits an offense if he intentionally, knowingly, or recklessly carries on or about his person a handgun, illegal knife, or club.
+(b) Except as provided by Subsection (c), an offense under this section is a Class A misdemeanor.
+(c) [former text not printed: repealed by 87R/HB01927F]
+```
+
+### PE 46.04 on 2006-01-01
+
+Text: current text with 87R/HB01927F (eff. 2021-09-01, SECTION 24), 86R/HB04173F (eff. 2021-01-01, SECTION 2.60), 81R/HB02730F (eff. 2009-09-01, SECTION 11.24) undone; each step matched the text.
+
+> Transition, SECTION 11.26 of 81R/HB02730F: The changes in law made by Sections 411.171, 411.1711, 411.172, and 411.201(c), Government Code, as amended by this article, apply only to the eligibility of a person for the issuance, modification, or renewal of a license, the application for which is made on or after the effective date of this article. A holder of a license that was issued, modified, or renewed before the effective date of this  …
+
+```text
+Sec. 46.04. UNLAWFUL POSSESSION OF FIREARM. (a) A person who has been convicted of a felony commits an offense if he possesses a firearm:
+(1) after conviction and before the fifth anniversary of the person's release from confinement following conviction of the felony or the person's release from supervision under community supervision, parole, or mandatory supervision, whichever date is later; or
+(2) after the period described by Subdivision (1), at any location other than the premises at which the person lives.
+(b) A person who has been convicted of an offense under Section 22.01, punishable as a Class A misdemeanor and involving a member of the person's family or household, commits an offense if the person possesses a firearm before the fifth anniversary of the later of:
+(1) the date of the person's release from confinement following conviction of the misdemeanor; or
+(2) the date of the person's release from community supervision following conviction of the misdemeanor.
+(c) A person, other than a peace officer, as defined by Section 1.07, actively engaged in employment as a sworn, full-time paid employee of a state agency or political subdivision, who is subject to an order issued under Section 6.504 or Chapter 85, Family Code, under Article 17.292 or Chapter 7A, Code of Criminal Procedure, or by another jurisdiction as provided by Chapter 88, Family Code, commits an offense if the person possesses a firearm after receiving notice of the order and before expiration of the order.
+(d) In this section, "family," "household," and "member of a household" have the meanings assigned by Chapter 71, Family Code.
+(e) An offense under Subsection (a) is a felony of the third degree. An offense under Subsection (b) or (c) is a Class A misdemeanor.
+```
+
 ## TxLaw.Rules.PE.UnlawfulCarryingWeapons
 
 Facts as formalized:

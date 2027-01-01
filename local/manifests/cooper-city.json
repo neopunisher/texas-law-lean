@@ -1,0 +1,94 @@
+{
+ "id": "cooper-city",
+ "name": "Cooper city",
+ "url": "https://cityofcoopertx.municipalimpact.com/code-of-ordinances",
+ "edition": "chapter PDFs as posted, saved 2026-12-23",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/cooper-city/Chapter_10_-_Nuisances__In_General__Weeds__Abandoned_or_Junked_Vehicles___1_.pdf",
+   "bytes": 1043928,
+   "sha256": "c9d58ca897680bb313faecceea667443d2cbc64b525382cd7056c9d9484736dc"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_11_-_Oil___Gas_Wells__1_.pdf",
+   "bytes": 463764,
+   "sha256": "ad5f275f1042ef64f4b71dd7e942c80cbbd7bd4511fc856ae7fcaa2f2559242e"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_12_-_Offenses___Miscellaneous_Provisions__1_.pdf",
+   "bytes": 627952,
+   "sha256": "2ade759ea6f82a49c1a44647af975e53c1b38a38b74b0ace94537a05c993a5d9"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_13_-_Parks___Recreation__1_.pdf",
+   "bytes": 622465,
+   "sha256": "8db84bb5a2fb0f910974b0cfe3b6e86e0e5fe32a545ce393e91cc960f492e13f"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_14_-_Planning__In_General___Planning___Zoning_Commission___1_.pdf",
+   "bytes": 374856,
+   "sha256": "bc948106ff0585d5372512742c74767937e1785deecf26e613ccb39df5120ee3"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_15_-_Solid_Waste_Managment__In_General___Collection____1_.pdf",
+   "bytes": 778018,
+   "sha256": "bea0436b59d09ac072b814aa3ec1f4f51c35a1f9cfe8960f319a3dc55f8c12b4"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_16_-_Streets___Sidewalks__1_.pdf",
+   "bytes": 596703,
+   "sha256": "bafb9e48dce88c7fb7ea947838e8afb5eefe47f631cf98e44a55efc1d7fe8027"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_17_-_Utilities__In_General___Water___Sewer_Services___1_.pdf",
+   "bytes": 1074926,
+   "sha256": "f8c188d21ace4b0ef2df1e476724acd66ccd16e756a155825880448ed49baf77"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_18_-_Vehicles___Traffic__In_General__Operation__Stopping__Standing___Parking___1_.pdf",
+   "bytes": 794744,
+   "sha256": "9c54335c3e7fca38c9b5bc4ed195486723824b1206cf2d43bc1a2191e4107322"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_1_-_General_Provisions__1_.pdf",
+   "bytes": 1416864,
+   "sha256": "ad8e6dc38cd1f33d6e7aca66ed082129c03711dad72d920237c4ed8e89a34f82"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_3_-_Animals__In_general__Dogs___1_.pdf",
+   "bytes": 1212580,
+   "sha256": "1f49111a648b5d07a4d71d3973f08c4490d5c0b7451a8b537515224a4489f88f"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_4_-_Budings___Building_Regulations__In_General__Moving_Buildings____Housing___1_.pdf",
+   "bytes": 2027737,
+   "sha256": "b7e7f699b07887ffbc28911fad0b3bf70189a4dc70ad1a635ed33cb5f732d765"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_5_-_Fire_Prevention___Proctection__1_.pdf",
+   "bytes": 787947,
+   "sha256": "d2595584dfa55edd2cca4c13c47c57639f5eb73d25826d4caf23a88f0564d5c2"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_6_-_Franchises__Reserved___1_.pdf",
+   "bytes": 86881,
+   "sha256": "c5792473feff8edda0750ceaaf7d5042ac6d91fe090c78013c1db5fabdbb1b8d"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_7_-_Human_Relations__In_Genera___Fair_Housing___1_.pdf",
+   "bytes": 1163390,
+   "sha256": "8b9a5586e3d79819351a5a314dba4cc6f2612e7a1d8445b5eaf6d4d62a905f80"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_8_-_Licenses___Business_Regulations__In_General__Peddlers___Merchants__Private_Clubs__Domino_Parlors__Taxicabs___1_.pdf",
+   "bytes": 2107323,
+   "sha256": "b16e48c25cbc643b879bc3485a242ae265037e32d96b8cc5ee6db87d243c79ef"
+  },
+  {
+   "file": "data/raw/local/cooper-city/Chapter_9_-_Mobile_Home_Parks__In_General___Licenses_and_Permits___1_.pdf",
+   "bytes": 1731238,
+   "sha256": "9d8c3a7d8f496ed8177d61416b727eda3c5aa3d970ee4da72656d47e6bfb1ea8"
+  }
+ ]
+}

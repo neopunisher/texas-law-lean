@@ -138,7 +138,7 @@ anything is built on them.
 
 ## Rules blocks across the codes
 
-`TxLaw/Rules/<CODE>/<Block>.lean` holds 388 blocks in the theft block's style,
+`TxLaw/Rules/<CODE>/<Block>.lean` holds 405 blocks in the theft block's style,
 written by a swarm of agents and checked by the build. A task master picked
 rule-like provisions from the inventory (dollar bands, deadlines, thresholds,
 votes, rates, waiting periods) and grouped them into blocks without overlap.
@@ -148,12 +148,12 @@ repaired, and overseer rounds rechecked every file and queued new blocks.
 
 | | |
 |---|---|
-| Blocks passing `tools/check_rules.py` | 388 of 388, in 30 codes and the Houston ordinances |
-| Theorems written | 7,055 |
-| Worked examples (`#guard` / `example`) | 5,034 |
-| Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 2,773 |
-| Case-law questions | 29 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,658 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
-| Lines | 225,245 |
+| Blocks passing `tools/check_rules.py` | 405 of 405, in 30 codes, the court rules and the Houston ordinances |
+| Theorems written | 7,104 |
+| Worked examples (`#guard` / `example`) | 5,110 |
+| Sections cited (`cites`, each checked to exist by `#guard citesExist cites`) | 2,776, and 71 court rules (`courtCites`) |
+| Case-law questions | 54 answered by a Texas court (`Ruling`), 5 more answered by the Attorney General (`AgOpinion`, persuasive only, stubs kept; `docs/CASELAW.md`), the rest still open (1,644 `Settled` stubs; counts in `results/caselaw-rulings.json`) |
+| Lines | 228,439 |
 
 `tools/check_rules.py` compiles each file on its own. It fails a file with
 `sorry`, `axiom`, `native_decide`, `unsafe` or Mathlib outside the stub shape,
@@ -166,38 +166,39 @@ passing block. `TxLaw.lean` imports that.
 stubs are skipped, as they depend on `sorryAx` by design. The rest use at most
 `propext`, `Quot.sound` and `Classical.choice`.
 
-| Code | Blocks | Theorems | Examples | Case-law questions |
+| Code | Blocks | Theorems | Examples | Open case-law questions |
 |---|---|---|---|---|
 | AG | 4 | 86 | 27 | 15 |
 | AL | 4 | 102 | 34 | 24 |
 | BC | 13 | 239 | 84 | 63 |
 | BO | 6 | 90 | 52 | 22 |
-| CN | 5 | 98 | 33 | 30 |
-| CP | 18 | 256 | 223 | 61 |
-| CR | 15 | 262 | 262 | 77 |
+| CN | 5 | 95 | 33 | 27 |
+| CP | 18 | 251 | 223 | 56 |
+| CR | 15 | 255 | 262 | 70 |
 | CV | 1 | 18 | 7 | 5 |
 | ED | 5 | 116 | 36 | 27 |
 | EL | 8 | 185 | 63 | 40 |
 | ES | 5 | 121 | 34 | 33 |
-| FA | 11 | 178 | 102 | 47 |
+| FA | 11 | 177 | 102 | 46 |
 | FI | 7 | 190 | 39 | 42 |
-| GV | 14 | 230 | 70 | 46 |
+| GV | 14 | 229 | 71 | 45 |
 | HR | 4 | 77 | 21 | 13 |
 | HS | 11 | 226 | 76 | 40 |
 | IN | 6 | 133 | 52 | 34 |
 | LA | 7 | 201 | 46 | 50 |
 | LG | 4 | 108 | 46 | 23 |
-| NR | 5 | 119 | 36 | 31 |
+| NR | 5 | 118 | 36 | 30 |
 | OC | 6 | 125 | 49 | 32 |
-| PE (with `Rules/Theft.lean`) | 35 | 464 | 307 | 113 |
+| PE (with `Rules/Theft.lean`) | 35 | 459 | 308 | 108 |
 | PR | 11 | 192 | 108 | 55 |
 | PW | 4 | 103 | 57 | 27 |
 | SD | 14 | 323 | 112 | 64 |
 | TN | 12 | 262 | 109 | 64 |
 | TX | 9 | 204 | 93 | 49 |
 | UT | 4 | 125 | 42 | 30 |
-| WA | 6 | 120 | 42 | 25 |
+| WA | 6 | 118 | 42 | 23 |
 | Houston (`Rules/Houston/`) | 124 | 2,056 | 2,724 | 464 |
+| Court rules (`Rules/Court/`) | 17 | 74 | 74 | 11 |
 
 **Questions only case law can settle.** Where the text leaves a choice, a block
 picks one reading to compute with, and records the question in a
@@ -213,9 +214,9 @@ theorem whichGradeGoverns_settled : Settled whichGradeGoverns := sorry
 
 Where a Texas court has answered one, the stub is replaced by a
 `def whichGradeGoverns_ruling : Ruling whichGradeGoverns` naming the opinion,
-the court, and the court's words, and the definitions follow the court. 29
-questions are answered so far, 16 by the Supreme Court of Texas or the Court
-of Criminal Appeals. 8 of the answers rewrote a block. For example, the
+the court, and the court's words, and the definitions follow the court. 54
+questions are answered so far, 35 by the Supreme Court of Texas or the Court
+of Criminal Appeals. 13 of the answers rewrote a block. For example, the
 theft block now lets the State charge any grade the facts meet (*Earls v.
 State*, Tex. Crim. App. 1986). `tools/check_rulings.py` checks each quote word
 for word against the opinion. See `docs/CASELAW.md`.
@@ -237,10 +238,10 @@ uses. So these are upper bounds on what is encoded.
 
 | | Covered | Of | |
 |---|---|---|---|
-| Sections | 2,779 | 123,382 | 2.25% |
-| Lines of text | 27,543 | 613,849 | 4.5% |
+| Sections | 2,782 | 123,382 | 2.25% |
+| Lines of text | 27,781 | 615,556 | 4.51% |
 
-The Penal Code is furthest along (58.5% of its lines); the Special District
+The Penal Code is furthest along (58.6% of its lines); the Special District
 Local Laws Code, the largest, is at 0.7%. Per-code figures are in
 `results/coverage.csv`.
 
@@ -384,11 +385,11 @@ Lean data by `#guard` in `TxLaw/Quantities/Check.lean`.
 
 | | |
 |---|---|
-| Quantities * | 89,170 |
-| Sections with at least one | 36,424 of 123,382 |
-| ...days 16,807 · years 13,232 · counts 12,246 · money 11,577 · dates 11,179 · percent 7,456 * | |
-| ...population 3,332 · months 2,821 · ages 2,654 · distance 2,342 · hours 1,663 · fractions 1,517 · other 2,344 * | |
-| With a comparator (`<=` 24,587 · `>=` 21,567 · `>` 8,249 · `<` 7,088 · `=` 2,019) * | 63,510 |
+| Quantities * | 89,538 |
+| Sections with at least one | 36,465 of 123,382 |
+| ...days 16,814 · years 13,235 · counts 12,247 · money 11,581 · dates 11,522 · percent 7,456 * | |
+| ...population 3,332 · months 2,821 · ages 2,655 · distance 2,342 · hours 1,663 · fractions 1,517 · other 2,353 * | |
+| With a comparator (`<=` 24,594 · `>=` 21,569 · `>` 8,250 · `<` 7,090 · `=` 2,020) * | 63,523 |
 | Defined terms ("In this chapter, X means ...") | 32,719 in 10,112 sections |
 | ...scoped to a chapter 16,678 · section 7,388 · subchapter 5,146 · other 2,989 · unstated 518 | |
 
@@ -396,11 +397,11 @@ The Lean data (`TxLaw/Quantities/<CODE>.lean`, all 31 codes, 11 MB) holds each
 quantity with its chapter, section and paragraph, its kind, its value as a
 fraction, the unit as printed (10 feet is not 10 miles), the comparator, the
 event it is measured from ("after", "before", "of"), and the quoted words.
-Each also says how the number is used: an amount (64,210: "30 days", "$500"), a
-position counted from an event (13,452: "the 30th day after", "the fifth
-anniversary of") or a place on the calendar (11,508: a date, "the first day" of
-a month). 3,886 sit in a clause that is negated ("may not charge more than $5")
-and 4,189 in a note on a repeal or amendment; both are flagged.
+Each also says how the number is used: an amount (64,232: "30 days", "$500"), a
+position counted from an event (13,454: "the 30th day after", "the fifth
+anniversary of") or a place on the calendar (11,852: a date, "the first day" of
+a month). 3,887 sit in a clause that is negated ("may not charge more than $5")
+and 4,529 in a note on a repeal or amendment; both are flagged.
 `Quantity.stated` says which values the quoted words describe and
 `Quantity.allows` which the rule lets through once the negation is applied;
 `Op.holds_negate` proves the two are opposite. The `#guard`s check that every
@@ -546,22 +547,24 @@ python3 -I tools/openuslaw.py all .            # census, statutes, regulations
 Texas has 254 counties and 1,224 incorporated places (970 cities, 232 towns, 22
 villages). `local/jurisdictions.csv` lists every one, from the Census Bureau's 2024
 population estimates, with the counties each place lies in and how far its local law
-has come into the project. Two are in: the City of Houston and Harris County (the next
-two sections). Of the rest, 18 of the 20 largest cities have their code located; 1,458 are at the first stage.
+has come into the project. Nineteen are in Lean: the City of Houston and Harris County
+(the next two sections), Dallas County, Travis County, Arlington and fourteen smaller
+places, read from their own websites by `tools/local_pdf.py` into `TxLaw/Local/`. Those
+parses were spot-checked, not read line by line, and some are old editions.
 
 | Stage | Means | Now |
 |---|---|---|
-| `listed` | In the Census list, nothing more | 1,458 |
-| `located` | `local/sources.csv` gives the URL of its code, or says it has none | 18 |
-| `saved` | A copy is recorded in `local/manifests/<id>.json` (files, SHA-256, edition) | 0 |
+| `listed` | In the Census list, nothing more | 665 |
+| `located` | `local/sources.csv` gives the URL of its code, or says it has none | 789 |
+| `saved` | A copy is recorded in `local/manifests/<id>.json` (files, SHA-256, edition) | 5 |
 | `parsed` | Lean data of the code's structure (`TxLaw/Local/<Name>/`) | 0 |
-| `checked` | The kernel checks its cross-references | 0 |
+| `checked` | The kernel checks its cross-references | 17 |
 | `rules` | Rules blocks model what it says | 2 |
 
 Counts come from `results/local/counts.json`, written by `python3 -I tools/local.py build .`.
 
-Most Texas codes are published by Municode, American Legal Publishing or eCode360,
-and all three close their sites to Claude in robots.txt. So the codes come in the way
+Most city codes are published by Municode, American Legal Publishing or eCode360,
+and all three close their sites to Claude in robots.txt. So those codes come in the way
 Houston's did: a person opens the code in a browser and saves it, then records the copy
 with `tools/local.py add`. The saved files stay out of git; the manifest's hashes say
 which edition was used. How to help, step by step, is in [local/README.md](local/README.md),
@@ -789,15 +792,24 @@ agent. Read a file's findings against the text before relying on them.
   paragraph count.
 - A reference is resolved against the first section carrying its label. Where a
   label occurs twice, the check does not say which one was meant.
-- The Texas Administrative Code is not here. Session laws are raw files only:
-  `tools/fetch_session_laws.py` fetched 12,981 of the 12,985 enrolled bills
-  that source notes link to (`data/raw/session-laws/`, 662 MB, from the
-  Legislature's FTP site). Three are not on the FTP site, and one link name
-  does not parse (`manifest.csv`). Court rules are split by
-  `tools/court_rules.py`. 691,439 Texas opinions from CourtListener cite 20,643 current sections
-  952,360 times (`results/caselaw-statute-citations.csv`). Only 22 of the
-  rules blocks' open questions have a court's answer recorded; see
-  `docs/CASELAW.md`.
+- The Texas Administrative Code is only partly here, and agency rules are not
+  formalized. `tools/tac.py` splits the chapters the Secretary of State has sent
+  and those `tools/fetch_tac_lii.py` has taken from Cornell LII, which is not
+  official and can trail by a quarter; the fetch runs at LII's one page every ten
+  seconds (`results/tac.json`; the current count is in `docs/OPEN-WORK.md`).
+- Every enrolled bill the statutes link to is on disk (three links in the
+  official HTML point at the wrong file). `tools/session_laws.py` parses them
+  and gives a section's text on a past day. The newest parsed act matches
+  today's text exactly for 96.8% of 81,600 sections compared; acts a source note
+  cites only by chapter are not on disk, so many past texts cannot be rebuilt
+  (`docs/SOURCES.md`, "Parsed session laws"; `results/session-laws/summary.json`).
+- Court rules are Lean data with kernel-checked references
+  (`TxLaw/CourtRulesData/`, ten sets), and `TxLaw/Rules/Court/` models their
+  main deadlines. Most rules have no block.
+- 691,439 Texas opinions from CourtListener cite 20,643 current sections
+  952,360 times (`results/caselaw-statute-citations.csv`). Most open questions
+  have no court's answer recorded; candidates were read in excerpts
+  (`docs/CASELAW.md`).
 
 ## Reproduce
 
@@ -806,6 +818,7 @@ tools/fetch.sh                      # 31 zips and chapter lists, about 42 MB
 python3 -I tools/generate.py .      # writes TxLaw/Gen, TxLaw/Check, results/
 python3 -I tools/inventory.py .     # data/derived/text/, one line per section
 python3 -I tools/check_schedule_rows.py .  # fee schedule rows and tables are in that text
+python3 -I tools/check_paragraphs.py .     # and every other paragraph of every section
 python3 -I tools/quantities.py .    # Level 2: results/quantities, TxLaw/Quantities
 lake build                          # about a minute on a 16-core Mac
 ```
@@ -1198,12 +1211,24 @@ structure around the stubs:
 - `tools/entities.py . check` asks Wikipedia about every witness:
   all 66 are single, existing articles (`results/entities/witnesses.csv`).
 - `tools/entities.py . refs` tracks every place the corpus names a stub
-  (`results/entities/refs.csv`, counts in `counts.json`). This finds 16,805
-  mentions in 8,266 places, among them the federal government in 2,680
+  (`results/entities/refs.csv`, counts in `counts.json`). This finds 16,850
+  mentions in 8,296 places, among them the federal government in 2,682
   sections, Oklahoma in 37, Louisiana in 30, and 36 phrases like "the
   adjoining state", resolved through the neighbor map. Each is a place where a
   definition is still owed. Names are matched as printed: "Colorado River",
   "Washington County" and "Gulf of Mexico" are not counted.
+
+**What Texas law says each stub is.** `TxLaw/Entities/Meanings.lean` gives every
+stub the provisions this project holds about it, with the words quoted: the
+Constitution or charter that creates the Governor, the courts, the Legislature
+and Houston; the definitions of "state", "United States" and the like, and where
+they reach. The kernel proves each cited provision exists (`grounds_exist`);
+whether the words mean what the file says is for a reader. This is not the same
+as defining every mention. `tools/entities.py . cover` sorts the places
+(`results/entities/coverage.json`; 10,040 once the court rules were re-split): 6,752 name something Texas law creates or
+recognizes; 45 use words a provision defines; 3,131 name something outside Texas
+law (the federal government, other states, Mexico), which the text only
+classifies; and in 112 the words mean something else.
 
 A Harris County norm cites a stub with `.stub "<id>"` in its `refs`
 (`TxLaw/Harris/Norm.lean`), and the shard check fails if no stub has that id.
@@ -1217,6 +1242,8 @@ adjoining state" shows the states it resolves to.
 lake env lean tools/viewer/EntitiesDump.lean > data/derived/entities.json
 python3 -I tools/entities.py . check
 python3 -I tools/entities.py . refs     # about three minutes
+python3 -I tools/entities.py . defs     # quoted words occur in each cited provision
+python3 -I tools/entities.py . cover    # which places each meaning reaches
 ```
 
 ## License

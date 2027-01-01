@@ -13,23 +13,33 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 - ◌ stale, holds under today's text: No instruction on aggravated assault: the evidence showed at least a homicide  
   `defenseEntitled true aggravatedAssault capitalMurder accounts [involuntaryManslaughter] = false`
   — amended since 1993-08-31 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 61 more
 - ◌ stale, holds under today's text: Recklessly causing the death was raised as a lesser included offense  
   `defenseEntitled true involuntaryManslaughter capitalMurder accounts = true`
   — amended since 1993-08-31 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 61 more
 - ◌ stale, holds under today's text: Capital case: no reasonable-doubt instruction on extraneous offenses is required  
   `needsReasonableDoubtCharge true false true = false`
   — amended since 1993-08-31 and not accounted for: 1993-09-01 (act): CR 37.07; 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; and 8 more
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 61 more
 - ✓ proved: Capital case: art. 37.07 does not bar the unadjudicated shooting  
   `extraneousAdmissible committed false true true = true`
-  — dated rule: checked against the text in force on 1993-08-31; the 121 later amendments to its sections are accounted for
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
+  — dated rule: checked against the text in force on 1993-08-31; the 123 later amendments to its sections are accounted for
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 61 more
 - ✓ proved: Capital case: the parole instruction was properly refused  
   `paroleText committed convicted = ParoleCharge.notOwed`
-  — dated rule: checked against the text in force on 1993-08-31; the 121 later amendments to its sections are accounted for
-  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 59 more
+  — dated rule: checked against the text in force on 1993-08-31; the 123 later amendments to its sections are accounted for
+  — other cited sections amended since: 1993-09-01 (act): PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; and 61 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 1993-08-31
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+> Transition, SECTION 5.09 of 73R/SB01067F: (a) The change in law made by this article applies only to an offense committed on or after the effective date of this article. For purposes of this section, an offense is committed before the effective date of this article if any element of the offense occurs before the effective date. (b) An offense committed before the effective date of this article is covered by the law in effect when the offe …
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -97,7 +107,7 @@ true
 | `JuryChargeAndPunishment.needsReasonableDoubtCharge .false` | `true` | Is a reasonable-doubt instruction owed for it? Not to re-prove a conviction or a probated or suspended sentence (*Bluitt*). It is owed without request (*Huizar*). A deferred adjudication is neither: *Bluitt* excused it too, but § 3(a)(1) asks for proof "regardless of whether he has previously been charged with or finally convicted of the crime or act". Not owed in a capital sentencing proceeding under art. 37.071 (*Prystash*). |
 | `JuryChargeAndPunishment.needsReasonableDoubtCharge .true` | `false` | Is a reasonable-doubt instruction owed for it? Not to re-prove a conviction or a probated or suspended sentence (*Bluitt*). It is owed without request (*Huizar*). A deferred adjudication is neither: *Bluitt* excused it too, but § 3(a)(1) asks for proof "regardless of whether he has previously been charged with or finally convicted of the crime or act". Not owed in a capital sentencing proceeding under art. 37.071 (*Prystash*). |
 
-**Amended since 1993-08-31** (the offense was committed); rows that take no date read today's text: 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; and 56 more
+**Amended since 1993-08-31** (the offense was committed); rows that take no date read today's text: 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; and 58 more
 
 Open questions these results assume an answer to:
 
@@ -142,7 +152,7 @@ date 1993 8 31
 | `JuryChargeAndPunishment.s3707_4c` | `false` | § 4(c): second or third degree, enhancement under § 12.42(a), or an undesignated felony of 60 years or less, unless art. 42A.054. A state jail felony punished as one is left out: see `stateJailGetsNoParoleCharge`. **A choice:** one raised by § 12.35(c) or § 12.425 is "punishable as a felony of the second or third degree", though § 4 names neither section. |
 | `JuryChargeAndPunishment.paroleText` | `CR.JuryChargeAndPunishment.ParoleCharge.notOwed` | The instruction the statute's words select, with the § 4(a) fraction in force for the offense date (S.B. 1067 §§ 5.02, 5.09). **A choice:** (a), the more particular, before (b); (b) before (c) when an enhancement raises the range. |
 
-**Amended since 1993-08-31** (the offense was committed); rows that take no date read today's text: 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; and 56 more
+**Amended since 1993-08-31** (the offense was committed); rows that take no date read today's text: 1993-09-01 (act): CR 37.07, PE 71.02; 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; and 58 more
 
 Open questions these results assume an answer to:
 

@@ -12,8 +12,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The dictated objection preserved the error (State's art. 36.14 contention rejected)  
   `preservesOn trialDay objection = true`
-  — dated rule: checked against the text in force on 1976-03-01; the 153 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 71 more
+  — dated rule: checked against the text in force on 1976-03-01; the 155 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 73 more
 - ✓ proved: Reversed: the charge authorized conviction on theories not alleged  
   `reversal
     (let __src := charge;
@@ -24,8 +24,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       juryFoundItAnyway := __src.juryFoundItAnyway, punishmentPhase := __src.punishmentPhase,
       minimumPunishment := __src.minimumPunishment }) =
   some true`
-  — dated rule: checked against the text in force on 1976-03-01; the 153 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 71 more
+  — dated rule: checked against the text in force on 1976-03-01; the 155 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 73 more
 - ✓ proved: The charge error would reverse even without the objection (fundamental error, cf. Dowden)  
   `reversal
     (let __src := charge;
@@ -35,8 +35,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       abstractOnly := __src.abstractOnly, contested := __src.contested, juryFoundItAnyway := __src.juryFoundItAnyway,
       punishmentPhase := __src.punishmentPhase, minimumPunishment := __src.minimumPunishment }) =
   some true`
-  — dated rule: checked against the text in force on 1976-03-01; the 153 later amendments to its sections are accounted for
-  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 71 more
+  — dated rule: checked against the text in force on 1976-03-01; the 155 later amendments to its sections are accounted for
+  — other cited sections amended since: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.15; 1981-08-31 (act): CR 37.071; and 73 more
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -85,7 +85,7 @@ date 1976 3 1
 | `JuryChargeAndPunishment.stateNeedsSecondStep` | `none` | Must the State also meet the second step, when the appeal is decided on `decided`? Yes under *Arevalo* (19 March 1997), no under *Grey* (2009). `none` before *Arevalo*, when the courts of appeals split, and during 2009. |
 | `JuryChargeAndPunishment.hungOnPunishment` | `CR.JuryChargeAndPunishment.Mistrial.wholeCase` | H.B. 3265 (2005) applies to trials in which the guilty verdict is rendered on or after 1 September 2005. Before, "a mistrial shall be declared, the jury shall be discharged". |
 
-**Amended since 1976-03-01** (the trial (assumed; not in the opinion)); rows that take no date read today's text: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; and 72 more
+**Amended since 1976-03-01** (the trial (assumed; not in the opinion)); rows that take no date read today's text: 1977-06-10 (act): PE 71.02; 1979-09-01 (act): CR 36.15; 1981-06-12 (act): CR 36.14, CR 36.15; 1981-08-31 (act): CR 37.071; 1981-09-01 (act): CR 37.07, CR 44.29, PE 71.02; 1983-09-01 (act): PE 12.42, PE 22.021; 1985-08-26 (act): CR 37.07; 1985-09-01 (act): CR 37.07, CR 37.071, PE 12.42; 1987-05-06 (act): CR 37.07; 1987-08-31 (act): CR 37.07, CR 44.29; 1987-09-01 (act): CR 37.07, CR 38.23, PE 22.021, PE 8.07; 1989 (act): CR 37.07; and 74 more
 
 Open questions these results assume an answer to:
 

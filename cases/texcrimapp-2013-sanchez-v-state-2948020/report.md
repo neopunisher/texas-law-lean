@@ -12,17 +12,17 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: The April 2004 facts meet the three-year defense of § 22.011(e)  
   `ageDefense22011On committed solicited = some true`
-  — dated rule: checked against the text in force on 2004-04-30; the 92 later amendments to its sections are accounted for
-  — other cited sections amended since: 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04, PE 25.01, PE 25.02; and 53 more
+  — dated rule: checked against the text in force on 2004-04-30; the 94 later amendments to its sections are accounted for
+  — other cited sections amended since: 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04, PE 25.01, PE 25.02; and 55 more
 - ✓ proved: So the solicited intercourse would not be sexual assault of a child  
   `offense22011On committed solicited = some false`
-  — dated rule: checked against the text in force on 2004-04-30; the 92 later amendments to its sections are accounted for
-  — other cited sections amended since: 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04, PE 25.01, PE 25.02; and 53 more
+  — dated rule: checked against the text in force on 2004-04-30; the 94 later amendments to its sections are accounted for
+  — other cited sections amended since: 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04, PE 25.01, PE 25.02; and 55 more
 - ✓ rejected by the court; the rules agree: Court of appeals: no defense, so the solicited act would be an offense  
   `offense22011On committed solicited = some true`
   — the rules give `some false`; the rejected result was `some true`
-  — dated rule: checked against the text in force on 2004-04-30; the 92 later amendments to its sections are accounted for
-  — other cited sections amended since: 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04, PE 25.01, PE 25.02; and 53 more
+  — dated rule: checked against the text in force on 2004-04-30; the 94 later amendments to its sections are accounted for
+  — other cited sections amended since: 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 H.B. 1575: PE 22.04; 2005-09-01 S.B. 6: PE 22.04, PE 25.01, PE 25.02; and 55 more
 
 ## TxLaw.Rules.PE.SexualOffenses
 
@@ -190,7 +190,7 @@ date 2004 4 30
 | `SexualOffenses.offense2111On` | `some false` | **Indecency with a child on day `d`**, from 1 January 1974. |
 | `SexualOffenses.grade2111On` | `none` | § 21.11(d) on day `d`. Before 1 September 1981 former § 21.11(c): "An offense under this section is a felony of the third degree" (quoted in *Bowles v. State*), by contact or exposure (contact: also *Lewis v. State*). From then, second degree by contact and third by exposure; where the offense is made out by exposure and whether there was also an offense by contact is unknown, the higher grade is unknown, so `none`. |
 
-**Amended since 2004-04-30** (the April 2004 solicitation); rows that take no date read today's text: 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 55 more
+**Amended since 2004-04-30** (the April 2004 solicitation); rows that take no date read today's text: 2005-06-18 H.B. 2228: CR 62.001; 2005-09-01 H.B. 867: CR 62.001; 2005-09-01 S.B. 6: PE 21.01, PE 22.011, PE 22.04, PE 25.01, PE 25.02; 2005-09-01 H.B. 1575: PE 22.04; 2007-06-15 H.B. 1121: PE 20A.02; 2007-09-01 H.B. 3167: CR 62.001; 2007-09-01 H.B. 8: CR 62.001, PE 12.35, PE 22.021; 2007-09-01 S.B. 11: PE 20A.02; 2009-06-11 S.B. 643: PE 22.04; 2009-06-19 S.B. 2048: CR 62.001; 2009-09-01 S.B. 689: CR 62.001; 2009-09-01 (act): PE 1.07; and 57 more
 
 Open questions these results assume an answer to:
 

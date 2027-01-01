@@ -15,6 +15,26 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — amended since 1986-08-31 and not accounted for: 1989-09-01 (act): PR 53.052, PR 53.056, PR 53.057, PR 53.158; 1997-09-01 (act): PR 53.052, PR 53.056, PR 53.057, PR 53.158; 1999-09-01 (act): PR 53.057, PR 53.158; 2011-09-01 H.B. 1390: PR 53.057; 2022-01-01 H.B. 2237: PR 53.052, PR 53.056, PR 53.057, PR 53.158
   — other cited sections amended since: 1989-09-01 (act): PR 53.055; 1993-09-01 (act): PR 53.055; 1997-09-01 (act): PR 53.001, PR 53.003, PR 53.055; 1999-09-01 (act): PR 53.001, PR 53.055; and 2 more
 
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### PR 53.052 on 1986-08-31
+
+Unavailable: 75R ch. 526 (eff. 1997-09-01): not on disk or not parsed for this section.
+
+### PR 53.056 on 1986-08-31
+
+Unavailable: 87R/HB02237F (eff. 2022-01-01, SECTION 10): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PR 53.057 on 1986-08-31
+
+Unavailable: 87R/HB02237F (eff. 2022-01-01, SECTION 12): its text does not match the version after it (a repeal, an unmarked rewrite, or another act in between).
+
+### PR 53.158 on 1986-08-31
+
+Unavailable: 76R ch. 889 (eff. 1999-09-01): not on disk or not parsed for this section.
+
 ## TxLaw.Rules.PR.MechanicsLienDeadlines
 
 Facts as formalized:

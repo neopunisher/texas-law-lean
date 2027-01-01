@@ -1,0 +1,409 @@
+{
+ "id": "arlington-city",
+ "name": "Arlington city",
+ "url": "https://www.arlingtontx.gov/Government/City-Government/City-Secretary/City-Charter-Code-of-Ordinances",
+ "edition": "Chapter PDFs as posted, saved 2026-12-12 (latest amendment noted on the Animals chapter: Ord. 25-090, December 16, 2025); uncodified ordinances posted separately are left out of the Lean data",
+ "saved": "2026-12-23",
+ "files": [
+  {
+   "file": "data/raw/local/arlington-city/administration-chapter-ord.-25-069.pdf",
+   "bytes": 654776,
+   "sha256": "f62e42d08204f72f8546f81b825d8c380c136f90aac5fdab4abc319e638596e4"
+  },
+  {
+   "file": "data/raw/local/arlington-city/administration-chapter.pdf",
+   "bytes": 25216458,
+   "sha256": "d3de62c041278dc2319d63541e3af8a15750b5db6cd63d2966b6ba74a377553e"
+  },
+  {
+   "file": "data/raw/local/arlington-city/airport-chapter.pdf",
+   "bytes": 6251876,
+   "sha256": "79c6f6655e7c76c2fc86026781601177c21aa3881c4c224bcc15eee7b50be464"
+  },
+  {
+   "file": "data/raw/local/arlington-city/alarm-systems-chapter.pdf",
+   "bytes": 1483595,
+   "sha256": "06543ef6bd261b184ffd6d976c66a089d36979769425780b356ac2a4425497ef"
+  },
+  {
+   "file": "data/raw/local/arlington-city/ambulance-service-chapter.pdf",
+   "bytes": 1447425,
+   "sha256": "21c0d45c29b2a82907172d3cc94f4bda1318fe7559c7c7ea6a3d726577e006ca"
+  },
+  {
+   "file": "data/raw/local/arlington-city/animals-chapter.pdf",
+   "bytes": 43408183,
+   "sha256": "4a4b0501c758003e48e0db9d1e9d01dd19d30adbb14ea7417b8fb8b67306376e"
+  },
+  {
+   "file": "data/raw/local/arlington-city/anti-discrimination-chapter-ord.-26-011.pdf",
+   "bytes": 1941311,
+   "sha256": "8773e6450011ba61bd84d29d61cf12f8325b7221c2f72777d03e59d63cbc6d21"
+  },
+  {
+   "file": "data/raw/local/arlington-city/anti-discrimination-chapter.pdf",
+   "bytes": 1918567,
+   "sha256": "260aa23284bea2df309edae7cb7fc1d0f9bae8a71260cfe6611ce8d3b2ae78e0"
+  },
+  {
+   "file": "data/raw/local/arlington-city/backflow-prevention-chapter.pdf",
+   "bytes": 1888155,
+   "sha256": "d161ecbcb638d405324dcf9387b23bdb530962796ad0cdcb149a8c8e5535f911"
+  },
+  {
+   "file": "data/raw/local/arlington-city/boarding-home-facility-chapter.pdf",
+   "bytes": 10932401,
+   "sha256": "da10d617fada7b668efb3f1b1b555c3cc1929aa066b55b765e06d73cc4092dd1"
+  },
+  {
+   "file": "data/raw/local/arlington-city/cable-television-chapter.pdf",
+   "bytes": 348506,
+   "sha256": "02a06a54e91a62dc40db0f5b53571157740a2db7a15220d90e309fc132412ee0"
+  },
+  {
+   "file": "data/raw/local/arlington-city/cemetery-chapter.pdf",
+   "bytes": 2651136,
+   "sha256": "1ed4a30407bb63250025b1b8b39f001edfdd3c81bc07046e68154c4feb4df8be"
+  },
+  {
+   "file": "data/raw/local/arlington-city/charter-of-the-city-chapter.pdf",
+   "bytes": 7894752,
+   "sha256": "b2cf3f57150581560328494e4a59b2bf6bac1ceb05ba87e7940f0f27f4f14360"
+  },
+  {
+   "file": "data/raw/local/arlington-city/construction-chapter-ord.-25-075.pdf",
+   "bytes": 2663759,
+   "sha256": "e6a15ef0f5d780bc241f06cf97fab69d9cae8d747476f347c1d1da1e22f092f7"
+  },
+  {
+   "file": "data/raw/local/arlington-city/construction-chapter-ord.-26-053.pdf",
+   "bytes": 2016777,
+   "sha256": "db4f96cda647b6e8a5f9b6c85a6bcc4b71e61438db7f8af8f189c1fe4f1d3ed1"
+  },
+  {
+   "file": "data/raw/local/arlington-city/construction-chapter.pdf",
+   "bytes": 92523115,
+   "sha256": "22a04a9d6711719bb1f80c841c3691f8db630371beb5a7b07d7df31e6e13bd8e"
+  },
+  {
+   "file": "data/raw/local/arlington-city/credit-access-business-chapter.pdf",
+   "bytes": 2858705,
+   "sha256": "9c733713f7bf02797c3e00c1f0a8db3aa6349638ebc687a411409316139ebe8b"
+  },
+  {
+   "file": "data/raw/local/arlington-city/donation-boxes-chapter.pdf",
+   "bytes": 5485087,
+   "sha256": "501744acef060567b60bc8257481cc9872d8d3f3955b433291389be0b398fc3c"
+  },
+  {
+   "file": "data/raw/local/arlington-city/door-to-door-selling-chapter.pdf",
+   "bytes": 4867135,
+   "sha256": "1bc22f0eca4fbe3fd08b5b31c8dac2c81cd99dc46b4037624fcfca5dad02129e"
+  },
+  {
+   "file": "data/raw/local/arlington-city/electrical-chapter-ord.-26-056.pdf",
+   "bytes": 4531180,
+   "sha256": "ad7c73aca6b7fc4c91315126478bb25198efe7a8861442c7bcb483136c9c0dde"
+  },
+  {
+   "file": "data/raw/local/arlington-city/electrical-code-chapter.pdf",
+   "bytes": 9410866,
+   "sha256": "538c4a38f8c2c3c5c9596a8d085f91891177c742bb63c0f550b42f4fe57c77e7"
+  },
+  {
+   "file": "data/raw/local/arlington-city/emergency-management-chapter.pdf",
+   "bytes": 86418,
+   "sha256": "b94f2a029784a59cf158e92658def47b6ca83c9108b2d831aebf7121dcb6dcff"
+  },
+  {
+   "file": "data/raw/local/arlington-city/fair-housing-code-chapter.pdf",
+   "bytes": 10113496,
+   "sha256": "ca0b011cc06e9967552053c7068a14ffb4c08141ddadd23713f7155d577a0126"
+  },
+  {
+   "file": "data/raw/local/arlington-city/fire-prevention-chapter-ord.-26-004.pdf",
+   "bytes": 878647,
+   "sha256": "1b54c9f45fad38d60dcd8ebc6301a1864073288e00142916ab8e783669bae30b"
+  },
+  {
+   "file": "data/raw/local/arlington-city/fire-prevention-chapter-ord.-26-055.pdf",
+   "bytes": 1018307,
+   "sha256": "99b1e0a48f56366b06839c6b3047dfafdd776e81f6245783a74f23965bddeb09"
+  },
+  {
+   "file": "data/raw/local/arlington-city/fire-prevention-chapter.pdf",
+   "bytes": 66868299,
+   "sha256": "328b4313300b4b4e86b7068950f3fc3e453f4ae46576424343d82cc7bed65b65"
+  },
+  {
+   "file": "data/raw/local/arlington-city/flag-and-logo-chapter.pdf",
+   "bytes": 2418228,
+   "sha256": "762f1cb14fed2a861466061bd1e0ae7e6741b6ff8491eba636d77a9ad41734ca"
+  },
+  {
+   "file": "data/raw/local/arlington-city/flood-damage-prevention-chapter.pdf",
+   "bytes": 6222289,
+   "sha256": "43bb9079f155f70e57ce05a1f7188f0508e0c3b51c42a0f1657b99787839b4ba"
+  },
+  {
+   "file": "data/raw/local/arlington-city/garage-sales-chapter.pdf",
+   "bytes": 2527933,
+   "sha256": "ed7c3fbb5e4f28850cbd0bb708c912baee473a42debc67907163d82c4114918b"
+  },
+  {
+   "file": "data/raw/local/arlington-city/gas-drilling-and-production-chapter.pdf",
+   "bytes": 36723377,
+   "sha256": "8301bb7a0cb2a76acc62833b324a0b5d3c65b834cb4132f69f41b093c66f921b"
+  },
+  {
+   "file": "data/raw/local/arlington-city/general-provisions-chapter.pdf",
+   "bytes": 2865361,
+   "sha256": "aa64eaeebe22224e11083577094fde0b0dbb2d015a80d22e066e0b18c3b96090"
+  },
+  {
+   "file": "data/raw/local/arlington-city/health-and-sanitation-chapter.pdf",
+   "bytes": 41795102,
+   "sha256": "b0aace32e766be202e8765e4d0106b376d4348e636181a6b9dc0a9b0bcfdba32"
+  },
+  {
+   "file": "data/raw/local/arlington-city/health-chapter-ord.-25-063.pdf",
+   "bytes": 4007850,
+   "sha256": "42964c2e56507397b4e59c5cec437be0862c13605edfc169110c9642f08a754a"
+  },
+  {
+   "file": "data/raw/local/arlington-city/health-chapter-ord.-26-043.pdf",
+   "bytes": 5381332,
+   "sha256": "8b49cbb282f813045f585f15c6a05a8f093aee07c70169a6fb25df08f0e0146d"
+  },
+  {
+   "file": "data/raw/local/arlington-city/health-ordinance-26-024.pdf",
+   "bytes": 1448277,
+   "sha256": "2985493b3701c2a74e33d313ade41ab83ebe754e866138218545d117f49bbc7b"
+  },
+  {
+   "file": "data/raw/local/arlington-city/impact-fees-chapter.pdf",
+   "bytes": 37171364,
+   "sha256": "3b95886d22712d5b0ac998cdadb69196091e33cba192a314bd9c655188f9b099"
+  },
+  {
+   "file": "data/raw/local/arlington-city/industrial-waste-and-water-pollution-chapter.pdf",
+   "bytes": 42307311,
+   "sha256": "a461aba1dc8aa107083998447def9f6dafbd380eb4a1db42bee8553d81a76c28"
+  },
+  {
+   "file": "data/raw/local/arlington-city/irrigation-chapter.pdf",
+   "bytes": 2048857,
+   "sha256": "72ce4befdb8d8e1302957d6378e7f5dfd7bf8cbbb4af2e0f43f4adf730a10b01"
+  },
+  {
+   "file": "data/raw/local/arlington-city/lake-arlington-chapter.pdf",
+   "bytes": 2106790,
+   "sha256": "dad8a1598f68f2bf2487f0a3800025b9c34b93c35fbbd43c8cdd11fe6fc39208"
+  },
+  {
+   "file": "data/raw/local/arlington-city/major-sports-complex-chapter.pdf",
+   "bytes": 12289944,
+   "sha256": "da2cd554c07e42fd476e75329cf5dc3d800616f8a116e06fb2d0d9156b99c575"
+  },
+  {
+   "file": "data/raw/local/arlington-city/major-sports-complex-ord.-26-027.pdf",
+   "bytes": 909763,
+   "sha256": "fe52882dcd6f7c7d30e517ace7031eef6f86880817009aa9848a0154b112a8b4"
+  },
+  {
+   "file": "data/raw/local/arlington-city/mechanical-code-chapter.pdf",
+   "bytes": 10921850,
+   "sha256": "f932b6e4551ff8d8cbf384b576692bb14a660356ed864434140ef0c1ff23544d"
+  },
+  {
+   "file": "data/raw/local/arlington-city/miscellaneous-offenses-chapter.pdf",
+   "bytes": 9339926,
+   "sha256": "73e815a7098cb859e33a312f662559b753e583ea5702b50a013f50d800df2ffc"
+  },
+  {
+   "file": "data/raw/local/arlington-city/mobile-homes-and-travel-trailers-chapter.pdf",
+   "bytes": 756902,
+   "sha256": "61ad0a3dc11ecd06db96cb46dda1efbcd2ef3fdf2175927951dc86aff159c9a5"
+  },
+  {
+   "file": "data/raw/local/arlington-city/municipal-court-chapter-ord.-25-074.pdf",
+   "bytes": 549636,
+   "sha256": "136276d3c23df6a57b21c3308fd89175f4efb5d0b72884ad6c9207834d1a8af6"
+  },
+  {
+   "file": "data/raw/local/arlington-city/municipal-court-chapter.pdf",
+   "bytes": 28377269,
+   "sha256": "ef27494a5984fc7cafe1b43699950c65a417cc1a8a91d685ec60fffc5e12a241"
+  },
+  {
+   "file": "data/raw/local/arlington-city/municipal-elections-chapter-ord.-26-042.pdf",
+   "bytes": 2038536,
+   "sha256": "2cfce01ecc46b99e526953c62929659ec330e8e93b0ca820c179294097931894"
+  },
+  {
+   "file": "data/raw/local/arlington-city/municipal-elections-chapter.pdf",
+   "bytes": 10832932,
+   "sha256": "68422049c6dd07bf1146b7371e5fc377ee083ee7e578dc54f067da4ac365313a"
+  },
+  {
+   "file": "data/raw/local/arlington-city/nuisance-chapter.pdf",
+   "bytes": 9900690,
+   "sha256": "9560d513eb4b798c2ba6cf5c6e9d51872d5c46b2ff9018b484d4696f6760ec4d"
+  },
+  {
+   "file": "data/raw/local/arlington-city/occupation-taxes-and-licenses-chapter.pdf",
+   "bytes": 2011701,
+   "sha256": "f985c2fb32a5ec12b9dacff03d514712efbcc13ae4f347edc5ab812d3b33bd33"
+  },
+  {
+   "file": "data/raw/local/arlington-city/parks-and-recreation-chapter.pdf",
+   "bytes": 14351397,
+   "sha256": "a013a65d96256f8fc57ef1d81a58e2447ac000fea39402f27b685baffbb42fce"
+  },
+  {
+   "file": "data/raw/local/arlington-city/plumbing-chapter.pdf",
+   "bytes": 26077659,
+   "sha256": "c955c586b0c69923bc88b6bad39ea42c4d69167278fd17b00f163c703e643fb8"
+  },
+  {
+   "file": "data/raw/local/arlington-city/police-department-chapter.pdf",
+   "bytes": 57550,
+   "sha256": "1f2478917ad02bca2e12f74de8e02d7bc4d209a1176416f6ed92a6460ddf3524"
+  },
+  {
+   "file": "data/raw/local/arlington-city/public-works-chapter.pdf",
+   "bytes": 31686,
+   "sha256": "339390e2f9c734e8d0e5025eca7eebf158e3c4cb3d736f3f5f9974c0168d86bc"
+  },
+  {
+   "file": "data/raw/local/arlington-city/railroads-chapter.pdf",
+   "bytes": 37411,
+   "sha256": "8fe5f4c2f7de82867c1cec27d4b3a0819a53768a3b60a81c39bcdc675fc0cc8f"
+  },
+  {
+   "file": "data/raw/local/arlington-city/regulated-property-chapter.pdf",
+   "bytes": 51609,
+   "sha256": "17ea4476506b58c1470a22d89de631b428f688281a79a6b1fd785a9bf246a83e"
+  },
+  {
+   "file": "data/raw/local/arlington-city/right-of-way-management-chapter.pdf",
+   "bytes": 14202564,
+   "sha256": "671bbbc4ce24b567f5e8127393209dd1fb0f0dbc08078aabbdc154090c6d31c0"
+  },
+  {
+   "file": "data/raw/local/arlington-city/sexually-oriented-business-chapter.pdf",
+   "bytes": 6650611,
+   "sha256": "e702963d2aaaa906051a1136af7c9cb4bc4099cb84533f190d64204f595fbe73"
+  },
+  {
+   "file": "data/raw/local/arlington-city/short-term-rental-chapter.pdf",
+   "bytes": 4594743,
+   "sha256": "2974d38725a62e53518adc95b3be4cadada0b224365863c006ed2a49377cdaa8"
+  },
+  {
+   "file": "data/raw/local/arlington-city/special-event-chapter.pdf",
+   "bytes": 2058962,
+   "sha256": "02c2f9ebe2dd8a93d636662d20efe157d940caa0022eefa5f1a85b03d3c5642f"
+  },
+  {
+   "file": "data/raw/local/arlington-city/special-event-parking-chapter.pdf",
+   "bytes": 1350395,
+   "sha256": "3979d70d6d6a5d1237b19bc8f4aa759759725e5f5b42c2e2bd46e4bd4d48cb53"
+  },
+  {
+   "file": "data/raw/local/arlington-city/storm-water-pollution-control-chapter.pdf",
+   "bytes": 10928602,
+   "sha256": "add3aa2b0cd3bb60c28fb7e089d58b29ac78a8b0869491e48fe7b1099e98e1b9"
+  },
+  {
+   "file": "data/raw/local/arlington-city/streets-and-sidewalks-chapter.pdf",
+   "bytes": 2173871,
+   "sha256": "61418d5196a4b8c5932cb39d4f9f03e72b7331955a4b6545fbc8c4ea6aa40a1f"
+  },
+  {
+   "file": "data/raw/local/arlington-city/taxation-chapter.pdf",
+   "bytes": 16339833,
+   "sha256": "92e78108be0d14cba693cf4d37114b145a224dba9aec449d9c8beabf35cd077a"
+  },
+  {
+   "file": "data/raw/local/arlington-city/telecommunications-chapter.pdf",
+   "bytes": 322775,
+   "sha256": "b1a12aa2dde78e855f9595634b2dc5be168935652fa6af8ccea396bd5aaf8a04"
+  },
+  {
+   "file": "data/raw/local/arlington-city/traffic-and-motor-vehicles-chapter-ord.-25-084.pdf",
+   "bytes": 544529,
+   "sha256": "03be6df647111ae5ea8ca69eab3fb3680dc807ab9b97e12f30530a7d94dfee1e"
+  },
+  {
+   "file": "data/raw/local/arlington-city/traffic-and-motor-vehicles-chapter-ord.-26-003.pdf",
+   "bytes": 2010003,
+   "sha256": "8004d02d66aae060f66c2431af3d2b3a95596c6da5181937bb5629f5d3711585"
+  },
+  {
+   "file": "data/raw/local/arlington-city/traffic-and-motor-vehicles-chapter-ord.-26-052.pdf",
+   "bytes": 1398787,
+   "sha256": "db042014c68c7dba57503b0bc5ec23fd2acf8b910a17f8f6ec7f490c3f61eb7a"
+  },
+  {
+   "file": "data/raw/local/arlington-city/traffic-and-motor-vehicles-chapter.pdf",
+   "bytes": 57416176,
+   "sha256": "e74937b16c29320346f922d6902be934a9b3b85ce43abb277527d34356800ac7"
+  },
+  {
+   "file": "data/raw/local/arlington-city/transportation-chapter-ord.-26-030.pdf",
+   "bytes": 2722609,
+   "sha256": "dac3edf6e7daece70efe8d52b91bc142101eeaa271d6f0708929f934be2b7de6"
+  },
+  {
+   "file": "data/raw/local/arlington-city/transportation-chapter.pdf",
+   "bytes": 25517019,
+   "sha256": "409d1cd7b1c96a76cacc6fca128e2757891a4d442f3145de2134e469ead0a05b"
+  },
+  {
+   "file": "data/raw/local/arlington-city/unified-development-code-chapter.pdf",
+   "bytes": 20519580,
+   "sha256": "c3697c21682ae46b96a9316a29ad7fc40758ce65872545457c0efa81577d5c63"
+  },
+  {
+   "file": "data/raw/local/arlington-city/unified-development-code-ord.-26-019.pdf",
+   "bytes": 44018784,
+   "sha256": "f2ca2406e77f803235381326ecc8e4707b0575e6aea85263a286cc8dd9aa48d4"
+  },
+  {
+   "file": "data/raw/local/arlington-city/uniform-housing-code-chapter.pdf",
+   "bytes": 12990984,
+   "sha256": "4d0203f343b82c7d00cc313958b987c13e27fc2e485cbd19e268e79dfd1fe875"
+  },
+  {
+   "file": "data/raw/local/arlington-city/utilities-chapter.pdf",
+   "bytes": 22554346,
+   "sha256": "8466c28c2a2264aae8bc10a011df4a22f1a77b494ff9aba3b96e5df3ca7a58c6"
+  },
+  {
+   "file": "data/raw/local/arlington-city/vacant-structure-registration-chapter.pdf",
+   "bytes": 658732,
+   "sha256": "687f2236a41003f5e49de6b80b10b2fc329ff7fc3471e01e78859cdf9d284c08"
+  },
+  {
+   "file": "data/raw/local/arlington-city/water-and-sewer-chapter-ord.-25-073.pdf",
+   "bytes": 961193,
+   "sha256": "7e7089f92cff0401764901966c93483c89974e068dcc0a4a74f0d9272ee2dd82"
+  },
+  {
+   "file": "data/raw/local/arlington-city/water-and-sewer-chapter-ord.-26-051.pdf",
+   "bytes": 1191537,
+   "sha256": "f010f406be5f4d20f4faaa8d153c2f970fb07ce8ac44bc57da86c80fb8acbdfc"
+  },
+  {
+   "file": "data/raw/local/arlington-city/water-and-sewer-chapter.pdf",
+   "bytes": 1081891,
+   "sha256": "40bf635fb2b0a2fe7f3abefc8c5b6f739181940957c01e6643d13632dc1b90e4"
+  },
+  {
+   "file": "data/raw/local/arlington-city/wrecker-operations-chapter.pdf",
+   "bytes": 16197458,
+   "sha256": "699118562c3ab33106f1497b67aad73909e58943c225142176f8759a30347b25"
+  }
+ ]
+}

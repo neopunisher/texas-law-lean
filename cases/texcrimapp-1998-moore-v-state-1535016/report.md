@@ -15,19 +15,29 @@ The rules blocks read the statutes as they stand today. A claim that does not us
   — why: former Penal Code § 19.04 is murder 'except that' the death was caused under sudden passion: a further fact, not the less culpable mental state of art. 37.09(3)
   — the rules give `false`, the claim says `true`
   — amended since 1994-01-21 and not accounted for: 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; and 7 more
-  — other cited sections amended since: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; 1997-05-21 (act): PE 71.02; and 58 more
+  — other cited sections amended since: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; 1997-05-21 (act): PE 71.02; and 60 more
 - ◌ stale, holds under today's text: Murder is a lesser included offense of capital murder  
   `lesserIncluded murder capitalMurder = true`
   — amended since 1994-01-21 and not accounted for: 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; and 7 more
-  — other cited sections amended since: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; 1997-05-21 (act): PE 71.02; and 58 more
+  — other cited sections amended since: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; 1997-05-21 (act): PE 71.02; and 60 more
 - ◌ stale, holds under today's text: Moore was entitled to the murder instruction  
   `defenseEntitled true murder capitalMurder [clarkInSelfDefense] = true`
   — amended since 1994-01-21 and not accounted for: 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; and 7 more
-  — other cited sections amended since: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; 1997-05-21 (act): PE 71.02; and 58 more
+  — other cited sections amended since: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; 1997-05-21 (act): PE 71.02; and 60 more
 - ◌ stale, holds under today's text: Refusing it, with no lesser offense submitted, requires reversal  
   `refusedLesserReverses true false = some true`
   — amended since 1994-01-21 and not accounted for: 1996-01-01 (act): CR 37.07; 1997-05-20 (act): CR 37.07; 1997-09-01 (act): CR 37.07; 1999-09-01 (act): CR 37.07; 2001-09-01 (act): CR 37.07; 2005-09-01 H.B. 2018: CR 37.07; and 7 more
-  — other cited sections amended since: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; 1997-05-21 (act): PE 71.02; and 58 more
+  — other cited sections amended since: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): PE 12.42, PE 8.07; 1997-05-21 (act): PE 71.02; and 60 more
+
+## Text in force on the governing date
+
+Rebuilt from the enrolled bills by `tools/session_laws.py` for the sections that make a claim stale, by effective date. An act's transition section may keep older text for earlier conduct. Check a quotation against the bill before relying on it.
+
+### CR 37.07 on 1994-01-21
+
+Unavailable: 77R ch. 585 (eff. 2001-09-01): not on disk or not parsed for this section.
+
+> Transition, SECTION 104 of 74R/HB00327F: (a) An amendment to any provision of Title 3, Family Code, made by another Act of the 74th Legislature, Regular Session, 1995, applies only to conduct that occurs on or after the effective date of the other Act and before January 1, 1996. The amendment made by the other Act continues in effect only for the limited purpose of the prosecution of the conduct committed before January 1, 1996. (b) For  …
 
 ## TxLaw.Rules.CR.JuryChargeAndPunishment
 
@@ -69,7 +79,7 @@ Facts as formalized:
 | `JuryChargeAndPunishment.s3709_4` | `false` | art. 37.09(4): "an attempt to commit the offense charged or an otherwise included offense". |
 | `JuryChargeAndPunishment.lesserIncluded` | `true` | The first step: is `l` a lesser included offense of `c`? A matter of the pleadings and statutes only, never the evidence (*Hall v. State*). An attempt under a completed charge is included only by (4); a completed offense under a charged attempt may be included by (1), which has no exception for it. No attempt that the law does not know (`canBeAttempted`) is included. |
 
-**Amended since 1994-01-21** (the offense was committed); rows that take no date read today's text: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; and 55 more
+**Amended since 1994-01-21** (the offense was committed); rows that take no date read today's text: 1994-09-01 (act): PE 12.35, PE 12.42, PE 15.01, PE 22.021, PE 6.02, PE 71.02, PE 8.07; 1995-09-01 (act): PE 12.42, PE 22.021, PE 71.02; 1996-01-01 (act): CR 37.07, PE 12.42, PE 8.07; 1997-05-20 (act): CR 37.07; 1997-05-21 (act): PE 71.02; 1997-09-01 (act): CR 37.07, PE 12.42, PE 22.021, PE 8.07; 1999-09-01 (act): CR 37.07, CR 37.071, PE 12.42, PE 22.021, PE 71.02; 2001-09-01 (act): CR 37.07, CR 37.071, PE 22.021, PE 8.07; 2003-09-01 (act): PE 12.42, PE 22.021, PE 71.02, PE 8.07; 2005-09-01 H.B. 2018: CR 37.07; 2005-09-01 H.B. 3265: CR 37.07; 2005-09-01 S.B. 1507: CR 37.071; and 57 more
 
 Open questions these results assume an answer to:
 

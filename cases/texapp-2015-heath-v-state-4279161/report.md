@@ -12,7 +12,7 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 - ✓ proved: Theft of aluminum worth under $20,000 is a state jail felony  
   `Theft.gradeOn committed aluminum = some Grade.stateJail`
-  — dated rule: checked against the text in force on 2014-03-29; the 32 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2014-03-29; the 34 later amendments to its sections are accounted for
   — other cited sections amended since: 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; 2024-02-06 S.B. 4: PE 12.50; and 1 more
 - ✓ proved: It is the aluminum, not the value, that makes it a felony: the same value in other property is Class B  
   `Theft.gradeOn committed
@@ -24,19 +24,19 @@ The rules blocks read the statutes as they stand today. A claim that does not us
       custodyAsDisasterVolunteer := __src.custodyAsDisasterVolunteer,
       controlledSubstanceFrom := __src.controlledSubstanceFrom, atm := __src.atm, byCheck := __src.byCheck }) =
   some Grade.classB`
-  — dated rule: checked against the text in force on 2014-03-29; the 32 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2014-03-29; the 34 later amendments to its sections are accounted for
   — other cited sections amended since: 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; 2024-02-06 S.B. 4: PE 12.50; and 1 more
 - ✓ proved: Two prior state jail felonies: punished as a third degree felony (§ 12.425(a))  
   `PE.RepeatFelonyOffenders.punishmentOn committed atTrial =
   some (PE.RepeatFelonyOffenders.Punishment.forGrade Grade.third)`
-  — dated rule: checked against the text in force on 2014-03-29; the 87 later amendments to its sections are accounted for
-  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; and 48 more
+  — dated rule: checked against the text in force on 2014-03-29; the 89 later amendments to its sections are accounted for
+  — other cited sections amended since: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; and 50 more
 - ✓ proved: Five years is within the third degree range  
   `minConfinement Grade.third = Term.years 2 ∧ maxConfinement Grade.third = Term.years 10`
 - ✓ rejected by the court; the rules agree: Judgment: the degree of the offense itself is third degree (modified on appeal)  
   `Theft.gradeOn committed aluminum = some Grade.third`
   — the rules give `some (Grade.stateJail)`; the rejected result was `some (Grade.third)`
-  — dated rule: checked against the text in force on 2014-03-29; the 32 later amendments to its sections are accounted for
+  — dated rule: checked against the text in force on 2014-03-29; the 34 later amendments to its sections are accounted for
   — other cited sections amended since: 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; 2021-09-01 H.B. 3607: PE 12.50; 2024-02-06 S.B. 4: PE 12.50; and 1 more
 
 ## TxLaw.Rules.Theft
@@ -154,7 +154,7 @@ date 2014 3 29
 | `punishedAsOn` | `some (Grade.stateJail)` | The grade for punishment as the text stood on the day of the offense. |
 | `punishedAsStackedOn` | `some (Grade.stateJail)` | The stacked reading, as the text stood on the day of the offense. |
 
-**Amended since 2014-03-29** (the offense was committed); rows that take no date read today's text: 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 31.03; 2017-09-01 H.B. 1935: PE 46.01; 2017-09-01 H.B. 435: PE 46.01; 2017-09-01 H.B. 913: PE 46.01; 2017-09-01 S.B. 1488: PE 46.01; 2019-04-01 S.B. 1969: PE 46.01; 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; and 16 more
+**Amended since 2014-03-29** (the offense was committed); rows that take no date read today's text: 2015-09-01 H.B. 1286: PE 22.04; 2015-09-01 H.B. 1396: PE 31.03, PE 31.08; 2017-01-01 H.B. 2299: PE 12.35; 2017-09-01 H.B. 3019: PE 22.04; 2017-09-01 H.B. 1178: PE 31.03; 2017-09-01 H.B. 1935: PE 46.01; 2017-09-01 H.B. 435: PE 46.01; 2017-09-01 H.B. 913: PE 46.01; 2017-09-01 S.B. 1488: PE 46.01; 2019-04-01 S.B. 1969: PE 46.01; 2019-09-01 H.B. 1028: PE 12.50; 2019-09-01 S.B. 201: PE 12.50; and 18 more
 
 Open questions these results assume an answer to:
 
@@ -242,7 +242,7 @@ date 2014 3 29
 | `RepeatFelonyOffenders.punishmentOn` | `some (PE.RepeatFelonyOffenders.Punishment.forGrade (Grade.third))` | The punishment for an offense committed on `committed`; `none` before 1 September 1994, when no version is modelled. |
 | `RepeatFelonyOffenders.floorOn` | `some (Term.years 2)` | `floor` on the day of the offense. |
 
-**Amended since 2014-03-29** (the offense was committed); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; 2015-09-01 S.B. 1630: FA 54.04; 2015-09-01 (act): FA 54.05; 2015-09-01 H.B. 2589: PE 22.021; 2017-01-01 H.B. 2299: CR 42A.054, CR 42A.105, PE 12.35, PE 12.42; 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 41 more
+**Amended since 2014-03-29** (the offense was committed); rows that take no date read today's text: 2015-09-01 H.B. 10: CR 62.001, PE 20A.03; 2015-09-01 H.B. 1549: CR 62.001, FA 54.04, FA 54.05; 2015-09-01 H.B. 2398: FA 51.13, FA 54.05; 2015-09-01 S.B. 1149: FA 51.13; 2015-09-01 S.B. 1630: FA 54.04; 2015-09-01 (act): FA 54.05; 2015-09-01 H.B. 2589: PE 22.021; 2017-01-01 H.B. 2299: CR 42A.054, CR 42A.105, PE 12.35, PE 12.42; 2017-09-01 H.B. 3016: CR 42A.105; 2017-09-01 S.B. 1488: CR 42A.105, FA 51.13; 2017-09-01 H.B. 29: CR 62.001, FA 51.13, PE 20A.02, PE 21.02, PE 21.11, PE 22.011, PE 22.021, PE 43.25; 2017-09-01 S.B. 1232: CR 62.001; and 43 more
 
 Open questions these results assume an answer to:
 

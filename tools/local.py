@@ -61,6 +61,9 @@ STAGE_TEXT = {
 # Where Texas cities and counties publish their codes. `claude` says whether the host's
 # robots.txt lets Claude in (read 2026-12-12). Where it does not, an agent may find the URL
 # through a web search but must not open the pages: a person saves the copy in a browser.
+# Read again 2026-12-23: franklinlegal.net now redirects to generalcode.com, whose robots.txt
+# disallows ClaudeBot, and codepublishing.com refuses the request for its robots.txt, which
+# this project treats as closed.
 PUBLISHERS = {
     "municode": {"name": "Municode (CivicPlus)", "home": "https://library.municode.com/tx", "claude": False,
                  "save": 'Open the code, choose "Download Publication PDF" (top right of the code page) '
@@ -70,12 +73,12 @@ PUBLISHERS = {
                         "title to PDF. Save every file."},
     "ecode360": {"name": "eCode360 (General Code)", "home": "https://ecode360.com/", "claude": False,
                  "save": 'Open the code and use "Download" (or print each chapter to PDF). Save every file.'},
-    "franklin": {"name": "Franklin Legal Publishing", "home": "https://www.franklinlegal.net/", "claude": True,
+    "franklin": {"name": "Franklin Legal Publishing", "home": "https://www.franklinlegal.net/", "claude": False,
                  "save": "Save each chapter page (File > Save Page As, complete page) or print it to PDF."},
     "municipalcodeonline": {"name": "municipalcodeonline.com", "home": "https://www.municipalcodeonline.com/", "claude": True,
                             "save": "The site serves chapter text only to a browser. Open each chapter and save the "
                                     "rendered page, as README.md says for Harris County."},
-    "codepublishing": {"name": "Code Publishing Company", "home": "https://www.codepublishing.com/", "claude": True,
+    "codepublishing": {"name": "Code Publishing Company", "home": "https://www.codepublishing.com/", "claude": False,
                        "save": "Save each chapter page, or the whole-code PDF where the site offers one."},
     "own-site": {"name": "The jurisdiction's own website", "home": "", "claude": None,
                  "save": "Save the PDF or pages the site offers. Check its robots.txt before an agent fetches anything."},
@@ -104,11 +107,12 @@ PARSERS = {
                             "start": "tools/harris.py (Harris County)",
                             "status": "Harris County only: provisions are found by the site's anchor names, "
                                       "chapter by chapter"},
-    "franklin": {"input": "one saved page or PDF per chapter", "start": "", "status": "none: none located yet"},
+    "franklin": {"input": "one saved page or PDF per chapter", "start": "", "status": "none: no Franklin Legal code has been saved"},
     "codepublishing": {"input": "one saved page per chapter, or the whole-code PDF", "start": "",
                        "status": "none: none located yet"},
-    "own-site": {"input": "whatever the site posts (Arlington: the Charter and one PDF per chapter)", "start": "",
-                 "status": "one reader per site; look at the files before deciding whether a vendor parser fits"},
+    "own-site": {"input": "whatever the site posts, most usefully one PDF per chapter",
+                 "start": "tools/local_pdf.py (Arlington, Dallas County, Travis County)",
+                 "status": "a general reader of PDF codes with a text layer; scanned PDFs and Word files are not read"},
 }
 
 SOURCE_FIELDS = ["id", "publisher", "url", "title", "edition", "lean", "rules", "notes"]
@@ -334,7 +338,8 @@ def next_step(j):
                 "Turn the saved copy into Lean data of the code's structure: chapters, articles, sections, their "
                 f"labels and headings, under TxLaw/Local/{j['lean_name']}/.\n" + vendor +
                 "Otherwise start from the parser closest to the "
-                "publisher: tools/houston_text.py and tools/houston.py read a Municode publication PDF (Houston); "
+                "publisher: for PDFs with a text layer, try tools/local_pdf.py first (Arlington, Dallas and Travis "
+                "Counties); tools/houston_text.py and tools/houston.py read a Municode publication PDF (Houston); "
                 "tools/harris.py reads saved municipalcodeonline pages (Harris County). Generalize rather than copy "
                 "where you can. Record anomalies (misprints, sections out of order) in results/local/" + i + "/.\n"
                 f"Set the lean column of local/sources.csv to TxLaw/Local/{j['lean_name']} and import the module "
