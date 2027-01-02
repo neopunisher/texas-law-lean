@@ -452,6 +452,7 @@ with a stub `theorem ..._settled : Settled ... := sorry`. Find a Texas court (or
 answers it. For each answer, replace the stub with a Ruling as the existing ones do (grep "Ruling" in TxLaw/Rules),
 quoting the opinion's words, and check its currency against later amendments (results/section-amendments.csv).
 If the court read the text differently from the Assumed reading, change the definitions to follow it and say so.
+If instead the words of a statute leave nothing to argue, record a StatuteAnswer quoting them (docs/CASELAW.md).
 A question no court has answered stays a stub; record where you looked in the pull request.
 
 THE QUESTIONS
@@ -710,7 +711,7 @@ def home(d, items):
     state_blocks = [b for b in blocks if b["code"] != "Houston"]
     judged = len(d["judged"])
     rs = d["rulings"]["summary"]
-    answered = rs["rulings"] + rs.get("ag_opinions", 0)
+    answered = rs["rulings"] + rs.get("ag_opinions", 0) + rs.get("statute_answers", 0)
     claims = sum(x["claims"] for x in d["cases"])
     failed = sum(x["failed"] for x in d["cases"])
     stale = sum(x["stale"] for x in d["cases"])
@@ -761,7 +762,7 @@ answering what the text leaves open, and writing more. People and their agents d
  <div class="split"><h3>Questions the text leaves to the courts</h3><span class="big">{answered} of {n(rs['questions'])} answered</span></div>
  {bar([("a", answered)], rs['questions'])}
  <p class="muted">Where the text leaves a choice, a block picks one reading to compute with and records the question.
- {rs['rulings']} are answered by a Texas court, {rs.get('ag_opinions', 0)} by the Attorney General, and {n(rs['stubs_left'])} are still open.</p>
+ {rs['rulings']} are answered by a Texas court, {rs.get('ag_opinions', 0)} by the Attorney General, {n(rs.get('statute_answers', 0))} by the words of a statute, and {n(rs['stubs_left'])} are still open.</p>
  <hr class="thin">
  <div class="split"><h3>Real cases, run through the rules</h3><span class="big">{held} of {claims} claims hold</span></div>
  {bar([("a", held), ("b", stale)], claims)}

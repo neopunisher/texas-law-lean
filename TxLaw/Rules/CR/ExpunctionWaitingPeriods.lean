@@ -576,7 +576,24 @@ def supervisionGrade : OpenQuestion where
   assumed := "The grade of the offense for which supervision was ordered (`Arrest.supervision`, \
     `art051_3`), not `Arrest.grade`."
 
-theorem pendingSameTransactionCharge_settled : Settled pendingSameTransactionCharge := sorry
+def pendingSameTransactionCharge_ruling : Ruling pendingSameTransactionCharge where
+  citation := "Ex parte R.P.G.P., 623 S.W.3d 313 (Tex. 2021)"
+  opinion := 4687184
+  court := .highest
+  words := "we hold that the prerequisites to expunction in Article 55.01(a)(2) are offense-based ... \
+    The use of \"the\" in referring to \"the charge\" and \"the offense\" indicates the \
+    Legislature, as with Article 55.01(a)(1), intended to tie an arrest to a single offense \
+    under Article 55.01(a)(2)"
+  holding := "The prerequisite that 'the charge' not have resulted in a final conviction and no longer \
+    be pending looks only at the single offense whose records are sought (the Court was \
+    unanimous on this). A felony from the same transaction is not tested there. It matters \
+    under the proviso, now arts. 55A.052 and 55A.053, which the majority held is not \
+    offense-based for felonies."
+  changed := false
+  currency := "Former art. 55.01(a)(2) was recodified without substantive change as arts. 55A.051-55A.053 \
+    (Acts 2023, ch. 765, eff. 1/1/2025); the words 'the charge, if any' and 'no longer \
+    pending' are the same."
+
 theorem priorUnderFormerLaw_settled : Settled priorUnderFormerLaw := sorry
 theorem supervisionGrade_settled : Settled supervisionGrade := sorry
 

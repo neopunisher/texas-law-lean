@@ -116,7 +116,18 @@ def involuntaryMitigation : OpenQuestion where
     reach temporary insanity from involuntary intoxication too?"
   assumed := "Yes: (b) does not say 'voluntary' (`admissibleInMitigation`)."
 
-theorem involuntaryMitigation_settled : Settled involuntaryMitigation := sorry
+def involuntaryMitigation_statute : StatuteAnswer involuntaryMitigation where
+  citation := "Tex. Penal Code § 8.04(b), (d)"
+  code := .PE
+  sect := "8.04"
+  words := "Evidence of temporary insanity caused by intoxication may be introduced by the actor in \
+    mitigation of the penalty ... means disturbance of mental or physical capacity resulting \
+    from the introduction of any substance into the body."
+  holding := "(b) says 'intoxication' without 'voluntary', unlike (a). (d) defines the word for this \
+    section as disturbance of capacity resulting from the introduction of any substance into \
+    the body, without regard to whether it was voluntary, so (b) covers involuntary \
+    intoxication."
+  changed := false
 
 end CaseLaw
 

@@ -564,7 +564,15 @@ def researchConditionsConjunctive : OpenQuestion where
     health department is not excepted?"
   assumed := "Yes: the three are joined by \"and\" (`researchException`)."
 
-theorem researchConditionsConjunctive_settled : Settled researchConditionsConjunctive := sorry
+def researchConditionsConjunctive_statute : StatuteAnswer researchConditionsConjunctive where
+  citation := "Tex. Occ. Code § 58.103(b); Tex. Lab. Code § 21.4031(b)"
+  code := .OC
+  sect := "58.103"
+  words := "the information does not identify a specific individual; and"
+  holding := "Conditions (1), (2) and (3) are joined by 'and', so all three are required. De-identified \
+    study information that is not being provided to the health department to comply with \
+    Chapter 87 does not come within this exception. The Labor Code text is the same."
+  changed := false
 
 def issuerRedisclosureUnderCourtOrder : OpenQuestion where
   sections := [(.IN, "546.102"), (.IN, "546.103")]

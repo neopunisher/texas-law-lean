@@ -122,7 +122,16 @@ def presumptionAndDeclaration : OpenQuestion where
   assumed := "No: (b) speaks only of proof under (a)(2); `presumedNoAgreement` is not \
     consulted for a signed declaration."
 
-theorem presumptionAndDeclaration_settled : Settled presumptionAndDeclaration := sorry
+def presumptionAndDeclaration_statute : StatuteAnswer presumptionAndDeclaration where
+  citation := "Tex. Fam. Code § 2.401(a)-(b)"
+  code := .FA
+  sect := "2.401"
+  words := "If a proceeding in which a marriage is to be proved as provided by Subsection (a)(2) is \
+    not commenced before the second anniversary"
+  holding := "No. The presumption of no agreement attaches only where the marriage is to be proved under \
+    (a)(2). A signed declaration is proof under (a)(1), which (b) does not mention. A party \
+    who also pleads (a)(2) faces the presumption on that route only."
+  changed := false
 
 /-- `presumedNoAgreement` moves no date for a weekend or holiday. -/
 def anniversaryOnAHoliday : OpenQuestion where

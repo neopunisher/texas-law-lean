@@ -190,7 +190,21 @@ def actualNoticeTiming : OpenQuestion where
   assumed := "Yes (`actualNotice`): (c) excuses a notice that was due by then. Opinions say \
     so in passing; no holding deciding it is recorded."
 
-theorem actualNoticeTiming_settled : Settled actualNoticeTiming := sorry
+def actualNoticeTiming_ruling : Ruling actualNoticeTiming where
+  citation := "Univ. of Tex. Health Sci. Ctr. at Hous. v. McQueen, 431 S.W.3d 750 (Tex. App.—Houston \
+    [14th Dist.] 2014)"
+  opinion := 2984093
+  court := .appeals
+  words := "we conclude there must exist something in the circumstances to provide a subjective signal \
+    to the governmental unit within the six-month period that there might be a claim, even if \
+    unfounded, at issue"
+  holding := "Yes, as to the six-month period. The unit's subjective awareness that there might be a \
+    claim must arise within that period, and awareness of fault first acquired well afterwards \
+    does not satisfy sec. 101.101(c). The decision has one dissent and does not address a \
+    charter period."
+  changed := false
+  currency := "Sec. 101.101 has not been amended since its 1985 codification. Later opinions cite McQueen \
+    as 'no pet.'"
 
 /-- `deadline`. -/
 def charterPeriod : OpenQuestion where

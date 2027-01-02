@@ -562,7 +562,16 @@ def twoTimesMeansAtLeast : OpenQuestion where
   assumed := "At least two in all, in any mix (`S42092.cPriors`, `S4209.cPriors`, \
     `two_prior_rule_is_a_total`)."
 
-theorem twoTimesMeansAtLeast_settled : Settled twoTimesMeansAtLeast := sorry
+def twoTimesMeansAtLeast_statute : StatuteAnswer twoTimesMeansAtLeast where
+  citation := "Tex. Penal Code §§ 42.092(c), 42.09(c)"
+  code := .PE
+  sect := "42.092"
+  words := "previously been convicted two times under this section, two times under Section 42.09, or \
+    one time under this section and one time under Section 42.09."
+  holding := "A person with three or more priors has been convicted two times, and any two or more \
+    priors under the two sections include one of the three listed combinations. Extra \
+    convictions cannot remove the enhancement. The test is at least two in any mix."
+  changed := false
 
 end CaseLaw
 

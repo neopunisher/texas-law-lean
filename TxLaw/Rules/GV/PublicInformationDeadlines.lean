@@ -302,7 +302,12 @@ def g (w : Prior) : Bool :=
 
 /-- May the body ask at all? **A choice:** where (f) and (g) both apply, (g)
 governs, as the more specific provision (§ 311.026(b)); it can equally be read
-as a carve-out from (f), which gives effect to both (§ 311.026(a)). See
+as a carve-out from (f), which gives effect to both (§ 311.026(a))
+(`CaseLaw.fVersusG_statute`). **A choice:** the same result where (f)(2) is met
+because a **court** judgment has held the information public:
+`Prior.determinedPublic` does not say who determined it, so `mayAsk` is `true`
+there too when `g` holds. (g) speaks of a prior decision of the attorney general
+and says nothing about such a judgment (`CaseLaw.fVersusGCourtJudgment`). See
 `f_and_g_both_speak`. -/
 def mayAsk (w : Prior) : Bool := !f w || g w
 
@@ -685,6 +690,19 @@ def fVersusG : OpenQuestion where
   assumed := "Yes: (g) governs, as the more specific provision (§ 311.026(b)) or as a \
     carve-out from (f) (§ 311.026(a)) (`S301.mayAsk`)."
 
+/-- `S301.mayAsk` depends on this. TCEQ v. Paxton, No. 23-0244 (Tex. Apr. 17,
+2026) (opinion 11311901), likens (f) to collateral estoppel and says that once
+disclosure "has been decreed" on a previous request the body cannot ask for a
+second decision; it does not discuss (g). -/
+def fVersusGCourtJudgment : OpenQuestion where
+  sections := [(.GV, "552.301")]
+  question := "When a court judgment has held the precise information at issue public and the \
+    three conditions of § 552.301(g) are also met for a prior attorney general decision on it, \
+    may the governmental body still ask the attorney general for another decision?"
+  assumed := "Yes: `S301.mayAsk` is `true` whenever (g)'s conditions are met, since \
+    `Prior.determinedPublic` does not record whether the attorney general or a court \
+    determined that the information is public."
+
 /-- `S308.a`, `S308.b` and `S308.timely` depend on this. -/
 def efileExcludesMailRule : OpenQuestion where
   sections := [(.GV, "552.308"), (.GV, "552.3031")]
@@ -718,11 +736,59 @@ def dateRequested_ruling : Ruling dateRequested where
     run from \"the date the request is received\". § 552.0031 (2023) defines business days \
     and does not move the starting date. The answer still applies."
 
-theorem withinTenBusinessDays_settled : Settled withinTenBusinessDays := sorry
+def withinTenBusinessDays_statute : StatuteAnswer withinTenBusinessDays where
+  citation := "Tex. Gov't Code §§ 311.014(a), 552.221(d)"
+  code := .GV
+  sect := "311.014"
+  words := "In computing a period of days, the first day is excluded and the last day is included."
+  holding := "Yes. 'Within 10 business days after the date' is a period of days: the request date is \
+    excluded and the 10th business day after it is included. That is the same set of days as \
+    'not later than the 10th business day after'."
+  changed := false
+
 theorem sixtyDayExtension_settled : Settled sixtyDayExtension := sorry
-theorem deemedReceiptConditions_settled : Settled deemedReceiptConditions := sorry
-theorem fVersusG_settled : Settled fVersusG := sorry
-theorem efileExcludesMailRule_settled : Settled efileExcludesMailRule := sorry
+
+theorem fVersusGCourtJudgment_settled : Settled fVersusGCourtJudgment := sorry
+
+def deemedReceiptConditions_statute : StatuteAnswer deemedReceiptConditions where
+  citation := "Tex. Gov't Code § 552.301(a-1)"
+  code := .GV
+  sect := "552.301"
+  words := "the written request is considered to have been received by the governmental body on the \
+    third business day after the date of the postmark on a properly addressed request."
+  holding := "No. Subsection (a-1) counts its deemed date from \"the date of the postmark on a properly \
+    addressed request\", so without a postmark there is nothing to count from, and a request \
+    that was not properly addressed is outside the rule. Subsection (a-1) then does not move \
+    the date of receipt, though other provisions may, such as Sections 552.263(e) (deposit or \
+    bond) and 552.2325(i) (catastrophe suspension)."
+  changed := false
+
+def fVersusG_statute : StatuteAnswer fVersusG where
+  citation := "Tex. Gov't Code § 552.301(g)"
+  code := .GV
+  sect := "552.301"
+  words := "A governmental body may ask for another decision from the attorney general concerning the \
+    precise information that was at issue in a prior decision"
+  holding := "Yes. Subsection (g) expressly lets the governmental body ask for another attorney general \
+    decision on the same precise information when its three conditions are met (timely suit \
+    against the attorney general, request withdrawn or abandoned, agreed dismissal). It is the \
+    narrower rule and would be largely idle if (f) overrode it, so it operates as the \
+    exception (§§ 311.021(2), 311.026). This does not decide the effect of a court judgment \
+    that has itself held the information public."
+  changed := false
+
+def efileExcludesMailRule_statute : StatuteAnswer efileExcludesMailRule where
+  citation := "Tex. Gov't Code §§ 552.308(a)-(b), 552.3031(b)"
+  code := .GV
+  sect := "552.308"
+  words := "Except as provided by Section 552.3031, when this subchapter requires a request, notice, \
+    or other document to be submitted"
+  holding := "The exception opens both (a) and (b), and what § 552.3031 provides is that a covered \
+    request for decision must be submitted through the electronic filing system. So for a \
+    document that section requires to be e-filed, neither the mail rule nor the interagency \
+    mail rule makes it timely. Which documents § 552.3031 covers, and its own exemptions, are \
+    a separate matter."
+  changed := false
 
 end CaseLaw
 

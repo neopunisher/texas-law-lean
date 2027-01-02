@@ -216,7 +216,21 @@ def sixMonthsStillRunning : OpenQuestion where
     days preceding' the filing. Does care still continuing on the day of filing qualify?"
   assumed := "Yes: a period ending on the day of filing is not more than 90 days before it."
 
-theorem sixMonthsStillRunning_settled : Settled sixMonthsStillRunning := sorry
+def sixMonthsStillRunning_ruling : Ruling sixMonthsStillRunning where
+  citation := "In re H.S., 550 S.W.3d 151 (Tex. 2018)"
+  opinion := 4285230
+  court := .highest
+  words := "from at least March 30 to October 6, 2014 ... Accordingly, Grandparents “had actual care, \
+    control, and possession” of Heather “for at least six months ending not more than 90 days \
+    preceding the date of the filing of the petition” and therefore had standing to file their \
+    petition"
+  holding := "Care still continuing on the day of filing (October 6) qualifies. The grandparents' period \
+    ran up to the filing date and they had standing under § 102.003(a)(9)."
+  changed := false
+  currency := "§ 102.003(a)(9) was amended after the opinion, including in 2025 (added 'exclusive' care \
+    and excluded certain relatives and caregivers of children placed by DFPS). The 'ending not \
+    more than 90 days preceding the date of the filing' clause is unchanged, and that clause \
+    is the point here."
 
 end CaseLaw
 

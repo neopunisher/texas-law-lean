@@ -754,15 +754,85 @@ def representedSplit : OpenQuestion where
     would be entitled\"?"
   assumed := "Equally: `Sec101.takes` gives each of the `n` children `unit / n`."
 
-theorem cNeedsBothParents_settled : Settled cNeedsBothParents := sorry
+def cNeedsBothParents_statute : StatuteAnswer cNeedsBothParents where
+  citation := "Tex. Est. Code § 201.001(c)-(d)"
+  code := .ES
+  sect := "201.001"
+  words := "If only the person's father or mother survives the person, the person's estate shall:"
+  holding := "Yes. (d) expressly governs the case of only one surviving parent and divides the estate \
+    differently. (c), which splits equally between 'father and mother', therefore applies when \
+    both survive."
+  changed := false
+
 theorem g2DividesTheMoiety_settled : Settled g2DividesTheMoiety := sorry
 theorem g3Classes_settled : Settled g3Classes := sorry
 theorem moietyWithoutKindred_settled : Settled moietyWithoutKindred := sorry
-theorem b3Remainder_settled : Settled b3Remainder := sorry
-theorem c3RulesOfDescent_settled : Settled c3RulesOfDescent := sorry
-theorem communityInterest_settled : Settled communityInterest := sorry
-theorem whichDegree_settled : Settled whichDegree := sorry
-theorem representedSplit_settled : Settled representedSplit := sorry
+
+def b3Remainder_ruling : Ruling b3Remainder where
+  citation := "Conkey v. Tonkens, No. 13-06-00347-CV (Tex. App.--Corpus Christi Aug. 28, 2007) (mem. op.)"
+  opinion := 2923804
+  court := .appeals
+  words := "Because Lynn is Raymond's only child, she is entitled to two-thirds of the personal estate \
+    and all of the real property, subject to Amy's life estate in one-third of the land"
+  holding := "The child takes all the decedent's separate land, subject only to the surviving spouse's \
+    life estate in one-third: two-thirds in fee now and the remainder in the other third. The \
+    court reversed and remanded for an heirship order to that effect. Radcliffe v. Tidal \
+    Petroleum, 521 S.W.3d 375 (Tex. App.--San Antonio 2017), describes the shares the same \
+    way."
+  changed := false
+  currency := "Conkey applied former Probate Code § 38(b)(1), which gave the spouse a life estate in \
+    one-third of the land 'with the remainder to the child or children'. Estates Code § \
+    201.002(b), effective 2014 and not amended since, carries the same rule forward."
+
+def c3RulesOfDescent_statute : StatuteAnswer c3RulesOfDescent where
+  citation := "Tex. Est. Code § 201.002(c)(3), (d)"
+  code := .ES
+  sect := "201.002"
+  words := "one-half of the person's land passes and is inherited according to the rules of descent \
+    and distribution."
+  holding := "The descent rules for kindred in § 201.001, applied to that half with the spouse's share \
+    already given. They are the rules by which an estate passes to parents and siblings, and § \
+    201.001(a)'s no-spouse condition cannot bar them without leaving § 201.002(c)(3) to pass \
+    the half to no one. A case under § 201.002(c) has no descendants, and § 201.002(d) gives \
+    the spouse everything if there is no surviving parent, sibling or their descendant."
+  changed := false
+
+def communityInterest_statute : StatuteAnswer communityInterest where
+  citation := "Tex. Est. Code § 201.003(c)"
+  code := .ES
+  sect := "201.003"
+  words := "the deceased spouse's undivided one-half interest in the community estate passes to the \
+    deceased spouse's children or other descendants."
+  holding := "Yes to both. What passes from the deceased is the undivided one-half interest, since the \
+    other half is already the survivor's. Under (c) it goes to the deceased spouse's children \
+    or other descendants, with no exclusion of those who are also the survivor's."
+  changed := false
+
+def whichDegree_statute : StatuteAnswer whichDegree where
+  citation := "Tex. Est. Code § 201.101(a)-(b)"
+  code := .ES
+  sect := "201.101"
+  words := "who stand in the first or same degree of relationship alone and come into the distribution \
+    of the intestate's estate take per capita, which means by persons ... If some of the \
+    persons described by Subsection (a) are dead and some are living, each descendant of those \
+    persons who have died is entitled to a distribution of the intestate's estate."
+  holding := "Yes to both. If every child is dead, (b) does not apply at that degree (it needs some \
+    living), and the grandchildren, standing in the same degree alone, take per capita. A \
+    member who died without descendants has no one to take a share, so no portion is counted \
+    for that member."
+  changed := false
+
+def representedSplit_statute : StatuteAnswer representedSplit where
+  citation := "Tex. Est. Code § 201.101(a)-(b)"
+  code := .ES
+  sect := "201.101"
+  words := "who stand in the first or same degree of relationship alone and come into the distribution \
+    of the intestate's estate take per capita, which means by persons."
+  holding := "Equally. The children of one dead member stand in the same degree and take through the \
+    same parent, so (b) gives them only that parent's portion. Nothing prefers one of them \
+    over another, and division by persons is the rule (a) states for relatives of the same \
+    degree. The half-blood rule of § 201.057 is a separate matter."
+  changed := false
 
 end CaseLaw
 

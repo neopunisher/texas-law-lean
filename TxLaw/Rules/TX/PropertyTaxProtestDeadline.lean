@@ -592,7 +592,18 @@ def postponedDateReach : OpenQuestion where
 
 theorem specificOverGeneral_settled : Settled specificOverGeneral := sorry
 theorem postponedDateReach_settled : Settled postponedDateReach := sorry
-theorem noValueNotice_settled : Settled noValueNotice := sorry
+
+def noValueNotice_statute : StatuteAnswer noValueNotice where
+  citation := "Tex. Tax Code § 41.44(a)(1)"
+  code := .TX
+  sect := "41.44"
+  words := "not later than May 15 or the 30th day after the date that notice to the property owner was \
+    delivered to the property owner as provided by Section 25.19, whichever is later"
+  holding := "Yes. With no delivery there is no 30th day after delivery, leaving May 15. An owner who \
+    was entitled to a notice and did not get it has the separate remedy of a § 41.411 protest \
+    under § 41.44(c)."
+  changed := false
+
 theorem landUseAfterApproval_settled : Settled landUseAfterApproval := sorry
 
 /-- `beforeDelinquencyOn`. -/
@@ -603,7 +614,18 @@ def filingBeforeDelinquencyRolls : OpenQuestion where
     allow filing on the next business day?"
   assumed := "Yes (`hearingOn`)."
 
-theorem filingBeforeDelinquencyRolls_settled : Settled filingBeforeDelinquencyRolls := sorry
+def filingBeforeDelinquencyRolls_statute : StatuteAnswer filingBeforeDelinquencyRolls where
+  citation := "Tex. Tax Code § 1.06"
+  code := .TX
+  sect := "1.06"
+  words := "An act is timely if: (1) the last day for the performance of the act is: (A) a Saturday, \
+    Sunday, or legal state or national holiday; or (B) in the case of a payment of taxes \
+    imposed by a taxing unit, a day on which the office of the collector for the taxing unit \
+    is closed; and (2) the act is performed on the next regular business day."
+  holding := "Yes. Filing 'prior to the date' of delinquency makes the day before it the last day to \
+    file. If that day is a weekend or holiday, § 1.06, in the same title as § 41.44, makes a \
+    filing on the next regular business day timely."
+  changed := false
 
 end CaseLaw
 

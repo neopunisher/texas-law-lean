@@ -600,14 +600,49 @@ def justificationWithoutDiligence : OpenQuestion where
   assumed := "Yes: either part meets the finding (`s177a2`), so only a holder who was both \
     diligent and justified is safe."
 
-theorem startOnDeadlineDay_settled : Settled startOnDeadlineDay := sorry
+def startOnDeadlineDay_statute : StatuteAnswer startOnDeadlineDay where
+  citation := "Tex. Gov't Code § 311.014(a)"
+  code := .GV
+  sect := "311.014"
+  words := "In computing a period of days, the first day is excluded and the last day is included."
+  holding := "Yes. The last day of a period is included in it (Gov't Code § 311.014(a), applied by Water \
+    Code § 1.002(a)), so construction begun on the last day of the time the commission fixes \
+    under § 11.145 is begun within that time, and only a later start is late."
+  changed := false
+
 theorem diligenceStandards_settled : Settled diligenceStandards := sorry
 theorem noticeShould_settled : Settled noticeShould := sorry
 theorem fLimitsCancellationUnderB_settled : Settled fLimitsCancellationUnderB := sorry
 theorem nonuseMeasure_settled : Settled nonuseMeasure := sorry
-theorem youngRight_settled : Settled youngRight := sorry
+
+def youngRight_statute : StatuteAnswer youngRight where
+  citation := "Tex. Water Code § 11.172; see § 11.173(a)"
+  code := .WA
+  sect := "11.172"
+  words := "is subject to cancellation in whole or part for 10 years nonuse as provided by this \
+    subchapter."
+  holding := "A full ten years is required. Section 11.172 subjects a right to cancellation \"for 10 \
+    years nonuse\", and § 11.173(a) limits cancellation to \"the extent of the 10 years \
+    nonuse\". A right that has not existed for ten years cannot have had ten years of nonuse, \
+    although the opening condition of § 11.173(a), read alone, would be met by a younger one."
+  changed := false
+
 theorem wholeRightExemptions_settled : Settled wholeRightExemptions := sorry
-theorem exemptionsReach177_settled : Settled exemptionsReach177 := sorry
+
+def exemptionsReach177_statute : StatuteAnswer exemptionsReach177 where
+  citation := "Tex. Water Code § 11.173(b)"
+  code := .WA
+  sect := "11.173"
+  words := "A permit, certified filing, or certificate of adjudication or a portion of a permit, \
+    certified filing, or certificate of adjudication is exempt from cancellation under \
+    Subsection (a):"
+  holding := "Yes. Section 11.177 carries out, after hearing, the cancellation for nonuse that § \
+    11.173(a) allows \"as provided by this subchapter\", and § 11.173(b) exempts the right, or \
+    the portion, \"from cancellation under Subsection (a)\". The mention of \
+    conservation-program participation as a factor in § 11.177(b)(2) does not withdraw the \
+    exemption."
+  changed := false
+
 theorem justificationWithoutDiligence_settled : Settled justificationWithoutDiligence := sorry
 
 end CaseLaw

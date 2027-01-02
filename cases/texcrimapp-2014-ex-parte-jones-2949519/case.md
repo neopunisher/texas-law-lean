@@ -40,11 +40,10 @@ Results checked:
 - **What the court did not decide.** The first printed (b), from another 2011
   act, gives a state jail felony on these facts. The opinion's footnotes mention
   another 2011 bill (H.B. 496) but the court does not take up how the two
-  versions fit together, which is the block's open question
-  `whichSubsectionBGoverns`. The claim is about `v2`, and `harmonized` (the
-  higher of the two, which the block computes but does not adopt) agrees. This
-  decision is evidence that the Court of Criminal Appeals treated the third
-  degree grade as current law, not a holding between the versions.
+  versions fit together. The claim is about `v2`, and `harmonized` (the higher
+  of the two) agrees. The block has since followed *Adetomiwa*, which read the
+  acts together (`CaseLaw.whichSubsectionBGoverns_ruling`, `gradeCombined`).
+  *Jones* itself did not decide between the versions.
 - The single-subject rule itself (Tex. Const. art. III, § 35) is not computed by
   any block used here.
 - Not legal advice.

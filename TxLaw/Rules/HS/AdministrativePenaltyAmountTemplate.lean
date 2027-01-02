@@ -461,8 +461,29 @@ def remittanceOnFinalDay : OpenQuestion where
   assumed := "Yes: it counts no days and is timely (`within30`, `before31st`, `notLaterThan30th`)."
 
 theorem appropriateAmountMeaning_settled : Settled appropriateAmountMeaning := sorry
-theorem before31stExtension_settled : Settled before31stExtension := sorry
-theorem remittanceOnFinalDay_settled : Settled remittanceOnFinalDay := sorry
+
+def before31stExtension_statute : StatuteAnswer before31stExtension where
+  citation := "Tex. Gov't Code § 311.014(b); Tex. Health & Safety Code §§ 481.311(a), 486.031(a)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "A 30-day period extended from the 30th day. Remittance must be made 'before the 31st day \
+    after', so the last day of the period for remitting is the 30th; the 31st day is outside \
+    the period and is not its last day. Chapter 311 applies through HSC § 1.002."
+  changed := false
+
+def remittanceOnFinalDay_statute : StatuteAnswer remittanceOnFinalDay where
+  citation := "Tex. Health & Safety Code §§ 248.111(a), 141.019(1)"
+  code := .HS
+  sect := "248.111"
+  words := "be remitted to the person within 30 days after the date that the judgment of the court \
+    becomes final."
+  holding := "Yes, it is timely. These provisions and their copies set the latest day for paying the \
+    person back ('within 30 days after', 'before the 31st day after', and in § 141.019(1) 'not \
+    later than the 30th day after'). None sets an earliest day, so money returned on or before \
+    the day of finality is not late."
+  changed := false
 
 end CaseLaw
 

@@ -10,10 +10,8 @@ The rules blocks read the statutes as they stand today. A claim that does not us
 
 ## Claims
 
-- ≠ disputed: the text does not give what the court said: The re-raised Atkins claim is decided on its merits  
+- ✓ proved: The re-raised Atkins claim is decided on its merits  
   `CR.HabeasCorpus.screen11071 (writ filed) = CR.HabeasCorpus.Screen.merits`
-  — why: Art. 11.071 § 5(a)(1) asks that the claims have not been presented previously; this one had been. Open question representedOnNewBasis.
-  — the rules give `CR.HabeasCorpus.Screen.barred`, the claim says `CR.HabeasCorpus.Screen.merits`
   — dated rule: checked against the text in force on 2018-06-01; the 3 later amendments to its sections are accounted for
 
 ## TxLaw.Rules.CR.HabeasCorpus
@@ -28,11 +26,11 @@ Facts as formalized:
 | rule | result | what it is |
 |---|---|---|
 | `HabeasCorpus.subsequent1107` | `true` | Is this a "subsequent application" under art. 11.07 § 4? The section reaches applications filed on or after 1 September 1995 (*Rawlinson*). Once an earlier application challenging the conviction counts, every later one is subsequent, including one about only the administration of the sentence (*Ex parte Whiteside*, `CaseLaw.laterAdministrationClaim_ruling`). |
-| `HabeasCorpus.barred1107` | `true` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
+| `HabeasCorpus.barred1107` | `false` | § 4(a): "a court may not consider the merits of or grant relief" on it unless (1) or (2). |
 | `HabeasCorpus.subsequent11071` | `true` |  |
-| `HabeasCorpus.barred11071` | `true` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
+| `HabeasCorpus.barred11071` | `false` | Art. 11.071 § 5(a)(1)–(3). If none is met the Court of Criminal Appeals "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). |
 | `HabeasCorpus.screen1107` | `CR.HabeasCorpus.Screen.wrongArticle` |  |
-| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.barred` | One ground in a death case. Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. `filing`: the dates §§ 4 and 4A run from. Without them, or where `filingDate` gives no date (counsel appointed before 1 September 1999 and no § 4A date), lateness is not checked. A subsequent application is judged by § 5. |
+| `HabeasCorpus.screen11071` | `CR.HabeasCorpus.Screen.merits` | One ground in a death case. Art. 11.071 needs no final conviction: the application may be due while the direct appeal is pending. `filing`: the dates §§ 4 and 4A run from. Without them, or where `filingDate` gives no date (counsel appointed before 1 September 1999 and no § 4A date), lateness is not checked. A subsequent application is judged by § 5. |
 
 **Amended since 2018-06-01** (the second application was filed); rows that take no date read today's text: 2021-09-01 H.B. 3774: CR 11.07; 2023-09-01 H.B. 3474: CR 11.07; 2023-09-01 S.B. 1516: CR 11.07
 
@@ -47,7 +45,7 @@ Open questions these results assume an answer to:
 - Does pleading innocence of the degree of offense punished, but not of a lesser one, meet § 4(a)(2)?  
   *Assumed:* Yes.
 - May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?  
-  *Assumed:* No: a claim that has been presented is not one that "ha[s] not been" presented.
+  *Assumed:* Yes, where its factual basis was unavailable when the previous application was filed or it has since been given a new legal basis (`revivedBasis`); first written as no.
 - When the day art. 11.071 § 4 names is a Saturday, Sunday or legal holiday, is an application filed on the next business day timely, and from which day does the 90-day extension run?  
   *Assumed:* Timely, by Gov't Code § 311.014(b). The extension is ordered before, and counted from, the day § 4(a) names and only its end is carried; a § 4A date is carried the same way.
 - When is a ground "available to the applicant" within art. 11.071 § 4(e), so that a late application waives it?  

@@ -34,24 +34,14 @@ Result checked: the re-raised claim may be decided on its merits.
   stated; 1 January 2008 stands in.
 - `presentedBefore := true`: the dissent speaks of the claim "as it was raised in
   Applicant's initial writ application".
-- `legalBasis`: *Moore*, decided 28 March 2017.
+- `legalBasis` and `renewedBasis`: *Moore*, decided 28 March 2017.
 - The majority's order is not in the text held; its result and its 2018 reason
   are taken from the dissent.
 - Not legal advice.
 
-## Failing claim: the block bars any claim presented before
+## Resolution
 
-The block gives `barred`. `newBasis` begins with `!c.presentedBefore`, so a claim
-once presented can never come back on new law. Art. 11.071 § 5(a)(1) asks that
-"the current claims and issues have not been and could not have been presented
-previously ... because the factual or legal basis for the claim was
-unavailable". The court reads an *Atkins* claim resting on *Moore* as one that
-could not have been presented before, although *Atkins* itself had been. Either
-`presentedBefore` should be asked of the claim as founded on the new basis, or
-the block should say that a claim re-raised on new law is not "presented
-before". The literal words lean the block's way for the "claim" and the court's
-way for the "issues"; I count it as a suspected block error, not a settled one.
-
-## Resolution (block review)
-
-Recorded as `#disputed`: the block keeps the literal words and records the other reading as the open question `representedOnNewBasis`.
+Proved. The block first barred any claim presented before, and this case was
+recorded as disputed. It now follows *Ex parte Kussmaul* and *Ex parte Hood*: a
+claim presented before passes art. 11.071 § 5(a)(1) on a basis that has since
+become available (`revivedBasis`, and `CaseLaw.representedOnNewBasis_ruling`).

@@ -11,6 +11,10 @@ name: lake build
 # `sorry` allowed is a `theorem q_settled : Settled q := sorry` stub, which the
 # audit skips. gates.yml runs the cheap textual version of the same rules first.
 #
+# It then checks that every Ruling's and AgOpinion's quoted words are in the
+# opinion in data/opinions, that the court label matches, and that no answered
+# question keeps its stub (tools/check_rulings.py).
+#
 # What it does not check:
 #   - cases/*/Case.lean, which are outside the Lake library (tools/case.py
 #     compiles them);
@@ -62,6 +66,9 @@ jobs:
         run: |
           lake env lean tools/ci/Axioms.lean 2>&1 | tee axioms.log
           ! grep -q "error" axioms.log
+
+      - name: Court quotes
+        run: python3 -I tools/check_rulings.py .
 
       - name: Audit summary
         if: success()

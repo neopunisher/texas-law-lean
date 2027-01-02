@@ -1418,7 +1418,22 @@ def singleActEndangers : OpenQuestion where
     (E) on an inflicted skull fracture with surrounding evidence, including later rough \
     handling, and did not say that one act is enough."
 
-theorem singleActEndangers_settled : Settled singleActEndangers := sorry
+def singleActEndangers_ruling : Ruling singleActEndangers where
+  citation := "In re A.S., 261 S.W.3d 76 (Tex. App.—Houston [14th Dist.] 2008)"
+  opinion := 2934600
+  court := .appeals
+  words := "We agree. While unquestionably, an exercise of poor judgment, Veronica’s use of marijuana \
+    on a single occasion, standing alone, does not rise to the level of a conscious course of \
+    conduct."
+  holding := "A single act standing alone is not the conscious course of conduct that (E) requires: one \
+    use of marijuana during pregnancy was legally and factually insufficient. The court also \
+    found no course of conduct in a single unexplained altercation or in two incidents on that \
+    record, so two acts are not necessarily enough. Opinions of other courts of appeals state \
+    the same single-act rule."
+  changed := false
+  currency := "Sec. 161.001 has been amended many times since, including in 2025, and the ground is now \
+    (b)(1)(E). Its operative words ('engaged in conduct ... which endangers') are the same. A \
+    later opinion cites In re A.S. as pet. denied."
 
 def unitAddedAfterEmployee : OpenQuestion where
   sections := [(.CP, "101.106")]

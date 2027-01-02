@@ -805,7 +805,18 @@ theorem eleventhDayExtended_settled : Settled eleventhDayExtended := sorry
 theorem subcontractorStop_settled : Settled subcontractorStop := sorry
 theorem accrualDayCount_settled : Settled accrualDayCount := sorry
 theorem interestMethod_settled : Settled interestMethod := sorry
-theorem discountInterestStart_settled : Settled discountInterestStart := sorry
+
+def discountInterestStart_statute : StatuteAnswer discountInterestStart where
+  citation := "Tex. Gov't Code § 2251.030(c)"
+  code := .GV
+  sect := "2251.030"
+  words := "If a governmental entity takes an early payment discount later, the unpaid balance accrues \
+    interest beginning on the date the discount offer expires."
+  holding := "Yes. Subsection (c) names the start date for exactly this case, whether or not the payment \
+    is yet overdue, and as the specific provision it prevails over the general start date in § \
+    2251.025(a) (§ 311.026). These words fix the start date only; they do not themselves fix \
+    the rate."
+  changed := false
 
 end CaseLaw
 

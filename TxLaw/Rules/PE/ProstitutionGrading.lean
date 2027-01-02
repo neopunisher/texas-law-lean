@@ -397,7 +397,17 @@ def formerA02Counts : OpenQuestion where
     (`PriorOffense.prostitution`, `underA02`)."
 
 theorem whichGrade021Governs_settled : Settled whichGrade021Governs := sorry
-theorem within1000Inclusive_settled : Settled within1000Inclusive := sorry
+
+def within1000Inclusive_statute : StatuteAnswer within1000Inclusive where
+  citation := "Tex. Penal Code § 43.021(b-1)"
+  code := .PE
+  sect := "43.021"
+  words := "on the premises of or within 1,000 feet of the premises of a school"
+  holding := "In common usage (Gov't Code § 311.011(a), applied by Penal Code § 1.05(b)) 'within 1,000 \
+    feet' means not more than 1,000 feet, so a location exactly 1,000 feet away is included. \
+    (b-1)(2) also says 'within 1,000 feet'."
+  changed := false
+
 theorem formerA02Counts_settled : Settled formerA02Counts := sorry
 
 end CaseLaw

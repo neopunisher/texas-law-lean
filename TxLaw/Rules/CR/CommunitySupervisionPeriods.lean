@@ -530,7 +530,16 @@ def periodIncludesLastDay : OpenQuestion where
     period ends (or the day it begins) made \"during the supervision period\"?"
   assumed := "Yes: `c1_753` includes both the first and the last day of the period."
 
-theorem lifeExceedsTenYears_settled : Settled lifeExceedsTenYears := sorry
+def lifeExceedsTenYears_statute : StatuteAnswer lifeExceedsTenYears where
+  citation := "Tex. Code Crim. Proc. art. 42A.053(c)(1)"
+  code := .CR
+  sect := "42A.053"
+  words := "a term of imprisonment that exceeds 10 years"
+  holding := "A life sentence is imprisonment for longer than 10 years, so the defendant is not eligible \
+    for judge-ordered community supervision. The contrary reading would allow suspending a \
+    life sentence but not an 11-year one."
+  changed := false
+
 theorem minimumTermIsOrdinaryRange_settled : Settled minimumTermIsOrdinaryRange := sorry
 theorem juryCaseFiveYearFloor_settled : Settled juryCaseFiveYearFloor := sorry
 theorem stateJailExtensionCeiling_settled : Settled stateJailExtensionCeiling := sorry

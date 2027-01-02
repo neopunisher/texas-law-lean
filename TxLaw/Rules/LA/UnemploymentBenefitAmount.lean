@@ -691,12 +691,45 @@ def trainingWaitingWeek : OpenQuestion where
 theorem wagesAreWageCredits_settled : Settled wagesAreWageCredits := sorry
 theorem rateFromExactWages_settled : Settled rateFromExactWages := sorry
 theorem fractionOfACent_settled : Settled fractionOfACent := sorry
-theorem cNotS006ForLimits_settled : Settled cNotS006ForLimits := sorry
-theorem decreaseUnlimited_settled : Settled decreaseUnlimited := sorry
+
+def cNotS006ForLimits_statute : StatuteAnswer cNotS006ForLimits where
+  citation := "Tex. Lab. Code § 207.002(c)"
+  code := .LA
+  sect := "207.002"
+  words := "If a benefit amount computed under this subsection includes cents, the commission shall \
+    adjust the benefit amount as follows:"
+  holding := "(c) gives its own rounding rule, to the nearest dollar, for the maximum and minimum \
+    amounts computed under it. That specific rule controls over § 207.006's general round-up, \
+    which otherwise would make the (c)(1) round-down meaningless (Gov't Code §§ 311.021(2), \
+    311.026, applied by Lab. Code § 1.002)."
+  changed := false
+
+def decreaseUnlimited_statute : StatuteAnswer decreaseUnlimited where
+  citation := "Tex. Lab. Code § 207.002(b)"
+  code := .LA
+  sect := "207.002"
+  words := "The maximum weekly benefit amount is 47.6 percent of the average weekly wage in covered \
+    employment in this state. The minimum weekly benefit amount is 7.6 percent of the average \
+    weekly wage in covered employment in this state."
+  holding := "(b) fixes the amounts as percentages of the average weekly wage. (c-1) limits only 'an \
+    increase', so nothing holds up a lower computed amount."
+  changed := false
+
 theorem aDash2CapAfterCDash1_settled : Settled aDash2CapAfterCDash1 := sorry
 theorem eHoldsTheCeiling_settled : Settled eHoldsTheCeiling := sorry
 theorem a7WhichBenefitAmount_settled : Settled a7WhichBenefitAmount := sorry
-theorem b5EitherFails_settled : Settled b5EitherFails := sorry
+
+def b5EitherFails_statute : StatuteAnswer b5EitherFails where
+  citation := "Tex. Lab. Code § 207.021(b)(5)"
+  code := .LA
+  sect := "207.021"
+  words := "if the individual does not meet the eligibility requirements of Subsections (a)(3) and \
+    (a)(4); and"
+  holding := "The requirements of (a)(3) and (a)(4) are that the individual be able to work and \
+    available for work. One who fails either does not meet the requirements of both, so the \
+    week does not count."
+  changed := false
+
 theorem waitingPeriodIsOneWeek_settled : Settled waitingPeriodIsOneWeek := sorry
 theorem trainingWaitingWeek_settled : Settled trainingWaitingWeek := sorry
 

@@ -558,7 +558,6 @@ example : s121bOn noHolidays (date 2026 7 27) = date 2026 8 3 ∧
 example : s121b 203 = 208 ∧
     s121c { rating := 10, mmi := 200, carrierRating := some 6 } = 18 := by decide
 
-
 namespace CaseLaw
 
 /-- `nearestDollar`, hence `s061a`, `s061b`, `s062a` (`nearest_dollar_tie`). -/
@@ -662,10 +661,41 @@ theorem fractionOfCent_settled : Settled fractionOfCent := sorry
 theorem offeredWageBelowActual_settled : Settled offeredWageBelowActual := sorry
 theorem capBeforeOrAfterMinimum_settled : Settled capBeforeOrAfterMinimum := sorry
 theorem a2ControlsA1_settled : Settled a2ControlsA1 := sorry
-theorem previousYearAsWeekly_settled : Settled previousYearAsWeekly := sorry
+
+def previousYearAsWeekly_statute : StatuteAnswer previousYearAsWeekly where
+  citation := "Tex. Lab. Code § 408.103(b)(1)"
+  code := .LA
+  sect := "408.103"
+  words := "the sum of the employee's wages as reported in the most recent four quarterly wage reports \
+    to the Texas Workforce Commission divided by 52;"
+  holding := "The statute presumes the 'actual earnings for the previous year' to equal a year's wages \
+    divided by 52 (or a quarter's divided by 13). The cap is therefore a weekly figure set \
+    against the weekly benefit."
+  changed := false
+
 theorem disabilityDayCount_settled : Settled disabilityDayCount := sorry
-theorem eighthDayOnset_settled : Settled eighthDayOnset := sorry
-theorem iibPeriodStart_settled : Settled iibPeriodStart := sorry
+
+def eighthDayOnset_statute : StatuteAnswer eighthDayOnset where
+  citation := "Tex. Gov't Code § 311.014(a)"
+  code := .GV
+  sect := "311.014"
+  words := "In computing a period of days, the first day is excluded and the last day is included."
+  holding := "Excluding the day of the injury and including the last day, the eighth day after the \
+    injury is within eight days of the occurrence. Lab. Code § 1.002 applies ch. 311 to § \
+    408.082(b)."
+  changed := false
+
+def iibPeriodStart_statute : StatuteAnswer iibPeriodStart where
+  citation := "Tex. Lab. Code § 408.121(a)"
+  code := .LA
+  sect := "408.121"
+  words := "An employee's entitlement to impairment income benefits begins on the day after the date \
+    the employee reaches maximum medical improvement and ends on the earlier of:"
+  holding := "The (a)(1) period measures the entitlement that begins the day after maximum medical \
+    improvement and ends when the period expires. It therefore runs from that first day of \
+    entitlement."
+  changed := false
+
 theorem dayOfDeathCounted_settled : Settled dayOfDeathCounted := sorry
 theorem benefitPeriodsNotExtended_settled : Settled benefitPeriodsNotExtended := sorry
 

@@ -251,7 +251,17 @@ def extensionCountsFromMonday : OpenQuestion where
   assumed := "From the dismissal Monday, the 'time described by Subsection (a)': that is the \
     moment the suit would otherwise be dismissed (`s263401_b_latest`)."
 
-theorem extensionCountsFromMonday_settled : Settled extensionCountsFromMonday := sorry
+def extensionCountsFromMonday_statute : StatuteAnswer extensionCountsFromMonday where
+  citation := "Tex. Fam. Code § 263.401(a)-(b)"
+  code := .FA
+  sect := "263.401"
+  words := "the court may retain the suit on the court's docket for a period not to exceed 180 days \
+    after the time described by Subsection (a)."
+  holding := "From the dismissal Monday. The time (a) describes for termination of jurisdiction and \
+    automatic dismissal is the first Monday after the first anniversary. (b) uses the same \
+    phrase for the time after which the court may not otherwise keep the suit. The anniversary \
+    is only the reference point for finding that Monday."
+  changed := false
 
 /-- `s263401_a_date`, `s263401_b_latest`. -/
 def weekendAndHolidayDates : OpenQuestion where

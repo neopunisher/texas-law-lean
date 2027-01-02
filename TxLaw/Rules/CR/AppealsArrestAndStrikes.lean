@@ -11,11 +11,11 @@ and names the case. Older words come only from enrolled bills
 
 **Art. 44.01 (§ 1).** Whether the State may appeal: the listed orders, sentences
 and cross-points, the written signed order, no appeal from what is in substance
-an acquittal, the certification for a suppression appeal, who may make the
-appeal and by when; release while it is pending. Dated: no State appeal before
-3 November 1987; 15 days before 1 September 2007, 20 after; (k), (l) and (a)(7)
-from their own dates. A last day on a weekend or on a legal holiday the caller
-names is carried forward.
+an acquittal, a mistrial that is in effect a new trial, the certification for a
+suppression appeal, who may make the appeal and by when; release while it is
+pending. Dated: no State appeal before 3 November 1987; 15 days before
+1 September 2007, 20 after; (k), (l) and (a)(7) from their own dates. A last day
+on a weekend or on a legal holiday the caller names is carried forward.
 
 **Art. 14.01 (§ 2).** Who may arrest without a warrant for what. Text in force
 since 28 August 1967; earlier words are not modelled. An arrest this article
@@ -84,7 +84,8 @@ inductive OrderKind where
   /-- Refuses to reconsider an earlier suppression order (*State v. Cowsert*,
   207 S.W.3d 347: "not an appealable order"). -/
   | refusesReconsideration
-  /-- Declares a mistrial and no more. See `CaseLaw.mistrialAsNewTrial`. -/
+  /-- Declares a mistrial. Listed only where it is in effect a new trial
+  (`mistrialIsNewTrial`). -/
   | declaresMistrial
   /-- Is issued under Chapter 64 (DNA testing). -/
   | underChapter64
@@ -142,6 +143,9 @@ structure Order where
   /-- In a bench trial, the defendant had pleaded to the charge when the court
   ruled (*Ortiz v. State*, 933 S.W.2d 102). -/
   pleadedToBench : Bool := false
+  /-- The order sets aside a verdict or finding of guilt already made and puts the
+  case back where it stood before trial. Asked only of a mistrial. -/
+  setsAsideGuilt : Bool := false
   /-- For an order setting bail. (a)(7) -/
   bail : Option BailCharge := none
   deriving DecidableEq, Repr
@@ -185,8 +189,17 @@ def s4401a1 (o : Order) : Bool := o.kind == .dismissesCharge
 /-- (a)(2) "arrests or modifies a judgment". -/
 def s4401a2 (o : Order) : Bool := o.kind == .arrestsJudgment || o.kind == .modifiesJudgment
 
-/-- (a)(3) "grants a new trial". -/
-def s4401a3 (o : Order) : Bool := o.kind == .grantsNewTrial
+/-- A mistrial that is "functionally indistinguishable from an order granting a new
+trial": one ordered after a verdict or finding of guilt that sets it aside and
+returns the case to its pretrial posture (*State v. Boyd*, 202 S.W.3d 393,
+following *State v. Evans*, 843 S.W.2d 576). One declared before any verdict or
+finding is not (*Rodriguez v. State*, 852 S.W.2d 516). A choice: nor is one that
+leaves the finding of guilt standing, even if it sets aside a punishment already
+assessed, which *Boyd* did not decide. See `CaseLaw.punishmentMistrial_settled`. -/
+def mistrialIsNewTrial (o : Order) : Bool := o.kind == .declaresMistrial && o.setsAsideGuilt
+
+/-- (a)(3) "grants a new trial", under that name or in effect. -/
+def s4401a3 (o : Order) : Bool := o.kind == .grantsNewTrial || mistrialIsNewTrial o
 
 /-- (a)(4) "sustains a claim of former jeopardy". -/
 def s4401a4 (o : Order) : Bool := o.kind == .sustainsFormerJeopardy
@@ -870,6 +883,15 @@ example : mayAppeal (date 2024 12 5) { kind := .dismissesCharge } { filed := dat
     mayAppeal (date 2024 12 5) { kind := .dismissesCharge } { filed := date 2024 12 26 } = false := by
   decide
 
+/-- *Boyd*: a mistrial granted after the jury found the defendant guilty, setting
+the verdict aside for a retrial, may be appealed. One declared before any verdict
+may not (*Rodriguez*). The days are made up. -/
+example :
+    mayAppeal (date 2005 6 6) { kind := .declaresMistrial, jurySworn := true, setsAsideGuilt := true }
+      { filed := date 2005 6 13 } = true ∧
+    mayAppeal (date 2005 6 6) { kind := .declaresMistrial, jurySworn := true }
+      { filed := date 2005 6 13 } = false := by decide
+
 /-- *Cuarenta*: deferred disposition is not a sentence. -/
 example : mayAppealSentence (date 2023 1 9) { filed := date 2023 1 11 } .deferredOrder = false := by decide
 
@@ -1017,7 +1039,8 @@ def quietIntoxication : OpenQuestion where
 def mistrialAsNewTrial : OpenQuestion where
   sections := [(.CR, "44.01")]
   question := "May the State appeal an order declaring a mistrial as one granting a new trial?"
-  assumed := "No: a bare mistrial is not on the list."
+  assumed := "Only a mistrial granted after a verdict or finding of guilty that returns the case to its \
+    pretrial posture; first written as no mistrial being on the list."
 
 /-- Art. 35.16(a) opens "alleging some fact which renders the juror incapable
 or unfit" and then lists reasons "for any one of" which a challenge may be made.
@@ -1042,7 +1065,31 @@ def deferenceReach : OpenQuestion where
 namespace CaseLaw
 
 theorem quietIntoxication_settled : Settled quietIntoxication := sorry
-theorem mistrialAsNewTrial_settled : Settled mistrialAsNewTrial := sorry
+
+def mistrialAsNewTrial_ruling : Ruling mistrialAsNewTrial where
+  citation := "State v. Boyd, 202 S.W.3d 393 (Tex. App.—Dallas 2006)"
+  opinion := 1673077
+  court := .appeals
+  words := "the trial court’s order granting Boyd’s motion for a mistrial is functionally \
+    indistinguishable from an order granting a new trial, and this Court has jurisdiction over \
+    the State’s appeal"
+  holding := "Yes where the mistrial is granted after a verdict or finding of guilty, sets it aside and \
+    returns the case to its pretrial posture: it is then functionally an order granting a new \
+    trial under art. 44.01(a)(3). A mistrial declared before any verdict or finding is not one \
+    (see Rodriguez v. State, 852 S.W.2d 516, distinguishing State v. Garza, 774 S.W.2d 724)."
+  changed := true
+  currency := "Art. 44.01 has been amended since (through 2025), but subsection (a)(3), 'grants a new \
+    trial', is unchanged. Subsequent appellate history was not checked."
+
+/-- *Boyd* (`mistrialAsNewTrial_ruling`) concerned a mistrial that set aside the
+verdict of guilty. It did not reach one that sets aside only the punishment. -/
+def punishmentMistrial : OpenQuestion where
+  sections := [(.CR, "44.01")]
+  question := "May the State appeal a mistrial that sets aside only an assessment of punishment, as one granting a new trial on punishment?"
+  assumed := "No: mistrialIsNewTrial asks that the verdict or finding of guilt be set aside."
+
+theorem punishmentMistrial_settled : Settled punishmentMistrial := sorry
+
 def weekendExtends_ruling : Ruling weekendExtends where
   citation := "State v. White, 248 S.W.3d 310, 312-13 (Tex. App.—Austin 2007, no pet.)"
   opinion := 1382619

@@ -12,7 +12,7 @@ open TxLaw.Rules.CR.HabeasCorpus
 def filed : Day := date 2010 3 1
 
 /-- WR-72,316-01, dismissed for non-compliance. -/
-def first : Prior := { filed := date 2009 7 15, result := .dismissed }
+def first : Prior := { filed := date 2009 7 15, result := .dismissed, considered := false }
 
 /-- WR-72,316-02, only about an out-of-time petition, denied. -/
 def second : Prior := { filed := date 2010 1 20, attacks := .outOfTimeAppeal, result := .merits }

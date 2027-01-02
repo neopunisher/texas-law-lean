@@ -858,7 +858,22 @@ def q4512WomanBefore2025 : OpenQuestion :=
 
 namespace CaseLaw
 
-theorem q4512WomanBefore2025_settled : Settled q4512WomanBefore2025 := sorry
+def q4512WomanBefore2025_ruling : Ruling q4512WomanBefore2025 where
+  citation := "Watson v. State, 9 Tex. Ct. App. 237, 244-45 (1880)"
+  opinion := 4905542
+  court := .appeals
+  words := "should rather be regarded as the victim than the perpetrator of the crime ... Nor do we \
+    believe she could be indicted for the offence under our statute"
+  holding := "A woman who consents to another's attempt to produce an abortion on her is not an \
+    accomplice and could not be indicted for the offence under the abortion statute; she is \
+    rather to be regarded as its victim. Watson did not involve a self-induced abortion. S.B. \
+    31 (2025) § 20 reads Watson and later decisions as holding that a female who obtains or \
+    procures an abortion for herself is not guilty as principal or accomplice."
+  changed := false
+  currency := "Watson construed arts. 536 and 538 of the Penal Code, predecessors of arts. 4512.1 and \
+    4512.3, which were carried into the Revised Civil Statutes in 1973. S.B. 31 (2025) § 20(b) \
+    cites Watson and five later decisions through Robinson v. State (1991). The 1880 Court of \
+    Appeals was then the court of last resort in criminal cases."
 
 theorem qOtherUnbornChild_settled : Settled qOtherUnbornChild := sorry
 

@@ -327,7 +327,16 @@ def boardTimeExtended : OpenQuestion where
   assumed := "Yes: § 311.014(b) speaks of 'the last day of any period' (`actionInTime`, \
     `denialByLawDay`)."
 
-theorem boardTimeExtended_settled : Settled boardTimeExtended := sorry
+def boardTimeExtended_statute : StatuteAnswer boardTimeExtended where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. Water Code § 36.412(e) gives the board until before the 91st day, so the 90th day is \
+    the last day of a period, and 'any period' includes the board's. Chapter 311 applies \
+    through Water Code § 1.002(a). The denial by operation of law therefore comes later."
+  changed := false
 
 end CaseLaw
 

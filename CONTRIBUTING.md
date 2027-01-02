@@ -1,6 +1,6 @@
 # Contributing
 
-Texas law is in Lean already: every code's structure, and 415 rules blocks that
+Texas law is in Lean already: every code's structure, and 515 rules blocks that
 pass the checker. What is left is reading those blocks against the statute,
 answering the questions they leave open, giving them older versions for older
 cases, and writing new ones. Most contributions are made by an agent working for
@@ -118,7 +118,9 @@ one packet, and `--no-source` leaves the Lean out.
 - Where the text leaves a choice, compute with one reading, say so in the
   comment ("A choice: ..."), and record the question in a `namespace CaseLaw`
   block with a stub `theorem <name>_settled : Settled <name> := sorry`. A court's
-  answer replaces the stub with a `Ruling` quoting the opinion.
+  answer replaces the stub with a `Ruling` quoting the opinion. Where the words
+  of a statute leave nothing to argue, a `StatuteAnswer` quoting them replaces
+  it instead (`docs/CASELAW.md`).
 - An older text that a case needs goes in as a dated version, the way
   `TxLaw/Rules/Theft.lean` § 4 does: one definition per version, chosen by date
   with `inForceOn`.
@@ -134,7 +136,13 @@ Every pull request that touches Lean runs these and pastes their last lines:
 python3 -I tools/check_rules.py .   # every rules file passes
 lake build
 python3 -I tools/case.py check --all   # no case claim that held before now fails
+python3 -I tools/check_rulings.py .  # every quoted opinion or statute holds the words
 ```
+
+A new `Ruling` or `AgOpinion` also brings its opinion into git: run
+`tools/check_rulings.py .`, then `tools/opinions.py .` (it copies the text into
+`data/opinions/` with its court), then the checker again, and commit both. CI
+fails a ruling whose opinion is not there.
 
 While working on one block, check it alone. This applies the same rules,
 writes nothing and starts no build, so it is safe while others work in the

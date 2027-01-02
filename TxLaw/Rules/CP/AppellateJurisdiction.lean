@@ -1069,7 +1069,23 @@ def venueAsPrerequisite : OpenQuestion where
   assumed := "Yes, if it is a statute's requirement to be met by the filing \
     (`isStatutoryPrerequisite`)."
 
-theorem venueAsPrerequisite_settled : Settled venueAsPrerequisite := sorry
+def venueAsPrerequisite_ruling : Ruling venueAsPrerequisite where
+  citation := "Six Brothers Concrete Pumping, LLC v. Tex. Workforce Comm'n, 679 S.W.3d 746 (Tex. \
+    App.—Houston [1st Dist.] 2023, pet. denied)"
+  opinion := 9394411
+  court := .appeals
+  words := "In this issue of first impression, we conclude the mandatory venue requirement in Chapter \
+    61 of the Labor Code is a statutory prerequisite to suit, making failure to adhere to it a \
+    jurisdictional bar to suit."
+  holding := "The mandatory venue requirement of Lab. Code § 61.062(d) ('must be brought') is a \
+    statutory prerequisite to suit, so filing in the wrong county is a jurisdictional bar in a \
+    suit against the governmental entity. Scott v. Presidio ISD (Austin 2008), rev'd on other \
+    grounds, held the same for an Education Code venue requirement. Dallas has said the \
+    contrary of § 61.062(d): Kshatrya (2003, before the 2005 amendment) and a 2011 footnote in \
+    Tex. Underground that does not address § 311.034. Justices Young and Busby, concurring in \
+    the Supreme Court's 2025 denial of rehearing, called the issues far from settled."
+  changed := false
+  currency := "Gov't Code sec. 311.034 has not been amended since 2005, nor has Lab. Code sec. 61.062."
 
 def whoMayAppealMedia : OpenQuestion where
   sections := [(.CP, "51.014")]

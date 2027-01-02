@@ -9,14 +9,22 @@ From the official text, current through 2025.
 (§ 17.043), the secretary of state as agent (§ 17.044(a), (b)) and the mailing
 it must do (§ 17.045(a), (d)).
 
-**Not modelled.** Due process (minimum contacts), which limits all of it;
-§ 17.044(c)–(d) for estates and guardians. A reading aid, not legal advice.
+**Due process.** The statute reaches as far as federal due process allows:
+its requirements are satisfied if the exercise of personal jurisdiction
+comports with due process (*CSR Ltd. v. Link*, 925 S.W.2d 591, 594 (Tex.
+1996)). Whether it comports is an input here, a court's finding.
+
+**Not modelled.** The due-process test itself (minimum contacts, fair play),
+which is a separate limit on all of it: a listed act does not show that
+jurisdiction comports with due process. Also § 17.044(c)–(d) for estates and
+guardians. A reading aid, not legal advice.
 -/
 
 namespace TxLaw.Rules.CP.LongArm
 
 /-- § 17.042's three acts. "In addition to other acts that may constitute doing
-business": the list is not exclusive. -/
+business": the list is not exclusive, and the other acts reach as far as due
+process allows (*CSR v. Link*). -/
 structure Contacts where
   /-- (1): a contract with a Texas resident. -/
   contractWithTexan : Bool := false
@@ -28,11 +36,16 @@ structure Contacts where
   recruitsTexans : Bool := false
   /-- Another act that amounts to doing business (a finding). -/
   otherBusiness : Bool := false
+  /-- The exercise of personal jurisdiction over the nonresident would comport
+  with federal due process (a finding). `false` means no such finding. -/
+  dueProcessAllows : Bool := false
   deriving DecidableEq, Repr
 
+/-- § 17.042, as far as *CSR v. Link* reads it: a listed act, another act found
+to be doing business, or jurisdiction that would comport with due process. -/
 def doesBusiness (c : Contacts) : Bool :=
   (c.contractWithTexan && c.performanceInTexas) || c.tortInTexas || c.recruitsTexans ||
-    c.otherBusiness
+    c.otherBusiness || c.dueProcessAllows
 
 structure Nonresident where
   contacts : Contacts
@@ -75,8 +88,19 @@ def cites : List (Code × String) :=
 
 #guard citesExist cites
 
-/-- **A contract with a Texan performed wholly elsewhere is not enough** under (1). -/
+/-- **A contract with a Texan performed wholly elsewhere is not enough** under (1),
+with no other act and no finding on due process. -/
 theorem performance_needed : doesBusiness { contractWithTexan := true } = false := by decide
+
+/-- **Jurisdiction that comports with due process meets the statute**, whether or
+not a listed act is shown. -/
+theorem due_process_suffices (c : Contacts) (h : c.dueProcessAllows = true) :
+    doesBusiness c = true := by
+  simp [doesBusiness, h]
+
+-- The same contract, where jurisdiction would comport with due process.
+example : doesBusiness { contractWithTexan := true, dueProcessAllows := true } = true := by
+  decide
 
 /-- **(b) adds nothing to (a)(1) as agent**: whoever (b) reaches, (a) already does. -/
 theorem b_within_a (n : Nonresident) (x : Bool) (h : secretaryUnderB n x = true) :
@@ -90,6 +114,10 @@ example : secretaryIsAgent recruiter false = true := by decide
 example : mayServePersonInCharge recruiter true = true := by decide
 example : noticeGood true true false = false := by decide
 
+-- No listed act, but a finding that jurisdiction comports with due process.
+def reachedByDueProcess : Nonresident := { contacts := { dueProcessAllows := true } }
+example : secretaryIsAgent reachedByDueProcess false = true := by decide
+
 namespace CaseLaw
 
 /-- `doesBusiness`. -/
@@ -97,9 +125,20 @@ def longArmReach : OpenQuestion where
   sections := [(.CP, "17.042")]
   question := "§ 17.042 lists acts 'in addition to other acts that may constitute doing \
     business'. Does the statute reach as far as due process allows?"
-  assumed := "The other acts are left to a finding (`otherBusiness`)."
+  assumed := "As far as federal due process allows (`Contacts.dueProcessAllows`), beyond the listed \
+    acts; first written as leaving other acts to a finding (`otherBusiness`)."
 
-theorem longArmReach_settled : Settled longArmReach := sorry
+def longArmReach_ruling : Ruling longArmReach where
+  citation := "CSR Ltd. v. Link, 925 S.W.2d 591 (Tex. 1996)"
+  opinion := 1768224
+  court := .highest
+  words := "Consequently, the requirements of the Texas long-arm statute are satisfied if the exercise \
+    of personal jurisdiction comports with federal due process limitations."
+  holding := "The long-arm statute reaches as far as federal due process allows, so its doing-business \
+    requirement is met whenever the exercise of personal jurisdiction comports with due \
+    process."
+  changed := true
+  currency := "Sec. 17.042 has not been amended since its 1985 codification."
 
 end CaseLaw
 

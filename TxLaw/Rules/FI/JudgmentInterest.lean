@@ -1,7 +1,7 @@
 import TxLaw.Rules.Core
 
 /-!
-# Finance Code §§ 304.002, 304.003, 304.005: postjudgment interest
+# Finance Code §§ 304.002, 304.003, 304.005, 304.006: postjudgment interest
 
 Written from the official text as downloaded (current through the 89th
 Legislature, 2025), in three passes: the facts the sections ask about, the
@@ -12,10 +12,11 @@ and 18 percent (§ 304.002); the rate on every other money judgment, the prime
 rate held between 5 and 15 percent (§ 304.003(c)), and what that rate is paid
 on (§ 304.003(a)); the days on which interest accrues, from rendition to
 satisfaction less a trial claimant's briefing extensions (§ 304.005); and
-simple interest on those days.
+interest on those days, which "compounds annually" (§ 304.006).
 
 Rates are in hundredths of a percent a year (`850` is 8.50 percent), money in
-cents, time in whole days on any one running count.
+cents, time in whole calendar days as built by `date`, since the compounding
+anniversaries are found on the calendar (see `anniversary`).
 
 Things the text leaves open are recorded, not settled quietly. § 304.003(c)(1)
 carries no condition of its own, so read alone it overlaps (c)(2) and (c)(3)
@@ -24,7 +25,10 @@ carries no condition of its own, so read alone it overlaps (c)(2) and (c)(3)
 choice, not a defect. The accrual period counts both the day of rendition and
 the day of satisfaction, as § 304.005(a) names them; that too is a choice, since
 Gov't Code § 311.014(a) could be read to take the first day out (see `s005_a`
-and `first_day_readings_part_by_a_day`). One point that looks open is settled by
+and `first_day_readings_part_by_a_day`). § 304.006 does not say when a year of
+compounding ends; accrued interest is added to the sum on each anniversary of
+rendition, a choice (see `anniversary`). Nor do the sections fix the days in a
+year or the rounding; see `interest`. One point that looks open is settled by
 other printed text, through Finance Code § 1.002, which applies the Code
 Construction Act (Gov't Code ch. 311) to every provision of the Finance Code:
 court costs awarded in a contract judgment earn interest too (§ 301.002(a)(12)
@@ -34,15 +38,14 @@ at trial", not whether the judgment is payable to that party; and §§ 304.002
 and 304.003 speak of a court "of this state" where § 304.005 says "in this
 state".
 
-Not modelled: § 304.006 (interest "compounds annually"), so the amounts here
-are right only until the first compounding; § 304.003(b) beyond taking the
+Not modelled: § 304.003(b) beyond taking the
 prime rate of the computation date as a given fact (which month a judgment
 falls in, and a 15th on which no rate is published); a contract that provides
 for interest without specifying a rate; a variable contract rate over time
 (the test of § 304.002 is applied to one rate at a time); §§ 304.001, 304.004,
 304.007 (stating, publishing and noticing the rate); Gov't Code § 311.014(b)
-(a last day that falls on a weekend or holiday), since days here are not tied
-to a calendar; §§ 304.301–304.302, which
+(a last day that falls on a weekend or holiday): no period here is extended for
+one, and the dates supplied are used as they stand; §§ 304.301–304.302, which
 take delinquent-tax judgments and child-support interest out of the chapter (a
 `Judgment` here is one the chapter reaches); prejudgment interest itself
 (subchapters B and C). This is a reading aid, not legal advice.
@@ -211,19 +214,58 @@ def accrualDays (j : Judgment) : Nat :=
   (if accrues j j.rendered then 1 else 0)
     + countDays (fun d => !s005_b j d) j.rendered (daysBetween j.rendered j.satisfied)
 
-/-- Simple interest on `principal` at `rate` for `days` days. **A choice:** a
-year is 365 days and fractions of a cent are dropped; the sections read fix
-neither. Simple interest is right only up to the first annual compounding
-under § 304.006, which is not modelled. -/
+/-- Interest on `principal` at `rate` for `days` days of one compounding year:
+simple interest, since § 304.006 compounds only "annually". **A choice:** a
+year is 365 days, in a leap year too, and fractions of a cent are dropped; the
+sections read fix neither. -/
 def interest (principal : Cents) (rate : Bps) (days : Nat) : Cents :=
   principal * rate * days / (10_000 * 365)
 
-/-- Postjudgment interest on a judgment, on the choices named above. It applies
-one rate to every day of accrual, so for a contract judgment it assumes the
-contract rate stays fixed over the period. On a variable-rate contract whose
-rate changes during accrual, § 304.002 applies the lesser-of test to each rate
-in turn, and this figure is not what the section gives. -/
-def owed (j : Judgment) : Cents := interest (principal j) (rate j) (accrualDays j)
+/-- § 304.006: "Postjudgment interest on a judgment of a court in this state
+compounds annually." The interest over successive compounding years, given the
+days of accrual in each, in order: each year's interest is added to the sum
+that earns the next year's. -/
+def compounded (principal : Cents) (rate : Bps) : List Nat → Cents
+  | [] => 0
+  | days :: later =>
+    interest principal rate days + compounded (principal + interest principal rate days) rate later
+
+/-- The `k`th anniversary of rendition. **A choice:** § 304.006 does not say
+when a year of compounding ends. Each year is taken to run from the day of
+rendition, or an anniversary of it, through the day before the next
+anniversary, so a year's interest starts earning on the anniversary. A
+§ 304.005(b) extension takes its days out of the year they fall in and does not
+move the anniversary. See `CaseLaw.whenInterestCompounds`. -/
+def anniversary (j : Judgment) (k : Nat) : Day := plusYears j.rendered k
+
+/-- Day `d` is in compounding year `k`, the first year being `0`. -/
+def inYear (j : Judgment) (k : Nat) (d : Day) : Bool :=
+  anniversary j k ≤ d && d < anniversary j (k + 1)
+
+/-- The days after rendition, through satisfaction, that fall in compounding
+year `k` and that (b) does not take out. -/
+def laterDaysInYear (j : Judgment) (k : Nat) : Nat :=
+  countDays (fun d => !s005_b j d && inYear j k d) j.rendered (daysBetween j.rendered j.satisfied)
+
+/-- The days of compounding year `k` on which interest accrues, the day of
+rendition counted as `accrualDays` counts it. -/
+def accrualDaysInYear (j : Judgment) (k : Nat) : Nat :=
+  (if accrues j j.rendered && inYear j k j.rendered then 1 else 0) + laterDaysInYear j k
+
+/-- How many compounding years to look at. A calendar year has at least 365
+days, so satisfaction falls within this many; a year past it has no days. -/
+def yearsSpanned (j : Judgment) : Nat := daysBetween j.rendered j.satisfied / 365 + 1
+
+/-- The days of accrual in each compounding year, first year first. -/
+def daysByYear (j : Judgment) : List Nat := (List.range (yearsSpanned j)).map (accrualDaysInYear j)
+
+/-- Postjudgment interest on a judgment, compounded annually, on the choices
+named above. It applies one rate to every day of accrual, so for a contract
+judgment it assumes the contract rate stays fixed over the period. On a
+variable-rate contract whose rate changes during accrual, § 304.002 applies the
+lesser-of test to each rate in turn, and this figure is not what the section
+gives. -/
+def owed (j : Judgment) : Cents := compounded (principal j) (rate j) (daysByYear j)
 
 /-- The other reading of § 304.005(a): Gov't Code § 311.014(a) takes the day of
 rendition out of the period, so only the days after it count. Not the reading
@@ -231,16 +273,16 @@ adopted; it exists to show what the choice in `s005_a` is worth. -/
 def accrualDaysFirstExcluded (j : Judgment) : Nat :=
   countDays (fun d => !s005_b j d) j.rendered (daysBetween j.rendered j.satisfied)
 
-/-- Interest on that count. -/
+/-- Interest on that reading, compounded on the same anniversaries. -/
 def owedFirstExcluded (j : Judgment) : Cents :=
-  interest (principal j) (rate j) (accrualDaysFirstExcluded j)
+  compounded (principal j) (rate j) ((List.range (yearsSpanned j)).map (laterDaysInYear j))
 
 /-! ## 3. Statements and proofs -/
 
 /-- Every section read for this file. -/
 def cites : List (Code × String) :=
-  [(.FI, "304.002"), (.FI, "304.003"), (.FI, "304.005"), (.FI, "304.001"), (.FI, "304.004"),
-   (.FI, "304.006"), (.FI, "304.007"), (.FI, "304.104"), (.FI, "304.301"), (.FI, "304.302"), (.FI, "301.002"),
+  [(.FI, "304.002"), (.FI, "304.003"), (.FI, "304.005"), (.FI, "304.006"), (.FI, "304.001"),
+   (.FI, "304.004"), (.FI, "304.007"), (.FI, "304.104"), (.FI, "304.301"), (.FI, "304.302"), (.FI, "301.002"),
    (.FI, "302.002"), (.FA, "157.265"), (.FI, "1.002"), (.GV, "311.002"), (.GV, "311.003"),
    (.GV, "311.005"), (.GV, "311.014")]
 
@@ -486,17 +528,19 @@ theorem extension_never_adds_days (j : Judgment) (e : Extension) :
 
 /-! ### The amount -/
 
-/-- More principal, a higher rate, or more days never means less interest. -/
+/-- Within one compounding year, more principal, a higher rate, or more days
+never means less interest. -/
 theorem interest_monotone (p p' : Cents) (r r' : Bps) (n n' : Nat) (hp : p ≤ p') (hr : r ≤ r')
     (hn : n ≤ n') : interest p r n ≤ interest p' r' n' :=
   Nat.div_le_div_right (Nat.mul_le_mul (Nat.mul_le_mul hp hr) hn)
 
-/-- A full year of accrual is the rate times the principal. -/
+/-- 365 days of accrual in one year earn the rate times the principal. -/
 theorem one_year (p : Cents) (r : Bps) : interest p r 365 = p * r / 10_000 :=
   Nat.mul_div_mul_right _ _ (by decide)
 
-/-- A full year on a non-contract judgment costs at least 5 percent of the sum
-of § 304.003(a) and at most 15 percent, whatever the prime rate was. -/
+/-- 365 days of accrual in the first year on a non-contract judgment cost at
+least 5 percent of the sum of § 304.003(a) and at most 15 percent, whatever the
+prime rate was. -/
 theorem non_contract_year_bounds (p : Cents) (prime : Bps) :
     p * 500 / 10_000 ≤ interest p (s003_c prime) 365
       ∧ interest p (s003_c prime) 365 ≤ p * 1500 / 10_000 := by
@@ -505,14 +549,87 @@ theorem non_contract_year_bounds (p : Cents) (prime : Bps) :
   exact ⟨Nat.div_le_div_right (Nat.mul_le_mul_left p h.1),
     Nat.div_le_div_right (Nat.mul_le_mul_left p h.2)⟩
 
+/-- More principal, a higher rate, or more days in any compounding year never
+means less compound interest. -/
+theorem compounded_monotone (r r' : Bps) (hr : r ≤ r') (f g : Nat → Nat) (l : List Nat)
+    (h : ∀ k ∈ l, f k ≤ g k) (p p' : Cents) (hp : p ≤ p') :
+    compounded p r (l.map f) ≤ compounded p' r' (l.map g) := by
+  induction l generalizing p p' with
+  | nil => exact Nat.le_refl _
+  | cons k l ih =>
+    have hi := interest_monotone p p' r r' (f k) (g k) hp hr (h k (List.mem_cons_self ..))
+    simp only [List.map_cons, compounded]
+    exact Nat.add_le_add hi
+      (ih (fun m hm => h m (List.mem_cons_of_mem _ hm)) _ _ (Nat.add_le_add hp hi))
+
+/-- Further compounding years never take interest away. -/
+theorem compounded_le_append (r : Bps) (l t : List Nat) (p : Cents) :
+    compounded p r l ≤ compounded p r (l ++ t) := by
+  induction l generalizing p with
+  | nil => exact Nat.zero_le _
+  | cons n l ih =>
+    simp only [List.cons_append, compounded]
+    exact Nat.add_le_add_left (ih _) _
+
+/-- One more extension, for whomever, never adds a day to any compounding year. -/
+theorem extension_never_adds_days_in_year (j : Judgment) (e : Extension) (k : Nat) :
+    accrualDaysInYear { j with extensions := e :: j.extensions } k ≤ accrualDaysInYear j k := by
+  have key : ∀ d, (!s005_b { j with extensions := e :: j.extensions } d) = true
+      → (!s005_b j d) = true := by
+    intro d
+    simp only [s005_b, List.any_cons]
+    cases j.appealed <;> cases (j.extensions.any _) <;> simp
+  unfold accrualDaysInYear laterDaysInYear
+  apply Nat.add_le_add
+  · have : (accrues { j with extensions := e :: j.extensions } j.rendered
+          && inYear j k j.rendered) = true → (accrues j j.rendered && inYear j k j.rendered) = true := by
+      simp only [accrues, Bool.and_eq_true]
+      exact fun ⟨⟨h₁, h₂⟩, h₃⟩ => ⟨⟨h₁, key _ h₂⟩, h₃⟩
+    split
+    · rename_i h
+      rw [ite_eq_left (this h)]
+      exact Nat.le_refl _
+    · exact Nat.zero_le _
+  · refine countDays_mono_test _ _ _ _ (fun d h => ?_)
+    simp only [Bool.and_eq_true] at h ⊢
+    exact ⟨key d h.1, h.2⟩
+
+/-- Paying later never means fewer days in any compounding year. -/
+theorem later_satisfaction_never_fewer_days_in_year (j : Judgment) (later : Day)
+    (h : j.satisfied ≤ later) (k : Nat) :
+    accrualDaysInYear j k ≤ accrualDaysInYear { j with satisfied := later } k := by
+  unfold accrualDaysInYear laterDaysInYear
+  apply Nat.add_le_add
+  · have : (accrues j j.rendered && inYear j k j.rendered) = true
+        → (accrues { j with satisfied := later } j.rendered && inYear j k j.rendered) = true := by
+      simp only [accrues, s005_a, s005_b, Bool.and_eq_true, decide_eq_true_eq]
+      exact fun ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩ => ⟨⟨⟨h₁, Nat.le_trans h₂ h⟩, h₃⟩, h₄⟩
+    split
+    · rename_i h'
+      exact Nat.le_of_eq (ite_eq_left (this h')).symm
+    · exact Nat.zero_le _
+  · exact countDays_mono_days _ _ _ _ (Nat.sub_le_sub_right h _)
+
 /-- In money: a further briefing extension never raises what is owed, and
 satisfying the judgment later never lowers it. -/
 theorem owed_monotone (j : Judgment) (e : Extension) (later : Day) (h : j.satisfied ≤ later) :
     owed { j with extensions := e :: j.extensions } ≤ owed j
-      ∧ owed j ≤ owed { j with satisfied := later } :=
-  ⟨interest_monotone _ _ _ _ _ _ (Nat.le_refl _) (Nat.le_refl _) (extension_never_adds_days j e),
-   interest_monotone _ _ _ _ _ _ (Nat.le_refl _) (Nat.le_refl _)
-    (later_satisfaction_never_fewer_days j later h)⟩
+      ∧ owed j ≤ owed { j with satisfied := later } := by
+  constructor
+  · exact compounded_monotone _ _ (Nat.le_refl _) _ _ (List.range (yearsSpanned j))
+      (fun k _ => extension_never_adds_days_in_year j e k) _ _ (Nat.le_refl _)
+  · have hn : yearsSpanned j ≤ yearsSpanned { j with satisfied := later } :=
+      Nat.add_le_add_right (Nat.div_le_div_right (Nat.sub_le_sub_right h _)) 1
+    obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le hn
+    refine Nat.le_trans (compounded_monotone _ (rate j) (Nat.le_refl _) _
+      (accrualDaysInYear { j with satisfied := later }) (List.range (yearsSpanned j))
+      (fun k _ => later_satisfaction_never_fewer_days_in_year j later h k) _ (principal j)
+      (Nat.le_refl _)) ?_
+    show _ ≤ compounded (principal j) (rate j)
+      ((List.range (yearsSpanned { j with satisfied := later })).map
+        (accrualDaysInYear { j with satisfied := later }))
+    rw [ht, List.range_add, List.map_append]
+    exact compounded_le_append _ _ _ _
 
 /-- **What the choice in `s005_a` is worth.** On $1,000,000 satisfied on the
 30th day after rendition with prime at 8.5 percent, counting the day of
@@ -562,6 +679,33 @@ example : accrualDays { basis := .contract 1000, award := 9_000_00, rendered := 
 -- A satisfaction dated before rendition leaves no period.
 #guard accrualDays { basis := .other 850, award := 0, rendered := date 2026 2 9, satisfied := date 2026 2 8 } == 0
 
+/-! ### Compounding under § 304.006 -/
+
+-- These use `#guard`: a year of days is too long a count for `decide`.
+-- $100,000 at 8.5 percent, satisfied the day before the second anniversary: two
+-- years of 365 days. The second year's interest is figured on $108,500, so the
+-- total is $17,722.50, where simple interest would give $17,000.
+#guard
+  let j : Judgment := { basis := .other 850, award := 100_000_00, rendered := date 2026 1 1, satisfied := date 2027 12 31 }
+  daysByYear j == [365, 365] && owed j == 17_722_50
+    && interest (principal j) (rate j) (accrualDays j) == 17_000_00
+-- The same paid on the first anniversary: that one day earns on the increased sum.
+#guard
+  let j : Judgment := { basis := .other 850, award := 100_000_00, rendered := date 2026 1 1, satisfied := date 2027 1 1 }
+  daysByYear j == [365, 1] && owed j == 8_525_26
+    && interest (principal j) (rate j) (accrualDays j) == 8_523_28
+-- A 30-day claimant extension in the first year shortens that year; the
+-- anniversary stays where it was.
+#guard
+  let j : Judgment := { basis := .other 850, award := 100_000_00, rendered := date 2026 1 1, satisfied := date 2027 12 31,
+                        appealed := true, extensions := [⟨true, date 2026 3 1, date 2026 3 31⟩] }
+  daysByYear j == [335, 365] && owed j == 16_964_47
+-- Every day of accrual falls in exactly one compounding year, here around the
+-- anniversaries of a judgment rendered on 29 February.
+#guard [0, 364, 365, 366, 730, 731, 1094, 1095, 1460, 1461, 1826].all fun n =>
+  let j : Judgment := { basis := .other 850, award := 0, rendered := date 2028 2 29, satisfied := (date 2028 2 29).plus n }
+  (daysByYear j).sum == accrualDays j
+
 namespace CaseLaw
 
 /-- `Basis.other` and `rate`: which prime figure the caller supplies. -/
@@ -601,18 +745,65 @@ def periodOfExtension : OpenQuestion where
   assumed := "The days after the brief's old due date through the new due date; a day covered \
     by more than one claimant extension is removed once (`s005_b`, `accrualDays`)."
 
-/-- `interest`, `owed`, and every worked amount. -/
+/-- `interest`, `compounded`, `owed`, and every worked amount. -/
 def dailyRateAndRounding : OpenQuestion where
-  sections := [(.FI, "304.002"), (.FI, "304.003")]
-  question := "Sections 304.002 and 304.003 state yearly rates but not how to compute interest \
-    for part of a year or how to round. What day-count year and rounding apply?"
-  assumed := "Simple interest on a 365-day year, with fractions of a cent dropped (`interest`)."
+  sections := [(.FI, "304.002"), (.FI, "304.003"), (.FI, "304.006")]
+  question := "Sections 304.002 and 304.003 state yearly rates and § 304.006 says the interest \
+    compounds annually, but none says how to compute interest for part of a year or how to round. \
+    What day-count year and rounding apply?"
+  assumed := "Each day of accrual earns 1/365 of the yearly rate, in a leap year too, and \
+    fractions of a cent are dropped from each compounding year's interest (`interest`, \
+    `compounded`)."
 
-theorem dateOfComputation_settled : Settled dateOfComputation := sorry
-theorem c1OnlyInsideBand_settled : Settled c1OnlyInsideBand := sorry
-theorem dayOfRendition_settled : Settled dayOfRendition := sorry
+/-- `anniversary`, `daysByYear`, `owed`. -/
+def whenInterestCompounds : OpenQuestion where
+  sections := [(.FI, "304.005"), (.FI, "304.006")]
+  question := "Section 304.006 says postjudgment interest 'compounds annually' but does not say \
+    when each year ends. Is accrued interest added to principal on each anniversary of rendition, \
+    even when § 304.005(b) has stopped interest for part of the year, or at some other time, such \
+    as after each 365 days on which interest accrues?"
+  assumed := "On each anniversary of the day of rendition; a § 304.005(b) extension takes its days \
+    out of the year in which they fall and does not move the anniversary (`anniversary`, \
+    `daysByYear`)."
+
+def dateOfComputation_statute : StatuteAnswer dateOfComputation where
+  citation := "Tex. Fin. Code § 304.003(b)-(c)"
+  code := .FI
+  sect := "304.003"
+  words := "On the 15th day of each month, the consumer credit commissioner shall determine the \
+    postjudgment interest rate to be applied to a money judgment rendered during the \
+    succeeding calendar month."
+  holding := "It is the commissioner's determination on the 15th of the month before rendition. (b) \
+    fixes when the rate for a given month's judgments is computed, so the prime rate 'on the \
+    date of computation' in (c)(1) is the one published as of that determination."
+  changed := false
+
+def c1OnlyInsideBand_statute : StatuteAnswer c1OnlyInsideBand where
+  citation := "Tex. Fin. Code § 304.003(c)"
+  code := .FI
+  sect := "304.003"
+  words := "(2) five percent a year if the prime rate as published by the Board of Governors of the \
+    Federal Reserve System described by Subdivision (1) is less than five percent; or"
+  holding := "Yes. (2), and likewise (3) for a prime rate above 15 percent, expressly replaces the prime \
+    rate 'described by Subdivision (1)' with a fixed figure, so (1) supplies the rate only \
+    from 5 to 15 percent."
+  changed := false
+
+def dayOfRendition_statute : StatuteAnswer dayOfRendition where
+  citation := "Tex. Fin. Code § 304.005(a)"
+  code := .FI
+  sect := "304.005"
+  words := "accrues during the period beginning on the date the judgment is rendered and ending on the \
+    date the judgment is satisfied."
+  holding := "Interest accrues for the day of rendition. The section itself names that day as the \
+    beginning of the accrual period, which is a specific rule displacing the general first-day \
+    exclusion of Gov't Code § 311.014(a). § 304.104 confirms it by ending prejudgment interest \
+    on the preceding day."
+  changed := false
+
 theorem periodOfExtension_settled : Settled periodOfExtension := sorry
 theorem dailyRateAndRounding_settled : Settled dailyRateAndRounding := sorry
+theorem whenInterestCompounds_settled : Settled whenInterestCompounds := sorry
 
 end CaseLaw
 

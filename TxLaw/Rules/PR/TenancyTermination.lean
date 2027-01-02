@@ -163,7 +163,19 @@ def noticeDayCounts : OpenQuestion where
     days?"
   assumed := "It is the first day (`earliest`), so a seven-day period from 1 June ends 7 June."
 
-theorem noticeDayCounts_settled : Settled noticeDayCounts := sorry
+def noticeDayCounts_statute : StatuteAnswer noticeDayCounts where
+  citation := "Tex. Prop. Code § 91.001(c)(2)"
+  code := .PR
+  sect := "91.001"
+  words := "the day following the expiration of the period beginning on the day on which notice is \
+    given and extending for a number of days equal to the number of days in the rent-paying \
+    period."
+  holding := "The day notice is given is the first day of the period, because § 91.001(c)(2) says the \
+    period begins on that day. This specific wording displaces the general rule of Gov't Code \
+    § 311.014(a) that the first day is excluded. For a weekly rent-paying period, notice given \
+    on 1 June makes a seven-day period of 1 through 7 June, and the earliest termination day \
+    under (c)(2) is the following day, 8 June."
+  changed := false
 
 /-- `limitedRentDays`. -/
 def dayOfTermination : OpenQuestion where

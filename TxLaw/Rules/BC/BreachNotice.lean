@@ -480,7 +480,19 @@ def scopeOfTheCap : OpenQuestion where
     under this section\", also limit the per-violation penalties of (a)?"
   assumed := "Both totals are reported (`maxTotalCapOnNoticeOnly`, `maxTotalCapOnSection`)."
 
-theorem encryptedWithKey_settled : Settled encryptedWithKey := sorry
+def encryptedWithKey_statute : StatuteAnswer encryptedWithKey where
+  citation := "Tex. Bus. & Com. Code § 521.053(a)"
+  code := .BC
+  sect := "521.053"
+  words := "including data that is encrypted if the person accessing the data has the key required to \
+    decrypt the data."
+  holding := "Yes. § 521.053(a), which defines the breach that triggers the notice duty, expressly \
+    includes data 'that is encrypted if the person accessing the data has the key required to \
+    decrypt the data'. Applying § 521.002(a)(2)(A)'s not-encrypted condition to exclude that \
+    data would leave those words with no effect, since health information under (a)(2)(B) is \
+    covered whether or not it is encrypted."
+  changed := false
+
 theorem oneOfNameOrItemEncrypted_settled : Settled oneOfNameOrItemEncrypted := sorry
 theorem scopeExceptionAndSixtyDays_settled : Settled scopeExceptionAndSixtyDays := sorry
 theorem maintainerTellsAg_settled : Settled maintainerTellsAg := sorry

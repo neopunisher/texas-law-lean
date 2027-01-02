@@ -685,7 +685,17 @@ theorem leapDayAnniversary_settled : Settled leapDayAnniversary := sorry
 theorem holographicSignedByOther_settled : Settled holographicSignedByOther := sorry
 theorem lostWillPresented_settled : Settled lostWillPresented := sorry
 theorem weekendOutsideFilingPeriods_settled : Settled weekendOutsideFilingPeriods := sorry
-theorem unqualifiedExtraWitness_settled : Settled unqualifiedExtraWitness := sorry
+
+def unqualifiedExtraWitness_statute : StatuteAnswer unqualifiedExtraWitness where
+  citation := "Tex. Est. Code § 251.051(3)"
+  code := .ES
+  sect := "251.051"
+  words := "attested by two or more credible witnesses who are at least 14 years of age and who \
+    subscribe their names to the will in their own handwriting in the testator's presence."
+  holding := "Yes. The requirement is met once two qualifying witnesses attest. Nothing makes an \
+    additional non-qualifying signature undo it."
+  changed := false
+
 theorem subsequentlyOffered_settled : Settled subsequentlyOffered := sorry
 
 end CaseLaw

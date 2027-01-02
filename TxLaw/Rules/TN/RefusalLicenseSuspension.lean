@@ -181,7 +181,15 @@ def twoYearsCalendar : OpenQuestion where
   assumed := "Two calendar years (`plusYears start 2`), the way Gov't Code § 311.005(12) \
     counts a year as 12 months."
 
-theorem twoYearsCalendar_settled : Settled twoYearsCalendar := sorry
+def twoYearsCalendar_statute : StatuteAnswer twoYearsCalendar where
+  citation := "Tex. Gov't Code § 311.005(12)"
+  code := .GV
+  sect := "311.005"
+  words := "\"Year\" means 12 consecutive months."
+  holding := "Two years is 24 consecutive months, measured by the calendar (730 or 731 days), not a flat \
+    730 days. Chapter 311 applies through Transp. Code § 1.002, and § 724.035 supplies no \
+    other definition."
+  changed := false
 
 /-- `action`. -/
 def unlicensedNonresident : OpenQuestion where
@@ -190,7 +198,20 @@ def unlicensedNonresident : OpenQuestion where
     operating privilege of a nonresident who holds no license suspended under (a)(1)?"
   assumed := "Yes: § 521.001(6) makes that privilege a 'license' (`action`)."
 
-theorem unlicensedNonresident_settled : Settled unlicensedNonresident := sorry
+def unlicensedNonresident_statute : StatuteAnswer unlicensedNonresident where
+  citation := "Tex. Transp. Code §§ 521.001(a)(6), 724.001(10)"
+  code := .TN
+  sect := "521.001"
+  words := "\"License\" means an authorization to operate a motor vehicle that is issued under or \
+    granted by the laws of this state. The term includes: (A) a driver's license; (B) the \
+    privilege of a person to operate a motor vehicle regardless of whether the person holds a \
+    driver's license; and (C) a nonresident's operating privilege."
+  holding := "Yes. Section 724.001(10) gives 'license' in chapter 724 the meaning in § 521.001, which \
+    includes a person's privilege to operate a motor vehicle whether or not he holds a \
+    driver's license, and a nonresident's operating privilege. Subsection (a)(2) of § 724.035 \
+    reaches only residents without a license, so an unlicensed nonresident's privilege is \
+    suspended under (a)(1)."
+  changed := false
 
 /-- `action` after an acquittal. -/
 def acquittalAndDenial : OpenQuestion where

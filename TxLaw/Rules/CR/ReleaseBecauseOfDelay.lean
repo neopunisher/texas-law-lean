@@ -534,7 +534,15 @@ def noTolling : OpenQuestion where
   assumed := "They count; nothing is tolled (`s1`), the tolled gloss `s1Tolled` being kept \
     only for comparison."
 
-theorem howDaysCount_settled : Settled howDaysCount := sorry
+def howDaysCount_statute : StatuteAnswer howDaysCount where
+  citation := "Tex. Gov't Code § 311.014(a)"
+  code := .GV
+  sect := "311.014"
+  words := "In computing a period of days, the first day is excluded and the last day is included."
+  holding := "Yes. Art. 17.151 states periods of days and gives no counting rule of its own, so Gov't \
+    Code § 311.014(a) applies (§ 311.002(2)): readiness on day n is in time. Whether § \
+    311.014(b) moves a last day that falls on a weekend or holiday is not decided here."
+  changed := false
 
 def lateReadiness_ruling : Ruling lateReadiness where
   citation := "Jones v. State, 803 S.W.2d 712, 717 (Tex. Crim. App. 1991)"
@@ -561,8 +569,30 @@ def lateReadiness_ruling : Ruling lateReadiness where
     must be released 'if the state is not ready for trial of the criminal action for which \
     he is being detained within ... 90 days from the commencement of his detention', so the \
     answer still applies."
-theorem noJailIsFineOnly_settled : Settled noJailIsFineOnly := sorry
-theorem applicablePeriod_settled : Settled applicablePeriod := sorry
+
+def noJailIsFineOnly_statute : StatuteAnswer noJailIsFineOnly where
+  citation := "Tex. Code Crim. Proc. art. 17.151, § 1(4); Tex. Penal Code § 1.07(a)(31)"
+  code := .CR
+  sect := "17.151"
+  words := "five days from the commencement of his detention if he is accused of a misdemeanor \
+    punishable by a fine only."
+  holding := "Yes, for a misdemeanor whose punishment is a fine with no confinement. Subdivisions (1) to \
+    (3) each require a felony or a misdemeanor punishable by imprisonment, leaving subdivision \
+    (4). A misdemeanor designated by law with some punishment other than fine or confinement \
+    is not decided."
+  changed := false
+
+def applicablePeriod_statute : StatuteAnswer applicablePeriod where
+  citation := "Tex. Code Crim. Proc. art. 17.151, §§ 1, 2(2)"
+  code := .CR
+  sect := "17.151"
+  words := "being detained pending trial of another accusation against the defendant as to which the \
+    applicable period has not yet elapsed"
+  holding := "The other accusation's own period. 'As to which' ties the applicable period to that other \
+    accusation, and § 1 fixes each accusation's period by its grade, running from the \
+    detention on it."
+  changed := false
+
 theorem underThisArticle_settled : Settled underThisArticle := sorry
 theorem personalBondBar_settled : Settled personalBondBar := sorry
 theorem noTolling_settled : Settled noTolling := sorry

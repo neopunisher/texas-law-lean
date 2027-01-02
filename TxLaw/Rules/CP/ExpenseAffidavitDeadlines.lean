@@ -266,7 +266,15 @@ def byMeansOnOrBefore : OpenQuestion where
   assumed := "Yes: 'by' a date includes that date (`served ≤ deadline`), as Subsection (h) says \
     'on or before' where it means that."
 
-theorem byMeansOnOrBefore_settled : Settled byMeansOnOrBefore := sorry
+def byMeansOnOrBefore_statute : StatuteAnswer byMeansOnOrBefore where
+  citation := "Tex. Civ. Prac. & Rem. Code § 18.001(d), (e)"
+  code := .CP
+  sect := "18.001"
+  words := "must serve a copy of the affidavit on each other party to the case by the earlier of"
+  holding := "Service on the deadline day is timely. 'By' a date means not later than that date, and for \
+    the day-count branches Gov't Code § 311.014(a) (applied by CPRC § 1.002) includes the last \
+    day. Subsection (e) uses the same 'by' for counteraffidavits."
+  changed := false
 
 /-- `s18001_d1` returns `none` when no designation date exists. -/
 def d1WithoutDesignation : OpenQuestion where

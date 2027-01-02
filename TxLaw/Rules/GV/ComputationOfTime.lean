@@ -446,7 +446,15 @@ def whichIsTheFirstDay_ruling : Ruling whichIsTheFirstDay where
   currency := "§ 311.014 has not been amended since its enactment (Acts 1985, 69th Leg., \
     ch. 479, eff. Sept. 1, 1985); the court read the text now in force."
 
-theorem weeksCountedAsDays_settled : Settled weeksCountedAsDays := sorry
+def weeksCountedAsDays_statute : StatuteAnswer weeksCountedAsDays where
+  citation := "Tex. Gov't Code §§ 311.005(10), 311.014(a)"
+  code := .GV
+  sect := "311.005"
+  words := "\"Week\" means seven consecutive days."
+  holding := "Yes. In a code a week is seven consecutive days, so a period of n weeks is a period of 7n \
+    days, which § 311.014(a) counts by excluding the first day and including the last. The \
+    definition yields to a statute or context that requires a different meaning."
+  changed := false
 
 def yearsCountedAsMonths_ruling : Ruling yearsCountedAsMonths where
   citation := "Salahat v. Kincaid, 195 S.W.3d 342, 343-44 (Tex. App.—Fort Worth 2006, no pet.)"

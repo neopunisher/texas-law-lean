@@ -1146,8 +1146,29 @@ theorem threeYearsOlder_settled : Settled threeYearsOlder := sorry
 theorem threatNeedNotBePerceived_settled : Settled threatNeedNotBePerceived := sorry
 theorem exhibitingIsUsingInB1_settled : Settled exhibitingIsUsingInB1 := sorry
 theorem highestGradeGoverns_settled : Settled highestGradeGoverns := sorry
-theorem uniformPresumptionAndB2_settled : Settled uniformPresumptionAndB2 := sorry
-theorem driveByNeedsAssault_settled : Settled driveByNeedsAssault := sorry
+
+def uniformPresumptionAndB2_statute : StatuteAnswer uniformPresumptionAndB2 where
+  citation := "Tex. Penal Code § 22.01(d)"
+  code := .PE
+  sect := "22.01"
+  words := "For purposes of Subsection (b), the actor is presumed to have known the person assaulted \
+    was a public servant"
+  holding := "The presumption is expressly limited to Subsection (b). (b-2) is a separate subsection \
+    that requires knowledge that the person is a peace officer or judge, which (d) does not \
+    mention. (d-1) shows that the legislature wrote a separate presumption where it wanted one \
+    outside (b)."
+  changed := false
+
+def driveByNeedsAssault_statute : StatuteAnswer driveByNeedsAssault where
+  citation := "Tex. Penal Code § 22.02(a)-(b)"
+  code := .PE
+  sect := "22.02"
+  words := "An offense under this section is a felony of the second degree, except that the offense is \
+    a felony of the first degree if:"
+  holding := "(b), including (b)(3), only grades 'an offense under this section'. That offense exists \
+    only if the person commits assault under § 22.01 with one of the aggravators in (a). A \
+    shooting that damages property but assaults no one is not reached."
+  changed := false
 
 end CaseLaw
 

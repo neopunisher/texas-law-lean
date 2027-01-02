@@ -406,7 +406,16 @@ def extendedDayOnAWeekend : OpenQuestion where
     weekend or legal holiday, is an affidavit filed on the next business day in time?"
   assumed := "Yes: the time as extended is a period under Gov't Code § 311.014(b)."
 
-theorem extendedDayOnAWeekend_settled : Settled extendedDayOnAWeekend := sorry
+def extendedDayOnAWeekend_statute : StatuteAnswer extendedDayOnAWeekend where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes, filing on the next business day is in time. The time as extended under CPRC § \
+    150.002(c) is still a period under a code section, and CPRC § 1.002 applies ch. 311. 'Any \
+    period' covers it. Tex. R. Civ. P. 4 reaches the same result for court-ordered periods."
+  changed := false
 
 end CaseLaw
 

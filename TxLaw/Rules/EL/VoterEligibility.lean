@@ -640,7 +640,20 @@ def registrarAsksEligibilityWhen : OpenQuestion where
     (the reading recorded at `b_admits_whom_a_excludes`)."
 
 theorem whichProbationCounts_settled : Settled whichProbationCounts := sorry
-theorem severalConvictions_settled : Settled severalConvictions := sorry
+
+def severalConvictions_statute : StatuteAnswer severalConvictions where
+  citation := "Tex. Elec. Code §§ 11.002(a)(4), 13.001(a)(4); Tex. Gov't Code § 311.012(b)"
+  code := .EL
+  sect := "11.002"
+  words := "has not been finally convicted of a felony or, if so convicted, has: (A) fully discharged \
+    the person's sentence, including any term of incarceration, parole, or supervision"
+  holding := "Yes. Every final felony conviction is a conviction of 'a felony' that needs (A) or (B); \
+    the singular includes the plural (Gov't Code § 311.012(b); Elec. Code § 1.003(a)). \
+    Discharge of or release from one does not answer another still outstanding. § 13.001(a)(4) \
+    is to the same effect. Which conviction a completed period of probation must belong to is \
+    a separate question."
+  changed := false
+
 theorem effectiveOnCancellationDay_settled : Settled effectiveOnCancellationDay := sorry
 theorem regularBusinessDay_settled : Settled regularBusinessDay := sorry
 theorem timelyUnderE_settled : Settled timelyUnderE := sorry

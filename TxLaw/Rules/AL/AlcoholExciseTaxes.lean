@@ -669,7 +669,17 @@ def dueDateOnAWeekend : OpenQuestion where
 
 theorem dueDateOnAWeekend_settled : Settled dueDateOnAWeekend := sorry
 theorem sparklingRate_settled : Settled sparklingRate := sorry
-theorem minimumIsFloor_settled : Settled minimumIsFloor := sorry
+
+def minimumIsFloor_statute : StatuteAnswer minimumIsFloor where
+  citation := "Tex. Alco. Bev. Code § 201.03(c)"
+  code := .AL
+  sect := "201.03"
+  words := "the minimum tax imposed on each of these packages is $0.122."
+  holding := "A floor. § 201.03(a) taxes distilled spirits at a per-gallon rate, and (c) states only the \
+    'minimum' tax on each package. A minimum is the least that is owed, not a flat amount, so \
+    the package pays the larger of the two."
+  changed := false
+
 theorem diligenceExcusesDelinquency_settled : Settled diligenceExcusesDelinquency := sorry
 theorem diligenceReachesBeer_settled : Settled diligenceReachesBeer := sorry
 

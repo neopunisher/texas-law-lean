@@ -620,7 +620,19 @@ theorem rollOnSixtyOneDays_settled : Settled rollOnSixtyOneDays := sorry
 theorem noAmountDemanded_settled : Settled noAmountDemanded := sorry
 theorem lateNoticeDivisor_settled : Settled lateNoticeDivisor := sorry
 theorem bConditionsOnFees_settled : Settled bConditionsOnFees := sorry
-theorem latePleading_settled : Settled latePleading := sorry
+
+def latePleading_statute : StatuteAnswer latePleading where
+  citation := "Tex. Ins. Code § 542A.007(d)"
+  code := .IN
+  sect := "542A.007"
+  words := "A pleading under this subsection must be filed not later than the 30th day after the date \
+    the defendant files an original answer in the court in which the action is pending."
+  holding := "A pleading filed after that day does not satisfy (d), so it does not trigger the (d) fee \
+    cut-off. 'Must' creates a condition precedent (Gov't Code § 311.016(3), applied by Ins. \
+    Code § 30.002), and the subsection states no lesser consequence. This does not decide \
+    whether a claimant can waive the lateness by failing to object."
+  changed := false
+
 theorem bLimitedByThisSection_settled : Settled bLimitedByThisSection := sorry
 theorem dBeforeOrAfter_settled : Settled dBeforeOrAfter := sorry
 

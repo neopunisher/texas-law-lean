@@ -953,7 +953,18 @@ theorem offerDamagesFound_settled : Settled offerDamagesFound := sorry
 theorem offerFeeLimit_settled : Settled offerFeeLimit := sorry
 theorem givingWithoutReceipt_settled : Settled givingWithoutReceipt := sorry
 theorem providedMeansGiven_settled : Settled providedMeansGiven := sorry
-theorem pleaOnlyInB1Suits_settled : Settled pleaOnlyInB1Suits := sorry
+
+def pleaOnlyInB1Suits_statute : StatuteAnswer pleaOnlyInB1Suits where
+  citation := "Tex. Bus. & Com. Code § 17.505(a), (c)"
+  code := .BC
+  sect := "17.505"
+  words := "A person against whom a suit is pending who does not receive written notice, as required \
+    by Subsection (a), may file a plea in abatement"
+  holding := "Only in a suit seeking § 17.50(b)(1) damages to which (b) does not apply. The plea lies \
+    for lack of notice 'as required by Subsection (a)', and (a) requires notice only as a \
+    prerequisite to such a suit. Where none is required, none is missing."
+  changed := false
+
 theorem automaticAbatementConditions_settled : Settled automaticAbatementConditions := sorry
 theorem courtAbatementNeedsTimelyPlea_settled : Settled courtAbatementNeedsTimelyPlea := sorry
 theorem eComplianceMeansContents_settled : Settled eComplianceMeansContents := sorry

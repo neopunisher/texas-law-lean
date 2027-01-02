@@ -511,7 +511,16 @@ def poundIsSixteenOunces : OpenQuestion where
     so that, e.g., 481.121(b)(3)'s \"five pounds\" is 80 ounces?"
   assumed := "Yes: the avoirdupois pound of 16 ounces (`lb n = 16 * n` ounces)."
 
-theorem poundIsSixteenOunces_settled : Settled poundIsSixteenOunces := sorry
+def poundIsSixteenOunces_statute : StatuteAnswer poundIsSixteenOunces where
+  citation := "Tex. Gov't Code § 311.011(a); Tex. Health & Safety Code §§ 481.120(b), 481.121(b)"
+  code := .GV
+  sect := "311.011"
+  words := "Words and phrases shall be read in context and construed according to the rules of grammar \
+    and common usage."
+  holding := "Yes, 16 ounces. Chapter 311 applies to the Health and Safety Code (HSC § 1.002). In common \
+    usage, a pound of goods weighed in pounds and ounces is the avoirdupois pound of 16 \
+    ounces, so 'five pounds' is 80 ounces."
+  changed := false
 
 end CaseLaw
 

@@ -1062,7 +1062,16 @@ theorem qLocation_settled : Settled qLocation := sorry
 
 theorem qRefund_settled : Settled qRefund := sorry
 
-theorem qForwardingWeekend_settled : Settled qForwardingWeekend := sorry
+def qForwardingWeekend_statute : StatuteAnswer qForwardingWeekend where
+  citation := "Tex. Gov't Code § 311.014(b); Tex. Fin. Code §§ 1.002, 152.302(b)(1)-(2)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. Forwarding or committing 'not later than the 10th day after' receipt is a ten-day \
+    period whose last day is the 10th, so a closed 10th day extends it to the next open day. \
+    Fin. Code § 1.002 applies ch. 311, and § 152.302 states no other computation rule."
+  changed := false
 
 theorem qPostal_settled : Settled qPostal := sorry
 

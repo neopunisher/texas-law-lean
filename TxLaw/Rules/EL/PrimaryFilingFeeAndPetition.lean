@@ -622,8 +622,29 @@ def fractionalMinimum : OpenQuestion where
 
 theorem fifteenthCourtFee_settled : Settled fifteenthCourtFee := sorry
 theorem a9ProvisoScope_settled : Settled a9ProvisoScope := sorry
-theorem thatNumberAntecedent_settled : Settled thatNumberAntecedent := sorry
-theorem fractionalMinimum_settled : Settled fractionalMinimum := sorry
+
+def thatNumberAntecedent_statute : StatuteAnswer thatNumberAntecedent where
+  citation := "Tex. Elec. Code § 172.025(2)(B)"
+  code := .EL
+  sect := "172.025"
+  words := "unless that number is under 50, in which case the required number of signatures is the \
+    lesser of: (i) 50; or (ii) 20 percent of that total vote."
+  holding := "It refers to the two percent figure. The same sentence calls the vote 'that total vote', \
+    so 'that number' is something else. If it meant the total vote, 20 percent of a vote under \
+    50 would always be under 10 and clause (i) '50' could never operate."
+  changed := false
+
+def fractionalMinimum_statute : StatuteAnswer fractionalMinimum where
+  citation := "Tex. Elec. Code § 172.025"
+  code := .EL
+  sect := "172.025"
+  words := "The minimum number of signatures that must appear on the petition authorized by Section \
+    172.021(b) is:"
+  holding := "No rounding down or to the nearest whole. The section fixes a minimum number of signatures \
+    that must appear and gives no authority to drop a fraction, so a count below two percent \
+    (or 20 percent) of the vote is below the minimum. The fewest signatures that suffice is \
+    the figure rounded up."
+  changed := false
 
 end CaseLaw
 

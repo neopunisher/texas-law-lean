@@ -516,8 +516,30 @@ def severalShareAfterSettlementCredit : OpenQuestion where
 
 theorem c2PercentageOfWhat_settled : Settled c2PercentageOfWhat := sorry
 theorem settlementsExceedRemainder_settled : Settled settlementsExceedRemainder := sorry
-theorem whatIsAConflictingElection_settled : Settled whatIsAConflictingElection := sorry
-theorem inAdditionToMeaning_settled : Settled inAdditionToMeaning := sorry
+
+def whatIsAConflictingElection_statute : StatuteAnswer whatIsAConflictingElection where
+  citation := "Tex. Civ. Prac. & Rem. Code § 33.012(d)"
+  code := .CP
+  sect := "33.012"
+  words := "If no defendant makes this election or if conflicting elections are made, all defendants \
+    are considered to have elected Subsection (c)(1)."
+  holding := "Yes. An election of (c)(2) by one defendant and of (c)(1) by another are conflicting \
+    elections, so all defendants are considered to have elected (c)(1). The words that an \
+    election 'when made' binds all defendants do not let the first filing control, which would \
+    leave little for 'conflicting elections' to reach."
+  changed := false
+
+def inAdditionToMeaning_statute : StatuteAnswer inAdditionToMeaning where
+  citation := "Tex. Civ. Prac. & Rem. Code § 33.013(b)"
+  code := .CP
+  sect := "33.013"
+  words := "jointly and severally liable for the damages recoverable by the claimant under Section \
+    33.012"
+  holding := "The defendant owes at most the § 33.012 amount as a whole. The joint liability is for the \
+    damages the claimant can recover, which already contain the defendant's own share, so \
+    adding the (a) share would exceed what is recoverable."
+  changed := false
+
 theorem severalShareAfterSettlementCredit_settled : Settled severalShareAfterSettlementCredit := sorry
 
 end CaseLaw

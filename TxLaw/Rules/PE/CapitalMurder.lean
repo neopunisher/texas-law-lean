@@ -439,7 +439,21 @@ def multipleMurders : OpenQuestion where
     or is it enough that one is and the others are murder under § 19.02(b) at all?"
   assumed := "Each must be (b)(1) (`a7`); the other reading is `a7AnyMurder`."
 
-theorem multipleMurders_settled : Settled multipleMurders := sorry
+def multipleMurders_ruling : Ruling multipleMurders where
+  citation := "Roberts v. State, 273 S.W.3d 322, 331 (Tex. Crim. App. 2008)"
+  opinion := 2190790
+  court := .highest
+  words := "Lacking knowledge of the embryo’s existence, appellant could not form a separate specific \
+    intent to kill the embryo, as is required by statute ... but not as murder pursuant to § \
+    19.02(b)(1), because that section requires a separate and specific intent to kill. It \
+    therefore cannot be used support capital murder, which requires a intentional and knowing \
+    murder for each victim."
+  holding := "Each killing counted toward capital murder of more than one person must itself be an \
+    intentional or knowing murder under 19.02(b)(1). A death that is murder only under another \
+    part of 19.02(b) does not count."
+  changed := false
+  currency := "PE 19.03 has been amended since 2008 (2011, 2019, 2023), but (a)(7) still reads 'murders \
+    more than one person', and (a) still begins from murder as defined in 19.02(b)(1)."
 
 end CaseLaw
 

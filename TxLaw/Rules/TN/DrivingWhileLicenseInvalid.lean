@@ -748,7 +748,20 @@ def occupationalDrivingIsNoOffense : OpenQuestion where
   assumed := "Yes to both (`restricted`, `a249a`); driving outside the restrictions remains an \
     offense under § 521.457, and for one who holds the license also under § 521.253."
 
-theorem fOrF2Governs_settled : Settled fOrF2Governs := sorry
+def fOrF2Governs_statute : StatuteAnswer fOrF2Governs where
+  citation := "Tex. Transp. Code § 521.457(f-2)"
+  code := .TN
+  sect := "521.457"
+  words := "An offense under this section is a Class A misdemeanor if it is shown on the trial of the \
+    offense that at the time of the offense the person was operating the motor vehicle in \
+    violation of Section 601.191 and caused or was at fault in a motor vehicle collision that \
+    resulted in serious bodily injury to or the death of another person."
+  holding := "Class A. Every (f-2) case also meets (f)(2), so letting (f)(2) control would leave (f-2) \
+    with no effect at all, against Gov't Code § 311.021(2) and the specific-provision rule of \
+    § 311.026 (applied by Transp. Code § 1.002). The rule of lenity in § 311.035 needs a real \
+    ambiguity, and this overlap does not create one."
+  changed := false
+
 theorem dExclusionReading_settled : Settled dExclusionReading := sorry
 theorem gDate_settled : Settled gDate := sorry
 theorem renewalDenialIsProhibition_settled : Settled renewalDenialIsProhibition := sorry

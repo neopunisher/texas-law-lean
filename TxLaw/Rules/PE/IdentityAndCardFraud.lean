@@ -643,7 +643,18 @@ def presumedReceiptOnAWeekend : OpenQuestion where
     receipt and sets no time to act. The case law has not been searched for this."
 
 theorem deceasedChild_settled : Settled deceasedChild := sorry
-theorem paymentBeforeNotice_settled : Settled paymentBeforeNotice := sorry
+
+def paymentBeforeNotice_statute : StatuteAnswer paymentBeforeNotice where
+  citation := "Tex. Penal Code § 32.41(b)(2)"
+  code := .PE
+  sect := "32.41"
+  words := "the issuer failed to pay the holder in full within 10 days after receiving notice of that \
+    refusal."
+  holding := "An issuer who had already paid the holder in full before notice arrived has not 'failed to \
+    pay the holder in full'. The ten days are the latest time for payment, so the presumption \
+    does not arise."
+  changed := false
+
 theorem presumedReceiptOnAWeekend_settled : Settled presumedReceiptOnAWeekend := sorry
 
 end CaseLaw

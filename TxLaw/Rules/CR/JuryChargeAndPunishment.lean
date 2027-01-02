@@ -1057,7 +1057,18 @@ namespace CaseLaw
 
 theorem stateJailGetsNoParoleCharge_settled : Settled stateJailGetsNoParoleCharge := sorry
 
-theorem organizedCrimeInstruction_settled : Settled organizedCrimeInstruction := sorry
+def organizedCrimeInstruction_statute : StatuteAnswer organizedCrimeInstruction where
+  citation := "Tex. Code Crim. Proc. art. 37.07, § 4(a)"
+  code := .CR
+  sect := "37.07"
+  words := "if the offense of which the jury has found the defendant guilty is an offense under \
+    Section 71.02, Penal Code, other than an offense punishable as a state jail felony under \
+    that section"
+  holding := "Section 4(a). It names offenses under Penal Code § 71.02 above state jail grade (subject \
+    to its own exceptions), while § 4(b) speaks of first degree felonies generally, so § 4(a) \
+    controls as the special provision (Gov't Code § 311.026). Its half-sentence-or-30-years \
+    rule is also the parole rule that applies to those offenses (Gov't Code § 508.145(d))."
+  changed := false
 
 theorem enhancedStateJailInstruction_settled : Settled enhancedStateJailInstruction := sorry
 

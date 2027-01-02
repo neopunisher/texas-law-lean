@@ -626,7 +626,16 @@ def votersVotingAtElection : OpenQuestion where
     election (`a502AtElection`)."
 
 theorem whichQuorumRule_settled : Settled whichQuorumRule := sorry
-theorem oneHalfRoundsUp_settled : Settled oneHalfRoundsUp := sorry
+
+def oneHalfRoundsUp_statute : StatuteAnswer oneHalfRoundsUp where
+  citation := "Tex. Loc. Gov't Code § 375.071(a)"
+  code := .LG
+  sect := "375.071"
+  words := "One-half of the serving directors constitutes a quorum"
+  holding := "Rounded up. Two of five serving directors is less than one-half of them, so three are \
+    needed."
+  changed := false
+
 theorem majorityOfAQuorum_settled : Settled majorityOfAQuorum := sorry
 theorem abstainerCountsAsPresent_settled : Settled abstainerCountsAsPresent := sorry
 theorem assessmentLienOverOtherTaxLiens_settled : Settled assessmentLienOverOtherTaxLiens := sorry

@@ -665,7 +665,23 @@ def drugTheftInDwelling : OpenQuestion where
   assumed := "Yes, as written: (c) applies \"except as provided in Subsection (c-1)\"."
 
 theorem knowledgeOfAge_settled : Settled knowledgeOfAge := sorry
-theorem violenceForTheTheft_settled : Settled violenceForTheTheft := sorry
+
+def violenceForTheTheft_ruling : Ruling violenceForTheTheft where
+  citation := "Sorrells v. State, 343 S.W.3d 152, 157-58 (Tex. Crim. App. 2011)"
+  opinion := 2538822
+  court := .highest
+  words := "The appellant’s motive in committing the assault — whether “[the appellant’s] assault of \
+    Rice was intended to facilitate the theft” ... may be probative of the nexus element, but \
+    it is not itself an element of the offense of robbery. The nexus element is that the \
+    assault was committed “in the course of committing theft,” which is defined as “conduct \
+    that occurs in an attempt to commit, during the commission, or in the immediate flight \
+    after the attempt or commission of theft.”"
+  holding := "The violence need not be for the purpose of the theft; it is enough that it occurs in the \
+    course of committing theft. The intent to obtain or maintain control of the property \
+    remains a separate requirement of 29.02(a)."
+  changed := false
+  currency := "PE 29.01 and 29.02 were last amended in 1993, before this opinion."
+
 theorem mentalStateForEntry_settled : Settled mentalStateForEntry := sorry
 def usesOrExhibits_ruling : Ruling usesOrExhibits where
   citation := "Herring v. State, 202 S.W.3d 764, 766 (Tex. Crim. App. 2006)"

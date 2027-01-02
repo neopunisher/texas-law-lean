@@ -661,7 +661,18 @@ def beforePeriodsExtend : OpenQuestion where
     day?"
   assumed := "Yes: the period's last day is the 60th or 30th, and it is extended (`extended`)."
 
-theorem beforePeriodsExtend_settled : Settled beforePeriodsExtend := sorry
+def beforePeriodsExtend_statute : StatuteAnswer beforePeriodsExtend where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. A payment or filing due 'before the 61st day' (or 31st day) following quarter end \
+    must be made in a period whose last day is the 60th (or 30th). Agric. Code §§ 63.073(b) \
+    and 141.073(b) themselves call it 'that time period'. § 311.014(b) reaches 'any period', \
+    and Agric. Code § 1.002 applies chapter 311."
+  changed := false
+
 theorem advanceMinimumCounts_settled : Settled advanceMinimumCounts := sorry
 theorem feedPenaltyAnnualReporters_settled : Settled feedPenaltyAnnualReporters := sorry
 theorem feedCancellationNotice_settled : Settled feedCancellationNotice := sorry

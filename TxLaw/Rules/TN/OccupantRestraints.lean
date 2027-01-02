@@ -635,7 +635,16 @@ theorem notRequiredUnder412a_settled : Settled notRequiredUnder412a := sorry
 theorem operatorIsRiding_settled : Settled operatorIsRiding := sorry
 theorem a2WithoutMotion_settled : Settled a2WithoutMotion := sorry
 theorem defensesToOperatorUnderB_settled : Settled defensesToOperatorUnderB := sorry
-theorem statementDueOnAWeekend_settled : Settled statementDueOnAWeekend := sorry
+
+def statementDueOnAWeekend_statute : StatuteAnswer statementDueOnAWeekend where
+  citation := "Tex. Gov't Code § 311.014(b)"
+  code := .GV
+  sect := "311.014"
+  words := "If the last day of any period is a Saturday, Sunday, or legal holiday, the period is \
+    extended to include the next day that is not a Saturday, Sunday, or legal holiday."
+  holding := "Yes. The 10th day after the offense under § 545.413(e)(2) is the last day of a period for \
+    presenting the statement to the court. Chapter 311 applies through Transp. Code § 1.002."
+  changed := false
 
 end CaseLaw
 

@@ -97,7 +97,25 @@ def concurrentCauseProviso : OpenQuestion where
     but-for cause?"
   assumed := "It is applied as written to a but-for cause (`causes`)."
 
-theorem concurrentCauseProviso_settled : Settled concurrentCauseProviso := sorry
+def concurrentCauseProviso_ruling : Ruling concurrentCauseProviso where
+  citation := "Robbins v. State, 717 S.W.2d 348, 351 (Tex. Crim. App. 1986) (op. on reh'g)"
+  opinion := 2461089
+  court := .highest
+  words := "However, § 6.04(a) further defines and limits the “but for” causality for concurrent \
+    causes by the last phrase, “unless the concurrent cause was clearly sufficient to produce \
+    the result and the conduct of the actor clearly insufficient.” If the additional cause, \
+    other than the defendant s conduct, is clearly sufficient, by itself, to produce the \
+    result and the defendant’s conduct, by itself, is clearly insufficient, then the defendant \
+    cannot be convicted."
+  holding := "The exception is applied as written, as a limit on but-for causation where causes concur: \
+    the actor's conduct alone, or it and the other cause together, may satisfy 'but for', but \
+    if the other cause was clearly sufficient by itself and the conduct clearly insufficient, \
+    he cannot be convicted. A charge allowing conviction if intoxication merely 'contributed' \
+    to the death, without that limit, was error. No concurrent cause had in fact been raised; \
+    the court reviewed the charge because its wording put the issue to the jury, and remanded \
+    for a harm analysis."
+  changed := false
+  currency := "PE 6.04 was last amended in 1993; the words of (a) are those Robbins construed."
 
 end CaseLaw
 

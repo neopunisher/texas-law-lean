@@ -173,7 +173,16 @@ def destroyedPrivilegedThing : OpenQuestion where
   assumed := "No: only a concealed thing, and only as to that thing (`privilegeApplies`). \
     The case law has not been searched for this block."
 
-theorem destroyedPrivilegedThing_settled : Settled destroyedPrivilegedThing := sorry
+def destroyedPrivilegedThing_statute : StatuteAnswer destroyedPrivilegedThing where
+  citation := "Tex. Penal Code § 37.09(b)"
+  code := .PE
+  sect := "37.09"
+  words := "This section shall not apply if the record, document, or thing concealed is privileged"
+  holding := "The exception names only a thing 'concealed', while (a), (c) and (d) separately list \
+    'alters, destroys, or conceals', so an altered or destroyed thing is not within it. It \
+    says only that 'This section' does not apply, so it takes away no offense under another \
+    section."
+  changed := false
 
 end CaseLaw
 

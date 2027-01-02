@@ -708,7 +708,19 @@ theorem rentToOwnIsRentalAgreement_settled : Settled rentToOwnIsRentalAgreement 
 theorem b1CircumstancesClause_settled : Settled b1CircumstancesClause := sorry
 theorem businessDayPeriodExtended_settled : Settled businessDayPeriodExtended := sorry
 theorem d4ShowingRefutes_settled : Settled d4ShowingRefutes := sorry
-theorem b3NoticeForm_settled : Settled b3NoticeForm := sorry
+
+def b3NoticeForm_statute : StatuteAnswer b3NoticeForm where
+  citation := "Tex. Penal Code § 31.04(b)(3), (c)"
+  code := .PE
+  sect := "31.04"
+  words := "For purposes of Subsections (b)(2), (b)(4), and (b)(5), notice must be:"
+  holding := "Subsection (c) prescribes a form of notice only for (b)(2), (b)(4) and (b)(5), and (b-1) \
+    only for Subsection (a)(4). Nothing prescribes a form for the (b)(3) 'notice demanding \
+    payment', so any demand for payment the actor received, e-mail included, can support that \
+    presumption. A charge under (a)(4) must still prove a notice in the form of (b-1) for that \
+    element."
+  changed := false
+
 theorem d5HolidaysAreLegalHolidays_settled : Settled d5HolidaysAreLegalHolidays := sorry
 
 end CaseLaw

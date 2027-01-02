@@ -651,7 +651,19 @@ def periodsEndingOnAWeekend : OpenQuestion where
 theorem lateNoticeDate_settled : Settled lateNoticeDate := sorry
 theorem periodsEndingOnAWeekend_settled : Settled periodsEndingOnAWeekend := sorry
 theorem beforeOrNotLaterThan_settled : Settled beforeOrNotLaterThan := sorry
-theorem beforeBothMeansEarlier_settled : Settled beforeBothMeansEarlier := sorry
+
+def beforeBothMeansEarlier_statute : StatuteAnswer beforeBothMeansEarlier where
+  citation := "Tex. Bus. Orgs. Code § 11.359(b)(2)"
+  code := .BO
+  sect := "11.359"
+  words := "fails to bring an action on a claim rejected under Section 11.358(e) before: (A) the 180th \
+    day after the date the notice rejecting the claim was mailed to the person; and (B) the \
+    third anniversary of the effective date of the entity's termination."
+  holding := "Before the earlier. The action must be before (A) and also before (B). § 11.358(f)(3) \
+    states both as limits, and subsection (b) only shortens the three-year period of (a), \
+    which a before-the-later reading could not do."
+  changed := false
+
 theorem threeYearWordsLineUp_settled : Settled threeYearWordsLineUp := sorry
 theorem mayBeExtinguished_settled : Settled mayBeExtinguished := sorry
 theorem notifiedNeedsB_settled : Settled notifiedNeedsB := sorry

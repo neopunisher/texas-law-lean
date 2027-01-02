@@ -757,7 +757,17 @@ def fEquivalencyExam : OpenQuestion where
     `courseCounts false`)."
 
 theorem leapDayBirthday_settled : Settled leapDayBirthday := sorry
-theorem within50Feet_settled : Settled within50Feet := sorry
+
+def within50Feet_statute : StatuteAnswer within50Feet where
+  citation := "Tex. Parks & Wild. Code § 31.106(a)(4)"
+  code := .PW
+  sect := "31.106"
+  words := "within 50 feet of any other vessel, person, stationary platform or other object, or shore, \
+    except at headway speed"
+  holding := "Yes. 'Within 50 feet' means at a distance of no more than 50 feet, so exactly 50 feet is \
+    included."
+  changed := false
+
 theorem otherwiseExempt_settled : Settled otherwiseExempt := sorry
 theorem possessesCardParse_settled : Settled possessesCardParse := sorry
 theorem eWhichDocument_settled : Settled eWhichDocument := sorry

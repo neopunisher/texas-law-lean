@@ -611,11 +611,33 @@ def latestDeterminationGoverns : OpenQuestion where
 theorem groupFiftyEightBothSides_settled : Settled groupFiftyEightBothSides := sorry
 theorem onlyIfIsSufficient_settled : Settled onlyIfIsSufficient := sorry
 theorem taxRoundedToCents_settled : Settled taxRoundedToCents := sorry
-theorem determinedAmountReplaces_settled : Settled determinedAmountReplaces := sorry
+
+def determinedAmountReplaces_statute : StatuteAnswer determinedAmountReplaces where
+  citation := "Tex. Tax Code § 171.006(b)"
+  code := .TX
+  sect := "171.006"
+  words := "the amounts prescribed by Sections 171.002(d)(2) and 171.1013(c) are increased or \
+    decreased by an amount equal to"
+  holding := "The determined figure replaces $2.47 million. The amount that § 171.002(d)(2) prescribes \
+    is itself increased or decreased. Reading 'or' to let revenue qualify under either figure \
+    would cancel every decrease."
+  changed := false
+
 theorem shortPeriodScaling_settled : Settled shortPeriodScaling := sorry
 theorem cpiProductCutToCents_settled : Settled cpiProductCutToCents := sorry
 theorem roundingOfAdjustment_settled : Settled roundingOfAdjustment := sorry
-theorem latestDeterminationGoverns_settled : Settled latestDeterminationGoverns := sorry
+
+def latestDeterminationGoverns_statute : StatuteAnswer latestDeterminationGoverns where
+  citation := "Tex. Tax Code § 171.006(b)-(c)"
+  code := .TX
+  sect := "171.006"
+  words := "are increased or decreased by an amount equal to the amount prescribed by those sections \
+    on December 31 of the preceding year multiplied by the percentage increase or decrease"
+  holding := "The latest determination made on or before the report's original due date governs. Each \
+    determination increases or decreases the amount in force on the preceding December 31, so \
+    the later figure takes the place of the earlier one for every report that § 171.006(c) \
+    makes it apply to."
+  changed := false
 
 end CaseLaw
 

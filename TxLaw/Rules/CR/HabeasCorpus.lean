@@ -26,7 +26,10 @@ Torres*, 943 S.W.2d 469 (which earlier applications count); *Ex parte Brooks*,
 (the bar reaches jurisdictional claims); *Ex parte Whiteside*, 12 S.W.3d 819 (the
 bar reaches a later application about only the administration of the sentence);
 *Ex parte Hood*, 211 S.W.3d 767 (a legal basis that could have been formulated
-is available); *Ex parte Reynoso*, 257 S.W.3d 715 (a death-case filing date on
+is available, and one exhausted by earlier presentation can become new again);
+*Ex parte Kussmaul*, 548 S.W.3d 606 (a claim presented before may come back on
+new facts or new law); *Hood* and *Kussmaul* (a dismissed application can be
+"the previous application"); *Ex parte Reynoso*, 257 S.W.3d 715 (a death-case filing date on
 a weekend); *Ex parte Townsend*, 137 S.W.3d 79,
 *Ex parte Carter* (2017), *Ex parte Rich*, 194 S.W.3d 508 (what may be raised);
 *Ex parte Renier*, 734 S.W.2d 349 (confinement before 1995).
@@ -45,8 +48,10 @@ the date.
 **Judgments the courts must make** are entered as facts about what was pleaded
 or when something could first have been found: the day a factual basis was
 ascertainable with reasonable diligence, the day a legal basis was recognized
-or could be formulated, whether the application pleads specific facts of a
-constitutional violation and of innocence.
+or could be formulated, for a claim presented before the day a statute or
+binding decision gave it a legal basis anew, whether a dismissed application was
+considered, whether the application pleads specific facts of a constitutional
+violation and of innocence.
 
 **Art. 11.073** makes a claim on new science cognizable (`Ground.newScience`),
 and its (c) says such a claim on evidence not then ascertainable could not have
@@ -177,7 +182,10 @@ inductive Result where
   /-- Every claim raised was decided on its merits (granted or denied). -/
   | merits
   /-- Dismissed, or claims left undecided: non-compliance, no jurisdiction, or
-  an out-of-time appeal granted with the other claims dismissed. -/
+  an out-of-time appeal granted with the other claims dismissed. A writ returned
+  for non-compliance, or otherwise never considered, must also be entered with
+  `Prior.considered := false`; left at the default, it can fix the day of "the
+  previous application". -/
   | dismissed
   deriving DecidableEq, Repr
 
@@ -187,6 +195,10 @@ structure Prior where
   sameConviction : Bool := true
   attacks : Attacks := .judgment
   result : Result := .merits
+  /-- Read only for a dismissed one: the court considered it, as when it is
+  dismissed as subsequent. `false` for one never considered, such as one
+  returned for non-compliance. -/
+  considered : Bool := true
 
 /-- § 4(a): "final disposition of an initial application challenging the same
 conviction". *McPherson*: the bar "is limited to instances in which the initial
@@ -197,9 +209,26 @@ def Prior.closes1107 (p : Prior) : Bool :=
   p.sameConviction && p.attacks == .judgment && p.result == .merits
 
 /-- Art. 11.071 § 5(a): "filed after filing an initial application". No final
-disposition is needed. A dismissed filing is not counted (`dismissedPrior`). -/
+disposition is needed. A dismissed filing does not make a later one subsequent (`dismissedPrior`),
+though it may be the previous one (`previous11071`). -/
 def Prior.closes11071 (p : Prior) : Bool :=
   p.sameConviction && p.attacks == .judgment && p.result != .dismissed
+
+/-- Dismissed, and so not counted by `closes1107` or `closes11071`, but still
+"the previous application" from whose filing day § 4(a)(1) and § 5(a)(1) measure
+unavailability: a claim must have been unavailable for an application dismissed
+under § 5 too (*Hood*, 211 S.W.3d at 774-75), and *Kussmaul* (548 S.W.3d at
+631-32) measured from applications dismissed under § 4, passing over one
+dismissed for non-compliance and re-filed. Whether the court considered it is a
+fact to enter (`considered`); the default is that it did. -/
+def Prior.dismissedButPrevious (p : Prior) : Bool :=
+  p.sameConviction && p.attacks == .judgment && p.result == .dismissed && p.considered
+
+/-- The applications that fix "the previous application" under art. 11.07. -/
+def Prior.previous1107 (p : Prior) : Bool := p.closes1107 || p.dismissedButPrevious
+
+/-- The same under art. 11.071. -/
+def Prior.previous11071 (p : Prior) : Bool := p.closes11071 || p.dismissedButPrevious
 
 /-! ## 4. One ground for relief -/
 
@@ -239,8 +268,16 @@ structure Claim where
   /-- Rests on evidence that is not in the direct appeal record. -/
   newEvidence : Bool := false
   /-- Presented in an earlier application, even if it is now rested on new law
-  or facts (`representedOnNewBasis`). -/
+  or facts. It passes § 4(a)(1) or § 5(a)(1) only on new facts
+  (`factAscertainable`) or new law (`renewedBasis`); `legalBasis` is not read
+  for it (`revivedBasis`). -/
   presentedBefore : Bool := false
+  /-- For a claim presented before: the day it was given a legal basis anew. A
+  new statute does so, as art. 11.073 did (*Kussmaul*). So does, for a basis
+  exhausted by the earlier presentation, a later binding decision relevant to
+  the issue, of the Court of Criminal Appeals or the United States Supreme
+  Court; an intermediate court's decision does not (*Hood*, at 776). -/
+  renewedBasis : Option Day := none
   /-- The new law relied on, if the application relies on any. -/
   legalBasis : Option LegalBasis := none
   /-- If the application relies on new facts: the first day they could have been
@@ -300,9 +337,27 @@ def legalUnavailable (c : Claim) (d : Day) : Bool :=
 /-- § 4(a)(1), § 5(a)(1): "the current claims and issues have not been and could
 not have been presented previously ... because the factual or legal basis for
 the claim was unavailable on the date the applicant filed the previous
-application". -/
+application". This is the test for a claim not presented before;
+`unavailabilityException` adds the claim that was. The art. 11.072 block uses
+this one alone. -/
 def newBasis (c : Claim) (previous : Day) : Bool :=
   !c.presentedBefore && (factUnavailable c previous || legalUnavailable c previous)
+
+/-- A claim presented before, on a basis unavailable when the previous
+application was filed: new facts (*Kussmaul*, 548 S.W.3d at 632-33, actual
+innocence raised again on new DNA results) or new law since that day
+(`Claim.renewedBasis`; *Kussmaul*, art. 11.073; *Hood*, an exhausted basis and
+later binding precedent, restated in *Ex parte Moreno*, 245 S.W.3d 419).
+A choice: *Kussmaul* is a § 4 case and *Hood* a § 5 case, and the two articles
+are read alike (`representedOnNewBasis`). -/
+def revivedBasis (c : Claim) (previous : Day) : Bool :=
+  c.presentedBefore &&
+    (factUnavailable c previous || c.renewedBasis.any fun d => decide (previous < d))
+
+/-- The exception of art. 11.07 § 4(a)(1) and art. 11.071 § 5(a)(1), whether or
+not the claim was presented before. -/
+def unavailabilityException (c : Claim) (previous : Day) : Bool :=
+  newBasis c previous || revivedBasis c previous
 
 /-- § 4(a)(2), § 5(a)(2): "by a preponderance of the evidence, but for a
 violation of the United States Constitution no rational juror could have found
@@ -314,7 +369,7 @@ def innocenceException (c : Claim) : Bool :=
 /-- Art. 11.071 § 5(a)(3): the special issues. -/
 def specialIssueException (c : Claim) : Bool := c.pleadsViolation && c.pleadsSpecialIssue
 
-/-- The filing day of the latest earlier application that counts. -/
+/-- The filing day of the latest earlier application that `counts` picks. -/
 def lastFiled (counts : Prior → Bool) (ps : List Prior) : Day :=
   ps.foldl (fun d p => if counts p && decide (d < p.filed) then p.filed else d) ⟨0⟩
 
@@ -330,7 +385,8 @@ def subsequent1107 (a : Application) : Bool :=
 (1) or (2). -/
 def barred1107 (a : Application) : Bool :=
   subsequent1107 a &&
-    !(newBasis a.claim (lastFiled Prior.closes1107 a.priors) || innocenceException a.claim)
+    !(unavailabilityException a.claim (lastFiled Prior.previous1107 a.priors)
+      || innocenceException a.claim)
 
 def subsequent11071 (a : Application) : Bool :=
   decide (date 1995 9 1 ≤ a.filed) && a.priors.any Prior.closes11071
@@ -339,8 +395,8 @@ def subsequent11071 (a : Application) : Bool :=
 "shall issue an order dismissing the application as an abuse of the writ" (§ 5(c)). -/
 def barred11071 (a : Application) : Bool :=
   subsequent11071 a &&
-    !(newBasis a.claim (lastFiled Prior.closes11071 a.priors) || innocenceException a.claim
-      || specialIssueException a.claim)
+    !(unavailabilityException a.claim (lastFiled Prior.previous11071 a.priors)
+      || innocenceException a.claim || specialIssueException a.claim)
 
 /-! ### The result for one ground -/
 
@@ -609,10 +665,10 @@ theorem bar_ignores_the_ground (a : Application) (g : Ground) :
   rfl
 
 /-- The bar is met only by the exceptions: a subsequent ground that may be
-decided pleads a new basis or innocence. -/
+decided pleads an unavailable basis or innocence. -/
 theorem merits_needs_an_exception (a : Application) (h : screen1107 a = .merits)
     (s : subsequent1107 a = true) :
-    newBasis a.claim (lastFiled Prior.closes1107 a.priors) = true
+    unavailabilityException a.claim (lastFiled Prior.previous1107 a.priors) = true
       ∨ innocenceException a.claim = true := by
   have hb : barred1107 a = false := by
     cases hb : barred1107 a with
@@ -623,14 +679,16 @@ theorem merits_needs_an_exception (a : Application) (h : screen1107 a = .merits)
       repeat' split at h
       all_goals simp_all
   simp [barred1107, s] at hb
-  cases hn : newBasis a.claim (lastFiled Prior.closes1107 a.priors)
+  cases hn : unavailabilityException a.claim (lastFiled Prior.previous1107 a.priors)
   · exact Or.inr (hb hn)
   · exact Or.inl rfl
 
-/-- What was presented before never comes back as a new basis. -/
-theorem presented_before_is_not_new (c : Claim) (d : Day) (h : c.presentedBefore = true) :
-    newBasis c d = false := by
-  simp [newBasis, h]
+/-- What was presented before comes back only on new facts or on law new since
+the previous filing. -/
+theorem presented_before_needs_new_facts_or_law (c : Claim) (d : Day)
+    (h : c.presentedBefore = true) (e : unavailabilityException c d = true) :
+    factUnavailable c d = true ∨ c.renewedBasis.any (fun r => decide (d < r)) = true := by
+  simpa [unavailabilityException, newBasis, revivedBasis, h] using e
 
 /-- The state never reimburses more than the cap, and nothing is lost. -/
 theorem reimbursement_split (cost : Nat) :
@@ -649,7 +707,8 @@ example : screen1107 { filed := date 2010 2 1, priors := [denied2007] } = .barre
 example : screen1107
     { filed := date 2010 6 16,
       priors := [{ denied2007 with attacks := .outOfTimeAppeal }] } = .merits := by decide
--- *Torres*: an earlier application that was dismissed does not count.
+-- *Torres*: an earlier application that was dismissed does not make this one
+-- subsequent.
 example : screen1107
     { filed := date 2010 2 1,
       priors := [{ denied2007 with result := .dismissed }] } = .merits := by decide
@@ -681,6 +740,52 @@ example : screen1107 { filed := date 2014 1 1, judgment := { appealOpen := true 
 -- *Carter*: an improper cumulation order, a statutory violation, is not cognizable.
 example : screen1107 { filed := date 2015 1 1, claim := { ground := .statutoryOnly } }
     = .notCognizable := by decide
+-- *Kussmaul*: actual innocence, presented before, raised again on DNA results
+-- first obtainable after the earlier writ; with nothing new it is barred.
+example : screen1107
+    { filed := date 2015 1 1, priors := [denied2007],
+      claim :=
+        { ground := .actualInnocence, presentedBefore := true,
+          factAscertainable := some (date 2012 6 1) } } = .merits := by decide
+example : screen1107
+    { filed := date 2015 1 1, priors := [denied2007],
+      claim := { ground := .actualInnocence, presentedBefore := true } } = .barred := by decide
+-- *Moreno*, on *Hood*: a *Penry* claim rejected on the first writ could come back
+-- on *Abdul-Kabir* and *Brewer* (25 April 2007), decided after the 2003 writ
+-- that was dismissed. A decision older than that dismissed writ does not bring
+-- it back.
+example : screen11071
+    { judgment := { disposition := .death }, filed := date 2007 5 1,
+      priors := [{ filed := date 1996 1 12 }, { filed := date 2003 6 1, result := .dismissed }],
+      claim := { presentedBefore := true, renewedBasis := some (date 2007 4 25) } }
+    = .merits := by decide
+example : screen11071
+    { judgment := { disposition := .death }, filed := date 2007 5 1,
+      priors := [{ filed := date 1996 1 12 }, { filed := date 2003 6 1, result := .dismissed }],
+      claim := { presentedBefore := true, renewedBasis := some (date 2001 6 4) } }
+    = .barred := by decide
+-- *Hood*: *Penry II* (4 June 2001) was new for the 1997 writ, not for the 2004
+-- one dismissed under § 5.
+example : screen11071
+    { judgment := { disposition := .death }, filed := date 2005 6 22,
+      priors := [{ filed := date 1997 12 22 }, { filed := date 2004 5 24, result := .dismissed }],
+      claim := { legalBasis := some ⟨some (date 2001 6 4), some (date 2001 6 4)⟩ } }
+    = .barred := by decide
+-- *Kussmaul*: a writ returned for non-compliance does not move the day, so DNA
+-- results obtained before it are still new; one dismissed under § 4 does.
+example : screen1107
+    { filed := date 2016 6 1,
+      priors := [denied2007,
+        { filed := date 2016 1 22, result := .dismissed, considered := false }],
+      claim :=
+        { ground := .actualInnocence, presentedBefore := true,
+          factAscertainable := some (date 2012 6 1) } } = .merits := by decide
+example : screen1107
+    { filed := date 2016 6 1,
+      priors := [denied2007, { filed := date 2016 1 22, result := .dismissed }],
+      claim :=
+        { ground := .actualInnocence, presentedBefore := true,
+          factAscertainable := some (date 2012 6 1) } } = .barred := by decide
 -- Death cases: art. 11.07 before 1 September 1995, art. 11.071 from then.
 example : screen1107 { judgment := { disposition := .death }, filed := date 1988 1 1 }
     = .merits := by decide
@@ -763,12 +868,14 @@ def innocenceOfDegree : OpenQuestion where
 
 /-- The words are "have not been and could not have been presented previously
 ... because the factual or legal basis for the claim was unavailable". *Ex parte
-Long* (2023), known here only from the dissent, let an *Atkins* claim presented
-before proceed on *Moore v. Texas*. -/
+Kussmaul* let claims raised before proceed, and *Ex parte Hood* states that a
+basis exhausted by earlier presentation can become available again (though it
+dismissed Hood's application); the definitions follow them (`revivedBasis`). -/
 def representedOnNewBasis : OpenQuestion where
   sections := [(.CR, "11.071"), (.CR, "11.07")]
   question := "May a claim that was presented before, raised again on a factual or legal basis then unavailable, pass § 5(a)(1) of art. 11.071 or § 4(a)(1) of art. 11.07?"
-  assumed := "No: a claim that has been presented is not one that \"ha[s] not been\" presented."
+  assumed := "Yes, where its factual basis was unavailable when the previous application was filed or it \
+    has since been given a new legal basis (`revivedBasis`); first written as no."
 
 /-- *Ex parte Reynoso*; see `CaseLaw.filingDateOnAWeekend_ruling`. -/
 def filingDateOnAWeekend : OpenQuestion where
@@ -828,7 +935,28 @@ def laterAdministrationClaim_ruling : Ruling laterAdministrationClaim where
     since 2000 did not change it. The Court of Criminal Appeals quotes the rule again in Ex \
     parte Valdez (2016)."
 theorem innocenceOfDegree_settled : Settled innocenceOfDegree := sorry
-theorem representedOnNewBasis_settled : Settled representedOnNewBasis := sorry
+
+def representedOnNewBasis_ruling : Ruling representedOnNewBasis where
+  citation := "Ex parte Kussmaul, 548 S.W.3d 606, 632-33 (Tex. Crim. App. 2018)"
+  opinion := 6108820
+  court := .highest
+  words := "Regarding Kussmaul and Pitts, the State asserts, \"any newly contrived claim based on \
+    previously determined claims is barred under Article 11.07, § 4.\" ... We disagree ... \
+    They rely on a legal basis, Article 11.073, that was unavailable on the date Applicants filed \
+    their previous applications ... These three Applicants have met the requirements for \
+    submission of a subsequent application on both factual and legal grounds"
+  holding := "Yes. A claim presented before passes art. 11.07, § 4(a)(1) or art. 11.071, § 5(a)(1) if \
+    its factual basis was unavailable when the previous application was filed, or if it has \
+    been given a legal basis anew since then, as by art. 11.073 in Ex parte Kussmaul. Under Ex \
+    parte Hood, in a passage not quoted here, a basis exhausted by earlier presentation can \
+    become available again through later binding precedent of the Court of Criminal Appeals or \
+    United States Supreme Court. Applying Kussmaul, an art. 11.07 case, to art. 11.071 reads the two articles alike. That the previous application can be a dismissed one rests on \
+    Hood and on parts of Kussmaul not quoted here."
+  changed := true
+  currency := "Art. 11.07, § 4(a)-(c) and art. 11.071, § 5(a) still read as quoted in Kussmaul and Hood; \
+    later amendments to the two articles do not change the 'have not been and could not have \
+    been presented previously' clause."
+
 def filingDateOnAWeekend_ruling : Ruling filingDateOnAWeekend where
   citation := "Ex parte Reynoso, 257 S.W.3d 715, 721-22 (Tex. Crim. App. 2008)"
   opinion := 1587799

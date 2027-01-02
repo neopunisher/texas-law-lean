@@ -222,7 +222,16 @@ def similarityOnlyForOtherLaws : OpenQuestion where
   assumed := "Only the listed laws: a prior conviction under this section is the same \
     offense and needs no similarity (`raises` is `true` for `.thisSection`)."
 
-theorem similarityOnlyForOtherLaws_settled : Settled similarityOnlyForOtherLaws := sorry
+def similarityOnlyForOtherLaws_statute : StatuteAnswer similarityOnlyForOtherLaws where
+  citation := "Tex. Penal Code § 42.072(b)"
+  code := .PE
+  sect := "42.072"
+  words := "previously been convicted of an offense under this section or of an offense under any of \
+    the following laws that contains elements that are substantially similar"
+  holding := "The sentence gives two alternatives, each opening with 'of an offense'. The 'that contains \
+    ... substantially similar' clause belongs to the second, the offense under the listed \
+    outside laws. A prior conviction under this section needs no similarity showing."
+  changed := false
 
 /-- `s42072_a1`, `s42072_a2`. -/
 def onlyFeelingsSuffice : OpenQuestion where
@@ -233,7 +242,17 @@ def onlyFeelingsSuffice : OpenQuestion where
   assumed := "Yes: (a)(1) is an independent element, so feelings alone without conduct of \
     the (a)(1) kind do not complete the offense (`s42072_a1` and `s42072_a2` are both required)."
 
-theorem onlyFeelingsSuffice_settled : Settled onlyFeelingsSuffice := sorry
+def onlyFeelingsSuffice_statute : StatuteAnswer onlyFeelingsSuffice where
+  citation := "Tex. Penal Code § 42.072(a)"
+  code := .PE
+  sect := "42.072"
+  words := "knowingly engages in conduct that: (1) constitutes an offense under Section 42.07, or that \
+    the actor knows or reasonably should know the other person will regard as threatening ... \
+    ; and (3) would cause a reasonable person"
+  holding := "The conduct must satisfy (1), (2) and (3), which are joined by 'and'. Feelings under \
+    (2)(B) and (3)(D) cannot replace (1), which requires § 42.07 conduct or conduct the actor \
+    knows or should know will be regarded as threatening."
+  changed := false
 
 end CaseLaw
 

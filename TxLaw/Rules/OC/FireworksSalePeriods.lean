@@ -665,7 +665,19 @@ def zeroDamage : OpenQuestion where
     than $200'), making it Class C rather than Class B?"
   assumed := "Yes: no damage counts as less than $200 (`c303`), not `c303Strict`."
 
-theorem whichSubsectionG_settled : Settled whichSubsectionG := sorry
+def whichSubsectionG_statute : StatuteAnswer whichSubsectionG where
+  citation := "Tex. Gov't Code § 311.025(b)-(c); Tex. Occ. Code § 2154.202(g)"
+  code := .GV
+  sect := "311.025"
+  words := "if amendments to the same statute are enacted at the same session of the legislature, one \
+    amendment without reference to another, the amendments shall be harmonized, if possible, \
+    so that effect may be given to each."
+  holding := "Both (g)s are 2025 amendments of one subsection in a code to which chapter 311 applies. \
+    Each adds one period to text it otherwise reenacts. § 311.025(c) says reenacted text is \
+    not irreconcilable with another amendment's additions, so the 'only during' wording of \
+    each does not cancel the other's added period. Both periods are allowed."
+  changed := false
+
 theorem midnightOn_settled : Settled midnightOn := sorry
 theorem july5ClockTimes_settled : Settled july5ClockTimes := sorry
 theorem permitExpiry_settled : Settled permitExpiry := sorry

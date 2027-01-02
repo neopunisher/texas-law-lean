@@ -52,7 +52,6 @@ Recorded with `#disputed`, with the reason. Each one fails the check if a block 
 - [texcrimapp-2013-staley-v-state-2947720](texcrimapp-2013-staley-v-state-2947720/case.md): The competency claims are not cognizable on habeas corpus: Art. 11.071 does not mention competency; sending it to art. 46.05 alone is case law (Green v. State) the block does not model.
 - [texcrimapp-2017-ex-parte-pena](texcrimapp-2017-ex-parte-pena/case.md): Over 400 grams of cocaine with intent to deliver is a first degree felony (§ 481.112(f)): the 2013 text of § 481.112(f) gave a range of years and named no degree; H.B. 6 (2023) added one
 - [texcrimapp-2022-mason-v-state](texcrimapp-2022-mason-v-state/case.md): Concurring and dissenting opinion (Yeary, J.): at the time of the offense an attempt to vote illegally was a Class A misdemeanor: S.B. 14 had made an attempt a state jail felony for offenses committed on or after 1 January 2012; Class A was the penalty before that
-- [texcrimapp-2023-ex-parte-long-9411197](texcrimapp-2023-ex-parte-long-9411197/case.md): The re-raised Atkins claim is decided on its merits: Art. 11.071 § 5(a)(1) asks that the claims have not been presented previously; this one had been. Open question representedOnNewBasis.
 
 ## Not covered: a dated rule with no version for the day
 
@@ -1241,7 +1240,7 @@ Amendments that made a claim stale, by block, with the cases they affect. Writin
 | [texcrimapp-2023-ex-parte-brooks-9374845](texcrimapp-2023-ex-parte-brooks-9374845/report.md) | Ex parte Brooks | 2019-06-01 | PE.RepeatFelonyOffenders | 5 | 0 | 0 | 0 |
 | [texcrimapp-2023-ex-parte-davis](texcrimapp-2023-ex-parte-davis/report.md) | Ex parte Davis | 2011-09-01 | PE.RepeatFelonyOffenders | 3 | 0 | 0 | 0 |
 | [texcrimapp-2023-ex-parte-grinstead-9426748](texcrimapp-2023-ex-parte-grinstead-9426748/report.md) | Ex parte Grinstead | 2010-01-01 | CR.CommunitySupervisionPeriods | 0 | 0 | 0 | 3 |
-| [texcrimapp-2023-ex-parte-long-9411197](texcrimapp-2023-ex-parte-long-9411197/report.md) | Ex parte Long | 2018-06-01 | CR.HabeasCorpus | 0 | 0 | 1 | 0 |
+| [texcrimapp-2023-ex-parte-long-9411197](texcrimapp-2023-ex-parte-long-9411197/report.md) | Ex parte Long | 2018-06-01 | CR.HabeasCorpus | 1 | 0 | 0 | 0 |
 | [texcrimapp-2023-ex-parte-lozoya-9388792](texcrimapp-2023-ex-parte-lozoya-9388792/report.md) | Ex parte Lozoya | 2013-10-07 | CR.CommunitySupervisionPeriods | 0 | 0 | 0 | 2 |
 | [texcrimapp-2023-ex-parte-price-9368044](texcrimapp-2023-ex-parte-price-9368044/report.md) | Ex parte Price | 2018-08-22 | PE.DwiGrading | 2 | 0 | 0 | 0 |
 | [texcrimapp-2023-ex-parte-vieira-9429499](texcrimapp-2023-ex-parte-vieira-9429499/report.md) | Ex parte Vieira | 2019-07-07 | CR.CriminalLimitations | 0 | 0 | 0 | 6 |

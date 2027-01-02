@@ -568,7 +568,19 @@ def countingYears : OpenQuestion where
 
 theorem overlappingBands_settled : Settled overlappingBands := sorry
 theorem subsectionBOuterBound_settled : Settled subsectionBOuterBound := sorry
-theorem exclusionControlsCatchAll_settled : Settled exclusionControlsCatchAll := sorry
+
+def exclusionControlsCatchAll_statute : StatuteAnswer exclusionControlsCatchAll where
+  citation := "Tex. Fam. Code § 8.055(a-1)(2)(G)"
+  code := .FA
+  sect := "8.055"
+  words := "does not include: ... (G) supplemental security income (SSI), social security benefits, \
+    and disability benefits"
+  holding := "No, it is not gross income. § 8.055(a-1)(2) says gross income 'does not include' the \
+    listed items, so a listed item such as social security benefits comes out even if it could \
+    also be called a retirement benefit or other income under (1)(E). This does not decide \
+    whether a particular payment is one of the listed items."
+  changed := false
+
 theorem rentalLoss_settled : Settled rentalLoss := sorry
 theorem countingYears_settled : Settled countingYears := sorry
 
